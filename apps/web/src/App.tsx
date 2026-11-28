@@ -29,6 +29,7 @@ import { TerritorialPlatformHub } from './components/TerritorialPlatformHub';
 import { TopBarHeader } from './components/TopBarHeader';
 import { TraceabilityAndEvidenciasPanel } from './components/TraceabilityAndEvidenciasPanel';
 import { TransparenciaPanel } from './components/transparencia/TransparenciaPanel';
+import { LaboratorioGisPanel } from './components/laboratorioGis/LaboratorioGisPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1240,6 +1241,13 @@ export function App() {
           M0 declarada: 1 import + 1 mount; la galería de estados de REF-R5
           (y sus demos DatoConFuente) viven dentro del panel, mismo id. */
           <TransparenciaPanel />
+        )}
+
+        {/* OBJE-RFC-005 (#576, épica OBJE-CAMPUS #531): Laboratorio GIS v0.1 —
+        banco de trabajo de procedencia bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <LaboratorioGisPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
