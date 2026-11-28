@@ -82,7 +82,7 @@ describe('Laboratorio GIS — composición fuente → ingesta → capa', () => {
 
 describe('Laboratorio GIS — resumen de fuentes (R15)', () => {
   it('cuenta por estado en orden de aparición y declara las cautelas ausentes', () => {
-    const r = resumenFuentes([fuente(), fuente({ key: 'X', estado: 'disponible', cautela: 'zona sensible: solo agregación' }), fuente({ key: 'Y', estado: 'caida' })]);
+    const r = resumenFuentes([fuente(), fuente({ key: 'X', estado: 'disponible', cautela: 'zona sensible: solo agregación' }), fuente({ key: 'Y', estado: 'caida', cautela: 'consultar al organismo antes de redistribuir' })]);
     expect(r.porEstado).toEqual([{ estado: 'disponible', count: 2 }, { estado: 'caida', count: 1 }]);
     expect(r.sinCautela).toEqual(['IGN']);
     expect(r.total).toBe(3);
