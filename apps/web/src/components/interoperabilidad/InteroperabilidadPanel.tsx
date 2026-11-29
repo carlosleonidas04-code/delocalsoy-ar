@@ -20,7 +20,6 @@ import {
   resumenExport,
   SIN_EXPORTACION_EN_SERVIDOR,
   SIN_REINTERPRETACION_DE_COORDENADAS,
-  type FuenteMetadatoCatalogo,
 } from '../../lib/interoperabilidad';
 import type { FuenteCatalogo } from '../../lib/laboratorioGis';
 
