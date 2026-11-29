@@ -33,6 +33,7 @@ import { TransparenciaPanel } from './components/transparencia/TransparenciaPane
 import { LaboratorioGisPanel } from './components/laboratorioGis/LaboratorioGisPanel';
 import { CicloIVPanel } from './components/cicloIV/CicloIVPanel';
 import { AnaliticaBiPanel } from './components/analiticaBi/AnaliticaBiPanel';
+import { InteroperabilidadPanel } from './components/interoperabilidad/InteroperabilidadPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1266,6 +1267,13 @@ export function App() {
         sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <AnaliticaBiPanel />
+        )}
+
+        {/* OBJE-RFC-029 (#596, épica OBJE-CAMPUS #531): Banco de exportación e
+        interoperabilidad v0.1 bajo #lab. M0 declarada: 1 import + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <InteroperabilidadPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
