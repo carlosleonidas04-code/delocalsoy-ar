@@ -3,6 +3,7 @@ import { AdminSovereigntyDashboard } from './components/AdminSovereigntyDashboar
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
+import { RelevamientoLecturaPanel } from './components/relevamiento/RelevamientoLecturaPanel';
 import { ComerciosPanel } from './components/ComerciosPanel';
 import { FederatedCompareView } from './components/FederatedCompareView';
 import { FederatedNodeDetailModal } from './components/FederatedNodeDetailModal';
@@ -1387,6 +1388,12 @@ export function App() {
         )}
         {destinoIA === 'mas' && (
           <ArtefactosRoot />
+        )}
+        {/* REF-R10a (#670, épica REF #633): capa Relevamiento en modo lectura para TODAS las
+            sesiones (decisión DH 2026-11-29, opción C — separación de #643 en R10a lectura /
+            R10b #669 formulario). M0 declarada: 1 import + 1 mount bajo el destino Más. */}
+        {destinoIA === 'mas' && (
+          <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
         )}
         {/* 10. Vista consolidadora del montaje (MONTAR-2 #445): el apilado completo del
             artefacto de la plataforma — superficie real, nodos federados con su montaje
