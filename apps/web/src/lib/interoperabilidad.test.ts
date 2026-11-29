@@ -33,6 +33,7 @@ const geom = (over: Partial<SpatialGeometryRecord> = {}): SpatialGeometryRecord 
   schematicPath: [{ x: 10, y: 20 }],
   realCoords: [{ lat: -31.53, lng: -68.53 }],
   color: '#000000',
+  ...over,
 });
 
 const feature = (over: Partial<TerritorioFeature> = {}): TerritorioFeature => ({
