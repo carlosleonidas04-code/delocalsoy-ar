@@ -30,6 +30,7 @@ import { TopBarHeader } from './components/TopBarHeader';
 import { TraceabilityAndEvidenciasPanel } from './components/TraceabilityAndEvidenciasPanel';
 import { TransparenciaPanel } from './components/transparencia/TransparenciaPanel';
 import { LaboratorioGisPanel } from './components/laboratorioGis/LaboratorioGisPanel';
+import { CicloIVPanel } from './components/cicloIV/CicloIVPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1248,6 +1249,13 @@ export function App() {
         1 mount; sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <LaboratorioGisPanel />
+        )}
+
+        {/* OBJE-RFC-017 (#585, épica OBJE-CAMPUS #531): Ciclo IV v0.1 — mapa de
+        anclajes de resiliencia, IA, plataformas y TFC bajo #lab. M0 declarada:
+        1 import + 1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <CicloIVPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}

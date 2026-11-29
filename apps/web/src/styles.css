@@ -2745,3 +2745,39 @@ code {
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
+
+/* OBJE-RFC-017 (#585, épica OBJE-CAMPUS #531): Ciclo IV v0.1 — mapa de
+anclajes bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
+.ciclo-iv {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ciclo-iv-estado {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.ciclo-iv-lista {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.ciclo-iv-tabla {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.ciclo-iv-tabla th,
+.ciclo-iv-tabla td {
+  text-align: left;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.ciclo-iv-tabla th {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
