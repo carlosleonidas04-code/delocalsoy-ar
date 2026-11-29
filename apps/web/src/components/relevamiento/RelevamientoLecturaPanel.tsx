@@ -1,8 +1,8 @@
 // REF-R10a (#670, épica REF #633): capa Relevamiento en MODO LECTURA para
 // TODAS las sesiones (decisión DH 2026-11-29, opción C — separación de
-// #643 en R10a lectura / R10b formulario). El formulario NO vive acá:
-// exige práctica acreditada (PIZ-R7/EV-121) y se anuncia en claro sin
-// bloquear la lectura (R15). Datos: GET /api/nodos/:key/accesibilidad
+// #643 en R10a lectura / R10b formulario). El formulario R10b (#669) vive
+// acá debajo: exige práctica acreditada (PIZ-R7/EV-121) y se muestra según
+// el sello real de la sesión; la lectura nunca se bloquea (R15). Datos: GET /api/nodos/:key/accesibilidad
 // (NCAP-R5 #157) con DatoConFuente/PieDeFuente (REF-R5), estados honestos
 // (0 confirmado ≠ null, R15), aria-live 4.1.3 (patrón EV-122), touch
 // targets 44 px (ADR-061) y lenguaje de producto sin códigos (REF-R4).
@@ -16,6 +16,7 @@ import {
 } from '../../lib/relevamientoLectura';
 import { DatoConFuente } from '../base/DatoConFuente';
 import { PieDeFuente } from '../base/PieDeFuente';
+import { RelevamientoFormularioPanel } from './RelevamientoFormularioPanel';
 
 type EstadoSuperficie = 'cargando' | 'ok' | 'noencontrado' | 'sinconexion';
 
@@ -103,9 +104,10 @@ export function RelevamientoLecturaPanel({ nodoKey }: RelevamientoLecturaPanelPr
         </>
       )}
       <p className="relevamiento-lectura__aviso">
-        El formulario de relevamiento exige práctica acreditada y llega en la etapa siguiente: la lectura de la
-        capa está siempre disponible y nunca se bloquea.
+        El formulario de relevamiento vive acá abajo: se habilita solo con la práctica acreditada de la sesión
+        y la API valida el sello en cada envío. La lectura de la capa está siempre disponible y nunca se bloquea.
       </p>
+      <RelevamientoFormularioPanel nodoKey={nodoKey} />
       {lectura?.regla && <PieDeFuente texto={lectura.regla} />}
     </section>
   );

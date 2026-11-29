@@ -2771,3 +2771,68 @@ code {
   font-size: 0.875rem;
   color: var(--color-accion);
 }
+
+/* REF-R10b (#669, épica REF #633): formulario de relevamiento de tramos —
+   tokens REF-R2, texto mínimo 14 px (0.875 rem), touch 44 px (ADR-061). */
+.relevamiento-formulario {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.relevamiento-formulario__titulo {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.relevamiento-formulario__aviso,
+.relevamiento-formulario__estado,
+.relevamiento-formulario__tramo {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.relevamiento-formulario__error,
+.relevamiento-formulario__exito {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.relevamiento-formulario__campo {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.relevamiento-formulario__etiqueta {
+  font-size: 0.875rem;
+}
+
+.relevamiento-formulario__entrada,
+.relevamiento-formulario__area {
+  font-size: 0.875rem;
+  padding: 0.5rem;
+  min-height: 44px;
+}
+
+.relevamiento-formulario__area {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.relevamiento-formulario__noLoSe,
+.relevamiento-formulario__boton {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+}
+
+.relevamiento-formulario__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.relevamiento-formulario__resumen {
+  margin: 0;
+  font-size: 0.875rem;
+}

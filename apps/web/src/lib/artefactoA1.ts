@@ -183,6 +183,7 @@ export type CodigoErrorA1 =
   | 'datos'
   | 'categoria'
   | 'pii'
+  | 'sin_sello'
   | 'nodo'
   | 'no_encontrado'
   | 'no_disponible';
@@ -278,6 +279,40 @@ export interface NuevoReporte {
   descripcion: string;
   lat: number;
   lng: number;
+  /** REF-R10b (#669, LIC-R3 #452): frame del practicante — con la clave
+   * "relevamiento" el POST activa el canal acreditado (compuerta DL-7:
+   * 403 real sin sello, patrón VIG-011). Espejo EXACTO de contracts:
+   * version 'v1.0', 4 dimensiones de TEXTO del espacio (jamás puntajes,
+   * R5/ADR-036) y evidencia obligatoria (ADR-035). */
+  relevamiento?: RelevamientoTramoAlta;
+}
+
+/** Las 4 dimensiones del canon MDPI (protocolo LIC-R2 §4): observables del
+ * ESPACIO público, texto descriptivo — JAMÁS puntajes de personas ni de
+ * accesibilidad (R5/ADR-036). */
+export interface RelevamientoDimensionesAlta {
+  funcional: string;
+  seguridad: string;
+  confort: string;
+  destino: string;
+}
+
+/** Evidencia OBLIGATORIA (DL-7, ADR-035): fotografía del tramo (NUNCA de
+ * personas — R5/ADR-036), observación de campo o documento público. */
+export interface RelevamientoEvidenciaAlta {
+  evidence_type: 'fotografia_tramo' | 'observacion_campo' | 'documento_publico';
+  descripcion: string;
+  reference_url?: string;
+}
+
+/** Frame del practicante (PracticaRelevamientoDetalleSchema, contracts). */
+export interface RelevamientoTramoAlta {
+  feature_id: string;
+  version: 'v1.0';
+  fecha_relevamiento: string;
+  metodo: string;
+  dimensiones: RelevamientoDimensionesAlta;
+  evidencia: RelevamientoEvidenciaAlta;
 }
 
 /** PIZ-R6 (#549): respuesta del alta ciudadana ENRIQUECIDA por la API (ADR-039):
@@ -974,6 +1009,11 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     if (res.status === 401) {
       throw new ErrorA1('credenciales', 'sesión no válida — iniciá sesión de nuevo');
     }
+    if (res.status === 403) {
+      // LIC-R3 (#452, REF-R10b #669): compuerta DL-7 del canal relevamiento —
+      // 403 real sin sello practica.acreditada. Código honesto propio.
+      throw new ErrorA1('sin_sello', mensaje || 'tu cuenta no tiene la práctica acreditada para esta acción');
+    }
     if (res.status === 404) {
       throw new ErrorA1('no_encontrado', mensaje || 'no encontrado');
     }
@@ -1085,6 +1125,9 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
       descripcion: nuevo.descripcion,
       lat: nuevo.lat,
       lng: nuevo.lng,
+      // REF-R10b (#669): el frame del practicante viaja solo cuando viene;
+      // sin la clave, el alta CORE-005 queda intacta (patrón VIG-011).
+      ...(nuevo.relevamiento ? { relevamiento: nuevo.relevamiento } : {}),
     });
     const reporte = parseReporte(cuerpo.data as Record<string, unknown>);
     const fila = cuerpo as Record<string, unknown>;
