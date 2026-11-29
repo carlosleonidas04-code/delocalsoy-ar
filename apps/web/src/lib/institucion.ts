@@ -2,11 +2,12 @@
  * DELocalSoy.AR — INSTITUCION-1 (#628): contenido declarado del panel de
  * institución. Regla R15: todo lo que este módulo expone es declaración
  * (fuente: repo + docs/EVIDENCIA.md), jamás cálculo ni dato inventado.
- * El acto documental (acta + ADR-087 + registro EV) se mergea al cierre del
- * ciclo (2026-12-01); hasta entonces ESTADO_ACTO declara el estado en curso.
+ * Acta docs/ACTA_INSTITUCION_PLATAFORMA.md + ADR-087 + registro EV-153:
+ * el acto documental se acreditó en GitHub (ciclo de cierre 1/12); desde
+ * entonces ESTADO_ACTO declara la plataforma instituida.
  */
 
-export const ESTADO_ACTO = 'Acto de institución: 1 de diciembre de 2026. Este panel es la manifestación funcional ratificada por la Dirección Humana el 2026-11-27 (issue #628); el acto documental (acta + ADR-087 + registro en docs/EVIDENCIA.md) cierra el ciclo. Mientras tanto, este panel declara el estado en curso, sin adelantar resultados (R15).';
+export const ESTADO_ACTO = 'La plataforma está instituida como plataforma de desarrollo territorial íntegro: acta docs/ACTA_INSTITUCION_PLATAFORMA.md + ADR-087 + registro EV-153 en docs/EVIDENCIA.md, acreditados en GitHub (R9). La institución se declara con fecha 1 de diciembre de 2026, cierre del ciclo de cierre; el acto documental se ratificó y acreditó el 2026-11-29, con ratificación previa de la Dirección Humana en cada pieza (R15: este panel declaró el estado en curso hasta que el acta se mergeara, sin adelantar resultados).';
 
 export const DECLARACION = 'DELocalSoy.AR se instituye como plataforma de desarrollo territorial íntegro: un organismo territorial federado de nodos, con cartografía ciudadana, escritura verificada, servicios informativos honestos y gobernanza HITUB acreditada en GitHub. La plataforma declara lo que hay, con estados honestos, y jamás simula un dato o un resultado que no exista (R15).';
 
@@ -23,7 +24,7 @@ export const FUNDAMENTO_EPICAS: EpicaAcreditada[] = [
   { epica: 607, titulo: 'Interfaz territorial primaria: mapa como entrada, ancla del Atlas, corredores v0.1, conteos honestos, itinerario por nodo y accesibilidad del mapa', registro: 'EV-128 a EV-133 (IT-R1 a R6)', enlace: 'https://github.com/carlosleonidas04-code/delocalsoy-ar/issues/607' },
   { epica: 459, titulo: 'Fase 0 social: fundamentos D1 a D41 de la Plataforma Social y tablero de 46 slices', registro: 'Fase 0 completa (EV-112); los slices quedan en compuerta', enlace: 'https://github.com/carlosleonidas04-code/delocalsoy-ar/issues/459' },
   { epica: 448, titulo: 'LIC-DLUI: módulos derivados de la Licenciatura DLUI', registro: 'EV-103 a EV-111 (LIC-R1 a R9)', enlace: 'https://github.com/carlosleonidas04-code/delocalsoy-ar/issues/448' },
-  { epica: 531, titulo: 'OBJE-CAMPUS: Atlas Territorial (MVP-1) y contraste OBJE-000', registro: 'EV-113, EV-124 a EV-126 (RFC-021 completa); backlog vivo', enlace: 'https://github.com/carlosleonidas04-code/delocalsoy-ar/issues/531' },
+  { epica: 531, titulo: 'OBJE-CAMPUS: Atlas Territorial (MVP-1) y contraste OBJE-000', registro: 'EV-113, EV-124 a EV-126 (RFC-021 completa); ciclo de cierre acreditado: EV-146 (RFC-005), EV-149 (RFC-017), EV-150 (RFC-025), EV-151 (RFC-028), EV-152 (RFC-029), EV-153 (acto)', enlace: 'https://github.com/carlosleonidas04-code/delocalsoy-ar/issues/531' },
 ];
 
 export interface VacioHonesto {
