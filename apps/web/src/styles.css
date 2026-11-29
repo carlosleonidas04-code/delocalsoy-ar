@@ -2745,3 +2745,29 @@ code {
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
+
+/* REF-R10a (#670, épica REF #633): capa Relevamiento en modo lectura bajo el destino Más — solo tokens REF-R2 */
+.relevamiento-lectura {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.relevamiento-lectura__intro,
+.relevamiento-lectura__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.relevamiento-lectura__estado {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.relevamiento-lectura__enlace {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--color-accion);
+}
