@@ -59,6 +59,7 @@ export * from './comercios.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';
+export * from './sensibilidad.js';
 
 export const UsuarioLoginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Email inválido"),
