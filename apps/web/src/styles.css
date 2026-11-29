@@ -2900,3 +2900,47 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   gap: var(--space-3);
   font-size: 0.875rem;
 }
+/* ===== RFC-029 (#596, épica OBJE-CAMPUS #531): banco de exportación e
+   interoperabilidad v0.1 bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.interoperabilidad {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.interoperabilidad__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.interoperabilidad__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.interoperabilidad__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.interoperabilidad__acciones .btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+}
+
+.interoperabilidad__metadatos,
+.interoperabilidad__limites {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.interoperabilidad__vacio {
+  margin: 0;
+  font-size: 0.875rem;
+}
