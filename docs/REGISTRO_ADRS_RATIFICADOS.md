@@ -126,3 +126,9 @@
 - **Origen:** RFC-021 vía especificación MVP-1 (PR #534, issue #532).
 - **Contenido:** el Atlas Territorial por nodo es composición SOLO-LECTURA de superficies públicas ya acreditadas (vocabulario CORE-002, KPIs del observatorio LIC-R1, capas de amenaza LIC-R4, convenios LIC-R9) con estados honestos por bloque (`publicado` / `sin_fuente_ingestada` / `en_custodia` — null ≠ 0, R15): ningún bloque se fabrica; sin nueva escritura territorial; sin ranking entre nodos (R5/ADR-036).
 - **Conformidad técnica R12:** agent-vibe — contratos S1 en PR #535 (`AtlasNodoResponseSchema` con `EstadoBloqueAtlasSchema`); endpoint `GET /api/atlas/:nodo` en S3 (#532).
+
+## ADR-087 — La plataforma queda INSTITUIDA como plataforma de desarrollo territorial íntegro (acto documental del ciclo 1/12) ✅ RATIFICADO
+- **Estado:** RATIFICADO por Dirección Humana (2026-11-29, acto LO ÚLTIMO del ciclo de cierre 1/12; diseño pre-PR ratificado en #628, comment 7262718217).
+- **Origen:** mandato DH 2026-11-27 (cerrar el ciclo hasta el 1/12 con la plataforma INSTITUIDA); manifestación funcional ya aterrizada (PR #629, EV-134).
+- **Contenido:** la institución es un acto DOCUMENTAL y de gobernanza acreditado en GitHub (R9): acta `docs/ACTA_INSTITUCION_PLATAFORMA.md` + este ADR + registro EV-153 en `docs/EVIDENCIA.md`. No es un despliegue ni producto nuevo: 0 rutas nuevas (openapi v7.54.0, 83 paths, intacta), sin migraciones, matriz de sellos 46. El panel `InstitucionPanel` pasa de estado en curso a declaración instituida vía `lib/institucion.ts` (fuente única); los vacíos siguen declarados (R15): nada se da por resuelto y ninguna fase futura se promete.
+- **Conformidad técnica R12:** agent-vibe — PR del acto (acta + ADR + lib declarada + test, sin App.tsx) y registro EV-153 anclado al SHA del squash.
