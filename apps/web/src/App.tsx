@@ -1392,3 +1392,52 @@ export function App() {
         {/* REF-R10a (#670, épica REF #633): capa Relevamiento en modo lectura para TODAS las
             sesiones (decisión DH 2026-11-29, opción C — separación de #643 en R10a lectura /
             R10b #669 formulario). M0 declarada: 1 import + 1 mount bajo el destino Más. */}
+        {destinoIA === 'mas' && (
+          <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
+        )}
+        {/* 10. Vista consolidadora del montaje (MONTAR-2 #445): el apilado completo del
+            artefacto de la plataforma — superficie real, nodos federados con su montaje
+            ratificado, artefactos A1–A4, stages armonizados y acreditación de compilación,
+            cada bloque con estado epistémico y fuente (R15). Regla M0: 1 import + 1 mount. */}
+        {isLabRoute && <MontajePlataforma />}
+        <footer>
+          <p>
+            DELocalSoy.AR · Horizontes 1, 2, 3 y 4 Consolidados · Monorepo Track A v7.2 (Vite + React + Express + PostGIS ST_Intersects + Ed25519 + Offline-First + HITUB)
+          </p>
+        </footer>
+
+        <FederatedNodeDetailModal
+          territorio={
+            inspectedNodeKey
+              ? (territoriosItems.find((t) => t.key === inspectedNodeKey) ?? null)
+              : null
+          }
+          onClose={() => setInspectedNodeKey(null)}
+          layers={inspectedNodeKey ? (layersByNode[inspectedNodeKey] ?? []) : []}
+          categories={
+            inspectedNodeKey ? (categoriesByNode[inspectedNodeKey] ?? []) : []
+          }
+          features={features}
+          reports={reports}
+          spatialGeometries={spatialGeometries}
+          sovereigntyRecord={
+            inspectedNodeKey
+              ? (federalSovereignty.find((s) => s.nodeKey === inspectedNodeKey) ??
+                  null)
+              : null
+          }
+          onAdvanceReport={handleAdvanceReport}
+          onToggleNodeSovereignty={handleToggleNodeSovereignty}
+          onNavigateToExplorer={(nodeKey) => {
+            setSelectedNodeKey(nodeKey);
+            const el = document.getElementById('nodos-federados');
+            el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onFocusOnGoogleMap={handleFocusOnGoogleMap}
+          onVisualValidateAsset={handleVisualValidateAsset}
+          onExportVerified={handleWorkspaceExportVerified}
+        />
+      </main>
+    </Suspense>
+  );
+}
