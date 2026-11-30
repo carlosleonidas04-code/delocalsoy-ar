@@ -438,13 +438,16 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
     // LIC-R3 (#452, épica #448): el relevamiento ancla al tramo REAL de la
     // capa sidewalks del nodo (el dominio del anuncio de repavimentación —
     // protocolo LIC-R2 §3) y la fecha es del relevamiento, no futura (R15:
-    // relevar ≠ prometer).
+    // relevar ≠ prometer). Extensión #697 (épica #685): la compuerta
+    // acepta también features de la capa hydrology (canales, acequias y
+    // drenaje); la referencia territorial de la DL-7 y el KPI de drenajes
+    // quedan pendientes de decisión DH.
     if (practica !== null) {
       const tramo = await prisma.features.findFirst({
-        where: { id: practica.relevamiento.feature_id, nodo_id: nodo.id, capa: { key: 'sidewalks' } },
+        where: { id: practica.relevamiento.feature_id, nodo_id: nodo.id, capa: { key: { in: ['sidewalks', 'hydrology'] } } },
       });
       if (tramo === null) {
-        res.status(404).json({ success: false, error: 'tramo no encontrado en la capa sidewalks del nodo' });
+        res.status(404).json({ success: false, error: 'tramo no encontrado en las capas sidewalks o hydrology del nodo' });
         return;
       }
       // El día del relevamiento cuenta desde su inicio (T00:00Z): la fecha

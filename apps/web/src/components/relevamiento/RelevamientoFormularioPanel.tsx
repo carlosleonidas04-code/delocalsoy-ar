@@ -94,7 +94,7 @@ export function RelevamientoFormularioPanel({ nodoKey }: RelevamientoFormularioP
       .features(nodoKey)
       .then((lista) => {
         if (vivo) {
-          setTramos(lista.filter((f) => f.layer === 'sidewalks'));
+          setTramos(lista.filter((f) => f.layer === 'sidewalks' || f.layer === 'hydrology'));
           setEstadoTramos('ok');
         }
       })
@@ -222,7 +222,7 @@ export function RelevamientoFormularioPanel({ nodoKey }: RelevamientoFormularioP
         <>
           <div className="relevamiento-formulario__campo">
             <label className="relevamiento-formulario__etiqueta" htmlFor="relevamiento-formulario-tramo">
-              Tramo relevado (capa sidewalks)
+              Tramo relevado (capa sidewalks o hydrology)
             </label>
             {estadoTramos === 'cargando' && (
               <p className="relevamiento-formulario__aviso">cargando los tramos del nodo…</p>
@@ -242,7 +242,7 @@ export function RelevamientoFormularioPanel({ nodoKey }: RelevamientoFormularioP
                 <option value="">Elegí el tramo que relevaste…</option>
                 {(tramos ?? []).map((t) => (
                   <option key={t.id} value={t.id}>
-                    {(t.titulo !== '' ? t.titulo : t.id) + ' — ' + t.estado}
+                    {(t.titulo !== '' ? t.titulo : t.id) + ' [' + t.layer + '] — ' + t.estado}
                   </option>
                 ))}
               </select>
