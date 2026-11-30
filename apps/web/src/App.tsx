@@ -35,6 +35,7 @@ import { CicloIVPanel } from './components/cicloIV/CicloIVPanel';
 import { AnaliticaBiPanel } from './components/analiticaBi/AnaliticaBiPanel';
 import { InteroperabilidadPanel } from './components/interoperabilidad/InteroperabilidadPanel';
 import { ClimaPanel } from './components/clima/ClimaPanel';
+import { AluvionPanel } from './components/aluvion/AluvionPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1282,6 +1283,13 @@ export function App() {
         nuevas (openapi intacta). */}
         {isLabRoute && (
           <ClimaPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ALUVIÓN v0.1 — módulo del
+        riesgo aluvional bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <AluvionPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
