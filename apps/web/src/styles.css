@@ -3017,3 +3017,36 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   min-width: 44px;
   font-size: 0.875rem;
 }
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-CUENCA v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.cuencas-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.cuencas-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.cuencas-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.cuencas-panel__enlace {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.cuencas-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
