@@ -45,6 +45,10 @@ let base = '';
 // matchea el predicado del KPI LIC-R2 (cero contaminación cruzada).
 const TRAMO_ID = 'fixture-lic-r3-tramo-01';
 let capaFixtureId: string | null = null;
+// Fixture #697: drenaje de la capa hydrology (compuerta de relevamiento
+// extendida; la DL-7 real queda pendiente de decisión DH).
+const DREN_ID = 'fixture-lic-r3-dren-01';
+let drenCapaFixtureId: string | null = null;
 const reportesCreados: string[] = [];
 
 async function limpiarFixture(): Promise<void> {
@@ -52,7 +56,15 @@ async function limpiarFixture(): Promise<void> {
     await prisma.reportes.deleteMany({ where: { id: { in: [...reportesCreados] } } });
     reportesCreados.length = 0;
   }
-  await prisma.features.deleteMany({ where: { id: TRAMO_ID } });
+  await prisma.features.deleteMany({ where: { id: { in: [TRAMO_ID, DREN_ID] } } });
+  if (drenCapaFixtureId !== null) {
+    try {
+      await prisma.capas.delete({ where: { id: drenCapaFixtureId } });
+    } catch {
+      // ya eliminada (onDelete cascade) — sin estado
+    }
+    drenCapaFixtureId = null;
+  }
   if (capaFixtureId !== null) {
     try {
       await prisma.capas.delete({ where: { id: capaFixtureId } });
@@ -92,6 +104,54 @@ async function sembrarTramoFixture(): Promise<void> {
       observado_at: new Date(),
       lat: -31.65,
       lng: -68.28,
+      is_synthetic: true,
+    },
+    update: {},
+  });
+  const dren = await prisma.capas.findFirst({ where: { nodo_id: caucete.id, key: 'hydrology' } });
+  if (!dren) {
+    const creada = await prisma.capas.create({
+      data: {
+        nodo_id: caucete.id,
+        key: 'hydrology',
+        nombre: 'Hidrología (fixture #697)',
+        dominio: 'drenaje',
+        geometria: 'Point',
+      },
+    });
+    drenCapaFixtureId = creada.id;
+    await prisma.features.upsert({
+      where: { id: DREN_ID },
+      create: {
+        id: DREN_ID,
+        nodo_id: caucete.id,
+        capa_id: creada.id,
+        titulo: 'Drenaje fixture #697 01',
+        tipo: 'asset',
+        estado: 'declared',
+        fuente_label: 'Ilustrativa · fixture test #697',
+        observado_at: new Date(),
+        lat: -31.66,
+        lng: -68.30,
+        is_synthetic: true,
+      },
+      update: {},
+    });
+    return;
+  }
+  await prisma.features.upsert({
+    where: { id: DREN_ID },
+    create: {
+      id: DREN_ID,
+      nodo_id: caucete.id,
+      capa_id: dren.id,
+      titulo: 'Drenaje fixture #697 01',
+      tipo: 'asset',
+      estado: 'declared',
+      fuente_label: 'Ilustrativa · fixture test #697',
+      observado_at: new Date(),
+      lat: -31.66,
+      lng: -68.30,
       is_synthetic: true,
     },
     update: {},
@@ -409,6 +469,41 @@ describe.skipIf(!dbUp)('LIC-R3: acreditación de práctica (#452, épica #448)',
 
     const futuro = await post({ ...frame, feature_id: TRAMO_ID, fecha_relevamiento: manana });
     expect(futuro.status).toBe(400);
+  });
+
+  it('compuerta #697: feature de la capa hydrology aceptado (201 received)', async () => {
+    const res = await fetch(base + '/api/reportes', {
+      method: 'POST',
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenPracticante },
+      body: JSON.stringify({
+        nodo_key: 'caucete',
+        categoria: 'damaged_sidewalk',
+        descripcion: 'Relevamiento de drenaje del fixture #697 (capa hydrology)',
+        lat: -31.66,
+        lng: -68.30,
+        relevamiento: {
+          feature_id: DREN_ID,
+          version: 'v1.0',
+          fecha_relevamiento: hoy,
+          metodo: 'Recorrido peatonal con guía del protocolo LIC-R2 v1.0',
+          dimensiones: {
+            funcional: 'Canal con obstrucción de residuos en el tramo observado',
+            seguridad: 'Borde sin protección junto al canal observado en el tramo',
+            confort: 'Sin sombra ni mantenimiento visible en el tramo observado',
+            destino: 'Paso peatonal hacia la escuela afectado por el drenaje',
+          },
+          evidencia: {
+            evidence_type: 'fotografia_tramo',
+            descripcion: 'Fotografía del drenaje fixture tomada desde la vereda norte',
+          },
+        },
+      }),
+    });
+    expect(res.status).toBe(201);
+    const body: any = await res.json();
+    expect(body.data.estado).toBe('received');
+    expect(body.data.relevamiento.feature_id).toBe(DREN_ID);
+    reportesCreados.push(body.data.id);
   });
 
   it('contrato: sin evidencia 400; dimensión corta 400; PII en la evidencia 400 sin eco', async () => {
