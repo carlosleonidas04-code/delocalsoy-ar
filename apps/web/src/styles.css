@@ -2944,3 +2944,42 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   margin: 0;
   font-size: 0.875rem;
 }
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-CLIMA v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.clima-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.clima-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.clima-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.clima-panel__enlace {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.clima-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.clima-panel__accion .btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+}
