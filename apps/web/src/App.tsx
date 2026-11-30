@@ -37,6 +37,7 @@ import { InteroperabilidadPanel } from './components/interoperabilidad/Interoper
 import { ClimaPanel } from './components/clima/ClimaPanel';
 import { AluvionPanel } from './components/aluvion/AluvionPanel';
 import { CuencasPanel } from './components/cuencas/CuencasPanel';
+import { MetroPanel } from './components/metro/MetroPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1298,6 +1299,13 @@ export function App() {
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <CuencasPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-METRO v0.1 — módulo
+        metropolitano bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MetroPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
