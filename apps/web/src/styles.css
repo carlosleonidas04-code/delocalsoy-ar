@@ -2983,3 +2983,37 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   min-width: 44px;
   font-size: 0.875rem;
 }
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-ALUVIÓN v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.aluvion-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.aluvion-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.aluvion-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.aluvion-panel__eventos,
+.aluvion-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.aluvion-panel__accion .btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.875rem;
+}
