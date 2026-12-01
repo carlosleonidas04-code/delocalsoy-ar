@@ -40,6 +40,7 @@ import { CuencasPanel } from './components/cuencas/CuencasPanel';
 import { MetroPanel } from './components/metro/MetroPanel';
 import { ZondaPanel } from './components/zonda/ZondaPanel';
 import { Rn150Panel } from './components/rn150/Rn150Panel';
+import { AndesPanel } from './components/andes/AndesPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1322,6 +1323,13 @@ export function App() {
         1 mount; sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <Rn150Panel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ANDES v0.1 — módulo corredor
+        andino bajo #lab. M0 declarada: 1 import + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <AndesPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
