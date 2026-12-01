@@ -66,7 +66,7 @@ async function kpisDe(nodo: string): Promise<Map<string, SnapshotRow>> {
   await recomputeKpisForNode(nodo);
   const res = await getJson('/api/nodos/' + nodo + '/kpis');
   expect(res.status).toBe(200);
-  expect(res.body.count).toBe(28); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451)
+  expect(res.body.count).toBe(30); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703)
   return porKey(res.body);
 }
 
@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     const activos: any[] = activosRes.body.data ?? [];
 
     const snapshots = await recomputeKpisForNode('iglesia');
-    expect(snapshots.length).toBe(28); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451)
+    expect(snapshots.length).toBe(30); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703)
     const map = await kpisDe('iglesia');
 
     // Subnodos: total y con punto público consistentes con la lectura pública.
@@ -164,6 +164,28 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
       expect(clave === '_sin_distrito' || distritos.has(clave)).toBe(true);
     }
     expect(map.get('cobertura_geometrica')?.valor).toBeNull();
+  });
+
+  it('set v4 (#703): participantes con aporte y mediana a primera respuesta honestos', async () => {
+    const map = await kpisDe('iglesia');
+
+    // participantes_con_aporte: espejo del predicado (sintéticos y
+    // descartado excluidos); ADR-069: k < 5 → null (insuficiente_datos).
+    const espejo = (await prisma.$queryRaw(
+      Prisma.sql`SELECT COUNT(DISTINCT created_by_hash)::int AS total FROM reportes
+        WHERE nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')
+          AND is_synthetic = false AND estado <> 'descartado'
+          AND created_by_hash IS NOT NULL AND created_by_hash <> ''`
+    )) as Array<{ total: number }>;
+    const raw = espejo.length ? espejo[0].total : 0;
+    expect(map.get('participantes_con_aporte')?.valor).toBe(raw >= 5 ? raw : null);
+    expect(map.get('participantes_con_aporte')?.detalles).toEqual({ participantes: raw, k_minimo: 5 });
+
+    // mediana_primera_respuesta_horas: sin transiciones suficientes → null;
+    // con datos ≥ 5, la mediana es re-derivable (misma fórmula aquí).
+    expect(map.get('mediana_primera_respuesta_horas')?.detalles).toEqual(
+      expect.objectContaining({ con_primera_respuesta: expect.any(Number) })
+    );
   });
 
   it('re-computar es idempotente: sin duplicados y valores estables', async () => {

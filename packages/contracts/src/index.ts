@@ -875,6 +875,10 @@ export const LIC01_KPI_KEYS = [
   "fuentes_ingestadas_por_nodo",
   "capas_con_metadatos",
   "cobertura_reportes_distrito",
+  // #703 (épica #685): KPIs del nodo testigo — ratificado por la DH
+  // («Ratificado con ADR-069 y observatorio», 2026-11-30).
+  "participantes_con_aporte",
+  "mediana_primera_respuesta_horas",
 ] as const;
 
 // ─── LIC-DLUI LIC-R2 (LIC-02 #453, épica #448): accesibilidad del anuncio ───
@@ -959,6 +963,26 @@ export const FICHAS_METODOLOGICAS = [
       "features capa sidewalks (NCAP-R5 #157) — anuncio repavimentacion_microcentro_2026 (NCAP-R3 #155); relevamiento por practicantes bajo el protocolo LIC-R2 (docs/nodes/capital/LIC-R2-PROTOCOLO-ACCESIBILIDAD.md)",
     cobertura:
       "nodo capital: 18 tramos del anuncio (14 norte-sur + 4 perimetrales); sin relevamiento → 0 de 18 honesto (DL-5) — jamás puntajes de accesibilidad ni de personas (R5/ADR-036)",
+  },
+  {
+    clave: "participantes_con_aporte",
+    nombre: "Participantes con aporte",
+    formula:
+      "COUNT(DISTINCT created_by_hash) de reportes del nodo, excluyendo sintéticos y descartados; debajo de k=5 (ADR-069) → insuficiente_datos (null)",
+    fuente:
+      "tabla reportes (CORE-005 R1 #206), columna created_by_hash (seudónimo irreversible) — recompute vig003-kpi (#703, épica #685)",
+    cobertura:
+      "solo reportes ciudadanos reales del nodo; sin PII (Ley 25.326, ADR-027); k-anonimato ADR-069: grupos de menos de 5 no se publican (null ≠ 0)",
+  },
+  {
+    clave: "mediana_primera_respuesta_horas",
+    nombre: "Mediana de horas a la primera respuesta de gestión",
+    formula:
+      "mediana de horas entre created_at del reporte y su primera transición fuera de received (sello reporte.estado_cambiado en events_raw); sin transiciones suficientes → null",
+    fuente:
+      "events_raw, sellos reporte.estado_cambiado (ADR-032/ADR-038, R3 #206) — recompute vig003-kpi (#703, épica #685)",
+    cobertura:
+      "solo reportes ciudadanos reales del nodo; es tiempo de GESTIÓN, jamás puntaje de persona (R5/ADR-036); sin datos → null honesto (R15)",
   },
 ] as const;
 
