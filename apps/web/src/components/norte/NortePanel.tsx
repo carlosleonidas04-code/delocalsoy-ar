@@ -64,7 +64,7 @@ export function NortePanel() {
             pie={e.nota}
           />
         ))}
-        <PieDeFuente texto="Registro comunitario sujeto a revisión (patrón ' + SISMO.patron + '): jamás se publica la memoria de una persona sin su sello de práctica." />
+        <PieDeFuente texto={'Registro comunitario sujeto a revisión (patrón ' + SISMO.patron + '): jamás se publica la memoria de una persona sin su sello de práctica.'} />
       </div>
 
       <div className="norte-panel__seccion">
