@@ -66,7 +66,7 @@ export function Rn150Panel() {
         <DatoConFuente
           etiqueta="Fase oficial"
           valor={AGUA_NEGRA.fase_oficial + ' (' + AGUA_NEGRA.condicionalidad + ')'}
-          fuenteLabel="Minergy · publicada " + AGUA_NEGRA.fuente.fecha
+          fuenteLabel={'Minergy · publicada ' + AGUA_NEGRA.fuente.fecha}
           fechaCorte={AGUA_NEGRA.fuente.fecha}
           pie={'Formulación literal de la fuente: ' + AGUA_NEGRA.formulacion_literal + '.'}
         />
