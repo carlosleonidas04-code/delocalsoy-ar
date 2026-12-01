@@ -43,6 +43,7 @@ import { Rn150Panel } from './components/rn150/Rn150Panel';
 import { AndesPanel } from './components/andes/AndesPanel';
 import { EstePanel } from './components/este/EstePanel';
 import { NortePanel } from './components/norte/NortePanel';
+import { SurPanel } from './components/sur/SurPanel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1346,6 +1347,13 @@ export function App() {
         1 mount; sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <NortePanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-SUR v0.1 — módulo
+        microrregión oasis sur bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <SurPanel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
