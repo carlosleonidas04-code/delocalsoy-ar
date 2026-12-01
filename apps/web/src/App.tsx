@@ -39,6 +39,7 @@ import { AluvionPanel } from './components/aluvion/AluvionPanel';
 import { CuencasPanel } from './components/cuencas/CuencasPanel';
 import { MetroPanel } from './components/metro/MetroPanel';
 import { ZondaPanel } from './components/zonda/ZondaPanel';
+import { Rn150Panel } from './components/rn150/Rn150Panel';
 import { WorkspacePanel } from './components/WorkspacePanel';
 import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -1314,6 +1315,13 @@ export function App() {
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <ZondaPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
+        corredor bioceánico del norte bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <Rn150Panel />
         )}
 
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
