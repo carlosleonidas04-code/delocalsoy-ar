@@ -90,6 +90,14 @@ export const KPI_KEYS = [
   // R5: es tiempo de GESTIÓN, jamás puntaje de persona. Sin transiciones
   // suficientes → null honesto (R15).
   'mediana_primera_respuesta_horas',
+  // #710 (épica #685): KPI de la compuerta de drenajes (#697) — set v5.
+  // drenajes_con_relevamiento: COUNT DISTINCT de features de la capa
+  // 'hydrology' con ≥1 reporte ciudadano real (sintéticos y descartado
+  // excluidos, R15/ADR-038). Cuenta DRENAJES, no personas: el umbral
+  // k≥5 de ADR-069 NO aplica (ese protege grupos de individuos, v.
+  // participantes_con_aporte). Sin catálogo cerrado de drenajes
+  // declarado → sin relevamientos el valor es null honesto (R15), no 0.
+  'drenajes_con_relevamiento',
 ] as const;
 
 export type KpiKey = (typeof KPI_KEYS)[number];
@@ -437,6 +445,22 @@ export async function recomputeKpisForNode(nodoKey: string): Promise<KpiSnapshot
   const tramosConRelevamiento =
     (porEstadoTramosAcc['community_validated'] ?? 0) + (porEstadoTramosAcc['verified'] ?? 0);
 
+  // ─── #710 (épica #685): compuerta drenajes (#697) — set v5 ───
+  type DrenajeRow = { total: number };
+  // COUNT DISTINCT de features capa 'hydrology' con ≥1 reporte real:
+  // cuenta drenajes, NO personas — sin k≥5 (ADR-069 no aplica).
+  // Sintéticos y descartado excluidos (R15/ADR-038).
+  const drenajesRows = (await prisma.$queryRaw(Prisma.sql`
+    SELECT COUNT(DISTINCT r.feature_id)::int AS total
+    FROM reportes r
+    JOIN features f ON f.id = r.feature_id
+    JOIN capas c ON c.id = f.capa_id
+    WHERE c.key = 'hydrology'
+      AND r.nodo_id = (SELECT id FROM nodos WHERE key = ${nodoKey})
+      AND r.is_synthetic = false AND r.estado <> 'descartado'
+      AND r.feature_id IS NOT NULL AND r.feature_id <> ''`)) as DrenajeRow[];
+  const drenajesConReporte = drenajesRows.length ? drenajesRows[0].total : 0;
+
   // ─── #703 (épica #685): set v4 — KPIs del nodo testigo ───
   type ConteoRow = { total: number };
   // Participantes con aporte: DISTINCT created_by_hash (seudónimo) de
@@ -621,6 +645,14 @@ export async function recomputeKpisForNode(nodoKey: string): Promise<KpiSnapshot
       // Mediana de gestión (R5): sin transiciones suficientes → null (R15).
       valor: medianaPrimeraRespuestaHoras,
       detalles: { con_primera_respuesta: horasRespuesta.length },
+    },
+    {
+      nodo_key: nodoKey,
+      kpi_key: 'drenajes_con_relevamiento',
+      // Cuenta drenajes, no personas: sin k≥5. Sin relevamientos →
+      // null honesto (R15): no hay catálogo cerrado, un 0 sería ambiguo.
+      valor: drenajesConReporte === 0 ? null : drenajesConReporte,
+      detalles: { drenajes_con_reporte: drenajesConReporte },
     },
     // ─── LIC-DLUI LIC-R8 (#451): DL-13 — avisos de comunicación con fuente ───
     {

@@ -66,7 +66,7 @@ async function kpisDe(nodo: string): Promise<Map<string, SnapshotRow>> {
   await recomputeKpisForNode(nodo);
   const res = await getJson('/api/nodos/' + nodo + '/kpis');
   expect(res.status).toBe(200);
-  expect(res.body.count).toBe(30); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703)
+  expect(res.body.count).toBe(31); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703) + 1 drenajes (#710)
   return porKey(res.body);
 }
 
@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     const activos: any[] = activosRes.body.data ?? [];
 
     const snapshots = await recomputeKpisForNode('iglesia');
-    expect(snapshots.length).toBe(30); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703)
+    expect(snapshots.length).toBe(31); // set v1 (VIG-003) + set v2 (VIG-013) + set v2 mercado (MK-3a #426) + set observatorio (LIC-R1 #457) + 1 accesibilidad (LIC-R2 #453) + 2 comunicación (LIC-R8 #451) + 2 nodo testigo (#703) + 1 drenajes (#710)
     const map = await kpisDe('iglesia');
 
     // Subnodos: total y con punto público consistentes con la lectura pública.
@@ -186,6 +186,26 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     expect(map.get('mediana_primera_respuesta_horas')?.detalles).toEqual(
       expect.objectContaining({ con_primera_respuesta: expect.any(Number) })
     );
+  });
+
+  it('set v5 (#710): drenajes_con_relevamiento — cuenta drenajes, no personas (sin k≥5)', async () => {
+    const map = await kpisDe('iglesia');
+
+    // Espejo del predicado: COUNT DISTINCT features capa hydrology con
+    // ≥1 reporte real (sintéticos y descartado excluidos, R15/ADR-038).
+    const espejo = (await prisma.$queryRaw(
+      Prisma.sql`SELECT COUNT(DISTINCT r.feature_id)::int AS total
+        FROM reportes r
+        JOIN features f ON f.id = r.feature_id
+        JOIN capas c ON c.id = f.capa_id
+        WHERE c.key = 'hydrology'
+          AND r.nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')
+          AND r.is_synthetic = false AND r.estado <> 'descartado'
+          AND r.feature_id IS NOT NULL AND r.feature_id <> ''`
+    )) as Array<{ total: number }>;
+    const raw = espejo.length ? espejo[0].total : 0;
+    expect(map.get('drenajes_con_relevamiento')?.valor).toBe(raw === 0 ? null : raw);
+    expect(map.get('drenajes_con_relevamiento')?.detalles).toEqual({ drenajes_con_reporte: raw });
   });
 
   it('re-computar es idempotente: sin duplicados y valores estables', async () => {

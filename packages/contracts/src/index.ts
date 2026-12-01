@@ -879,6 +879,10 @@ export const LIC01_KPI_KEYS = [
   // («Ratificado con ADR-069 y observatorio», 2026-11-30).
   "participantes_con_aporte",
   "mediana_primera_respuesta_horas",
+  // #710 (épica #685): compuerta de drenajes (#697) — set v5. Cuenta
+  // drenajes (features hydrology), no personas: sin k≥5 (ADR-069 no
+  // aplica). Sin relevamientos → null honesto (R15).
+  "drenajes_con_relevamiento",
 ] as const;
 
 // ─── LIC-DLUI LIC-R2 (LIC-02 #453, épica #448): accesibilidad del anuncio ───
@@ -983,7 +987,17 @@ export const FICHAS_METODOLOGICAS = [
       "events_raw, sellos reporte.estado_cambiado (ADR-032/ADR-038, R3 #206) — recompute vig003-kpi (#703, épica #685)",
     cobertura:
       "solo reportes ciudadanos reales del nodo; es tiempo de GESTIÓN, jamás puntaje de persona (R5/ADR-036); sin datos → null honesto (R15)",
-  },
+
+  {
+    clave: "drenajes_con_relevamiento",
+    nombre: "Drenajes con relevamiento",
+    formula:
+      "COUNT(DISTINCT feature_id) de reportes del nodo sobre features de la capa hydrology, excluyendo sintéticos y descartados; sin relevamientos → null (sin catálogo cerrado declarado)",
+    fuente:
+      "tabla reportes (CORE-005 R1 #206) sobre features capa hydrology — compuerta de relevamiento de drenajes #697 (épica #685); recompute vig003-kpi (#710)",
+    cobertura:
+      "relevamiento de campo del equipo de Iglesia (DL-7 ratificado 2026-12-01); cuenta drenajes, no personas — sin PII (Ley 25.326, ADR-027); el umbral k≥5 de ADR-069 no aplica",
+  },  },
 ] as const;
 
 // Familias nuevas del temario (DL-1): declaradas `sin_fuente_ingestada`
