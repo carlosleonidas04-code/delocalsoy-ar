@@ -76,6 +76,20 @@ export const KPI_KEYS = [
   // entra cuando la DH lo ratifique).
   'avisos_publicados_con_fuente',
   'nodos_con_avisos',
+  // Épica EXTENSIÓN GEOGRÁFICA (#703, épica #685): KPIs del nodo testigo —
+  // set v4. Mismas reglas: agregados sin PII (Ley 25.326), sintéticos y
+  // descartado excluidos (R15/ADR-038), re-derivado del dominio — nunca
+  // incrementos. participantes_con_aporte: COUNT DISTINCT created_by_hash
+  // (seudónimo irreversible — sin PII) de reportes ciudadanos reales;
+  // ADR-069: debajo de k=5 no hay grupo publicable → insuficiente_datos
+  // (null, null ≠ 0).
+  'participantes_con_aporte',
+  // mediana_primera_respuesta_horas: mediana de horas entre created_at del
+  // reporte y su PRIMERA transición fuera de 'received' (sellos
+  // reporte.estado_cambiado en events_raw — fuente de verdad ADR-032/038).
+  // R5: es tiempo de GESTIÓN, jamás puntaje de persona. Sin transiciones
+  // suficientes → null honesto (R15).
+  'mediana_primera_respuesta_horas',
 ] as const;
 
 export type KpiKey = (typeof KPI_KEYS)[number];
@@ -423,6 +437,46 @@ export async function recomputeKpisForNode(nodoKey: string): Promise<KpiSnapshot
   const tramosConRelevamiento =
     (porEstadoTramosAcc['community_validated'] ?? 0) + (porEstadoTramosAcc['verified'] ?? 0);
 
+  // ─── #703 (épica #685): set v4 — KPIs del nodo testigo ───
+  type ConteoRow = { total: number };
+  // Participantes con aporte: DISTINCT created_by_hash (seudónimo) de
+  // reportes ciudadanos reales — el hash es irreversible y el KPI es un
+  // conteo agregado (sin PII, Ley 25.326). ADR-069: k < 5 → null.
+  const participantesRows = (await prisma.$queryRaw(Prisma.sql`
+    SELECT COUNT(DISTINCT created_by_hash)::int AS total
+    FROM reportes
+    WHERE nodo_id = (SELECT id FROM nodos WHERE key = ${nodoKey})
+      AND is_synthetic = false AND estado <> 'descartado'
+      AND created_by_hash IS NOT NULL AND created_by_hash <> ''`)) as ConteoRow[];
+  const participantesRaw = participantesRows.length ? participantesRows[0].total : 0;
+  const participantesConAporte = participantesRaw >= 5 ? participantesRaw : null;
+
+  // Mediana a primera respuesta (gestión, R5): horas entre created_at y la
+  // primera transición FUERA de 'received' — sello reporte.estado_cambiado
+  // con estado_anterior = 'received' (fuente: events_raw, ADR-032/038).
+  type RespuestaRow = { horas: number | null };
+  const respuestaRows = (await prisma.$queryRaw(Prisma.sql`
+    SELECT EXTRACT(EPOCH FROM (
+      (SELECT e.occurred_at FROM events_raw e
+       WHERE e.type = 'reporte.estado_cambiado'
+         AND e.payload->>'reporte_id' = r.id
+         AND e.payload->>'estado_anterior' = 'received'
+       ORDER BY e.occurred_at ASC LIMIT 1) - r.created_at
+    )) / 3600.0 AS horas
+    FROM reportes r
+    WHERE r.nodo_id = (SELECT id FROM nodos WHERE key = ${nodoKey})
+      AND r.is_synthetic = false AND r.estado <> 'descartado' AND r.estado <> 'received'`)) as RespuestaRow[];
+  const horasRespuesta = respuestaRows
+    .map((x) => x.horas)
+    .filter((h): h is number => h !== null && h >= 0)
+    .sort((a, b) => a - b);
+  const medianaPrimeraRespuestaHoras =
+    horasRespuesta.length >= 5
+      ? horasRespuesta.length % 2 === 1
+        ? horasRespuesta[(horasRespuesta.length - 1) / 2]
+        : (horasRespuesta[horasRespuesta.length / 2 - 1] + horasRespuesta[horasRespuesta.length / 2]) / 2
+      : null;
+
   const snapshots: KpiSnapshot[] = [
     { nodo_key: nodoKey, kpi_key: 'subnodos_total', valor: subnodos.length, detalles: {} },
     { nodo_key: nodoKey, kpi_key: 'subnodos_por_distrito', valor: suma(porDistrito), detalles: porDistrito },
@@ -552,6 +606,21 @@ export async function recomputeKpisForNode(nodoKey: string): Promise<KpiSnapshot
         tramos_community_validated: porEstadoTramosAcc['community_validated'] ?? 0,
         tramos_verified: porEstadoTramosAcc['verified'] ?? 0,
       },
+    },
+    // ─── #703 (épica #685): set v4 — nodo testigo ───
+    {
+      nodo_key: nodoKey,
+      kpi_key: 'participantes_con_aporte',
+      // ADR-069: debajo de k=5 → insuficiente_datos (null ≠ 0, R15).
+      valor: participantesConAporte,
+      detalles: { participantes: participantesRaw, k_minimo: 5 },
+    },
+    {
+      nodo_key: nodoKey,
+      kpi_key: 'mediana_primera_respuesta_horas',
+      // Mediana de gestión (R5): sin transiciones suficientes → null (R15).
+      valor: medianaPrimeraRespuestaHoras,
+      detalles: { con_primera_respuesta: horasRespuesta.length },
     },
     // ─── LIC-DLUI LIC-R8 (#451): DL-13 — avisos de comunicación con fuente ───
     {
