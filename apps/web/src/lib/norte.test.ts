@@ -24,10 +24,11 @@ describe('M-NORTE v0.1 (épica #685, #694)', () => {
     }
   });
 
-  it('CADENAS: la lección del ajo queda unverified sin fuente con URL (R15)', () => {
-    expect(CADENAS.ha_antes).toContain('unverified');
-    expect(CADENAS.ha_despues).toContain('unverified');
-    expect(CADENAS.estado_evidencia).toBe('unverified');
+  it('CADENAS: la lección del ajo queda verificada con fuente y URL (ingesta)', () => {
+    expect(CADENAS.ha_antes).toContain('verificada');
+    expect(CADENAS.ha_despues).toContain('verificada');
+    expect(CADENAS.estado_evidencia).toBe('verificada');
+    expect(CADENAS.fuente?.enlace).toMatch(/^https:\/\/www\.canal13sanjuan\.com\//);
     expect(CADENAS.observatorios).toBeNull();
   });
 
@@ -45,14 +46,14 @@ describe('M-NORTE v0.1 (épica #685, #694)', () => {
     expect(SISMO.vacio).toBe('sin_fuente_ingestada');
   });
 
-  it('VIA: anclas 2026 — RN 20 verificada con 2 enlaces; CAF unverified sin URL oficial', () => {
+  it('VIA: anclas 2026 — RN 20 y CAF verificadas con enlace', () => {
     expect(VIA.length).toBe(3);
     expect(VIA[0].estado_evidencia).toBe('verificada');
     expect(VIA[0].fuente?.enlace).toMatch(/^https:\/\/elsoldesanjuan\.com\.ar\//);
     expect(VIA[1].estado_evidencia).toBe('verificada');
     expect(VIA[1].fuente?.enlace).toMatch(/^https:\/\/www\.diariodecuyo\.com\.ar\//);
-    expect(VIA[2].estado_evidencia).toBe('unverified');
-    expect(VIA[2].fuente).toBeNull();
+    expect(VIA[2].estado_evidencia).toBe('verificada');
+    expect(VIA[2].fuente?.enlace).toMatch(/^https:\/\/www\.losandes\.com\.ar\//);
     expect(VIA[2].alcance).toContain('160 M');
   });
 

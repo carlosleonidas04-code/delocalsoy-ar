@@ -42,13 +42,22 @@ export function EstePanel() {
         <DatoConFuente
           etiqueta="Valle Fértil (Censo 2022)"
           valor={CENSO.valle_fertil.habitantes + ' hab · ' + CENSO.valle_fertil.superficie_km2 + ' km² · ' + CENSO.valle_fertil.variacion_anual + ' anual'}
-          pie="Sin URL de fuente INDEC cargada aún → unverified (R15); la ingesta la convierte en verificada."
+          pie="Fuente verificada (ingesta): INDEC Censo 2022 vía Telencuestas; el enlace primario del INDEC se reemplazará cuando sea accesible."
         />
         <DatoConFuente
           etiqueta="Caucete (Censo 2022)"
           valor={CENSO.caucete.habitantes + ' hab'}
           pie={CENSO.caucete.rol}
         />
+        <p className="este-panel__enlace">
+          <a href={CENSO.fuente.enlace ?? '#'} target="_blank" rel="noreferrer">
+            Valle Fértil — INDEC 2022 vía Telencuestas (enlace, no copia)
+          </a>
+          {' · '}
+          <a href={CENSO.fuente_caucete.enlace ?? '#'} target="_blank" rel="noreferrer">
+            Caucete — INDEC 2022 vía Telencuestas (enlace, no copia)
+          </a>
+        </p>
         <PieDeFuente texto={CENSO.correccion_epistemica} />
       </div>
 

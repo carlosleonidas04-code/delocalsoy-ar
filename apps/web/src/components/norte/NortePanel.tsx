@@ -41,7 +41,7 @@ export function NortePanel() {
           valor={CADENAS.ha_antes + ' → ' + CADENAS.ha_despues}
           pie={CADENAS.leccion}
         />
-        <PieDeFuente texto="Sin fuente primaria con URL cargada aún → unverified (R15); la ingesta la convierte en verificada." />
+        <PieDeFuente texto="Fuente verificada (ingesta): Canal 13 San Juan, 26/08/2026 — Cámara de Ajeros; enlace, no copia (D3)." />
       </div>
 
       <div className="norte-panel__seccion">
@@ -84,6 +84,10 @@ export function NortePanel() {
           {' · '}
           <a href={VIA[1].fuente?.enlace ?? '#'} target="_blank" rel="noreferrer">
             Diario de Cuyo 06/10/2026 (enlace, no copia)
+          </a>
+          {' · '}
+          <a href={VIA[2].fuente?.enlace ?? '#'} target="_blank" rel="noreferrer">
+            Los Andes — crédito CAF RN 40 (enlace, no copia)
           </a>
         </p>
         <PieDeFuente texto={LIMITE_DE_ROL} />

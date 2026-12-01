@@ -28,10 +28,12 @@ describe('M-ESTE v0.1 (épica #685, #693)', () => {
     expect(CENSO.caucete.rol).toContain('más de 200 km');
   });
 
-  it('CENSO: fuente INDEC sin URL cargada → unverified (R15), jamás verificada de memoria', () => {
+  it('CENSO: fuente INDEC con enlaces Telencuestas verificadas (ingesta)', () => {
     expect(CENSO.fuente.organismo).toContain('INDEC');
-    expect(CENSO.fuente.enlace).toBeNull();
-    expect(CENSO.fuente.estado).toBe('unverified');
+    expect(CENSO.fuente.enlace).toMatch(/^https:\/\/telencuestas\.com\/censos-de-poblacion\/argentina\/2022\/san-juan\/valle-fertil$/);
+    expect(CENSO.fuente.estado).toBe('verificada');
+    expect(CENSO.fuente_caucete.enlace).toMatch(/^https:\/\/telencuestas\.com\/censos-de-poblacion\/argentina\/2022\/san-juan\/caucete$/);
+    expect(CENSO.fuente_caucete.estado).toBe('verificada');
   });
 
   it('CENSO_SERVICIOS: las 4 dimensiones nacen en vacío declarado (null ≠ 0)', () => {

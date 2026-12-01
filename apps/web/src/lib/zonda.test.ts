@@ -30,18 +30,32 @@ describe('M-ZONDA v0.1 (épica #685, #690)', () => {
     }
   });
 
-  it('VIGILANCIA: todo evento sin URL de fuente primaria queda unverified (R15)', () => {
+  it('VIGILANCIA: evento con URL de fuente primaria → verificada; sin URL → unverified (R15)', () => {
     expect(VIGILANCIA_ZONDA.length).toBe(4);
     for (const e of VIGILANCIA_ZONDA) {
-      expect(e.estado).toBe('unverified');
-      if (e.fuente) expect(e.fuente.enlace).toBeNull();
+      if (e.fuente && e.fuente.enlace !== null) {
+        expect(e.estado).toBe('verificada');
+        expect(e.fuente.enlace).toMatch(/^https:\/\//);
+      } else {
+        expect(e.estado).toBe('unverified');
+      }
     }
   });
 
-  it('VIGILANCIA: la alerta SMN lleva fecha declarada y detalle con la cautela', () => {
+  it('VIGILANCIA: la alerta SMN lleva fecha declarada, enlace y detalle con la cautela', () => {
     const alerta = VIGILANCIA_ZONDA[0];
     expect(alerta.fecha).toBe('2026-11-03');
-    expect(alerta.detalle).toContain('R15');
+    expect(alerta.estado).toBe('verificada');
+    expect(alerta.fuente?.enlace).toMatch(/^https:\/\//);
+    expect(alerta.detalle).toContain('56/26');
+  });
+
+  it('VIGILANCIA: Angaco sigue unverified por re-contraste declarado (R15)', () => {
+    const angaco = VIGILANCIA_ZONDA[3];
+    expect(angaco.titulo).toContain('Angaco');
+    expect(angaco.estado).toBe('unverified');
+    expect(angaco.fuente).toBeNull();
+    expect(angaco.detalle).toContain('Re-contraste declarado');
   });
 
   it('CAUSA_ANTROPICA: caso docente sin expediente ingerido y jamás señala personas', () => {

@@ -71,7 +71,7 @@ export function AndesPanel() {
         <DatoConFuente
           etiqueta="Referencia normativa"
           valor={BANCO.referencia_normativa}
-          pie="URL a la fuente oficial se carga en el slice de ingesta — unverified (R15)."
+          pie="Fuente oficial verificada (ingesta): InfoLEG — sancionada el 30/09/2010, promulgada de hecho el 28/10/2010."
         />
         <DatoConFuente
           etiqueta="Capa nivo-glaciológica ingerida"
