@@ -45,14 +45,23 @@ export const CENSO = {
     habitantes: '44.047',
     rol: 'cabecera de servicio más cercana a más de 200 km',
   },
-  /** Fuente INDEC Censo 2022: sin URL cargada aún → unverified (R15);
-   * la ingesta la convierte en verificada. */
+  /** Fuente INDEC Censo 2022 (ingesta): enlaces de la fuente secundaria
+   * que presenta los resultados oficiales (Telencuestas), un enlace por
+   * departamento; nota del dato oficial INDEC. El enlace primario del INDEC
+   * se reemplazará cuando sea accesible. */
   fuente: {
-    organismo: 'INDEC — Censo Nacional de Población, Hogares y Viviendas 2022',
-    titulo: 'Resultados por departamento (San Juan)',
+    organismo: 'INDEC — Censo Nacional de Población, Hogares y Viviendas 2022 (vía Telencuestas)',
+    titulo: 'Resultados por departamento: Valle Fértil (San Juan)',
     fecha: '2022-05-18',
-    enlace: null,
-    estado: 'unverified',
+    enlace: 'https://telencuestas.com/censos-de-poblacion/argentina/2022/san-juan/valle-fertil',
+    estado: 'verificada',
+  } as { organismo: string; titulo: string; fecha: string; enlace: string | null; estado: 'verificada' | 'unverified' },
+  fuente_caucete: {
+    organismo: 'INDEC — Censo Nacional de Población, Hogares y Viviendas 2022 (vía Telencuestas)',
+    titulo: 'Resultados por departamento: Caucete (San Juan)',
+    fecha: '2022-05-18',
+    enlace: 'https://telencuestas.com/censos-de-poblacion/argentina/2022/san-juan/caucete',
+    estado: 'verificada',
   } as { organismo: string; titulo: string; fecha: string; enlace: string | null; estado: 'verificada' | 'unverified' },
 } as const;
 

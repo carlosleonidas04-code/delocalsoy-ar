@@ -66,33 +66,33 @@ export interface ProyectoMinero {
   nombre: string;
   estado_declarado: string;
   fecha_estado: string;
-  /** Sin URL de fuente primaria cargada → unverified (R15); completar URLs
-   * es del slice de ingesta. */
+  /** Con URL de fuente primaria cargada → verificada; sin URL → unverified
+   * (R15). URLs cargadas en el slice de ingesta. */
   fuente: FuenteAndes | null;
-  estado_evidencia: 'unverified';
+  estado_evidencia: 'verificada' | 'unverified';
 }
 
 export const MINERIA: readonly ProyectoMinero[] = [
   {
     nombre: 'El Pachón',
     estado_declarado: '21.246 m avanzados / 53 pozos, campaña 2025-2026',
-    fecha_estado: '2026-01-01',
-    fuente: null,
-    estado_evidencia: 'unverified',
+    fecha_estado: '2026-07-08',
+    fuente: { organismo: 'Glencore Pachón — comunicados de prensa', titulo: 'Glencore Pachón finalizó su campaña 2025-2026 con importantes hitos', fecha: '2026-07-08', enlace: 'https://www.elpachon.com.ar/publicaciones/comunicados-de-prensa/20260708-glencore-pachon-finalizo-su-campana-2025-2026-con-importantes-hitos', estado: 'verificada' } as FuenteAndes,
+    estado_evidencia: 'verificada',
   },
   {
     nombre: 'Veladero',
-    estado_declarado: 'producción -45% en 3T 2026',
-    fecha_estado: '2026-01-01',
-    fuente: null,
-    estado_evidencia: 'unverified',
+    estado_declarado: 'producción -45% en 3T 2026 (54.000 oz vs 98.000 oz; costos +93%)',
+    fecha_estado: '2026-11-11',
+    fuente: { organismo: 'Red Minera (San Juan)', titulo: 'La nieve le costó a Veladero el 45% de su oro', fecha: '2026-11-11', enlace: 'https://www.redminera.com.ar/noticias/la-nieve-le-costo-a-veladero-el-45-de-su-oro', estado: 'verificada' } as FuenteAndes,
+    estado_evidencia: 'verificada',
   },
   {
     nombre: 'Gualcamayo',
     estado_declarado: 'del cierre a la reconversión (RIGI)',
-    fecha_estado: '2026-01-01',
-    fuente: null,
-    estado_evidencia: 'unverified',
+    fecha_estado: '2026-09-21',
+    fuente: { organismo: 'Minería y Desarrollo', titulo: 'A tres años del giro en Gualcamayo: del plan de cierre a la reconversión bajo el RIGI', fecha: '2026-09-21', enlace: 'https://www.mineriaydesarrollo.com/noticias/2026/09/21/26683-a-tres-anos-del-giro-en-gualcamayo-del-plan-de-cierre-a-la-reconversion-bajo-el-rigi', estado: 'verificada' } as FuenteAndes,
+    estado_evidencia: 'verificada',
   },
 ] as const;
 
@@ -107,15 +107,15 @@ export const BANCO = {
    * clave — jamás datos duplicados ni capas gemelas. */
   dueños: ['M-ANDES (corredor andino)', 'M-CLIMA (banco de agua)'],
   regla_cruce: 'Una sola capa nivo-glaciológica: M-ANDES y M-CLIMA la comparten con dos dueños declarados; el cruce es por clave, sin duplicar datos.',
-  /** Ley 26.639 (2008) como referencia normativa; URL a fuente oficial se
-   * carga en el slice de ingesta → unverified (R15). */
+  /** Ley 26.639 como referencia normativa; fuente oficial cargada (slice
+   * de ingesta): sancionada el 30/09/2010, promulgada de hecho el 28/10/2010. */
   referencia_normativa: 'Ley 26.639 — Régimen de Presupuestos Mínimos de Preservación de Glaciares y del Ambiente Periglacial',
   fuente_normativa: {
-    organismo: 'Ley 26.639 (InfoLEG)',
+    organismo: 'Ley 26.639 (InfoLEG — texto oficial)',
     titulo: 'Preservación de glaciares y del ambiente periglacial',
-    fecha: '2008-10-30',
-    enlace: null,
-    estado: 'unverified',
+    fecha: '2010-09-30',
+    enlace: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/170000-174999/174117/texact.htm',
+    estado: 'verificada',
   } as FuenteAndes,
   capa_ingerida: null,
   vacio: 'sin_fuente_ingestada',

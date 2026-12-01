@@ -30,10 +30,11 @@ export const NODOS_NORTE: readonly NodoNorte[] = [
 
 export const CADENAS = {
   titulo: 'Crisis de cadenas (lección del ajo)',
-  leccion: 'El ajo pasó de 2.000 a 700 ha sembradas: la crisis de una cadena golpea a toda la microrregión. Sin fuente primaria con URL cargada aún → unverified (R15); la ingesta la convierte en verificada.',
-  ha_antes: '2.000 ha (unverified)',
-  ha_despues: '700 ha (unverified)',
-  estado_evidencia: 'unverified',
+  leccion: 'El ajo pasó de 2.000 a 700 ha sembradas: la crisis de una cadena golpea a toda la microrregión. Fuente primaria con URL cargada (slice de ingesta): Canal 13 San Juan, 26/08/2026 — Cámara de Ajeros, con la semilla como obstáculo.',
+  ha_antes: '2.000 ha (verificada)',
+  ha_despues: '700 ha (verificada)',
+  estado_evidencia: 'verificada',
+  fuente: { organismo: 'Canal 13 San Juan', titulo: 'Ajo en San Juan: de 2.000 hectáreas a 700 y la explicación detrás de la fuerte caída', fecha: '2026-08-26', enlace: 'https://www.canal13sanjuan.com/economia/ajo-en-san-juan--de-2-000-hectareas-a-700-y-la-explicacion-detras-de-la-fuerte-caida_a6a8f5b69c15f31d9faae1c31', estado: 'verificada' },
   observatorios: null,
   vacio: 'sin_fuente_ingestada',
 } as const;
@@ -104,9 +105,9 @@ export const VIA: readonly ObraVial[] = [
   },
   {
     nombre: 'Crédito CAF para RN 40',
-    alcance: 'USD 160 M para 50 km de RN 40',
-    fuente: null,
-    estado_evidencia: 'unverified',
+    alcance: 'USD 160 M para ~50 km de RN 40 (doble calzada, dos carriles por sentido; ahorro proyectado USD 12 M/año)',
+    fuente: { organismo: 'Los Andes', titulo: 'CAF aprobó un crédito de USD 160 millones para transformar la Ruta 40 de San Juan', fecha: '2026-10-02', enlace: 'https://www.losandes.com.ar/economia/caf-aprobo-un-credito-usd-160-millones-transformar-la-ruta-40-san-juan-n6008758', estado: 'verificada' },
+    estado_evidencia: 'verificada',
     regla: 'se enlaza la fuente oficial cuando ingrese; jamás se anticipa habilitación',
   },
 ] as const;

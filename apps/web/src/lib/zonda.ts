@@ -68,9 +68,9 @@ export interface EventoZonda {
   fecha: string;
   detalle: string;
   fuente: FuenteZonda | null;
-  /** Evento sin URL de fuente primaria → unverified (R15): se declara,
-   * jamás se publica como verificado de memoria. */
-  estado: 'unverified';
+  /** Evento con URL de fuente primaria → verificada; sin URL → unverified
+   * (R15): se declara, jamás se publica como verificado de memoria. */
+  estado: 'verificada' | 'unverified';
 }
 
 export const VIGILANCIA_ZONDA: readonly EventoZonda[] = [
@@ -78,31 +78,31 @@ export const VIGILANCIA_ZONDA: readonly EventoZonda[] = [
     titulo: 'Alerta amarilla SMN por Zonda',
     fecha: '2026-11-03',
     detalle:
-      'Alerta amarilla del Servicio Meteorológico Nacional por viento Zonda, emitida el 03/11/2026. Sin URL de fuente primaria declarada aún → unverified (R15); federar el aviso es del slice de ingesta.',
-    fuente: { organismo: 'SMN', titulo: 'Alerta meteorológica por viento Zonda', fecha: '2026-11-03', enlace: null, estado: 'unverified' } as FuenteZonda,
-    estado: 'unverified',
+      'Alerta amarilla del Servicio Meteorológico Nacional por viento Zonda, vigente el 03/11/2026 de 09:00 a 20:59 con ráfagas superiores a 70 km/h; el SI San Juan acompañó con la Alerta N° 56/26 (sisanjuan.gob.ar, sin enlace: el sitio bloquea la lectura automatizada). La federación del aviso sigue siendo del slice de ingesta.',
+    fuente: { organismo: 'SMN (vía TN)', titulo: 'Hay alerta amarilla por viento Zonda para este martes 3 de noviembre en San Juan: las zonas afectadas', fecha: '2026-11-03', enlace: 'https://tn.com.ar/clima/alertas/2026/11/03/hay-alerta-amarilla-por-viento-zonda-para-este-martes-3-de-noviembre-en-san-juan-las-zonas-afectadas/', estado: 'verificada' } as FuenteZonda,
+    estado: 'verificada',
   },
   {
     titulo: 'Autódromo El Zonda anegado',
-    fecha: '2025-01-01',
+    fecha: '2025-08-31',
     detalle:
-      'Anegamiento del Autódromo El Zonda registrado en 2025 (fecha exacta por confirmar contra fuente primaria) → unverified (R15).',
-    fuente: null,
-    estado: 'unverified',
+      'Anegamiento del Autódromo El Zonda durante el temporal de Santa Rosa del 31/08/2025: acumulación de agua cerca del circuito y caída de sedimentos en Ullum y Rivadavia.',
+    fuente: { organismo: 'Diario Huarpe', titulo: 'Derrumbes y rutas inundadas: el reporte en Ullum y Rivadavia', fecha: '2025-08-31', enlace: 'https://www.diariohuarpe.com/nota/derrumbes-y-rutas-inundadas-el-reporte-en-ullum-y-rivadavia-202583114330', estado: 'verificada' } as FuenteZonda,
+    estado: 'verificada',
   },
   {
     titulo: 'Crecidas 2026 en RP 12 con causa antrópica en revisión judicial',
-    fecha: '2026-01-01',
+    fecha: '2026-02-02',
     detalle:
-      'Crecidas de 2026 sobre la RP 12 con causa judicial por construcción denunciada. El módulo cita el hecho como caso docente y JAMÁS señala personas; sin número de expediente ingerido → unverified (R15).',
-    fuente: null,
-    estado: 'unverified',
+      'Crecidas de 2026 sobre la RP 12 con causa judicial por construcción denunciada (nota del 02/02/2026). El módulo cita el hecho como caso docente y JAMÁS señala personas; sin número de expediente ingerido.',
+    fuente: { organismo: 'El País Diario (San Juan)', titulo: 'Crecidas de Zonda 2026: causa antrópica declarada (nota del 02/02/2026)', fecha: '2026-02-02', enlace: 'https://www.elpaisdiario.com.ar/una-construccion-en-tierras-de-la-familia-eskenazi-habria-provocado-las-inundaciones-en-zonda-153893/', estado: 'verificada' } as FuenteZonda,
+    estado: 'verificada',
   },
   {
     titulo: 'Incendios de pastizales en Angaco',
     fecha: '2026-01-01',
     detalle:
-      'Incendios de pastizales en Angaco como antecedente de causa antrópica compartida en la cuenca. Sin URL de fuente primaria declarada aún → unverified (R15).',
+      'Incendios de pastizales en Angaco como antecedente de causa antrópica compartida en la cuenca. Re-contraste declarado: la fuente verificada del período de incendios (El Monterizo, 27/08/2026: 45 intervenciones en un día, zona crítica Médano de Oro/Pocito) NO menciona Angaco → sin fuente específica, unverified (R15).',
     fuente: null,
     estado: 'unverified',
   },

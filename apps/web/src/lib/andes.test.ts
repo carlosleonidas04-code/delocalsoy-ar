@@ -31,12 +31,23 @@ describe('M-ANDES v0.1 (épica #685, #692)', () => {
     expect(PATRIMONIO.capa_federada).toBe('sin_fuente_ingestada');
   });
 
-  it('MINERIA: 3 proyectos declarados, todos unverified sin URL cargada (R15)', () => {
+  it('MINERIA: 3 proyectos declarados; con URL → verificada, sin URL → unverified (R15)', () => {
     expect(MINERIA.length).toBe(3);
     for (const p of MINERIA) {
-      expect(p.fuente).toBeNull();
-      expect(p.estado_evidencia).toBe('unverified');
+      if (p.fuente && p.fuente.enlace !== null) {
+        expect(p.estado_evidencia).toBe('verificada');
+        expect(p.fuente.enlace).toMatch(/^https:\/\//);
+      } else {
+        expect(p.estado_evidencia).toBe('unverified');
+      }
       expect(p.estado_declarado.length).toBeGreaterThan(5);
+    }
+  });
+
+  it('MINERIA: los 3 proyectos quedaron verificadas con fuente y fecha (ingesta)', () => {
+    for (const p of MINERIA) {
+      expect(p.fuente?.estado).toBe('verificada');
+      expect(p.fuente?.enlace).toMatch(/^https:\/\//);
     }
   });
 
@@ -52,10 +63,11 @@ describe('M-ANDES v0.1 (épica #685, #692)', () => {
     expect(BANCO.vacio).toBe('sin_fuente_ingestada');
   });
 
-  it('BANCO: Ley 26.639 citada como referencia normativa, unverified sin URL (R15)', () => {
+  it('BANCO: Ley 26.639 con fuente oficial InfoLEG verificada (ingesta)', () => {
     expect(BANCO.referencia_normativa).toContain('26.639');
-    expect(BANCO.fuente_normativa.enlace).toBeNull();
-    expect(BANCO.fuente_normativa.estado).toBe('unverified');
+    expect(BANCO.fuente_normativa.enlace).toMatch(/^https:\/\/servicios\.infoleg\.gob\.ar\//);
+    expect(BANCO.fuente_normativa.estado).toBe('verificada');
+    expect(BANCO.fuente_normativa.fecha).toBe('2010-09-30');
   });
 
   it('v0.1 sin ingesta de servidor (declaración del módulo)', () => {
