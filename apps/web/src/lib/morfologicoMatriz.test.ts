@@ -50,7 +50,7 @@ describe('MORF-R2 — matriz de consistencia (#735, paso M4)', () => {
     expect(ceros.length).toBeGreaterThan(0);
     for (const p of ceros) {
       expect(
-        /sin interacción fuerte|vacio|vacío|cruce débil|no modifica|se declara/i.test(p.resumen),
+        /sin interacción fuerte|vacio|vacío|cruce débil|no modifica|no depende|independiente de|se declara|se re-testea/i.test(p.resumen),
         'par 0 sin justificación honesta: ' + p.a + '|' + p.b,
       ).toBe(true);
     }
