@@ -135,7 +135,7 @@ export const PROXIMA_REVISION =
 
 /** Dimensiones que al menos un evento contrasta (verificación de cobertura). */
 export function dimensionesSinEvento(): string[] {
-  const cubiertas = new Set<string>(EVENTOS_REVISION.flatMap((e) => e.contrasa));
+  const cubiertas = new Set<string>(EVENTOS_REVISION.flatMap((e) => e.contrasta));
   return DIMENSIONES.filter((d) => !cubiertas.has(d.key)).map((d) => d.key);
 }
 
