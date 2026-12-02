@@ -58,6 +58,7 @@ import {
   type VisibilidadActivo,
   type EstadoComercio,
   type ActivoResumen,
+  type AcreditacionPractica,
 } from '../../lib/artefactoA3';
 
 const NODOS = ['capital', 'caucete', 'iglesia'] as const;
@@ -145,6 +146,7 @@ function A3GestorAdmin() {
       <ModeracionOportunidades cliente={cliente} caps={caps} />
       <CustodiaPatrimonial cliente={cliente} caps={caps} />
       <FuentesEIngestas cliente={cliente} caps={caps} />
+      <AcreditarPractica cliente={cliente} caps={caps} />
       <KpisNodo cliente={cliente} />
 
       <h3>Sin conectar aún</h3>
@@ -1564,6 +1566,161 @@ function KpisNodo({ cliente }: { cliente: ClienteA3 }) {
             ))}
           </ul>
         ))}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Sección: acreditar práctica territorial (OP-R2, #727, épica #724)   */
+/* ------------------------------------------------------------------ */
+
+function AcreditarPractica({ cliente, caps }: PropsSeccion) {
+  const [codigoCuenta, setCodigoCuenta] = useState('');
+  const [mandato, setMandato] = useState('');
+  const [referenteNombre, setReferenteNombre] = useState('');
+  const [consentimiento, setConsentimiento] = useState(false);
+  const [referenciaExterna, setReferenciaExterna] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [exito, setExito] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const enviar = async (evento: FormEvent) => {
+    evento.preventDefault();
+    setError(null);
+    setExito(null);
+    if (!caps.puedeAcreditarPractica) {
+      setError('la acreditación de práctica es un acto del admin de plataforma (patrón decision_dh)');
+      return;
+    }
+    // Validación front con mensajes genéricos: sin eco del valor ingresado.
+    if (codigoCuenta.trim().length < 10) {
+      setError('indicá el código de cuenta del vecino (mínimo 10 caracteres)');
+      return;
+    }
+    const mandatoLimpio = mandato.trim();
+    if (mandatoLimpio.length < 10 || mandatoLimpio.length > 300) {
+      setError('el mandato (resolución de la DH) requiere entre 10 y 300 caracteres');
+      return;
+    }
+    const nombreLimpio = referenteNombre.trim();
+    if (nombreLimpio !== '' && (nombreLimpio.length < 3 || nombreLimpio.length > 120)) {
+      setError('el nombre del referente comunitario requiere entre 3 y 120 caracteres');
+      return;
+    }
+    if (nombreLimpio !== '' && !consentimiento) {
+      setError('nombrar al referente comunitario exige su consentimiento confirmado (ADR-027)');
+      return;
+    }
+    const referenciaLimpia = referenciaExterna.trim();
+    if (referenciaLimpia !== '' && (referenciaLimpia.length < 3 || referenciaLimpia.length > 160)) {
+      setError('la referencia externa requiere entre 3 y 160 caracteres, o dejarla vacía');
+      return;
+    }
+    const payload: AcreditacionPractica = {
+      usuario_id: codigoCuenta.trim(),
+      mandato: mandatoLimpio,
+      referente: {
+        rol: 'REFERENTE_COMUNITARIO',
+        ...(nombreLimpio !== '' ? { nombre: nombreLimpio } : {}),
+        consentimiento_confirmado: consentimiento,
+      },
+      ...(referenciaLimpia !== '' ? { referencia_externa: referenciaLimpia } : {}),
+    };
+    setEnviando(true);
+    try {
+      const r = await cliente.acreditarPractica(payload);
+      setExito(
+        'práctica acreditada — sello practica.acreditada emitido' +
+          (typeof r.practica_acreditada_en === 'string'
+            ? ' (' + r.practica_acreditada_en + ')'
+            : '')
+      );
+      // El mandato NUNCA se muestra ni se conserva: se limpia al terminar.
+      setMandato('');
+      setCodigoCuenta('');
+      setReferenteNombre('');
+      setConsentimiento(false);
+      setReferenciaExterna('');
+    } catch (err) {
+      setError(mensajeError(err));
+      // Sin eco del valor: el mandato se limpia también en error.
+      setMandato('');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-label="Acreditar práctica territorial">
+      <h3>Acreditar práctica territorial (SOLO admin)</h3>
+      <p>
+        Sello <code>practica.acreditada</code> sobre la cuenta ciudadana (patrón AR1, no es un
+        rol): habilita el canal de relevamientos con evidencia obligatoria (compuerta DL-7).
+        El mandato NUNCA se muestra ni se guarda: la plataforma solo conserva su huella.
+      </p>
+      {exito !== null && <p role="status" aria-live="polite">{exito}</p>}
+      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
+      {caps.puedeAcreditarPractica ? (
+        <form onSubmit={(evento: FormEvent) => void enviar(evento)}>
+          <p>
+            <label htmlFor="acred-codigo">Código de cuenta del vecino (se lo pasa desde Mi cuenta)</label>{' '}
+            <input
+              id="acred-codigo"
+              value={codigoCuenta}
+              onChange={(e) => setCodigoCuenta(e.target.value)}
+              autoComplete="off"
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="acred-mandato">Mandato — resolución de la DH (10 a 300 caracteres, nunca se muestra)</label>
+            <br />
+            <textarea
+              id="acred-mandato"
+              value={mandato}
+              onChange={(e) => setMandato(e.target.value)}
+              autoComplete="off"
+              rows={4}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="acred-consent">El referente comunitario confirma su consentimiento</label>{' '}
+            <input
+              id="acred-consent"
+              type="checkbox"
+              checked={consentimiento}
+              onChange={(e) => setConsentimiento(e.target.checked)}
+            />
+          </p>
+          <p>
+            <label htmlFor="acred-referente">Nombre del referente comunitario (opcional, SOLO con consentimiento)</label>{' '}
+            <input
+              id="acred-referente"
+              value={referenteNombre}
+              onChange={(e) => setReferenteNombre(e.target.value)}
+              autoComplete="off"
+            />
+          </p>
+          <p>
+            <label htmlFor="acred-referencia">Referencia externa (opcional)</label>{' '}
+            <input
+              id="acred-referencia"
+              value={referenciaExterna}
+              onChange={(e) => setReferenciaExterna(e.target.value)}
+              autoComplete="off"
+            />
+          </p>
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'acreditando…' : 'acreditar práctica'}
+          </button>
+        </form>
+      ) : (
+        <p>
+          La acreditación de práctica exige sesión de admin de plataforma — la API es la
+          compuerta (403 real, nada simulado).
+        </p>
+      )}
     </section>
   );
 }

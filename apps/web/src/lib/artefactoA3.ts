@@ -78,7 +78,8 @@ export type ComponenteA3Id =
   | 'kpis_nodo'
   | 'corroboracion_fichas'
   | 'cola_pendientes'
-  | 'alcance_por_nodo';
+  | 'alcance_por_nodo'
+  | 'acreditar_practica';
 
 export type EstadoComponente = 'en_main' | 'en_rama' | 'propuesto';
 
@@ -160,7 +161,15 @@ export const COMPONENTES_A3: readonly ComponenteA3[] = [
     resumen: 'NODE_SCOPE_FORBIDDEN: un gestor de Caucete no modera Capital — diseño lote-2, a ratificar (◇).',
     estado: 'propuesto',
     traza: 'diseño lote-2 / #136 (trabado)',
+  },  {
+    id: 'acreditar_practica',
+    titulo: 'Acreditar práctica territorial (SOLO admin)',
+    resumen:
+      'POST /api/practicas/acreditar: atributo practica_* sobre la cuenta ciudadana (Opción B, patrón AR1) + sello practica.acreditada SIN PII; el mandato NUNCA se muestra (solo su hash server-side).',
+    estado: 'en_main',
+    traza: 'LIC-DLUI LIC-R3 #452 / OP-R2 #727 (épica #724)',
   },
+
 ];
 
 /* ------------------------------------------------------------------ */
@@ -193,6 +202,7 @@ export const MATRIZ_PERMISOS_A3: Record<ComponenteA3Id, ColumnasPermisoA3> = {
   corroboracion_fichas: { moderador: 'moderar', gestor: null, custodio_territorial: null, admin: 'moderar', visitante: 'leer' },
   cola_pendientes: { moderador: 'moderar', gestor: null, custodio_territorial: null, admin: 'moderar', visitante: 'leer' },
   alcance_por_nodo: { moderador: null, gestor: null, custodio_territorial: null, admin: null, visitante: null },
+  acreditar_practica: { moderador: null, gestor: null, custodio_territorial: null, admin: 'administrar', visitante: null },
 };
 
 /* ------------------------------------------------------------------ */
@@ -212,6 +222,8 @@ export interface CapacidadesA3 {
   puedeModerar: boolean;
   /** Pipeline de ingestas (alta + avance): SOLO admin (decisión DH 2026-10-15). */
   puedeAdministrarIngestas: boolean;
+  /** OP-R2 (#727, épica #724): acreditación de práctica — SOLO admin. */
+  puedeAcreditarPractica: boolean;
 }
 
 const ES_MODERADOR: ReadonlyArray<RolObservable> = ['moderador', 'admin', 'admin_nodo', 'admin_hitub'];
@@ -226,6 +238,8 @@ export function capacidadesA3(estado: EstadoSesion): CapacidadesA3 {
       techoReqsMin: RATE_LIMIT_VISITANTE,
       puedeModerar: false,
       puedeAdministrarIngestas: false,
+    puedeAcreditarPractica: false,
+      puedeAcreditarPractica: false,
     };
   }
   if (estado.tipo === 'sesion') {
@@ -244,6 +258,7 @@ export function capacidadesA3(estado: EstadoSesion): CapacidadesA3 {
       techoReqsMin: techo,
       puedeModerar: ES_MODERADOR.includes(rol),
       puedeAdministrarIngestas: ES_ADMIN.includes(rol),
+      puedeAcreditarPractica: ES_ADMIN.includes(rol),
     };
   }
   return {
@@ -600,6 +615,20 @@ export type TransporteSesion = (
   init?: { method?: string; headers?: Record<string, string>; body?: string }
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
+/** OP-R2 (#727, épica #724): espejo EXACTO de PracticaAcreditacionSchema
+ * (contracts). El mandato viaja UNA vez y jamás se muestra ni se guarda en
+ * el front: la API solo persiste su hash sha256 truncado (Ley 25.326). */
+export interface AcreditacionPractica {
+  usuario_id: string;
+  mandato: string;
+  referente: {
+    rol: 'REFERENTE_COMUNITARIO';
+    nombre?: string;
+    consentimiento_confirmado: boolean;
+  };
+  referencia_externa?: string;
+}
+
 export interface ClienteA3 {
   // Bandeja de reportes (lectura pública SIN 'descartado' — hallazgo 4)
   reportesDeNodo(nodoKey: string): Promise<ReportePublico[]>;
@@ -638,6 +667,8 @@ export interface ClienteA3 {
   moderarActivo(activoId: string, estado: 'aprobado' | 'rechazado' | 'archivado', motivo?: string): Promise<ActivoResumen>;
   // Comercios (MK-2 en main): moderación POR ID — los propuestos NO son listables
   moderarComercio(comercioId: string, estado: EstadoComercio, justificacion: string): Promise<{ id: string; estado: string }>;
+  // OP-R2 (#727): acreditación de práctica (SOLO admin)
+  acreditarPractica(payload: AcreditacionPractica): Promise<Record<string, unknown>>;
 }
 
 export interface OpcionesClienteA3 {
@@ -652,6 +683,7 @@ export interface OpcionesClienteA3 {
   basePatrimonio?: string;
   baseFuentes?: string;
   baseComercios?: string;
+  basePracticas?: string;
 }
 
 interface Envelope {
@@ -870,6 +902,7 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
   const basePatrimonio: string = opts.basePatrimonio ?? '/api/patrimonio';
   const baseFuentes: string = opts.baseFuentes ?? '/api';
   const baseComercios: string = opts.baseComercios ?? '/api/comercios';
+  const basePracticas: string = opts.basePracticas ?? '/api/practicas';
 
   const llamar = async (
     ruta: string,
@@ -1196,6 +1229,47 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
     return { id: texto(crudo.id), estado: texto(crudo.estado) };
   };
 
+  /** OP-R2 (#727, épica #724): acreditación de práctica (SOLO admin).
+   * 201 → data · 400 zod/PII/cuenta-no-ciudadana · 401 · 403 · 404 · resto.
+   * Los mensajes vienen SOLO de la API: jamás se arma un texto con lo
+   * ingresado (sin eco del valor, R5). */
+  const acreditarPractica = async (
+    payload: AcreditacionPractica
+  ): Promise<Record<string, unknown>> => {
+    const res = await llamar(basePracticas + '/acreditar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headersToken() },
+      body: JSON.stringify(payload),
+    });
+    const cuerpo = await leerJson(res);
+    if (res.status === 201) {
+      if (!cuerpo.data || typeof cuerpo.data !== 'object') {
+        throw new ErrorA3('no_disponible', 'respuesta malformada de la acreditación');
+      }
+      return cuerpo.data as Record<string, unknown>;
+    }
+    const mensaje = texto(cuerpo.error);
+    if (res.status === 400) {
+      if (mensaje.includes('datos personales identificables')) {
+        throw new ErrorA3('pii', mensaje);
+      }
+      throw new ErrorA3('datos', mensaje || 'datos inválidos');
+    }
+    if (res.status === 401) {
+      throw new ErrorA3('credenciales', 'sesión no válida — iniciá sesión de nuevo');
+    }
+    if (res.status === 403) {
+      throw new ErrorA3('permiso', 'la acreditación de práctica exige rol admin');
+    }
+    if (res.status === 404) {
+      throw new ErrorA3('no_encontrado', mensaje || 'código de cuenta no encontrado');
+    }
+    if (res.status === 429) {
+      throw new ErrorA3('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)');
+    }
+    throw new ErrorA3('no_disponible', mensaje || 'HTTP ' + res.status);
+  };
+
   return {
     reportesDeNodo,
     historialReporte,
@@ -1216,5 +1290,6 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
     activosPropuestos,
     moderarActivo,
     moderarComercio,
+    acreditarPractica,
   };
 }
