@@ -214,6 +214,36 @@ export function MiCuenta() {
         ))}
       </ul>
 
+      {modo === 'jwt' && estado.tipo === 'sesion' && enSesion !== null && (
+        <div>
+          <h4>Código de cuenta (OP-R2, épica #724)</h4>
+          <p>
+            <code>{enSesion.id}</code>{' '}
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(enSesion.id)
+                  .then(() =>
+                    setAviso('código de cuenta copiado — pasáselo a la dirección de hito para acreditar tu práctica')
+                  )
+                  .catch(() => setAviso('no se pudo copiar automáticamente: copialo a mano'));
+              }}
+            >
+              copiar
+            </button>
+          </p>
+          <p>
+            práctica acreditada:{' '}
+            {enSesion.practica_acreditada === true
+              ? 'sí — podés cargar relevamientos con evidencia'
+              : enSesion.practica_acreditada === false
+                ? 'todavía no — la acredita la dirección de hito con tu código de cuenta'
+                : 'sin dato — actualizá la sesión para verlo (R15)'}
+          </p>
+        </div>
+      )}
+
       {estado.tipo === 'sesion' && enSesion !== null && enSesion.rol === 'visitante' && (
         <div>
           <h4>Lens visitante (solo lectura v0.2)</h4>
