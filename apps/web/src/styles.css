@@ -3257,3 +3257,28 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   gap: var(--space-3);
   font-size: 0.875rem;
 }
+
+
+/* ===== OP-R1 (épica #724): carcasa de producto en lenguaje de vecino.
+   SOLO tokens REF-R2 (R15: sin hex crudos). Bloque «qué es» de Inicio,
+   CTA de cabecera (target 44 px) y línea de estado del modelo federado. ===== */
+.inicio-que-es {
+  margin-bottom: var(--space-6);
+}
+
+.inicio-que-es p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.top-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+}
+
+.estado-modelo-federado {
+  margin: var(--space-3) 0 0;
+  font-size: 0.875rem;
+}

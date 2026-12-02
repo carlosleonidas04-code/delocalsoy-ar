@@ -1,5 +1,4 @@
 import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { AdminSovereigntyDashboard } from './components/AdminSovereigntyDashboard';
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
@@ -9,43 +8,25 @@ import { FederatedCompareView } from './components/FederatedCompareView';
 import { FederatedNodeDetailModal } from './components/FederatedNodeDetailModal';
 import { FederatedNodeExplorer } from './components/FederatedNodeExplorer';
 import { GmpQuotaBanner } from './components/GmpQuotaBanner';
-import { HeroBannerSection } from './components/HeroBannerSection';
-import { NodoCapitalDashboard } from './components/NodoCapitalDashboard';
-import { VialidadMovilidadPanel } from './components/VialidadMovilidadPanel';
 import { AtlasTerritorialPanel } from './components/AtlasTerritorialPanel';
 import { MapaLecturaPanel } from './components/MapaLecturaPanel';
-import { StageCapital215Dashboard } from './components/stage-capital/StageCapital215Dashboard';
-import { NodeTransitionNavigator } from './components/stage-vig/NodeTransitionNavigator';
-import { NodoValleDeIglesiaDashboard } from './components/stage-vig/NodoValleDeIglesiaDashboard';
 import { ShowcaseRecorridoPanel } from './components/ShowcaseRecorridoPanel';
 import { ServicioInformativoPanel } from './components/ServicioInformativoPanel';
 import { SyntheticModeWarningBanner } from './components/SyntheticModeWarningBanner';
 import { TerritoriosMap } from './components/TerritoriosMap';
 import { ItinerarioNodoPanel } from './components/ItinerarioNodoPanel';
 import { nodoKeyDesdeRuta } from './lib/nodosRuta';
+import {
+  PIE_PRODUCTO,
+  textoEstadoModeloFederado,
+  type EstadoModeloFederado,
+} from './lib/productoTexto';
 import { destinoDesdeHash, DESTINOS_IA, type DestinoIA } from './lib/navegacionIA';
 import { NavDestinos } from './components/NavDestinos';
 import { InicioNodoPanel } from './components/InicioNodoPanel';
+import { InicioQueEs } from './components/InicioQueEs';
 import { TerritorialPlatformHub } from './components/TerritorialPlatformHub';
 import { TopBarHeader } from './components/TopBarHeader';
-import { TraceabilityAndEvidenciasPanel } from './components/TraceabilityAndEvidenciasPanel';
-import { TransparenciaPanel } from './components/transparencia/TransparenciaPanel';
-import { LaboratorioGisPanel } from './components/laboratorioGis/LaboratorioGisPanel';
-import { CicloIVPanel } from './components/cicloIV/CicloIVPanel';
-import { AnaliticaBiPanel } from './components/analiticaBi/AnaliticaBiPanel';
-import { InteroperabilidadPanel } from './components/interoperabilidad/InteroperabilidadPanel';
-import { ClimaPanel } from './components/clima/ClimaPanel';
-import { AluvionPanel } from './components/aluvion/AluvionPanel';
-import { CuencasPanel } from './components/cuencas/CuencasPanel';
-import { MetroPanel } from './components/metro/MetroPanel';
-import { ZondaPanel } from './components/zonda/ZondaPanel';
-import { Rn150Panel } from './components/rn150/Rn150Panel';
-import { AndesPanel } from './components/andes/AndesPanel';
-import { EstePanel } from './components/este/EstePanel';
-import { NortePanel } from './components/norte/NortePanel';
-import { SurPanel } from './components/sur/SurPanel';
-import { WorkspacePanel } from './components/WorkspacePanel';
-import { MontajePlataforma } from './components/MontajePlataforma';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
 import {
   DataSourceHttpError,
@@ -392,10 +373,25 @@ export function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
+  // OP-R1 (épica #724): estado visible del modelo federado (patrón REF-R5) —
+  // sin fallo silencioso: cargando/ok/sin_datos/error se anuncian en Mapa.
+  const [modeloFederadoEstado, setModeloFederadoEstado] =
+    useState<EstadoModeloFederado>('cargando');
+  const [modeloFederadoMensaje, setModeloFederadoMensaje] =
+    useState<string | null>(null);
+
   const cargarModeloFederado = useCallback(async () => {
+    setModeloFederadoEstado('cargando');
+    setModeloFederadoMensaje(null);
     try {
       const res = await fetch('/api/modelo-federado');
-      if (!res.ok) return;
+      if (!res.ok) {
+        setModeloFederadoEstado('sin_datos');
+        setModeloFederadoMensaje(
+          'El modelo federado no está disponible en este servidor.',
+        );
+        return;
+      }
       const json = (await res.json()) as { success: boolean; data?: ModeloFederadoPayload };
       if (json.success && json.data) {
         setLayersByNode(json.data.layers ?? {});
@@ -414,9 +410,13 @@ export function App() {
         setOfflineFieldQueue(json.data.offlineFieldQueue ?? []);
         setAccreditedCustodians(json.data.accreditedCustodians ?? []);
         setTelemetryWebhooks(json.data.telemetryWebhooks ?? []);
+        setModeloFederadoEstado('ok');
+      } else {
+        setModeloFederadoEstado('sin_datos');
       }
     } catch {
-      // Mantiene el estado local si el endpoint opcional no responde
+      setModeloFederadoEstado('error');
+      setModeloFederadoMensaje('No se pudo consultar el modelo federado (error de red).');
     }
   }, []);
 
@@ -434,6 +434,130 @@ export function App() {
       } catch (err) {
         const normalizedErr =
           err instanceof Error ? err : new Error(String(err));
+/* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
+   import estático a lazy() — sus textos no viajan en el chunk inicial
+   que descarga el vecino. */
+const AdminSovereigntyDashboard = lazy(() =>
+  import('./components/AdminSovereigntyDashboard').then((m) => ({
+    default: m.AdminSovereigntyDashboard,
+  })),
+);
+const NodoCapitalDashboard = lazy(() =>
+  import('./components/NodoCapitalDashboard').then((m) => ({
+    default: m.NodoCapitalDashboard,
+  })),
+);
+const VialidadMovilidadPanel = lazy(() =>
+  import('./components/VialidadMovilidadPanel').then((m) => ({
+    default: m.VialidadMovilidadPanel,
+  })),
+);
+const StageCapital215Dashboard = lazy(() =>
+  import('./components/stage-capital/StageCapital215Dashboard').then((m) => ({
+    default: m.StageCapital215Dashboard,
+  })),
+);
+const NodeTransitionNavigator = lazy(() =>
+  import('./components/stage-vig/NodeTransitionNavigator').then((m) => ({
+    default: m.NodeTransitionNavigator,
+  })),
+);
+const NodoValleDeIglesiaDashboard = lazy(() =>
+  import('./components/stage-vig/NodoValleDeIglesiaDashboard').then((m) => ({
+    default: m.NodoValleDeIglesiaDashboard,
+  })),
+);
+const TraceabilityAndEvidenciasPanel = lazy(() =>
+  import('./components/TraceabilityAndEvidenciasPanel').then((m) => ({
+    default: m.TraceabilityAndEvidenciasPanel,
+  })),
+);
+const TransparenciaPanel = lazy(() =>
+  import('./components/transparencia/TransparenciaPanel').then((m) => ({
+    default: m.TransparenciaPanel,
+  })),
+);
+const LaboratorioGisPanel = lazy(() =>
+  import('./components/laboratorioGis/LaboratorioGisPanel').then((m) => ({
+    default: m.LaboratorioGisPanel,
+  })),
+);
+const CicloIVPanel = lazy(() =>
+  import('./components/cicloIV/CicloIVPanel').then((m) => ({
+    default: m.CicloIVPanel,
+  })),
+);
+const AnaliticaBiPanel = lazy(() =>
+  import('./components/analiticaBi/AnaliticaBiPanel').then((m) => ({
+    default: m.AnaliticaBiPanel,
+  })),
+);
+const InteroperabilidadPanel = lazy(() =>
+  import('./components/interoperabilidad/InteroperabilidadPanel').then((m) => ({
+    default: m.InteroperabilidadPanel,
+  })),
+);
+const ClimaPanel = lazy(() =>
+  import('./components/clima/ClimaPanel').then((m) => ({
+    default: m.ClimaPanel,
+  })),
+);
+const AluvionPanel = lazy(() =>
+  import('./components/aluvion/AluvionPanel').then((m) => ({
+    default: m.AluvionPanel,
+  })),
+);
+const CuencasPanel = lazy(() =>
+  import('./components/cuencas/CuencasPanel').then((m) => ({
+    default: m.CuencasPanel,
+  })),
+);
+const MetroPanel = lazy(() =>
+  import('./components/metro/MetroPanel').then((m) => ({
+    default: m.MetroPanel,
+  })),
+);
+const ZondaPanel = lazy(() =>
+  import('./components/zonda/ZondaPanel').then((m) => ({
+    default: m.ZondaPanel,
+  })),
+);
+const Rn150Panel = lazy(() =>
+  import('./components/rn150/Rn150Panel').then((m) => ({
+    default: m.Rn150Panel,
+  })),
+);
+const AndesPanel = lazy(() =>
+  import('./components/andes/AndesPanel').then((m) => ({
+    default: m.AndesPanel,
+  })),
+);
+const EstePanel = lazy(() =>
+  import('./components/este/EstePanel').then((m) => ({
+    default: m.EstePanel,
+  })),
+);
+const NortePanel = lazy(() =>
+  import('./components/norte/NortePanel').then((m) => ({
+    default: m.NortePanel,
+  })),
+);
+const SurPanel = lazy(() =>
+  import('./components/sur/SurPanel').then((m) => ({
+    default: m.SurPanel,
+  })),
+);
+const WorkspacePanel = lazy(() =>
+  import('./components/WorkspacePanel').then((m) => ({
+    default: m.WorkspacePanel,
+  })),
+);
+const MontajePlataforma = lazy(() =>
+  import('./components/MontajePlataforma').then((m) => ({
+    default: m.MontajePlataforma,
+  })),
+);
+
         setLastDataSourceError(normalizedErr);
         setTerritorios({
           status: 'error',
@@ -706,8 +830,10 @@ export function App() {
         onSelectThemeMode={setThemeMode}
       />
 
-      {/* Top Bar Contract: 3 zonas (Brand | 5 Nav links | 1 Primary Action) — extraída 1:1 a TopBarHeader (FE-DEUDA-02 #293, corte 6) */}
-      <TopBarHeader onSyncCore={sincronizarTodo} />
+      {/* OP-R1 (épica #724): cabecera en lenguaje de vecino — marca (→ #inicio)
+          + una sola acción primaria «Reportar» (→ #reportar). Sin jerga ni
+          acciones de laboratorio; la navegación de 5 destinos es NavDestinos. */}
+      <TopBarHeader />
 
       {/* REF-R3 (#636, épica REF #633): navegación de 5 destinos + entrada a
           Transparencia (#lab, guard intacto). Links de hash reales con
@@ -761,18 +887,14 @@ export function App() {
         className="container"
         style={{ display: showFullPageCockpit ? 'block' : 'none' }}
       >
-        {/* Hero / Síntesis Ejecutiva de Horizontes 1, 2, 3 y 4 en la Provincia de San Juan — extraída 1:1 a HeroBannerSection (FE-DEUDA-02 #293, corte 5) — REF-R3: destino Inicio */}
         {/* REF-R6 (#639, épica REF #633): Inicio como puerta del nodo — nodo
             actual, 3 acciones equivalentes y datos del observatorio con
             DatoConFuente (REF-R5). Montaje M0: 1 import + 1 mount. */}
         {destinoIA === 'inicio' && (
         <>
-          <HeroBannerSection
-            territoriosCount={territoriosItems.length}
-            spatialGeometriesCount={spatialGeometries.length}
-            lineageChainCount={lineageChain.length}
-            evidenciasOkCount={evidenciasOkCount}
-          />
+          {/* OP-R1 (épica #724): bloque «qué es» con texto de productoTexto
+              (fuente única editable por la DH) — sin portada de laboratorio. */}
+          <InicioQueEs />
           <InicioNodoPanel
             nodoKey={selectedNodeKey}
             nodo={territoriosItems.find((t) => t.key === selectedNodeKey) ?? null}
@@ -801,6 +923,16 @@ export function App() {
             territorios={territoriosItems}
             spatialGeometries={spatialGeometries}
           />
+          {/* OP-R1 (épica #724): estado del modelo federado visible en claro
+              (R5, sin fallo silencioso) — se anuncia en región de status. */}
+          <p
+            role="status"
+            aria-live="polite"
+            className="estado-modelo-federado"
+            data-state={modeloFederadoEstado}
+          >
+            {textoEstadoModeloFederado(modeloFederadoEstado, modeloFederadoMensaje)}
+          </p>
         </div>
         )}
 
@@ -1434,7 +1566,7 @@ export function App() {
         )}
 
         {/* 7. Estado de Integración API y Registro Maestro de Nodos Territoriales — extraída 1:1 a MasterRegistrySection (FE-DEUDA-02 #293, corte 21) */}
-        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <MasterRegistrySection
             health={health}
             territorios={territorios}
@@ -1459,7 +1591,7 @@ export function App() {
         {/* 8. Panel de exportación del workspace (WorkspacePanel): el mapa subió a la entrada del
             producto como #cartografia-entrada (INTER-TERR IT-R1 #610, épica #607) y el foco de
             geolocalización lo sigue ahí. */}
-        {destinoIA === 'mapa' && (effectiveDesignLens === 'all' ||
+        {isLabRoute && (effectiveDesignLens === 'all' ||
           effectiveDesignLens === 'lens_atlas_coco_baba' ||
           effectiveDesignLens === 'lens_sovereignty_fcm') && (
           <div id="cartografia-workspace">
@@ -1506,9 +1638,7 @@ export function App() {
             cada bloque con estado epistémico y fuente (R15). Regla M0: 1 import + 1 mount. */}
         {isLabRoute && <MontajePlataforma />}
         <footer>
-          <p>
-            DELocalSoy.AR · Horizontes 1, 2, 3 y 4 Consolidados · Monorepo Track A v7.2 (Vite + React + Express + PostGIS ST_Intersects + Ed25519 + Offline-First + HITUB)
-          </p>
+          <p>{PIE_PRODUCTO}</p>
         </footer>
 
         <FederatedNodeDetailModal
