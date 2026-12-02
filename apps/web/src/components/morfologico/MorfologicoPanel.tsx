@@ -29,6 +29,12 @@ import {
   REGLA_CONFIGURACIONES,
   estadosAnclados,
 } from '../../lib/morfologicoConfiguraciones';
+import {
+  EVENTOS_REVISION,
+  PROXIMA_REVISION,
+  REGLA_REJILLA,
+  REGISTRO_ACTUALIZACIONES,
+} from '../../lib/morfologicoRejilla';
 
 const ROTULO_EPISTEME: Record<Episteme, string> = {
   evidenciado: 'evidenciado',
@@ -43,7 +49,7 @@ export function MorfologicoPanel() {
   const nutrientes = DIMENSIONES.filter((d) => d.tipo === 'nutriente');
   return (
     <section id="morfologico" className="card morf-panel" data-state="ok">
-      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.3)</h2>
+      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.4)</h2>
       <p className="morf-panel__aviso" role="status" aria-live="polite">
         {SIN_INGESTA_DE_SERVIDOR}
       </p>
@@ -142,6 +148,31 @@ export function MorfologicoPanel() {
         </ul>
         <p className="morf-panel__aviso">{REGLA_CASCADA}</p>
         <PieDeFuente texto="Trazabilidad dimensional completa: cada configuración elige un estado de cada dimensión del campo, en el orden del diseño ratificado (anti-ranking). Las configuraciones se podan por consistencia con la matriz de cruces, jamás se ordenan por deseabilidad." />
+      </div>
+
+      <div className="morf-panel__seccion">
+        <h3>Rejilla viva: cuándo se revisa el campo</h3>
+        <p className="morf-panel__aviso">{REGLA_REJILLA}</p>
+        <ul className="morf-panel__datos">
+          {EVENTOS_REVISION.map((e) => (
+            <li key={e.id}>
+              <strong>{e.nombre}</strong> (ventana: {e.ventana}). Contrasta {e.contrasta.join(', ')}: {e.descripcion} <em>Ancla: {e.ancla}</em>
+            </li>
+          ))}
+        </ul>
+        <ul className="morf-panel__datos">
+          {REGISTRO_ACTUALIZACIONES.map((a, i) => {
+            const dim = DIMENSIONES.find((d) => d.key === a.dimension);
+            const etiqueta = a.dimension === 'campo' ? 'Campo completo' : dim ? a.dimension + ' ' + dim.nombre : a.dimension;
+            return (
+              <li key={a.fecha + '-' + (a.estado ?? 'campo') + '-' + i}>
+                {a.fecha} · {etiqueta}{a.estado ? ' · estado ' + a.estado : ''}: {a.cambio} <em>Fuente: {a.fuente}</em>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="morf-panel__aviso">{PROXIMA_REVISION}</p>
+        <PieDeFuente texto="Paso M7 del método: interpretar de vuelta al sistema. Cada actualización del campo se registra con fuente y fecha; sin fuente con fecha no hay movimiento. El registro porta el acto de campo del 02/12/2026 y los 7 estados evidenciados." />
       </div>
 
       <div className="morf-panel__seccion">
