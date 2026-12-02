@@ -156,7 +156,7 @@ export function MorfologicoPanel() {
         <ul className="morf-panel__datos">
           {EVENTOS_REVISION.map((e) => (
             <li key={e.id}>
-              <strong>{e.nombre}</strong> (ventana: {e.ventana}). Contrasta {e.contrasa.join(', ')}: {e.descripcion} <em>Ancla: {e.ancla}</em>
+              <strong>{e.nombre}</strong> (ventana: {e.ventana}). Contrasta {e.contrasta.join(', ')}: {e.descripcion} <em>Ancla: {e.ancla}</em>
             </li>
           ))}
         </ul>

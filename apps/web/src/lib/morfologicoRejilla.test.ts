@@ -25,8 +25,8 @@ describe('MORF-R4 — rejilla viva (#735, paso M7)', () => {
   it('todo evento contrasta dimensiones existentes y porta ancla con fuente', () => {
     const claves = new Set(DIMENSIONES.map((d) => d.key));
     for (const e of EVENTOS_REVISION) {
-      expect(e.contrasa.length).toBeGreaterThan(0);
-      for (const k of e.contrasa) {
+      expect(e.contrasta.length).toBeGreaterThan(0);
+      for (const k of e.contrasta) {
         expect(claves.has(k), 'dimensión inexistente en ' + e.id + ': ' + k).toBe(true);
       }
       expect(e.ancla.length).toBeGreaterThanOrEqual(30);
