@@ -69,12 +69,11 @@ describe('MORF-R3 — configuraciones semilla (#735, pasos M5-M6)', () => {
   });
 
   it('ninguna configuración declara orden, puntaje ni deseabilidad (anti-ranking estructural)', () => {
-    const prohibidas = ['orden', 'puntaje', 'prioridad', 'deseable', 'ranking', 'score'];
+    // Palabras enteras: la prosa legítima («reordena», «coordenada») no es ranking.
+    const prohibidas = /\b(orden|puntaje|prioridad|deseable|ranking|score)\b/i;
     for (const c of CONFIGURACIONES) {
-      const texto = (c.nombre + ' ' + c.descripcion).toLowerCase();
-      for (const p of prohibidas) {
-        expect(texto.includes(p), c.id + ' contiene término prohibido: ' + p).toBe(false);
-      }
+      const texto = c.nombre + ' ' + c.descripcion;
+      expect(prohibidas.test(texto), c.id + ' contiene término prohibido').toBe(false);
     }
   });
 
