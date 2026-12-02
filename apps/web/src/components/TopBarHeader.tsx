@@ -1,47 +1,29 @@
 /**
- * DELocalSoy.AR — Top Bar Contract: 3 zonas (Brand | Nav links | 1 Primary
- * Action) — FE-DEUDA-02 #293 (corte 6 de desmonolitización de App.tsx).
+ * DELocalSoy.AR — Cabecera de producto (OP-R1, épica #724).
  *
- * Extraída 1:1 de App.tsx (refactor puro): misma marca (logo + wordmark) y
- * misma acción primaria de sincronización del núcleo; el handler vive en App y
- * se acopla por props.
+ * Lenguaje de vecino: marca (→ #inicio) + una sola acción primaria
+ * «Reportar» (→ #reportar). Sin jerga, sin acciones de laboratorio
+ * («Sincronizar» vive solo bajo #lab) y sin links a anclas que no existen
+ * en el destino activo. La navegación real de 5 destinos es NavDestinos,
+ * justo debajo de esta cabecera (REF-R3).
  *
- * Refactor /lab PR-2: el laboratorio se monta bajo la ruta apartada #lab y la
- * navegación de producto deja de referenciarlo — el wordmark apunta al inicio
- * del documento y se retira el link «Base Consolidada» del nav.
- *
- * Deuda menor del registro EV-075 (#361): el ancla #horizonte-2 quedó bajo el
- * laboratorio (#lab) tras #359 — el link «Horizontes H2–H4» se retira de la
- * navegación de producto en vez de referenciar la ruta apartada.
+ * WCAG 2.2 AA: CTA con target táctil de 44 px (tokens REF-R2).
  */
 import { DelocalSoyNetworkLogoSvg, DelocalSoyWordmark } from '../lib/DelocalSoyBrand';
+import { CTA_REPORTAR } from '../lib/productoTexto';
 
-export interface TopBarHeaderProps {
-  onSyncCore: () => void | Promise<void>;
-}
-
-export function TopBarHeader({ onSyncCore }: TopBarHeaderProps) {
+export function TopBarHeader() {
   return (
     <header className="top-bar">
-      <a href="#top" className="brand-wordmark">
+      <a href="#inicio" className="brand-wordmark">
         <DelocalSoyNetworkLogoSvg size={28} />
         <DelocalSoyWordmark fontSize="1.22rem" />
       </a>
 
-      <nav className="top-nav" aria-label="Navegación principal">
-        <a href="#plataforma-territorial-real">Flujo Vertical</a>
-        <a href="#nodos-federados">Nodos San Juan</a>
-        <a href="#cartografia-workspace">Cartografía &amp; Docs</a>
-      </nav>
-
       <div className="top-actions">
-        <button
-          type="button"
-          className="btn-confirm whitespace-nowrap"
-          onClick={() => void onSyncCore()}
-        >
-          Sincronizar núcleo
-        </button>
+        <a href="#reportar" className="btn-confirm whitespace-nowrap top-cta">
+          {CTA_REPORTAR}
+        </a>
       </div>
     </header>
   );

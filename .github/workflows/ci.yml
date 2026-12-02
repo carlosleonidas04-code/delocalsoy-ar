@@ -96,6 +96,33 @@ jobs:
         run: |
           set -o pipefail
           pnpm turbo run build 2>&1 | tee build.log
+      - name: OP-R1 jerga y peso del chunk inicial (épica #724)
+        run: |
+          set -euo pipefail
+          CHUNK=$(ls apps/web/dist/assets/index-*.js 2>/dev/null | head -n 1 || true)
+          if [ -z "$CHUNK" ]; then
+            echo "No se encontró el chunk inicial apps/web/dist/assets/index-*.js"
+            ls apps/web/dist 2>/dev/null || true
+            exit 1
+          fi
+          KB_GZ=$(gzip -c "$CHUNK" | wc -c)
+          echo "Chunk inicial: $CHUNK"
+          echo "KB gz del chunk inicial: $KB_GZ"
+          echo "=== Inventario de jerga en el chunk inicial (INFORMATIVO: los artefactos A1-A4 y el DataSource sintético conservan códigos de contrato; limpieza = slice posterior) ==="
+          for s in 'HITUB' 'PostGIS' 'SHA-256' 'Ed25519' 'CORE-0' 'Track A' 'Sincronizar núcleo'; do
+            n=$(grep -o -F "$s" "$CHUNK" | wc -l || true)
+            echo "$s: $n"
+          done
+          echo "=== Superficie de producto (productoTexto + cabecera + qué es): GATE DURO ==="
+          for f in apps/web/src/lib/productoTexto.ts apps/web/src/components/TopBarHeader.tsx apps/web/src/components/InicioQueEs.tsx; do
+            for s in 'HITUB' 'PostGIS' 'SHA-256' 'Ed25519' 'CORE-0' 'Track A' 'Sincronizar núcleo'; do
+              if grep -q -F "$s" "$f"; then
+                echo "JERGA ENCONTRADA EN $f: $s"
+                exit 1
+              fi
+            done
+          done
+          echo "OK: la superficie de producto no contiene ninguna de las 7 cadenas prohibidas"
 
   test:
     runs-on: ubuntu-latest
