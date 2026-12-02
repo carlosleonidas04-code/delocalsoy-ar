@@ -11,6 +11,7 @@ import { crearClienteA1, ErrorA1, type ObservatorioNodo } from '../lib/artefacto
 import { DelocalSoyNetworkLogoSvg } from '../lib/DelocalSoyBrand';
 import { DatoConFuente } from './base/DatoConFuente';
 import { PieDeFuente } from './base/PieDeFuente';
+import { InicioAvisosPanel } from './InicioAvisosPanel';
 import type { Territorio } from '../lib/territorioTypes';
 
 /** Cliente de LECTURA PÚBLICA sin sesión (mismo patrón de ItinerarioNodoPanel). */
@@ -122,6 +123,11 @@ export function InicioNodoPanel({ nodoKey, nodo }: InicioNodoPanelProps) {
           </a>
         ))}
       </nav>
+
+      {/* OP-R4 (#726, épica #724): bloque «Avisos» del nodo — lectura pública
+          de GET /api/comunicacion/avisos con fuente y caducidad honesta
+          (DL-13). 1 import + 1 mount interno: App.tsx intacto. */}
+      <InicioAvisosPanel nodoKey={nodoKey} />
 
       {/* Datos del nodo: observatorio público con DatoConFuente (REF-R5). */}
       <h3>Datos del nodo</h3>

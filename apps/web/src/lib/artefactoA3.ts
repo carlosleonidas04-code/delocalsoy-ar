@@ -79,7 +79,8 @@ export type ComponenteA3Id =
   | 'corroboracion_fichas'
   | 'cola_pendientes'
   | 'alcance_por_nodo'
-  | 'acreditar_practica';
+  | 'acreditar_practica'
+  | 'publicar_aviso';
 
 export type EstadoComponente = 'en_main' | 'en_rama' | 'propuesto';
 
@@ -169,6 +170,14 @@ export const COMPONENTES_A3: readonly ComponenteA3[] = [
     estado: 'en_main',
     traza: 'LIC-DLUI LIC-R3 #452 / OP-R2 #727 (épica #724)',
   },
+  {
+    id: 'publicar_aviso',
+    titulo: 'Publicar aviso del nodo (SOLO admin)',
+    resumen:
+      'POST /api/comunicacion/avisos: sin fuente no hay aviso (DL-13.1), caducidad honesta salvo comunitario (DL-13.3), desmentido con certeza rumor_descartado (DL-13.4), anti-PII (Ley 25.326) e idempotencia por hash → 409.',
+    estado: 'en_main',
+    traza: 'LIC-DLUI DL-13 #451 / OP-R4 #726 (épica #724)',
+  },
 
 ];
 
@@ -203,6 +212,7 @@ export const MATRIZ_PERMISOS_A3: Record<ComponenteA3Id, ColumnasPermisoA3> = {
   cola_pendientes: { moderador: 'moderar', gestor: null, custodio_territorial: null, admin: 'moderar', visitante: 'leer' },
   alcance_por_nodo: { moderador: null, gestor: null, custodio_territorial: null, admin: null, visitante: null },
   acreditar_practica: { moderador: null, gestor: null, custodio_territorial: null, admin: 'administrar', visitante: null },
+  publicar_aviso: { moderador: null, gestor: null, custodio_territorial: null, admin: 'administrar', visitante: null },
 };
 
 /* ------------------------------------------------------------------ */

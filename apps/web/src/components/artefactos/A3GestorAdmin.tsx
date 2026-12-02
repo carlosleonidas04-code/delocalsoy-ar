@@ -60,6 +60,15 @@ import {
   type ActivoResumen,
   type AcreditacionPractica,
 } from '../../lib/artefactoA3';
+import {
+  crearClienteAvisos,
+  ErrorAvisos,
+  TIPOS_AVISO,
+  CERTEZAS_AVISO,
+  validarAltaAviso,
+  type AvisoAltaInput,
+  type ClienteAvisos,
+} from '../../lib/avisos';
 
 const NODOS = ['capital', 'caucete', 'iglesia'] as const;
 
@@ -98,6 +107,16 @@ function A3GestorAdmin() {
   const cliente = useMemo(
     () =>
       crearClienteA3({
+        transporte: (ruta, init) => fetch(ruta, init),
+        token: () => window.localStorage.getItem(CLAVE_TOKEN_SESION),
+      }),
+    []
+  );
+
+  // OP-R4 (#726, épica #724): cliente de avisos del nodo (POST solo admin).
+  const clienteAvisos = useMemo(
+    () =>
+      crearClienteAvisos({
         transporte: (ruta, init) => fetch(ruta, init),
         token: () => window.localStorage.getItem(CLAVE_TOKEN_SESION),
       }),
@@ -147,6 +166,7 @@ function A3GestorAdmin() {
       <CustodiaPatrimonial cliente={cliente} caps={caps} />
       <FuentesEIngestas cliente={cliente} caps={caps} />
       <AcreditarPractica cliente={cliente} caps={caps} />
+      <PublicarAviso cliente={clienteAvisos} caps={caps} />
       <KpisNodo cliente={cliente} />
 
       <h3>Sin conectar aún</h3>
@@ -1699,30 +1719,3 @@ function AcreditarPractica({ cliente, caps }: PropsSeccion) {
               id="acred-referente"
               value={referenteNombre}
               onChange={(e) => setReferenteNombre(e.target.value)}
-              autoComplete="off"
-            />
-          </p>
-          <p>
-            <label htmlFor="acred-referencia">Referencia externa (opcional)</label>{' '}
-            <input
-              id="acred-referencia"
-              value={referenciaExterna}
-              onChange={(e) => setReferenciaExterna(e.target.value)}
-              autoComplete="off"
-            />
-          </p>
-          <button type="submit" disabled={enviando}>
-            {enviando ? 'acreditando…' : 'acreditar práctica'}
-          </button>
-        </form>
-      ) : (
-        <p>
-          La acreditación de práctica exige sesión de admin de plataforma — la API es la
-          compuerta (403 real, nada simulado).
-        </p>
-      )}
-    </section>
-  );
-}
-
-export default A3GestorAdmin;
