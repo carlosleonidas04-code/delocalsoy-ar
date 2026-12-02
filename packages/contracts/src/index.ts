@@ -838,6 +838,15 @@ export const KpiKeySchema = z.enum([
   // cobertura («0 de 18»), SIN puntajes globales de accesibilidad ni de
   // personas (R5/ADR-036); mismo canon de honestidad (R15).
   "tramos_con_relevamiento",
+  // NODO-VIG set v4 — nodo testigo (#703, épica #685): participación con
+  // aporte y mediana de primera respuesta (R5). ADR-069: debajo de k=5 →
+  // insuficiente_datos (null ≠ 0, R15).
+  "participantes_con_aporte",
+  "mediana_primera_respuesta_horas",
+  // NODO-VIG (#710): drenajes con relevamiento — cuenta drenajes, no
+  // personas: sin k≥5. Sin relevamientos → null honesto (R15): no hay
+  // catálogo cerrado, un 0 sería ambiguo.
+  "drenajes_con_relevamiento",
   // LIC-DLUI LIC-R8 (LIC-08 #451, épica #448): comunicación pública —
   // avisos del nodo CON fuente (DL-13). Mismo canon de honestidad:
   // agregados sin PII (Ley 25.326), cobertura «X de N» jamás ranking.
@@ -987,6 +996,7 @@ export const FICHAS_METODOLOGICAS = [
       "events_raw, sellos reporte.estado_cambiado (ADR-032/ADR-038, R3 #206) — recompute vig003-kpi (#703, épica #685)",
     cobertura:
       "solo reportes ciudadanos reales del nodo; es tiempo de GESTIÓN, jamás puntaje de persona (R5/ADR-036); sin datos → null honesto (R15)",
+  },
 
   {
     clave: "drenajes_con_relevamiento",
@@ -997,7 +1007,7 @@ export const FICHAS_METODOLOGICAS = [
       "tabla reportes (CORE-005 R1 #206) sobre features capa hydrology — compuerta de relevamiento de drenajes #697 (épica #685); recompute vig003-kpi (#710)",
     cobertura:
       "relevamiento de campo del equipo de Iglesia (DL-7 ratificado 2026-12-01); cuenta drenajes, no personas — sin PII (Ley 25.326, ADR-027); el umbral k≥5 de ADR-069 no aplica",
-  },  },
+  },
 ] as const;
 
 // Familias nuevas del temario (DL-1): declaradas `sin_fuente_ingestada`

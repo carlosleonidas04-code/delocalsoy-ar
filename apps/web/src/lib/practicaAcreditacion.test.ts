@@ -5,7 +5,7 @@ import {
   MATRIZ_PERMISOS_A3,
   type AcreditacionPractica,
 } from './artefactoA3';
-import type { EstadoSesion } from './sesion';
+import type { EstadoSesion , RolPlataforma } from './sesion';
 
 // OP-R2 (#727, épica #724): tarjeta «Acreditar práctica» en A3 (solo front,
 // contrato real POST /api/practicas/acreditar). R15: los errores jamás
@@ -18,10 +18,10 @@ const PAYLOAD: AcreditacionPractica = {
   referente: { rol: 'REFERENTE_COMUNITARIO', consentimiento_confirmado: true },
 };
 
-function sesionDe(rol: 'ciudadano' | 'moderador' | 'admin'): EstadoSesion {
+function sesionDe(rol: RolPlataforma | 'admin'): EstadoSesion {
   return {
     tipo: 'sesion',
-    usuario: { id: 'usr_admin_0001', email: 'admin@nodo.test', rol, display_name: null },
+    usuario: { id: 'usr_admin_0001', email: 'admin@nodo.test', rol: rol as RolPlataforma, display_name: null },
   };
 }
 
@@ -75,8 +75,9 @@ describe('OP-R2: acreditar práctica (épica #724, #727)', () => {
       token: () => 'token-de-prueba',
     });
     await cliente.acreditarPractica(PAYLOAD);
-    expect(capturada?.ruta).toBe('/api/practicas/acreditar');
-    expect(capturada?.metodo).toBe('POST');
+    const capturadaFija = capturada as { ruta: string; metodo: string } | null;
+    expect(capturadaFija?.ruta).toBe('/api/practicas/acreditar');
+    expect(capturadaFija?.metodo).toBe('POST');
   });
 
   it('201 devuelve la data de la acreditación', async () => {

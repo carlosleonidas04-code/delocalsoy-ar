@@ -449,16 +449,20 @@ export async function recomputeKpisForNode(nodoKey: string): Promise<KpiSnapshot
   type DrenajeRow = { total: number };
   // COUNT DISTINCT de features capa 'hydrology' con ≥1 reporte real:
   // cuenta drenajes, NO personas — sin k≥5 (ADR-069 no aplica).
-  // Sintéticos y descartado excluidos (R15/ADR-038).
+  // Sintéticos y descartado excluidos (R15/ADR-038). HOTFIX #737: el
+  // feature_id del relevamiento vive en el JSONB reportes.relevamiento
+  // (compuerta DL-7), NO en una columna de la tabla — la query original
+  // de #711 refería una columna inexistente (P2010/42703 en CI).
   const drenajesRows = (await prisma.$queryRaw(Prisma.sql`
-    SELECT COUNT(DISTINCT r.feature_id)::int AS total
+    SELECT COUNT(DISTINCT r.relevamiento->>'feature_id')::int AS total
     FROM reportes r
-    JOIN features f ON f.id = r.feature_id
+    JOIN features f ON f.id = (r.relevamiento->>'feature_id')
     JOIN capas c ON c.id = f.capa_id
     WHERE c.key = 'hydrology'
       AND r.nodo_id = (SELECT id FROM nodos WHERE key = ${nodoKey})
       AND r.is_synthetic = false AND r.estado <> 'descartado'
-      AND r.feature_id IS NOT NULL AND r.feature_id <> ''`)) as DrenajeRow[];
+      AND r.relevamiento IS NOT NULL
+      AND r.relevamiento->>'feature_id' IS NOT NULL AND r.relevamiento->>'feature_id' <> ''`)) as DrenajeRow[];
   const drenajesConReporte = drenajesRows.length ? drenajesRows[0].total : 0;
 
   // ─── #703 (épica #685): set v4 — KPIs del nodo testigo ───

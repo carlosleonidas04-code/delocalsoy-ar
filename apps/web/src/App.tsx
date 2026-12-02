@@ -72,6 +72,130 @@ import type {
 import type { DesignLensKey } from './lab/CognitiveLensSelector';
 import type { CockpitMacroView } from './lab/LensOneAtlasWorkbench';
 
+/* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
+   import estático a lazy() — sus textos no viajan en el chunk inicial
+   que descarga el vecino. */
+const AdminSovereigntyDashboard = lazy(() =>
+  import('./components/AdminSovereigntyDashboard').then((m) => ({
+    default: m.AdminSovereigntyDashboard,
+  })),
+);
+const NodoCapitalDashboard = lazy(() =>
+  import('./components/NodoCapitalDashboard').then((m) => ({
+    default: m.NodoCapitalDashboard,
+  })),
+);
+const VialidadMovilidadPanel = lazy(() =>
+  import('./components/VialidadMovilidadPanel').then((m) => ({
+    default: m.VialidadMovilidadPanel,
+  })),
+);
+const StageCapital215Dashboard = lazy(() =>
+  import('./components/stage-capital/StageCapital215Dashboard').then((m) => ({
+    default: m.StageCapital215Dashboard,
+  })),
+);
+const NodeTransitionNavigator = lazy(() =>
+  import('./components/stage-vig/NodeTransitionNavigator').then((m) => ({
+    default: m.NodeTransitionNavigator,
+  })),
+);
+const NodoValleDeIglesiaDashboard = lazy(() =>
+  import('./components/stage-vig/NodoValleDeIglesiaDashboard').then((m) => ({
+    default: m.NodoValleDeIglesiaDashboard,
+  })),
+);
+const TraceabilityAndEvidenciasPanel = lazy(() =>
+  import('./components/TraceabilityAndEvidenciasPanel').then((m) => ({
+    default: m.TraceabilityAndEvidenciasPanel,
+  })),
+);
+const TransparenciaPanel = lazy(() =>
+  import('./components/transparencia/TransparenciaPanel').then((m) => ({
+    default: m.TransparenciaPanel,
+  })),
+);
+const LaboratorioGisPanel = lazy(() =>
+  import('./components/laboratorioGis/LaboratorioGisPanel').then((m) => ({
+    default: m.LaboratorioGisPanel,
+  })),
+);
+const CicloIVPanel = lazy(() =>
+  import('./components/cicloIV/CicloIVPanel').then((m) => ({
+    default: m.CicloIVPanel,
+  })),
+);
+const AnaliticaBiPanel = lazy(() =>
+  import('./components/analiticaBi/AnaliticaBiPanel').then((m) => ({
+    default: m.AnaliticaBiPanel,
+  })),
+);
+const InteroperabilidadPanel = lazy(() =>
+  import('./components/interoperabilidad/InteroperabilidadPanel').then((m) => ({
+    default: m.InteroperabilidadPanel,
+  })),
+);
+const ClimaPanel = lazy(() =>
+  import('./components/clima/ClimaPanel').then((m) => ({
+    default: m.ClimaPanel,
+  })),
+);
+const AluvionPanel = lazy(() =>
+  import('./components/aluvion/AluvionPanel').then((m) => ({
+    default: m.AluvionPanel,
+  })),
+);
+const CuencasPanel = lazy(() =>
+  import('./components/cuencas/CuencasPanel').then((m) => ({
+    default: m.CuencasPanel,
+  })),
+);
+const MetroPanel = lazy(() =>
+  import('./components/metro/MetroPanel').then((m) => ({
+    default: m.MetroPanel,
+  })),
+);
+const ZondaPanel = lazy(() =>
+  import('./components/zonda/ZondaPanel').then((m) => ({
+    default: m.ZondaPanel,
+  })),
+);
+const Rn150Panel = lazy(() =>
+  import('./components/rn150/Rn150Panel').then((m) => ({
+    default: m.Rn150Panel,
+  })),
+);
+const AndesPanel = lazy(() =>
+  import('./components/andes/AndesPanel').then((m) => ({
+    default: m.AndesPanel,
+  })),
+);
+const EstePanel = lazy(() =>
+  import('./components/este/EstePanel').then((m) => ({
+    default: m.EstePanel,
+  })),
+);
+const NortePanel = lazy(() =>
+  import('./components/norte/NortePanel').then((m) => ({
+    default: m.NortePanel,
+  })),
+);
+const SurPanel = lazy(() =>
+  import('./components/sur/SurPanel').then((m) => ({
+    default: m.SurPanel,
+  })),
+);
+const WorkspacePanel = lazy(() =>
+  import('./components/WorkspacePanel').then((m) => ({
+    default: m.WorkspacePanel,
+  })),
+);
+const MontajePlataforma = lazy(() =>
+  import('./components/MontajePlataforma').then((m) => ({
+    default: m.MontajePlataforma,
+  })),
+);
+
 // Refactor /lab (PR-1): los 22 modulos de laboratorio cargan por demanda via
 // React.lazy — el chunk inicial del ciudadano deja de arrastrar ~800 KB de lab.
 const BaseConsolidadaPrototype = lazy(() =>
@@ -434,129 +558,6 @@ export function App() {
       } catch (err) {
         const normalizedErr =
           err instanceof Error ? err : new Error(String(err));
-/* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
-   import estático a lazy() — sus textos no viajan en el chunk inicial
-   que descarga el vecino. */
-const AdminSovereigntyDashboard = lazy(() =>
-  import('./components/AdminSovereigntyDashboard').then((m) => ({
-    default: m.AdminSovereigntyDashboard,
-  })),
-);
-const NodoCapitalDashboard = lazy(() =>
-  import('./components/NodoCapitalDashboard').then((m) => ({
-    default: m.NodoCapitalDashboard,
-  })),
-);
-const VialidadMovilidadPanel = lazy(() =>
-  import('./components/VialidadMovilidadPanel').then((m) => ({
-    default: m.VialidadMovilidadPanel,
-  })),
-);
-const StageCapital215Dashboard = lazy(() =>
-  import('./components/stage-capital/StageCapital215Dashboard').then((m) => ({
-    default: m.StageCapital215Dashboard,
-  })),
-);
-const NodeTransitionNavigator = lazy(() =>
-  import('./components/stage-vig/NodeTransitionNavigator').then((m) => ({
-    default: m.NodeTransitionNavigator,
-  })),
-);
-const NodoValleDeIglesiaDashboard = lazy(() =>
-  import('./components/stage-vig/NodoValleDeIglesiaDashboard').then((m) => ({
-    default: m.NodoValleDeIglesiaDashboard,
-  })),
-);
-const TraceabilityAndEvidenciasPanel = lazy(() =>
-  import('./components/TraceabilityAndEvidenciasPanel').then((m) => ({
-    default: m.TraceabilityAndEvidenciasPanel,
-  })),
-);
-const TransparenciaPanel = lazy(() =>
-  import('./components/transparencia/TransparenciaPanel').then((m) => ({
-    default: m.TransparenciaPanel,
-  })),
-);
-const LaboratorioGisPanel = lazy(() =>
-  import('./components/laboratorioGis/LaboratorioGisPanel').then((m) => ({
-    default: m.LaboratorioGisPanel,
-  })),
-);
-const CicloIVPanel = lazy(() =>
-  import('./components/cicloIV/CicloIVPanel').then((m) => ({
-    default: m.CicloIVPanel,
-  })),
-);
-const AnaliticaBiPanel = lazy(() =>
-  import('./components/analiticaBi/AnaliticaBiPanel').then((m) => ({
-    default: m.AnaliticaBiPanel,
-  })),
-);
-const InteroperabilidadPanel = lazy(() =>
-  import('./components/interoperabilidad/InteroperabilidadPanel').then((m) => ({
-    default: m.InteroperabilidadPanel,
-  })),
-);
-const ClimaPanel = lazy(() =>
-  import('./components/clima/ClimaPanel').then((m) => ({
-    default: m.ClimaPanel,
-  })),
-);
-const AluvionPanel = lazy(() =>
-  import('./components/aluvion/AluvionPanel').then((m) => ({
-    default: m.AluvionPanel,
-  })),
-);
-const CuencasPanel = lazy(() =>
-  import('./components/cuencas/CuencasPanel').then((m) => ({
-    default: m.CuencasPanel,
-  })),
-);
-const MetroPanel = lazy(() =>
-  import('./components/metro/MetroPanel').then((m) => ({
-    default: m.MetroPanel,
-  })),
-);
-const ZondaPanel = lazy(() =>
-  import('./components/zonda/ZondaPanel').then((m) => ({
-    default: m.ZondaPanel,
-  })),
-);
-const Rn150Panel = lazy(() =>
-  import('./components/rn150/Rn150Panel').then((m) => ({
-    default: m.Rn150Panel,
-  })),
-);
-const AndesPanel = lazy(() =>
-  import('./components/andes/AndesPanel').then((m) => ({
-    default: m.AndesPanel,
-  })),
-);
-const EstePanel = lazy(() =>
-  import('./components/este/EstePanel').then((m) => ({
-    default: m.EstePanel,
-  })),
-);
-const NortePanel = lazy(() =>
-  import('./components/norte/NortePanel').then((m) => ({
-    default: m.NortePanel,
-  })),
-);
-const SurPanel = lazy(() =>
-  import('./components/sur/SurPanel').then((m) => ({
-    default: m.SurPanel,
-  })),
-);
-const WorkspacePanel = lazy(() =>
-  import('./components/WorkspacePanel').then((m) => ({
-    default: m.WorkspacePanel,
-  })),
-);
-const MontajePlataforma = lazy(() =>
-  import('./components/MontajePlataforma').then((m) => ({
-    default: m.MontajePlataforma,
-  })),
-);
 
         setLastDataSourceError(normalizedErr);
         setTerritorios({

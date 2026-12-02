@@ -194,21 +194,29 @@ const NUEVA_INGESTA: NuevaIngesta = {
 /* ---------------------------------------------------------------- */
 
 describe('ART-R2 — matriz de componentes A3 (serie docs v0.1)', () => {
-  it('9 componentes con estado honesto contrastado (AR3: +cola, comercios en main)', () => {
-    expect(COMPONENTES_A3.length).toBe(9);
+  it('11 componentes con estado honesto contrastado (AR3: +cola, comercios en main; OP: +acreditar_practica, publicar_aviso)', () => {
+    expect(COMPONENTES_A3.length).toBe(11);
     const comercios = COMPONENTES_A3.find((c) => c.id === 'moderacion_comercios');
     expect(comercios?.estado).toBe('en_main'); // MK-1/MK-2 ya viven en main (AR3 corrige el estado stale)
     const cola = COMPONENTES_A3.find((c) => c.id === 'cola_pendientes');
     expect(cola?.estado).toBe('en_main'); // AR3 (#402): la bandeja que une los PATCH existentes
+    const practica = COMPONENTES_A3.find((c) => c.id === 'acreditar_practica');
+    expect(practica?.estado).toBe('en_main'); // OP-R2 (#727, LIC-R3 #452): acreditar práctica SOLO admin
+    const aviso = COMPONENTES_A3.find((c) => c.id === 'publicar_aviso');
+    expect(aviso?.estado).toBe('en_main'); // OP-R4 (#728, DL-13): aviso del nodo SOLO admin
     const alcance = COMPONENTES_A3.find((c) => c.id === 'alcance_por_nodo');
     expect(alcance?.estado).toBe('propuesto'); // ◇ diseño lote-2 / #136
     const enMain = COMPONENTES_A3.filter((c) => c.estado === 'en_main').length;
-    expect(enMain).toBe(8);
+    expect(enMain).toBe(10);
   });
 
-  it('la matriz declarada cubre los 8 componentes × 5 columnas', () => {
-    expect(Object.keys(MATRIZ_PERMISOS_A3).length).toBe(9);
+  it('la matriz declarada cubre los 11 componentes × 5 columnas', () => {
+    expect(Object.keys(MATRIZ_PERMISOS_A3).length).toBe(11);
     expect(MATRIZ_PERMISOS_A3.cola_pendientes.moderador).toBe('moderar');
+    expect(MATRIZ_PERMISOS_A3.acreditar_practica.admin).toBe('administrar');
+    expect(MATRIZ_PERMISOS_A3.acreditar_practica.visitante).toBeNull();
+    expect(MATRIZ_PERMISOS_A3.publicar_aviso.admin).toBe('administrar');
+    expect(MATRIZ_PERMISOS_A3.publicar_aviso.visitante).toBeNull();
     expect(MATRIZ_PERMISOS_A3.cola_pendientes.visitante).toBe('leer');
     expect(MATRIZ_PERMISOS_A3.fuentes_ingestas.admin).toBe('administrar');
     expect(MATRIZ_PERMISOS_A3.fuentes_ingestas.moderador).toBe('leer');

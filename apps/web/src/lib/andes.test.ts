@@ -5,6 +5,7 @@ import {
   MINERIA,
   NODOS_ANDES,
   PATRIMONIO,
+  REGLA_MINERIA,
   SIN_INGESTA_DE_SERVIDOR,
 } from './andes';
 

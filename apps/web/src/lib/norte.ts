@@ -73,7 +73,9 @@ export interface ObraVial {
   fuente: { organismo: string; titulo: string; fecha: string; enlace: string; estado: 'verificada' | 'unverified' } | null;
   /** Sin URL de fuente oficial cargada → unverified (R15). */
   estado_evidencia: 'verificada' | 'unverified';
-  regla: 'se declara el anuncio con fuente; jamás se anticipa habilitación';
+  regla:
+    | 'se declara el anuncio con fuente; jamás se anticipa habilitación'
+    | 'se enlaza la fuente oficial cuando ingrese; jamás se anticipa habilitación';
 }
 
 export const VIA: readonly ObraVial[] = [
