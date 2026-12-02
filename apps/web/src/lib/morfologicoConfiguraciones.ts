@@ -125,7 +125,7 @@ export const CONFIGURACIONES: readonly Configuracion[] = [
     id: 'C4',
     nombre: 'Cascada',
     descripcion:
-      'Futuro-rompedor (cascada de referencia 1944): extremos convectivos intensificados, exceso que golpea infraestructura pensada para la sequía, respuesta reactiva sin red, crisis sanitaria climática en asentamientos, corredores cortados y patrimonio dañado. No es un escenario deseable ni improbable por cálculo: es el rompedor que reordena el campo en horas.',
+      'Futuro-rompedor (cascada de referencia 1944): extremos convectivos intensificados, exceso que golpea infraestructura pensada para la sequía, respuesta reactiva sin red, crisis sanitaria climática en asentamientos, corredores cortados y patrimonio dañado. El diseño lo declara rompedor: reordena el campo en horas y no se compara con los demás escenarios.',
     episteme: 'hipotesis',
     estados: {
       D1: 'agua-exceso',
