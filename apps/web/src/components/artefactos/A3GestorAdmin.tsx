@@ -68,6 +68,10 @@ import {
   validarAltaAviso,
   type AvisoAltaInput,
   type ClienteAvisos,
+  TIPOS_DE_RIESGO,
+  TEXTO_NO_ALERTA,
+  type CertezaAviso,
+  type TipoAviso,
 } from '../../lib/avisos';
 
 const NODOS = ['capital', 'caucete', 'iglesia'] as const;
@@ -166,7 +170,6 @@ function A3GestorAdmin() {
       <CustodiaPatrimonial cliente={cliente} caps={caps} />
       <FuentesEIngestas cliente={cliente} caps={caps} />
       <AcreditarPractica cliente={cliente} caps={caps} />
-      <PublicarAviso cliente={clienteAvisos} caps={caps} />
       <KpisNodo cliente={cliente} />
 
       <h3>Sin conectar aún</h3>
@@ -189,6 +192,12 @@ function A3GestorAdmin() {
           pendientes
         </li>
       </ul>
+
+      {/* OP-R4 (#726, épica #724): alta curada de avisos del nodo (SOLO admin,
+      compuerta real DL-13). */}
+      {caps.puedeAdministrarIngestas ? (
+        <TarjetaPublicarAviso cliente={clienteAvisos} />
+      ) : null}
     </section>
   );
 }
@@ -1719,3 +1728,199 @@ function AcreditarPractica({ cliente, caps }: PropsSeccion) {
               id="acred-referente"
               value={referenteNombre}
               onChange={(e) => setReferenteNombre(e.target.value)}
+              autoComplete="off"
+            />
+          </p>
+          <p>
+            <label htmlFor="acred-referencia">Referencia externa (opcional)</label>{' '}
+            <input
+              id="acred-referencia"
+              value={referenciaExterna}
+              onChange={(e) => setReferenciaExterna(e.target.value)}
+              autoComplete="off"
+            />
+          </p>
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'acreditando…' : 'acreditar práctica'}
+          </button>
+        </form>
+      ) : (
+        <p>
+          La acreditación de práctica exige sesión de admin de plataforma — la API es la
+          compuerta (403 real, nada simulado).
+        </p>
+      )}
+    </section>
+  );
+}
+
+// OP-R4 (#726, épica #724): tarjeta de alta curada de avisos del nodo.
+// SOLO admin (compuerta real: 403 sin sello de admin). Sin eco del valor:
+// los mensajes vienen de las reglas DL-13 o de la API, jamás de lo ingresado.
+function TarjetaPublicarAviso({ cliente }: { cliente: ClienteAvisos }) {
+  const [titulo, setTitulo] = useState('');
+  const [cuerpo, setCuerpo] = useState('');
+  const [tipo, setTipo] = useState<TipoAviso>('riesgo_climatico');
+  const [nodoKey, setNodoKey] = useState<string>('capital');
+  const [fuenteKey, setFuenteKey] = useState('');
+  const [fuenteUrl, setFuenteUrl] = useState('');
+  const [fechaCorte, setFechaCorte] = useState('');
+  const [certeza, setCerteza] = useState<CertezaAviso>('verificado');
+  const [caducaEn, setCaducaEn] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [exito, setExito] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const enviar = async (evento: FormEvent) => {
+    evento.preventDefault();
+    setEnviando(true);
+    setError(null);
+    setExito(null);
+    const input: AvisoAltaInput = {
+      nodo_key: nodoKey,
+      titulo: titulo.trim(),
+      cuerpo: cuerpo.trim(),
+      tipo: tipo,
+      fuente_key: fuenteKey.trim(),
+      fecha_corte: fechaCorte,
+      certeza: certeza,
+      caduca_en: caducaEn.trim() === '' ? undefined : caducaEn.trim(),
+    };
+    if (fuenteUrl.trim() !== '') {
+      input.fuente_url = fuenteUrl.trim();
+    }
+    const problemas = validarAltaAviso(input);
+    if (tipo === 'desmentido' && certeza !== 'rumor_descartado') {
+      problemas.unshift('el desmentido exige certeza rumor_descartado (DL-13.4)');
+    }
+    if (problemas.length > 0) {
+      setError(problemas[0]);
+      setEnviando(false);
+      return;
+    }
+    try {
+      const aviso = await cliente.publicar(input);
+      setExito('aviso publicado en el nodo (estado ' + aviso.estado + ')');
+      setTitulo('');
+      setCuerpo('');
+      setFuenteKey('');
+      setFuenteUrl('');
+      setFechaCorte('');
+      setCaducaEn('');
+    } catch (e) {
+      if (e instanceof ErrorAvisos) {
+        setError(e.message);
+      } else {
+        setError('error inesperado');
+      }
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-label="Publicar aviso del nodo (SOLO admin)">
+      <h3>Publicar aviso del nodo (SOLO admin)</h3>
+      <p>
+        Alta curada bajo DL-13: sin fuente no hay aviso (DL-13.1), la plataforma traduce
+        jamás alerta (DL-13.2), caducidad obligatoria salvo comunitario (DL-13.3) y
+        desmentido con certeza rumor_descartado (DL-13.4). La compuerta real es la API.
+      </p>
+      {exito !== null && <p role="status" aria-live="polite">{exito}</p>}
+      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
+      <form onSubmit={(evento: FormEvent) => void enviar(evento)}>
+        <p>
+          <label htmlFor="aviso-titulo">Título (8 a 180 caracteres)</label>{' '}
+          <input
+            id="aviso-titulo"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            autoComplete="off"
+            required
+          />
+        </p>
+        <p>
+          <label htmlFor="aviso-cuerpo">Cuerpo (20 a 4000 caracteres)</label>
+          <br />
+          <textarea
+            id="aviso-cuerpo"
+            value={cuerpo}
+            onChange={(e) => setCuerpo(e.target.value)}
+            rows={4}
+            required
+          />
+        </p>
+        <p>
+          <label htmlFor="aviso-tipo">Tipo de aviso</label>{' '}
+          <select id="aviso-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as TipoAviso)}>
+            {TIPOS_AVISO.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </p>
+        {TIPOS_DE_RIESGO.includes(tipo) && <p role="note">{TEXTO_NO_ALERTA}</p>}
+        <p>
+          <label htmlFor="aviso-nodo">Nodo de origen</label>{' '}
+          <select id="aviso-nodo" value={nodoKey} onChange={(e) => setNodoKey(e.target.value)}>
+            {NODOS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </p>
+        <p>
+          <label htmlFor="aviso-fuente">Clave de la fuente oficial (p.ej. smn, hidraulica-sj)</label>{' '}
+          <input
+            id="aviso-fuente"
+            value={fuenteKey}
+            onChange={(e) => setFuenteKey(e.target.value)}
+            autoComplete="off"
+            required
+          />
+        </p>
+        <p>
+          <label htmlFor="aviso-fuente-url">URL de la fuente (opcional)</label>{' '}
+          <input
+            id="aviso-fuente-url"
+            value={fuenteUrl}
+            onChange={(e) => setFuenteUrl(e.target.value)}
+            type="url"
+            autoComplete="off"
+          />
+        </p>
+        <p>
+          <label htmlFor="aviso-fecha">Fecha de corte de la fuente</label>{' '}
+          <input
+            id="aviso-fecha"
+            value={fechaCorte}
+            onChange={(e) => setFechaCorte(e.target.value)}
+            type="date"
+            required
+          />
+        </p>
+        <p>
+          <label htmlFor="aviso-certeza">Certeza de la fuente</label>{' '}
+          <select id="aviso-certeza" value={certeza} onChange={(e) => setCerteza(e.target.value as CertezaAviso)}>
+            {CERTEZAS_AVISO.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </p>
+        <p>
+          <label htmlFor="aviso-caduca">Caducidad {tipo === 'comunitario' ? '(opcional para aviso comunitario)' : '(obligatoria, DL-13.3)'}</label>{' '}
+          <input
+            id="aviso-caduca"
+            value={caducaEn}
+            onChange={(e) => setCaducaEn(e.target.value)}
+            type="date"
+            required={tipo !== 'comunitario'}
+          />
+        </p>
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'publicando…' : 'publicar aviso'}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+export default A3GestorAdmin;

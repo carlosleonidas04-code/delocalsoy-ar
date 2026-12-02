@@ -987,6 +987,7 @@ export const FICHAS_METODOLOGICAS = [
       "events_raw, sellos reporte.estado_cambiado (ADR-032/ADR-038, R3 #206) — recompute vig003-kpi (#703, épica #685)",
     cobertura:
       "solo reportes ciudadanos reales del nodo; es tiempo de GESTIÓN, jamás puntaje de persona (R5/ADR-036); sin datos → null honesto (R15)",
+  },
 
   {
     clave: "drenajes_con_relevamiento",
@@ -997,7 +998,7 @@ export const FICHAS_METODOLOGICAS = [
       "tabla reportes (CORE-005 R1 #206) sobre features capa hydrology — compuerta de relevamiento de drenajes #697 (épica #685); recompute vig003-kpi (#710)",
     cobertura:
       "relevamiento de campo del equipo de Iglesia (DL-7 ratificado 2026-12-01); cuenta drenajes, no personas — sin PII (Ley 25.326, ADR-027); el umbral k≥5 de ADR-069 no aplica",
-  },  },
+  },
 ] as const;
 
 // Familias nuevas del temario (DL-1): declaradas `sin_fuente_ingestada`
