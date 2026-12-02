@@ -84,7 +84,7 @@ export const COMPONENTES_A4: readonly ComponenteA4[] = [
     resumen:
       'Sellos inmutables 1:1 con cada transición, append-only con hash único idempotente (ADR-032). AR4 (#403): lectura pública directa — GET /api/sellos con filtros ?nodo= ?type= y paginación, GET /api/sellos/tipos para la cobertura contra docs/MATRIZ_SELLOS.md v0.2 (41 sellos).',
     estado: 'en_main',
-    traza: 'ADR-032 / CORE-004 R4a (#213, EV-054) / AR4 #403 (épica #399)',
+    traza: 'ADR-032 · #213 · EV-054 · AR4 #403 (épica #399)',
   },
   {
     id: 'historiales_publicos',
@@ -92,7 +92,7 @@ export const COMPONENTES_A4: readonly ComponenteA4[] = [
     resumen:
       'Ciclo del reporte con justificación pública >=10 y moderador_hash (ADR-038); nunca tabla mutable. Comercios (MK-2, F-3) en cola: PR #254 sin merge — sin cablear (R15).',
     estado: 'en_main',
-    traza: 'CORE-005 R3/R4 (#211/#213, EV-053/EV-054)',
+    traza: '#211/#213 · EV-053/EV-054',
   },
   {
     id: 'cadena_acreditacion',
@@ -129,7 +129,7 @@ export const COMPONENTES_A4: readonly ComponenteA4[] = [
     id: 'export_verificacion',
     titulo: 'Export y verificación por hashes',
     resumen:
-      'Huella SHA-256 local del snapshot cargado (canonización de claves estables): lo mostrado es verificable por terceros, byte a byte. La mecánica de lotes (md5/SHA por archivo, blob SHA por push) vive en el repositorio.',
+      'Huella local del snapshot cargado (firma verificable del contenido): lo mostrado es verificable por terceros, byte a byte. La mecánica de lotes de exportación vive en el repositorio.',
     estado: 'en_main',
     traza: 'mecánica de lotes / DriveReportExportModal',
   },
@@ -722,9 +722,9 @@ export interface FilaMatrizSello {
 // el MISMO PR (regla 5).
 export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'subnodo.creado', dominio: 'subnodos', origen: 'VIG-001 (#175), Fase C (#198)' },
-  { sello: 'activo.propuesto', dominio: 'activos', origen: 'CORE-004 R6 (#204, EV-035)' },
+  { sello: 'activo.propuesto', dominio: 'activos', origen: '#204 · EV-035' },
   { sello: 'activo.ingestado', dominio: 'activos (seed VIG-002)', origen: '#179' },
-  { sello: 'activo.estado_cambiado', dominio: 'activos (PATCH moderación)', origen: 'CORE-004 R5b (#111, EV-034) — fila saldada por C5 #412' },
+  { sello: 'activo.estado_cambiado', dominio: 'activos (PATCH moderación)', origen: '#111 · EV-034 — fila saldada por C5 #412' },
   { sello: 'patrimonio.ingestado', dominio: 'patrimonio (seed VIG-004)', origen: '#186' },
   { sello: 'patrimonio.custodiado', dominio: 'patrimonio (PATCH custodia)', origen: '#186' },
   { sello: 'patrimonio.observado', dominio: 'patrimonio_observaciones', origen: 'VIG-009 (#253 → #301, EV-072)' },
@@ -739,9 +739,9 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'oportunidad.scoring_declarado', dominio: 'oportunidades (niveles cualitativos)', origen: 'NCAP-R6-ext (#165, ADR-035) — fila saldada por C5 #412' },
   { sello: 'ficha_valoracion.propuesta', dominio: 'fichas_valoracion', origen: '#196 (EV-038)' },
   { sello: 'ficha_valoracion.estado_cambiado', dominio: 'fichas_valoracion', origen: '#196 (EV-038)' },
-  { sello: 'reporte.recibido', dominio: 'reportes', origen: 'CORE-005 R2 (#209, EV-052)' },
-  { sello: 'reporte.corroborado', dominio: 'reportes', origen: 'CORE-005 R4 (#219, EV-055)' },
-  { sello: 'reporte.estado_cambiado', dominio: 'reportes', origen: 'CORE-005 R3 (#211, EV-053)' },
+  { sello: 'reporte.recibido', dominio: 'reportes', origen: '#209 · EV-052' },
+  { sello: 'reporte.corroborado', dominio: 'reportes', origen: '#219 · EV-055' },
+  { sello: 'reporte.estado_cambiado', dominio: 'reportes', origen: '#211 · EV-053' },
   { sello: 'fuente.registrada', dominio: 'fuentes (seed)', origen: '#200 (EV-049)' },
   { sello: 'ingesta.creada', dominio: 'ingestas', origen: '#200' },
   { sello: 'ingesta.estado_cambiado', dominio: 'ingestas', origen: '#200' },

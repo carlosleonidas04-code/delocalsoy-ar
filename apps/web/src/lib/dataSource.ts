@@ -160,6 +160,14 @@ export type OperationalOriginLabel =
 export const SYNTHETIC_MODE_WARNING_TEXT =
   'Modo sintético: los datos no provienen de la API real.';
 
+// Limpieza de jerga (slice posterior de OP-R1, #733): las etiquetas visibles
+// del modo sintético viven acá como fuente única para que el gate de
+// productoSinJerga las cubra (un extraño no ve ninguna sigla de ingeniería).
+export const FOCO_SINTETICO_NODO = 'Simulación local sin conexión a la base de datos del mapa';
+export const TITULO_EVIDENCIA_SINTETICA_MAPA = '[SINTÉTICO] Base del mapa operativa (simulación local)';
+export const HORIZONTE_EVIDENCIA_SINTETICA_1 = 'horizonte 1';
+export const HORIZONTE_EVIDENCIA_SINTETICA_2 = 'horizonte 2 · #51';
+
 export type DataSourceErrorCode =
   | 'DEGRADED_503'
   | 'UNAUTHORIZED_401'
@@ -556,7 +564,7 @@ export class SyntheticDataSource implements DataSource {
           nombre: '[SINTÉTICO] San Juan Capital (Distrito Centro y Desamparados)',
           subtitulo: 'Datos Sintéticos Opt-In (VITE_MOCK_API=1)',
           provincia: 'San Juan',
-          foco: 'Simulación local sin conexión a PostGIS real',
+          foco: FOCO_SINTETICO_NODO,
           poblacion: 109123,
           color: '#2e9e5b',
           lat: -31.5375,
@@ -612,9 +620,9 @@ export class SyntheticDataSource implements DataSource {
       {
         id: 'syn-ev-001',
         code: 'EV-001',
-        title: '[SINTÉTICO] PostGIS 16-3.4 healthy (Simulación local VITE_MOCK_API=1)',
+        title: TITULO_EVIDENCIA_SINTETICA_MAPA,
         status: 'ok',
-        horizon: 'CORE-001',
+        horizon: HORIZONTE_EVIDENCIA_SINTETICA_1,
         shaAnchor: '2482f63d',
         verified_at: '2026-10-07T00:00:00.000Z',
         syntheticOrigin: true,
@@ -624,7 +632,7 @@ export class SyntheticDataSource implements DataSource {
         code: 'EV-005',
         title: '[SINTÉTICO] Idempotencia UNIQUE(hash) en events_raw (Simulación local)',
         status: 'ok',
-        horizon: 'CORE-001',
+        horizon: HORIZONTE_EVIDENCIA_SINTETICA_1,
         shaAnchor: '5c3a7a3',
         verified_at: '2026-10-07T00:00:00.000Z',
         syntheticOrigin: true,
@@ -634,7 +642,7 @@ export class SyntheticDataSource implements DataSource {
         code: 'EV-025',
         title: '[SINTÉTICO] Retiro de /health legado y binding conservador (#57)',
         status: 'ok',
-        horizon: 'CORE-002 / #51',
+        horizon: HORIZONTE_EVIDENCIA_SINTETICA_2,
         shaAnchor: '4f0de16',
         verified_at: '2026-10-07T00:00:00.000Z',
         syntheticOrigin: true,

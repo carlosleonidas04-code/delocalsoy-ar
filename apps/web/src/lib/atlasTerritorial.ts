@@ -43,7 +43,7 @@ export const ETIQUETAS_ESTADO_BLOQUE: Record<EstadoBloqueAtlasUI, string> = {
 // el significado nunca depende solo del color ni de la posición.
 export const METADATOS_BLOQUE: Record<BloqueAtlasId, { titulo: string; descripcion: string }> = {
   vocabulario: {
-    titulo: 'Vocabulario territorial (CORE-002)',
+    titulo: 'Vocabulario territorial',
     descripcion: 'Nodo, capas, categorías y features declaradas en el catálogo federado.',
   },
   kpis: {
@@ -70,7 +70,7 @@ export const METADATOS_BLOQUE: Record<BloqueAtlasId, { titulo: string; descripci
 // fabricado; anti-ranking R5/ADR-036: navegación, jamás comparación.
 export const SUPERFICIES_BLOQUE: Record<BloqueAtlasId, { superficie: string; endpoint: string }> = {
   vocabulario: {
-    superficie: 'Vocabulario público (CORE-002) · GET /api/nodos',
+    superficie: 'Vocabulario público · GET /api/nodos',
     endpoint: '/api/nodos',
   },
   kpis: {
