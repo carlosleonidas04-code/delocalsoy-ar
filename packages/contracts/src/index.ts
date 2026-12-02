@@ -838,6 +838,15 @@ export const KpiKeySchema = z.enum([
   // cobertura («0 de 18»), SIN puntajes globales de accesibilidad ni de
   // personas (R5/ADR-036); mismo canon de honestidad (R15).
   "tramos_con_relevamiento",
+  // NODO-VIG set v4 — nodo testigo (#703, épica #685): participación con
+  // aporte y mediana de primera respuesta (R5). ADR-069: debajo de k=5 →
+  // insuficiente_datos (null ≠ 0, R15).
+  "participantes_con_aporte",
+  "mediana_primera_respuesta_horas",
+  // NODO-VIG (#710): drenajes con relevamiento — cuenta drenajes, no
+  // personas: sin k≥5. Sin relevamientos → null honesto (R15): no hay
+  // catálogo cerrado, un 0 sería ambiguo.
+  "drenajes_con_relevamiento",
   // LIC-DLUI LIC-R8 (LIC-08 #451, épica #448): comunicación pública —
   // avisos del nodo CON fuente (DL-13). Mismo canon de honestidad:
   // agregados sin PII (Ley 25.326), cobertura «X de N» jamás ranking.
