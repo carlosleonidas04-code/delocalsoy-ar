@@ -248,7 +248,6 @@ export function capacidadesA3(estado: EstadoSesion): CapacidadesA3 {
       techoReqsMin: RATE_LIMIT_VISITANTE,
       puedeModerar: false,
       puedeAdministrarIngestas: false,
-    puedeAcreditarPractica: false,
       puedeAcreditarPractica: false,
     };
   }
@@ -278,6 +277,7 @@ export function capacidadesA3(estado: EstadoSesion): CapacidadesA3 {
     techoReqsMin: RATE_LIMIT_VISITANTE,
     puedeModerar: false,
     puedeAdministrarIngestas: false,
+    puedeAcreditarPractica: false,
   };
 }
 

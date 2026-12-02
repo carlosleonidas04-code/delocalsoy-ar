@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   crearClienteAvisos,
-  ErrorAvisos,
   validarAltaAviso,
   type AvisoAltaInput,
 } from './avisos';

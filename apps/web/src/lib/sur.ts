@@ -67,9 +67,9 @@ export const SIERRA_CHICA = {
    * duplicar el registro del módulo aluvional (cruce por clave). */
   alimentación: 'alimenta M-ALUVIÓN (épica #685) — fenómeno compartido, sin duplicar el REGISTRO_EVENTOS de ese módulo',
   eventos: [
-    { nombre: 'Aluvión de Media Agua', fecha: '2013' },
-    { nombre: 'Temporal', fecha: '2025' },
-    { nombre: 'Crecidas', fecha: '2026' },
+    { nombre: 'Aluvión de Media Agua', fecha: '2013', fuente: null, estado_evidencia: 'unverified' },
+    { nombre: 'Temporal', fecha: '2025', fuente: null, estado_evidencia: 'unverified' },
+    { nombre: 'Crecidas', fecha: '2026', fuente: null, estado_evidencia: 'unverified' },
   ] as readonly EventoSierraChica[],
   vacio: 'sin_fuente_ingestada',
 } as const;
