@@ -522,6 +522,14 @@ const ZondaPanel = lazy(() =>
     default: m.ZondaPanel,
   })),
 );
+
+/* LIC-05 #735: MORF-R1 — el panel del análisis morfológico SOLO se monta
+   bajo #lab: lazy() para que sus textos no viajen en el chunk inicial. */
+const MorfologicoPanel = lazy(() =>
+  import('./components/morfologico/MorfologicoPanel').then((m) => ({
+    default: m.MorfologicoPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1451,6 +1459,13 @@ const MontajePlataforma = lazy(() =>
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <ZondaPanel />
+        )}
+
+        {/* LIC-05 #735: MORF-R1 — análisis morfológico del sistema
+        territorial bajo #lab. M0 declarada: 1 lazy + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MorfologicoPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
