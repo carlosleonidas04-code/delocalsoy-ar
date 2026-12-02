@@ -214,11 +214,42 @@ describe.skipIf(!dbUp)('MARKET-CAP MK-3a (#426, épica #422) — observabilidad 
       },
     });
 
-    const esperado = await esperadoMercado('iglesia');
+    // Aserción dinámica con ventana acotada (lección VIG-011): otras suites
+    // del job test escriben comercios en el mismo nodo EN PARALELO y el
+    // recompute es una lectura puntual del dominio. Si una escritura
+    // concurrente cae entre la lectura del dominio y el recompute, se
+    // re-acredita el par (dominio → recompute) hasta 3 veces: el contrato
+    // en juego es la RE-DERIVABILIDAD del KPI desde el dominio (R4/R15),
+    // no la igualdad en un instante exacto.
+    const equivRegistro = (a: Record<string, number>, b: Record<string, number>): boolean =>
+      Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
+
+    let esperado = await esperadoMercado('iglesia');
+    let map = await kpisDe('iglesia');
+    const consistente = (): boolean => {
+      const hab = map.get('comercios_habilitacion_verificada_pct');
+      const tit = map.get('titularidad_verificada_pct');
+      return (
+        map.get('comercios_por_estado')?.valor === esperado.total &&
+        equivRegistro(map.get('comercios_por_estado')?.detalles ?? {}, esperado.porEstado) &&
+        equivRegistro(map.get('comercios_por_rubro')?.detalles ?? {}, esperado.porRubro) &&
+        equivRegistro(map.get('comercios_por_subnodo')?.detalles ?? {}, esperado.porSubnodo) &&
+        hab?.valor === esperado.habPct &&
+        hab?.detalles?.verificadas === esperado.habVerificadas &&
+        hab?.detalles?.total === esperado.total &&
+        tit?.valor === esperado.titPct &&
+        tit?.detalles?.verificadas === esperado.titVerificadas &&
+        tit?.detalles?.total === esperado.total &&
+        map.get('ofertas_activas')?.valor === esperado.ofertas
+      );
+    };
+    for (let intento = 1; !consistente() && intento < 3; intento++) {
+      esperado = await esperadoMercado('iglesia');
+      map = await kpisDe('iglesia');
+    }
+
     expect(esperado.habVerificadas).toBeGreaterThanOrEqual(1); // la verificada de este test entró
     expect(esperado.total).toBeGreaterThanOrEqual(2); // los públicos de este test
-
-    const map = await kpisDe('iglesia');
     expect(map.get('comercios_por_estado')?.valor).toBe(esperado.total);
     expect(map.get('comercios_por_estado')?.detalles).toEqual(esperado.porEstado);
     expect(map.get('comercios_por_rubro')?.valor).toBe(esperado.total);
