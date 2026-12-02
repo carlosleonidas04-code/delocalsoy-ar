@@ -194,14 +194,15 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     // Espejo del predicado: COUNT DISTINCT features capa hydrology con
     // ≥1 reporte real (sintéticos y descartado excluidos, R15/ADR-038).
     const espejo = (await prisma.$queryRaw(
-      Prisma.sql`SELECT COUNT(DISTINCT r.feature_id)::int AS total
+      Prisma.sql`SELECT COUNT(DISTINCT r.relevamiento->>'feature_id')::int AS total
         FROM reportes r
-        JOIN features f ON f.id = r.feature_id
+        JOIN features f ON f.id = (r.relevamiento->>'feature_id')
         JOIN capas c ON c.id = f.capa_id
         WHERE c.key = 'hydrology'
           AND r.nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')
           AND r.is_synthetic = false AND r.estado <> 'descartado'
-          AND r.feature_id IS NOT NULL AND r.feature_id <> ''`
+          AND r.relevamiento IS NOT NULL
+          AND r.relevamiento->>'feature_id' IS NOT NULL AND r.relevamiento->>'feature_id' <> ''`
     )) as Array<{ total: number }>;
     const raw = espejo.length ? espejo[0].total : 0;
     expect(map.get('drenajes_con_relevamiento')?.valor).toBe(raw === 0 ? null : raw);
