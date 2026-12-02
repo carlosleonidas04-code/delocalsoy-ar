@@ -16,6 +16,13 @@ import {
   SIN_INGESTA_DE_SERVIDOR,
 } from '../../lib/morfologico';
 import type { Episteme } from '../../lib/morfologico';
+import {
+  MATRIZ_CONSISTENCIA,
+  REGLA_MATRIZ,
+  ROTULO_SIGNO,
+  VENTANA_DE_CONTRASTE,
+  resumenSignos,
+} from '../../lib/morfologicoMatriz';
 
 const ROTULO_EPISTEME: Record<Episteme, string> = {
   evidenciado: 'evidenciado',
@@ -25,10 +32,12 @@ const ROTULO_EPISTEME: Record<Episteme, string> = {
 
 export function MorfologicoPanel() {
   const base = DIMENSIONES.filter((d) => d.tipo === 'base');
+  const signos = resumenSignos();
+  const nombre = (k: string): string => DIMENSIONES.find((d) => d.key === k)?.nombre ?? k;
   const nutrientes = DIMENSIONES.filter((d) => d.tipo === 'nutriente');
   return (
     <section id="morfologico" className="card morf-panel" data-state="ok">
-      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.1)</h2>
+      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.2)</h2>
       <p className="morf-panel__aviso" role="status" aria-live="polite">
         {SIN_INGESTA_DE_SERVIDOR}
       </p>
@@ -80,6 +89,24 @@ export function MorfologicoPanel() {
           ))}
         </ul>
         <PieDeFuente texto="Estados por orden de aparición del diseño ratificado (anti-ranking). El estado evidenciado cuenta con fuente y fecha en la lib fuente única del módulo." />
+      </div>
+
+      <div className="morf-panel__seccion">
+        <h3>Cómo se cruzan las dimensiones: 66 cruces documentados</h3>
+        <p className="morf-panel__aviso">{REGLA_MATRIZ}</p>
+        <p className="morf-panel__estado">
+          Refuerzos: {signos['+']} · Tensiones: {signos['-']} · Sin interacción fuerte documentada: {signos['0']}
+        </p>
+        <ul className="morf-panel__datos">
+          {MATRIZ_CONSISTENCIA.map((par) => (
+            <li key={par.a + '|' + par.b}>
+              <strong>{nombre(par.a) + ' × ' + nombre(par.b) + ' — ' + ROTULO_SIGNO[par.signo]}</strong>
+              <br />
+              {par.resumen + ' — ' + ROTULO_EPISTEME[par.episteme]}
+            </li>
+          ))}
+        </ul>
+        <PieDeFuente texto={VENTANA_DE_CONTRASTE + ' El orden de la lista es el del diseño ratificado (anti-ranking), no un ranking de cruces.'} />
       </div>
 
       <div className="morf-panel__seccion">
