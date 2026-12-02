@@ -3282,3 +3282,30 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   margin: var(--space-3) 0 0;
   font-size: 0.875rem;
 }
+
+/* ===== LIC-05 #735: MORF-R1 — panel del análisis morfológico. SOLO tokens
+   REF-R2 (R15: sin hex crudos). ===== */
+.morf-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.morf-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.morf-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.morf-panel__estado {
+  margin: 0;
+  font-size: 0.875rem;
+}
