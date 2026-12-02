@@ -23,6 +23,12 @@ import {
   VENTANA_DE_CONTRASTE,
   resumenSignos,
 } from '../../lib/morfologicoMatriz';
+import {
+  CONFIGURACIONES,
+  REGLA_CASCADA,
+  REGLA_CONFIGURACIONES,
+  estadosAnclados,
+} from '../../lib/morfologicoConfiguraciones';
 
 const ROTULO_EPISTEME: Record<Episteme, string> = {
   evidenciado: 'evidenciado',
@@ -37,7 +43,7 @@ export function MorfologicoPanel() {
   const nutrientes = DIMENSIONES.filter((d) => d.tipo === 'nutriente');
   return (
     <section id="morfologico" className="card morf-panel" data-state="ok">
-      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.2)</h2>
+      <h2>Laboratorio de futuros — análisis morfológico del territorio (v0.3)</h2>
       <p className="morf-panel__aviso" role="status" aria-live="polite">
         {SIN_INGESTA_DE_SERVIDOR}
       </p>
@@ -107,6 +113,35 @@ export function MorfologicoPanel() {
           ))}
         </ul>
         <PieDeFuente texto={VENTANA_DE_CONTRASTE + ' El orden de la lista es el del diseño ratificado (anti-ranking), no un ranking de cruces.'} />
+      </div>
+
+      <div className="morf-panel__seccion">
+        <h3>Seis futuros posibles: configuraciones semilla</h3>
+        <p className="morf-panel__aviso">{REGLA_CONFIGURACIONES}</p>
+        {CONFIGURACIONES.map((cfg) => (
+          <DatoConFuente
+            key={cfg.id}
+            etiqueta={cfg.id + ' · ' + cfg.nombre}
+            valor={cfg.descripcion}
+            pie={cfg.id + ' — ' + ROTULO_EPISTEME[cfg.episteme] + ' · 12 estados anclados'}
+          />
+        ))}
+        <ul className="morf-panel__datos">
+          {CONFIGURACIONES.map((cfg) => (
+            <li key={'traza-' + cfg.id}>
+              <strong>{cfg.id + ' · ' + cfg.nombre}</strong>
+              <ul>
+                {estadosAnclados(cfg).map((a) => (
+                  <li key={cfg.id + '-' + a.dimensionKey}>
+                    {a.dimensionNombre + ' → ' + a.estadoEtiqueta}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p className="morf-panel__aviso">{REGLA_CASCADA}</p>
+        <PieDeFuente texto="Trazabilidad dimensional completa: cada configuración elige un estado de cada dimensión del campo, en el orden del diseño ratificado (anti-ranking). Las configuraciones se podan por consistencia con la matriz de cruces, jamás se ordenan por deseabilidad." />
       </div>
 
       <div className="morf-panel__seccion">
