@@ -100,7 +100,7 @@ export const COMPONENTES_A3: readonly ComponenteA3[] = [
     resumen:
       'PATCH /api/reportes/:id/estado con matriz REPORTE_TRANSICIONES y justificación pública >=10 (ADR-038); sello reporte.estado_cambiado con moderador_hash + rollback en la API.',
     estado: 'en_main',
-    traza: 'CORE-005 R3 (#211, EV-053)',
+    traza: '#211 · EV-053',
   },
   {
     id: 'moderacion_productos',

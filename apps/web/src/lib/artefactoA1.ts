@@ -60,7 +60,7 @@ export interface ComponenteA1 {
  * realidad observada (R15); actualización de la serie docs propuesta a la DH.
  */
 export const COMPONENTES_A1: readonly ComponenteA1[] = [
-  { id: 'mapa_territorio', titulo: 'Mapa y territorio', estado: 'en_main', detalle: 'nodos, subnodos, capas y features con estado honesto (GET públicos, CORE-003)' },
+  { id: 'mapa_territorio', titulo: 'Mapa y territorio', estado: 'en_main', detalle: 'nodos, subnodos, capas y features con estado honesto (GET públicos)' },
   { id: 'reporte_ciudadano', titulo: 'Reporte ciudadano', estado: 'en_main', detalle: "POST nace 'received'; duplicados sugeridos ADR-039 en la UI (pre-chequeo + respuesta del alta) y «usar mi ubicación» (PIZ-R6 #549)" },
   { id: 'ficha_valoracion', titulo: 'Ficha de valoración de espacio público', estado: 'en_main', detalle: '7 dimensiones ratificadas (#149), testimonio → corroborada | descartada (EV-038)' },
   { id: 'banco_potencialidades', titulo: 'Banco de Potencialidades (Bloque 9)', estado: 'en_main', detalle: 'oportunidades con evidencia obligatoria y consentimiento (#160, EV-039)' },
