@@ -770,6 +770,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'portafolio.evidencia_declarada', dominio: 'portafolio_evidencias', origen: 'OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531 — DL-7/ADR-069)' },
   { sello: 'pps.proyecto_declarado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — lado estudiante sobre convenios LIC-R9)' },
   { sello: 'pps.estado_cambiado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — matriz de transiciones declarada)' },
+  { sello: 'convenio.referencia_enlazada', dominio: 'convenio_referencias', origen: 'OBJE-CAMPUS RFC-034 (#601, épica #531 — enlaces D3 enlazar-jamás-copiar)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

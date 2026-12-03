@@ -30,7 +30,7 @@
 | `auth.ts` | 4 | `requireJwt` | — |
 | `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `convenios.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
 | `corredores.ts` | 2 | público | — |
 | `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `events.ts` | 1 | público | — |
