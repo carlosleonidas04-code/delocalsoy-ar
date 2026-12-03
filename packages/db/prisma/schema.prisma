@@ -228,6 +228,11 @@ model usuarios {
   practica_acreditada_en      DateTime?  @map("practica_acreditada_en")
   practica_mandato_hash       String?    @map("practica_mandato_hash")
   practica_referencia_externa String?    @map("practica_referencia_externa")
+  // OBJE-CAMPUS RFC-006 (#577, épica #531): epoch de sesión para revocación
+  // global (POST /api/me/logout-all). SIN tabla de sesiones: el epoch viaja
+  // en el JWT (claim ses) y requireJwt lo compara contra esta columna; logout-all
+  // lo incrementa → todo JWT previo 401 aunque no haya expirado.
+  session_epoch Int          @default(1) @map("session_epoch")
   created_at    DateTime @default(now()) @map("created_at")
   updated_at    DateTime @updatedAt @map("updated_at")
 
