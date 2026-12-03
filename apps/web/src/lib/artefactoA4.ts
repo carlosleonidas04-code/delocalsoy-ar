@@ -767,6 +767,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'comunicacion.aviso_publicado', dominio: 'avisos', origen: 'LIC-DLUI LIC-R8 (#451, épica #448 — DL-13)' },
   { sello: 'convenio.declarado', dominio: 'convenios', origen: 'LIC-DLUI LIC-R9 (#456, épica #448 — DL-14)' },
   { sello: 'curricular.curso_declarado', dominio: 'courses', origen: 'MVP-1 «Atlas Territorial» S1/S2 (#532, épica #531 — RFC-020/021, ADR-082)' },
+  { sello: 'portafolio.evidencia_declarada', dominio: 'portafolio_evidencias', origen: 'OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531 — DL-7/ADR-069)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
