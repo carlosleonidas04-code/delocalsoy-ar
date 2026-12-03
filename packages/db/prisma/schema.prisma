@@ -998,12 +998,12 @@ model convenios {
   creado_en       DateTime @default(now()) @map("creado_en")
 
   @@index([nodo_key, estado])
-  @@map("convenios")
-}
-
   // OBJE-CAMPUS RFC-009 (#579, épica #531): proyectos de práctica sobre
   // este convenio (FK SET NULL — archivar el convenio no borra historia).
   proyectos_pps proyectos_pps[]
+
+  @@map("convenios")
+}
 
 // ─── MVP-1 «Atlas Territorial» (RFC-020/021, #532, épica #531): S1 ───
 
