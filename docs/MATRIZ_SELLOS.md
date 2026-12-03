@@ -60,6 +60,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `comunicacion.aviso_publicado` | avisos | LIC-DLUI LIC-R8 (#451, épica #448 — DL-13) | main |
 | `convenio.declarado` | convenios | LIC-DLUI LIC-R9 (#456, épica #448 — DL-14) | main |
 | `curricular.curso_declarado` | courses | MVP-1 «Atlas Territorial» S1/S2 (#532, épica #531 — RFC-020/021, ADR-082) | main |
+| `portafolio.evidencia_declarada` | portafolio_evidencias | OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531 — DL-7/ADR-069) | main |
 
 ## Regla
 
