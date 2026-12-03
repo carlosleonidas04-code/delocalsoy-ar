@@ -20,7 +20,7 @@ const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 
 const dbUp = await prisma
-  .$queryRaw\`SELECT 1\`
+  .$queryRaw`SELECT 1`
   .then(() => true)
   .catch(() => false);
 
