@@ -1002,6 +1002,10 @@ model convenios {
   // este convenio (FK SET NULL — archivar el convenio no borra historia).
   proyectos_pps proyectos_pps[]
 
+  // OBJE-CAMPUS RFC-034 (#601, épica #531): referencias D3 enlazadas a
+  // este convenio (enlazar jamás copiar — FK Cascade).
+  referencias convenio_referencias[]
+
   @@map("convenios")
 }
 
@@ -1242,4 +1246,31 @@ model proyectos_pps {
 
   @@index([estado])
   @@map("proyectos_pps")
+}
+
+// ─── OBJE-CAMPUS RFC-034 (#601, épica #531): enlaces D3 sobre convenios ───
+
+/// Referencias externas de un convenio (D3): ENLAZAR JAMÁS COPIAR — la fila
+/// es un enlace a fuente institucional pública (INAES/RUPEPYS/Dirección ESS
+/// SJ u otra), sin ingesta de contenido de terceros (criterio estructural
+/// #149). URL oficial pública UNIQUE; sin contactos personales jamás (Ley
+/// 25.326/ADR-027 — compuerta anti-PII en la ruta). estado_enlace declara el
+/// estado del enlace verificado EN el momento del alta: la plataforma jamás
+/// hace scraping ni promete vigencia futura (R15). Nace VACÍA (R15).
+model convenio_referencias {
+  id                 String   @id @default(cuid())
+  convenio_id        String   @map("convenio_id")
+  url                String   @unique @map("url") // URL institucional pública — jamás contacto personal
+  entidad            String   @map("entidad") // EntidadReferenciaSchema: inaes | rupepys | direccion_ess_sj | otra
+  fecha_verificacion String   @map("fecha_verificacion") // YYYY-MM-DD — fecha del alta verificada (no futura, R15)
+  estado_enlace      String   @default("verificado") @map("estado_enlace") // EstadoEnlaceReferenciaSchema: verificado | no_accesible — declarado al alta, jamás re-verificado
+  nota               String?  @map("nota") // texto anti-PII (compuerta en la ruta)
+  created_by_hash    String   @map("created_by_hash") // pseudónimo sha32 del admin — sin PII
+  hash               String   @unique @map("hash") // idempotencia del alta (url|convenio|entidad|fecha)
+  creado_en          DateTime @default(now()) @map("creado_en")
+
+  convenio convenios @relation(fields: [convenio_id], references: [id], onDelete: Cascade)
+
+  @@index([convenio_id])
+  @@map("convenio_referencias")
 }
