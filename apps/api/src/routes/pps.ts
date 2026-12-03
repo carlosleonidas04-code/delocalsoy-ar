@@ -93,7 +93,7 @@ router.get('/', async (req: Request, res: Response) => {
       total,
       limit,
       offset,
-      meta: { orden: 'creado_en asc — orden declarado anti-ranking, jamás score (R5/ADR-036)' },
+      meta: { orden: 'creado_en asc — orden declarado por fecha de alta, jamás score (R5/ADR-036)' },
     });
   } catch (err) {
     console.error('[pps] lectura:', err instanceof Error ? err.message : String(err));
