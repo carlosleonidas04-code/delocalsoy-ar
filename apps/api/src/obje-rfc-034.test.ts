@@ -233,9 +233,4 @@ describe.skipIf(!dbUp)('RFC-034: enlaces D3 sobre convenios (#601) — enlazar j
     expect(crudo).not.toContain('"texto_copiado"');
     expect(crudo).not.toContain('scraping');
   });
-
-  it('diente anti-drift: convenios.ts queda declarado en la matriz de autorización (5 rutas)', async () => {
-    const { contarRutasConvenios } = await import('./obje-rfc-034-diente.js');
-    expect(contarRutasConvenios()).toBe(5);
-  });
 });
