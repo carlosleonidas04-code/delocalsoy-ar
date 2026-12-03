@@ -25,6 +25,7 @@ import patrimonioRouter from './routes/patrimonio.js';
 import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
 import practicasRouter from './routes/practicas.js';
+import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
 import reportesRouter from './routes/reportes.js';
 import saludRouter from './routes/salud.js';
@@ -152,6 +153,14 @@ export function createApp(): Express {
   // del activo (GET /api/operativa/:id — horario, temporada, capacidad,
   // seguridad y habilitación honesta). ADR-036: restricted queda excluido de
   // toda lectura pública, sin excepción ratificada (traza #174).
+  // Dominio: PPS (OBJE-CAMPUS RFC-009, #579 — épica #531): fichas de
+  // práctica profesional supervisada sobre la red de convenios LIC-R9.
+  // Lectura pública honesta con orden DECLARADO anti-ranking; alta y
+  // transición SOLO admin con sellos pps.* + rollback (R4/R15). Institución
+  // actor genérico, jamás datos personales (Ley 25.326). El corpus DLUI
+  // (160+240 h) es CONTENIDO de la ficha, jamás lógica (ECO-5).
+  app.use('/api/pps', ppsRouter);
+
   app.use('/api', productosRouter);
 
   // Dominio: catálogo de fuentes espaciales + procedencia (NODO-CAU R2,
