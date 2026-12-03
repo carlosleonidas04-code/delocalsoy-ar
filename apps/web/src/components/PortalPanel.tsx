@@ -1,0 +1,80 @@
+/**
+ * DELocalSoy.AR — Portal público consolidador (RFC-059 #597, épica OBJE-CAMPUS #531).
+ *
+ * La cara institucional honesta de la plataforma en una sola vista, FUERA de
+ * #lab (entrada nueva en NavDestinos vía el destino 'portal'). Frontend puro:
+ * 0 rutas nuevas, openapi intacta.
+ * - Qué es: reuso de InicioQueEs (texto de productoTexto, fuente única DH).
+ * - Cómo funciona: estados honestos R15 — null ≠ 0, la brecha se ve.
+ * - Qué cubre y qué NO: vacíos declarados por módulo (R15).
+ * - Servicio informativo y avisos vigentes: reuso de ServicioInformativoPanel
+ *   (LIC-R8 / NC-R5) — el aviso lleva fuente y caducidad; jamás publica opinión.
+ * - Transparencia: REFERENCIA la capa de Transparencia (#lab) y
+ *   docs/EVIDENCIA.md — jamás re-acredita.
+ * - Reputación JAMÁS puntuable (anti-ranking R5/ADR-036): sin estrellas,
+ *   calificaciones, likes ni rankings; la reputación de la plataforma ES su
+ *   trazabilidad pública.
+ * - Sin blog en v1 (decisión DH futura); sin formularios de contacto (PII).
+ * WCAG 2.2 AA con la compuerta de #581: foco visible heredado, headings
+ * jerárquicos, lista semántica, enlace real (hash nativo), sin solo-color.
+ * Estilos: SOLO tokens/clases existentes (.card) — el refinamiento estético
+ * va por el flujo agent-google aparte (patrón ServicioInformativoPanel).
+ */
+import { InicioQueEs } from './InicioQueEs';
+import { ServicioInformativoPanel } from './ServicioInformativoPanel';
+import {
+  PORTAL_COMO_FUNCIONA,
+  PORTAL_REPUTACION,
+  PORTAL_TRANSPARENCIA,
+  PORTAL_VACIOS,
+} from '../lib/productoTexto';
+import type { DataSource } from '../lib/dataSource';
+
+export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
+  return (
+    <div className="portal" aria-label="Portal institucional de la plataforma">
+      <InicioQueEs />
+
+      <section className="card" data-state="ok">
+        <h2>Cómo funciona</h2>
+        <p>{PORTAL_COMO_FUNCIONA}</p>
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Qué cubre y qué NO</h2>
+        <p>Cada módulo declara su vacío: lo que falta se ve, no se estima.</p>
+        <ul>
+          {PORTAL_VACIOS.map((v) => (
+            <li key={v.modulo}>
+              <strong>{v.modulo}</strong> — cubre: {v.cubre}. No cubre: {v.noCubre}.
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Servicio informativo y avisos vigentes</h2>
+        <p>
+          Los avisos llegan con su fuente y su fecha: la plataforma traduce, jamás
+          alerta — el sistema oficial de emergencias sigue siendo el canal de siempre.
+        </p>
+        <ServicioInformativoPanel dataSource={dataSource} />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Transparencia</h2>
+        <p>{PORTAL_TRANSPARENCIA}</p>
+        <p>
+          <a href="#lab">Ir a la capa de Transparencia</a>
+        </p>
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Nuestra reputación no se puntúa</h2>
+        <p>{PORTAL_REPUTACION}</p>
+      </section>
+    </div>
+  );
+}
+
+export default PortalPanel;

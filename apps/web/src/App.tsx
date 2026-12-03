@@ -10,6 +10,7 @@ import { FederatedNodeExplorer } from './components/FederatedNodeExplorer';
 import { GmpQuotaBanner } from './components/GmpQuotaBanner';
 import { AtlasTerritorialPanel } from './components/AtlasTerritorialPanel';
 import { MapaLecturaPanel } from './components/MapaLecturaPanel';
+import { PortalPanel } from './components/PortalPanel';
 import { ShowcaseRecorridoPanel } from './components/ShowcaseRecorridoPanel';
 import { ServicioInformativoPanel } from './components/ServicioInformativoPanel';
 import { SyntheticModeWarningBanner } from './components/SyntheticModeWarningBanner';
@@ -1508,6 +1509,12 @@ export function App() {
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <ShowcaseRecorridoPanel />
         )}
+
+        {/* 6b-portal. Portal público consolidador (RFC-059 #597, épica OBJE-CAMPUS #531):
+            cara institucional honesta en una vista — qué es (reuso OP-R1), estados honestos,
+            vacíos declarados por módulo, servicio informativo/avisos con fuente (LIC-R8/NC-R5)
+            y transparencia por referencia (jamás re-acredita). Reputación jamás puntuable. */}
+        {destinoIA === 'portal' && <PortalPanel dataSource={defaultDataSource} />}
 
         {/* 6c. Servicio informativo ciudadano del nodo Caucete (NC-R5 #142, NODO-CAU): capas v6,
             fuentes ADR-035 y ingestas publicadas (NC-EV-09) — acople por contrato DataSource (ADR-029) */}

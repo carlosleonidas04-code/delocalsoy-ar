@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   CTA_REPORTAR,
   PIE_PRODUCTO,
+  PORTAL_COMO_FUNCIONA,
+  PORTAL_REPUTACION,
+  PORTAL_TRANSPARENCIA,
+  PORTAL_VACIOS,
   QUE_ES_PLATAFORMA,
   textoEstadoModeloFederado,
 } from './productoTexto';
@@ -43,6 +47,10 @@ const TEXTOS_DE_PRODUCTO: string[] = [
   QUE_ES_PLATAFORMA,
   PIE_PRODUCTO,
   CTA_REPORTAR,
+  PORTAL_COMO_FUNCIONA,
+  PORTAL_REPUTACION,
+  PORTAL_TRANSPARENCIA,
+  ...PORTAL_VACIOS.map((v) => v.modulo + ' ' + v.cubre + ' ' + v.noCubre),
   textoEstadoModeloFederado('cargando', null),
   textoEstadoModeloFederado('ok', null),
   textoEstadoModeloFederado('sin_datos', null),
