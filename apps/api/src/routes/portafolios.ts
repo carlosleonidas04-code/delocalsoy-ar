@@ -323,7 +323,7 @@ router.get('/:id', async (req: Request, res: Response) => {
         titulo: p.titulo,
         descripcion: p.descripcion,
         k: p.evidencias.length,
-        evidencias: p.evidencias.map((e) => ({
+        evidencias: p.evidencias.map((e: { tipo: string; ref_tipo: string; titulo: string; nota: string | null; procedencia: unknown; creado_en: Date }) => ({
           tipo: e.tipo,
           ref_tipo: e.ref_tipo,
           titulo: e.titulo,
