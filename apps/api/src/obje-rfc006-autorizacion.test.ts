@@ -52,7 +52,7 @@ describe('matriz de autorización RFC-006 (#577) — diente anti-drift', () => {
     }
   });
 
-  it('la matriz no puede encogerse por debajo del inventario actual (30 archivos)', () => {
-    expect(MATRIZ_AUTORIZACION.length).toBeGreaterThanOrEqual(30);
+  it('la matriz no puede encogerse por debajo del inventario actual (31 archivos)', () => {
+    expect(MATRIZ_AUTORIZACION.length).toBeGreaterThanOrEqual(31);
   });
 });

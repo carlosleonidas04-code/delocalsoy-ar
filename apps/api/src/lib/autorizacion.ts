@@ -54,6 +54,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'patrimonio.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
   { archivo: 'pedidos.ts', rutas: 4, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'portafolios.ts', rutas: 4, jwtRefs: 4, roles: ['admin', 'ciudadano', 'moderador'] },
+  { archivo: 'pps.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'practicas.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'productos.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
   { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
