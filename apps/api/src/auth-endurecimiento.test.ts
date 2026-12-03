@@ -128,9 +128,19 @@ describe.skipIf(!dbUp)('endurecimiento de identidad (R5a — #99/#100/#101/#102)
     // Fallo simulado de base con un mensaje interno sensible: la respuesta
     // no puede contenerlo (AUD-06, #100); el catch de /me responde 500 (AUD-08, #102).
     const secreto = 'postgres://usuario:secreto@10.0.0.9:5432/prod';
+    // RFC-006 (#577): requireJwt consulta el epoch de sesión ANTES del
+    // handler — la 1.ª llamada findUnique (guard epoch) responde real y la
+    // 2.ª (el handler de /me) es la que falla: el 500 genérico de AUD-08/#102
+    // sigue siendo el sujeto de la aserción, ahora tras el guard epoch.
+    const realFindUnique = prisma.usuarios.findUnique.bind(prisma.usuarios);
+    let llamada = 0;
     const spy = vi
       .spyOn(prisma.usuarios, 'findUnique')
-      .mockRejectedValueOnce(new Error('conexion perdida: ' + secreto));
+      .mockImplementation((async (args: any) => {
+        llamada += 1;
+        if (llamada === 1) return realFindUnique(args);
+        throw new Error('conexion perdida: ' + secreto);
+      }) as any);
     try {
       const res = await fetch(base + '/api/auth/me', {
         headers: { authorization: 'Bearer ' + token },

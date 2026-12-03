@@ -115,7 +115,7 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
   if (typeof user.ses === 'number') {
     prisma.usuarios
       .findUnique({ where: { id: user.id }, select: { session_epoch: true } })
-      .then((u) => {
+      .then((u: { session_epoch: number } | null) => {
         if (u === null) {
           res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
           return;
