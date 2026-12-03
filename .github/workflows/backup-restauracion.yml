@@ -1,0 +1,76 @@
+name: Backup y prueba de restauración (ECO-9, OBJE-RFC-003 #574)
+
+# Slice RFC-003 (#574, épica OBJE-CAMPUS #531): backup físico + prueba de
+# restauración REAL contra infra de servicios (docker compose, patrón
+# MONTAR-2 #445). Disparo MANUAL de la DH sobre main. El ARTEFACTO NUNCA se
+# publica ni se sube (contiene datos — Ley 25.326): se verifica en el runner
+# (restore-test 1:1 contra el manifiesto) y se descarta. EV solo con run
+# verde (patrón EV-102).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restauracion
+  cancel-in-progress: false
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: pnpm (packageManager del repo)
+        uses: pnpm/action-setup@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Infra — PostGIS 16 + Redis 7 (docker compose)
+        run: docker compose up -d
+
+      - name: Esperar healthcheck de db
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' delocalsoy-db)" = healthy ] && break
+            sleep 5
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' delocalsoy-db)" = healthy
+
+      - name: .env — JWT_SECRET fail-closed (R8)
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
+
+      - name: pnpm install + migrate + seed (datos reales para el backup)
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          set -a; source .env; set +a
+          pnpm --filter @delocalsoy/db db:generate
+          pnpm --filter @delocalsoy/db db:deploy
+          pnpm --filter @delocalsoy/db db:seed
+
+      - name: BACKUP (pg_dump -Fc + manifiesto con sha256 y conteos)
+        run: node packages/db/scripts/backup.mjs artifacts/backup
+
+      - name: RESTORE-TEST (restauración real 1:1 contra el manifiesto)
+        run: |
+          set -euo pipefail
+          DUMP=$(ls artifacts/backup/backup-*.dump | head -n 1)
+          MAN=$(ls artifacts/backup/manifest-*.json | head -n 1)
+          node packages/db/scripts/restore-test.mjs "$MAN" "$DUMP"
+
+      - name: Descartar artefacto (contiene datos — Ley 25.326; jamás se publica)
+        if: always()
+        run: rm -rf artifacts/backup
