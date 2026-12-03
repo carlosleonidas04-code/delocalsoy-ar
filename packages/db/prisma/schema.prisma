@@ -1001,6 +1001,10 @@ model convenios {
   @@map("convenios")
 }
 
+  // OBJE-CAMPUS RFC-009 (#579, épica #531): proyectos de práctica sobre
+  // este convenio (FK SET NULL — archivar el convenio no borra historia).
+  proyectos_pps proyectos_pps[]
+
 // ─── MVP-1 «Atlas Territorial» (RFC-020/021, #532, épica #531): S1 ───
 
 /// Dominio curricular como CATÁLOGO con procedencia (ADR-082 propuesta,
@@ -1211,4 +1215,31 @@ model portafolio_evidencias {
 
   @@index([portafolio_id])
   @@map("portafolio_evidencias")
+}
+
+// ─── OBJE-CAMPUS RFC-009 (#579, épica #531): PPS sobre la red de convenios ───
+
+/// Proyecto de práctica profesional supervisada (ficha institucional
+/// GENÉRICA, sin PII de contrapartes — Ley 25.326). Sin convenio =
+/// 'sin_instrumento' honesto (convenio_id null ≠ 0, R15). Anti-ranking:
+/// sin columnas de score. Nace VACÍA.
+model proyectos_pps {
+  id                 String   @id @default(cuid())
+  titulo             String   @map("titulo")
+  descripcion        String?  @map("descripcion")
+  convenio_id        String?  @map("convenio_id")
+  institucion_nombre String   @map("institucion_nombre") // actor genérico, jamás persona
+  institucion_rol    String   @map("institucion_rol") // RolInstitucionPpsSchema: organizadora | receptora | coorganizadora
+  horas_declaradas   Int?     @map("horas_declaradas") // contenido del corpus (160+240 h, ECO-5) — jamás lógica
+  referencia_corpus  String?  @map("referencia_corpus") // perfil de egreso / canon DLUI como contenido
+  estado             String   @default("propuesto") @map("estado") // EstadoPpsSchema: propuesto | en_curso | finalizado | suspendido
+  created_by_hash    String   @map("created_by_hash") // pseudónimo sha32 del admin — sin PII
+  hash               String   @unique @map("hash") // idempotencia del alta
+  creado_en          DateTime @default(now()) @map("creado_en")
+  updated_at         DateTime @updatedAt @map("updated_at")
+
+  convenio convenios? @relation(fields: [convenio_id], references: [id], onDelete: SetNull)
+
+  @@index([estado])
+  @@map("proyectos_pps")
 }
