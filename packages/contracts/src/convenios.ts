@@ -103,3 +103,46 @@ export const CoberturaConveniosSchema = z.object({
   cobertura: z.string(),
 });
 export type CoberturaConvenios = z.infer<typeof CoberturaConveniosSchema>;
+
+// ─── OBJE-CAMPUS RFC-034 (#601, épica #531): enlaces D3 sobre convenios ───
+
+// Entidades de las federaciones semilla D3 (diseño ratificado #601):
+// INAES, RUPEPYS y Dirección ESS San Juan son ENLACES, jamás copia de
+// contenido (criterio estructural #149).
+export const EntidadReferenciaSchema = z.enum(['inaes', 'rupepys', 'direccion_ess_sj', 'otra']);
+export type EntidadReferencia = z.infer<typeof EntidadReferenciaSchema>;
+
+// Estado del enlace verificado EN el momento del alta: la plataforma jamás
+// hace scraping ni promete vigencia futura (R15).
+export const EstadoEnlaceReferenciaSchema = z.enum(['verificado', 'no_accesible']);
+export type EstadoEnlaceReferencia = z.infer<typeof EstadoEnlaceReferenciaSchema>;
+
+// ALTA — URL oficial pública (enlazar jamás copiar, D3); anti-PII estricto:
+// la compuerta de la ruta rechaza contactos personales (Ley 25.326/ADR-027).
+export const ConvenioReferenciaAltaSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .max(500, 'url: máximo 500 caracteres')
+    .startsWith('https://', 'url: solo https — fuente institucional pública')
+    .url('url: debe ser una URL absoluta'),
+  entidad: EntidadReferenciaSchema,
+  fecha_verificacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'fecha_verificacion: YYYY-MM-DD'),
+  estado_enlace: EstadoEnlaceReferenciaSchema.default('verificado'),
+  nota: z.string().trim().max(300, 'nota: máximo 300 caracteres').optional(),
+});
+export type ConvenioReferenciaAlta = z.infer<typeof ConvenioReferenciaAltaSchema>;
+
+// LECTURA — shape público (sin PII por construcción: no hay campos de
+// personas; jamás contenido de terceros, solo el enlace).
+export const ConvenioReferenciaSchema = z.object({
+  id: z.string(),
+  convenio_id: z.string(),
+  url: z.string(),
+  entidad: EntidadReferenciaSchema,
+  fecha_verificacion: z.string(),
+  estado_enlace: EstadoEnlaceReferenciaSchema,
+  nota: z.string().optional(),
+  creado_en: z.string(),
+});
+export type ConvenioReferencia = z.infer<typeof ConvenioReferenciaSchema>;

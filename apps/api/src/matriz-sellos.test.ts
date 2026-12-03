@@ -51,8 +51,8 @@ const SELLOS_CANONICOS = [
 ] as const;
 
 describe('C5 (#412) — diente 1: la tabla Matriz de docs/MATRIZ_SELLOS.md', () => {
-  it('parsea exactamente 49 filas', () => {
-    expect(filasDoc).toHaveLength(49);
+  it('parsea exactamente 50 filas', () => {
+    expect(filasDoc).toHaveLength(50);
   });
 
   it('contiene el set mínimo de sellos canónicos (guard anti-regex-podrido)', () => {
@@ -80,8 +80,8 @@ for (let m = RE_ESPEJO.exec(SEG_ESPEJO); m !== null; m = RE_ESPEJO.exec(SEG_ESPE
 }
 
 describe('C5 (#412) — diente 2: el espejo MATRIZ_SELLOS_V0_2 es 1:1 con el doc', () => {
-  it('tiene las mismas 49 filas en el mismo orden', () => {
-    expect(espejo).toHaveLength(49);
+  it('tiene las mismas 50 filas en el mismo orden', () => {
+    expect(espejo).toHaveLength(50);
     expect(espejo.map((f) => f.sello)).toEqual(filasDoc.map((f) => f.sello));
   });
 });

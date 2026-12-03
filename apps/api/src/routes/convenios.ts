@@ -9,6 +9,8 @@ import {
   CoberturaConveniosSchema,
   EstadoConvenioSchema,
   NodoKeyConvenioSchema,
+  ConvenioReferenciaAltaSchema,
+  ConvenioReferenciaSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
 
@@ -264,6 +266,168 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[convenios] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el convenio' });
+  }
+});
+
+// ─── OBJE-CAMPUS RFC-034 (#601, épica #531): enlaces D3 sobre convenios ───
+// REGLA D3 INNEGOCIABLE: ENLAZAR JAMÁS COPIAR — la fila es un enlace a
+// fuente institucional pública (INAES/RUPEPYS/Dirección ESS SJ u otra),
+// sin ingesta de contenido de terceros (criterio estructural #149).
+
+const RE_PII = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\+?\d[\d\s-]{7,}\d/;
+
+type ReferenciaRow = {
+  id: string;
+  convenio_id: string;
+  url: string;
+  entidad: string;
+  fecha_verificacion: string;
+  estado_enlace: string;
+  nota: string | null;
+  creado_en: Date;
+};
+
+function aReferenciaPublica(r: ReferenciaRow) {
+  return {
+    id: r.id,
+    convenio_id: r.convenio_id,
+    url: r.url,
+    entidad: r.entidad,
+    fecha_verificacion: r.fecha_verificacion,
+    estado_enlace: r.estado_enlace,
+    nota: r.nota ?? undefined,
+    creado_en: r.creado_en.toISOString(),
+  };
+}
+
+// GET /api/convenios/:id/referencias — lectura pública anónima (D3): los
+// enlaces institucionales del convenio. 404 honesto si el convenio no
+// existe (precedente not_found, R15).
+router.get('/:id/referencias', async (req: Request, res: Response) => {
+  try {
+    const convenio = await prisma.convenios.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!convenio) {
+      res.status(404).json({ success: false, error: 'convenio no encontrado (honesto, R15 — precedente not_found)' });
+      return;
+    }
+    const rows = (await prisma.convenio_referencias.findMany({
+      where: { convenio_id: req.params.id },
+      orderBy: [{ fecha_verificacion: 'asc' }, { creado_en: 'asc' }],
+    })) as ReferenciaRow[];
+    const filas = rows.map(aReferenciaPublica).map((f) => {
+      ConvenioReferenciaSchema.parse(f);
+      return f;
+    });
+    res.json({
+      success: true,
+      data: filas,
+      count: filas.length,
+      meta: { regla: 'D3: enlazar jamás copiar — la plataforma enlaza fuentes institucionales públicas, no ingiere contenido de terceros (criterio estructural #149)' },
+    });
+  } catch (err) {
+    // AUD-06 (#100): el detalle queda server-side, nunca en la respuesta.
+    console.error('[convenios] referencias leer:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer las referencias del convenio' });
+  }
+});
+
+// POST /api/convenios/:id/referencias — alta curada SOLO admin: URL
+// institucional pública https, anti-PII estricto (jamás contactos
+// personales — Ley 25.326/ADR-027), fecha de verificación no futura (R15),
+// idempotencia sha256 → 409, sello convenio.referencia_enlazada con
+// rollback (R4/R15).
+router.post('/:id/referencias', requireJwt, requireRole('admin'), async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof ConvenioReferenciaAltaSchema>;
+  try {
+    parsed = ConvenioReferenciaAltaSchema.parse(req.body);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  // R15: la fecha de verificación es del alta — jamás futura.
+  if (parsed.fecha_verificacion > new Date().toISOString().slice(0, 10)) {
+    res.status(400).json({ success: false, error: 'fecha_verificacion no puede ser futura (R15)' });
+    return;
+  }
+
+  // Compuerta anti-PII: la nota es texto libre acotado — sin correos ni
+  // teléfonos (Ley 25.326/ADR-027). La URL es institucional por contrato
+  // (https + url absoluta).
+  if (parsed.nota && RE_PII.test(parsed.nota)) {
+    res.status(400).json({ success: false, error: 'nota con posible dato personal: solo referencias institucionales públicas (Ley 25.326/ADR-027)' });
+    return;
+  }
+
+  try {
+    const convenio = await prisma.convenios.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!convenio) {
+      res.status(404).json({ success: false, error: 'convenio no encontrado (honesto, R15 — precedente not_found)' });
+      return;
+    }
+
+    const usuario = res.locals.usuario as { id: string };
+    const autor = seudonimo(usuario.id);
+
+    // Idempotencia: misma url+convenio+entidad+fecha = una sola fila (D3:
+    // el mismo enlace institucional no se duplica). La URL es UNIQUE global.
+    const hash = createHash('sha256')
+      .update(parsed.url + '|' + req.params.id + '|' + parsed.entidad + '|' + parsed.fecha_verificacion)
+      .digest('hex');
+
+    const existente = await prisma.convenio_referencias.findUnique({ where: { hash } });
+    if (existente) {
+      res.status(409).json({ success: false, error: 'referencia ya enlazada (idempotencia por hash — D3: enlazar jamás copiar)' });
+      return;
+    }
+
+    const referencia = await prisma.convenio_referencias.create({
+      data: {
+        convenio_id: req.params.id,
+        url: parsed.url,
+        entidad: parsed.entidad,
+        fecha_verificacion: parsed.fecha_verificacion,
+        estado_enlace: parsed.estado_enlace,
+        nota: parsed.nota ?? null,
+        created_by_hash: autor,
+        hash,
+      },
+    });
+
+    // Sello del sistema: 'convenio.referencia_enlazada' sin PII — el payload
+    // lleva claves de procedencia; el detalle vive en convenio_referencias.
+    try {
+      await sellarEvento('convenio.referencia_enlazada', {
+        referencia_id: referencia.id,
+        convenio_id: req.params.id,
+        entidad: referencia.entidad,
+        estado_enlace: referencia.estado_enlace,
+        created_by_hash: autor,
+      });
+    } catch (err) {
+      // Rollback (R4/R15): sin evento no hay escritura acreditada.
+      await prisma.convenio_referencias.delete({ where: { id: referencia.id } }).catch(() => undefined);
+      console.error('[convenios] sellar referencia:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'fallo al sellar la referencia enlazada' });
+      return;
+    }
+
+    const fila = aReferenciaPublica(referencia as ReferenciaRow);
+    ConvenioReferenciaSchema.parse(fila);
+    res.status(201).json({ success: true, data: fila });
+  } catch (err) {
+    // Carrera de idempotencia (P2002 en hash o url UNIQUE) → 409.
+    const code = (err as { code?: string } | null)?.code;
+    if (code === 'P2002') {
+      res.status(409).json({ success: false, error: 'referencia ya enlazada (idempotencia — D3: enlazar jamás copiar)' });
+      return;
+    }
+    // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    console.error('[convenios] crear referencia:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al enlazar la referencia' });
   }
 });
 

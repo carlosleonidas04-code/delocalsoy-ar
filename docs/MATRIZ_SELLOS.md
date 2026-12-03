@@ -63,6 +63,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `portafolio.evidencia_declarada` | portafolio_evidencias | OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531 — DL-7/ADR-069) | main |
 | `pps.proyecto_declarado` | proyectos_pps | OBJE-CAMPUS RFC-009 (#579, épica #531 — lado estudiante sobre convenios LIC-R9) | main |
 | `pps.estado_cambiado` | proyectos_pps | OBJE-CAMPUS RFC-009 (#579, épica #531 — matriz de transiciones declarada) | main |
+| `convenio.referencia_enlazada` | convenio_referencias | OBJE-CAMPUS RFC-034 (#601, épica #531 — enlaces D3 enlazar-jamás-copiar) | main |
 
 ## Regla
 
