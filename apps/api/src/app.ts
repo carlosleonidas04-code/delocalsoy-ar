@@ -23,6 +23,7 @@ import nodosRouter from './routes/nodos.js';
 import oportunidadesRouter from './routes/oportunidades.js';
 import patrimonioRouter from './routes/patrimonio.js';
 import pedidosRouter from './routes/pedidos.js';
+import portafoliosRouter from './routes/portafolios.js';
 import practicasRouter from './routes/practicas.js';
 import productosRouter from './routes/productos.js';
 import reportesRouter from './routes/reportes.js';
@@ -136,6 +137,13 @@ export function createApp(): Express {
   // moderador|admin con sello patrimonio.custodiado en events_raw + rollback.
   app.use('/api/patrimonio', patrimonioRouter);
   app.use('/api/pedidos', pedidosRouter);
+
+  // Dominio: portafolios (OBJE-CAMPUS RFC-002/007, #573/#578 — épica #531):
+  // evidencia ciudadana que REFERENCIA, jamás copia (DL-7), con sello
+  // portafolio.evidencia_declarada y lectura pública pseudónima compuertada
+  // por k-anonimato ≥5 (ADR-069). Anti-ranking innegociable: jamás rúbricas
+  // que puntúen personas — la evaluación es transición de estados, sin score.
+  app.use('/api/portafolios', portafoliosRouter);
 
   // Dominio: producción y turismo (NODO-VIG VIG-005, NVIG-R7 #174 — épica
   // #167): catálogo de productos del territorio por activo (GET público
