@@ -7,46 +7,25 @@
    perfiles de plataforma (tv / vehicle / desktop) y primitivas fluidas.
    UX-002 aterriza la deteccion de plataforma (InputManager).
    ============================================================================ */
-
-:root {
-  /* Escala base de plataforma (UX-002 la activa por deteccion) */
-  --platform-font-scale: 1;
-  --platform-target-min: var(--touch-target-min, 2.75rem);
-  --platform-focus-ring: 0 0 0 3px rgba(255, 199, 44, 0.35), 0 0 0 6px rgba(255, 199, 44, 0.15);
-  --platform-safe-overscan: 0px;   /* TV: 2.5% por borde (aprox. 5% total) */
-  --platform-density: 1;
-
-  /* Tipografia fluida por contenedor (cqi) */
-  --platform-text-card-title: clamp(1.05rem, 0.55rem + 2.4cqi, 1.6rem);
-  --platform-text-card-body: clamp(0.92rem, 0.5rem + 1.6cqi, 1.15rem);
-  --platform-text-card-meta: clamp(0.78rem, 0.44rem + 1.2cqi, 0.95rem);
-}
+/* RFC-058 (#581, épica OBJE-CAMPUS #531): las custom properties de plataforma
+   viven ahora en apps/web/src/styles/tokens.css (consolidación — refactor
+   puro, cero cambios de valores). Aquí quedan solo las reglas que las
+   CONSUMEN. */
 
 /* ---------------------------------------------------------------- perfil TV */
-/* 10-foot UI: escala ampliada, overscan protegido, foco D-pad evidente */
-:root[data-platform='tv'] {
-  --platform-font-scale: 1.35;
-  --platform-target-min: 3rem;
-  --platform-density: 0.85;
-  --platform-safe-overscan: 2.5vw;
-}
+/* 10-foot UI: escala ampliada, overscan protegido, foco D-pad evidente
+   (variables del perfil en styles/tokens.css — RFC-058 #581) */
 :root[data-platform='tv'] body {
   font-size: calc(1rem * var(--platform-font-scale));
   padding: var(--platform-safe-overscan);
 }
 
 /* --------------------------------------------------------- perfil vehiculo */
-/* Glanceable UI: bloques grandes, densidad baja, texto de un vistazo */
-:root[data-platform='vehicle'] {
-  --platform-font-scale: 1.15;
-  --platform-target-min: 3.25rem;
-  --platform-density: 0.5;
-}
+/* Glanceable UI: bloques grandes, densidad baja, texto de un vistazo
+   (variables del perfil en styles/tokens.css — RFC-058 #581) */
 
 /* -------------------------------------------------------- perfil escritorio */
-:root[data-platform='desktop'] {
-  --platform-density: 1.1;
-}
+/* (variables del perfil en styles/tokens.css — RFC-058 #581) */
 
 /* ----------------------------------------------- tipografia adaptativa fluida */
 .delocal-text-card-title { font-size: var(--platform-text-card-title); }

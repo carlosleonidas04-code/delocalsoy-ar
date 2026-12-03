@@ -1,0 +1,343 @@
+/**
+ * DELocalSoy.AR — TOKENS CONSOLIDADOS (apps/web/src/styles/tokens.css)
+ * RFC-058 (#581, épica OBJE-CAMPUS #531): unificación del sistema de diseño —
+ * las custom properties canónicas viven en ESTE archivo, importado por
+ * styles.css al tope (regla @import; Vite la inlina en build).
+ *
+ * REFACTOR PURO (R15): solo se MUEVEN variables existentes desde sus archivos
+ * de origen (design/tokens.css, design/platform.css) — CERO cambios de valores,
+ * para no alterar la estética ratificada (ADR-034, REF-R2 #635, REF-R5 #638).
+ * Orden de cascada preservado: tokens → platform (reglas) → styles.css.
+ *
+ * VACÍO HONESTO (R15): design/tokens-epistemicos.css (§3B, 43 tokens --honest-*)
+ * y design/styles-epistemicos.css NO están montados en el bundle v1 (ningún
+ * import los alcanza). Este refactor NO los activa: activar estados es decisión
+ * de la DH, jamás un efecto lateral de consolidación.
+ *
+ * Pendiente de decisión DH (fuera de este diseño, R15): monogramas por nodo.
+ */
+
+/**
+ * DELocalSoy.AR — Contrato Visual de Design Tokens (`apps/web/src/design/tokens.css`)
+ * Dominio de [agent: google] bajo ADR-034 (Issue #114 · PR base #115 en main @ 1272e45)
+ * Paleta de Referencia Consolidada:
+ * - Fondo: negro cálido #0D0B08
+ * - Tarjetas, líneas y texto: tarjeta #181410 (hover #1F1A14), borde #332C22, texto #F5F1E8 (suave #B8AFA0, tenue #9A9283 desde REF-R2)
+ * - Dorado: #FFC72C para el «.AR», el rol activo, los botones y las pestañas activas
+ * - Secundarios: celeste #75AADB y ámbar #F2A71B (más verde #4ADE80 para resuelto)
+ * - REF-R2 (#635): accesibilidad WCAG 2.2 AA — tenue #9A9283 (≥4.5), border-strong
+ *   #7A715F (≥3), tokens --accion/--foco, paleta clara ratificada por la DH (2026-11-27).
+ * - Tipografía: Fraunces para los títulos e Inter para el cuerpo (+ JetBrains Mono para métricas tabulares)
+ */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ==========================================================================
+     1. PALETA BASE Y SUPERFICIES (Negro Cálido #0D0B08 · Tarjeta #181410 · Dorado #FFC72C)
+     ========================================================================== */
+  --color-bg-canvas: #0d0b08;
+  --color-bg-surface: #181410;
+  --color-bg-elevated: #1f1a14;
+  --color-bg-subtle: #262018;
+  --color-bg-inset: #120f0b;
+  --color-bg-topbar: rgba(13, 11, 8, 0.96);
+  --color-bg-scrim: rgba(13, 11, 8, 0.84);
+
+  /* Constantes directas de la paleta Base Consolidada */
+  --delocal-bg: #0d0b08;
+  --delocal-bg-card: #181410;
+  --delocal-bg-card-hover: #1f1a14;
+  --delocal-border: #332c22;
+  --delocal-dorado: #ffc72c;
+  --delocal-celeste: #75aadb;
+  --delocal-ambar: #f2a71b;
+  --delocal-verde: #4ade80;
+  --delocal-texto: #f5f1e8;
+  --delocal-texto-suave: #b8afa0;
+  --delocal-texto-tenue: #9a9283;
+
+  /* Alias semánticos de superficie para consumo transversal en styles.css */
+  --surface-canvas: var(--color-bg-canvas);
+  --surface-card: var(--color-bg-surface);
+  --surface-card-muted: var(--color-bg-elevated);
+  --surface-elevated: var(--color-bg-elevated);
+  --surface-inset: var(--color-bg-inset);
+  --surface-sunken: var(--color-bg-inset);
+  --surface-code: #120f0b;
+
+  /* Tinta y jerarquía de lectura sobre #0D0B08 y #181410 */
+  --color-text-primary: #f5f1e8;
+  --color-text-secondary: #b8afa0;
+  --color-text-muted: #9a9283;
+  --color-text-on-dark: #f5f1e8;
+
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+
+  /* Divisorias estructurales (Borde #332C22) */
+  --color-border-hairline: rgba(245, 241, 232, 0.08);
+  --color-border-default: #332c22;
+  --color-border-strong: #7a715f;
+  --color-border-accent: rgba(255, 199, 44, 0.45);
+
+  --border-subtle: var(--color-border-default);
+  --border-default: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+
+  /* Presupuesto de acento primario (Dorado #FFC72C + Secundarios Celeste #75AADB y Ámbar #F2A71B) */
+  --color-accent-primary: #ffc72c;
+  --color-accent-primary-hover: #ffd45e;
+  --color-accent-primary-active: #e5b022;
+  --color-accent-subtle: rgba(255, 199, 44, 0.14);
+  --color-accent-secondary: #75aadb;
+  --color-accent-secondary-hover: #8fbeec;
+  --color-accent-secondary-subtle: rgba(117, 170, 219, 0.15);
+  --color-accion: #ffc72c;
+  --accion: var(--color-accion);
+  --color-foco: #ffc72c;
+  --foco: var(--color-foco);
+  --color-focus-ring: var(--color-foco);
+
+  --brand-primary: var(--color-accent-primary);
+  --brand-secondary: var(--color-accent-secondary);
+
+  /* ==========================================================================
+     2. IDENTIDAD DE LOS NODOS TERRITORIALES (Armonizados con Dorado, Celeste y Ámbar)
+     ========================================================================== */
+  /* Capital (Centro Cívico – Desamparados · Piloto Activo en Dorado #FFC72C) */
+  --node-capital-accent: #ffc72c;
+  --node-capital-bg: rgba(255, 199, 44, 0.14);
+  --node-capital-border: rgba(255, 199, 44, 0.42);
+  --node-capital-text: #ffc72c;
+
+  /* Caucete (Nodo Activo · Celeste #75AADB) */
+  --node-caucete-accent: #75aadb;
+  --node-caucete-bg: rgba(117, 170, 219, 0.14);
+  --node-caucete-border: rgba(117, 170, 219, 0.42);
+  --node-caucete-text: #75aadb;
+
+  /* Iglesia (Red Valle Andino · Ocre #F2A71B) — PIZ-R9 #552, decisión DH
+     #552#issuecomment-6993008470: color propio del monograma, distinto del
+     celeste #75AADB de Caucete y del dorado #FFC72C de Capital. El exacto
+     es el ámbar/ocre de la paleta base, AA sobre #0D0B08. Dominio del
+     token (identidad de nodo) independiente del dominio de estados—
+     --status-pendiente-* — y el color nunca es la única señal (1.4.1). */
+  --node-iglesia-accent: #f2a71b;
+  --node-iglesia-bg: rgba(242, 167, 27, 0.14);
+  --node-iglesia-border: rgba(242, 167, 27, 0.45);
+  --node-iglesia-text: #f2a71b;
+
+  /* ==========================================================================
+     3. ESTADOS DE REPORTES Y ACTIVOS TERRITORIALES (Recibido · Evaluación · Gestión · Resuelto)
+     ========================================================================== */
+  /* Estado: pendiente / en_evaluacion (Ámbar #F2A71B) */
+  --status-pendiente-text: #f2a71b;
+  --status-pendiente-bg: rgba(242, 167, 27, 0.14);
+  --status-pendiente-border: rgba(242, 167, 27, 0.42);
+  --state-pendiente-fg: var(--status-pendiente-text);
+  --state-pendiente-bg: var(--status-pendiente-bg);
+  --state-pendiente-border: var(--status-pendiente-border);
+
+  /* Estado: en_revision / en_gestion (Dorado #FFC72C) */
+  --state-en-revision-fg: #ffc72c;
+  --state-en-revision-bg: rgba(255, 199, 44, 0.14);
+  --state-en-revision-border: rgba(255, 199, 44, 0.42);
+
+  /* Estado: aprobado / verificado / resuelto (Verde #4ADE80) */
+  --status-aprobado-text: #4ade80;
+  --status-aprobado-bg: rgba(74, 222, 128, 0.14);
+  --status-aprobado-border: rgba(74, 222, 128, 0.42);
+  --state-verificado-fg: var(--status-aprobado-text);
+  --state-verificado-bg: var(--status-aprobado-bg);
+  --state-verificado-border: var(--status-aprobado-border);
+
+  /* Estado: publicado / recibido (Celeste #75AADB) */
+  --state-publicado-fg: #75aadb;
+  --state-publicado-bg: rgba(117, 170, 219, 0.14);
+  --state-publicado-border: rgba(117, 170, 219, 0.42);
+
+  /* Estado: rechazado / observado */
+  --status-rechazado-text: #f87171;
+  --status-rechazado-bg: rgba(248, 113, 113, 0.14);
+  --status-rechazado-border: rgba(248, 113, 113, 0.42);
+  --state-rechazado-fg: var(--status-rechazado-text);
+  --state-rechazado-bg: var(--status-rechazado-bg);
+  --state-rechazado-border: var(--status-rechazado-border);
+
+  /* ==========================================================================
+     4. SOBERANÍA DE NODOS Y ALERTAS CRÍTICAS DE CUSTODIOS
+     ========================================================================== */
+  --sovereignty-delegated-text: #4ade80;
+  --sovereignty-delegated-bg: rgba(74, 222, 128, 0.12);
+  --sovereignty-delegated-border: rgba(74, 222, 128, 0.38);
+
+  --sovereignty-strict-text: #75aadb;
+  --sovereignty-strict-bg: rgba(117, 170, 219, 0.14);
+  --sovereignty-strict-border: rgba(117, 170, 219, 0.4);
+
+  --alert-custodian-critical-text: #f2a71b;
+  --alert-custodian-critical-bg: rgba(242, 167, 27, 0.14);
+  --alert-custodian-critical-border: rgba(242, 167, 27, 0.45);
+
+  /* ==========================================================================
+     5. TIPOGRAFÍA (Fraunces para títulos + Inter para el cuerpo + JetBrains Mono)
+     ========================================================================== */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.875rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.96875rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.65rem, 2.5vw, 2.15rem);
+  --text-hero: clamp(2.15rem, 3.6vw, 3.15rem);
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.36;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.72;
+
+  --tracking-tight: -0.022em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.01em;
+
+  /* ==========================================================================
+     6. ESPACIADO MATEMÁTICO Y RADIOS
+     ========================================================================== */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-elevated: 0 14px 32px -6px rgba(0, 0, 0, 0.55);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-elevated);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+
+  --touch-target-min: 2.75rem;
+}
+
+/* Variante clara opcional manteniendo identidad cálida y dorada */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg-canvas: #f4f8fc;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #e6f0fa;
+  --color-bg-subtle: #eaf1f8;
+  --color-bg-inset: #edf3fa;
+  --color-bg-topbar: rgba(13, 11, 8, 0.96);
+  --color-bg-scrim: rgba(13, 11, 8, 0.72);
+
+  --color-text-primary: #0e1b2a;
+  --color-text-secondary: #33465a;
+  --color-text-muted: #506378;
+  --color-text-on-dark: #f5f1e8;
+
+  --color-border-hairline: rgba(24, 20, 16, 0.1);
+  --color-border-default: #d4c9b8;
+  --color-border-strong: #66788c;
+  --color-border-accent: rgba(242, 167, 27, 0.5);
+
+  /* REF-R2: acción y foco en claro (AA, paleta ratificada por la DH 2026-11-27).
+     Celeste y dorado quedan SOLO relleno en claro (el color nunca es la única
+     señal, 1.4.1): la identidad de nodo lleva el color en bg/borde y el texto
+     de identidad va en tinta legible. */
+  --color-accent-primary: #1a5490;
+  --color-accent-primary-hover: #15416f;
+  --color-accent-primary-active: #0f3358;
+  --color-accent-subtle: rgba(26, 84, 144, 0.12);
+  --color-accent-secondary: #2b6cb0;
+  --color-accion: #1a5490;
+  --accion: var(--color-accion);
+  --color-foco: #0b3c74;
+  --foco: var(--color-foco);
+  --color-focus-ring: var(--color-foco);
+  --node-capital-text: #0e1b2a;
+  --node-caucete-text: #0e1b2a;
+  --node-iglesia-text: #0e1b2a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-normal: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}
+
+
+/* REF-R5 (#638, épica REF #633): cierre del insumo de REF-R2 — estados en claro.
+   Contrastes medidos (fórmula WCAG 2.2, mismo cálculo EV-135/136):
+   pendiente 5,55/5,93 · en revisión 5,62/6,00 · verificado 4,76/5,08 ·
+   publicado 7,25/7,74 · rechazado 6,16/6,57 (canvas claro / blanco). Dark intacto. */
+:root[data-theme='light'] {
+  --state-pendiente-fg: #8a5a00;
+  --state-en-revision-fg: #7a6000;
+  --state-verificado-fg: #1a7f37;
+  --state-publicado-fg: #1a5490;
+  --state-rechazado-fg: #b42318;
+}
+
+
+/* ==========================================================================
+   7. PLATAFORMA (UX-001, #221) — MOVIDO desde design/platform.css (RFC-058
+      #581, refactor puro: cero cambios de valores). Las reglas que las
+      CONSUMEN (perfiles, foco D-pad, container queries) quedan en
+      design/platform.css.
+   ========================================================================== */
+
+:root {
+  /* Escala base de plataforma (UX-002 la activa por deteccion) */
+  --platform-font-scale: 1;
+  --platform-target-min: var(--touch-target-min, 2.75rem);
+  --platform-focus-ring: 0 0 0 3px rgba(255, 199, 44, 0.35), 0 0 0 6px rgba(255, 199, 44, 0.15);
+  --platform-safe-overscan: 0px;   /* TV: 2.5% por borde (aprox. 5% total) */
+  --platform-density: 1;
+
+  /* Tipografia fluida por contenedor (cqi) */
+  --platform-text-card-title: clamp(1.05rem, 0.55rem + 2.4cqi, 1.6rem);
+  --platform-text-card-body: clamp(0.92rem, 0.5rem + 1.6cqi, 1.15rem);
+  --platform-text-card-meta: clamp(0.78rem, 0.44rem + 1.2cqi, 0.95rem);
+}
+
+/* ---------------------------------------------------------------- perfil TV */
+:root[data-platform='tv'] {
+  --platform-font-scale: 1.35;
+  --platform-target-min: 3rem;
+  --platform-density: 0.85;
+  --platform-safe-overscan: 2.5vw;
+}
+
+/* --------------------------------------------------------- perfil vehiculo */
+:root[data-platform='vehicle'] {
+  --platform-font-scale: 1.15;
+  --platform-target-min: 3.25rem;
+  --platform-density: 0.5;
+}
+
+/* -------------------------------------------------------- perfil escritorio */
+:root[data-platform='desktop'] {
+  --platform-density: 1.1;
+}
