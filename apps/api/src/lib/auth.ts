@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import prisma from './prisma.js';
 
 /**
  * Identidad por etapas — CORE-004 R3 (ADR-031, #87).
@@ -11,6 +12,12 @@ import type { NextFunction, Request, Response } from 'express';
  * R8 aplicado a sesiones: fail-closed. Sin JWT_SECRET (>= 16 chars) la
  * identidad queda CERRADA, nunca abierta por defecto (mismo criterio que
  * TERRITORIOS_API_KEY / HEALTH_MODE_API_KEY).
+ *
+ * OBJE-CAMPUS RFC-006 (#577, épica #531): revocación global de sesiones sin
+ * tabla de sesiones — el epoch de sesión (columna usuarios.session_epoch)
+ * viaja en el JWT (claim ses) y requireJwt lo compara contra la columna.
+ * POST /api/me/logout-all incrementa la columna → todo JWT emitido antes
+ * queda inválido (401) aunque no haya expirado (TTL 15 min, ADR-031).
  */
 
 // ARTEFACTOS-ROLES AR1 (#400, épica #399): 'visitante' es un rol REAL de la
@@ -44,19 +51,20 @@ function jwtSecret(): string | null {
 // no se especula infraestructura antes de que exista el producto (R15).
 const TOKEN_TTL_SEG = 15 * 60;
 
-export function signToken(user: { id: string; rol: Rol }): string {
+export function signToken(user: { id: string; rol: Rol; ses?: number }): string {
   const s = jwtSecret();
   if (!s) throw new Error('JWT_SECRET no configurada (>= 16 chars)');
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-  const payload = Buffer.from(
-    JSON.stringify({ sub: user.id, rol: user.rol, iat: now, exp: now + TOKEN_TTL_SEG }),
-  ).toString('base64url');
+  const claims: Record<string, unknown> = { sub: user.id, rol: user.rol, iat: now, exp: now + TOKEN_TTL_SEG };
+  // RFC-006 (#577): epoch de sesión — login lo pasa; logout-all lo invalida.
+  if (typeof user.ses === 'number') claims.ses = user.ses;
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
   const sig = createHmac('sha256', s).update(header + '.' + payload).digest('base64url');
   return header + '.' + payload + '.' + sig;
 }
 
-export type UsuarioJWT = { id: string; rol: Rol };
+export type UsuarioJWT = { id: string; rol: Rol; ses?: number };
 
 export function verifyToken(token: string): UsuarioJWT | null {
   const s = jwtSecret();
@@ -72,10 +80,12 @@ export function verifyToken(token: string): UsuarioJWT | null {
       sub?: string;
       rol?: Rol;
       exp?: number;
+      ses?: number;
     };
     if (!claims.sub || !claims.rol || !(ROLES as readonly string[]).includes(claims.rol)) return null;
     if (typeof claims.exp !== 'number' || claims.exp * 1000 < Date.now()) return null;
-    return { id: claims.sub, rol: claims.rol };
+    if (claims.ses !== undefined && typeof claims.ses !== 'number') return null;
+    return claims.ses !== undefined ? { id: claims.sub, rol: claims.rol, ses: claims.ses } : { id: claims.sub, rol: claims.rol };
   } catch {
     return null;
   }
@@ -93,6 +103,33 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
   const user = token ? verifyToken(token) : null;
   if (!user) {
     res.status(401).json({ success: false, error: 'no autorizado: se requiere Bearer token válido' });
+    return;
+  }
+  // RFC-006 (#577): si el token trae el claim ses (emitido por login/register
+  // desde este deploy), el epoch se compara contra la columna
+  // usuarios.session_epoch — logout-all la incrementa y todo JWT emitido
+  // antes queda inválido (401). Tokens sin ses (firmados fuera del flujo de
+  // login, solo pruebas locales) siguen validando stateless: el guard NO
+  // necesita base para ellos (patrón health-detailed). Fail-closed (R8): si
+  // la columna no se puede consultar → 503, la sesión queda cerrada.
+  if (typeof user.ses === 'number') {
+    prisma.usuarios
+      .findUnique({ where: { id: user.id }, select: { session_epoch: true } })
+      .then((u: { session_epoch: number } | null) => {
+        if (u === null) {
+          res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+          return;
+        }
+        if (u.session_epoch !== user.ses) {
+          res.status(401).json({ success: false, error: 'sesión revocada: volvé a iniciar sesión' });
+          return;
+        }
+        res.locals.usuario = user;
+        next();
+      })
+      .catch(() => {
+        res.status(503).json({ success: false, error: 'identidad no disponible: no se pudo validar la sesión' });
+      });
     return;
   }
   res.locals.usuario = user;

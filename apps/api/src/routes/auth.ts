@@ -201,7 +201,9 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
     const rol = usuario.rol as Rol;
     let token: string;
     try {
-      token = signToken({ id: usuario.id, rol });
+      // RFC-006 (#577): el epoch de sesión viaja en el JWT (claim ses) —
+      // logout-all lo invalida sin tabla de sesiones.
+      token = signToken({ id: usuario.id, rol, ses: usuario.session_epoch });
     } catch {
       res.status(503).json({ success: false, error: 'identidad no disponible: falta JWT_SECRET (>= 16 chars)' });
       return;

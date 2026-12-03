@@ -121,4 +121,102 @@ router.put('/residencia', requireJwt, requireRole('ciudadano', 'moderador', 'adm
   }
 });
 
+
+// ─── OBJE-CAMPUS RFC-006 (#577, épica #531) — derechos del titular (R9) ───
+
+// GET /api/me/export — derecho de ACCESO (ARCO, Ley 25.326): la cuenta
+// exporta SUS datos — perfil completo (incluido el email, que es dato del
+// propio titular, jamás de terceros) + su huella en events_raw (sellos cuyo
+// payload la referencia por usuario_id o por su pseudónimo created_by_hash,
+// patrón CORE-005 R2). Jamás datos de terceros: el filtro es por identidad
+// de la sesión, no una búsqueda libre. Cualquier rol autenticado (el
+// visitante también es titular de sus datos).
+router.get('/export', requireJwt, async (req: Request, res: Response) => {
+  const session = res.locals.usuario as { id: string; rol: Rol };
+  // AUD-08 (#102): async handler con try/catch — Express 4 no atrapa promesas.
+  try {
+    const usuario = await prisma.usuarios.findUnique({ where: { id: session.id } });
+    if (!usuario) {
+      res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+      return;
+    }
+    const sellos = await prisma.events_raw.findMany({
+      where: {
+        OR: [
+          { payload: { path: ['usuario_id'], equals: session.id } },
+          { payload: { path: ['created_by_hash'], equals: seudonimo(session.id) } },
+        ],
+      },
+      orderBy: { occurred_at: 'asc' },
+      select: { type: true, payload: true, occurred_at: true },
+    });
+    res.json({
+      success: true,
+      data: {
+        cuenta: {
+          id: usuario.id,
+          email: usuario.email,
+          rol: usuario.rol,
+          display_name: usuario.display_name,
+          created_at: usuario.created_at,
+          residencia_subnodo_key: usuario.residencia_subnodo_key,
+          residencia_declarada_en: usuario.residencia_declarada_en,
+          transito_subnodo_key: usuario.transito_subnodo_key,
+          practica_acreditada: usuario.practica_acreditada,
+          practica_acreditada_en: usuario.practica_acreditada_en,
+          session_epoch: usuario.session_epoch,
+        },
+        sellos,
+      },
+      meta: { derecho: 'ARCO acceso (Ley 25.326)', alcance: 'datos propios — jamás terceros' },
+    });
+  } catch (error) {
+    // AUD-06 (#100): el detalle queda server-side, nunca en la respuesta.
+    console.error('[me] export:', error instanceof Error ? error.message : String(error));
+    res.status(500).json({ success: false, error: 'fallo al exportar los datos de la cuenta' });
+  }
+});
+
+// POST /api/me/logout-all — derecho de revocación (Ley 25.326 / RFC-006):
+// incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido
+// (401 en requireJwt) aunque no haya expirado. SIN tabla de sesiones
+// (stateless se conserva: la columna es un contador, no un registro). Solo
+// la sesión VIGENTE puede revocar: un token viejo ya quedó afuera por
+// requireJwt; un token sin claim ses (pruebas locales) no acredita estar al
+// día → fail-closed (R8). Cualquier rol autenticado revoca sus sesiones.
+router.post('/logout-all', requireJwt, async (req: Request, res: Response) => {
+  const session = res.locals.usuario as { id: string; rol: Rol; ses?: number };
+  try {
+    if (typeof session.ses !== 'number') {
+      res.status(401).json({ success: false, error: 'sesión sin epoch: volvé a iniciar sesión para revocar' });
+      return;
+    }
+    const usuario = await prisma.usuarios.findUnique({
+      where: { id: session.id },
+      select: { session_epoch: true },
+    });
+    if (!usuario) {
+      res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+      return;
+    }
+    if (usuario.session_epoch !== session.ses) {
+      res.status(401).json({ success: false, error: 'sesión revocada: volvé a iniciar sesión' });
+      return;
+    }
+    const actualizado = await prisma.usuarios.update({
+      where: { id: session.id },
+      data: { session_epoch: { increment: 1 } },
+      select: { session_epoch: true },
+    });
+    res.json({
+      success: true,
+      data: { session_epoch: actualizado.session_epoch },
+      meta: { efecto: 'todo JWT emitido antes de este momento queda inválido (401), sin tabla de sesiones' },
+    });
+  } catch (error) {
+    console.error('[me] logout-all:', error instanceof Error ? error.message : String(error));
+    res.status(500).json({ success: false, error: 'fallo al revocar las sesiones' });
+  }
+});
+
 export default router;
