@@ -8,10 +8,14 @@
 import { DatoConFuente } from '../base/DatoConFuente';
 import { PieDeFuente } from '../base/PieDeFuente';
 import {
+  ANCLAS_IT_ANDES,
+  ANCLAS_IT_METRO,
+  ANCLAS_IT_SUR,
   ASPECTOS_HIPOTESIS_GENERAL,
   CONCEPTOS_OIDTE,
   CONCEPTOS_STLOCUS,
   CRITERIOS_SKYPA,
+  CRUCE_M_RURAL_PENDIENTE,
   EJES_INTI,
   FASES,
   FASES_EIDT_MODULOS,
@@ -28,6 +32,7 @@ import {
   REGLA_TEST_EFICACIA,
   REGLA_USO_FUENTE,
   RANGOS_REGISTRO_STLOCUS,
+  REGLA_ANCLAS_IT,
   SIN_INGESTA_DE_SERVIDOR,
   TIPOS_CARTOGRAFIA_PORTULANO,
   TIPOS_TERRITORIO,
@@ -197,6 +202,21 @@ export function InteligenciaTerritorialPanel() {
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="it-panel__seccion">
+        <h3>Anclas San Juan del marco (unverified, cruce de clave)</h3>
+        <p className="it-panel__aviso">{REGLA_ANCLAS_IT}</p>
+        {[...ANCLAS_IT_METRO, ...ANCLAS_IT_ANDES, ...ANCLAS_IT_SUR].map((a) => (
+          <DatoConFuente
+            key={a.id}
+            etiqueta={a.nombre}
+            valor={a.detalle + ' Fase oficial: ' + (a.fase_oficial ?? 'sin dato (null ≠ 0)')}
+            pie={a.id + ' · ' + a.estado_evidencia}
+          />
+        ))}
+        <p className="it-panel__aviso">{CRUCE_M_RURAL_PENDIENTE}</p>
+        <PieDeFuente texto="Fuente por capítulo declarada en cada ancla (lib de cada módulo destino). UNSJ-fuera: la autoría de los capítulos se usa como fuente por su objeto, nunca como actora." />
       </div>
 
       <div className="it-panel__seccion">

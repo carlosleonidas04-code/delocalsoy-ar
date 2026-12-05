@@ -82,3 +82,31 @@ export const PARQUES_INDUSTRIALES = {
   fuente: null,
   estado_evidencia: 'unverified',
 } as const;
+
+// ---------- MIT-R5 (#762): anclas IT por cruce de clave (unverified) ----------
+// Fuente: capítulos de Pocito del marco de inteligencia territorial
+// (Bozzano et al., 2012, EDULP). Sin duplicar registros del módulo;
+// UNSJ-fuera: fuente por su objeto, la universidad nunca como actora.
+
+import type { AnclaIT } from './it';
+
+export const ANCLAS_IT_SUR: readonly AnclaIT[] = [
+  {
+    id: 'sur-ancla-pot-pocito',
+    nombre: 'POT Pocito: plan de ordenamiento territorial y ambiental departamental en clave de inteligencia territorial',
+    detalle:
+      'El plan de ordenamiento territorial y ambiental del departamento Pocito leído en clave de inteligencia territorial: instrumento con expediente y plazo que se articula con las demás lecturas del territorio. Antecedente de diseño; NO es estado actual del instrumento.',
+    fase_oficial: 'instrumento de ordenamiento en clave IT (antecedente de diseño)',
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulo 5.6 (POT Pocito), Bozzano et al. (2012), EDULP',
+  },
+  {
+    id: 'sur-ancla-configuraciones-pocito',
+    nombre: 'Configuraciones de Pocito: lectura del territorio desde los modelos dominantes',
+    detalle:
+      'Lectura del departamento Pocito desde los modelos dominantes de ocupación y apropiación: configuraciones del territorio como insumo del análisis morfológico de la microrregión oasis sur.',
+    fase_oficial: null,
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulo 6.5 (configuraciones de Pocito), Bozzano et al. (2012), EDULP',
+  },
+] as const;

@@ -111,3 +111,31 @@ export const ESTRUCTURA: readonly EstructuraMetro[] = [
 /** La única cifra disponible hoy: conteos territoriales IT-R4 (LIC-01/LIC-02). */
 export const CONTOS_HONESTOS =
   'Las únicas cifras disponibles hoy para los nodos son los conteos territoriales IT-R4 (LIC-01/LIC-02); todo lo demás en este módulo es estructura de diseño con vacío declarado (null ≠ 0).';
+
+// ---------- MIT-R5 (#762): anclas IT por cruce de clave (unverified) ----------
+// Fuente: capítulos de San Juan del marco de inteligencia territorial
+// (Bozzano et al., 2012, EDULP). Sin duplicar registros del módulo;
+// UNSJ-fuera: fuente por su objeto, la universidad nunca como actora.
+
+import type { AnclaIT } from './it';
+
+export const ANCLAS_IT_METRO: readonly AnclaIT[] = [
+  {
+    id: 'metro-ancla-decreto-1719',
+    nombre: 'Decreto 1719-MlyT-06: banda de contención urbana de 3.000 m del periurbano',
+    detalle:
+      'Banda de contención del periurbano del Gran San Juan definida por el decreto de 2006 y declarada sin especificaciones de uso, lo que motivó lecturas de arbitrariedad en la literatura territorial. Antecedente del territorio legal que se cruza con los demás tipos de lectura; NO es estado actual de gestión.',
+    fase_oficial: 'definida por decreto provincial de 2006, sin especificaciones de uso',
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulos 4.4 (Stlocus periurbano San Juan) y 7.3 (territorios posibles del periurbano), Bozzano et al. (2012), EDULP',
+  },
+  {
+    id: 'metro-ancla-organizacion-historica',
+    nombre: 'Organización histórica de la ciudad de San Juan',
+    detalle:
+      'La perspectiva histórica como explicación territorial: huellas e improntas de la fundación y las reconstrucciones sobre la planta urbana actual del nodo Capital.',
+    fase_oficial: null,
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulo 7.1 (organización histórica de la ciudad de San Juan), Bozzano et al. (2012), EDULP',
+  },
+] as const;
