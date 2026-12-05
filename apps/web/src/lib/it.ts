@@ -350,3 +350,25 @@ export const FASES_EIDT_MODULOS: readonly FaseEidtModulo[] = [
     descripcion: 'Micro-transformaciones declaradas por los sujetos que las vivieron; jamás atribuidas por otros.',
   },
 ];
+
+/** MIT-R4 (#761): campos de lugar para la plantilla de nodo, matriz
+ * Stlocus (docs/it/STLOCUS-MATRIZ-LUGARES.md). Nacen VACÍOS declarados:
+ * nadie los completa desde la UI en v0.1; compuerta futura por DL-7. */
+export interface CampoLugarNodo {
+  campo: string;
+  conceptoStlocus: string;
+  descripcion: string;
+}
+
+export const CAMPOS_LUGAR_NODO: readonly CampoLugarNodo[] = [
+  { campo: 'lugar_territorialidad', conceptoStlocus: 'Territorialidades', descripcion: 'Carácter del lugar: urbano, periurbano, rural o natural.' },
+  { campo: 'lugar_vocacion', conceptoStlocus: 'Vocaciones', descripcion: 'Vocación dominante del lugar (central, residencial, productiva, etc.).' },
+  { campo: 'lugar_racionalidad', conceptoStlocus: 'Racionalidades', descripcion: 'Racionalidad prevalente: ambiental, económica o social.' },
+  { campo: 'lugar_proceso', conceptoStlocus: 'Procesos', descripcion: 'Procesos en juego: sinérgicos o conflictivos.' },
+  { campo: 'lugar_tendencia', conceptoStlocus: 'Tendencias', descripcion: 'Tendencia observable: valorización, vulnerabilidad, accesibilidad u otras.' },
+  { campo: 'lugar_actores', conceptoStlocus: 'Actores', descripcion: 'Tipos de actores presentes: públicos, privados, ciudadanos.' },
+  { campo: 'lugar_espacialidad', conceptoStlocus: 'Espacialidades', descripcion: 'Lectura espacial: absoluta, relativa o relacional.' },
+];
+
+export const REGLA_CAMPOS_LUGAR_NODO =
+  'Los campos de lugar de la plantilla de nodo nacen VACÍOS declarados (null ≠ 0, R15): nadie los completa desde la UI en v0.1; se llenan solo por compuerta con relevamiento acreditado (DL-7) y fuentes declaradas (satelital, catastro, ordenamiento, referentes con consentimiento), jamás de memoria. Cada variable se registra en 3 rangos: importante, secundaria, poco relevante o ausente.';

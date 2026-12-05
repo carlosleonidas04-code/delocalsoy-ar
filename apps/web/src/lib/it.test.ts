@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   ASPECTOS_HIPOTESIS_GENERAL,
   CAMPO_TIPO_CARTOGRAFICO_CAPAS,
+  CAMPOS_LUGAR_NODO,
   FASES_EIDT_MODULOS,
+  REGLA_CAMPOS_LUGAR_NODO,
   REGLA_EIDT,
   CONCEPTOS_OIDTE,
   CONCEPTOS_STLOCUS,
@@ -156,5 +158,19 @@ describe('MIT-R3 método rector EIDT (issue #760)', () => {
     expect(REGLA_EIDT).toContain('simultáneos y acumulativos');
     const desarrollo = FASES_EIDT_MODULOS.find((f) => f.fase === 'Desarrollo');
     expect(desarrollo?.modulos.some((m) => m.includes('micro-logro'))).toBe(true);
+  });
+});
+
+describe('MIT-R4 matriz Stlocus (issue #761)', () => {
+  it('7 campos de lugar, uno por concepto, nacidos vacíos declarados (R15)', () => {
+    expect(CAMPOS_LUGAR_NODO.length).toBe(CONCEPTOS_STLOCUS.length);
+    expect(CAMPOS_LUGAR_NODO.map((c) => c.conceptoStlocus)).toEqual(
+      CONCEPTOS_STLOCUS.map((c) => c.nombre),
+    );
+    expect(REGLA_CAMPOS_LUGAR_NODO).toContain('VACÍOS declarados');
+    expect(REGLA_CAMPOS_LUGAR_NODO).toContain('jamás de memoria');
+    for (const c of CAMPOS_LUGAR_NODO) {
+      expect(c.descripcion.length).toBeGreaterThan(10);
+    }
   });
 });
