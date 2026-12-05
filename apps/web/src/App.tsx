@@ -169,6 +169,15 @@ const MorfologicoPanel = lazy(() =>
     default: m.MorfologicoPanel,
   })),
 );
+
+/* Épica ÁREA DE INTELIGENCIA TERRITORIAL #757: MIT-R1 — el panel del
+   módulo M-IT SOLO se monta bajo #lab: lazy() para que sus textos no
+   viajen en el chunk inicial. */
+const InteligenciaTerritorialPanel = lazy(() =>
+  import('./components/it/InteligenciaTerritorialPanel').then((m) => ({
+    default: m.InteligenciaTerritorialPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1468,6 +1477,13 @@ export function App() {
         nuevas (openapi intacta). */}
         {isLabRoute && (
           <MorfologicoPanel />
+        )}
+
+        {/* Épica ÁREA DE INTELIGENCIA TERRITORIAL #757: MIT-R1 — módulo
+        M-IT transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <InteligenciaTerritorialPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
