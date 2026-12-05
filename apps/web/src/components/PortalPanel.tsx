@@ -22,6 +22,7 @@
  */
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
+import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
 import {
   PORTAL_COMO_FUNCIONA,
@@ -70,6 +71,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           Iglesia (decisión DH 5/12/2026, D8).
         </p>
         <PedidosDPVPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Patrimonio del nodo</h2>
+        <p>
+          La declaratoria y las reglas de acceso de cada activo patrimonial, más el
+          testimonio fechado de la comunidad sobre su estado. La plataforma no
+          diagnostica: sin informe técnico oficial no hay estado verificado (R15).
+        </p>
+        <PatrimonioPublicoPanel />
       </section>
 
       <section className="card" data-state="ok">
