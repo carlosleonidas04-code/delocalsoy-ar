@@ -16,6 +16,8 @@ import {
   normalizarCapas,
   normalizarFeatures,
   normalizarFuentes,
+  normalizarFuenteDetalle,
+  normalizarIngestaDetalle,
   normalizarIngestas,
   notaIngestas,
   type FeatureInformativa,
@@ -283,5 +285,60 @@ describe('ApiDataSource — acople /api (ADR-029, R5 sin fallbacks silenciosos)'
       name: 'DataSourceHttpError',
       status: 404,
     });
+  });
+});
+
+describe('normalizarFuenteDetalle (Tablero 7 #772 — GET /api/fuentes/:key)', () => {
+  it('normaliza la ficha real de una fuente', () => {
+    const ficha = normalizarFuenteDetalle({ success: true, data: FUENTE_ROW });
+    expect(ficha).not.toBeNull();
+    expect(ficha?.key).toBe('catastro_vector');
+    expect(ficha?.organismo).toBe('Catastro Provincial');
+    expect(ficha?.url).toBe('https://ejemplo.gob.ar/wms');
+    expect(ficha?.estado).toBe('requiere_credenciales');
+  });
+
+  it('404/500 o cuerpo sin data → null honesto (sin eco)', () => {
+    expect(normalizarFuenteDetalle({ success: false, error: 'fuente no encontrada en el catálogo' })).toBeNull();
+    expect(normalizarFuenteDetalle(null)).toBeNull();
+    expect(normalizarFuenteDetalle({})).toBeNull();
+  });
+});
+
+describe('normalizarIngestaDetalle (Tablero 7 #772 — GET /api/ingestas/:id)', () => {
+  const INGESTA_PUBLICADA = {
+    id: 'ing-001',
+    fuente_key: 'catastro_vector',
+    nodo_key: 'caucete',
+    capa_servicio: 'catastro',
+    fecha_acceso: '2026-12-01T00:00:00.000Z',
+    fecha_corte: '2026-11-30',
+    licencia: 'CC BY 4.0',
+    crs_origen: 'EPSG:22162',
+    crs_normalizado: 'EPSG:4326',
+    escala_precision: '1:10.000',
+    estado: 'publicado',
+    is_synthetic: false,
+  };
+
+  it('normaliza el detalle de una ingesta publicada', () => {
+    const d = normalizarIngestaDetalle({ success: true, data: INGESTA_PUBLICADA });
+    expect(d).not.toBeNull();
+    expect(d?.id).toBe('ing-001');
+    expect(d?.crs_origen).toBe('EPSG:22162');
+    expect(d?.crs_normalizado).toBe('EPSG:4326');
+    expect(d?.escala_precision).toBe('1:10.000');
+  });
+
+  it('una ingesta NO publicada → null (defensa en profundidad, R15)', () => {
+    expect(
+      normalizarIngestaDetalle({ success: true, data: { ...INGESTA_PUBLICADA, estado: 'validado_tecnicamente' } }),
+    ).toBeNull();
+  });
+
+  it('404/500 o cuerpo sin data → null honesto', () => {
+    expect(normalizarIngestaDetalle({ success: false, error: 'ingesta no encontrada o no publicada' })).toBeNull();
+    expect(normalizarIngestaDetalle(null)).toBeNull();
+    expect(normalizarIngestaDetalle({})).toBeNull();
   });
 });

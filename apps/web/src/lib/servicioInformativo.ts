@@ -176,6 +176,57 @@ export function normalizarFuentes(payload: unknown): FuenteInformativa[] {
     .filter((f): f is FuenteInformativa => f !== null);
 }
 
+/** Ficha pública de una fuente (GET /api/fuentes/:key → data). Sin data (404/500) → null honesto. */
+export function normalizarFuenteDetalle(payload: unknown): FuenteInformativa | null {
+  const data =
+    payload !== null && typeof payload === 'object'
+      ? (payload as { data?: unknown }).data
+      : null;
+  if (typeof data !== 'object' || data === null) return null;
+  const r = data as Record<string, unknown>;
+  return {
+    id: comoTexto(r.id),
+    key: comoTexto(r.key),
+    organismo: comoTexto(r.organismo),
+    nombre: comoTexto(r.nombre),
+    url: comoTextoNulo(r.url),
+    tipo: comoTexto(r.tipo) as FuenteEspacialTipo,
+    licencia: comoTextoNulo(r.licencia),
+    estado: comoTexto(r.estado) as FuenteEspacialEstado,
+    cautela: comoTexto(r.cautela),
+    is_synthetic: false,
+  };
+}
+
+/**
+ * Detalle público de una ingesta (GET /api/ingestas/:id → data). La API solo
+ * publica ingestas en estado `publicado` (404 sin eco) y la normalización
+ * re-verifica — defensa en profundidad (R15).
+ */
+export function normalizarIngestaDetalle(payload: unknown): IngestaPublicada | null {
+  const data =
+    payload !== null && typeof payload === 'object'
+      ? (payload as { data?: unknown }).data
+      : null;
+  if (typeof data !== 'object' || data === null) return null;
+  const r = data as Record<string, unknown>;
+  if (comoTexto(r.estado) !== 'publicado') return null;
+  return {
+    id: comoTexto(r.id),
+    fuente_key: comoTexto(r.fuente_key),
+    nodo_key: comoTexto(r.nodo_key),
+    capa_servicio: comoTexto(r.capa_servicio),
+    fecha_acceso: comoTextoNulo(r.fecha_acceso),
+    fecha_corte: comoTextoNulo(r.fecha_corte),
+    licencia: comoTextoNulo(r.licencia),
+    crs_origen: comoTextoNulo(r.crs_origen),
+    crs_normalizado: comoTextoNulo(r.crs_normalizado),
+    escala_precision: comoTextoNulo(r.escala_precision),
+    estado: comoTexto(r.estado),
+    is_synthetic: r.is_synthetic === true,
+  };
+}
+
 /**
  * Normaliza GET /api/ingestas?nodo= (NC-EV-09): SOLO lo publicado llega a la UI;
  * el resto del pipeline de procedencia no es público. La API ya filtra y la
