@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ASPECTOS_HIPOTESIS_GENERAL,
+  CAMPO_TIPO_CARTOGRAFICO_CAPAS,
   CONCEPTOS_OIDTE,
   CONCEPTOS_STLOCUS,
   CRITERIOS_SKYPA,
@@ -129,5 +130,16 @@ describe('MIT-R1 módulo M-IT (épica #757)', () => {
     expect(REGLA_USO_FUENTE).toContain('inspiración de diseño');
     expect(REGLA_USO_FUENTE).toContain('sin citas literales');
     expect(ASPECTOS_HIPOTESIS_GENERAL.length).toBe(4);
+  });
+});
+
+describe('MIT-R2 protocolo Portulano (issue #759)', () => {
+  it('el campo tipo_cartografico queda declarado con sus 4 valores y nace vacío declarado (R15)', () => {
+    expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.campo).toBe('tipo_cartografico');
+    expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.valores).toEqual(
+      TIPOS_CARTOGRAFIA_PORTULANO.map((t) => t.nombre),
+    );
+    expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.estadoInicial).toContain('Vacío declarado');
+    expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.estado).toBe('sin_ingesta');
   });
 });
