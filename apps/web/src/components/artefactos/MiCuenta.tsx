@@ -130,6 +130,63 @@ export function MiCuenta() {
     }
   }, [cliente, nodoTablero]);
 
+  /* ---------- derechos del titular (Tableros 5 y 5b, Ley 25.326) ---------- */
+
+  const [errorDerechos, setErrorDerechos] = useState<string | null>(null);
+  const [confirmarRevocar, setConfirmarRevocar] = useState(false);
+
+  const descargarDatos = useCallback(async () => {
+    setErrorDerechos(null);
+    setCargando('export');
+    try {
+      const datos = await cliente.exportarDatos();
+      const contenido = JSON.stringify(
+        { generado_por: 'DELocalSoy.AR — derecho de acceso (Ley 25.326)', exportacion: datos },
+        null,
+        2
+      );
+      const url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }));
+      const ancla = document.createElement('a');
+      ancla.href = url;
+      ancla.download = 'delocalsoy-mis-datos-' + datos.cuenta.id + '.json';
+      document.body.appendChild(ancla);
+      ancla.click();
+      ancla.remove();
+      URL.revokeObjectURL(url);
+      setAviso(
+        'descarga lista: tu cuenta y tu huella de sellos — datos propios, jamás terceros (Ley 25.326)'
+      );
+    } catch (err) {
+      setErrorDerechos(mensajeDe(err, 'no se pudieron descargar tus datos'));
+    } finally {
+      setCargando(null);
+    }
+  }, [cliente]);
+
+  const revocarSesiones = useCallback(async () => {
+    setErrorDerechos(null);
+    // Confirmación en DOS pasos (jamás revoca por accidente): el primer clic
+    // pregunta, el segundo ejecuta. Revocar invalida TAMBIÉN esta sesión.
+    if (!confirmarRevocar) {
+      setConfirmarRevocar(true);
+      return;
+    }
+    setCargando('logout-all');
+    try {
+      await cliente.revocarSesiones();
+      sesionRegistro.cerrarSesion();
+      setConfirmarRevocar(false);
+      setAviso(
+        'sesiones revocadas: todo dispositivo quedó fuera, incluido este — iniciá sesión de nuevo'
+      );
+      await refrescar();
+    } catch (err) {
+      setErrorDerechos(mensajeDe(err, 'no se pudieron revocar las sesiones'));
+    } finally {
+      setCargando(null);
+    }
+  }, [cliente, sesionRegistro, confirmarRevocar, refrescar]);
+
   /* ---------- registro visitante (cuenta ligera) ---------- */
 
   const [visEmail, setVisEmail] = useState('');
@@ -241,6 +298,46 @@ export function MiCuenta() {
                 ? 'todavía no — la acredita la dirección de hito con tu código de cuenta'
                 : 'sin dato — actualizá la sesión para verlo (R15)'}
           </p>
+        </div>
+      )}
+
+      {modo === 'jwt' && estado.tipo === 'sesion' && enSesion !== null && (
+        <div>
+          <h4>Tus derechos (Ley 25.326 — Tableros 5 y 5b, issue #769)</h4>
+          <p>
+            <small>
+              dos derechos del titular, conectados a la API real (RFC-006): descargar tus datos
+              (derecho de acceso) y cerrar sesión en todos los dispositivos (derecho de
+              revocación — revocar invalida TAMBIÉN esta sesión, volvé a iniciar sesión después).
+            </small>
+          </p>
+          <p>
+            <button
+              type="button"
+              onClick={() => void descargarDatos()}
+              disabled={cargando === 'export'}
+            >
+              {cargando === 'export' ? 'descargando…' : 'descargar mis datos'}
+            </button>{' '}
+            <button
+              type="button"
+              onClick={() => void revocarSesiones()}
+              disabled={cargando === 'logout-all'}
+            >
+              {cargando === 'logout-all'
+                ? 'revocando…'
+                : confirmarRevocar
+                  ? '¿confirmás? cerrar sesión en todos los dispositivos'
+                  : 'cerrar sesión en todos los dispositivos'}
+            </button>
+          </p>
+          {confirmarRevocar && (
+            <p role="status" aria-live="polite">
+              el archivo de datos trae tu cuenta y tu huella de sellos; revocar deja fuera todo
+              dispositivo, incluido este. Tocá de nuevo el botón para confirmar.
+            </p>
+          )}
+          {errorDerechos !== null && <p role="alert" aria-live="polite">{errorDerechos}</p>}
         </div>
       )}
 

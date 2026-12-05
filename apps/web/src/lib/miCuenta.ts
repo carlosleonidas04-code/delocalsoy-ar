@@ -81,6 +81,36 @@ export interface TableroPedidos {
   fuente: string;
 }
 
+/** Sello en la huella del titular (GET /api/me/export → data.sellos[]). */
+export interface SelloExport {
+  type: string;
+  payload: unknown;
+  occurred_at: string;
+}
+
+/** Derecho de ACCESO (GET /api/me/export → data, Ley 25.326 / RFC-006 #577). */
+export interface ExportMiCuenta {
+  cuenta: {
+    id: string;
+    email: string;
+    rol: string;
+    display_name: string | null;
+    created_at: string;
+    residencia_subnodo_key: string | null;
+    residencia_declarada_en: string | null;
+    transito_subnodo_key: string | null;
+    practica_acreditada: boolean | null;
+    practica_acreditada_en: string | null;
+    session_epoch: number;
+  };
+  sellos: SelloExport[];
+}
+
+/** Derecho de REVOCACIÓN (POST /api/me/logout-all → data, RFC-006 #577). */
+export interface SesionesRevocadas {
+  session_epoch: number;
+}
+
 /* ------------------------------------------------------------------ */
 /* Perfiles derivados (AR1: atributo, no rol)                          */
 /* ------------------------------------------------------------------ */
@@ -126,6 +156,10 @@ export interface ClienteMiCuenta {
   subnodos(nodoKey: NodoCuenta): Promise<SubnodoPublico[]>;
   declararResidencia(subnodoKey: string): Promise<ResidenciaDeclarada>;
   tableroPedidos(nodoKey: NodoCuenta): Promise<TableroPedidos>;
+  /** Tablero 5: derecho de acceso (Ley 25.326) — datos propios, jamás terceros. */
+  exportarDatos(): Promise<ExportMiCuenta>;
+  /** Tablero 5b: derecho de revocación (Ley 25.326) — solo la sesión vigente puede revocar. */
+  revocarSesiones(): Promise<SesionesRevocadas>;
 }
 
 interface Envelope<T> {
@@ -220,5 +254,86 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
     throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
   };
 
-  return { subnodos, declararResidencia, tableroPedidos };
+  // Tablero 5 (mapa de las rutas, P1 ratificada 5/12/2026): GET /api/me/export.
+  // La API (RFC-006 #577) devuelve {success, data:{cuenta, sellos}, meta}: el
+  // export es del PROPIO titular (el filtro es la sesión, jamás una búsqueda
+  // libre) — el cliente solo parsea lo real, nada se simula (R15).
+  const exportarDatos = async (): Promise<ExportMiCuenta> => {
+    const token = opts.token();
+    if (token === null) {
+      throw new ErrorMiCuenta('credenciales', 'descargar tus datos exige sesión iniciada');
+    }
+    const res = await llamar('/api/me/export', {
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    const cuerpo = await leer(res);
+    if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
+      const data = cuerpo.data as Record<string, unknown>;
+      const cuenta = (data.cuenta ?? {}) as Record<string, unknown>;
+      const textoOvacio = (v: unknown): string | null => (v == null ? null : String(v));
+      return {
+        cuenta: {
+          id: String(cuenta.id),
+          email: String(cuenta.email),
+          rol: String(cuenta.rol),
+          display_name: textoOvacio(cuenta.display_name),
+          created_at: String(cuenta.created_at),
+          residencia_subnodo_key: textoOvacio(cuenta.residencia_subnodo_key),
+          residencia_declarada_en: textoOvacio(cuenta.residencia_declarada_en),
+          transito_subnodo_key: textoOvacio(cuenta.transito_subnodo_key),
+          practica_acreditada:
+            typeof cuenta.practica_acreditada === 'boolean' ? cuenta.practica_acreditada : null,
+          practica_acreditada_en: textoOvacio(cuenta.practica_acreditada_en),
+          session_epoch: typeof cuenta.session_epoch === 'number' ? cuenta.session_epoch : 1,
+        },
+        sellos: Array.isArray(data.sellos)
+          ? (data.sellos as Array<Record<string, unknown>>).map((s) => ({
+              type: String(s.type),
+              payload: s.payload,
+              occurred_at: String(s.occurred_at),
+            }))
+          : [],
+      };
+    }
+    if (res.status === 401) {
+      throw new ErrorMiCuenta('credenciales', 'sesión inválida o vencida — iniciá sesión de nuevo');
+    }
+    if (res.status === 429) {
+      throw new ErrorMiCuenta('no_disponible', 'demasiados intentos; espera un momento');
+    }
+    throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
+  };
+
+  // Tablero 5b (mapa de las rutas, P1 ratificada 5/12/2026): POST /api/me/logout-all.
+  // Solo la sesión VIGENTE puede revocar (fail-closed R8): un token viejo ya
+  // quedó afuera y recibe 401 — el mensaje avisa re-iniciar sesión.
+  const revocarSesiones = async (): Promise<SesionesRevocadas> => {
+    const token = opts.token();
+    if (token === null) {
+      throw new ErrorMiCuenta('credenciales', 'revocar sesiones exige sesión iniciada');
+    }
+    const res = await llamar('/api/me/logout-all', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    const cuerpo = await leer(res);
+    if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
+      const data = cuerpo.data as Record<string, unknown>;
+      return {
+        session_epoch: typeof data.session_epoch === 'number' ? data.session_epoch : 0,
+      };
+    }
+    if (res.status === 401) {
+      throw new ErrorMiCuenta(
+        'credenciales',
+        'esta sesión ya no está vigente — volvé a iniciar sesión para revocar las demás'
+      );
+    }
+    if (res.status === 429) {
+      throw new ErrorMiCuenta('no_disponible', 'demasiados intentos; espera un momento');
+    }
+    throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
+  };
+
+  return { subnodos, declararResidencia, tableroPedidos, exportarDatos, revocarSesiones };
 }
