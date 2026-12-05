@@ -297,3 +297,24 @@ export const HIPOTESIS_GENERAL =
 
 export const PIE_FUENTE_MODULO =
   'Marco conceptual propio del módulo M-IT, inspirado en la tradición de la Inteligencia Territorial (Girardot; Bozzano y equipo, 2012, EDULP-UNLP). Solo inspiración de diseño (decisión DH): sin citas literales, sin RAG, sin alta en el catálogo de fuentes.';
+
+/** MIT-R2 (#759): el campo tipo_cartografico de METADATOS_BLOQUE queda
+ * declarado por el protocolo Portulano (docs/it/) y NACE VACÍO declarado:
+ * ninguna capa existente se marca sin orden expresa de la DH; cada capa
+ * nueva declara su tipo al publicarse (null ≠ 0, R15). */
+export const CAMPO_TIPO_CARTOGRAFICO_CAPAS: {
+  campo: string;
+  destino: string;
+  valores: readonly string[];
+  estadoInicial: string;
+  protocolo: string;
+  estado: EstadoEstructura;
+} = {
+  campo: 'tipo_cartografico',
+  destino: 'METADATOS_BLOQUE del Atlas y capas del Laboratorio GIS',
+  valores: TIPOS_CARTOGRAFIA_PORTULANO.map((t) => t.nombre),
+  estadoInicial:
+    'Vacío declarado: ninguna capa existente está marcada (que no es un cero); se llena por orden expresa de la DH o al publicar una capa nueva.',
+  protocolo: 'docs/it/PORTULANO-PROTOCOLO-CARTOGRAFICO.md v0.1',
+  estado: 'sin_ingesta',
+};
