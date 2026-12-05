@@ -8,9 +8,6 @@
 import { DatoConFuente } from '../base/DatoConFuente';
 import { PieDeFuente } from '../base/PieDeFuente';
 import {
-  ANCLAS_IT_ANDES,
-  ANCLAS_IT_METRO,
-  ANCLAS_IT_SUR,
   ASPECTOS_HIPOTESIS_GENERAL,
   CONCEPTOS_OIDTE,
   CONCEPTOS_STLOCUS,
@@ -38,6 +35,9 @@ import {
   TIPOS_TERRITORIO,
   TRIANGULACIONES,
 } from '../../lib/it';
+import { ANCLAS_IT_METRO } from '../../lib/metro';
+import { ANCLAS_IT_ANDES } from '../../lib/andes';
+import { ANCLAS_IT_SUR } from '../../lib/sur';
 import type { EstadoEstructura } from '../../lib/it';
 
 const ROTULO_ESTADO: Record<EstadoEstructura, string> = {

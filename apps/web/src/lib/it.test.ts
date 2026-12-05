@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { ANCLAS_IT_METRO } from './metro';
+import { ANCLAS_IT_ANDES } from './andes';
+import { ANCLAS_IT_SUR } from './sur';
 import {
   ASPECTOS_HIPOTESIS_GENERAL,
   CAMPO_TIPO_CARTOGRAFICO_CAPAS,
-  ANCLAS_IT_ANDES,
-  ANCLAS_IT_METRO,
-  ANCLAS_IT_SUR,
   CAMPOS_LUGAR_NODO,
   FASES_EIDT_MODULOS,
   CRUCE_M_RURAL_PENDIENTE,

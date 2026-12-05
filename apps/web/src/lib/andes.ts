@@ -128,7 +128,6 @@ export const BANCO = {
 
 import type { AnclaIT } from './it';
 import { CRUCE_M_RURAL_PENDIENTE } from './it';
-import { cruceMuralPendientePlaceholder } from './it';
 export const CRUCE_M_RURAL = CRUCE_M_RURAL_PENDIENTE;
 
 export const ANCLAS_IT_ANDES: readonly AnclaIT[] = [
