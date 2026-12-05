@@ -9,6 +9,8 @@ import {
   etiquetaEstadoFuente,
   etiquetaTipoFuente,
   leyendaEstados,
+  normalizarFuenteDetalle,
+  normalizarIngestaDetalle,
   notaIngestas,
   type CapaInformativa,
   type FeatureInformativa,
@@ -28,6 +30,10 @@ import {
  * el refinamiento estético va por el flujo agent-google aparte.
  */
 const NODO_CAUCETE = 'caucete' as const;
+// Decisión DH 5/12/2026 (D6, mapa de las rutas): el servicio informativo ya
+// no vive fijo en Caucete — selector de nodo con vocabulario real del repo.
+const NODOS_INFORMATIVO = ['capital', 'caucete', 'iglesia'] as const;
+type NodoInformativo = (typeof NODOS_INFORMATIVO)[number];
 
 type PanelState =
   | { status: 'loading' }
@@ -41,7 +47,16 @@ type PanelState =
   | { status: 'error'; message: string };
 
 export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSource }) {
+  const [nodoElegido, setNodoElegido] = useState<NodoInformativo>(NODO_CAUCETE);
   const [state, setState] = useState<PanelState>({ status: 'loading' });
+
+  // Fichas del Tablero 7 (issue #772): ficha de fuente y detalle de ingesta,
+  // inline, contra las rutas públicas reales. R15: solo con API real — en
+  // modo sintético se declara el límite, jamás una ficha maquetada.
+  const [fichaFuente, setFichaFuente] = useState<FuenteInformativa | null>(null);
+  const [fichaIngesta, setFichaIngesta] = useState<IngestaPublicada | null>(null);
+  const [fichaError, setFichaError] = useState<string | null>(null);
+  const [fichaCargando, setFichaCargando] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -59,9 +74,9 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
         }
         const [fuentes, ingestas, capas, features] = await Promise.all([
           dataSource.listFuentes(),
-          dataSource.listIngestas(NODO_CAUCETE),
-          dataSource.listNodeCapas(NODO_CAUCETE),
-          dataSource.listNodeFeatures(NODO_CAUCETE),
+          dataSource.listIngestas(nodoElegido),
+          dataSource.listNodeCapas(nodoElegido),
+          dataSource.listNodeFeatures(nodoElegido),
         ]);
         if (!cancelado) {
           setState({ status: 'ok', fuentes, ingestas, capas, features });
@@ -79,7 +94,63 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
     return () => {
       cancelado = true;
     };
-  }, [dataSource]);
+  }, [dataSource, nodoElegido]);
+
+  const verFichaFuente = async (key: string) => {
+    setFichaError(null);
+    setFichaIngesta(null);
+    setFichaCargando('fuente:' + key);
+    try {
+      const res = await fetch('/api/fuentes/' + encodeURIComponent(key));
+      const cuerpo: unknown = await res.json().catch(() => null);
+      if (res.status === 404) {
+        setFichaFuente(null);
+        setFichaError('la fuente ' + key + ' no está en el catálogo (R15: sin eco)');
+        return;
+      }
+      const ficha = normalizarFuenteDetalle(cuerpo);
+      if (res.status === 200 && ficha !== null) {
+        setFichaFuente(ficha);
+      } else {
+        setFichaFuente(null);
+        setFichaError('no se pudo obtener la ficha de la fuente (HTTP ' + String(res.status) + ')');
+      }
+    } catch {
+      setFichaFuente(null);
+      setFichaError('no se pudo contactar la plataforma para la ficha de la fuente');
+    } finally {
+      setFichaCargando(null);
+    }
+  };
+
+  const verDetalleIngesta = async (id: string) => {
+    setFichaError(null);
+    setFichaFuente(null);
+    setFichaCargando('ingesta:' + id);
+    try {
+      const res = await fetch('/api/ingestas/' + encodeURIComponent(id));
+      const cuerpo: unknown = await res.json().catch(() => null);
+      if (res.status === 404) {
+        setFichaIngesta(null);
+        setFichaError('la ingesta no está publicada o no existe (R15: el pipeline en curso no se muestra)');
+        return;
+      }
+      const detalle = normalizarIngestaDetalle(cuerpo);
+      if (res.status === 200 && detalle !== null) {
+        setFichaIngesta(detalle);
+      } else {
+        setFichaIngesta(null);
+        setFichaError('no se pudo obtener el detalle de la ingesta (HTTP ' + String(res.status) + ')');
+      }
+    } catch {
+      setFichaIngesta(null);
+      setFichaError('no se pudo contactar la plataforma para el detalle de la ingesta');
+    } finally {
+      setFichaCargando(null);
+    }
+  };
+
+  const modoReal = dataSource.mode === 'real';
 
   const featuresOk = state.status === 'ok' ? state.features : [];
   const featuresReales = featuresOk.filter((f) => esOrigenSintetico(f) === false);
@@ -94,9 +165,9 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
     >
       <div className="section-header">
         <div>
-          <span className="kicker-text">Nodo Caucete · fuentes espaciales</span>
+          <span className="kicker-text">Nodo {nodoElegido} · fuentes espaciales</span>
           <h3 id="servicio-informativo-caucete-titulo">
-            Servicio informativo ciudadano — nodo Caucete
+            Servicio informativo ciudadano — nodo {nodoElegido}
           </h3>
         </div>
       </div>
@@ -110,9 +181,32 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
         «{ETIQUETA_STAGING_R15}». Los datos sintéticos de la demo se declaran siempre —
         nunca se mezclan con los reales.
       </p>
+      <p>
+        <label>
+          nodo del servicio informativo{' '}
+          <select
+            value={nodoElegido}
+            onChange={(e) => {
+              setNodoElegido(e.target.value as NodoInformativo);
+              setFichaFuente(null);
+              setFichaIngesta(null);
+              setFichaError(null);
+            }}
+          >
+            {NODOS_INFORMATIVO.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>{' '}
+        <small className="territory-meta" style={{ fontSize: '0.7rem' }}>
+          antes fijo en Caucete — decisión DH 5/12/2026 (D6): selector de nodo
+        </small>
+      </p>
       {state.status === 'loading' && (
         <p role="status" className="territory-meta">
-          Cargando el servicio informativo del nodo Caucete…
+          Cargando el servicio informativo del nodo {nodoElegido}…
         </p>
       )}
       {state.status === 'error' && (
@@ -126,7 +220,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
             Leyenda de estados honestos
           </h4>
           <ul
-            aria-label="Leyenda de estados honestos de las features del nodo Caucete"
+            aria-label="Leyenda de estados honestos de las features del nodo {nodoElegido}"
             style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.1rem', fontSize: '0.78rem' }}
           >
             {leyendaEstados(state.features).map((l) => (
@@ -144,7 +238,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
           </p>
           {state.ingestas.length > 0 && (
             <ul
-              aria-label="Ingestas publicadas del nodo Caucete"
+              aria-label="Ingestas publicadas del nodo {nodoElegido}"
               style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.1rem', fontSize: '0.78rem' }}
             >
               {state.ingestas.map((i) => (
@@ -152,17 +246,47 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
                   {i.fuente_key} → capa {i.capa_servicio}
                   {i.fecha_corte ? ' · corte ' + i.fecha_corte : ''}
                   {i.licencia ? ' · licencia ' + i.licencia : ' · licencia no declarada'}
-                  {i.is_synthetic ? ' · [SINTÉTICO]' : ''}
+                  {i.is_synthetic ? ' · [SINTÉTICO]' : ''}{' '}
+                  {modoReal && (
+                    <button
+                      type="button"
+                      onClick={() => void verDetalleIngesta(i.id)}
+                      disabled={fichaCargando !== null}
+                    >
+                      {fichaCargando === 'ingesta:' + i.id ? 'cargando…' : 'ver detalle'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
+          )}
+          {fichaIngesta !== null && (
+            <div
+              role="region"
+              aria-label={'Detalle de la ingesta ' + fichaIngesta.id}
+              style={{ border: '1px solid var(--color-border-hairline, #444)', padding: '0.5rem', margin: '0.25rem 0 0.75rem', fontSize: '0.75rem' }}
+            >
+              <strong>Detalle de la ingesta {fichaIngesta.id}</strong>
+              <br />
+              fuente {fichaIngesta.fuente_key} · nodo {fichaIngesta.nodo_key} · capa{' '}
+              {fichaIngesta.capa_servicio} · estado {fichaIngesta.estado}
+              {fichaIngesta.is_synthetic ? ' · [SINTÉTICO]' : ''}
+              <br />
+              acceso: {fichaIngesta.fecha_acceso ?? 'sin dato'} · corte:{' '}
+              {fichaIngesta.fecha_corte ?? 'sin dato'} · licencia:{' '}
+              {fichaIngesta.licencia ?? 'no declarada'}
+              <br />
+              CRS origen: {fichaIngesta.crs_origen ?? 'sin dato'} · CRS normalizado:{' '}
+              {fichaIngesta.crs_normalizado ?? 'sin dato'} · escala/precisión:{' '}
+              {fichaIngesta.escala_precision ?? 'sin dato'}
+            </div>
           )}
 
           <h4 style={{ fontSize: '0.85rem', marginBottom: '0.3rem' }}>
             Catálogo de fuentes espaciales ({String(state.fuentes.length)})
           </h4>
           <table
-            aria-label="Catálogo de fuentes espaciales del nodo Caucete"
+            aria-label="Catálogo de fuentes espaciales del nodo {nodoElegido}"
             style={{ width: '100%', fontSize: '0.72rem', borderCollapse: 'collapse' }}
           >
             <caption className="territory-meta" style={{ textAlign: 'left', fontSize: '0.68rem' }}>
@@ -184,6 +308,18 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
                     {f.nombre}
                     <br />
                     <span style={{ opacity: 0.75 }}>{f.organismo}</span>
+                    {modoReal && (
+                      <>
+                        <br />
+                        <button
+                          type="button"
+                          onClick={() => void verFichaFuente(f.key)}
+                          disabled={fichaCargando !== null}
+                        >
+                          {fichaCargando === 'fuente:' + f.key ? 'cargando…' : 'ver ficha'}
+                        </button>
+                      </>
+                    )}
                   </td>
                   <td>{etiquetaTipoFuente(String(f.tipo))}</td>
                   <td>{etiquetaEstadoFuente(String(f.estado))}</td>
@@ -192,6 +328,43 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
               ))}
             </tbody>
           </table>
+          {fichaFuente !== null && (
+            <div
+              role="region"
+              aria-label={'Ficha de la fuente ' + fichaFuente.key}
+              style={{ border: '1px solid var(--color-border-hairline, #444)', padding: '0.5rem', margin: '0.4rem 0', fontSize: '0.75rem' }}
+            >
+              <strong>Ficha de la fuente {fichaFuente.key}</strong>
+              <br />
+              {fichaFuente.nombre} — {fichaFuente.organismo}
+              <br />
+              tipo: {etiquetaTipoFuente(String(fichaFuente.tipo))} · estado:{' '}
+              {etiquetaEstadoFuente(String(fichaFuente.estado))} · licencia:{' '}
+              {fichaFuente.licencia ?? 'no declarada'}
+              <br />
+              cautela: {fichaFuente.cautela}
+              {fichaFuente.url && (
+                <>
+                  <br />
+                  <a href={fichaFuente.url} rel="noreferrer noopener">
+                    enlace de la fuente
+                  </a>{' '}
+                  <small>(se abre fuera de la plataforma)</small>
+                </>
+              )}
+            </div>
+          )}
+          {dataSource.mode !== 'real' && (
+            <p className="territory-meta" style={{ fontSize: '0.7rem' }}>
+              las fichas de fuente y los detalles de ingesta requieren la API real (R15): en modo
+              sintético no se ofrecen — jamás una ficha maquetada.
+            </p>
+          )}
+          {fichaError !== null && (
+            <p role="alert" aria-live="polite" className="territory-meta" style={{ fontSize: '0.75rem' }}>
+              {fichaError}
+            </p>
+          )}
 
           <h4 style={{ fontSize: '0.85rem', margin: '0.75rem 0 0.3rem' }}>
             Capas del nodo por dominio ({String(state.capas.length)})
@@ -222,7 +395,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
             </p>
           ) : (
             <ul
-              aria-label="Features reales del nodo Caucete"
+              aria-label="Features reales del nodo {nodoElegido}"
               style={{ margin: '0.25rem 0', paddingLeft: '1.1rem', fontSize: '0.75rem' }}
             >
               {featuresReales.map((f) => (
@@ -242,7 +415,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
             </p>
           ) : (
             <ul
-              aria-label="Features sintéticas de la demo del nodo Caucete"
+              aria-label="Features sintéticas de la demo del nodo {nodoElegido}"
               style={{ margin: '0.25rem 0', paddingLeft: '1.1rem', fontSize: '0.75rem' }}
             >
               {featuresSinteticas.map((f) => (
