@@ -318,3 +318,35 @@ export const CAMPO_TIPO_CARTOGRAFICO_CAPAS: {
   protocolo: 'docs/it/PORTULANO-PROTOCOLO-CARTOGRAFICO.md v0.1',
   estado: 'sin_ingesta',
 };
+
+/** MIT-R3 (#760): método rector EIDT — Entendimiento, Inteligencia,
+ * Desarrollo. La tabla declara qué fase sirve cada módulo de la
+ * plataforma (trazabilidad estática; ver docs/it/EIDT-METODO-RECTOR.md). */
+export const REGLA_EIDT =
+  'La plataforma opera en tres tiempos simultáneos y acumulativos: Entendimiento (diagnóstico co-construido), Inteligencia (el qué hacer, con quién y cómo, por acuerdo entre actores) y Desarrollo (micro-transformaciones declaradas por los sujetos que las vivieron). Un módulo puede servir a dos tiempos; su fase principal queda declarada.';
+
+export type FaseEidt = 'Entendimiento' | 'Inteligencia' | 'Desarrollo';
+
+export interface FaseEidtModulo {
+  fase: FaseEidt;
+  modulos: readonly string[];
+  descripcion: string;
+}
+
+export const FASES_EIDT_MODULOS: readonly FaseEidtModulo[] = [
+  {
+    fase: 'Entendimiento',
+    modulos: ['M-CLIMA', 'M-ALUVIÓN', 'M-CUENCA', 'M-ZONDA', 'Reportes ciudadanos (DL-7)'],
+    descripcion: 'Diagnóstico co-construido con estados honestos y vacíos declarados.',
+  },
+  {
+    fase: 'Inteligencia',
+    modulos: ['LIC-01 (observatorio)', 'M-IT (este módulo)', 'Atlas territorial', 'Laboratorio GIS', 'Acuerdos de la DH'],
+    descripcion: 'El qué hacer, con quién y cómo: indicadores, capas y estándares orientan la decisión por acuerdo.',
+  },
+  {
+    fase: 'Desarrollo',
+    modulos: ['Sello de micro-logro (matriz de sellos)', 'Bloque 9 (actores con consentimiento)', 'Estados de reporte'],
+    descripcion: 'Micro-transformaciones declaradas por los sujetos que las vivieron; jamás atribuidas por otros.',
+  },
+];

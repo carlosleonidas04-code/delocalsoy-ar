@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ASPECTOS_HIPOTESIS_GENERAL,
   CAMPO_TIPO_CARTOGRAFICO_CAPAS,
+  FASES_EIDT_MODULOS,
+  REGLA_EIDT,
   CONCEPTOS_OIDTE,
   CONCEPTOS_STLOCUS,
   CRITERIOS_SKYPA,
@@ -141,5 +143,18 @@ describe('MIT-R2 protocolo Portulano (issue #759)', () => {
     );
     expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.estadoInicial).toContain('Vacío declarado');
     expect(CAMPO_TIPO_CARTOGRAFICO_CAPAS.estado).toBe('sin_ingesta');
+  });
+});
+
+describe('MIT-R3 método rector EIDT (issue #760)', () => {
+  it('tres fases EIDT con módulos declarados y la regla de secuencia', () => {
+    expect(FASES_EIDT_MODULOS.map((f) => f.fase)).toEqual(['Entendimiento', 'Inteligencia', 'Desarrollo']);
+    for (const f of FASES_EIDT_MODULOS) {
+      expect(f.modulos.length).toBeGreaterThan(0);
+      expect(f.descripcion.length).toBeGreaterThan(20);
+    }
+    expect(REGLA_EIDT).toContain('simultáneos y acumulativos');
+    const desarrollo = FASES_EIDT_MODULOS.find((f) => f.fase === 'Desarrollo');
+    expect(desarrollo?.modulos.some((m) => m.includes('micro-logro'))).toBe(true);
   });
 });
