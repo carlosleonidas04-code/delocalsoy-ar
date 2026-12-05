@@ -21,6 +21,7 @@
  * va por el flujo agent-google aparte (patrón ServicioInformativoPanel).
  */
 import { InicioQueEs } from './InicioQueEs';
+import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
 import {
   PORTAL_COMO_FUNCIONA,
@@ -59,6 +60,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           alerta — el sistema oficial de emergencias sigue siendo el canal de siempre.
         </p>
         <ServicioInformativoPanel dataSource={dataSource} />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Pedidos al DPV del nodo Iglesia</h2>
+        <p>
+          Qué le pide la comunidad al organismo vial y qué respondió: tablero público
+          con el estado efectivo de cada pedido y su seguimiento. Piloto en el nodo
+          Iglesia (decisión DH 5/12/2026, D8).
+        </p>
+        <PedidosDPVPanel />
       </section>
 
       <section className="card" data-state="ok">
