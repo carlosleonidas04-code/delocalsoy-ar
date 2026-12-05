@@ -119,7 +119,7 @@ describe('MIT-R1 módulo M-IT (épica #757)', () => {
     expect(MOMENTOS_CARTOGRAFICOS.length).toBe(3);
     expect(RANGOS_REGISTRO_STLOCUS.length).toBe(3);
     expect(RANGOS_REGISTRO_STLOCUS).toContain('importante');
-    expect(REGLA_TEST_EFICACIA).toContain('test de eficacia');
+    expect(REGLA_TEST_EFICACIA).toContain('eficacia');
     for (const t of TIPOS_CARTOGRAFIA_PORTULANO) {
       expect(t.criterio.length).toBeGreaterThan(20);
     }

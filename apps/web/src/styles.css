@@ -3102,3 +3102,238 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 .zonda-panel__datos {
   margin: 0;
   padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.rn150-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.rn150-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.rn150-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.rn150-panel__enlace {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.rn150-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-ANDES v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.andes-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.andes-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.andes-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.andes-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-ESTE v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.este-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.este-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.este-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.este-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-NORTE v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.norte-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.norte-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.norte-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.norte-panel__enlace {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.norte-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== Épica EXTENSIÓN GEOGRÁFICA #685: M-SUR v0.1 bajo #lab.
+   SOLO tokens REF-R2 (R15: sin hex crudos). ===== */
+.sur-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.sur-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.sur-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.sur-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+
+/* ===== OP-R1 (épica #724): carcasa de producto en lenguaje de vecino.
+   SOLO tokens REF-R2 (R15: sin hex crudos). Bloque «qué es» de Inicio,
+   CTA de cabecera (target 44 px) y línea de estado del modelo federado. ===== */
+.inicio-que-es {
+  margin-bottom: var(--space-6);
+}
+
+.inicio-que-es p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.top-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+}
+
+.estado-modelo-federado {
+  margin: var(--space-3) 0 0;
+  font-size: 0.875rem;
+}
+
+/* ===== LIC-05 #735: MORF-R1 — panel del análisis morfológico. SOLO tokens
+   REF-R2 (R15: sin hex crudos). ===== */
+.morf-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.morf-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.morf-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.morf-panel__estado {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* ===== Épica #757: MIT-R1 — panel del módulo M-IT. SOLO tokens REF-R2
+   (R15: sin hex crudos). ===== */
+.it-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.it-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.it-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.it-panel__estado {
+  margin: 0;
+  font-size: 0.875rem;
+}
