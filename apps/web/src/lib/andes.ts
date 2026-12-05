@@ -120,3 +120,33 @@ export const BANCO = {
   capa_ingerida: null,
   vacio: 'sin_fuente_ingestada',
 } as const;
+
+// ---------- MIT-R5 (#762): anclas IT por cruce de clave (unverified) ----------
+// Fuente: capítulo de oasis intermontanos del marco de inteligencia
+// territorial (Bozzano et al., 2012, EDULP). Sin duplicar registros;
+// UNSJ-fuera: fuente por su objeto, la universidad nunca como actora.
+
+import type { AnclaIT } from './it';
+import { CRUCE_M_RURAL_PENDIENTE } from './it';
+export const CRUCE_M_RURAL = CRUCE_M_RURAL_PENDIENTE;
+
+export const ANCLAS_IT_ANDES: readonly AnclaIT[] = [
+  {
+    id: 'andes-ancla-barreal',
+    nombre: 'Oasis intermontano Calingasta-Barreal: espíritu y vocación del lugar',
+    detalle:
+      'Identidad como variable clave del oasis intermontano: el «espíritu del lugar» y la «vocación del lugar», con el triple sentido de intervención «apropiada» (adecuada, hecha propia, propia); caso Barreal. Fenómenos globales que impactan: Agua Negra, megaminería, diferimientos agrícolas y turismo rural.',
+    fase_oficial: null,
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulo 4.2 (oasis intermontanos), Bozzano et al. (2012), EDULP',
+  },
+  {
+    id: 'andes-ancla-iglesia-rodeo',
+    nombre: 'Oasis intermontano Iglesia-Rodeo: identidad y vocación del lugar',
+    detalle:
+      'El mismo marco de lectura del capítulo aplicado al oasis de Iglesia-Rodeo del nodo Iglesia: identidad como variable clave y vocación del lugar ante los fenómenos globales (turismo rural, megaminería, corredor Agua Negra).',
+    fase_oficial: null,
+    estado_evidencia: 'unverified',
+    fuente_capitulo: 'Capítulo 4.2 (oasis intermontanos), Bozzano et al. (2012), EDULP',
+  },
+] as const;

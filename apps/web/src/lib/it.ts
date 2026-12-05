@@ -372,3 +372,26 @@ export const CAMPOS_LUGAR_NODO: readonly CampoLugarNodo[] = [
 
 export const REGLA_CAMPOS_LUGAR_NODO =
   'Los campos de lugar de la plantilla de nodo nacen VACÍOS declarados (null ≠ 0, R15): nadie los completa desde la UI en v0.1; se llenan solo por compuerta con relevamiento acreditado (DL-7) y fuentes declaradas (satelital, catastro, ordenamiento, referentes con consentimiento), jamás de memoria. Cada variable se registra en 3 rangos: importante, secundaria, poco relevante o ausente.';
+
+/** MIT-R5 (#762): anclas territoriales San Juan del marco, por cruce de
+ * clave en los módulos existentes, SIN duplicar registros. UNSJ-fuera:
+ * la autoría de los capítulos se usa como fuente por su objeto, nunca
+ * como actora. */
+export const REGLA_ANCLAS_IT =
+  'Las anclas históricas del marco en los módulos San Juan entran unverified por cruce de clave, sin duplicar registros: fase_oficial histórica jamás fusionada con estado_evidencia (patrón Agua Negra #691), fuente del capítulo declarada, y la universidad autora se usa como fuente por su objeto, nunca como actora (UNSJ-fuera).';
+
+export interface AnclaIT {
+  id: string;
+  nombre: string;
+  detalle: string;
+  /** Fase oficial histórica; JAMÁS fusionada con estado_evidencia. */
+  fase_oficial: string | null;
+  estado_evidencia: 'unverified';
+  fuente_capitulo: string;
+}
+
+/** Nota de cruce pendiente: la referencia a M-RURAL (el oasis como
+ * territorio vivido de Z4) espera la épica del área de desarrollo rural,
+ * cuyo aterrizaje no está en main todavía. */
+export const CRUCE_M_RURAL_PENDIENTE =
+  'La referencia del ancla oasis intermontanos a M-RURAL (territorio vivido de Z4) queda pendiente: ese módulo está diseñado y ratificado pero sin aterrizaje en main; el cruce se hará cuando aterrice, sin duplicar registros.';

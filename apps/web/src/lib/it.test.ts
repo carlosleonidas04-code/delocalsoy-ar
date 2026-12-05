@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { ANCLAS_IT_METRO } from './metro';
+import { ANCLAS_IT_ANDES } from './andes';
+import { ANCLAS_IT_SUR } from './sur';
 import {
   ASPECTOS_HIPOTESIS_GENERAL,
   CAMPO_TIPO_CARTOGRAFICO_CAPAS,
   CAMPOS_LUGAR_NODO,
   FASES_EIDT_MODULOS,
+  CRUCE_M_RURAL_PENDIENTE,
+  REGLA_ANCLAS_IT,
   REGLA_CAMPOS_LUGAR_NODO,
   REGLA_EIDT,
   CONCEPTOS_OIDTE,
@@ -172,5 +177,37 @@ describe('MIT-R4 matriz Stlocus (issue #761)', () => {
     for (const c of CAMPOS_LUGAR_NODO) {
       expect(c.descripcion.length).toBeGreaterThan(10);
     }
+  });
+});
+
+describe('MIT-R5 anclas San Juan (issue #762)', () => {
+  it('4+1 anclas unverified por cruce de clave, con fuente de capítulo y sin duplicar registros', () => {
+    expect(ANCLAS_IT_METRO.length).toBe(2);
+    expect(ANCLAS_IT_ANDES.length).toBe(2);
+    expect(ANCLAS_IT_SUR.length).toBe(2);
+    const todas = [...ANCLAS_IT_METRO, ...ANCLAS_IT_ANDES, ...ANCLAS_IT_SUR];
+    for (const a of todas) {
+      expect(a.estado_evidencia).toBe('unverified');
+      expect(a.fuente_capitulo).toContain('EDULP');
+      expect(a.detalle.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('no-fusión de estados: fase_oficial y estado_evidencia en campos separados', () => {
+    const todas = [...ANCLAS_IT_METRO, ...ANCLAS_IT_ANDES, ...ANCLAS_IT_SUR];
+    for (const a of todas) {
+      expect(Object.keys(a).includes('fase_oficial')).toBe(true);
+      expect(Object.keys(a).includes('estado_evidencia')).toBe(true);
+      expect('fase_oficial_evidencia' in a).toBe(false);
+    }
+    const decreto = ANCLAS_IT_METRO.find((a) => a.id === 'metro-ancla-decreto-1719');
+    expect(typeof decreto?.fase_oficial).toBe('string');
+    expect(decreto?.estado_evidencia).toBe('unverified');
+  });
+
+  it('la regla de anclas declara UNSJ-fuera y el cruce pendiente a M-RURAL', () => {
+    expect(REGLA_ANCLAS_IT).toContain('UNSJ-fuera');
+    expect(REGLA_ANCLAS_IT).toContain('sin duplicar registros');
+    expect(CRUCE_M_RURAL_PENDIENTE).toContain('sin aterrizaje en main');
   });
 });
