@@ -200,3 +200,121 @@ describe('miCuenta AR1 — lectura del vocabulario y tablero', () => {
     expect(tablero.fecha_corte).toBe('2026-11-06');
   });
 });
+
+describe('miCuenta Tableros 5/5b — exportarDatos (GET /api/me/export, Ley 25.326)', () => {
+  it('sin token NO llama a la API y rechaza del lado del cliente', async () => {
+    const e = crearEntorno();
+    e.setToken(null);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    await expect(cliente.exportarDatos()).rejects.toMatchObject({ codigo: 'credenciales' });
+    expect(e.llamadas).toHaveLength(0);
+  });
+
+  it('envía Bearer token; 200 devuelve la cuenta y los sellos parseados', async () => {
+    const e = crearEntorno();
+    e.setToken('jwt-exp-1');
+    e.programar([
+      {
+        status: 200,
+        cuerpo: {
+          success: true,
+          data: {
+            cuenta: {
+              id: 'usr-1',
+              email: 'a@b.test',
+              rol: 'ciudadano',
+              display_name: null,
+              created_at: '2026-11-01T00:00:00.000Z',
+              residencia_subnodo_key: null,
+              residencia_declarada_en: null,
+              transito_subnodo_key: null,
+              practica_acreditada: true,
+              practica_acreditada_en: '2026-12-02T00:00:00.000Z',
+              session_epoch: 2,
+            },
+            sellos: [
+              { type: 'residencia.declarada', payload: { subnodo_key: 'sj_caucete_centro' }, occurred_at: '2026-11-06T00:00:00.000Z' },
+            ],
+          },
+          meta: { derecho: 'ARCO acceso (Ley 25.326)', alcance: 'datos propios — jamás terceros' },
+        },
+      },
+    ]);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    const datos = await cliente.exportarDatos();
+    expect(e.llamadas[0].ruta).toBe('/api/me/export');
+    expect((e.llamadas[0].init as Record<string, unknown>).headers).toEqual({
+      Authorization: 'Bearer jwt-exp-1',
+    });
+    expect(datos.cuenta.id).toBe('usr-1');
+    expect(datos.cuenta.practica_acreditada).toBe(true);
+    expect(datos.cuenta.session_epoch).toBe(2);
+    expect(datos.sellos).toHaveLength(1);
+    expect(datos.sellos[0].type).toBe('residencia.declarada');
+  });
+
+  it('401 → credenciales con mensaje claro; 429 → no_disponible', async () => {
+    const e = crearEntorno();
+    e.setToken('jwt-viejo');
+    e.programar([{ status: 401, cuerpo: { success: false, error: 'sesión inválida: el usuario no existe' } }]);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    await expect(cliente.exportarDatos()).rejects.toMatchObject({ codigo: 'credenciales' });
+
+    e.setToken('jwt-2');
+    e.programar([{ status: 429, cuerpo: { success: false } }]);
+    await expect(cliente.exportarDatos()).rejects.toMatchObject({ codigo: 'no_disponible' });
+  });
+
+  it('no-eco: ningún mensaje de error contiene el email ni el token', async () => {
+    const e = crearEntorno();
+    e.setToken('jwt-secreto-123');
+    e.programar([{ status: 500, cuerpo: { success: false } }]);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    try {
+      await cliente.exportarDatos();
+      expect.unreachable('debía rechazar');
+    } catch (err) {
+      const mensaje = err instanceof Error ? err.message : '';
+      expect(mensaje).not.toContain('jwt-secreto-123');
+      expect(mensaje).not.toContain('@');
+    }
+  });
+});
+
+describe('miCuenta Tableros 5/5b — revocarSesiones (POST /api/me/logout-all, Ley 25.326)', () => {
+  it('sin token NO llama a la API y rechaza del lado del cliente', async () => {
+    const e = crearEntorno();
+    e.setToken(null);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    await expect(cliente.revocarSesiones()).rejects.toMatchObject({ codigo: 'credenciales' });
+    expect(e.llamadas).toHaveLength(0);
+  });
+
+  it('envía POST con Bearer; 200 devuelve el epoch nuevo', async () => {
+    const e = crearEntorno();
+    e.setToken('jwt-vigente');
+    e.programar([
+      {
+        status: 200,
+        cuerpo: {
+          success: true,
+          data: { session_epoch: 3 },
+          meta: { efecto: 'todo JWT emitido antes de este momento queda inválido (401)' },
+        },
+      },
+    ]);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    const r = await cliente.revocarSesiones();
+    expect(e.llamadas[0].ruta).toBe('/api/me/logout-all');
+    expect((e.llamadas[0].init as Record<string, unknown>).method).toBe('POST');
+    expect(r.session_epoch).toBe(3);
+  });
+
+  it('401 (sesión ya revocada o sin epoch) → credenciales con mensaje de re-ingreso', async () => {
+    const e = crearEntorno();
+    e.setToken('jwt-viejo');
+    e.programar([{ status: 401, cuerpo: { success: false, error: 'sesión revocada: volvé a iniciar sesión' } }]);
+    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
+    await expect(cliente.revocarSesiones()).rejects.toMatchObject({ codigo: 'credenciales' });
+  });
+});
