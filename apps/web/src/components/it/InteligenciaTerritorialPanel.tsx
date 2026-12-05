@@ -14,6 +14,7 @@ import {
   CRITERIOS_SKYPA,
   EJES_INTI,
   FASES,
+  FASES_EIDT_MODULOS,
   HIPOTESIS_GENERAL,
   LEIT_MOTIV_OBSERVATORIO,
   LIMITE_DE_ROL,
@@ -21,6 +22,7 @@ import {
   MOMENTOS_CARTOGRAFICOS,
   PIE_FUENTE_MODULO,
   REGLA_DECLARACION,
+  REGLA_EIDT,
   REGLA_MICRO_TRANSFORMACION,
   REGLA_NO_FUSION_ESTADOS,
   REGLA_TEST_EFICACIA,
@@ -138,6 +140,21 @@ export function InteligenciaTerritorialPanel() {
           Momentos del proceso cartográfico: {MOMENTOS_CARTOGRAFICOS.join(' · ')}.
         </p>
         <p className="it-panel__aviso">{REGLA_TEST_EFICACIA}</p>
+      </div>
+
+      <div className="it-panel__seccion">
+        <h3>Método rector EIDT: qué fase sirve cada módulo</h3>
+        <p className="it-panel__aviso">{REGLA_EIDT}</p>
+        <ul className="it-panel__datos">
+          {FASES_EIDT_MODULOS.map((f) => (
+            <li key={f.fase}>
+              <strong>{f.fase}</strong> — {f.descripcion}
+              <br />
+              {'Sirve a: ' + f.modulos.join(', ')}
+            </li>
+          ))}
+        </ul>
+        <PieDeFuente texto="Trazabilidad estática del método rector (docs/it/EIDT-METODO-RECTOR.md v0.1): la secuencia nombra la práctica de la plataforma; el desarrollo se verifica con micro-transformaciones declaradas por los sujetos, jamás atribuidas por otros." />
       </div>
 
       <div className="it-panel__seccion">
