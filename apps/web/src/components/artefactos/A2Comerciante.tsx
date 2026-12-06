@@ -50,6 +50,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
+import { OfertaFicha } from './OfertaFicha';
 import {
   COMPONENTES_A2,
   VISTAS_A2,
@@ -1299,6 +1300,11 @@ export function A2Comerciante() {
             {' · operativa: '}
             {detalle.operativa === null ? 'sin ficha operativa (null ≠ 0, frontera Ley 2400-T de VIG-005)' : 'presente'}
           </p>
+          {/* Tablero O2 (#784, MK-3b): ficha pública de la oferta + edición
+              del titular (GET + PATCH /api/productos/{id}). */}
+          {detalle.productos.map((p) => (
+            <OfertaFicha key={p.id} producto={p} />
+          ))}
           {/* MK-3c C3 (#426, EV-096): descubribilidad ética — JSON-LD honesto
               de ESTA ficha: solo campos que la ficha ya publica. */}
           <div>
