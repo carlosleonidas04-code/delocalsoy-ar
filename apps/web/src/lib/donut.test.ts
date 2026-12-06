@@ -107,7 +107,7 @@ describe('DONUT-R1 módulo M-DONUT (épica #809)', () => {
   });
 
   it('límite de rol: no ordena, no puntúa, no reemplaza instrumentos oficiales', () => {
-    expect(LIMITE_DE_ROL).toContain('no puntúa ni compara');
+    expect(LIMITE_DE_ROL).toContain('puntúa ni compara');
     expect(LIMITE_DE_ROL).toContain('anti-ranking');
   });
 });

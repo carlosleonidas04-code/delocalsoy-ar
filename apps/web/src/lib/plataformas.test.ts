@@ -21,6 +21,7 @@ import {
   USO_AMATEUR_O_PROFESIONAL,
   type EstadoEstructuraPlat,
 } from './plataformas';
+import * as plataformaMod from './plataformas';
 
 // PLAT-R1 (épica #817) — la lib es fuente única de verdad, sin servidor.
 // R15: los vacíos se declaran (null ≠ 0). Anti-ranking estructural: sin
@@ -97,7 +98,7 @@ describe('PLAT-R1 módulo M-PLAT (épica #817)', () => {
 
   it('terceros lugares y directorio nacen vacíos declarados con compuerta y regla', () => {
     expect(TERCEROS_LUGARES.registro.length).toBe(0);
-    expect(TERCEROS_LUGARES.regla).toContain('null ≠ 0');
+    expect(TERCEROS_LUGARES.regla).toContain('no es un cero');
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.registro.length).toBe(0);
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.regla).toContain('Distinguido no es habilitado');
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.campos_futuros.length).toBe(8);
@@ -158,7 +159,7 @@ describe('PLAT-R1 módulo M-PLAT (épica #817)', () => {
   });
 
   it('las anclas del catálogo argentino NO viven en la lib (decisión DH) y las 9 reglas están', () => {
-    const plat = require('./plataformas') as Record<string, unknown>;
+    const plat = plataformaMod as Record<string, unknown>;
     expect(plat['ANCLAS_AR']).toBeUndefined();
     expect(REGLAS_PLAT.length).toBe(9);
     expect(TERMINO_PARAGUAS).toContain('Economía de plataformas');
