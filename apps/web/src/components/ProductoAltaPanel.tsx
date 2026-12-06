@@ -36,7 +36,7 @@ function tokenSesion(): string | null {
 }
 
 export function ProductoAltaPanel() {
-  const [token, setToken] = useState<string | null>(() => tokenSesion());
+  const [token] = useState<string | null>(() => tokenSesion());
   const [activos, setActivos] = useState<ListaActivos>({ status: 'loading' });
   const [activoId, setActivoId] = useState<string>('');
   const [slug, setSlug] = useState('');
