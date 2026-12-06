@@ -192,7 +192,7 @@ describe('CUEN-R1 módulo M-CUEN (épica #854)', () => {
   });
 
   it('ficha de caracterización: todos los campos nacen null (null ≠ 0) y ninguna entrada lleva valor 0', () => {
-    for (const campo de FICHAS_CARACTERIZACION_CUENCA) {
+    for (const campo of FICHAS_CARACTERIZACION_CUENCA) {
       expect(campo.valor).toBeNull();
       expect(campo.estado).toBe('sin_ingesta');
     }
