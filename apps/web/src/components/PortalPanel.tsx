@@ -22,6 +22,7 @@
  */
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
+import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
 import {
@@ -81,6 +82,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           diagnostica: sin informe técnico oficial no hay estado verificado (R15).
         </p>
         <PatrimonioPublicoPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Corredores del nodo Capital (hipótesis v0.1)</h2>
+        <p>
+          La red de movilidad modelada como hipótesis de diseño: corredores,
+          hitos y segmentos con sus fuentes. Sin traza dibujada: la red es
+          relacional y el status declara qué es hipótesis y qué es oficial.
+        </p>
+        <CorredoresPanel />
       </section>
 
       <section className="card" data-state="ok">
