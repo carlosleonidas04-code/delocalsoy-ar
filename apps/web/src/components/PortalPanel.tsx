@@ -25,6 +25,7 @@ import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { AmenazasPanel } from './AmenazasPanel';
 import { InfraestructuraMovilidadPanel } from './InfraestructuraMovilidadPanel';
 import { MediadoresPanel } from './MediadoresPanel';
+import { PpsPanel } from './PpsPanel';
 import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
@@ -136,6 +137,17 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           registro nace vacío hasta que la asamblea ratifique.
         </p>
         <MediadoresPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Proyectos de práctica supervisada (PPS)</h2>
+        <p>
+          Proyectos de práctica del OBJE-CAMPUS declarados por la curaduría
+          institucional sobre la red de convenios real, con su estado y su corpus
+          de referencia. Orden cronológico por fecha de alta: estados, jamás
+          puntajes (anti-ranking).
+        </p>
+        <PpsPanel />
       </section>
 
       <section className="card" data-state="ok">
