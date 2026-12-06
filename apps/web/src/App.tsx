@@ -225,6 +225,14 @@ const MarketplaceVitrinaPanel = lazy(() =>
     default: m.MarketplaceVitrinaPanel,
   })),
 );
+/* Épica ÁREA DE AGUA Y CUENCAS DEL TERRITORIO #854: CUEN-R1 — el panel
+   del módulo M-CUEN SOLO se monta bajo #lab: lazy() para que sus textos
+   no viajen en el chunk inicial. Complemento metodológico de M-CUENCA. */
+const CuenPanel = lazy(() =>
+  import('./components/cuen/CuenPanel').then((m) => ({
+    default: m.CuenPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1609,6 +1617,15 @@ export function App() {
         sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <MarketplaceVitrinaPanel />
+        )}
+
+        {/* Épica ÁREA DE AGUA Y CUENCAS DEL TERRITORIO #854: CUEN-R1 —
+        módulo M-CUEN transversal bajo #lab. Complemento metodológico de
+        M-CUENCA (tramos/monitorio): este módulo aporta zonificación,
+        balance, actores, conflictos y fichas. M0 declarada: 1 lazy + 1
+        mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <CuenPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
