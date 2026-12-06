@@ -19,5 +19,5 @@
 - La advertencia sobre la monetización de datos (`MODELOS_INGRESOS.venta_datos`) es norma interna: incompatible con una plataforma pública.
 
 ## Evolución
-- PLAT-R4 aterriza `lib/plataformasProcomun.ts` con estos ítems + test + render en el panel.
+- **PLAT-R4 ATERRIZADO (este slice):** `lib/plataformasProcomun.ts` con los 7 ítems (`AUTODIAGNOSTICO_PROCOMUN`), `REGLA_AUTODIAGNOSTICO`, suite `plataformasProcomun.test.ts` (5 casos: evidencia real citada, financiamiento como vacío declarado, anti-auto-puntaje) y render ítem por ítem en PlataformasPanel (rotulos `evidenciado`/`vacío declarado`).
 - Futuro: ítem 6 (financiamiento) se cierra cuando la DH lo declare; la compuerta es una decisión DH con su EV.
