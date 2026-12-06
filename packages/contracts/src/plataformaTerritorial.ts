@@ -2,7 +2,7 @@
  * packages/contracts/src/plataformaTerritorial.ts
  * -----------------------------------------------------------------------------
  * DELocalSoy.AR — Contratos Canónicos de la Plataforma Territorial
- * Serie Contracts NCAP-R2 · HITUB · Gobernanza y Catálogo Multi-nodo (ADR-021)
+ * Serie Contracts NCAP-R2 · HITUB · Gobernanza y Catálogo Multi-nodo
  * -----------------------------------------------------------------------------
  */
 
@@ -12,7 +12,9 @@ import { EstadoHonestoNCAPSchema, CoordenadaWGS84Schema } from './nodoCapital.js
 export const NodoIdCanónicoSchema = z.enum([
   'nodo-capital-san-juan',
   'nodo-valle-de-iglesia',
-  'nodo-caucete-este'
+  'nodo-caucete-este',
+  'nodo-jachal-norte',
+  'nodo-calingasta-cordillera'
 ]);
 export type NodoIdCanónico = z.infer<typeof NodoIdCanónicoSchema>;
 

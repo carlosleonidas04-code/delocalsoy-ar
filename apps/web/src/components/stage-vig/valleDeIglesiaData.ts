@@ -2,33 +2,19 @@
  * apps/web/src/components/stage-vig/valleDeIglesiaData.ts
  * -----------------------------------------------------------------------------
  * DELocalSoy.AR — Vocabulario y Distritos Canónicos Ratificados Valle de Iglesia
- * Conforme: VIG-R1-VOCABULARIO · ADR-021 · SRID=4326
+ * Conforme: VIG-R1-VOCABULARIO · ADR-021 · R15 (Seed canónico: lat/lng NULL en distritos)
  * -----------------------------------------------------------------------------
  * Distritos Ratificados: Rodeo (inc. Colola), Villa Iglesia, Angualasto (Protegido),
  * Las Flores, Tudcum, Bella Vista. Pismanta clasificada como Localidad Termal.
- *
- * ─── ETIQUETA R15 · SINTÉTICO/ILUSTRATIVO (decisión DH 2026-11-03) ───
- * Dataset de STAGE (diseño, no producción): coordenadas, altitudes,
- * poblaciones, vocaciones y estados honestos de este archivo son
- * ILUSTRATIVOS para el prototipo del nodo. El seed ratificado VIG-001
- * tiene lat/lng NULL (R15); la fuente de dato real es la API.
- * Angualasto es RESERVADO_SENSIBLE: solo acredita su punto aproximado
- * y público, nunca geometría de custodia.
- *
- * ─── MONTAR-2 (#445, 2026-11-08): armonización al vocabulario ratificado ───
- * Cada distrito expone su clave sj_iglesia_* del seed ratificado VIG-001
- * (#171) vía subnodoKey en DistritoVIG. El stage sigue [STAGE · ILUSTRATIVO R15].
  */
 
 export interface DistritoVIG {
   id: string;
-  /** MONTAR-2 (#445): clave sj_iglesia_* del seed ratificado VIG-001 (#171). */
-  subnodoKey: string;
   nombre: string;
   tipoEntidad: 'Distrito Departamental' | 'Distrito Patrimonial Protegido' | 'Localidad Termal';
   altitudMsnm: number;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   vocacionPrincipal: string;
   cuencaHidrica: string;
   poblacionEstimada: number;
@@ -40,85 +26,81 @@ export interface DistritoVIG {
 export const DISTRITOS_RATIFICADOS_IGLESIA: DistritoVIG[] = [
   {
     id: 'vig-distrito-rodeo',
-    subnodoKey: 'sj_iglesia_rodeo',
     nombre: 'Rodeo (Cabecera Departamental)',
     tipoEntidad: 'Distrito Departamental',
     altitudMsnm: 1610,
-    lat: -30.2133,
-    lng: -69.1308,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Centro administrativo, cívico, embalse Cuesta del Viento e integración con Colola',
     cuencaHidrica: 'Cuenca Río Jáchal / Dique Cuesta del Viento',
     poblacionEstimada: 3950,
     estadoHonesto: 'validado',
     recursosClave: ['Embalse Cuesta del Viento', 'Componente Colola', 'Centro Cívico Rodeo', 'Cooperativa Eléctrica'],
-    notasTerritoriales: 'Colola se reconoce formalmente como componente territorial de la localidad Rodeo, no como subnodo aislado.'
+    notasTerritoriales: 'Colola se reconoce formalmente como componente territorial de la localidad Rodeo, no como subnodo aislado. Georreferencia de distrito: NULL conforme a R15.'
   },
   {
     id: 'vig-distrito-villa-iglesia',
-    subnodoKey: 'sj_iglesia_villa_iglesia',
     nombre: 'Villa Iglesia (Cabecera Histórica)',
     tipoEntidad: 'Distrito Departamental',
     altitudMsnm: 1780,
-    lat: -30.3800,
-    lng: -69.2000,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Sede histórica originaria, arquitectura colonial andina, capilla histórica y agricultura tradicional',
     cuencaHidrica: 'Cuenca Media Río Blanco',
     poblacionEstimada: 1450,
     estadoHonesto: 'validado',
     recursosClave: ['Capilla Histórica Nuestra Señora de la Candelaria', 'Acequias Tradicionales', 'Comunidad Rural'],
-    notasTerritoriales: 'Distrito ratificado canónico. Raíz histórica de la toponimia departamental.'
+    notasTerritoriales: 'Distrito ratificado canónico. Raíz histórica de la toponimia departamental. Georreferencia: NULL conforme a R15.'
   },
   {
     id: 'vig-distrito-angualasto',
-    subnodoKey: 'sj_iglesia_angualasto',
     nombre: 'Angualasto (Distrito Patrimonial Protegido)',
     tipoEntidad: 'Distrito Patrimonial Protegido',
     altitudMsnm: 1680,
-    lat: -30.0500,
-    lng: -69.1800,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Pucará prehispánico de Angualasto, sitio arqueológico protegido, tramo Qhapaq Ñan y nogales centenarios',
     cuencaHidrica: 'Cuenca Alta Río Blanco Norte',
     poblacionEstimada: 580,
     estadoHonesto: 'validado',
     recursosClave: ['Pucará de Angualasto (Patrimonio Protegido)', 'Vestigios Qhapaq Ñan', 'Nogales de Cosecha Familiar'],
-    notasTerritoriales: 'Distrito de máxima protección arqueológica y resguardo epistémico.'
+    notasTerritoriales: 'Distrito de máxima protección arqueológica y resguardo epistémico. Georreferencia de perímetro omitida por ADR-036 / R15.'
   },
   {
     id: 'vig-distrito-las-flores',
-    subnodoKey: 'sj_iglesia_las_flores',
     nombre: 'Las Flores',
     tipoEntidad: 'Distrito Departamental',
     altitudMsnm: 1750,
-    lat: -30.2986,
-    lng: -69.2155,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Corredor Bioceánico RN 150, aduana hacia el Paso de Agua Negra, aromáticas y semillas',
     cuencaHidrica: 'Cuenca Río Blanco / Arroyo Las Flores',
     poblacionEstimada: 1850,
     estadoHonesto: 'validado',
-    recursosClave: ['Acceso Paso de Agua Negra (RN 150)', 'Semillas Certificadas de Alfalfa', 'Aromáticas de Altura']
+    recursosClave: ['Acceso Paso de Agua Negra (RN 150)', 'Semillas Certificadas de Alfalfa', 'Aromáticas de Altura'],
+    notasTerritoriales: 'Distrito sede de la Cooperativa de Trabajo Valles Iglesianos (El Jarillal) y paraje Achango.'
   },
   {
     id: 'vig-distrito-tudcum',
-    subnodoKey: 'sj_iglesia_tudcum',
     nombre: 'Tudcum',
     tipoEntidad: 'Distrito Departamental',
     altitudMsnm: 1700,
-    lat: -30.1780,
-    lng: -69.2550,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Molinos harineros hidráulicos, dulce tradicional de membrillo rubio y huertas familiares agroecológicas',
     cuencaHidrica: 'Vertientes Cordilleranas Tudcum',
     poblacionEstimada: 980,
     estadoHonesto: 'comunitario',
-    recursosClave: ['Molinos Hidráulicos Históricos', 'Dulce de Membrillo Rubio', 'Huertas Agroecológicas Familiares']
+    recursosClave: ['Molinos Hidráulicos Históricos', 'Dulce de Membrillo Rubio', 'Huertas Agroecológicas Familiares'],
+    notasTerritoriales: 'Sede histórica de la Cooperativa Agropecuaria Tudcum Ltda. (Calle Florida s/n).'
   },
   {
     id: 'vig-distrito-bella-vista',
-    subnodoKey: 'sj_iglesia_bella_vista',
     nombre: 'Bella Vista',
     tipoEntidad: 'Distrito Departamental',
     altitudMsnm: 1910,
-    lat: -30.3450,
-    lng: -69.2700,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Quebradas andinas, ganadería caprina transhumante de altura y producción artesanal de quesos',
     cuencaHidrica: 'Cuenca Alta Arroyo Chita',
     poblacionEstimada: 430,
@@ -127,12 +109,11 @@ export const DISTRITOS_RATIFICADOS_IGLESIA: DistritoVIG[] = [
   },
   {
     id: 'vig-localidad-pismanta',
-    subnodoKey: 'sj_iglesia_p_pismanta',
     nombre: 'Pismanta (Localidad Termal)',
     tipoEntidad: 'Localidad Termal',
     altitudMsnm: 1820,
-    lat: -30.3120,
-    lng: -69.2480,
+    lat: null,
+    lng: null,
     vocacionPrincipal: 'Aguas mesotermales curativas surgentes a 42-45°C, balneoterapia y turismo de salud',
     cuencaHidrica: 'Acuífero Termal Pismanta',
     poblacionEstimada: 620,

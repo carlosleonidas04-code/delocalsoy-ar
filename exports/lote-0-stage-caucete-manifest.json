@@ -1,0 +1,50 @@
+{
+  "loteId": "lote-0-stage-caucete-hitub",
+  "nodo": "nodo-caucete-este",
+  "version": "1.0.0-cau.r2",
+  "protocolo": "NCAP-R2-SIN-TAR-V1",
+  "baseSha": "77500be",
+  "entidadEmisora": "agent-google por mandato de la Dirección Habilitante (Carlos Leonidas)",
+  "fechaGeneracion": "2026-10-20T04:42:17.705Z",
+  "deptoIndec": 70035,
+  "totalMiembros": 6,
+  "totalBytes": 191025,
+  "archivos": [
+    {
+      "relPath": "src/components/stage-caucete/cauceteData.ts",
+      "sizeBytes": 49173,
+      "sha256": "4620c360798e04539b712af202098c76de292b709f9d81608b4b9eb560701521",
+      "md5": "8a28e5fb08bf455df99d4c01ffee8500"
+    },
+    {
+      "relPath": "src/components/stage-caucete/NodoCauceteStageDashboard.tsx",
+      "sizeBytes": 104520,
+      "sha256": "44327b69fcb5eb573ead3aa5b8e266a9fb7666485cc3cbb3a15783a0e44b5bb5",
+      "md5": "3c130147416afd0c41dc45fbdf2e9440"
+    },
+    {
+      "relPath": "docs/CAU_001_RECTOR_NODO_CAUCETE.md",
+      "sizeBytes": 9613,
+      "sha256": "6d512f3c8ba57145900f33c7651500938b3d69016f0aa144d35addeee3875297",
+      "md5": "cb98c0195aab97b5c4a16184eb45bab0"
+    },
+    {
+      "relPath": "packages/contracts/src/index.ts",
+      "sizeBytes": 3946,
+      "sha256": "a35951cd2d585381db2fa782a5c19a09bd5cbc180f56a3de81b4a918a1ea8742",
+      "md5": "27f7260191ee1b888ed1aee4e4af474d"
+    },
+    {
+      "relPath": "src/components/canvas-maestro/NodosFederadosTab.tsx",
+      "sizeBytes": 6050,
+      "sha256": "534f94e9c2e4efa9697d9168b87df48234a6b225f4af29ad4f2eb2e5bc6f9314",
+      "md5": "6921e05ba1695abc10951e296c337246"
+    },
+    {
+      "relPath": "src/App.tsx",
+      "sizeBytes": 17723,
+      "sha256": "df574f501bb4241f25e83e65f0b1f165eb63cd34508438cc1348a7a978b232ab",
+      "md5": "98d8a467c4db91cd7c8fccb55e6d0ad7"
+    }
+  ]
+}

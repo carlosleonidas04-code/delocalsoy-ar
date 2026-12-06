@@ -5,15 +5,28 @@ import {
   CALENDARIO_AGROECOLOGICO_VIG,
   DistritoVIG
 } from './valleDeIglesiaData';
-import { Droplets, Mountain, ShieldCheck, Calendar, Thermometer, ShieldAlert } from 'lucide-react';
+import { CooperativasVallePanel } from './CooperativasVallePanel';
+import { AchangoApoyoPanel } from './AchangoApoyoPanel';
+import {
+  Droplets,
+  Mountain,
+  ShieldCheck,
+  Calendar,
+  Thermometer,
+  ShieldAlert,
+  Building2,
+  Landmark,
+  Layers,
+  MapPin
+} from 'lucide-react';
 
 interface Props {
   onNavigateToCapital?: () => void;
 }
 
-export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
+export const NodoValleDeIglesiaDashboard: React.FC<Props> = ({ onNavigateToCapital }) => {
   const [selectedDistrito, setSelectedDistrito] = useState<DistritoVIG>(DISTRITOS_RATIFICADOS_IGLESIA[0]);
-  const [vistaActiva, setVistaActiva] = useState<'distritos' | 'hidrico' | 'agro'>('distritos');
+  const [vistaActiva, setVistaActiva] = useState<'distritos' | 'hidrico' | 'agro' | 'cooperativas' | 'achango'>('distritos');
 
   return (
     <div className="space-y-6">
@@ -22,7 +35,7 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-stone-400">
             <span className="text-emerald-400 font-bold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>✓</span>
               NODO ACTIVO: VALLE DE IGLESIA (VIG)
             </span>
             <span>·</span>
@@ -36,7 +49,7 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
               Soberanía Hídrica, Agroecología de Altura & Patrimonio Andino
             </h1>
             <p className="text-stone-300 text-sm mt-2 leading-relaxed">
-              Vocabulario canónico ratificado: distritos Rodeo (inc. Colola), Villa Iglesia, Angualasto (Patrimonial Protegido), Las Flores, Tudcum y Bella Vista; junto a la localidad termal de Pismanta y el dique Cuesta del Viento.
+              Vocabulario canónico ratificado: distritos Rodeo (inc. Colola), Villa Iglesia, Angualasto (Patrimonial Protegido), Las Flores, Tudcum y Bella Vista; junto a la localidad termal de Pismanta, el dique Cuesta del Viento, la red cooperativa FECOAGRO y el rescate cívico de Achango.
             </p>
           </div>
 
@@ -46,42 +59,73 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
               <span>Altitud: 1.610 — 1.910 msnm</span>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-700 text-xs font-mono text-stone-300 flex items-center gap-2">
-              <Droplets className="w-4 h-4 text-cyan-400" />
+              <Droplets className="w-4 h-4 text-sky-400" />
               <span>Cuenca Río Blanco / Jáchal</span>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-700 text-xs font-mono text-stone-300 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Vocabulario VIG-R1 · claves sj_iglesia_* (VIG-001)</span>
+              <span>Vocabulario VIG-R1 Ratificado</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Selector de Vistas del Stage VIG */}
-      <div className="flex items-center gap-2 border-b border-stone-200 pb-2">
+      {/* Selector de Vistas del Stage VIG — Con Pestañas Dedicadas VIG-008 y VIG-009 */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-2">
         <button
           onClick={() => setVistaActiva('distritos')}
-          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
-            vistaActiva === 'distritos' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+            vistaActiva === 'distritos'
+              ? 'bg-stone-900 text-white'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
           }`}
         >
-          Distritos Ratificados ({DISTRITOS_RATIFICADOS_IGLESIA.length})
+          <MapPin className="w-3.5 h-3.5" />
+          <span>Distritos Ratificados ({DISTRITOS_RATIFICADOS_IGLESIA.length})</span>
         </button>
         <button
           onClick={() => setVistaActiva('hidrico')}
-          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
-            vistaActiva === 'hidrico' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+            vistaActiva === 'hidrico'
+              ? 'bg-stone-900 text-white'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
           }`}
         >
-          Monitor de Cuencas Hídricas & Termas
+          <Droplets className="w-3.5 h-3.5" />
+          <span>Monitor Hídrico & Termas</span>
         </button>
         <button
           onClick={() => setVistaActiva('agro')}
-          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
-            vistaActiva === 'agro' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+            vistaActiva === 'agro'
+              ? 'bg-stone-900 text-white'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
           }`}
         >
-          Calendario Agroecológico
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Calendario Agroecológico</span>
+        </button>
+        <button
+          onClick={() => setVistaActiva('cooperativas')}
+          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+            vistaActiva === 'cooperativas'
+              ? 'bg-stone-900 text-white'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5 text-amber-500" />
+          <span className="font-bold">Cooperativas del Valle (VIG-008)</span>
+        </button>
+        <button
+          onClick={() => setVistaActiva('achango')}
+          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+            vistaActiva === 'achango'
+              ? 'bg-stone-900 text-white'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`}
+        >
+          <Landmark className="w-3.5 h-3.5 text-amber-500" />
+          <span className="font-bold">Apoyo a Achango (VIG-009)</span>
         </button>
       </div>
 
@@ -101,22 +145,26 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
                   onClick={() => setSelectedDistrito(dist)}
                   className={`w-full text-left p-3.5 rounded-xl border transition-all text-xs flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-amber-50/80 border-amber-500 ring-1 ring-amber-400 shadow-xs'
-                      : 'bg-white border-stone-200 hover:border-stone-400'
+                      ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
+                      : 'bg-white text-stone-800 border-stone-200 hover:border-stone-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between font-bold text-stone-900 mb-1">
+                  <div className="flex items-center justify-between font-bold mb-1">
                     <span className="truncate">{dist.nombre}</span>
-                    <span className="font-mono text-[10px] text-stone-500 shrink-0">{dist.altitudMsnm} msnm</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-stone-500 font-mono mb-1">
-                    <span>{dist.tipoEntidad}</span>
-                    <span>·</span>
-                    <span className={dist.estadoHonesto === 'validado' ? 'text-emerald-700 font-bold' : 'text-orange-700 font-bold'}>
-                      ● {dist.estadoHonesto}
+                    <span className={`font-mono text-[10px] shrink-0 ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}>
+                      {dist.altitudMsnm} msnm
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-600 line-clamp-2">{dist.vocacionPrincipal}</p>
+                  <div className={`flex items-center gap-1.5 text-[10px] font-mono mb-1 ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}>
+                    <span>{dist.tipoEntidad}</span>
+                    <span>·</span>
+                    <span className={dist.estadoHonesto === 'validado' ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
+                      {dist.estadoHonesto === 'validado' ? '✓ Validado' : '◈ Comunitario'}
+                    </span>
+                  </div>
+                  <p className={`text-[11px] line-clamp-2 ${isSelected ? 'text-stone-300' : 'text-stone-600'}`}>
+                    {dist.vocacionPrincipal}
+                  </p>
                 </button>
               );
             })}
@@ -131,16 +179,20 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
                     {selectedDistrito.tipoEntidad}
                   </span>
                   <span className="text-xs text-stone-500 font-mono">{selectedDistrito.altitudMsnm} msnm</span>
-                  <span className="text-[10px] font-mono text-stone-400">{selectedDistrito.subnodoKey}</span>
                 </div>
                 <h3 className="text-xl font-bold text-stone-900">{selectedDistrito.nombre}</h3>
                 <p className="text-xs text-stone-600 mt-1">{selectedDistrito.vocacionPrincipal}</p>
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <span className="text-[10px] font-mono uppercase text-stone-400 block">WGS-84 (SRID 4326)</span>
                 <span className="font-mono font-bold text-xs text-stone-800">
-                  {selectedDistrito.lat.toFixed(4)}, {selectedDistrito.lng.toFixed(4)}
+                  {selectedDistrito.lat !== null && selectedDistrito.lng !== null
+                    ? `${selectedDistrito.lat.toFixed(4)}, ${selectedDistrito.lng.toFixed(4)}`
+                    : 'NULL (Sin coordenadas — Regla R15)'}
+                </span>
+                <span className="text-[10px] text-stone-400 font-mono block">
+                  Seed canónico ratificado sin geometrías de polígono
                 </span>
               </div>
             </div>
@@ -159,7 +211,7 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
               <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 space-y-2">
                 <span className="font-bold text-stone-700 block">Cuenca Hidrográfica</span>
                 <div className="flex items-center gap-2 text-stone-800 font-medium">
-                  <Droplets className="w-4 h-4 text-cyan-600" />
+                  <Droplets className="w-4 h-4 text-sky-600" />
                   <span>{selectedDistrito.cuencaHidrica}</span>
                 </div>
                 <p className="text-[11px] text-stone-500">
@@ -169,7 +221,7 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
 
               <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 space-y-2">
                 <span className="font-bold text-stone-700 block">Población & Comunidad</span>
-                <div className="text-lg font-bold text-stone-900">
+                <div className="text-lg font-bold text-stone-900 font-mono tabular-nums">
                   ~{selectedDistrito.poblacionEstimada.toLocaleString()} habitantes
                 </div>
                 <p className="text-[11px] text-stone-500">
@@ -207,23 +259,23 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
                 <div className="space-y-1.5 font-mono text-[11px]">
                   <div className="flex items-center justify-between text-stone-600">
                     <span>Caudal:</span>
-                    <span className="font-bold text-stone-900">{ind.caudalM3s} m³/s</span>
+                    <span className="font-bold text-stone-900 tabular-nums">{ind.caudalM3s} m³/s</span>
                   </div>
                   <div className="flex items-center justify-between text-stone-600">
                     <span>Temperatura:</span>
-                    <span className="font-bold text-amber-700 flex items-center gap-1">
+                    <span className="font-bold text-amber-700 flex items-center gap-1 tabular-nums">
                       <Thermometer className="w-3 h-3" />
                       {ind.temperaturaC}°C
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-stone-600">
                     <span>Conductividad:</span>
-                    <span className="font-bold text-stone-900">{ind.conductividadUsCm} µS/cm</span>
+                    <span className="font-bold text-stone-900 tabular-nums">{ind.conductividadUsCm} µS/cm</span>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-500">
+                <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-500 font-mono">
                   <span>{ind.calidadUso}</span>
-                  <span className="text-emerald-700 font-bold">● Validado</span>
+                  <span className="text-emerald-700 font-bold">✓ Validado</span>
                 </div>
               </div>
             ))}
@@ -250,6 +302,12 @@ export const NodoValleDeIglesiaDashboard: React.FC<Props> = () => {
           </div>
         </div>
       )}
+
+      {/* VISTA 4: COOPERATIVAS DEL VALLE (VIG-008) */}
+      {vistaActiva === 'cooperativas' && <CooperativasVallePanel />}
+
+      {/* VISTA 5: SISTEMA DE APOYO A ACHANGO (VIG-009) */}
+      {vistaActiva === 'achango' && <AchangoApoyoPanel />}
     </div>
   );
 };

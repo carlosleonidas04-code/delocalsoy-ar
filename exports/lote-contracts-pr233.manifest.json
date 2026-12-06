@@ -1,0 +1,86 @@
+{
+  "loteId": "lote-contracts-pr233",
+  "descripcion": "7 m\u00f3dulos complementarios de contracts + index ensamblado + 5 m\u00f3dulos can\u00f3nicos para desbloqueo de PR #233",
+  "protocolo": "NCAP-R2",
+  "totalArchivos": 13,
+  "archivos": [
+    {
+      "relPath": "packages/contracts/src/territorios.ts",
+      "sizeBytes": 1923,
+      "sha256": "bfc8ae19c107ebe5fe551e2c01d678af71df9bc774aee53a9ee33ef5e3e12e7b",
+      "md5": "31926b9e40c2ef62ec9825bd3ccdf0f9"
+    },
+    {
+      "relPath": "packages/contracts/src/evidencias.ts",
+      "sizeBytes": 2036,
+      "sha256": "f0da0690ac4a3fff9dde92f4e428890489ea83ed0a66175e3fe7176bb28bf784",
+      "md5": "dcefb6e102078c2d7d1439344d905517"
+    },
+    {
+      "relPath": "packages/contracts/src/health.ts",
+      "sizeBytes": 1346,
+      "sha256": "164abc38f6b6f2e8f57f1ae9e47cb23269860a7de2856c175e18ba97a0cedeeb",
+      "md5": "50bfcf075f988b6d20f3056af37e0221"
+    },
+    {
+      "relPath": "packages/contracts/src/openapi.ts",
+      "sizeBytes": 1231,
+      "sha256": "4bcc67d15516935a0439de11b705f1cd922f7ebcb4e6c392b3cff272d8c3bfc4",
+      "md5": "c1dbd1601be5bb0c501b157214e335df"
+    },
+    {
+      "relPath": "packages/contracts/src/plataformaTerritorial.ts",
+      "sizeBytes": 1686,
+      "sha256": "45351ee14f8358c8edc3c2434bb2040cb12fbc36e126ec8ebc6f7a736bf9ddbc",
+      "md5": "338864786a2f29da5f9e4106e359bb39"
+    },
+    {
+      "relPath": "packages/contracts/src/activos.ts",
+      "sizeBytes": 1417,
+      "sha256": "947b6d1849316201696581ae7ccf00bdf3ded2bf20e8f009fd11b37d0794b1e6",
+      "md5": "c2f6342c1f10830bc8c3f1cd24e19909"
+    },
+    {
+      "relPath": "packages/contracts/src/modeloFederado.ts",
+      "sizeBytes": 1424,
+      "sha256": "2d2c1fb4fe344b1730c3f8e0cab12c39736568e369d3d316c45f129858392736",
+      "md5": "cd6ad92e726440c16aa7de7fa9917745"
+    },
+    {
+      "relPath": "packages/contracts/src/territorialModel.ts",
+      "sizeBytes": 1538,
+      "sha256": "78d2a9da3a5b4df096c53fdbb1f0bad35fc71c6778c50182bdb4c644f1f6eceb",
+      "md5": "5b0daf35e6187eb65998c541fbdecb05"
+    },
+    {
+      "relPath": "packages/contracts/src/directoryTaxonomy.ts",
+      "sizeBytes": 2753,
+      "sha256": "38f11dcd2b8d96e881ca11e57a9ce123efbe3875dddcbab3c83be4f84bae6859",
+      "md5": "9a622a63f19c9ef983e2f62764da811d"
+    },
+    {
+      "relPath": "packages/contracts/src/oportunidades.ts",
+      "sizeBytes": 1320,
+      "sha256": "2e61f3e1df5c4f9138e66a5c3050c184da59582b0cd91b0df6c6d337fc452f93",
+      "md5": "3e1b254830563d235543c03dba23bedc"
+    },
+    {
+      "relPath": "packages/contracts/src/nodoCapital.ts",
+      "sizeBytes": 5467,
+      "sha256": "27580fd33cddf63d0cf24523a5ddb0ad2a3896805fe87c554958905bd00cbfe4",
+      "md5": "50ec778b5bdc82c47b335c67d92628e5"
+    },
+    {
+      "relPath": "packages/contracts/src/ncap.ts",
+      "sizeBytes": 313,
+      "sha256": "05d4f4fb721c583d8b1b24cebf19f9c1eebe30d6f534e548a80e383ad8bf85f4",
+      "md5": "f6d3db970126d32d8b74689f0351df40"
+    },
+    {
+      "relPath": "packages/contracts/src/index.ts",
+      "sizeBytes": 3889,
+      "sha256": "3895a63db78fcf0d56c9294f9d8dbf694e11006f3e76295688fa2b578560d4d2",
+      "md5": "954adf27c7b0ee8c0cba475b2a951389"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+31926b9e40c2ef62ec9825bd3ccdf0f9  packages/contracts/src/territorios.ts
+dcefb6e102078c2d7d1439344d905517  packages/contracts/src/evidencias.ts
+50bfcf075f988b6d20f3056af37e0221  packages/contracts/src/health.ts
+c1dbd1601be5bb0c501b157214e335df  packages/contracts/src/openapi.ts
+338864786a2f29da5f9e4106e359bb39  packages/contracts/src/plataformaTerritorial.ts
+c2f6342c1f10830bc8c3f1cd24e19909  packages/contracts/src/activos.ts
+cd6ad92e726440c16aa7de7fa9917745  packages/contracts/src/modeloFederado.ts
+5b0daf35e6187eb65998c541fbdecb05  packages/contracts/src/territorialModel.ts
+9a622a63f19c9ef983e2f62764da811d  packages/contracts/src/directoryTaxonomy.ts
+3e1b254830563d235543c03dba23bedc  packages/contracts/src/oportunidades.ts
+50ec778b5bdc82c47b335c67d92628e5  packages/contracts/src/nodoCapital.ts
+f6d3db970126d32d8b74689f0351df40  packages/contracts/src/ncap.ts
+954adf27c7b0ee8c0cba475b2a951389  packages/contracts/src/index.ts

@@ -1,0 +1,57 @@
+{
+  "lote": "lote-stage-vig-008-009",
+  "formato": "tar-ustar-plano",
+  "archivos": [
+    {
+      "ruta": "src/components/stage-vig/CooperativasVallePanel.tsx",
+      "bytes": 63212,
+      "md5": "91ffde5df4a839c6a582e91077735345",
+      "sha256": "0c78504459148980ebf0bb222eecedbc38892d2a9c5514b37b61f77c609c4045"
+    },
+    {
+      "ruta": "src/components/stage-vig/cooperativasVigData.ts",
+      "bytes": 33278,
+      "md5": "25f8d099f13d6973d5e9c3c5b448b580",
+      "sha256": "d8927a022d0b307aa8a40c901eb65c76f30d2665e542767ebd6c5e9424ad91f4"
+    },
+    {
+      "ruta": "src/components/stage-vig/AchangoApoyoPanel.tsx",
+      "bytes": 55372,
+      "md5": "c49c29d441db6426db203c1cd8444e78",
+      "sha256": "7655b41597f48fe3ebc3b86c1cfcb00b282c451a39c37fbdc47fc288e03587d9"
+    },
+    {
+      "ruta": "src/components/stage-vig/achangoData.ts",
+      "bytes": 27445,
+      "md5": "b86406934d1f639e123452403815adc6",
+      "sha256": "2f99e98a7f8ec74c17256804d1915c0144d2a7108b176f57809ecd0f12c0f7cf"
+    },
+    {
+      "ruta": "src/components/stage-vig/NodoValleDeIglesiaDashboard.tsx",
+      "bytes": 15260,
+      "md5": "65ee0e063008a4ad1fb110a6f21f7d5d",
+      "sha256": "d71ee59fc15a2653a1d105cc46eeec36d3639b9d52788a514fd4179423d72775"
+    },
+    {
+      "ruta": "src/components/stage-vig/valleDeIglesiaData.ts",
+      "bytes": 7621,
+      "md5": "d3fc6be0b35478157600645d619f3a0b",
+      "sha256": "659dc4ccc5bc2e2632c08f9181dbbb2963fd1b9e976550c564707486622501b9"
+    },
+    {
+      "ruta": "src/components/stage-vig/NodeTransitionNavigator.tsx",
+      "bytes": 3921,
+      "md5": "66e94f9a97334002c1cf88281bb4934e",
+      "sha256": "c594b6a116a7ff44d5ab58a8c0f175f10ecc16cf6b530e63f7c8b03e7137cf01"
+    },
+    {
+      "ruta": "src/components/stage-vig/NodosFederadosTab.tsx",
+      "bytes": 6043,
+      "md5": "013c8858ac2664be7f3ff5aa13c163c3",
+      "sha256": "4c85f3cca7d51f8a5019417254d48f45c951eea30d916976410143e0e2c41c6f"
+    }
+  ],
+  "tarSizeBytes": 225280,
+  "tarSha256": "743fbaf311d957e6da27066f7f90e664f8af9ef66cb0b2d46c9e27a5e993146d",
+  "tarMd5": "ea52bf1057347954514b6f4ebeec28b8"
+}

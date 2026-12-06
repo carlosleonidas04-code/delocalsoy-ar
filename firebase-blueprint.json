@@ -1,0 +1,332 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil de auditor territorial autenticado en DELocalSoy.AR sin PII expuesta.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "preferredNode": {
+          "type": "string",
+          "enum": [
+            "nodo-capital-san-juan",
+            "nodo-caucete-este",
+            "nodo-valle-de-iglesia"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "preferredNode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpatialPoint": {
+      "title": "SpatialPoint",
+      "description": "Punto georreferenciado SRID 4326 de muestreo Street View y relevamiento territorial.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nodoId": {
+          "type": "string",
+          "enum": [
+            "nodo-capital-san-juan",
+            "nodo-caucete-este",
+            "nodo-valle-de-iglesia"
+          ]
+        },
+        "subnodoId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 2
+        },
+        "nombre": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 3
+        },
+        "categoria": {
+          "type": "string",
+          "enum": [
+            "comercio-barrial",
+            "espacio-publico",
+            "eje-vial",
+            "patrimonio"
+          ]
+        },
+        "direccion": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "srid": {
+          "type": "integer"
+        },
+        "estadoHonesto": {
+          "type": "string",
+          "enum": [
+            "validado",
+            "comunitario",
+            "pendiente",
+            "sintetico"
+          ]
+        },
+        "privacidadNivel": {
+          "type": "string",
+          "enum": [
+            "PUBLICO",
+            "COMUNITARIO_PROTEGIDO",
+            "RESERVADO_SENSIBLE"
+          ]
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "nodoId",
+        "subnodoId",
+        "nombre",
+        "categoria",
+        "direccion",
+        "lat",
+        "lng",
+        "srid",
+        "estadoHonesto",
+        "privacidadNivel",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpatialAudit": {
+      "title": "SpatialAudit",
+      "description": "Auditoría temporal de valoración espacial (metadatos Street View, 4 dimensiones, alineación de misión y sello SHA-256).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pointId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nodoId": {
+          "type": "string",
+          "enum": [
+            "nodo-capital-san-juan",
+            "nodo-caucete-este",
+            "nodo-valle-de-iglesia"
+          ]
+        },
+        "pointName": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 3
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "panoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "captureDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "comparisonBasePanoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "comparisonBaseDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "heading": {
+          "type": "number"
+        },
+        "pitch": {
+          "type": "number"
+        },
+        "fov": {
+          "type": "number"
+        },
+        "scoreFachadasYArbolado": {
+          "type": "number"
+        },
+        "scoreDinamicaComercial": {
+          "type": "number"
+        },
+        "scoreUsoSueloYDensidad": {
+          "type": "number"
+        },
+        "scoreAccesibilidadYMobiliario": {
+          "type": "number"
+        },
+        "compositeScore": {
+          "type": "number"
+        },
+        "deltaComposite": {
+          "type": "number"
+        },
+        "trajectoryLabel": {
+          "type": "string",
+          "enum": [
+            "Consolidación",
+            "Mejora progresiva",
+            "Estabilidad",
+            "Alerta de deterioro",
+            "Línea base inicial"
+          ]
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "missionAlignmentNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "alignedPillars": {
+          "type": "array",
+          "description": "Pilares estratégicos de DELocalSoy.AR vinculados (máximo 6)."
+        },
+        "estadoHonesto": {
+          "type": "string",
+          "enum": [
+            "validado",
+            "comunitario",
+            "pendiente",
+            "sintetico"
+          ]
+        },
+        "sha256Hash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "auditorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "pointId",
+        "nodoId",
+        "pointName",
+        "lat",
+        "lng",
+        "panoId",
+        "captureDate",
+        "heading",
+        "pitch",
+        "fov",
+        "scoreFachadasYArbolado",
+        "scoreDinamicaComercial",
+        "scoreUsoSueloYDensidad",
+        "scoreAccesibilidadYMobiliario",
+        "compositeScore",
+        "deltaComposite",
+        "trajectoryLabel",
+        "aiSummary",
+        "missionAlignmentNotes",
+        "alignedPillars",
+        "estadoHonesto",
+        "sha256Hash",
+        "ownerId",
+        "auditorName",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Perfiles de auditores autenticados (sin PII)."
+    },
+    "/spatial_points/{pointId}": {
+      "schema": {
+        "$ref": "#/entities/SpatialPoint"
+      },
+      "description": "Puntos de muestreo georreferenciados en SRID 4326."
+    },
+    "/spatial_audits/{auditId}": {
+      "schema": {
+        "$ref": "#/entities/SpatialAudit"
+      },
+      "description": "Auditorías temporales de Street View y valoración espacial."
+    }
+  }
+}

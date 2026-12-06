@@ -1,28 +1,235 @@
-rules_version = "2";
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAuthenticated() { return request.auth != null; }
-    function isValidSanJuanNode(nodeKey) { return nodeKey in ["capital", "caucete", "iglesia"] && exists(/databases/$(database)/documents/territorial_nodes_sovereignty/$(nodeKey)); }
-    function isValidSchemaWindow(data) { return ("schemaVersion" in data) && (data.schemaVersion in [1, 2]); }
-    function hasNoPersonalDataInText(text) {
-      return !(text is string) || (
-        !text.matches(".*\\b([0-9]{1,2}\\.[0-9]{3}\\.[0-9]{3}|[0-9]{7,8})\\b.*") &&
-        !text.matches(".*\\b(20|23|24|27|30|33|34)-[0-9]{8}-[0-9]\\b.*") &&
-        !text.matches(".*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}.*")
-      );
+    // Safety net global: denegación por defecto
+    match /{document=**} {
+      allow read, write: if false;
     }
-    match /territorial_nodes_sovereignty/{nodeKey} {
-      allow read: if true;
-      allow write: if isAuthenticated() && (nodeKey in ["capital", "caucete", "iglesia"]);
+
+    // Primitivas globales endurecidas
+    function incoming() {
+      return request.resource.data;
     }
-    match /territorial_seci_records/{recordId} {
-      allow read: if resource.data.syncLifecycleState == "ingestado_events_raw_verificado";
-      allow create, update: if isAuthenticated() && isValidSchemaWindow(request.resource.data) && isValidSanJuanNode(request.resource.data.nodeKey) && hasNoPersonalDataInText(request.resource.data.summary);
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidNode(nodeId) {
+      return nodeId in [
+        'nodo-capital-san-juan',
+        'nodo-caucete-este',
+        'nodo-valle-de-iglesia'
+      ];
+    }
+
+    function isValidHonestState(estado) {
+      return estado in ['validado', 'comunitario', 'pendiente', 'sintetico'];
+    }
+
+    function isValidPrivacyLevel(level) {
+      return level in ['PUBLICO', 'COMUNITARIO_PROTEGIDO', 'RESERVADO_SENSIBLE'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['comercio-barrial', 'espacio-publico', 'eje-vial', 'patrimonio'];
+    }
+
+    function isValidTrajectory(traj) {
+      return traj in [
+        'Consolidación',
+        'Mejora progresiva',
+        'Estabilidad',
+        'Alerta de deterioro',
+        'Línea base inicial'
+      ];
+    }
+
+    function isValidScore(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100;
+    }
+
+    function isValidDelta(val) {
+      return (val is int || val is float) && val >= -100 && val <= 100;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredNode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredNode', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidNode(data.preferredNode)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpatialPoint(data, pointId) {
+      return data.keys().hasAll([
+          'id', 'nodoId', 'subnodoId', 'nombre', 'categoria', 'direccion',
+          'lat', 'lng', 'srid', 'estadoHonesto', 'privacidadNivel', 'ownerId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nodoId', 'subnodoId', 'nombre', 'categoria', 'direccion',
+          'lat', 'lng', 'srid', 'estadoHonesto', 'privacidadNivel', 'ownerId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id == pointId
+        && isValidNode(data.nodoId)
+        && data.subnodoId is string && data.subnodoId.size() >= 2 && data.subnodoId.size() <= 128
+        && data.nombre is string && data.nombre.size() >= 3 && data.nombre.size() <= 160
+        && isValidCategory(data.categoria)
+        && data.direccion is string && data.direccion.size() <= 200
+        && (data.lat is int || data.lat is float) && data.lat >= -34.0 && data.lat <= -28.0
+        && (data.lng is int || data.lng is float) && data.lng >= -71.0 && data.lng <= -66.0
+        && data.srid == 4326
+        && isValidHonestState(data.estadoHonesto)
+        && isValidPrivacyLevel(data.privacidadNivel)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpatialAudit(data, auditId) {
+      return data.keys().hasAll([
+          'id', 'pointId', 'nodoId', 'pointName', 'lat', 'lng', 'panoId',
+          'captureDate', 'heading', 'pitch', 'fov',
+          'scoreFachadasYArbolado', 'scoreDinamicaComercial',
+          'scoreUsoSueloYDensidad', 'scoreAccesibilidadYMobiliario',
+          'compositeScore', 'deltaComposite', 'trajectoryLabel',
+          'aiSummary', 'missionAlignmentNotes', 'alignedPillars',
+          'estadoHonesto', 'sha256Hash', 'ownerId', 'auditorName',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'pointId', 'nodoId', 'pointName', 'lat', 'lng', 'panoId',
+          'captureDate', 'comparisonBasePanoId', 'comparisonBaseDate',
+          'heading', 'pitch', 'fov',
+          'scoreFachadasYArbolado', 'scoreDinamicaComercial',
+          'scoreUsoSueloYDensidad', 'scoreAccesibilidadYMobiliario',
+          'compositeScore', 'deltaComposite', 'trajectoryLabel',
+          'aiSummary', 'missionAlignmentNotes', 'alignedPillars',
+          'estadoHonesto', 'sha256Hash', 'ownerId', 'auditorName',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.id == auditId
+        && isValidId(data.pointId)
+        && isValidNode(data.nodoId)
+        && data.pointName is string && data.pointName.size() >= 3 && data.pointName.size() <= 160
+        && (data.lat is int || data.lat is float) && data.lat >= -34.0 && data.lat <= -28.0
+        && (data.lng is int || data.lng is float) && data.lng >= -71.0 && data.lng <= -66.0
+        && data.panoId is string && data.panoId.size() >= 1 && data.panoId.size() <= 128
+        && data.captureDate is string && data.captureDate.size() >= 4 && data.captureDate.size() <= 32
+        && (!('comparisonBasePanoId' in data) || (data.comparisonBasePanoId is string && data.comparisonBasePanoId.size() <= 128))
+        && (!('comparisonBaseDate' in data) || (data.comparisonBaseDate is string && data.comparisonBaseDate.size() <= 32))
+        && (data.heading is int || data.heading is float) && data.heading >= 0 && data.heading <= 360
+        && (data.pitch is int || data.pitch is float) && data.pitch >= -90 && data.pitch <= 90
+        && (data.fov is int || data.fov is float) && data.fov >= 10 && data.fov <= 120
+        && isValidScore(data.scoreFachadasYArbolado)
+        && isValidScore(data.scoreDinamicaComercial)
+        && isValidScore(data.scoreUsoSueloYDensidad)
+        && isValidScore(data.scoreAccesibilidadYMobiliario)
+        && isValidScore(data.compositeScore)
+        && isValidDelta(data.deltaComposite)
+        && isValidTrajectory(data.trajectoryLabel)
+        && data.aiSummary is string && data.aiSummary.size() >= 1 && data.aiSummary.size() <= 2000
+        && data.missionAlignmentNotes is string && data.missionAlignmentNotes.size() <= 1000
+        && data.alignedPillars is list && data.alignedPillars.size() >= 1 && data.alignedPillars.size() <= 6
+        && data.alignedPillars[0] is string && data.alignedPillars[0].size() <= 120
+        && isValidHonestState(data.estadoHonesto)
+        && data.sha256Hash is string && data.sha256Hash.size() == 64 && data.sha256Hash.matches('^[a-f0-9]{64}$')
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.auditorName is string && data.auditorName.size() >= 1 && data.auditorName.size() <= 120
+        && data.visibility in ['public', 'private']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Perfiles de auditores (solo el propietario)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredNode', 'updatedAt']);
       allow delete: if false;
     }
-    match /federated_model_states/{stateId} {
-      allow read: if true;
-      allow write: if isAuthenticated() && request.auth.token.role == "admin";
+
+    // Puntos espaciales de muestreo SRID 4326
+    match /spatial_points/{pointId} {
+      allow get: if isValidId(pointId)
+        && (existing().privacidadNivel == 'PUBLICO' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.privacidadNivel == 'PUBLICO'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(pointId)
+        && isVerifiedUser()
+        && isValidSpatialPoint(incoming(), pointId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(pointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidSpatialPoint(incoming(), pointId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nombre', 'direccion', 'estadoHonesto', 'privacidadNivel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(pointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Auditorías temporales de Street View
+    match /spatial_audits/{auditId} {
+      allow get: if isValidId(auditId)
+        && (existing().visibility == 'public' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(auditId)
+        && isVerifiedUser()
+        && isValidSpatialAudit(incoming(), auditId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/spatial_points/$(incoming().pointId));
+      allow update: if isValidId(auditId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidSpatialAudit(incoming(), auditId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().pointId == existing().pointId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'estadoHonesto', 'missionAlignmentNotes', 'visibility', 'sha256Hash', 'updatedAt'
+        ]);
+      allow delete: if isValidId(auditId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
     }
   }
 }

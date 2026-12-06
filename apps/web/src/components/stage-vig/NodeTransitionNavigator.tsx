@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NODOS_FEDERADOS_REGISTRO, NodoFederadoRegistro } from '@delocalsoy/contracts';
+import { NODOS_FEDERADOS_REGISTRO, NodoFederadoRegistro } from '../../../packages/contracts/src/index';
 import { ArrowLeftRight, Shield, Navigation } from 'lucide-react';
 
 interface Props {
@@ -28,7 +28,7 @@ export const NodeTransitionNavigator: React.FC<Props> = ({ nodoActualId, onCambi
       <div className="flex items-center justify-between border-b border-stone-100 pb-3">
         <div className="flex items-center gap-2">
           <Navigation className="w-4 h-4 text-amber-700" />
-          <h3 className="font-bold text-stone-900 text-sm">Navegador de Transición Federada (ADR-021)</h3>
+          <h3 className="font-bold text-stone-900 text-sm">Navegador de Transición Federada (P-07)</h3>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-mono">
           <Shield className="w-3.5 h-3.5" />
@@ -48,7 +48,7 @@ export const NodeTransitionNavigator: React.FC<Props> = ({ nodoActualId, onCambi
 
         {/* Nodo Destino */}
         <div className="p-3 bg-amber-50/50 rounded-lg border border-amber-200 space-y-1">
-          <span className="text-[10px] uppercase font-mono text-amber-800">Nodo Destino (ADR-021)</span>
+          <span className="text-[10px] uppercase font-mono text-amber-800">Nodo Destino</span>
           <select
             value={nodoDestinoId}
             onChange={(e) => setNodoDestinoId(e.target.value)}

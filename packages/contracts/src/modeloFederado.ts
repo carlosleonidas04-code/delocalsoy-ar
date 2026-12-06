@@ -2,7 +2,7 @@
  * packages/contracts/src/modeloFederado.ts
  * -----------------------------------------------------------------------------
  * DELocalSoy.AR — Contratos de Federación Inter-Nodal y Consenso Territorial
- * Serie Contracts NCAP-R2 · ADR-021 / ADR-034 / ADR-036 · HITUB
+ * Serie Contracts NCAP-R2 · ADR-034 / ADR-036 · HITUB
  * -----------------------------------------------------------------------------
  */
 
