@@ -23,6 +23,7 @@
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { AmenazasPanel } from './AmenazasPanel';
+import { InfraestructuraMovilidadPanel } from './InfraestructuraMovilidadPanel';
 import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
@@ -114,6 +115,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           en revisión y la publica la moderación: jamás es pública de inmediato.
         </p>
         <ProductoAltaPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Infraestructura y movilidad del nodo</h2>
+        <p>
+          Obras viales por estado del ciclo, puntos críticos corroborados por la
+          comunidad, paradas y brechas SOS, más la accesibilidad peatonal. Conteos
+          con cobertura y fecha: jamás puntajes globales (el anuncio no es obra).
+        </p>
+        <InfraestructuraMovilidadPanel />
       </section>
 
       <section className="card" data-state="ok">
