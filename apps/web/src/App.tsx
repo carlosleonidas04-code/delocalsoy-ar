@@ -193,6 +193,14 @@ const HqslPanel = lazy(() =>
     default: m.HqslPanel,
   })),
 );
+/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: DONUT-R1 — el panel del
+   módulo M-DONUT SOLO se monta bajo #lab: lazy() para que sus textos no
+   viajen en el chunk inicial. */
+const DonutPanel = lazy(() =>
+  import('./components/donut/DonutPanel').then((m) => ({
+    default: m.DonutPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1549,6 +1557,13 @@ export function App() {
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <HqslPanel />
+        )}
+
+        {/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: DONUT-R1 — módulo
+        M-DONUT transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <DonutPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo

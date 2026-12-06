@@ -3440,3 +3440,31 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   margin: 0;
   font-size: 0.875rem;
 }
+
+/* ===== Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: DONUT-R1 — panel del
+   módulo M-DONUT bajo #lab. Presentación pura sobre lib/donut.ts; solo
+   tokens REF-R2 (R15: sin hex crudos). ===== */
+.donut-panel__aviso {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.donut-panel__seccion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+}
+
+.donut-panel__datos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.donut-panel__estado {
+  margin: 0;
+  font-size: 0.875rem;
+}
