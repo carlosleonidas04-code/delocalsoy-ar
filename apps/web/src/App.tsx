@@ -26,6 +26,13 @@ import { destinoDesdeHash, DESTINOS_IA, type DestinoIA } from './lib/navegacionI
 import { NavDestinos } from './components/NavDestinos';
 import { InicioNodoPanel } from './components/InicioNodoPanel';
 import { InicioQueEs } from './components/InicioQueEs';
+import { AparienciaPanel } from './components/AparienciaPanel';
+import {
+  TEMA_DEFAULT,
+  TEMA_STORAGE_KEY,
+  leerTemaGuardado,
+  temaResuelto,
+} from './lib/tema';
 import { TerritorialPlatformHub } from './components/TerritorialPlatformHub';
 import { TopBarHeader } from './components/TopBarHeader';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
@@ -382,7 +389,13 @@ export function App() {
   const [runtimeMode, setRuntimeMode] = useState<DataSourceMode>(() =>
     defaultDataSource.mode,
   );
-  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'auto'>('dark');
+  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'auto'>(() =>
+    // CARCASA-2 CA-R1 (#799): el tema arranca en lo guardado por la DH y, si
+    // no hay nada, en Automático (sigue al celular) — jamás en oscuro fijo.
+    typeof window !== 'undefined'
+      ? leerTemaGuardado(() => window.localStorage.getItem(TEMA_STORAGE_KEY))
+      : TEMA_DEFAULT,
+  );
   const [showFullPageCockpit, setShowFullPageCockpit] = useState<boolean>(true); // Decisión DH #540 (2026-11-17): el producto es visible sin hash (corrige EV-075)
   const [activeDesignLens, setActiveDesignLens] =
     useState<DesignLensKey>('lens_epistemic_contracts');
@@ -464,11 +477,28 @@ export function App() {
   const [inspectionCopiedFeedback, setInspectionCopiedFeedback] =
     useState<boolean>(false);
   useEffect(() => {
+    // CARCASA-2 CA-R1 (#799): «Automático» sigue al celular en vivo
+    // (prefers-color-scheme) y el tema elegido se guarda para la próxima visita.
     if (typeof document === 'undefined') return;
     if (themeMode === 'auto') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', themeMode);
+      const mq = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+      const aplicarSistema = () => {
+        document.documentElement.setAttribute('data-theme', temaResuelto('auto', mq?.matches ?? false));
+      };
+      aplicarSistema();
+      mq?.addEventListener?.('change', aplicarSistema);
+      return () => mq?.removeEventListener?.('change', aplicarSistema);
+    }
+    document.documentElement.setAttribute('data-theme', temaResuelto(themeMode, false));
+  }, [themeMode]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(TEMA_STORAGE_KEY, themeMode);
+    } catch {
+      // sin persistencia disponible: el tema sigue funcionando solo en memoria
     }
   }, [themeMode]);
   const [modeSourceLabel, setModeSourceLabel] = useState<string>('events_raw');
@@ -1670,6 +1700,12 @@ export function App() {
             R10b #669 formulario). M0 declarada: 1 import + 1 mount bajo el destino Más. */}
         {destinoIA === 'mas' && (
           <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
+        )}
+        {/* CARCASA-2 CA-R1 (#799, decisión DH 2026-12-06 2/4): Más › Apariencia —
+            selector de tema en lenguaje de vecino con persistencia y «Automático»
+            siguiendo al celular. Presentación pura; el estado vive en App. */}
+        {destinoIA === 'mas' && (
+          <AparienciaPanel temaActivo={themeMode} onElegirTema={setThemeMode} />
         )}
         {/* 10. Vista consolidadora del montaje (MONTAR-2 #445): el apilado completo del
             artefacto de la plataforma — superficie real, nodos federados con su montaje
