@@ -990,6 +990,17 @@ export function App() {
             data-state={modeloFederadoEstado}
           >
             {textoEstadoModeloFederado(modeloFederadoEstado, modeloFederadoMensaje)}
+            {/* CARCASA-2 CA-R4 (#803, decisión DH 2026-12-06 4/4): «Reintentar»
+                solo en los 2 estados de fallo; re-corre la carga ya existente. */}
+            {(modeloFederadoEstado === 'sin_datos' || modeloFederadoEstado === 'error') && (
+              <button
+                type="button"
+                className="btn-filter estado-modelo-federado__reintentar"
+                onClick={() => { void cargarModeloFederado(); }}
+              >
+                Reintentar
+              </button>
+            )}
           </p>
         </div>
         )}

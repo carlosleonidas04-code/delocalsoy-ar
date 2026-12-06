@@ -3406,3 +3406,9 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   color: var(--color-text-secondary);
   text-decoration: underline;
 }
+
+/* ===== CARCASA-2 CA-R4 (#803): «Reintentar» del estado del Mapa (solo en
+   sin_datos / error). Hereda btn-filter; solo tokens REF-R2. ===== */
+.estado-modelo-federado__reintentar {
+  margin-left: var(--space-2);
+}
