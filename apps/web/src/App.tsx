@@ -185,6 +185,14 @@ const InteligenciaTerritorialPanel = lazy(() =>
     default: m.InteligenciaTerritorialPanel,
   })),
 );
+/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: HQSL-R1 — el panel del
+   módulo M-HQSL SOLO se monta bajo #lab: lazy() para que sus textos no
+   viajen en el chunk inicial. */
+const HqslPanel = lazy(() =>
+  import('./components/hqsl/HqslPanel').then((m) => ({
+    default: m.HqslPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1534,6 +1542,13 @@ export function App() {
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <InteligenciaTerritorialPanel />
+        )}
+
+        {/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: HQSL-R1 — módulo
+        M-HQSL transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <HqslPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
