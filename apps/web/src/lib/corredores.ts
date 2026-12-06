@@ -139,9 +139,6 @@ export function normalizarDetalleCorredor(payload: unknown): CorredorDetalle | n
     if (k === null) return null;
     return { tipo: comoTexto(p.tipo), key: k };
   };
-  const modos = Array.isArray(d.modos)
-    ? d.modos.filter((m): m is string => typeof m === 'string')
-    : [];
   const hitos = Array.isArray(d.hitos)
     ? d.hitos
         .filter((h): h is Record<string, unknown> => h !== null && typeof h === 'object')
@@ -176,7 +173,9 @@ export function normalizarDetalleCorredor(payload: unknown): CorredorDetalle | n
           secuencia: comoNumero(s.secuencia),
           from: comoPunto(s.from),
           to: comoPunto(s.to),
-          modos,
+          modos: Array.isArray(s.modos)
+            ? s.modos.filter((m): m is string => typeof m === 'string')
+            : [],
           observaciones: comoTexto(s.observaciones),
           observed_at: comoTexto(s.observed_at),
           fuente: comoTexto(s.fuente),
