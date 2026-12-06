@@ -23,6 +23,7 @@
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { AmenazasPanel } from './AmenazasPanel';
+import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
@@ -103,6 +104,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           ingestada no hay capa publicada, y eso se ve.
         </p>
         <AmenazasPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Ofrecé un producto de un activo</h2>
+        <p>
+          Con tu cuenta vecina podés ofrecer un producto vinculado a un activo
+          aprobado (una huerta, un taller, un emprendimiento). La oferta nace
+          en revisión y la publica la moderación: jamás es pública de inmediato.
+        </p>
+        <ProductoAltaPanel />
       </section>
 
       <section className="card" data-state="ok">
