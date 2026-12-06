@@ -22,6 +22,7 @@
  */
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
+import { AmenazasPanel } from './AmenazasPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
@@ -92,6 +93,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           relacional y el status declara qué es hipótesis y qué es oficial.
         </p>
         <CorredoresPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Amenaza sísmica (referencia INPRES)</h2>
+        <p>
+          Capas declaradas en el vocabulario y su procedencia cuando hay ingesta
+          publicada. Metadatos, jamás evaluación de vulnerabilidad: sin fuente
+          ingestada no hay capa publicada, y eso se ve.
+        </p>
+        <AmenazasPanel />
       </section>
 
       <section className="card" data-state="ok">
