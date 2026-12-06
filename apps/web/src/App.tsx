@@ -863,21 +863,30 @@ export function App() {
         <SyntheticModeWarningBanner activeDataSourceName={activeDataSource.name} />
       )}
 
-      {/* Barra de transparencia operativa R5 (#16, #17, #18): distingue sin ambigüedad los 4 orígenes y los 6 estados — extraída 1:1 a OperationalOriginStrip (FE-DEUDA-02 #293, corte 2) */}
-      <OperationalOriginStrip
-        operationalOriginLabel={operationalOriginLabel}
-        runtimeMode={runtimeMode}
-        modeSourceLabel={modeSourceLabel}
-        uiOperationalState={uiOperationalState}
-        isDemoNamespace={isDemoNamespace}
-        onToggleDemoNamespace={handleToggleDemoNamespace}
-      />
+      {/* CARCASA-2 CA-R2 (#801, orden M0 expresa de la DH 2026-12-06): la franja de
+          ingeniería «Origen activo · Modo runtime · Estado UI» pasa a solo-#lab
+          (informe «Interfaz OPERATIVA», pieza 5 — decisión «Pasan a transparencia»). */}
+      {isLabRoute && (
+        <OperationalOriginStrip
+          operationalOriginLabel={operationalOriginLabel}
+          runtimeMode={runtimeMode}
+          modeSourceLabel={modeSourceLabel}
+          uiOperationalState={uiOperationalState}
+          isDemoNamespace={isDemoNamespace}
+          onToggleDemoNamespace={handleToggleDemoNamespace}
+        />
+      )}
 
-      {/* Barra de Evolución Visual ADR-034 (tokens.css · Issue #109 / #114): Identidad Mineral San Juan + Estados R5-UI + Selector de Tema — extraída 1:1 a TokenEvolutionStrip (FE-DEUDA-02 #293, corte 4) */}
-      <TokenEvolutionStrip
-        themeMode={themeMode}
-        onSelectThemeMode={setThemeMode}
-      />
+      {/* CARCASA-2 CA-R2 (#801, orden M0 expresa de la DH 2026-12-06): la franja de
+          ingeniería «Contrato Visual · Estados R5-UI» (con su selector de tema
+          histórico) pasa a solo-#lab. La superficie del vecino usa Más › Apariencia
+          (CA-R1). Informe «Interfaz OPERATIVA», pieza 5. */}
+      {isLabRoute && (
+        <TokenEvolutionStrip
+          themeMode={themeMode}
+          onSelectThemeMode={setThemeMode}
+        />
+      )}
 
       {/* OP-R1 (épica #724): cabecera en lenguaje de vecino — marca (→ #inicio)
           + una sola acción primaria «Reportar» (→ #reportar). Sin jerga ni
@@ -1201,8 +1210,8 @@ export function App() {
           </>
         )}
 
-        {/* PLATAFORMA TERRITORIAL REAL DELOCALSOY.AR: 13 MÓDULOS DE DOMINIO Y PRIMER FLUJO VERTICAL (ACTIVO VERIFICADO E2E) */}
-        {destinoIA === 'inicio' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_vertical_r5ui') && (
+        {/* PLATAFORMA TERRITORIAL REAL DELOCALSOY.AR: 13 MÓDULOS DE DOMINIO Y PRIMER FLUJO VERTICAL (ACTIVO VERIFICADO E2E) — CARCASA-2 CA-R2 (#801): hub de 13 módulos a solo-#lab (decisión DH 2/12 «Pasan a transparencia», confirmada como orden M0 el 6/12) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_vertical_r5ui') && (
           <TerritorialPlatformHub
             onFocusTerritoryOnMap={(territoryId) => {
               handleFocusOnGoogleMap(territoryId);
@@ -1269,8 +1278,8 @@ export function App() {
             />
           )}
 
-        {/* Tendencia Trimestral Recharts (2026-Q1 a 2026-Q4): Registros Territoriales y Verificación de Evidencias */}
-        {destinoIA === 'inicio' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_vertical_r5ui') && (
+        {/* Tendencia Trimestral Recharts (2026-Q1 a 2026-Q4): Registros Territoriales y Verificación de Evidencias — CARCASA-2 CA-R2 (#801): tendencias a solo-#lab (decisión DH 2/12 «Pasan a transparencia», confirmada como orden M0 el 6/12) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_vertical_r5ui') && (
           <div id="tendencias-trimestrales">
             <QuarterlyTrendsSection
               territorios={territoriosItems}
@@ -1317,8 +1326,8 @@ export function App() {
         )}
 
 
-        {/* 2. Horizonte 1: Explorador Exhaustivo de Nodos Federados (Cockpit Integrado Demo Base + Ecosistema General) */}
-        {destinoIA === 'mapa' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') &&
+        {/* 2. Horizonte 1: Explorador Exhaustivo de Nodos Federados (Cockpit Integrado Demo Base + Ecosistema General) — CARCASA-2 CA-R2 (#801): explorador y comparador de nodos a solo-#lab (decisión DH 2/12 «Pasan a transparencia», confirmada como orden M0 el 6/12); el vecino lee el territorio con el Atlas + itinerario #nodo/:key */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') &&
           territoriosItems.length > 0 && (
             <FederatedNodeExplorer
               territorios={territoriosItems}
