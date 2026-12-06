@@ -11,6 +11,8 @@ import { PieDeFuente } from '../base/PieDeFuente';
 import {
   AMBITOS_PRACTICA,
   DEFINICIONES,
+  CAMPOS_DIRECTORIO_PLATAFORMA,
+  CLAUSULAS_REGLA_DIRECTORIO,
   DIRECTORIO_PLATAFORMAS_TERRITORIO,
   FACTORES_EXITO_PLATAFORMA_PUBLICA,
   LIMITE_DE_ROL,
@@ -189,6 +191,24 @@ export function PlataformasPanel() {
         <p className="plat-panel__estado">{TERCEROS_LUGARES.regla} {TERCEROS_LUGARES.compuerta}</p>
         <p className="plat-panel__estado">{DIRECTORIO_PLATAFORMAS_TERRITORIO.regla}</p>
         <p className="plat-panel__estado">{DIRECTORIO_PLATAFORMAS_TERRITORIO.compuerta}</p>
+        <p className="plat-panel__estado">Campos futuros del registro, cada uno con su regla de carga:</p>
+        <ul className="plat-panel__datos">
+          {CAMPOS_DIRECTORIO_PLATAFORMA.map((c) => (
+            <li key={c.campo}>
+              <strong>{c.campo}</strong> — {c.regla}
+            </li>
+          ))}
+        </ul>
+        <p className="plat-panel__estado">Cláusulas de la regla del directorio:</p>
+        <ul className="plat-panel__datos">
+          {CLAUSULAS_REGLA_DIRECTORIO.map((cl) => (
+            <li key={cl}>{cl}</li>
+          ))}
+        </ul>
+        <p className="plat-panel__estado" role="note">
+          El protocolo completo del directorio se aterriza en el slice PLAT-R3
+          (docs/plat/); el enlace queda pendiente hasta entonces.
+        </p>
         <DatoConFuente
           etiqueta="Plataformas del territorio registradas"
           valor={null}

@@ -484,6 +484,59 @@ export const DIRECTORIO_PLATAFORMAS_TERRITORIO = {
   estado: 'sin_ingesta' as const,
 } as const;
 
+// 12. PLAT-R2: esquema del directorio — cada campo futuro con su regla de
+// carga, y las cláusulas operativas de la regla del directorio.
+export const CAMPOS_DIRECTORIO_PLATAFORMA = [
+  {
+    campo: 'nombre',
+    regla: 'Nombre público de la plataforma, declarado por el actor con su fuente; sin calificaciones ni evaluaciones.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'proposito',
+    regla: 'Una clave de TIPOS_PROPOSITO_PLATAFORMA, declarada por el actor.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'ambito',
+    regla: 'Una clave de AMBITOS_PRACTICA, declarada por el actor.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'relacion',
+    regla: 'Claves de TIPOS_RELACION declaradas por el actor.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'transacciones',
+    regla: 'Claves de TIPOS_TRANSACCION declaradas por el actor; el carácter lucrativo viaja con la clave.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'modelo_de_ingresos',
+    regla: 'Clave de MODELOS_INGRESOS declarada por el actor; la monetización de datos solo se registra como fenómeno, jamás como práctica habilitada.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'fuente_declarada',
+    regla: 'Fuente del registro con fecha; toda ancla de catálogo fechado viaja con cautela temporal.',
+    estado: 'sin_ingesta' as const,
+  },
+  {
+    campo: 'estado',
+    regla: 'Estado honesto del registro; el vacío se declara y no es un cero (R15).',
+    estado: 'sin_ingesta' as const,
+  },
+] as const;
+
+export const CLAUSULAS_REGLA_DIRECTORIO = [
+  'Entrada futura solo con práctica territorial acreditada (compuerta DL-7) y consentimiento del actor.',
+  'Distinguido no es habilitado: incluir una plataforma jamás es aval, licencia ni recomendación comercial.',
+  'Sin datos personales identificatorios ni geografía sensible.',
+  'Toda ancla de catálogo fechado viaja con su cautela temporal.',
+  'La plataforma documenta el ecosistema; jamás lo opera, lo califica comercialmente ni lo fiscaliza.',
+] as const;
+
 export const REGLAS_PLAT = [
   'REGLA_USO_FUENTE: solo inspiración de diseño; formulación propia, sin citas literales en producto.',
   'REGLA_DECLARACION: todo nace con estado explícito; el vacío se declara y no es un cero (R15).',

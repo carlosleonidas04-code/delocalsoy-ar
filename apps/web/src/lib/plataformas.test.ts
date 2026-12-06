@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   AMBITOS_PRACTICA,
+  CAMPOS_DIRECTORIO_PLATAFORMA,
+  CLAUSULAS_REGLA_DIRECTORIO,
   DEFINICIONES,
   DIRECTORIO_PLATAFORMAS_TERRITORIO,
   FACTORES_EXITO_PLATAFORMA_PUBLICA,
@@ -125,6 +127,34 @@ describe('PLAT-R1 módulo M-PLAT (épica #817)', () => {
       expect(['existente', 'vacio_declarado']).toContain(fila.estado_sector);
       expect(fila.nota.length).toBeGreaterThan(10);
     }
+  });
+
+  it('PLAT-R2: el esquema del directorio declara 8 campos con regla de carga', () => {
+    expect(CAMPOS_DIRECTORIO_PLATAFORMA.length).toBe(8);
+    for (const c of CAMPOS_DIRECTORIO_PLATAFORMA) {
+      expect(c.regla.length).toBeGreaterThan(20);
+      expect(c.estado).toBe('sin_ingesta');
+    }
+    const campos = CAMPOS_DIRECTORIO_PLATAFORMA.map((c) => c.campo);
+    expect(campos).toEqual([
+      'nombre',
+      'proposito',
+      'ambito',
+      'relacion',
+      'transacciones',
+      'modelo_de_ingresos',
+      'fuente_declarada',
+      'estado',
+    ]);
+  });
+
+  it('PLAT-R2: la regla del directorio tiene sus 5 cláusulas operativas', () => {
+    expect(CLAUSULAS_REGLA_DIRECTORIO.length).toBe(5);
+    expect(CLAUSULAS_REGLA_DIRECTORIO.some((c) => c.includes('DL-7'))).toBe(true);
+    expect(CLAUSULAS_REGLA_DIRECTORIO.some((c) => c.includes('Distinguido no es habilitado'))).toBe(true);
+    expect(CLAUSULAS_REGLA_DIRECTORIO.some((c) => c.includes('datos personales'))).toBe(true);
+    expect(CLAUSULAS_REGLA_DIRECTORIO.some((c) => c.includes('cautela temporal'))).toBe(true);
+    expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.registro.length).toBe(0);
   });
 
   it('las anclas del catálogo argentino NO viven en la lib (decisión DH) y las 9 reglas están', () => {
