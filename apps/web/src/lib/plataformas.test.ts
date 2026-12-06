@@ -98,7 +98,7 @@ describe('PLAT-R1 módulo M-PLAT (épica #817)', () => {
 
   it('terceros lugares y directorio nacen vacíos declarados con compuerta y regla', () => {
     expect(TERCEROS_LUGARES.registro.length).toBe(0);
-    expect(TERCEROS_LUGARES.regla).toContain('null ≠ 0');
+    expect(TERCEROS_LUGARES.regla).toContain('no es un cero');
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.registro.length).toBe(0);
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.regla).toContain('Distinguido no es habilitado');
     expect(DIRECTORIO_PLATAFORMAS_TERRITORIO.campos_futuros.length).toBe(8);
