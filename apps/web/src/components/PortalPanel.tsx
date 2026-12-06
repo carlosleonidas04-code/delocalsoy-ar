@@ -26,6 +26,7 @@ import { AmenazasPanel } from './AmenazasPanel';
 import { InfraestructuraMovilidadPanel } from './InfraestructuraMovilidadPanel';
 import { MediadoresPanel } from './MediadoresPanel';
 import { PpsPanel } from './PpsPanel';
+import { SaludUrbanaPanel } from './SaludUrbanaPanel';
 import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
@@ -148,6 +149,17 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           puntajes (anti-ranking).
         </p>
         <PpsPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Salud urbana y coberturas institucionales</h2>
+        <p>
+          Indicadores oficiales de salud por nodo (solo agregados federados, sin
+          datos de personas), más la cobertura de convenios institucionales y de
+          avisos públicos. Sin valor publicado no hay número y la cobertura es
+          conteo, jamás ranking.
+        </p>
+        <SaludUrbanaPanel />
       </section>
 
       <section className="card" data-state="ok">
