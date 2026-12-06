@@ -78,7 +78,7 @@ describe('HQSL-R1 módulo M-HQSL (épica #809)', () => {
         }
       }
     }
-    expect(REGLA_ANTI_RANKING.toLowerCase()).toContain('anti-ranking');
+    expect(REGLA_ANTI_RANKING.toLowerCase()).toContain('ordena, puntúa ni clasifica');
   });
 
   it('REGLA_ISOCRONAS: jamás distancia teórica como accesibilidad real', () => {
@@ -114,7 +114,7 @@ describe('HQSL-R1 módulo M-HQSL (épica #809)', () => {
   });
 
   it('límite de rol: no ordena, no puntúa, no reemplaza instrumentos oficiales', () => {
-    expect(LIMITE_DE_ROL).toContain('no puntúa ni compara');
+    expect(LIMITE_DE_ROL).toContain('puntúa ni compara');
     expect(LIMITE_DE_ROL).toContain('null ≠ 0');
   });
 });

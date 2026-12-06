@@ -17,7 +17,7 @@ export const SIN_INGESTA_DE_SERVIDOR =
   'Módulo conceptual sin ingesta de servidor: describe y documenta el modelo, no lo opera ni lo mide.';
 
 export const PIE_FUENTE_MODULO =
-  'Módulo M-UCI v0.1 (épica #829): formulación propia del equipo con inspiración de diseño externa declarada (obra de diálogo institucional de 2016, fuera de RAG y C6); sin ingesta de servidor en v0.1.';
+  'Módulo M-UCI v0.1 (épica #829): formulación propia del equipo con inspiración de diseño externa declarada (obra de diálogo institucional histórica, fuera de RAG y C6); sin ingesta de servidor en v0.1.';
 
 // Reglas del módulo (9). Ratificadas en Iteración 2.
 export const REGLAS_MUCI = [
