@@ -217,6 +217,14 @@ const UciPanel = lazy(() =>
     default: m.UciPanel,
   })),
 );
+/* Épica ÁREA DE MARKETPLACE Y VITRINA DEL TERRITORIO #842: MV-R1 — el
+   panel del módulo M-MV SOLO se monta bajo #lab: lazy() para que sus
+   textos no viajen en el chunk inicial. */
+const MarketplaceVitrinaPanel = lazy(() =>
+  import('./components/mv/MarketplaceVitrinaPanel').then((m) => ({
+    default: m.MarketplaceVitrinaPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1594,6 +1602,13 @@ export function App() {
         nuevas (openapi intacta). */}
         {isLabRoute && (
           <UciPanel />
+        )}
+
+        {/* Épica ÁREA DE MARKETPLACE Y VITRINA DEL TERRITORIO #842: MV-R1 —
+        módulo M-MV transversal bajo #lab. M0 declarada: 1 lazy + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MarketplaceVitrinaPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
