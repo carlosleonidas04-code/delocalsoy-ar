@@ -24,6 +24,7 @@ import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { AmenazasPanel } from './AmenazasPanel';
 import { InfraestructuraMovilidadPanel } from './InfraestructuraMovilidadPanel';
+import { MediadoresPanel } from './MediadoresPanel';
 import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
@@ -125,6 +126,16 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           con cobertura y fecha: jamás puntajes globales (el anuncio no es obra).
         </p>
         <InfraestructuraMovilidadPanel />
+      </section>
+
+      <section className="card" data-state="ok">
+        <h2>Mediadores comunitarios</h2>
+        <p>
+          Quiénes median los reportes territoriales de cada nodo: alias comunitario
+          con aval de asamblea o comisión vecinal. Sin nombres ni contactos; el
+          registro nace vacío hasta que la asamblea ratifique.
+        </p>
+        <MediadoresPanel />
       </section>
 
       <section className="card" data-state="ok">
