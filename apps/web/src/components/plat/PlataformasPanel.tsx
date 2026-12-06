@@ -8,6 +8,7 @@
 
 import { DatoConFuente } from '../base/DatoConFuente';
 import { PieDeFuente } from '../base/PieDeFuente';
+import { AUTODIAGNOSTICO_PROCOMUN, REGLA_AUTODIAGNOSTICO, type EstadoItemProcomun } from '../../lib/plataformasProcomun';
 import {
   AMBITOS_PRACTICA,
   DEFINICIONES,
@@ -34,6 +35,11 @@ import {
 const ROTULO_ESTADO: Record<EstadoEstructuraPlat, string> = {
   referencia_teorica: 'referencia teórica',
   sin_ingesta: 'sin ingesta',
+};
+
+const ROTULO_PROCOMUN: Record<EstadoItemProcomun, string> = {
+  evidenciado: 'evidenciado',
+  vacio_declarado: 'vacío declarado',
 };
 
 export function PlataformasPanel() {
@@ -64,16 +70,26 @@ export function PlataformasPanel() {
       </div>
 
       <div className="plat-panel__seccion">
-        <h3>Plataformas responsables y procomún</h3>
+        <h3>Plataformas responsables y procomún: autodiagnóstico de esta plataforma</h3>
         <p className="plat-panel__estado">
           Una plataforma responsable integra en su diseño los intereses de todos sus
-          participantes, incluidos los impactados por sus externalidades. El
-          autodiagnóstico de esta plataforma como plataforma responsable se
-          declara en este módulo: datos abiertos exportables, gobernanza por
-          ratificación con trazabilidad de evidencia, datos personales protegidos
-          por ley y vacíos declarados. Los ítems con evidencia real se aterrizan
-          en el slice PLAT-R4.
+          participantes, incluidos los impactados por sus externalidades. Este es el
+          autodiagnóstico ítem por ítem, con evidencia real o vacío declarado
+          (jamás auto-puntaje).
         </p>
+        <ul className="plat-panel__datos">
+          {AUTODIAGNOSTICO_PROCOMUN.map((i) => (
+            <li key={i.clave}>
+              <strong>{i.item}</strong>
+              <p className="plat-panel__estado">{i.compromiso}</p>
+              <p className="plat-panel__estado">
+                {i.estado === 'vacio_declarado' ? 'Vacío declarado: ' : 'Evidencia: '}
+                {i.evidencia} (estado: {ROTULO_PROCOMUN[i.estado]})
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="plat-panel__estado" role="note">{REGLA_AUTODIAGNOSTICO}</p>
       </div>
 
       <div className="plat-panel__seccion">
