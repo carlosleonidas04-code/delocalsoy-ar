@@ -247,7 +247,10 @@
   --color-bg-elevated: #e6f0fa;
   --color-bg-subtle: #eaf1f8;
   --color-bg-inset: #edf3fa;
-  --color-bg-topbar: rgba(13, 11, 8, 0.96);
+  /* CARCASA-2 CA-R3 (#802): superficie clara para la barra de destinos y la
+     cabecera — antes heredaba el topbar casi negro del tema oscuro y el texto
+     del tema claro quedaba a ≈2:1 (activo ≈1,1:1; exige 4,5:1, WCAG 1.4.3). */
+  --color-bg-topbar: rgba(244, 248, 252, 0.97);
   --color-bg-scrim: rgba(13, 11, 8, 0.72);
 
   --color-text-primary: #0e1b2a;

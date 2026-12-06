@@ -29,15 +29,9 @@ export function NavDestinos({ destinoActivo }: PropsNavDestinos) {
             </a>
           </li>
         ))}
-        <li>
-          <a
-            href="#lab"
-            aria-current={destinoActivo === 'lab' ? 'page' : undefined}
-            title="Transparencia: registro de aterrizajes, reglas y decisiones (equipo y auditoría)"
-          >
-            Transparencia
-          </a>
-        </li>
+        {/* CARCASA-2 CA-R3 (#802, decisión DH 2026-12-06 1/4): «Transparencia»
+            sale de la barra (6 destinos con «Portal») y pasa al pie de página;
+            #lab sigue alcanzable por hash directo y desde el pie. */}
       </ul>
     </nav>
   );
