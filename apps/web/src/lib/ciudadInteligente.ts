@@ -17,7 +17,7 @@ export const SIN_INGESTA_DE_SERVIDOR =
   'Módulo conceptual sin ingesta de servidor: describe y documenta el modelo, no lo opera ni lo mide.';
 
 export const PIE_FUENTE_MODULO =
-  'Módulo M-UCI v0.1 (épica #829): formulación propia del equipo con inspiración de diseño externa declarada (obra de diálogo institucional histórica, fuera de RAG y C6); sin ingesta de servidor en v0.1.';
+  'Módulo M-UCI v0.1 (épica #829): formulación propia del equipo con inspiración de diseño externa declarada (obra de diálogo institucional de 2016, fuera de RAG y C6); sin ingesta de servidor en v0.1.';
 
 // Reglas del módulo (9). Ratificadas en Iteración 2.
 export const REGLAS_MUCI = [
@@ -25,46 +25,55 @@ export const REGLAS_MUCI = [
     id: 'REGLA_USO_FUENTE',
     texto:
       'El módulo adopta estructuras y método, jamás texto: formulación propia del equipo, sin citas literales en producto ni lib; la obra fuente no entra a RAG ni al catálogo C6.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_TECNOLOGIA_MEDIO',
     texto:
       'La tecnología es medio para la calidad de vida, jamás fin: ninguna superficie propone hardware, sensores, vigilancia ni operativa de servicios.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_DECLARACION',
     texto:
       'Toda estructura nace con estado explícito (referencia teórica, sin ingesta o no verificado); el vacío se declara y no es un cero (null ≠ 0, R15).',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_CAUTELA_TEMPORAL',
     texto:
       'El contexto que motivó la obra fuente es una foto histórica, declarada siempre como tal: jamás se presenta como situación actual ni comparable con los nodos.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_ECOSISTEMA',
     texto:
       'El ecosistema de actores se documenta como formato de trabajo, jamás convoca, instituye ni avala actores reales: distinguido no es habilitado.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_EQUIDAD_ACCESO',
     texto:
       'Ninguna superficie promete inteligencia urbana sin cobertura básica; la brecha de acceso se muestra como alerta, jamás como ranking de municipios.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'REGLA_SIN_PUNTAJE',
     texto:
       'La plataforma no clasifica ni puntúa la madurez de nodos ni ciudades: describe campos y estados, sin mérito ni comparación.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'LIMITE_DE_ROL',
     texto:
       'La plataforma no planifica obras, no mide madurez, no es una usina real y no define política pública: es un marco conceptual de referencia.',
+    estado: 'referencia_teorica' as const,
   },
   {
     id: 'ANTI_VIGILANCIA',
     texto:
       'Ninguna estructura incluye seguimiento de personas, escucha ni identificación: datos personales protegidos por la Ley 25.326 y ADR-027.',
+    estado: 'referencia_teorica' as const,
   },
 ] as const;
 
@@ -435,31 +444,37 @@ export const SECTORES_ECOSISTEMA = [
     clave: 'estados',
     sector: 'Estados (nación, provincia, municipios)',
     rolEnFormato: 'Aportan decisión política, datos oficiales y capacidad de implementación en sus jurisdicciones.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'privado',
     sector: 'Sector privado',
     rolEnFormato: 'Aporta tecnología, experiencia de gestión y capacidad de inversión, con límites públicos claros.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'multilateral',
     sector: 'Organismos multilaterales y de crédito',
     rolEnFormato: 'Aportan financiamiento, estándares y comparaciones regionales.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'sociedad-civil',
     sector: 'Organizaciones de la sociedad civil',
     rolEnFormato: 'Aportan legitimidad territorial, canal vecinal y control social de las promesas.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'academia',
     sector: 'Academia',
     rolEnFormato: 'Aporta método, medición independiente y formación de equipos técnicos.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'comunidad-medios',
     sector: 'Comunidad organizada y medios locales',
     rolEnFormato: 'Aportan la vivencia del problema y la circulación de la información en el territorio.',
+    estado: 'referencia_teorica' as const,
   },
 ] as const;
 
@@ -469,24 +484,28 @@ export const FORMATO_USINA = [
     practica: 'Mesas de diálogo temáticas y por nivel de gobierno',
     traduccionPlataforma:
       'El orden ratificado de slices y las sesiones de decisión de la DH, con sedes que rotan entre los módulos que tocan.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'aporte-comprometido',
     practica: 'Mesas cortas de aporte comprometido con responsable que gestiona',
     traduccionPlataforma:
       'El diseño pre-PR de cada slice: cada aporte se compromete en el issue y se verifica en la revisión antes del PR.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'definiciones-colaborativas',
     practica: 'Definiciones construidas colaborativamente',
     traduccionPlataforma:
       'Las definiciones de trabajo de cada dimensión se ratifican antes de aterrizar, nunca se imponen.',
+    estado: 'referencia_teorica' as const,
   },
   {
     clave: 'aprendizaje-entre-pares',
     practica: 'Aprendizaje entre pares',
     traduccionPlataforma:
       'Cada módulo asimilado deja su lección registrada y su traza, para que el siguiente slice arranque más rápido.',
+    estado: 'referencia_teorica' as const,
   },
 ] as const;
 
