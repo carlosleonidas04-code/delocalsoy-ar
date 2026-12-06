@@ -209,6 +209,14 @@ const PlataformasPanel = lazy(() =>
     default: m.PlataformasPanel,
   })),
 );
+/* Épica ÁREA DE CIUDAD INTELIGENTE #829: UCI-R1 — el panel del módulo
+   M-UCI SOLO se monta bajo #lab: lazy() para que sus textos no viajen en
+   el chunk inicial. */
+const UciPanel = lazy(() =>
+  import('./components/uci/UciPanel').then((m) => ({
+    default: m.UciPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1579,6 +1587,13 @@ export function App() {
         + 1 mount; sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <PlataformasPanel />
+        )}
+
+        {/* Épica ÁREA DE CIUDAD INTELIGENTE #829: UCI-R1 — módulo M-UCI
+        transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <UciPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
