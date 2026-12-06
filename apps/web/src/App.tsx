@@ -1723,6 +1723,11 @@ export function App() {
         {isLabRoute && <MontajePlataforma />}
         <footer>
           <p>{PIE_PRODUCTO}</p>
+          {/* CARCASA-2 CA-R3 (#802, decisión DH 2026-12-06 1/4): «Transparencia»
+              vive en el pie de toda la interfaz (#lab, guard intacto). */}
+          <p className="pie-transparencia">
+            <a href="#lab">Transparencia</a>
+          </p>
         </footer>
 
         <FederatedNodeDetailModal
