@@ -72,7 +72,7 @@ export function PatrimonioPublicoPanel() {
   const [nodo, setNodo] = useState<NodoPatrimonio>('iglesia');
   const [lista, setLista] = useState<ListaState>({ status: 'loading' });
   const [fichaState, setFichaState] = useState<FichaState>({ status: 'idle' });
-  const [activoElegido, setActivoElegido] = useState<string | null>(null);
+  const [, setActivoElegido] = useState<string | null>(null);
   const [cargandoFicha, setCargandoFicha] = useState<string | null>(null);
 
   // Formulario de observación (solo con sesión; casillas DESMARCADAS por defecto)
