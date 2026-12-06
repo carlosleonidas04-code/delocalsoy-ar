@@ -29,10 +29,13 @@ export type EstadoModeloFederado =
   | 'error';
 
 const MENSAJES_ESTADO_MODELO: Record<EstadoModeloFederado, string> = {
-  cargando: 'Consultando el modelo federado…',
-  ok: 'Modelo federado al día.',
-  sin_datos: 'El modelo federado no está disponible en este servidor.',
-  error: 'No se pudo consultar el modelo federado (error de red).',
+  // CARCASA-2 CA-R4 (#803, decisión DH 2026-12-06 4/4): «capas del mapa» en
+  // lenguaje de vecino (el término interno queda en la traza de auditoría,
+  // jamás en superficie) + «Reintentar» se ofrece en los 2 estados de fallo.
+  cargando: 'Consultando las capas del mapa…',
+  ok: 'Capas del mapa al día.',
+  sin_datos: 'Las capas del mapa no están disponibles en este servidor.',
+  error: 'No se pudo conectar con el servidor. Revisá tu conexión y probá de nuevo.',
 };
 
 export function textoEstadoModeloFederado(

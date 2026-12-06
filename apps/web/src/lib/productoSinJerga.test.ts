@@ -66,9 +66,11 @@ describe('OP-R1: producto sin jerga (épica #724, #725)', () => {
     }
   });
 
-  it('los estados del modelo federado se expresan en claro (R5) y declaran el vacío', () => {
-    expect(textoEstadoModeloFederado('sin_datos', null)).toContain('no está disponible');
-    expect(textoEstadoModeloFederado('error', null)).toContain('No se pudo consultar');
+  it('los estados del mapa se expresan en claro (R5): «capas del mapa» (CA-R4) y declaran el vacío', () => {
+    expect(textoEstadoModeloFederado('cargando', null)).toContain('capas del mapa');
+    expect(textoEstadoModeloFederado('sin_datos', null)).toContain('no están disponibles');
+    expect(textoEstadoModeloFederado('error', null)).toContain('No se pudo conectar');
+    expect(textoEstadoModeloFederado('ok', null)).toContain('Capas del mapa');
   });
 
   it('el mensaje dinámico prevalece sobre el rótulo del estado', () => {
