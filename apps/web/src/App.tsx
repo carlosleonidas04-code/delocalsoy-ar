@@ -201,6 +201,14 @@ const DonutPanel = lazy(() =>
     default: m.DonutPanel,
   })),
 );
+/* Épica ÁREA DE ECONOMÍA DE PLATAFORMAS DEL TERRITORIO #817: PLAT-R1 — el
+   panel del módulo M-PLAT SOLO se monta bajo #lab: lazy() para que sus
+   textos no viajen en el chunk inicial. */
+const PlataformasPanel = lazy(() =>
+  import('./components/plat/PlataformasPanel').then((m) => ({
+    default: m.PlataformasPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1564,6 +1572,13 @@ export function App() {
         rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <DonutPanel />
+        )}
+
+        {/* Épica ÁREA DE ECONOMÍA DE PLATAFORMAS DEL TERRITORIO #817:
+        PLAT-R1 — módulo M-PLAT transversal bajo #lab. M0 declarada: 1 lazy
+        + 1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <PlataformasPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
