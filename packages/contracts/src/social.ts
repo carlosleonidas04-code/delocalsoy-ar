@@ -610,3 +610,62 @@ export const ReciprocidadSaldosResumenSchema = z.object({
 export type ReciprocidadSaldoPropio = z.infer<typeof ReciprocidadSaldoPropioSchema>;
 export type ReciprocidadSaldosResumenNodo = z.infer<typeof ReciprocidadSaldosResumenNodoSchema>;
 export type ReciprocidadSaldosResumen = z.infer<typeof ReciprocidadSaldosResumenSchema>;
+
+// ─── M3-S4 (#495, épica #459): tiempo_sumideros — catálogo de canje desde
+// el día uno (anti-rezago de reciprocidad IJCCR, conexión C13 Índice de
+// Acogida). Sin sumideros el banco de tiempo rezaga: se acumula y se
+// congela. Estado honesto (R15): 'agotado' se DECLARA, jamás se oculta;
+// 'retirado' deja el catálogo auditable. Regla de activación: un subnodo
+// sin ≥2 sumideros activos no se activa. El catálogo NO es un agregado
+// sobre personas: la compuerta k≥5 (ADR-069) no le aplica; PII prohibido
+// en nombre/descripcion/motivo (compuerta server-side en la ruta, ADR-027).
+
+export const ReciprocidadSumideroEstadoSchema = z.enum(['activo', 'agotado', 'retirado']);
+
+export const ReciprocidadSumideroAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    nombre: z.string().min(3).max(120),
+    descripcion: z.string().max(500).optional(),
+    costo_horas: z.number().int().positive().max(TOPE_SALDO_MAX_HORAS).optional(),
+  })
+  .strict();
+
+export const ReciprocidadSumideroEstadoCambioSchema = z
+  .object({
+    estado: ReciprocidadSumideroEstadoSchema,
+    motivo: z.string().min(4).max(300),
+  })
+  .strict();
+
+export const ReciprocidadSumideroSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  nombre: z.string(),
+  descripcion: z.string().nullable(),
+  costo_horas: z.number().int().positive().nullable(),
+  estado: ReciprocidadSumideroEstadoSchema,
+  actualizado_en: z.string(),
+});
+
+export const ReciprocidadSumiderosCoberturaSubnodoSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  sumideros_activos: z.number().int().nonnegative(),
+  cumple_minimo: z.boolean(),
+});
+
+export const ReciprocidadSumiderosCoberturaSchema = z.object({
+  minimo_sumideros: z.number().int().positive(),
+  regla: z.string(),
+  por_subnodo: z.array(ReciprocidadSumiderosCoberturaSubnodoSchema),
+});
+
+export type ReciprocidadSumideroEstado = z.infer<typeof ReciprocidadSumideroEstadoSchema>;
+export type ReciprocidadSumideroAlta = z.infer<typeof ReciprocidadSumideroAltaSchema>;
+export type ReciprocidadSumideroEstadoCambio = z.infer<typeof ReciprocidadSumideroEstadoCambioSchema>;
+export type ReciprocidadSumidero = z.infer<typeof ReciprocidadSumideroSchema>;
+export type ReciprocidadSumiderosCoberturaSubnodo = z.infer<typeof ReciprocidadSumiderosCoberturaSubnodoSchema>;
+export type ReciprocidadSumiderosCobertura = z.infer<typeof ReciprocidadSumiderosCoberturaSchema>
