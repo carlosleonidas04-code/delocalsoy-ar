@@ -1393,3 +1393,28 @@ model conexiones {
   @@index([actor_b_id])
   @@map("conexiones")
 }
+
+
+// Plataforma Social León XIV — M4-S1 (#491, épica #459): dominio `cuidados`
+// (ADR-050/D10) — dominio aparte, sin FKs duras cross-dominio (ECO-1), NO
+// toca el enum sellado de Bloque 9. Perfil funcional SIN diagnóstico
+// (ADR-051/D11): enum cerrado de 10 categorías de apoyo; salud = dato
+// sensible PROHIBIDO en todo el dominio (Ley 25.326). Sin geometría: solo
+// nodo/subnodo textual (patrón hogares, ADR-042). Tabla NACE VACÍA (R15).
+model cuidado_perfiles {
+  id               String   @id @default(cuid())
+  nodo_key         String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key      String?  @map("subnodo_key")
+  categorias_apoyo Json     @map("categorias_apoyo") // [CategoriaApoyoSchema] — 10 categorías funcionales, jamás diagnóstico
+  descripcion      String?  @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  estado           String   @default("activo") @map("estado") // CuidadoPerfilEstadoSchema: activo | pausado — nace activo (R15)
+  titular_hash     String   @map("titular_hash") // pseudónimo sha32 del titular — sin PII, sin FK (ECO-1)
+  created_by_hash  String   @map("created_by_hash") // pseudónimo sha32 de quien registra el alta — sin PII
+  hash             String   @unique @map("hash") // idempotencia del alta sha256 (payload|titular)
+  created_at       DateTime @default(now()) @map("created_at")
+  updated_at       DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("cuidado_perfiles")
+}

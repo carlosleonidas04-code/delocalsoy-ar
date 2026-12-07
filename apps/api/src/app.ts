@@ -30,6 +30,7 @@ import actoresSocialesRouter from './routes/actoresSociales.js';
 import hogaresRouter from './routes/hogares.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
+import cuidadosRouter from './routes/cuidados.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -354,6 +355,17 @@ export function createApp(): Express {
   app.use('/api/referencias-externas', referenciasExternasRouter);
 
   app.use('/api/referentes', referentesRouter);
+
+  // Dominio: cuidados — M4-S1 (#491, épica #459): ADR-050/D10 (dominio aparte,
+  // sin FKs cross-dominio ECO-1, NO toca el enum sellado de Bloque 9) +
+  // ADR-051/D11 (perfil funcional SIN diagnóstico: enum cerrado de 10 categorías
+  // de apoyo; salud = dato sensible PROHIBIDO en todo el dominio — Ley 25.326).
+  // POST /api/cuidados/perfil con sesión (anti-PII sin eco, idempotencia sha256
+  // → 409, sello social.perfil_cuidados_declarado SIN PII con rollback R4/R15);
+  // GET /api/cuidados/perfil/agregado público k-anónimo por categoría (gate ≥5
+  // ADR-069 — debajo, insuficiente_datos; null ≠ 0 R15). El perfil individual
+  // JAMÁS se lista. La tabla NACE VACÍA (R15).
+  app.use('/api/cuidados', cuidadosRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
