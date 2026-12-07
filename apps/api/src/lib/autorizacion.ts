@@ -63,6 +63,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'referenciasExternas.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S3 #484: enlazar, jamás copiar (DL-7/ADR-043) — lectura pública, alta con sesión
   { archivo: 'referentes.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] }, // M0-S2 #483: padrón curado por admin; ratificación = acto de la DH (ADR-031/044)
   { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
+  { archivo: 'scoringSocial.ts', rutas: 1, jwtRefs: 0, roles: [] }, // M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'sellos.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
