@@ -76,18 +76,19 @@ export interface CeldaMatrizCuen {
   zona: string;
   categoria: CategoriaZonificacion;
   nota: string;
+  estado: EstadoEstructuraCuen; // REGLA_DECLARACION: toda estructura lleva estado válido (diente #860)
 }
 
 export const MATRIZ_DECISION_APTITUD: CeldaMatrizCuen[] = [
-  { suelo: 'agricola', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Producir agua manda sobre producir cultivo en la cabecera.' },
-  { suelo: 'agricola', zona: 'aprovechamiento', categoria: 'desarrollo_productivo', nota: 'Sector menos frágil: precauciones de práctica normal.' },
-  { suelo: 'agricola', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas y sectores de crecida: usos compatibles y seguros.' },
-  { suelo: 'ganadero_forestal', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Cabecera frágil: la función de reserva hídrica es preferente.' },
-  { suelo: 'ganadero_forestal', zona: 'aprovechamiento', categoria: 'desarrollo_con_manejo', nota: 'Frágil por pendiente: exige manejo y tecnologías adecuadas.' },
-  { suelo: 'ganadero_forestal', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas y zonas de crecida: protección preferente.' },
-  { suelo: 'vida_silvestre', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Doble valor: naturalidad y función de cabecera.' },
-  { suelo: 'vida_silvestre', zona: 'aprovechamiento', categoria: 'desarrollo_con_manejo', nota: 'Valor ambiental intrínseco: uso solo consecuente con él.' },
-  { suelo: 'vida_silvestre', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas de alta naturalidad: protección y restauración.' },
+  { suelo: 'agricola', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Producir agua manda sobre producir cultivo en la cabecera.', estado: 'referencia_teorica' },
+  { suelo: 'agricola', zona: 'aprovechamiento', categoria: 'desarrollo_productivo', nota: 'Sector menos frágil: precauciones de práctica normal.', estado: 'referencia_teorica' },
+  { suelo: 'agricola', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas y sectores de crecida: usos compatibles y seguros.', estado: 'referencia_teorica' },
+  { suelo: 'ganadero_forestal', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Cabecera frágil: la función de reserva hídrica es preferente.', estado: 'referencia_teorica' },
+  { suelo: 'ganadero_forestal', zona: 'aprovechamiento', categoria: 'desarrollo_con_manejo', nota: 'Frágil por pendiente: exige manejo y tecnologías adecuadas.', estado: 'referencia_teorica' },
+  { suelo: 'ganadero_forestal', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas y zonas de crecida: protección preferente.', estado: 'referencia_teorica' },
+  { suelo: 'vida_silvestre', zona: 'produccion_agua', categoria: 'proteccion', nota: 'Doble valor: naturalidad y función de cabecera.', estado: 'referencia_teorica' },
+  { suelo: 'vida_silvestre', zona: 'aprovechamiento', categoria: 'desarrollo_con_manejo', nota: 'Valor ambiental intrínseco: uso solo consecuente con él.', estado: 'referencia_teorica' },
+  { suelo: 'vida_silvestre', zona: 'impacto_hidrico', categoria: 'proteccion', nota: 'Riberas de alta naturalidad: protección y restauración.', estado: 'referencia_teorica' },
 ];
 
 export const ETIQUETAS_CATEGORIA_ZONIFICACION: Record<CategoriaZonificacion, string> = {

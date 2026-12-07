@@ -22,51 +22,61 @@ export const PIE_FUENTE_MODULO =
 export interface ReglaMv {
   id: string;
   texto: string;
+  estado: EstadoEstructuraMv; // REGLA_DECLARACION: toda estructura lleva estado válido (diente #848)
 }
 
 export const REGLAS_MMV: ReglaMv[] = [
   {
     id: 'REGLA_USO_FUENTE',
+    estado: 'referencia_teorica',
     texto:
       'Formulación propia; la obra fuente queda fuera de RAG y del catálogo C6; jamás hay citas literales en lib ni en producto; el contexto de la fuente es una foto histórica con cautela temporal.',
   },
   {
     id: 'REGLA_SIN_TRANSACCION',
+    estado: 'referencia_teorica',
     texto:
       'La lib describe canales, estructuras y estados; jamás opera venta, cobro, envío ni devolución real. La operativa del territorio vive en los tableros ya ratificados, siempre con sesión y aval.',
   },
   {
     id: 'LIMITE_DE_ROL',
+    estado: 'referencia_teorica',
     texto:
       'La plataforma no es marketplace: no cobra comisión, no redistribuye, no es intermediaria comercial ni cámara de precios; el marketplace entra como tipología documentada con anti-patrón explícito.',
   },
   {
     id: 'REGLA_SIN_REPUTACION',
+    estado: 'referencia_teorica',
     texto:
       'Sin ranking de comercios, productos, precios ni personas; el comparador de precios es un anti-patrón declarado; un sello o aval documentado distingue, jamás habilita: distinguido no es habilitado.',
   },
   {
     id: 'REGLA_DISPONIBILIDAD_HONESTA',
+    estado: 'referencia_teorica',
     texto:
       'La disponibilidad de la oferta la declara quien produce; nace vacía por diseño y solo se llena con fuente acreditada por la compuerta territorial; el vacío no es un cero (null ≠ 0).',
   },
   {
     id: 'REGLA_ESTADOS_DERIVADOS',
+    estado: 'referencia_teorica',
     texto:
       'Los estados del ciclo de pedido se derivan de sellos y acreditaciones registradas; jamás se calculan en el cliente, se estiman ni se inventan para mostrar progreso.',
   },
   {
     id: 'REGLA_DATOS',
+    estado: 'referencia_teorica',
     texto:
       'Anti-PII: Ley 25.326 / ADR-027; toda comunicación requiere consentimiento expreso; el registro mínimo pide solo lo indispensable para la entrega y deja el control en manos de la persona.',
   },
   {
     id: 'REGLA_EMBUDO_SIN_PUNTAJE',
+    estado: 'referencia_teorica',
     texto:
       'El embudo y las microconversiones son lecturas de diseño nacidas sin ingesta; jamás se publican como índice compuesto ni se usan para comparar nodos, comercios ni personas (anti-ranking).',
   },
   {
     id: 'REGLA_CAUTELA_TEMPORAL',
+    estado: 'referencia_teorica',
     texto:
       'Todo contexto de mercado, norma o práctica de la obra fuente se declara como foto histórica con cautela temporal; los correlatos argentinos viven solo en el doc rector, fuera de la lib.',
   },
@@ -254,7 +264,7 @@ export const TIPOS_MARKETPLACE: TipoMarketplace[] = [
     rol: 'Anti-patrón: plataforma pública como marketplace',
     descripcion: 'Un marketplace de la plataforma cobraría comisión, redistribuiría demanda y rankearía comercios.',
     ventajas: [],
-    limite: 'Rechazado por diseño: la plataforma documenta el canal, jamás lo opera (LIMITE_DE_ROL; sin comisión, sin ranking, sin reputación).',
+    limite: 'Rechazado por diseño: la plataforma documenta el canal, jamás lo opera (LIMITE_DE_ROL; no cobra comisión, sin ranking, sin reputación).',
     estado: 'referencia_teorica',
   },
 ];

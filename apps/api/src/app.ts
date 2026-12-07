@@ -24,6 +24,8 @@ import oportunidadesRouter from './routes/oportunidades.js';
 import patrimonioRouter from './routes/patrimonio.js';
 import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
+import actoresSocialesRouter from './routes/actoresSociales.js';
+import hogaresRouter from './routes/hogares.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -303,6 +305,8 @@ export function createApp(): Express {
   // construcción (la compuerta anti-PII vive en la ingesta POST /api/events
   // — Ley 25.326/ADR-027); sin escritura: el auditor no muta.
   app.use('/api/sellos', sellosRouter);
+  app.use('/api/actores-sociales', actoresSocialesRouter);
+  app.use('/api/hogares', hogaresRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

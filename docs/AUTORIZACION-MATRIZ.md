@@ -67,3 +67,5 @@
 - Los archivos `público` (sin jwt) son lectura anónima honesta: health,
   territorios, nodos/subnodos, corredores, atlas, amenazas, events,
   evidencias, modeloFederado, sellos, showcase.
+- `actoresSociales.ts` (M0-S1 #482, épica #459 Plataforma Social León XIV): `GET /api/actores-sociales` público (lectura honesta, orden cronológico anti-ranking R5/ADR-036); `POST /api/actores-sociales` con `requireJwt` (cualquier rol autenticado — la escritura jamás es anónima) y `GET /api/actores-sociales/:id` ficha pública anónima. Anti-PII Ley 25.326 (ADR-027); mediación bilateral sin datos de contacto (ADR-041).
+- `hogares.ts` (M0-S1 #482): `POST /api/hogares` con `requireJwt`; `GET /api/hogares/agregado` público k-anónimo con gate ≥5 (ADR-069). Sin geometría exacta (ADR-042): el domicilio individual jamás se lista.

@@ -2420,3 +2420,6 @@ export type SaludPar = z.infer<typeof SaludParSchema>;
 export type SaludNodo = z.infer<typeof SaludNodoSchema>;
 export type SaludCatalogoResponse = z.infer<typeof SaludCatalogoResponseSchema>;
 export type SaludAgregadoRow = z.infer<typeof SaludAgregadoRowSchema>;
+
+// Plataforma Social León XIV — dominio social (ECO-1, épica #459, Fase 1)
+export * from './social.js';
