@@ -45,6 +45,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'cuidados.ts', rutas: 13, jwtRefs: 9, roles: [] }, // M4-S1 #491 (perfil funcional, ADR-050/051) + M4-S2 #489 (ofertas federadas, ADR-052) + M4-S3 #490 (demandas, ADR-051/CDPD art.12) + M4-S4 #488 (vínculos, ADR-053: doble aceptación bilateral real) + M4-S5 #492 (Índice de Acogida v0: recompute con sesión idempotente, lectura pública con fórmula publicada ADR-047 y gate k≥5 ADR-069): escrituras con sesión (anti-PII sin eco, idempotencia → 409), lecturas públicas honestas (agregado k≥5 ADR-069, cronológico anti-ranking)
   { archivo: 'corredores.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'curricular.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'destrezas.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M5-S4 #501: destrezas_intercambio (Nazaret, ADR-046/055) — alta y estado con sesión (SOLO el titular decide), catálogo público sin PII (jamás titular_hash) y agregado k≥5 ADR-069 (agregado sobre personas, precedente capacidades M5-S1)
   { archivo: 'events.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'evidencias.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'fichasValoracion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },

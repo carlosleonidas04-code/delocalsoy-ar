@@ -94,6 +94,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `taller_transito.alta` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
 | `taller_transito.plan_declarado` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
 | `taller_transito.estado` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
+| `destrezas.oferta_declarada` | destrezas_intercambio | M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055) | main |
+| `destrezas.oferta_estado` | destrezas_intercambio | M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055) | main |
 
 ## Regla
 

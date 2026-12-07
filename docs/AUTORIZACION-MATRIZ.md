@@ -20,7 +20,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (33 archivos de ruta)
+## Matriz (34 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -34,6 +34,7 @@
 | `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
 | `corredores.ts` | 2 | público | — |
 | `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `destrezas.ts` | 4 | `requireJwt` | — |
 | `events.ts` | 1 | público | — |
 | `evidencias.ts` | 1 | público | — |
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
@@ -84,3 +85,5 @@
 - `capacidades.ts` (M5-S1 #499, épica #459 Plataforma Social León XIV — ADR-058): `POST /api/capacidades/perfil` con `requireJwt` (UN perfil de fortalezas por persona: re-post → 409; anti-PII sin eco, Ley 25.326/ADR-027; sello `capacidades.perfil_declarado` sin PII con rollback R4/R15), `GET /api/capacidades/perfil/mi` con `requireJwt` (ficha del PROPIO perfil — el CUD aparece como booleano, jamás el documento) y `PATCH /api/capacidades/perfil` con `requireJwt` (la persona actualiza SUS fortalezas, SUS ajustes preferidos y SU visibilidad — NUNCA default público, ADR-058; sello `capacidades.perfil_actualizado` con rollback); `POST /api/capacidades/perfil/cud-enlace` con `requireJwt` (CUD como referencia externa OPT-IN, federación D3/C15: solo referencias declaradas por la misma persona — 403 si es ajena; el documento jamás viaja ni se copia, DL-7; sello `capacidades.cud_enlazado` con rollback); `GET /api/capacidades/agregado` público sin PII (por fortaleza, gate k≥5 ADR-069 → debajo `insuficiente_datos`, null ≠ 0; ajustes preferidos y CUD jamás entran al agregado; insumo C13 del Índice de Acogida — la fórmula v0 ADR-053 no se toca). Sin campo de limitaciones ni diagnóstico: el contrato .strict() los rechaza por construcción (Ley 25.326).
 
 - `tallerTransito.ts` (M5-S3 #500, épica #459 Plataforma Social León XIV — ADR-060): `POST /api/talleres-transito/talleres` con `requireJwt` (alta del taller — organización/institución/cooperativa, JAMÁS persona, ADR-041; nace `en_taller` con plan null → `sin_plan_transito` VISIBLE, R15; federación C15: referencia externa ENLAZADA, jamás copiada, DL-7; anti-PII sin eco; idempotencia sha256 → 409; sello `taller_transito.alta` con rollback R4/R15), `PATCH /api/talleres-transito/talleres/:id/plan` con `requireJwt` (declara/reemplaza el plan de tránsito — SOLO quien publicó, 403 si no; sello `taller_transito.plan_declarado` con rollback) y `POST /api/talleres-transito/talleres/:id/estado` con `requireJwt` (transición por matriz CERRADA: en_taller → en_transito → insercion_inclusiva, Ley 26.816/Res. 213/2026 — 409 honesto si no; sello `taller_transito.estado` con rollback); `GET /api/talleres-transito/talleres` y `GET /api/talleres-transito/talleres/cobertura` públicos sin PII (jamás `created_by_hash`; `plan_estado` COMPUTADO en lectura — R15; «X de N» honesta; k≥5 no aplica: agregado sobre recursos institucionales, precedente sumideros M3-S4). La crítica CRPD es regla de diseño, NO exclusión.
+
+- `destrezas.ts` (M5-S4 #501, épica #459 Plataforma Social León XIV — ADR-046/055): `POST /api/destrezas` con `requireJwt` (alta de la oferta de destreza — TODA persona puede ser oferente, modelo Nazaret, a diferencia de las ofertas M4 de organizaciones ADR-041; la destreza reusa el enum CERRADO de fortalezas de M5-S1; nace `activa`; anti-PII sin eco; idempotencia sha256 titular|destreza|nodo → 409; sello `destrezas.oferta_declarada` con rollback R4/R15), `PATCH /api/destrezas/:id/estado` con `requireJwt` (activa|pausada — SOLO el titular de la oferta, 403 si no; sello `destrezas.oferta_estado` con rollback); `GET /api/destrezas` público sin PII (jamás `titular_hash`/`created_by_hash`; solo ofertas `activa` — la pausada sale del catálogo; orden cronológico anti-ranking R5/ADR-036) y `GET /api/destrezas/agregado` público sin PII (por destreza, gate k≥5 ADR-069 → debajo `insuficiente_datos`, null ≠ 0; agregado sobre PERSONAS oferentes, precedente capacidades M5-S1; insumo C13 del Índice de Acogida). `costo_horas` null = sin costo declarado (R15): liquidable en horas vía M3 (ADR-054) — la emisión en el ledger entra cuando ADR-055 gane el motivo destreza_intercambio con su evidencia: nota C14 honesta, no se inventa la emisión aquí.

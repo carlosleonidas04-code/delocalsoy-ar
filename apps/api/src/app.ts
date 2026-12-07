@@ -35,6 +35,7 @@ import reciprocidadRouter from './routes/reciprocidad.js';
 import comisionRouter from './routes/comision.js';
 import capacidadesRouter from './routes/capacidades.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
+import destrezasRouter from './routes/destrezas.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -422,6 +423,20 @@ export function createApp(): Express {
   // sin PII («X de N» honesta, k≥5 no aplica: recursos, precedente sumideros).
   // Federación C15 (ENLAZAR jamás copiar, DL-7). La tabla NACE VACÍA (R15).
   app.use('/api/talleres-transito', tallerTransitoRouter);
+
+  // Dominio: destrezas_intercambio — M5-S4 (#501, épica #459): modelo Nazaret
+  // (ADR-046/055) — TODA persona puede ser oferente con sesión (a diferencia
+  // de las ofertas M4, de organizaciones — ADR-041); la destreza reusa el
+  // enum CERRADO de fortalezas de M5-S1; costo_horas null = sin costo
+  // declarado (R15) y la liquidación en horas entra por el ledger M3 cuando
+  // ADR-055 gane el motivo (nota C14 honesta — no se inventa la emisión
+  // aquí). POST /api/destrezas (anti-PII sin eco, idempotencia → 409, sello
+  // destrezas.oferta_declarada con rollback R4/R15), GET público sin PII
+  // (jamás titular_hash; solo activa; cronológico anti-ranking), PATCH
+  // /:id/estado SOLO el titular (403, sello oferta_estado) y GET /agregado
+  // k≥5 ADR-069 (agregado sobre PERSONAS, insuficiente_datos, insumo C13).
+  // La tabla NACE VACÍA (R15).
+  app.use('/api/destrezas', destrezasRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

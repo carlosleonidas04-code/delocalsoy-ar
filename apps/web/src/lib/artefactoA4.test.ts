@@ -21,8 +21,8 @@ function clienteCon(respuesta: (ruta: string) => RespuestaFake, rutasVistas: str
 }
 
 describe('ARTEFACTOS-ROLES AR4 — matriz de sellos v0.2 (#403)', () => {
-  it('el espejo MATRIZ_SELLOS_V0_2 tiene 56 filas — 33 de docs v0.2 + cluster.creado (AR4) + 4 de deuda saldadas por C5 (#412) + producto.atributos_editados (MK-3b #426) + comercio.relay_recibido (MK-4a #427) + practica.acreditada (LIC-R3 #452) + patrimonio.consentido (LIC-R7 #450) + salud.agregado_ingestado (LIC-R6 #449) + comunicacion.aviso_publicado (LIC-R8 #451) + convenio.declarado (LIC-R9 #456) + curricular.curso_declarado (MVP-1 S1/S2 #532) + portafolio.evidencia_declarada (RFC-002/007 #573/#578) + pps.proyecto_declarado/pps.estado_cambiado (RFC-009 #579) + convenio.referencia_enlazada (RFC-034 #601) + referente.ratificado (M0-S2 #483) + social.referencia_enlazada (M0-S3 #484) + social.conexion_propuesta/conexion_aceptada (M1-S1 #487) + social.perfil_cuidados_declarado (M4-S1 #491) + social.cuidado_oferta_publicada/social.cuidado_oferta_estado (M4-S2 #489) + social.cuidado_demanda_declarada (M4-S3 #490) + social.vinculo_propuesto/vinculo_aceptado/vinculo_evaluado (M4-S4 #488) + reciprocidad.acreditacion_registrada/reciprocidad.acreditacion_rechazada (M3-S1 #493) + reciprocidad.sumidero_publicado/reciprocidad.sumidero_estado (M3-S4 #495) + comision.mandato_registrado/comision.mandato_ratificado/comision.resolucion_registrada/comision.resolucion_derogada (M3-S5 #494) + capacidades.perfil_declarado/capacidades.perfil_actualizado/capacidades.cud_enlazado (M5-S1 #499) + taller_transito.alta/taller_transito.plan_declarado/taller_transito.estado (M5-S3 #500)', () => {
-    expect(MATRIZ_SELLOS_V0_2).toHaveLength(80);
+  it('el espejo MATRIZ_SELLOS_V0_2 tiene 56 filas — 33 de docs v0.2 + cluster.creado (AR4) + 4 de deuda saldadas por C5 (#412) + producto.atributos_editados (MK-3b #426) + comercio.relay_recibido (MK-4a #427) + practica.acreditada (LIC-R3 #452) + patrimonio.consentido (LIC-R7 #450) + salud.agregado_ingestado (LIC-R6 #449) + comunicacion.aviso_publicado (LIC-R8 #451) + convenio.declarado (LIC-R9 #456) + curricular.curso_declarado (MVP-1 S1/S2 #532) + portafolio.evidencia_declarada (RFC-002/007 #573/#578) + pps.proyecto_declarado/pps.estado_cambiado (RFC-009 #579) + convenio.referencia_enlazada (RFC-034 #601) + referente.ratificado (M0-S2 #483) + social.referencia_enlazada (M0-S3 #484) + social.conexion_propuesta/conexion_aceptada (M1-S1 #487) + social.perfil_cuidados_declarado (M4-S1 #491) + social.cuidado_oferta_publicada/social.cuidado_oferta_estado (M4-S2 #489) + social.cuidado_demanda_declarada (M4-S3 #490) + social.vinculo_propuesto/vinculo_aceptado/vinculo_evaluado (M4-S4 #488) + reciprocidad.acreditacion_registrada/reciprocidad.acreditacion_rechazada (M3-S1 #493) + reciprocidad.sumidero_publicado/reciprocidad.sumidero_estado (M3-S4 #495) + comision.mandato_registrado/comision.mandato_ratificado/comision.resolucion_registrada/comision.resolucion_derogada (M3-S5 #494) + capacidades.perfil_declarado/capacidades.perfil_actualizado/capacidades.cud_enlazado (M5-S1 #499) + taller_transito.alta/taller_transito.plan_declarado/taller_transito.estado (M5-S3 #500) + destrezas.oferta_declarada/destrezas.oferta_estado (M5-S4 #501)', () => {
+    expect(MATRIZ_SELLOS_V0_2).toHaveLength(82);
   });
 
   it('incluye la fila saldada cluster.creado (VIG-011 #378) y los sellos AR1 residencia.declarada/visitante.registrado', () => {
@@ -54,7 +54,7 @@ describe('ARTEFACTOS-ROLES AR4 — cobertura de la matriz (#403)', () => {
 
   it('la cobertura es exhaustiva: documentados + sinEventosAun = 80 filas de la matriz', () => {
     const cobertura = coberturaSellos(MATRIZ_SELLOS_V0_2.map((f, i) => ({ type: f.sello, count: i + 1 })));
-    expect(cobertura.documentados).toHaveLength(80);
+    expect(cobertura.documentados).toHaveLength(82);
     expect(cobertura.sinEventosAun).toHaveLength(0);
     expect(cobertura.sinFilaEnMatriz).toHaveLength(0);
   });
