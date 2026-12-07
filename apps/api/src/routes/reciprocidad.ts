@@ -290,6 +290,9 @@ type GastoRow = {
   hogar_origen_id: string | null;
   hogar_destino_id: string | null;
   decidido_at: Date | null;
+  hash: string;
+  hash_previo: string | null;
+  hash_propio: string;
   created_at: Date;
 };
 
