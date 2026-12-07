@@ -307,20 +307,71 @@ router.get('/', async (req: Request, res: Response) => {
 // R5/ADR-035: la tasa es cobertura de registros corroborados sobre el total
 // publicado — NUNCA un "estado del territorio".
 // ORDEN: debe declararse ANTES de GET /:id o Express la captura como id.
+// GET /api/oportunidades/stats/resumen — dashboard público (NCAP-R6-ext
+// #165). M1-S3 (#485, épica #459): ADR-048/049 — extensión honesta (0 rutas
+// nuevas) con agregados k-anónimos por_subnodo (gate ≥5, ADR-069: lo que no
+// alcanza el gate se consolida en insuficiente_datos, jamás se expone el
+// conteo chico — null ≠ 0) y contexto territorial con corredores cor_*
+// RATIFICADOS (status 'validated' del vocabulario CorredorStatusSchema —
+// 'candidate'/'mapped' son hipótesis de diseño DH, nunca traza oficial,
+// R15). Orden alfabético por subnodo/corredor — JAMÁS por cantidad: un
+// dashboard que ordene por conteo sería un ranking (R5/ADR-036). Rige la
+// regla del scoring social (M1-S2 #486, FORMULA_SOCIAL v1 — ADR-047): todo
+// agregado público exige gate k≥5 (ADR-069). Solo lectura: sin sellos ni
+// escritura (no hay acto que sellar).
 router.get('/stats/resumen', async (req: Request, res: Response) => {
   try {
     const dondePublicado = { estado: { not: 'discarded' } };
-    const [porEstadoRows, porTipoRows, total, corroboradas, revisadas] = await Promise.all([
+    const GATE_K = 5;
+    const [porEstadoRows, porTipoRows, total, corroboradas, revisadas, porSubnodoRows, corredoresRatificados] = await Promise.all([
       prisma.oportunidades.groupBy({ by: ['estado'], where: dondePublicado, _count: { _all: true } }),
       prisma.oportunidades.groupBy({ by: ['tipo'], where: dondePublicado, _count: { _all: true } }),
       prisma.oportunidades.count({ where: dondePublicado }),
       prisma.oportunidades.count({ where: { ...dondePublicado, evidencia: { path: ['validationStatus'], equals: 'corroborated' } } }),
       prisma.oportunidades.count({ where: { ...dondePublicado, evidencia: { path: ['validationStatus'], equals: 'reviewed' } } }),
+      prisma.oportunidades.groupBy({ by: ['nodo_key', 'subnodo_key'], where: { ...dondePublicado, subnodo_key: { not: null } }, _count: { _all: true } }),
+      prisma.corredores.findMany({ where: { status: 'validated' }, orderBy: { key: 'asc' }, take: 200 }),
     ]);
     const porEstado: Record<string, number> = {};
     for (const fila of porEstadoRows) porEstado[fila.estado] = fila._count._all;
     const porTipo: Record<string, number> = {};
     for (const fila of porTipoRows) porTipo[fila.tipo] = fila._count._all;
+
+    // k-anonimato ≥5 (ADR-069): solo subnodos con ≥5 oportunidades publicadas;
+    // el resto se consolida HONESTO en insuficiente_datos (null ≠ 0 — R15).
+    const porSubnodoOrdenado = [...porSubnodoRows].sort((a, b) =>
+      (a.nodo_key + '|' + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + '|' + (b.subnodo_key ?? '')),
+    );
+    const por_subnodo: Array<{ nodo_key: string; subnodo_key: string; oportunidades: number }> = [];
+    let insuficiente_datos = 0;
+    for (const fila of porSubnodoOrdenado) {
+      if (fila._count._all >= GATE_K) {
+        por_subnodo.push({ nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key as string, oportunidades: fila._count._all });
+      } else {
+        insuficiente_datos += fila._count._all;
+      }
+    }
+
+    // Contexto territorial (ADR-049): corredores cor_* RATIFICADOS
+    // ('validated') cuyo grafo de segmentos toca algún subnodo con agregado
+    // publicado (≥5). El vínculo es información del corredor (ya pública en
+    // /api/corredores), jamás del conteo de oportunidades debajo del gate.
+    const subnodosConGate = new Set(por_subnodo.map((p) => p.subnodo_key));
+    let corredores_vinculados: Array<{ key: string; label: string; nodo_key: string; status: string }> = [];
+    if (subnodosConGate.size > 0 && corredoresRatificados.length > 0) {
+      const segmentos = (await prisma.corredor_segmentos.findMany({
+        where: { corredor_id: { in: corredoresRatificados.map((c: any) => c.id) } },
+      })) as Array<{ corredor_id: string; from_tipo: string; from_key: string; to_tipo: string; to_key: string }>;
+      const tocaSubnodo = new Set<string>();
+      for (const seg of segmentos) {
+        if (seg.from_tipo === 'subnodo' && subnodosConGate.has(seg.from_key)) tocaSubnodo.add(seg.corredor_id);
+        if (seg.to_tipo === 'subnodo' && subnodosConGate.has(seg.to_key)) tocaSubnodo.add(seg.corredor_id);
+      }
+      corredores_vinculados = corredoresRatificados
+        .filter((c: any) => tocaSubnodo.has(c.id))
+        .map((c: any) => ({ key: c.key, label: c.label, nodo_key: c.nodo_key, status: c.status }));
+    }
+
     res.json({
       success: true,
       data: {
@@ -332,6 +383,10 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
           revisadas,
           tasa_corroboracion: total > 0 ? (corroboradas + revisadas) / total : 0,
         },
+        // M1-S3 (#485 — ADR-048/049): agregados k-anónimos + corredores ratificados.
+        por_subnodo,
+        insuficiente_datos,
+        corredores_vinculados,
       },
     });
   } catch (err) {
