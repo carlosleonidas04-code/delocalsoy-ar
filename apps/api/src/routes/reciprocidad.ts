@@ -6,6 +6,7 @@ import {
   MUTUAL_CREDIT,
   ReciprocidadAcreditacionAltaSchema,
   ReciprocidadGastoAltaSchema,
+  TOPE_SALDO_MAX_HORAS,
   TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
@@ -131,8 +132,19 @@ router.post('/acreditaciones', requireJwt, async (req: Request, res: Response) =
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
     const verificacion = await verificarActividad(parsed.actividad, parsed.actividad_ref);
-    const estado = verificacion.verificada ? 'registrada' : 'rechazada';
-    const motivo = verificacion.motivo;
+    let estado = verificacion.verificada ? 'registrada' : 'rechazada';
+    let motivo = verificacion.motivo;
+    // Tope de saldo (M3-S3 — #497, ADR-054): el saldo SIEMPRE se deriva del
+    // ledger (nunca escritura directa); la emisión que excedería
+    // tope_saldo_max (200 h) se rechaza con motivo visible (R15) — fila
+    // append-only como cualquier otro rechazo.
+    if (estado === 'registrada') {
+      const saldoPrevio = await saldoDerivadoDe(titular);
+      if (saldoPrevio + parsed.horas > TOPE_SALDO_MAX_HORAS) {
+        estado = 'rechazada';
+        motivo = 'ADR-054: tope_saldo_max (' + TOPE_SALDO_MAX_HORAS + ' h) alcanzado — el saldo derivado del ledger no puede exceder el tope (una hora = una hora)';
+      }
+    }
 
     const previa = (await prisma.tiempo_acreditaciones.findFirst({
       orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
@@ -558,5 +570,132 @@ router.get('/ledger/verificacion/gastos', async (_req: Request, res: Response) =
   }
 });
 
+
+// ─── M3-S3 (#497): tiempo_saldos — derivado del ledger, jamás escrito ───
+//
+// saldo(titular) = horas acreditadas (registradas) + horas recibidas como
+// contraparte (gastos aceptados) − horas gastadas como emisor (gastos
+// aceptados). Una hora = una hora (sin interés ni prima de oficio, ADR-054);
+// conversión horas→dinero prohibida. Los saldos por persona NUNCA son
+// públicos: el agregado público exige k≥5 (ADR-069) y debajo es
+// insuficiente_datos (null honesto, jamás 0 — R15).
+
+async function saldoDerivadoDe(titular: string): Promise<number> {
+  const acred = await prisma.tiempo_acreditaciones.aggregate({
+    _sum: { horas: true },
+    where: { titular_hash: titular, estado: 'registrada' },
+  });
+  const gastadas = await prisma.tiempo_gastos.aggregate({
+    _sum: { horas: true },
+    where: { emisor_hash: titular, estado: 'aceptada' },
+  });
+  const recibidas = await prisma.tiempo_gastos.aggregate({
+    _sum: { horas: true },
+    where: { contraparte_hash: titular, estado: 'aceptada' },
+  });
+  return (acred._sum.horas ?? 0) + (recibidas._sum.horas ?? 0) - (gastadas._sum.horas ?? 0);
+}
+
+// GET /saldos/mi-saldo — SOLO el saldo propio, derivado en lectura del
+// ledger (nunca escritura directa). El titular jamás ve saldos de terceros.
+router.get('/saldos/mi-saldo', requireJwt, async (_req: Request, res: Response) => {
+  try {
+    const session = res.locals.usuario as { id: string };
+    const titular = seudonimo(session.id);
+    const acred = await prisma.tiempo_acreditaciones.aggregate({
+      _sum: { horas: true },
+      where: { titular_hash: titular, estado: 'registrada' },
+    });
+    const gastadas = await prisma.tiempo_gastos.aggregate({
+      _sum: { horas: true },
+      where: { emisor_hash: titular, estado: 'aceptada' },
+    });
+    const recibidas = await prisma.tiempo_gastos.aggregate({
+      _sum: { horas: true },
+      where: { contraparte_hash: titular, estado: 'aceptada' },
+    });
+    const horasAcreditadas = acred._sum.horas ?? 0;
+    const horasGastadas = gastadas._sum.horas ?? 0;
+    const horasRecibidas = recibidas._sum.horas ?? 0;
+    const saldo = horasAcreditadas + horasRecibidas - horasGastadas;
+    res.json({
+      success: true,
+      data: {
+        horas_acreditadas: horasAcreditadas,
+        horas_recibidas: horasRecibidas,
+        horas_gastadas: horasGastadas,
+        saldo,
+        tope_saldo_max: TOPE_SALDO_MAX_HORAS,
+        excede_tope: saldo > TOPE_SALDO_MAX_HORAS,
+      },
+    });
+  } catch (err) {
+    console.error('[reciprocidad] mi-saldo:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al derivar el saldo propio' });
+  }
+});
+
+// GET /saldos/resumen — público: agregado por nodo con compuerta k≥5
+// (ADR-069): los totales de un nodo con menos de 5 personas con saldo ≠ 0
+// se exponen como insuficiente_datos con null (null ≠ 0 — R15). Jamás filas
+// de personas: solo conteos y sumas por nodo.
+router.get('/saldos/resumen', async (_req: Request, res: Response) => {
+  try {
+    const acred = (await prisma.tiempo_acreditaciones.findMany({
+      where: { estado: 'registrada' },
+      select: { nodo_key: true, titular_hash: true, horas: true },
+      take: 50000,
+    })) as Array<{ nodo_key: string; titular_hash: string; horas: number }>;
+    const gastos = (await prisma.tiempo_gastos.findMany({
+      where: { estado: 'aceptada' },
+      select: { nodo_key: true, emisor_hash: true, contraparte_hash: true, horas: true },
+      take: 50000,
+    })) as Array<{ nodo_key: string; emisor_hash: string; contraparte_hash: string; horas: number }>;
+    const saldoPorPersona = new Map<string, { nodo: string; saldo: number; acred: number; gastadas: number }>();
+    const bump = (nodo: string, hash: string, dSaldo: number, dAcred: number, dGast: number) => {
+      const k = nodo + '|' + hash;
+      const prev = saldoPorPersona.get(k) ?? { nodo, saldo: 0, acred: 0, gastadas: 0 };
+      prev.saldo += dSaldo;
+      prev.acred += dAcred;
+      prev.gastadas += dGast;
+      saldoPorPersona.set(k, prev);
+    };
+    for (const a of acred) {
+      bump(a.nodo_key, a.titular_hash, a.horas, a.horas, 0);
+    }
+    for (const g of gastos) {
+      bump(g.nodo_key, g.emisor_hash, -g.horas, 0, g.horas);
+      bump(g.nodo_key, g.contraparte_hash, g.horas, 0, 0);
+    }
+    const porNodo = new Map<string, { personas: number; acred: number; gastadas: number; saldo: number }>();
+    for (const v of saldoPorPersona.values()) {
+      const acc = porNodo.get(v.nodo) ?? { personas: 0, acred: 0, gastadas: 0, saldo: 0 };
+      if (v.saldo !== 0) acc.personas += 1;
+      acc.acred += v.acred;
+      acc.gastadas += v.gastadas;
+      acc.saldo += v.saldo;
+      porNodo.set(v.nodo, acc);
+    }
+    const nodos = ['capital', 'caucete', 'iglesia'];
+    const data = nodos.map((nodo) => {
+      const acc = porNodo.get(nodo) ?? { personas: 0, acred: 0, gastadas: 0, saldo: 0 };
+      const suficiente = acc.personas >= 5;
+      return {
+        nodo_key: nodo,
+        insuficiente_datos: !suficiente,
+        total_personas_saldo: acc.personas,
+        horas_acreditadas_total: suficiente ? acc.acred : null,
+        horas_gastadas_total: suficiente ? acc.gastadas : null,
+        saldo_total: suficiente ? acc.saldo : null,
+      };
+    });
+    res.json({ success: true, data: { tope_saldo_max: TOPE_SALDO_MAX_HORAS, por_nodo: data } });
+  } catch (err) {
+    console.error('[reciprocidad] resumen saldos:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al derivar el resumen de saldos' });
+  }
+});
+
 export default router;
+
 
