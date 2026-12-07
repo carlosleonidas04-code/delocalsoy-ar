@@ -774,6 +774,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'social.actor_declarado', dominio: 'actores_sociales', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-041)' },
   { sello: 'social.hogar_declarado', dominio: 'hogares', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-042)' },
   { sello: 'referente.ratificado', dominio: 'referentes', origen: 'M0-S2 (#483, épica #459 Plataforma Social León XIV — ADR-044)' },
+  { sello: 'social.referencia_enlazada', dominio: 'referencias_externas', origen: 'M0-S3 (#484, épica #459 Plataforma Social León XIV — ADR-043)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

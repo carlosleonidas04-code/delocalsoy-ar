@@ -129,3 +129,44 @@ export type ReferenteAmbito = z.infer<typeof ReferenteAmbitoSchema>;
 export type ReferentePropuesta = z.infer<typeof ReferentePropuestaSchema>;
 export type ReferenteRatificacion = z.infer<typeof ReferenteRatificacionSchema>;
 export type ReferenteRow = z.infer<typeof ReferenteRowSchema>;
+
+// M0-S3 (#484): referencias externas federadas (ADR-043/047/049) —
+// ENLAZAR, jamás copiar (DL-7): la fila apunta a la fuente externa
+// (INAES, RUPEPYS, catálogo Economía Social SJ, IGN) sin duplicar su
+// contenido. Nace 'unverified' (R15); 'stale' se deriva en lectura
+// (ADR-038), jamás se borra. Los corredores cor_* viven en su dominio:
+// la federación los referencia vía su key, jamás los duplica (ADR-047/049).
+
+export const ReferenciaExternaFuenteSchema = z.enum([
+  'inaes',
+  'rupepys',
+  'economia_social_sj',
+  'ign',
+  'otra',
+]);
+
+export const ReferenciaExternaEstadoSchema = z.enum(['unverified', 'verificada']);
+
+export const ReferenciaExternaAltaSchema = z.object({
+  nodo_key: ActorSocialNodoSchema.optional(),
+  fuente: ReferenciaExternaFuenteSchema,
+  referencia_externa: z.string().min(4).max(500),
+  descripcion: z.string().max(500).optional(),
+});
+
+export const ReferenciaExternaRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema.nullable(),
+  fuente: ReferenciaExternaFuenteSchema,
+  referencia_externa: z.string(),
+  descripcion: z.string().nullable(),
+  estado: ReferenciaExternaEstadoSchema,
+  // COMPUTADO en lectura (ADR-038) por el route — jamás persistido:
+  estado_lectura: z.enum(['unverified', 'stale', 'verificada']),
+  last_checked_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type ReferenciaExternaFuente = z.infer<typeof ReferenciaExternaFuenteSchema>;
+export type ReferenciaExternaAlta = z.infer<typeof ReferenciaExternaAltaSchema>;
+export type ReferenciaExternaRow = z.infer<typeof ReferenciaExternaRowSchema>;
