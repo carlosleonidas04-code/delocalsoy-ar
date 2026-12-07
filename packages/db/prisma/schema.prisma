@@ -1367,3 +1367,29 @@ model referencias_externas {
   @@index([estado])
   @@map("referencias_externas")
 }
+
+// Plataforma Social León XIV — M1-S1 (#487, épica #459): conexiones (ADR-046)
+// — sugerencia por reglas transparentes, aceptación SIEMPRE humana y
+// bilateral (2 pasos), expiración DERIVADA EN LECTURA (ADR-038): jamás se
+// borra ni se maquilla. Persona sobre algoritmo: el matching jamás
+// automatiza la decisión. par_hash único: un vínculo por par de actores.
+model conexiones {
+  id                 String    @id @default(cuid())
+  actor_a_id         String    @map("actor_a_id") // actores_sociales.id — la parte que propone
+  actor_b_id         String    @map("actor_b_id") // actores_sociales.id — la contraparte
+  par_hash           String    @unique @map("par_hash") // sha256(ids ordenados) — un vínculo por par (idempotencia honesta)
+  origen             String    @default("directa") @map("origen") // ConexionOrigenSchema: directa | sugerencia — v1 solo directa (el matching jamás decide)
+  estado             String    @default("propuesta") @map("estado") // ConexionEstadoSchema: propuesta | aceptada — nace propuesta (R15); 'expirada' se deriva EN LECTURA (ADR-038)
+  descripcion        String?   @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  propuesta_por_hash String    @map("propuesta_por_hash") // pseudónimo sha32 de quien propone — sin PII, sin FK (ECO-1)
+  aceptada_por_hash  String?   @map("aceptada_por_hash") // pseudónimo sha32 de quien acepta (paso 2 humano)
+  aceptada_en        DateTime? @map("aceptada_en")
+  hash               String    @unique @map("hash") // idempotencia de la propuesta sha256 (par|autor)
+  created_at         DateTime  @default(now()) @map("created_at") // arranque del reloj de expiración (ADR-038)
+  updated_at         DateTime  @updatedAt @map("updated_at")
+
+  @@index([estado])
+  @@index([actor_a_id])
+  @@index([actor_b_id])
+  @@map("conexiones")
+}

@@ -24,6 +24,7 @@ import oportunidadesRouter from './routes/oportunidades.js';
 import patrimonioRouter from './routes/patrimonio.js';
 import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
+import conexionesRouter from './routes/conexiones.js';
 import actoresSocialesRouter from './routes/actoresSociales.js';
 import hogaresRouter from './routes/hogares.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
@@ -307,6 +308,17 @@ export function createApp(): Express {
   // construcción (la compuerta anti-PII vive en la ingesta POST /api/events
   // — Ley 25.326/ADR-027); sin escritura: el auditor no muta.
   app.use('/api/sellos', sellosRouter);
+  // Dominio: conexiones — M1-S1 (#487, épica #459): ADR-046 — C12 Bloque 9
+  // + C13 Índice de Acogida (reciprocidad). Sugerencia por reglas
+  // transparentes VERSIONADAS (jamás score — R5/ADR-036), aceptación SIEMPRE
+  // humana y bilateral en 2 pasos (propuesta → aceptada), expiración
+  // DERIVADA en lectura (propuesta sin aceptar >30 días se expone
+  // 'expirada', jamás se borra — ADR-038). Persona sobre algoritmo: el
+  // matching jamás automatiza la decisión. Anti-PII sin eco (Ley 25.326/
+  // ADR-027); sellos social.conexion_propuesta / social.conexion_aceptada
+  // SIN PII con rollback (R4/R15). La tabla NACE VACÍA (R15).
+  app.use('/api/conexiones', conexionesRouter);
+
   app.use('/api/actores-sociales', actoresSocialesRouter);
   app.use('/api/hogares', hogaresRouter);
 

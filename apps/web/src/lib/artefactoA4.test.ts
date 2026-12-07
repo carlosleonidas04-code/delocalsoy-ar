@@ -21,8 +21,8 @@ function clienteCon(respuesta: (ruta: string) => RespuestaFake, rutasVistas: str
 }
 
 describe('ARTEFACTOS-ROLES AR4 — matriz de sellos v0.2 (#403)', () => {
-  it('el espejo MATRIZ_SELLOS_V0_2 tiene 54 filas — 33 de docs v0.2 + cluster.creado (AR4) + 4 de deuda saldadas por C5 (#412) + producto.atributos_editados (MK-3b #426) + comercio.relay_recibido (MK-4a #427) + practica.acreditada (LIC-R3 #452) + patrimonio.consentido (LIC-R7 #450) + salud.agregado_ingestado (LIC-R6 #449) + comunicacion.aviso_publicado (LIC-R8 #451) + convenio.declarado (LIC-R9 #456) + curricular.curso_declarado (MVP-1 S1/S2 #532) + portafolio.evidencia_declarada (RFC-002/007 #573/#578) + pps.proyecto_declarado/pps.estado_cambiado (RFC-009 #579) + convenio.referencia_enlazada (RFC-034 #601) + referente.ratificado (M0-S2 #483) + social.referencia_enlazada (M0-S3 #484)', () => {
-    expect(MATRIZ_SELLOS_V0_2).toHaveLength(54);
+  it('el espejo MATRIZ_SELLOS_V0_2 tiene 56 filas — 33 de docs v0.2 + cluster.creado (AR4) + 4 de deuda saldadas por C5 (#412) + producto.atributos_editados (MK-3b #426) + comercio.relay_recibido (MK-4a #427) + practica.acreditada (LIC-R3 #452) + patrimonio.consentido (LIC-R7 #450) + salud.agregado_ingestado (LIC-R6 #449) + comunicacion.aviso_publicado (LIC-R8 #451) + convenio.declarado (LIC-R9 #456) + curricular.curso_declarado (MVP-1 S1/S2 #532) + portafolio.evidencia_declarada (RFC-002/007 #573/#578) + pps.proyecto_declarado/pps.estado_cambiado (RFC-009 #579) + convenio.referencia_enlazada (RFC-034 #601) + referente.ratificado (M0-S2 #483) + social.referencia_enlazada (M0-S3 #484) + social.conexion_propuesta/conexion_aceptada (M1-S1 #487)', () => {
+    expect(MATRIZ_SELLOS_V0_2).toHaveLength(56);
   });
 
   it('incluye la fila saldada cluster.creado (VIG-011 #378) y los sellos AR1 residencia.declarada/visitante.registrado', () => {
@@ -52,9 +52,9 @@ describe('ARTEFACTOS-ROLES AR4 — cobertura de la matriz (#403)', () => {
     expect(cobertura.sinFilaEnMatriz).toEqual([{ type: 'system.mode_change', count: 3 }]);
   });
 
-  it('la cobertura es exhaustiva: documentados + sinEventosAun = 54 filas de la matriz', () => {
+  it('la cobertura es exhaustiva: documentados + sinEventosAun = 56 filas de la matriz', () => {
     const cobertura = coberturaSellos(MATRIZ_SELLOS_V0_2.map((f, i) => ({ type: f.sello, count: i + 1 })));
-    expect(cobertura.documentados).toHaveLength(54);
+    expect(cobertura.documentados).toHaveLength(56);
     expect(cobertura.sinEventosAun).toHaveLength(0);
     expect(cobertura.sinFilaEnMatriz).toHaveLength(0);
   });

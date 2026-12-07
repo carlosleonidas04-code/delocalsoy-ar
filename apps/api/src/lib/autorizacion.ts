@@ -37,6 +37,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
   { archivo: 'comercios.ts', rutas: 11, jwtRefs: 11, roles: ['admin', 'moderador'] },
+  { archivo: 'conexiones.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)
   { archivo: 'comunicacion.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'convenios.ts', rutas: 5, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'corredores.ts', rutas: 2, jwtRefs: 0, roles: [] },
