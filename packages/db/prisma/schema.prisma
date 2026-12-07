@@ -1449,3 +1449,27 @@ model cuidado_ofertas {
   @@index([actor_social_id])
   @@map("cuidado_ofertas")
 }
+
+
+// Plataforma Social León XIV — M4-S3 (#490, épica #459): cuidado_demandas
+// (ADR-051/D11, CDPD art.12): la persona declara SU propia necesidad con
+// consentimiento literal true; visibilidad restringida — jamás listado ni
+// ficha individual, solo agregado k-anónimo (ADR-069, k≥5). Sin FKs
+// cross-dominio (ECO-1); sin PII (Ley 25.326/ADR-027).
+model cuidado_demandas {
+  id                        String   @id @default(cuid())
+  nodo_key                  String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key               String?  @map("subnodo_key")
+  categoria                 String   @map("categoria") // CategoriaApoyoSchema — 10 categorías funcionales
+  modalidad                 String?  @map("modalidad") // declarativa, opcional
+  consentimiento_confirmado Boolean  @map("consentimiento_confirmado") // CDPD art.12: literal true — la persona declara su propia necesidad
+  descripcion               String?  @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  created_by_hash           String   @map("created_by_hash") // pseudónimo sha32 de quien declara — sin PII, sin FK (ECO-1)
+  hash                      String   @unique @map("hash") // idempotencia de la declaración sha256 (payload|autor)
+  created_at                DateTime @default(now()) @map("created_at")
+  updated_at                DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([categoria])
+  @@map("cuidado_demandas")
+}

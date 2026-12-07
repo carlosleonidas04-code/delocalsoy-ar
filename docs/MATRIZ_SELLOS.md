@@ -73,6 +73,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `social.perfil_cuidados_declarado` | cuidado_perfiles | M4-S1 (#491, épica #459 Plataforma Social León XIV — ADR-050/051) | main |
 | `social.cuidado_oferta_publicada` | cuidado_ofertas | M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12) | main |
 | `social.cuidado_oferta_estado` | cuidado_ofertas | M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12) | main |
+| `social.cuidado_demanda_declarada` | cuidado_demandas | M4-S3 (#490, épica #459 Plataforma Social León XIV — ADR-051/CDPD art.12) | main |
 
 ## Regla
 
