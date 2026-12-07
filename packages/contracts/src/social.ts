@@ -1,3 +1,4 @@
+import { z } from 'zod';
 
 // Plataforma Social León XIV — dominio social (ECO-1: namespace social/*,
 // épica #459, Fase 1). M0-S1 (#482): actores_sociales (ADR-041) + hogares

@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { ErrorA4, MATRIZ_SELLOS_V0_2, coberturaSellos, crearClienteA4 } from './artefactoA4';
 
 // Suite A4 (AR4 #403 — la primera del artefacto): transporte programado,

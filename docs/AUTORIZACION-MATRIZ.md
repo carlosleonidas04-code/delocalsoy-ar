@@ -1,3 +1,4 @@
+# Matriz de autorización — RFC-006 (#577, épica #531)
 
 > Espejo humano de `apps/api/src/lib/autorizacion.ts`. El diente anti-drift
 > (`apps/api/src/obje-rfc006-autorizacion.test.ts`) contrasta esta tabla

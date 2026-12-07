@@ -1,4 +1,5 @@
- * DELocalSoy.AR — Artefacto A4 (auditor y datos abiertos): matriz de permisos
+/**
+* DELocalSoy.AR — Artefacto A4 (auditor y datos abiertos): matriz de permisos
  * v0.1, capacidades por sesión, huella de verificación y cliente HTTP puro
  * de LECTURA para las superficies REALES (ART-R3, #272, épica #268).
  *

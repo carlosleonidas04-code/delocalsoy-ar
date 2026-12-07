@@ -1,3 +1,4 @@
+# Matriz de sellos — sello → efecto
 
 Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato de qué sello emite cada dominio y qué consumidor lo procesa. Estado v0.2 (revisión M0 2026-11-06: estados post-cascada + sellos de las cascadas NODO-CAPITAL y NODO-VIG-3; las filas tardías marcan deuda de la regla 5 saldada). La validación automática contra el código está implementada: apps/api/src/matriz-sellos.test.ts (C5, #412) verifica en CI que el doc, el espejo del cliente web y los sellos emitidos por la API no diverguen — la regla 5 con diente.
 

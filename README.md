@@ -1,3 +1,4 @@
+# DELocalSoy.AR — Monorepo (v7.1)
 
 Relanzamiento de DELocalSoy.AR. Este repositorio es la **verdad técnica**: toda afirmación sobre el sistema debe estar respaldada por evidencia ejecutable anclada a SHA de `main` (R4/R15).
 

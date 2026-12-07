@@ -1,3 +1,4 @@
+// DELocalSoy.AR — núcleo Track A v7.1
 // Convenciones: ids `cuid`, columnas mapeadas a snake_case con @map(),
 // `events_raw` con hash único para idempotencia.
 //

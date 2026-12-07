@@ -1,4 +1,5 @@
- * Matriz de autorización — OBJE-CAMPUS RFC-006 (#577, épica #531).
+/**
+* Matriz de autorización — OBJE-CAMPUS RFC-006 (#577, épica #531).
  *
  * Diente anti-drift: la matriz declara, POR ARCHIVO de ruta, cuántos
  * endpoints expone, cuántas referencias al guard requireJwt contiene y qué
