@@ -1,4 +1,3 @@
-// DELocalSoy.AR — núcleo Track A v7.1
 // Convenciones: ids `cuid`, columnas mapeadas a snake_case con @map(),
 // `events_raw` con hash único para idempotencia.
 //
@@ -1536,4 +1535,31 @@ model tiempo_acreditaciones {
   @@index([titular_hash])
   @@index([actividad])
   @@map("tiempo_acreditaciones")
+}
+
+model tiempo_gastos {
+  id               String    @id @default(cuid())
+  nodo_key         String    @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key      String?   @map("subnodo_key")
+  tipo             String    @map("tipo") // ReciprocidadGastoTipoSchema: canje | intercambio | transferencia_familiar (ADR-056)
+  horas            Int       @map("horas") // horas enteras: una hora = una hora (ADR-054)
+  motivo           String    @map("motivo") // texto anti-PII (compuerta en la ruta, ADR-027)
+  estado           String    @default("propuesta") @map("estado") // ReciprocidadGastoEstadoSchema: propuesta | aceptada | rechazada — doble aceptación: la decisión final es SIEMPRE de la contraparte
+  motivo_rechazo   String?   @map("motivo_rechazo") // visible: el rechazo se registra, jamás se oculta (R15)
+  emisor_hash      String    @map("emisor_hash") // pseudónimo sha32 del emisor — sin PII, sin FK (ECO-1)
+  contraparte_hash String    @map("contraparte_hash") // pseudónimo sha32 de la contraparte — sin PII, sin FK (ECO-1)
+  hogar_origen_id  String?   @map("hogar_origen_id") // solo transferencia_familiar — referencia lógica sin FK (ECO-1)
+  hogar_destino_id String?   @map("hogar_destino_id") // solo transferencia_familiar — referencia lógica sin FK (ECO-1)
+  decidido_at      DateTime? @map("decidido_at") // momento de la decisión de la contraparte (doble aceptación)
+  hash             String    @unique @map("hash") // idempotencia sha256 (tipo|contraparte|horas|motivo|emisor)
+  hash_previo      String?   @map("hash_previo") // hash chain (ECO-9): hash_propio de la fila anterior — null = génesis
+  hash_propio      String    @unique @map("hash_propio") // sha256(hash_previo|hash|emisor) — eslabón del ledger de gastos
+  created_at       DateTime  @default(now()) @map("created_at")
+  updated_at       DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([emisor_hash])
+  @@index([contraparte_hash])
+  @@index([tipo])
+  @@map("tiempo_gastos")
 }
