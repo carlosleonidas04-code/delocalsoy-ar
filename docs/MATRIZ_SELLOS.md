@@ -88,6 +88,9 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `comision.mandato_ratificado` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
 | `comision.resolucion_registrada` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
 | `comision.resolucion_derogada` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
+| `capacidades.perfil_declarado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058) | main |
+| `capacidades.perfil_actualizado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058) | main |
+| `capacidades.cud_enlazado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058/C15) | main |
 
 ## Regla
 

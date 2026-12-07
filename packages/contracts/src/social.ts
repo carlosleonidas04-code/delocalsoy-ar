@@ -739,3 +739,98 @@ export type ComisionDerogacion = z.infer<typeof ComisionDerogacionSchema>;
 export type ComisionDocumento = z.infer<typeof ComisionDocumentoSchema>;
 export type ComisionCoberturaNodo = z.infer<typeof ComisionCoberturaNodoSchema>;
 export type ComisionCobertura = z.infer<typeof ComisionCoberturaSchema>
+
+// ─── M5-S1 (#499, épica #459): capacidades — perfiles de fortalezas (ADR-058) ───
+// Fortalezas PRIMERO (patrón Ayho/ONCE): el perfil abre con lo que la persona
+// sabe y le gusta hacer. El contrato .strict() hace que un perfil jamás lleve
+// campo de limitaciones, diagnóstico ni CUD (Ley 25.326: el CUD es dato
+// sensible y entra SOLO como referencia externa opt-in — federación D3/C15:
+// se ENLAZA a referencias_externas, jamás se copia el documento, y el perfil
+// funciona con o sin CUD). Los ajustes preferidos reusan el enum CERRADO de
+// categorías de apoyo de M4 (sin texto libre: anti-PII por construcción) y su
+// visibilidad la controla la persona — NUNCA default público (ADR-058).
+// Conexión C13: el agregado por fortaleza es insumo del Índice de Acogida
+// (gate k≥5 ADR-069).
+
+export const FORTALEZAS = [
+  'oficios_y_manuales',
+  'cocina_y_alimentos',
+  'cuidado_de_personas',
+  'ensenanza_y_tutoria',
+  'arte_y_cultura',
+  'informatica_y_digital',
+  'organizacion_y_gestion',
+  'huerta_y_ambiente',
+  'comunicacion_y_difusion',
+  'deporte_y_recreacion',
+] as const;
+
+export const FortalezaSchema = z.enum(FORTALEZAS);
+
+// Visibilidad de los ajustes preferidos: la persona decide. Jamás nace
+// público (ADR-058): 'privado' es el default del contrato y de la base.
+export const CapacidadVisibilidadSchema = z.enum(['privado', 'subnodo', 'publico']);
+
+export const CapacidadPerfilEstadoSchema = z.enum(['activo', 'pausado']);
+
+export const CapacidadPerfilAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    fortalezas: z.array(FortalezaSchema).min(1).max(10),
+    ajustes_preferidos: z.array(CategoriaApoyoSchema).max(10).optional(),
+    visibilidad_ajustes: CapacidadVisibilidadSchema.optional(),
+    descripcion: z.string().max(500).optional(),
+  })
+  .strict(); // sin campo de limitaciones, sin diagnóstico, sin CUD — por construcción
+
+export const CapacidadPerfilPatchSchema = z
+  .object({
+    fortalezas: z.array(FortalezaSchema).min(1).max(10).optional(),
+    ajustes_preferidos: z.array(CategoriaApoyoSchema).max(10).nullable().optional(),
+    visibilidad_ajustes: CapacidadVisibilidadSchema.optional(),
+    estado: CapacidadPerfilEstadoSchema.optional(),
+    descripcion: z.string().max(500).nullable().optional(),
+  })
+  .strict();
+
+// CUD opt-in: SOLO el id de una referencia externa ya enlazada por la misma
+// persona (federación D3/C15 — el documento jamás viaja ni se copia).
+export const CapacidadCudEnlaceSchema = z
+  .object({
+    referencia_externa_id: z.string().min(10).max(60),
+  })
+  .strict();
+
+// Ficha del PROPIO perfil (GET /perfil/mi, solo el titular): el CUD aparece
+// como booleano — jamás el id de la referencia ni su contenido.
+export const CapacidadPerfilMiSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  fortalezas: z.array(FortalezaSchema),
+  ajustes_preferidos: z.array(CategoriaApoyoSchema).nullable(),
+  visibilidad_ajustes: CapacidadVisibilidadSchema,
+  descripcion: z.string().nullable(),
+  estado: CapacidadPerfilEstadoSchema,
+  cud_enlazado: z.boolean(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const CapacidadAgregadoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    total: z.number(),
+    por_fortaleza: z.array(z.object({ fortaleza: FortalezaSchema, perfiles: z.number() })),
+    insuficiente_datos: z.number(),
+  }),
+});
+
+export type Fortaleza = z.infer<typeof FortalezaSchema>;
+export type CapacidadVisibilidad = z.infer<typeof CapacidadVisibilidadSchema>;
+export type CapacidadPerfilAlta = z.infer<typeof CapacidadPerfilAltaSchema>;
+export type CapacidadPerfilPatch = z.infer<typeof CapacidadPerfilPatchSchema>;
+export type CapacidadCudEnlace = z.infer<typeof CapacidadCudEnlaceSchema>;
+export type CapacidadPerfilMi = z.infer<typeof CapacidadPerfilMiSchema>;
+export type CapacidadAgregadoResponse = z.infer<typeof CapacidadAgregadoResponseSchema>;

@@ -36,6 +36,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
+  { archivo: 'capacidades.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S1 #499: perfiles de fortalezas (ADR-058) — alta/patch/enlace-CUD con sesión (un perfil por persona, anti-PII sin eco, CUD solo como referencia externa opt-in de la propia persona — federación D3/C15), mi-perfil del titular y agregado público k≥5 (ADR-069) por fortaleza; jamás limitaciones ni diagnóstico (Ley 25.326), NUNCA default público
   { archivo: 'comercios.ts', rutas: 11, jwtRefs: 11, roles: ['admin', 'moderador'] },
   { archivo: 'comision.ts', rutas: 6, jwtRefs: 5, roles: [] }, // M3-S5 #494: comision_emisora (ADR-057, extensión D4) — gobernanza ejecutora, nunca legisladora paralela (M7): mandato nace pendiente_ratificacion (la firma real es acto de la DH, ADR-031/044); sin mandato ratificado no hay resolución; resoluciones numeradas selladas sin PII; los saldos individuales jamás se tocan
   { archivo: 'conexiones.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)

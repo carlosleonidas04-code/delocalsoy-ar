@@ -1604,3 +1604,31 @@ model comision_emisoras {
   @@index([estado])
   @@map("comision_emisoras")
 }
+
+
+// Plataforma Social León XIV — M5-S1 (#499, épica #459): capacidad_perfiles
+// (ADR-058) — perfiles de FORTALEZAS primero: sin campo de limitaciones
+// (el contrato .strict() lo rechaza por construcción), ajustes preferidos
+// con visibilidad controlada por la persona (nunca default público) y CUD
+// solo como referencia externa opt-in (federación D3/C15: jamás copia del
+// documento; funciona con o sin CUD). Tabla NACE VACÍA (R15).
+model capacidad_perfiles {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key         String?  @map("subnodo_key")
+  fortalezas          Json     @map("fortalezas") // [FortalezaSchema] — fortalezas primero (ADR-058), enum cerrado
+  ajustes_preferidos  Json?    @map("ajustes_preferidos") // [CategoriaApoyoSchema] — null = no declarados (R15); enum cerrado, sin texto libre
+  visibilidad_ajustes String   @default("privado") @map("visibilidad_ajustes") // CapacidadVisibilidadSchema: privado | subnodo | publico — la persona decide, JAMÁS default público (ADR-058)
+  descripcion         String?  @map("descripcion") // texto anti-PII (compuerta en la ruta, ADR-027)
+  estado              String   @default("activo") @map("estado") // CapacidadPerfilEstadoSchema: activo | pausado
+  cud_referencia_id   String?  @map("cud_referencia_id") // referencias_externas.id — opt-in, sin FK (ECO-1); JAMÁS expuesto (ni siquiera al agregado)
+  titular_hash        String   @unique @map("titular_hash") // pseudónimo sha32 del titular — sin PII, sin FK (ECO-1); ÚNICO: un perfil por persona (ADR-058)
+  created_by_hash     String   @map("created_by_hash") // pseudónimo sha32 de quien declara — sin PII
+  hash                String   @unique @map("hash") // idempotencia sha256 (un perfil por persona)
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("capacidad_perfiles")
+}
