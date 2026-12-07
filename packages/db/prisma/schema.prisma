@@ -1583,3 +1583,24 @@ model tiempo_sumideros {
   @@index([estado])
   @@map("tiempo_sumideros")
 }
+
+model comision_emisoras {
+  id              String    @id @default(cuid())
+  nodo_key        String    @map("nodo_key") // capital | caucete | iglesia
+  tipo            String    @map("tipo") // ComisionDocumentoTipoSchema: mandato | resolucion (ADR-057)
+  numero          Int?      @map("numero") // numeración secuencial por nodo para resoluciones; null para mandato
+  titulo          String    @map("titulo") // texto institucional anti-PII (compuerta en la ruta, ADR-027)
+  contenido       String?   @map("contenido") // texto institucional anti-PII
+  estado          String    @default("pendiente_ratificacion") @map("estado") // mandato: pendiente_ratificacion | ratificado | derogado — resolucion: vigente | derogada
+  motivo_estado   String?   @map("motivo_estado") // motivo visible de derogación (R15)
+  ratificado_at   DateTime? @map("ratificado_at") // registro del acto de ratificación de la DH (la firma es externa, ADR-031)
+  created_by_hash String    @map("created_by_hash") // pseudónimo sha32 de quien registra — sin PII, sin FK (ECO-1); jamás expuesto en lectura pública
+  hash            String    @unique @map("hash") // idempotencia sha256 (nodo|tipo|titulo|autor)
+  created_at      DateTime  @default(now()) @map("created_at")
+  updated_at      DateTime  @updatedAt @map("updated_at")
+
+  @@unique([nodo_key, tipo, numero])
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("comision_emisoras")
+}
