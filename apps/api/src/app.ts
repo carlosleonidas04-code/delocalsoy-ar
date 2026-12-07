@@ -25,6 +25,7 @@ import patrimonioRouter from './routes/patrimonio.js';
 import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
 import conexionesRouter from './routes/conexiones.js';
+import scoringSocialRouter from './routes/scoringSocial.js';
 import actoresSocialesRouter from './routes/actoresSociales.js';
 import hogaresRouter from './routes/hogares.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
@@ -318,6 +319,15 @@ export function createApp(): Express {
   // ADR-027); sellos social.conexion_propuesta / social.conexion_aceptada
   // SIN PII con rollback (R4/R15). La tabla NACE VACÍA (R15).
   app.use('/api/conexiones', conexionesRouter);
+
+  // Dominio: scoring social — M1-S2 (#486, épica #459): ADR-047 — fórmula
+  // PUBLICADA Y VERSIONADA (la fuente de verdad vive en contracts): sin
+  // fórmula pública no hay puntaje (R15). GET /api/scoring-social/formula
+  // es la publicación única y anónima del Índice de Acogida v1 (C13,
+  // reciprocidad ADR-046): pesos explícitos que suman 1.0, reglas duras,
+  // jamás score opaco ni ranking entre actores (R5/ADR-036). Todo cálculo
+  // que la consuma DEBE exigir formula_version y gate k≥5 (ADR-069).
+  app.use('/api/scoring-social', scoringSocialRouter);
 
   app.use('/api/actores-sociales', actoresSocialesRouter);
   app.use('/api/hogares', hogaresRouter);

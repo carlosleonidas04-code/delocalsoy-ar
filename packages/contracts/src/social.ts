@@ -208,3 +208,38 @@ export type ConexionEstado = z.infer<typeof ConexionEstadoSchema>;
 export type ConexionEstadoLectura = z.infer<typeof ConexionEstadoLecturaSchema>;
 export type ConexionPropuesta = z.infer<typeof ConexionPropuestaSchema>;
 export type ConexionRow = z.infer<typeof ConexionRowSchema>;
+
+// M1-S2 (#486): scoring con FÓRMULA PUBLICADA Y VERSIONADA (ADR-047) —
+// sin fórmula pública no hay puntaje (R15). Persona sobre algoritmo: la
+// fórmula es declarada, los pesos suman 1.0 y cualquier cambio es una
+// versión nueva (v1 jamás se reescribe). El resultado es transición de
+// estados verificable, jamás ranking entre actores (R5/ADR-036); todo
+// agregado que la use exige formula_version y gate k≥5 (ADR-069).
+
+export const FORMULA_SOCIAL = {
+  version: 'v1',
+  nombre: 'Índice de Acogida (reciprocidad de conexiones) — ADR-046/047',
+  dominio: 'conexiones',
+  reglas: [
+    'R1: el puntaje SOLO existe con fórmula publicada y versionada — sin fórmula pública no hay puntaje (R15)',
+    'R2: variables de entrada: conexiones aceptadas del actor (reciprocidad verificada, ADR-046) y antigüedad de la primera aceptación',
+    'R3: pesos explícitos que suman 1.0 — cualquier cambio de pesos es una versión nueva (v1 jamás se reescribe)',
+    'R4: el resultado es transición de estados verificable, jamás ranking entre actores (R5/ADR-036)',
+    'R5: todo agregado público que la use exige formula_version y gate k-anonimato ≥5 (ADR-069) — debajo, insuficiente_datos',
+  ],
+  pesos: { conexiones_aceptadas: 0.7, reciprocidad_temporal: 0.3 } as Record<string, number>,
+  formula: 'indice = 0.7 * min(1, conexiones_aceptadas / 5) + 0.3 * min(1, dias_desde_primera_aceptacion / 180)',
+  ratificacion: 'ADR-047 (épica #459) — slice M1-S2 (#486), ratificación DH',
+} as const;
+
+export const FormulaSocialSchema = z.object({
+  version: z.string(),
+  nombre: z.string(),
+  dominio: z.string(),
+  reglas: z.array(z.string()),
+  pesos: z.record(z.string(), z.number()),
+  formula: z.string(),
+  ratificacion: z.string(),
+});
+
+export type FormulaSocial = z.infer<typeof FormulaSocialSchema>;
