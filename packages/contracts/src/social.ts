@@ -459,3 +459,63 @@ export const IndiceAcogidaRespuestaSchema = z.object({
 export type IndiceAcogidaSubindicador = z.infer<typeof IndiceAcogidaSubindicadorSchema>;
 export type IndiceAcogidaSnapshot = z.infer<typeof IndiceAcogidaSnapshotSchema>;
 export type IndiceAcogidaRespuesta = z.infer<typeof IndiceAcogidaRespuestaSchema>;
+
+
+// ─── M3-S1 (#493, épica #459): dominio `reciprocidad` — banco de tiempo fase 1 ───
+// ADR-054: bifurcación por fases — fase 1 banco de tiempo PURO (sin
+// interposición financiera, fuera del territorio BCRA); el mutual credit
+// productivo queda CONGELADO tras el flag MUTUAL_CREDIT (fase 2 exige red
+// madura + figura legal — decisión DH). ADR-055: emisión SOLO contra
+// actividad verificada (enum cerrado) con evidencia obligatoria a nivel
+// contrato — nunca emitir contra nada. Una hora = una hora: sin interés ni
+// prima de oficio; conversión horas→dinero prohibida; saldos nunca públicos
+// por persona (k-anonimato ≥5, ADR-069 — llega con M3-S3).
+
+export const MUTUAL_CREDIT = false as const;
+
+export const ReciprocidadActividadSchema = z.enum([
+  'cuidado_vinculo',
+  'trabajo_comunitario',
+  'mercado_social',
+  'ajuste_comision',
+]);
+
+export const ReciprocidadAcreditacionAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    actividad: ReciprocidadActividadSchema,
+    actividad_ref: z.string().min(4).max(120),
+    horas: z.number().int().positive().max(24),
+    evidencia: z.string().min(8).max(2000),
+    descripcion: z.string().max(500).optional(),
+  })
+  .strict();
+
+export const ReciprocidadAcreditacionEstadoSchema = z.enum(['registrada', 'rechazada']);
+
+export const ReciprocidadAcreditacionRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  actividad: ReciprocidadActividadSchema,
+  actividad_ref: z.string(),
+  horas: z.number().int().positive(),
+  estado: ReciprocidadAcreditacionEstadoSchema,
+  motivo_rechazo: z.string().nullable(),
+  hash_previo: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const ReciprocidadLedgerVerificacionSchema = z.object({
+  total_filas: z.number().int().nonnegative(),
+  registradas: z.number().int().nonnegative(),
+  rechazadas: z.number().int().nonnegative(),
+  cadena_integra: z.boolean(),
+  ultimo_hash: z.string().nullable(),
+});
+
+export type ReciprocidadActividad = z.infer<typeof ReciprocidadActividadSchema>;
+export type ReciprocidadAcreditacionAlta = z.infer<typeof ReciprocidadAcreditacionAltaSchema>;
+export type ReciprocidadAcreditacionRow = z.infer<typeof ReciprocidadAcreditacionRowSchema>;
+export type ReciprocidadLedgerVerificacion = z.infer<typeof ReciprocidadLedgerVerificacionSchema>;

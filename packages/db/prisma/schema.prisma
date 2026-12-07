@@ -1503,3 +1503,37 @@ model cuidado_vinculos {
   @@index([demanda_id])
   @@map("cuidado_vinculos")
 }
+
+
+// Plataforma Social León XIV — M3-S1 (#493, épica #459): dominio
+// `reciprocidad` — banco de tiempo fase 1 (ADR-054/055). Ledger INMUTABLE
+// append-only con hash chain (ECO-9): una acreditación jamás se muta; el
+// rechazo NO se oculta — se registra con motivo visible (R15). Emisión SOLO
+// contra actividad verificada (ADR-055: enum cerrado, evidencia obligatoria
+// a nivel contrato). mutual_credit=false: fase 2 congelada (ADR-054). Sin
+// FKs cross-dominio (ECO-1): actividad_ref es referencia lógica,
+// titular_hash es pseudónimo sha32. Una hora = una hora (sin interés ni
+// prima de oficio). Tabla NACE VACÍA (R15).
+model tiempo_acreditaciones {
+  id              String   @id @default(cuid())
+  nodo_key        String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key     String?  @map("subnodo_key")
+  actividad       String   @map("actividad") // ReciprocidadActividadSchema: cuidado_vinculo | trabajo_comunitario | mercado_social | ajuste_comision (enum cerrado, ADR-055)
+  actividad_ref   String   @map("actividad_ref") // referencia lógica a la actividad verificada (hoy cuidado_vinculos.id) — sin FK (ECO-1)
+  horas           Int      @map("horas") // horas enteras declaradas: una hora = una hora (sin interés ni prima de oficio)
+  evidencia       String   @map("evidencia") // evidencia obligatoria a nivel contrato (ADR-055) — texto anti-PII (compuerta en la ruta)
+  estado          String   @default("registrada") @map("estado") // ReciprocidadAcreditacionEstadoSchema: registrada | rechazada — APPEND-ONLY: jamás se muta (ADR-054/ECO-9)
+  motivo_rechazo  String?  @map("motivo_rechazo") // visible: el rechazo se registra, jamás se oculta (R15)
+  titular_hash    String   @map("titular_hash") // pseudónimo sha32 del titular — sin PII, sin FK (ECO-1)
+  created_by_hash String   @map("created_by_hash") // pseudónimo sha32 de quien emite — sin PII
+  hash            String   @unique @map("hash") // idempotencia sha256 (actividad|ref|horas|titular)
+  hash_previo     String?  @map("hash_previo") // hash chain (ECO-9): hash_propio de la fila anterior — null = génesis
+  hash_propio     String   @unique @map("hash_propio") // sha256(hash_previo|hash|titular) — eslabón del ledger
+  created_at      DateTime @default(now()) @map("created_at")
+  updated_at      DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([titular_hash])
+  @@index([actividad])
+  @@map("tiempo_acreditaciones")
+}

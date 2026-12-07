@@ -61,6 +61,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'pps.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'practicas.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'productos.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
+  { archivo: 'reciprocidad.ts', rutas: 3, jwtRefs: 3, roles: [] }, // M3-S1 #493: banco de tiempo fase 1 (ADR-054/055) — emisión con sesión SOLO contra actividad verificada (evidencia obligatoria a nivel contrato), ledger propio del titular y verificación pública de la cadena hash (ECO-9); sin saldos por persona (k-anonimato ADR-069 llega con M3-S3)
   { archivo: 'referenciasExternas.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S3 #484: enlazar, jamás copiar (DL-7/ADR-043) — lectura pública, alta con sesión
   { archivo: 'referentes.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] }, // M0-S2 #483: padrón curado por admin; ratificación = acto de la DH (ADR-031/044)
   { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
