@@ -965,3 +965,71 @@ export type DestrezaIntercambioAlta = z.infer<typeof DestrezaIntercambioAltaSche
 export type DestrezaOfertaEstadoCambio = z.infer<typeof DestrezaOfertaEstadoCambioSchema>;
 export type DestrezaIntercambioRow = z.infer<typeof DestrezaIntercambioRowSchema>;
 export type DestrezaAgregadoResponse = z.infer<typeof DestrezaAgregadoResponseSchema>;
+
+// ─── M5-S2 (#496, épica #459): apoyo_laboral (empleo con apoyo, ADR-059) ───
+// Patrón Ayho/ONCE: el ciclo de la inserción laboral con apoyo lo declara y
+// mueve la PROPIA persona con sesión (autodeterminación — nada sobre ella
+// sin ella). Matriz CERRADA: ofrecida → en_prueba → acompañada →
+// consolidada, con con_apoyos_permanentes como FINAL DIGNO alternativo
+// desde acompañada (el apoyo no se retira: se sostiene — R15). El
+// preparador laboral es extensión de referentes R9/D4: acompaña y valida
+// revisiones, NUNCA decide el estado. Revisiones cada 30 días (espejo M4):
+// la revisión vencida se COMPUTA en lectura y se expone, jamás se borra
+// (ADR-038). Conexión C13: las inserciones sostenidas son insumo del
+// Índice de Acogida (gate k≥5 ADR-069 — el agregado es sobre personas).
+
+export const ApoyoLaboralEstadoSchema = z.enum([
+  'ofrecida',
+  'en_prueba',
+  'acompañada',
+  'consolidada',
+  'con_apoyos_permanentes',
+]);
+
+export const ApoyoLaboralAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    puesto: z.string().min(2).max(120), // texto anti-PII (compuerta en la ruta)
+    actor_social_id: z.string().min(1).max(64).optional(), // empleador organizacional — JAMÁS persona (ADR-041)
+  })
+  .strict();
+
+export const ApoyoLaboralEstadoCambioSchema = z
+  .object({ estado: ApoyoLaboralEstadoSchema })
+  .strict();
+
+export const ApoyoLaboralRevisionSchema = z.object({}).strict();
+
+export const ApoyoLaboralPreparadorSchema = z.object({}).strict();
+
+export const ApoyoLaboralRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  puesto: z.string(),
+  actor_social_id: z.string().nullable(),
+  estado: ApoyoLaboralEstadoSchema,
+  revision_estado: z.enum(['sin_revision', 'vigente', 'vencida']),
+  ultima_revision_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const ApoyoLaboralCoberturaResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    por_nodo: z.array(z.object({
+      nodo_key: ActorSocialNodoSchema,
+      inserciones: z.number(),
+      por_estado: z.record(z.string(), z.number()).nullable(), // null = insuficiente (k≥5 ADR-069)
+      revision_vencidas: z.number().nullable(), // null = insuficiente (k≥5 ADR-069)
+    })),
+    insuficiente_datos: z.number(), // nodos con < 5 inserciones
+  }),
+});
+
+export type ApoyoLaboralEstado = z.infer<typeof ApoyoLaboralEstadoSchema>;
+export type ApoyoLaboralAlta = z.infer<typeof ApoyoLaboralAltaSchema>;
+export type ApoyoLaboralEstadoCambio = z.infer<typeof ApoyoLaboralEstadoCambioSchema>;
+export type ApoyoLaboralRow = z.infer<typeof ApoyoLaboralRowSchema>;
+export type ApoyoLaboralCoberturaResponse = z.infer<typeof ApoyoLaboralCoberturaResponseSchema>;

@@ -1690,3 +1690,33 @@ model destrezas_intercambio {
   @@index([estado])
   @@map("destrezas_intercambio")
 }
+
+
+// Plataforma Social León XIV — M5-S2 (#496, épica #459): apoyo_laboral —
+// empleo con apoyo (patrón Ayho/ONCE, ADR-059): el ciclo lo declara y mueve
+// la PROPIA persona con sesión (autodeterminación); matriz CERRADA
+// ofrecida → en_prueba → acompañada → consolidada, con con_apoyos_permanentes
+// como FINAL DIGNO desde acompañada (el apoyo se sostiene, no se retira —
+// R15). El preparador laboral (extensión referentes R9/D4) acompaña y valida
+// revisiones, NUNCA decide el estado. Revisiones cada 30 días (espejo M4):
+// la vencida se COMPUTA en lectura y se expone (ADR-038). Tabla NACE VACÍA
+// (R15).
+model apoyo_laborales {
+  id                String    @id @default(cuid())
+  nodo_key          String    @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key       String?   @map("subnodo_key")
+  puesto            String    @map("puesto") // texto anti-PII (compuerta en la ruta, ADR-027)
+  actor_social_id   String?   @map("actor_social_id") // empleador organizacional opcional — JAMÁS persona (ADR-041); sin FK cross-dominio (ECO-1)
+  estado            String    @default("ofrecida") @map("estado") // ApoyoLaboralEstadoSchema — nace 'ofrecida' (R15)
+  preparador_hash   String?   @map("preparador_hash") // pseudónimo sha32 del preparador laboral — acompaña, jamás decide; sin FK (ECO-1)
+  ultima_revision_at DateTime? @map("ultima_revision_at") // revisión periódica (30 días, espejo M4); null = sin revisión — visible (R15)
+  titular_hash      String    @map("titular_hash") // pseudónimo sha32 de la persona — sin PII, sin FK (ECO-1); JAMÁS expuesto en lectura pública
+  created_by_hash   String    @map("created_by_hash") // pseudónimo sha32 de quien declara — sin PII
+  hash              String    @unique @map("hash") // idempotencia sha256 (titular|puesto|nodo)
+  created_at        DateTime  @default(now()) @map("created_at")
+  updated_at        DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("apoyo_laborales")
+}
