@@ -1,4 +1,4 @@
-import { z } from "zod";
+successfully downloaded text file (SHA: 5cbfc65c786c5c60dd89a384e896784fd53e1f79)import { z } from "zod";
 
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
@@ -2420,3 +2420,6 @@ export type SaludPar = z.infer<typeof SaludParSchema>;
 export type SaludNodo = z.infer<typeof SaludNodoSchema>;
 export type SaludCatalogoResponse = z.infer<typeof SaludCatalogoResponseSchema>;
 export type SaludAgregadoRow = z.infer<typeof SaludAgregadoRowSchema>;
+
+// Plataforma Social León XIV — dominio social (ECO-1, épica #459, Fase 1)
+export * from './social.js';

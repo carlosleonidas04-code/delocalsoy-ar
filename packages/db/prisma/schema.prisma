@@ -1,4 +1,4 @@
-// DELocalSoy.AR — núcleo Track A v7.1
+successfully downloaded text file (SHA: 896b606465d72746b3f9f6a94c24002d26af9fd8)// DELocalSoy.AR — núcleo Track A v7.1
 // Convenciones: ids `cuid`, columnas mapeadas a snake_case con @map(),
 // `events_raw` con hash único para idempotencia.
 //
@@ -1273,4 +1273,46 @@ model convenio_referencias {
 
   @@index([convenio_id])
   @@map("convenio_referencias")
+}
+
+// ─── Plataforma Social León XIV — M0-S1 (#482, épica #459) ──────────────────
+// actores_sociales de primera clase (ADR-041/D1): organizaciones, instituciones,
+// cooperativas y personas (pseudónimas). NACE VACÍA (R15): 0 filas hasta alta
+// real con evidencia. Sin FKs cross-dominio: created_by_hash es pseudónimo
+// sha256(32), jamás FK a usuarios (ECO-1 / ADR-027 Ley 25.326).
+model actores_sociales {
+  id              String   @id @default(cuid())
+  tipo            String   @map("tipo") // ActorSocialTipoSchema: organizacion | institucion | cooperativa | persona
+  nombre_publico  String?  @map("nombre_publico") // SOLO no-personas (ADR-041: persona = pseudónimo)
+  nodo_key        String   @map("nodo_key") // ActorSocialNodoSchema: capital | caucete | iglesia
+  subnodo_key     String?  @map("subnodo_key")
+  descripcion     String?  @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  verificacion    String   @default("declarado") @map("verificacion") // ActorSocialVerificacionSchema: declarado | validado_por_referente — nace declarado (R15)
+  origen          String   @default("alta_directa") @map("origen") // ActorSocialOrigenSchema: alta_directa | promovido_bloque9
+  created_by_hash String   @map("created_by_hash") // pseudónimo sha32 del usuario — sin PII
+  hash            String   @unique @map("hash") // idempotencia del alta sha256 (payload|autor)
+  created_at      DateTime @default(now()) @map("created_at")
+  updated_at      DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([tipo])
+  @@map("actores_sociales")
+}
+
+// hogares SIN geometría exacta (ADR-042/D2): jamás lat/lng — solo ubicación
+// textual del vocabulario de zonas. Lectura pública SOLO agregada k-anónima
+// (ADR-069: gate ≥5); el domicilio individual no se lista jamás.
+model hogares {
+  id                   String   @id @default(cuid())
+  nodo_key             String   @map("nodo_key") // ActorSocialNodoSchema: capital | caucete | iglesia
+  subnodo_key          String?  @map("subnodo_key")
+  ubicacion_referencia String?  @map("ubicacion_referencia") // zona textual — SIN coordenadas jamás
+  composicion          Json?    @map("composicion") // composición agregada sin PII (rangos, no valores exactos)
+  created_by_hash      String   @map("created_by_hash") // pseudónimo sha32 del usuario — sin PII
+  hash                 String   @unique @map("hash") // idempotencia del alta sha256 (payload|autor)
+  created_at           DateTime @default(now()) @map("created_at")
+  updated_at           DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@map("hogares")
 }
