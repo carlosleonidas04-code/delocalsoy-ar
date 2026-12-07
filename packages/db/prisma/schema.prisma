@@ -1622,7 +1622,7 @@ model capacidad_perfiles {
   descripcion         String?  @map("descripcion") // texto anti-PII (compuerta en la ruta, ADR-027)
   estado              String   @default("activo") @map("estado") // CapacidadPerfilEstadoSchema: activo | pausado
   cud_referencia_id   String?  @map("cud_referencia_id") // referencias_externas.id — opt-in, sin FK (ECO-1); JAMÁS expuesto (ni siquiera al agregado)
-  titular_hash        String   @map("titular_hash") // pseudónimo sha32 del titular — sin PII, sin FK (ECO-1)
+  titular_hash        String   @unique @map("titular_hash") // pseudónimo sha32 del titular — sin PII, sin FK (ECO-1); ÚNICO: un perfil por persona (ADR-058)
   created_by_hash     String   @map("created_by_hash") // pseudónimo sha32 de quien declara — sin PII
   hash                String   @unique @map("hash") // idempotencia sha256 (un perfil por persona)
   created_at          DateTime @default(now()) @map("created_at")

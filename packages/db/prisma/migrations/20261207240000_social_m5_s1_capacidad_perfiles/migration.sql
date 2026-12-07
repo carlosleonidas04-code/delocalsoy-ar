@@ -26,5 +26,6 @@ CREATE TABLE "capacidad_perfiles" (
 );
 
 CREATE UNIQUE INDEX "capacidad_perfiles_hash_key" ON "capacidad_perfiles"("hash");
+CREATE UNIQUE INDEX "capacidad_perfiles_titular_hash_key" ON "capacidad_perfiles"("titular_hash");
 CREATE INDEX "capacidad_perfiles_nodo_key_idx" ON "capacidad_perfiles"("nodo_key");
 CREATE INDEX "capacidad_perfiles_estado_idx" ON "capacidad_perfiles"("estado");
