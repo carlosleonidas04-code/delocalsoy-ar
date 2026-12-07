@@ -67,6 +67,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `social.actor_declarado` | actores_sociales | M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-041) | main |
 | `social.hogar_declarado` | hogares | M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-042) | main |
 | `referente.ratificado` | referentes | M0-S2 (#483, épica #459 Plataforma Social León XIV — ADR-044) | main |
+| `social.referencia_enlazada` | referencias_externas | M0-S3 (#484, épica #459 Plataforma Social León XIV — ADR-043) | main |
 
 ## Regla
 
