@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { CuidadoPerfilAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema } from '@delocalsoy/contracts';
+import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -400,6 +400,143 @@ router.post('/ofertas/:id/estado', requireJwt, async (req: Request, res: Respons
   } catch (err) {
     console.error('[cuidados] estado oferta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al actualizar el estado de la oferta' });
+  }
+});
+
+
+// ─── M4-S3 (#490, épica #459): cuidado_demandas (ADR-051/D11, CDPD art.12) ───
+// POST /demandas          — declaración con sesión: consentimiento_confirmado
+//                           LITERAL true (la persona declara SU propia
+//                           necesidad, con apoyo si lo necesita); anti-PII
+//                           sin eco; idempotencia sha256 → 409; sello
+//                           social.cuidado_demanda_declarada + rollback.
+// GET  /demandas/agregado — público SOLO agregado k-anónimo (ADR-069, k≥5):
+//                           por categoría y por nodo, con gate honesto
+//                           (k<5 → suficiente:false y SIN parciales).
+//                           JAMÁS listado individual: no existe GET
+//                           /demandas ni ficha por id (visibilidad
+//                           restringida — CDPD art.12).
+
+type DemandaRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  categoria: string;
+  modalidad: string | null;
+  consentimiento_confirmado: boolean;
+  descripcion: string | null;
+  created_by_hash: string;
+  created_at: Date;
+};
+
+router.post('/demandas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof CuidadoDemandaAltaSchema>;
+  try {
+    parsed = CuidadoDemandaAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos: el consentimiento confirmado es obligatorio (CDPD art.12)', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    const hash = createHash('sha256')
+      .update(
+        'social.cuidado_demanda_declarada|' +
+          JSON.stringify({
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            categoria: parsed.categoria,
+            modalidad: parsed.modalidad ?? null,
+            consentimiento_confirmado: true,
+            descripcion: parsed.descripcion ?? null,
+          }) +
+          '|' +
+          autor,
+      )
+      .digest('hex');
+
+    const demanda = (await prisma.cuidado_demandas.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        categoria: parsed.categoria,
+        modalidad: parsed.modalidad ?? null,
+        consentimiento_confirmado: true,
+        descripcion: parsed.descripcion ?? null,
+        created_by_hash: autor,
+        hash,
+      },
+    })) as DemandaRow;
+
+    const occurredAt = new Date();
+    const payloadSello = { demanda_id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, created_by_hash: autor };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.cuidado_demanda_declarada',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.cuidado_demanda_declarada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_demandas.delete({ where: { id: demanda.id } }).catch(() => undefined);
+      console.error('[cuidados] sello alta demanda:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la declaración de demanda de cuidado' });
+      return;
+    }
+
+    res.status(201).json({ success: true, data: { id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, consentimiento_confirmado: true } });
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'la declaración ya fue registrada (idempotencia sha256)' });
+      return;
+    }
+    console.error('[cuidados] alta demanda:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al registrar la demanda de cuidado' });
+  }
+});
+
+// GET /demandas/agregado — público, SOLO k-anónimo (ADR-069, k≥5). Con k<5
+// responde honesto (suficiente:false, sin parciales) — jamás una lista vacía
+// que parezca dato.
+router.get('/demandas/agregado', async (req: Request, res: Response) => {
+  try {
+    const where: Record<string, unknown> = {};
+    if (typeof req.query.nodo === 'string' && req.query.nodo) where.nodo_key = req.query.nodo;
+    if (typeof req.query.categoria === 'string' && req.query.categoria) where.categoria = req.query.categoria;
+    if (typeof req.query.subnodo === 'string' && req.query.subnodo) where.subnodo_key = req.query.subnodo;
+    const k = await prisma.cuidado_demandas.count({ where });
+    if (k < 5) {
+      res.json({ success: true, data: { k, suficiente: false, por_categoria: [], por_nodo: [] } });
+      return;
+    }
+    const porCategoria = (await prisma.cuidado_demandas.groupBy({ by: ['categoria'], _count: { _all: true }, where })) as Array<{ categoria: string; _count: { _all: number } }>;
+    const porNodo = (await prisma.cuidado_demandas.groupBy({ by: ['nodo_key'], _count: { _all: true }, where })) as Array<{ nodo_key: string; _count: { _all: number } }>;
+    res.json({
+      success: true,
+      data: {
+        k,
+        suficiente: true,
+        por_categoria: porCategoria.map((g) => ({ categoria: g.categoria, count: g._count._all })),
+        por_nodo: porNodo.map((g) => ({ nodo_key: g.nodo_key, count: g._count._all })),
+      },
+    });
+  } catch (err) {
+    console.error('[cuidados] agregado demandas:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al calcular el agregado de demandas' });
   }
 });
 

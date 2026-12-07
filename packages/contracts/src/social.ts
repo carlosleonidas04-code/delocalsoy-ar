@@ -354,3 +354,32 @@ export type CuidadoOfertaModalidad = z.infer<typeof CuidadoOfertaModalidadSchema
 export type CuidadoOfertaEstado = z.infer<typeof CuidadoOfertaEstadoSchema>;
 export type CuidadoOfertaAlta = z.infer<typeof CuidadoOfertaAltaSchema>;
 export type CuidadoOfertaRow = z.infer<typeof CuidadoOfertaRowSchema>;
+
+
+// M4-S3 (#490): cuidado_demandas (ADR-051/D11, CDPD art.12) — la persona
+// declara SU propia necesidad de cuidado, con apoyo si lo necesita:
+// consentimiento_confirmado debe ser LITERAL true (el contrato rechaza
+// false/ausente por construcción). Visibilidad restringida: NO existe
+// listado ni ficha individual — solo agregado k-anónimo (ADR-069, k≥5) por
+// categoría y nodo. Anti-PII en todo el payload (Ley 25.326/ADR-027).
+
+export const CuidadoDemandaAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    categoria: CategoriaApoyoSchema,
+    modalidad: z.string().min(2).max(60).optional(),
+    consentimiento_confirmado: z.literal(true),
+    descripcion: z.string().max(500).optional(),
+  })
+  .strict();
+
+export const CuidadoDemandaAgregadoResponseSchema = z.object({
+  k: z.number().int().nonnegative(),
+  suficiente: z.boolean(),
+  por_categoria: z.array(z.object({ categoria: CategoriaApoyoSchema, count: z.number().int() })),
+  por_nodo: z.array(z.object({ nodo_key: ActorSocialNodoSchema, count: z.number().int() })),
+});
+
+export type CuidadoDemandaAlta = z.infer<typeof CuidadoDemandaAltaSchema>;
+export type CuidadoDemandaAgregadoResponse = z.infer<typeof CuidadoDemandaAgregadoResponseSchema>;

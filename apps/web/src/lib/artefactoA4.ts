@@ -780,6 +780,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'social.perfil_cuidados_declarado', dominio: 'cuidado_perfiles', origen: 'M4-S1 (#491, épica #459 Plataforma Social León XIV — ADR-050/051)' },
   { sello: 'social.cuidado_oferta_publicada', dominio: 'cuidado_ofertas', origen: 'M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12)' },
   { sello: 'social.cuidado_oferta_estado', dominio: 'cuidado_ofertas', origen: 'M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12)' },
+  { sello: 'social.cuidado_demanda_declarada', dominio: 'cuidado_demandas', origen: 'M4-S3 (#490, épica #459 Plataforma Social León XIV — ADR-051/CDPD art.12)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
