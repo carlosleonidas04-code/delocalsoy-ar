@@ -669,3 +669,73 @@ export type ReciprocidadSumideroEstadoCambio = z.infer<typeof ReciprocidadSumide
 export type ReciprocidadSumidero = z.infer<typeof ReciprocidadSumideroSchema>;
 export type ReciprocidadSumiderosCoberturaSubnodo = z.infer<typeof ReciprocidadSumiderosCoberturaSubnodoSchema>;
 export type ReciprocidadSumiderosCobertura = z.infer<typeof ReciprocidadSumiderosCoberturaSchema>
+
+// ─── M3-S5 (#494, épica #459): comision_emisora (ADR-057) ───
+// Comisión emisora comunitaria por nodo con mandato ratificado por la DH
+// (extensión D4): gobernanza EJECUTORA, nunca legisladora paralela (M7).
+// Resoluciones numeradas y selladas sin PII; los saldos individuales JAMÁS
+// se tocan desde aquí (el ledger de reciprocidad es la única fuente de
+// verdad del saldo). El mandato nace pendiente_ratificacion: la firma real
+// es acto de la DH (ADR-031/044, patrón referentes); la plataforma registra
+// el acto, no lo sustituye. Sin mandato RATIFICADO no hay resolución (409).
+// Nota C14: cuando las ofertas M4 ganen modo: reciprocidad, su liquidación
+// en horas entra por el ledger de reciprocidad (una hora = una hora).
+
+export const ComisionDocumentoTipoSchema = z.enum(['mandato', 'resolucion']);
+
+export const ComisionMandatoEstadoSchema = z.enum(['pendiente_ratificacion', 'ratificado', 'derogado']);
+
+export const ComisionResolucionEstadoSchema = z.enum(['vigente', 'derogada']);
+
+export const ComisionMandatoAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(4).max(160),
+    contenido: z.string().max(2000).optional(),
+  })
+  .strict();
+
+export const ComisionResolucionAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(4).max(160),
+    contenido: z.string().min(4).max(2000),
+  })
+  .strict();
+
+export const ComisionDerogacionSchema = z
+  .object({
+    motivo: z.string().min(4).max(300),
+  })
+  .strict();
+
+export const ComisionDocumentoSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  tipo: ComisionDocumentoTipoSchema,
+  numero: z.number().int().positive().nullable(),
+  titulo: z.string(),
+  contenido: z.string().nullable(),
+  estado: z.string(),
+  ratificado_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const ComisionCoberturaNodoSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  mandato: z.enum(['sin_mandato', 'pendiente_ratificacion', 'ratificado']),
+  resoluciones_vigentes: z.number().int().nonnegative(),
+  puede_emitir_resoluciones: z.boolean(),
+});
+
+export const ComisionCoberturaSchema = z.object({
+  nodos: z.array(ComisionCoberturaNodoSchema),
+});
+
+export type ComisionDocumentoTipo = z.infer<typeof ComisionDocumentoTipoSchema>;
+export type ComisionMandatoAlta = z.infer<typeof ComisionMandatoAltaSchema>;
+export type ComisionResolucionAlta = z.infer<typeof ComisionResolucionAltaSchema>;
+export type ComisionDerogacion = z.infer<typeof ComisionDerogacionSchema>;
+export type ComisionDocumento = z.infer<typeof ComisionDocumentoSchema>;
+export type ComisionCoberturaNodo = z.infer<typeof ComisionCoberturaNodoSchema>;
+export type ComisionCobertura = z.infer<typeof ComisionCoberturaSchema>

@@ -791,6 +791,10 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'reciprocidad.gasto_rechazado', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
   { sello: 'reciprocidad.sumidero_publicado', dominio: 'tiempo_sumideros', origen: 'M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13)' },
   { sello: 'reciprocidad.sumidero_estado', dominio: 'tiempo_sumideros', origen: 'M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13)' },
+  { sello: 'comision.mandato_registrado', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
+  { sello: 'comision.mandato_ratificado', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
+  { sello: 'comision.resolucion_registrada', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
+  { sello: 'comision.resolucion_derogada', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

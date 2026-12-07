@@ -84,6 +84,10 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `reciprocidad.gasto_rechazado` | tiempo_gastos | M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056) | main |
 | `reciprocidad.sumidero_publicado` | tiempo_sumideros | M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13) | main |
 | `reciprocidad.sumidero_estado` | tiempo_sumideros | M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13) | main |
+| `comision.mandato_registrado` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
+| `comision.mandato_ratificado` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
+| `comision.resolucion_registrada` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
+| `comision.resolucion_derogada` | comision_emisoras | M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057) | main |
 
 ## Regla
 
