@@ -254,7 +254,7 @@ export const TIPOS_MARKETPLACE: TipoMarketplace[] = [
     rol: 'Anti-patrón: plataforma pública como marketplace',
     descripcion: 'Un marketplace de la plataforma cobraría comisión, redistribuiría demanda y rankearía comercios.',
     ventajas: [],
-    limite: 'Rechazado por diseño: la plataforma documenta el canal, jamás lo opera (LIMITE_DE_ROL; sin comisión, sin ranking, sin reputación).',
+    limite: 'Rechazado por diseño: la plataforma documenta el canal, jamás lo opera (LIMITE_DE_ROL; no cobra comisión, sin ranking, sin reputación).',
     estado: 'referencia_teorica',
   },
 ];
