@@ -55,6 +55,7 @@ type TallerRow = {
   plan_declarado_at: Date | null;
   estado: string;
   referencia_externa_id: string | null;
+  created_by_hash: string;
   created_at: Date;
 };
 
