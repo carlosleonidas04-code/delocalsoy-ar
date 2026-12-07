@@ -784,6 +784,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'social.vinculo_propuesto', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
   { sello: 'social.vinculo_aceptado', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
   { sello: 'social.vinculo_evaluado', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
+  { sello: 'reciprocidad.acreditacion_registrada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
+  { sello: 'reciprocidad.acreditacion_rechazada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

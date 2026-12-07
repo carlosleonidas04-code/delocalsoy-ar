@@ -31,6 +31,7 @@ import hogaresRouter from './routes/hogares.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
 import cuidadosRouter from './routes/cuidados.js';
+import reciprocidadRouter from './routes/reciprocidad.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -366,6 +367,20 @@ export function createApp(): Express {
   // ADR-069 — debajo, insuficiente_datos; null ≠ 0 R15). El perfil individual
   // JAMÁS se lista. La tabla NACE VACÍA (R15).
   app.use('/api/cuidados', cuidadosRouter);
+
+  // Dominio: reciprocidad — M3-S1 (#493, épica #459): ADR-054 (fase 1 banco de
+  // tiempo puro; mutual_credit=false, fase 2 congelada) + ADR-055 (emisión
+  // SOLO contra actividad verificada: enum cerrado con evidencia obligatoria
+  // a nivel contrato; hoy cuidado_vinculo activo con revisión a 30 días
+  // vigente). Ledger INMUTABLE append-only con hash chain (ECO-9); el
+  // rechazo NO se oculta: fila con motivo visible (R15). POST
+  // /api/reciprocidad/acreditaciones con sesión (anti-PII sin eco,
+  // idempotencia sha256 → 409, sellos reciprocidad.acreditacion_registrada /
+  // reciprocidad.acreditacion_rechazada SIN PII con rollback R4/R15); GET
+  // /acreditaciones/mias (solo el titular) + GET /ledger/verificacion
+  // público (integridad del eslabonado sin filas de personas). Una hora =
+  // una hora. La tabla NACE VACÍA (R15).
+  app.use('/api/reciprocidad', reciprocidadRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
