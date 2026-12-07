@@ -132,7 +132,7 @@ describe('MV-R1 módulo M-MV (épica #842)', () => {
     ];
     for (const estructura of ESTRUCTURAS) {
       for (const entrada of estructura) {
-        for (const clave of Object.keys(entrada as Record<string, unknown>)) {
+        for (const clave of Object.keys(entrada as unknown as Record<string, unknown>)) {
           expect(clavesProhibidas).not.toContain(clave);
         }
       }
