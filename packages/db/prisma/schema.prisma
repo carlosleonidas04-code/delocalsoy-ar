@@ -1473,3 +1473,33 @@ model cuidado_demandas {
   @@index([categoria])
   @@map("cuidado_demandas")
 }
+
+
+// Plataforma Social León XIV — M4-S4 (#488, épica #459): cuidado_vinculos
+// (ADR-053): nace 'propuesto'; SOLO se activa con doble aceptación bilateral
+// real (aceptado_por_hash ≠ propuesto_por_hash — corrige el hallazgo de
+// conexiones M1-S1). Revisión declarada cada 30 días (proxima_revision_at) +
+// evaluación participativa de la persona cuidada (CDPD art.12). Referencias
+// lógicas a cuidado_ofertas / cuidado_demandas, sin FKs (ECO-1); sin PII.
+model cuidado_vinculos {
+  id                       String   @id @default(cuid())
+  oferta_id                String   @map("oferta_id") // cuidado_ofertas.id — referencia lógica, sin FK (ECO-1)
+  demanda_id               String   @map("demanda_id") // cuidado_demandas.id — referencia lógica, sin FK (ECO-1)
+  nodo_key                 String   @map("nodo_key") // capital | caucete | iglesia
+  estado                   String   @default("propuesto") @map("estado") // propuesto | activo | cerrado — nace propuesto (R15)
+  propuesto_por_hash       String   @map("propuesto_por_hash") // pseudónimo sha32 de quien propone
+  aceptado_por_hash        String?  @map("aceptado_por_hash") // pseudónimo de quien acepta — DEBE ser distinto (bilateral real)
+  proxima_revision_at      DateTime? @map("proxima_revision_at") // revisión declarada cada 30 días desde la aceptación/evaluación
+  evaluacion_participativa String?  @map("evaluacion_participativa") // evaluación participativa de la persona cuidada (texto anti-PII)
+  evaluacion_at            DateTime? @map("evaluacion_at")
+  created_by_hash          String   @map("created_by_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                     String   @unique @map("hash") // idempotencia sha256 (oferta|demanda)
+  created_at               DateTime @default(now()) @map("created_at")
+  updated_at               DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@index([oferta_id])
+  @@index([demanda_id])
+  @@map("cuidado_vinculos")
+}

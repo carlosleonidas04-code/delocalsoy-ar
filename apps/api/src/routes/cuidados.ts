@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema } from '@delocalsoy/contracts';
+import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema, VinculoEvaluacionSchema, VinculoPropuestaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -537,6 +537,219 @@ router.get('/demandas/agregado', async (req: Request, res: Response) => {
   } catch (err) {
     console.error('[cuidados] agregado demandas:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al calcular el agregado de demandas' });
+  }
+});
+
+
+// ─── M4-S4 (#488, épica #459): cuidado_vinculos (ADR-053) ───
+// POST /vinculos            — propuesta con sesión entre una oferta federada y
+//                             una demanda declarada del MISMO nodo; nace
+//                             'propuesto'; idempotencia sha256 → 409; sello
+//                             social.vinculo_propuesto + rollback.
+// POST /vinculos/:id/aceptacion — DOBLE ACEPTACIÓN BILATERAL REAL: quien
+//                             acepta debe ser OTRA parte (hash distinto → 409
+//                             si es el mismo que propuso: corrige el hallazgo
+//                             de conexiones M1-S1). Al aceptar: estado
+//                             'activo' + revisión declarada a 30 días; sello
+//                             social.vinculo_aceptado + rollback.
+// POST /vinculos/:id/evaluacion — evaluación participativa de la persona
+//                             cuidada (CDPD art.12), con sesión y anti-PII
+//                             sin eco; reprograma la revisión a 30 días;
+//                             sello social.vinculo_evaluado + rollback.
+
+function filaVinculo(v: {
+  id: string; oferta_id: string; demanda_id: string; nodo_key: string; estado: string;
+  proxima_revision_at: Date | null; evaluacion_participativa: string | null; evaluacion_at: Date | null; created_at: Date;
+}) {
+  return {
+    id: v.id,
+    oferta_id: v.oferta_id,
+    demanda_id: v.demanda_id,
+    nodo_key: v.nodo_key,
+    estado: v.estado,
+    proxima_revision_at: v.proxima_revision_at,
+    tiene_evaluacion: v.evaluacion_participativa !== null,
+    evaluacion_at: v.evaluacion_at,
+    created_at: v.created_at,
+  };
+}
+
+const TREINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
+
+router.post('/vinculos', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VinculoPropuestaSchema>;
+  try {
+    parsed = VinculoPropuestaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  try {
+    const oferta = await prisma.cuidado_ofertas.findUnique({ where: { id: parsed.oferta_id } });
+    if (!oferta) {
+      res.status(404).json({ success: false, error: 'oferta inexistente' });
+      return;
+    }
+    const demanda = await prisma.cuidado_demandas.findUnique({ where: { id: parsed.demanda_id } });
+    if (!demanda) {
+      res.status(404).json({ success: false, error: 'demanda inexistente' });
+      return;
+    }
+    if (oferta.nodo_key !== demanda.nodo_key) {
+      res.status(400).json({ success: false, error: 'el vínculo se propone entre oferta y demanda del mismo nodo' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    const hash = createHash('sha256').update('social.vinculo_propuesto|' + parsed.oferta_id + '|' + parsed.demanda_id).digest('hex');
+    const vinculo = await prisma.cuidado_vinculos.create({
+      data: {
+        oferta_id: oferta.id,
+        demanda_id: demanda.id,
+        nodo_key: oferta.nodo_key,
+        estado: 'propuesto',
+        propuesto_por_hash: autor,
+        created_by_hash: autor,
+        hash,
+      },
+    });
+    const occurredAt = new Date();
+    const payloadSello = { vinculo_id: vinculo.id, oferta_id: oferta.id, demanda_id: demanda.id, nodo_key: oferta.nodo_key, propuesto_por_hash: autor };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.vinculo_propuesto',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.vinculo_propuesto|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_vinculos.delete({ where: { id: vinculo.id } }).catch(() => undefined);
+      console.error('[cuidados] sello propuesta vínculo:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la propuesta de vínculo' });
+      return;
+    }
+    res.status(201).json({ success: true, data: filaVinculo(vinculo as never) });
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'el vínculo ya fue propuesto (idempotencia sha256)' });
+      return;
+    }
+    console.error('[cuidados] propuesta vínculo:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al proponer el vínculo de cuidado' });
+  }
+});
+
+router.post('/vinculos/:id/aceptacion', requireJwt, async (req: Request, res: Response) => {
+  try {
+    const v = await prisma.cuidado_vinculos.findUnique({ where: { id: String(req.params.id) } });
+    if (!v) {
+      res.status(404).json({ success: false, error: 'vínculo inexistente' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    if (v.estado !== 'propuesto') {
+      res.status(409).json({ success: false, error: 'el vínculo ya fue aceptado o cerrado' });
+      return;
+    }
+    if (v.propuesto_por_hash === autor) {
+      res.status(409).json({ success: false, error: 'la doble aceptación debe ser de OTRA parte: quien propuso no puede aceptar su propia propuesta (bilateral real, ADR-053)' });
+      return;
+    }
+    const ahora = new Date();
+    const revision = new Date(ahora.getTime() + TREINTA_DIAS_MS);
+    const actualizado = await prisma.cuidado_vinculos.update({
+      where: { id: v.id },
+      data: { estado: 'activo', aceptado_por_hash: autor, proxima_revision_at: revision },
+    });
+    const occurredAt = new Date();
+    const payloadSello = { vinculo_id: v.id, aceptado_por_hash: autor, proxima_revision_at: revision.toISOString() };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.vinculo_aceptado',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.vinculo_aceptado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_vinculos.update({ where: { id: v.id }, data: { estado: 'propuesto', aceptado_por_hash: null, proxima_revision_at: null } }).catch(() => undefined);
+      console.error('[cuidados] sello aceptación vínculo:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la aceptación del vínculo' });
+      return;
+    }
+    res.json({ success: true, data: filaVinculo(actualizado as never) });
+  } catch (err) {
+    console.error('[cuidados] aceptación vínculo:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al aceptar el vínculo de cuidado' });
+  }
+});
+
+router.post('/vinculos/:id/evaluacion', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VinculoEvaluacionSchema>;
+  try {
+    parsed = VinculoEvaluacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(parsed.evaluacion);
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const v = await prisma.cuidado_vinculos.findUnique({ where: { id: String(req.params.id) } });
+    if (!v) {
+      res.status(404).json({ success: false, error: 'vínculo inexistente' });
+      return;
+    }
+    if (v.estado !== 'activo') {
+      res.status(409).json({ success: false, error: 'solo se evalúa un vínculo activo' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    const ahora = new Date();
+    const revision = new Date(ahora.getTime() + TREINTA_DIAS_MS);
+    const previa = { evaluacion_participativa: v.evaluacion_participativa, evaluacion_at: v.evaluacion_at, proxima_revision_at: v.proxima_revision_at };
+    const actualizado = await prisma.cuidado_vinculos.update({
+      where: { id: v.id },
+      data: { evaluacion_participativa: parsed.evaluacion, evaluacion_at: ahora, proxima_revision_at: revision },
+    });
+    const occurredAt = new Date();
+    const payloadSello = { vinculo_id: v.id, evaluado_por_hash: autor, evaluacion_at: ahora.toISOString(), proxima_revision_at: revision.toISOString() };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.vinculo_evaluado',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.vinculo_evaluado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_vinculos.update({ where: { id: v.id }, data: previa }).catch(() => undefined);
+      console.error('[cuidados] sello evaluación vínculo:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la evaluación del vínculo' });
+      return;
+    }
+    res.json({ success: true, data: filaVinculo(actualizado as never), evaluado_por_hash: autor, created_by_hash_evaluador: autor, _meta: { revisado: true } });
+  } catch (err) {
+    console.error('[cuidados] evaluación vínculo:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al evaluar el vínculo de cuidado' });
   }
 });
 

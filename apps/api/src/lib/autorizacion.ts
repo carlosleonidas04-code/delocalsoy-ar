@@ -40,7 +40,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'conexiones.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)
   { archivo: 'comunicacion.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'convenios.ts', rutas: 5, jwtRefs: 3, roles: ['admin'] },
-  { archivo: 'cuidados.ts', rutas: 8, jwtRefs: 5, roles: [] }, // M4-S1 #491 (perfil funcional, ADR-050/051) + M4-S2 #489 (ofertas federadas, ADR-052) + M4-S3 #490 (demandas, ADR-051/CDPD art.12: consentimiento literal true, JAMÁS listado individual): escrituras con sesión (anti-PII sin eco, idempotencia → 409, estado SOLO quien publicó), lecturas públicas honestas (agregado k≥5 ADR-069, cronológico anti-ranking)
+  { archivo: 'cuidados.ts', rutas: 11, jwtRefs: 8, roles: [] }, // M4-S1 #491 (perfil funcional, ADR-050/051) + M4-S2 #489 (ofertas federadas, ADR-052) + M4-S3 #490 (demandas, ADR-051/CDPD art.12) + M4-S4 #488 (vínculos, ADR-053: doble aceptación bilateral real — quien acepta jamás es quien propuso, revisión declarada a 30 días, evaluación participativa): escrituras con sesión (anti-PII sin eco, idempotencia → 409, estado SOLO quien publicó), lecturas públicas honestas (agregado k≥5 ADR-069, cronológico anti-ranking)
   { archivo: 'corredores.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'curricular.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'events.ts', rutas: 1, jwtRefs: 0, roles: [] },
