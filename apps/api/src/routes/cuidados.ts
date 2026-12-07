@@ -823,7 +823,7 @@ router.post('/indice/recompute', requireJwt, async (req: Request, res: Response)
 // GET /indice — público. Cartografía agregada honesta por nodo, sin geometría.
 router.get('/indice', async (req: Request, res: Response) => {
   try {
-    const snaps = await prisma.kpi_snapshots.findMany({ where: { kpi_key: KPI_INDICE_ACOGIDA } });
+    const snaps = (await prisma.kpi_snapshots.findMany({ where: { kpi_key: KPI_INDICE_ACOGIDA } })) as Array<{ nodo_key: string; valor: number | null; detalles: unknown }>;
     const nodos = snaps.map((s) => {
       const d = (s.detalles ?? {}) as { k?: number; suficiente?: boolean; subindicadores?: unknown[] };
       return {
