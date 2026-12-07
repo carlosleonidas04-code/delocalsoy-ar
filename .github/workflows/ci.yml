@@ -1,0 +1,305 @@
+name: CI
+
+# v18 (AUD-09, #104/#235/#354): pnpm install --frozen-lockfile en los 3 jobs
+# (build/test/vertical). Precondicion acreditada: pnpm-lock.yaml regenerado
+# contra main post-#353 por el workflow desechable lockfile-regen v4.1 (#350,
+# rama chore/lockfile-regenado, PR #354 mergeado) y verificado con
+# --frozen-lockfile dentro del mismo job. Con frozen-lockfile, un lockfile
+# desincronizado rompe el CI en lugar de mutarlo silenciosamente en cada run:
+# el lockfile pasa a ser evidencia versionada (R4) y los runs reproducibles
+# (R15). Este PR elimina ademas lockfile-regen-v4.yml (desechable, cumplio su
+# mision; su trigger pull_request forzaria un regen en cada PR).
+
+# v17 (PRE-ACT 2026-10-28): hardening de spending — concurrency con
+# cancel-in-progress (un push nuevo cancela el run obsoleto de la misma ref; en
+# main el arbol final queda verificado por el ultimo run — cada PR ya acredito
+# verde pre-merge), timeout-minutes por job (build 15 / test 25 / vertical 30 /
+# report 10 — el default de GitHub son 360 min por job: uno colgado = 6 horas
+# facturadas) y cache pnpm en los setup-node (sin redescargar dependencias).
+# Semantica de jobs SIN CAMBIOS (R4/R15): mismos pasos, mismos servicios,
+# misma evidencia. Sin path filters (ver docs/PRE_ACTIVACION_CI.md seccion 3).
+
+# v11: igual que v10 (version pnpm gobernada por packageManager; auto-report
+# como job separado tras concluir build). v11 amplía el tail del log
+# publicado a 20000 chars: los errores de tsc quedaban fuera del tail de 3500.
+# v12 (riesgos #59/#55): job `test` con PostGIS real — migraciones (db:deploy)
+# + suite vitest (EV-005 / R5 / contrato). El auto-report cubre build y test.
+# v13 (DEMO-2 #17): el job `test` ejecuta también la suite de apps/web
+# (contrato DataSource del demo territorial), sin PostGIS.
+# v14 (CORE-004 R4a, #87): servicio Redis real en el job `test` (ADR-032) —
+# el transporte Redis Streams se prueba contra instancia viva, no simulada (R5).
+# v15 (CORE-004 R4b, #87): suite de apps/worker contra el MISMO PostGIS +
+# Redis del job `test` — consumer group idempotente (ADR-032, R4b):
+# events_raw → event_projections exactamente una vez.
+# v16 (CORE-004 R6, #87 — EV-035): job `vertical` — flujo vertical completo
+# en entorno limpio: PostGIS + Redis reales, base vacía recién migrada (sin
+# seed) y DOS procesos reales en background (API + worker); el cliente E2E
+# `apps/api/scripts/flujo-vertical-e2e.ts` acredita la cadena completa en
+# cada PR (registro → JWT → alta → sello → stream → proyección → visible).
+# v17 (CORE-005 R6, #206 — EV-056): el mismo cliente E2E extiende la cadena al
+# ciclo completo del reporte (dominio CORE-005 R2–R5): alta → sello
+# reporte.recibido → stream → proyección del worker → duplicados sugeridos
+# por proximidad (ADR-039) → reintento idempotente → moderación del ciclo
+# con justificación pública (ADR-038) → sellos 1:1 → historial público →
+# suscripción /mios → lectura pública del nodo. El vocabulario (nodo +
+# categoría) se planta como fixture idempotente vía prisma — el entorno
+# sigue limpio (sin seed).
+
+# v19 (MARKET-CAP MK-3a, #428): auto-report tail 20000 → 60000 chars. En las
+# corridas fallidas del PR #428 el tail era consumido integro por el log del
+# contenedor de postgres que GitHub agrega al final del log del job (~25k
+# chars de initdb + mensajes del server): la salida real de vitest quedaba
+# fuera de la ventana y el auto-report no mostraba el fallo real (R4
+# ineficaz). 60000 < 65536 (limite de un comentario de issue). Sin cambios
+# de semantica de jobs (R4/R15): misma evidencia, ventana mas ancha.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  # v17 (PRE-ACT): un solo run vivo por ref; los obsoletos se cancelan.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Prisma exige la variable al generar; en CI no hay BD real, valor dummy.
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci?schema=public"
+    steps:
+      - uses: actions/checkout@v4
+      # version gobernada por packageManager (pnpm@9.0.0) en package.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          set -o pipefail
+          pnpm install --frozen-lockfile 2>&1 | tee install.log
+      - name: Prisma generate (EV-003)
+        run: |
+          set -o pipefail
+          pnpm --filter @delocalsoy/db db:generate 2>&1 | tee generate.log
+      - name: Build monorepo (EV-006)
+        run: |
+          set -o pipefail
+          pnpm turbo run build 2>&1 | tee build.log
+      - name: OP-R1 jerga y peso del chunk inicial (épica #724)
+        run: |
+          set -euo pipefail
+          CHUNK=$(ls apps/web/dist/assets/index-*.js 2>/dev/null | head -n 1 || true)
+          if [ -z "$CHUNK" ]; then
+            echo "No se encontró el chunk inicial apps/web/dist/assets/index-*.js"
+            ls apps/web/dist 2>/dev/null || true
+            exit 1
+          fi
+          KB_GZ=$(gzip -c "$CHUNK" | wc -c)
+          echo "Chunk inicial: $CHUNK"
+          echo "KB gz del chunk inicial: $KB_GZ"
+          echo "=== Inventario de jerga en el chunk inicial (INFORMATIVO: los artefactos A1-A4 y el DataSource sintético conservan códigos de contrato; limpieza = slice posterior) ==="
+          for s in 'HITUB' 'PostGIS' 'SHA-256' 'Ed25519' 'CORE-0' 'Track A' 'Sincronizar núcleo'; do
+            n=$(grep -o -F "$s" "$CHUNK" | wc -l || true)
+            echo "$s: $n"
+          done
+          echo "=== Superficie de producto (productoTexto + cabecera + qué es): GATE DURO ==="
+          for f in apps/web/src/lib/productoTexto.ts apps/web/src/components/TopBarHeader.tsx apps/web/src/components/InicioQueEs.tsx; do
+            for s in 'HITUB' 'PostGIS' 'SHA-256' 'Ed25519' 'CORE-0' 'Track A' 'Sincronizar núcleo'; do
+              if grep -q -F "$s" "$f"; then
+                echo "JERGA ENCONTRADA EN $f: $s"
+                exit 1
+              fi
+            done
+          done
+          echo "OK: la superficie de producto no contiene ninguna de las 7 cadenas prohibidas"
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: delocalsoy
+          POSTGRES_PASSWORD: delocalsoy
+          POSTGRES_DB: delocalsoy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U delocalsoy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          set -o pipefail
+          pnpm install --frozen-lockfile 2>&1 | tee install.log
+      - name: Prisma generate (EV-003)
+        run: |
+          set -o pipefail
+          pnpm --filter @delocalsoy/db db:generate 2>&1 | tee generate.log
+      - name: Migraciones versionadas (db:deploy — riesgo #55)
+        run: pnpm --filter @delocalsoy/db db:deploy
+      - name: Tests (EV-005 / R5 / contrato — riesgo #59)
+        run: pnpm --filter @delocalsoy/api test
+      - name: Tests web (DEMO-2 #17 — contrato DataSource)
+        run: pnpm --filter @delocalsoy/web test
+      - name: Tests worker (CORE-004 R4b — proyección idempotente ADR-032)
+        run: pnpm --filter @delocalsoy/worker test
+
+  vertical:
+    # v16 (CORE-004 R6, #87 — EV-035): flujo vertical completo en entorno
+    # limpio. PostGIS + Redis REALES como servicios, migraciones sobre base
+    # vacía (sin seed) y DOS procesos reales en background: la API
+    # (src/server.ts) y el worker (src/index.ts, WORKER_INTERVAL_MS=500).
+    # El cliente E2E recorre la cadena completa: registro → login JWT →
+    # POST /api/activos → sello en events_raw → referencia al stream →
+    # proyección del worker exactamente una vez → visible en el mapa
+    # público (R5: nada simulado — la salida real acredita, R4).
+    # v17 (CORE-005 R6, #206 — EV-056): el mismo cliente E2E acredita además
+    # el ciclo completo del reporte: alta ciudadana → sello reporte.recibido →
+    # stream → proyección → duplicado sugerido por proximidad con distancia_m
+    # (R5, ADR-039 — nada se fusiona) → reintento idempotente → moderación
+    # justificada del ciclo (ADR-038) → sellos 1:1 proyectados → historial
+    # público → /mios → lectura pública del nodo (fixture de vocabulario
+    # idempotente, sin seed).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: delocalsoy
+          POSTGRES_PASSWORD: delocalsoy
+          POSTGRES_DB: delocalsoy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U delocalsoy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+      JWT_SECRET: "ci-jwt-secret-flujo-vertical-r6"
+      PORT: "3000"
+      WORKER_INTERVAL_MS: "500"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          set -o pipefail
+          pnpm install --frozen-lockfile 2>&1 | tee install.log
+      - name: Prisma generate (EV-003)
+        run: |
+          set -o pipefail
+          pnpm --filter @delocalsoy/db db:generate 2>&1 | tee generate.log
+      - name: Migraciones versionadas sobre base vacía (db:deploy — entorno limpio)
+        run: pnpm --filter @delocalsoy/db db:deploy
+      - name: Levantar la API real (proceso en background)
+        run: |
+          nohup pnpm --filter @delocalsoy/api exec tsx src/server.ts > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then
+              echo "API arriba (intento $i)"; break
+            fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000/api/health
+      - name: Levantar el worker real (proceso en background)
+        run: |
+          nohup pnpm --filter @delocalsoy/worker exec tsx src/index.ts > worker.log 2>&1 &
+          echo "worker lanzado (WORKER_INTERVAL_MS=500)"
+      - name: Flujo vertical E2E (EV-035 — CORE-004 R6, #87; EV-056 — CORE-005 R6, #206)
+        run: pnpm --filter @delocalsoy/api exec tsx scripts/flujo-vertical-e2e.ts
+      - name: Logs de los procesos reales (R4 — diagnóstico del auto-report)
+        if: failure()
+        run: |
+          echo "===== api.log (últimas 100 líneas) ====="
+          tail -n 100 api.log || true
+          echo "===== worker.log (últimas 100 líneas) ====="
+          tail -n 100 worker.log || true
+
+  report:
+    needs: [build, test, vertical]
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Publicar log del fallo en el PR (R4)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId
+            });
+            const failed = jobs.jobs.filter(j => j.conclusion === 'failure');
+            const failedInfo = failed.length
+              ? failed.map(j => j.steps.filter(s => s.conclusion === 'failure').map(s => s.name).join(', ') || '(sin paso marcado)').join(' | ')
+              : 'ningun job marcado en fallo';
+            let logText = '';
+            for (const j of failed) {
+              try {
+                const res = await github.rest.actions.downloadJobLogsForWorkflowRun({
+                  owner: context.repo.owner, repo: context.repo.repo, job_id: j.id
+                });
+                const t = typeof res.data === 'string' ? res.data : Buffer.from(res.data).toString('utf8');
+                logText += '===== job ' + j.name + ' (ultimas lineas) =====' + '\n' + t.slice(-60000) + '\n\n';
+              } catch (e) {
+                logText += 'log del job ' + j.name + ' no disponible: ' + e.message + '\n\n';
+              }
+            }
+            if (!logText) logText = '(sin logs)';
+            const tail = logText.slice(-60000);
+            const body = '## \u{1F534} Auto-report (R4, workflow ' + context.workflow + ') — pasos en fallo: ' + failedInfo + '\n\nLog del job:\n\n```\n' + tail + '\n```\n\n*La salida real acredita (R4): nada se cierra sin ella.*';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+            core.info('auto-report publicado en el PR');

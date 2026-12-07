@@ -1,4 +1,8 @@
-node_modules/
-dist/
+node_modules
+dist
+.turbo
+.env
+*.tsbuildinfo
+coverage
 .DS_Store
-*.log
+backups

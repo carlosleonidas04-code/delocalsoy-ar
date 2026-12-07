@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "declaration": true,
+    "baseUrl": ".",
+    "paths": {
+      "@delocalsoy/contracts": ["../../packages/contracts/src/index.ts"],
+      "@delocalsoy/db": ["../../packages/db/src/index.ts"],
+      "@delocalsoy/redis": ["../../packages/redis/src/index.ts"]
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
