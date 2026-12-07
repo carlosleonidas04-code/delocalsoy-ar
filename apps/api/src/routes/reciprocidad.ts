@@ -332,7 +332,9 @@ function inicioDeMes(): Date {
   return new Date(ahora.getFullYear(), ahora.getMonth(), 1);
 }
 
-async function horasTransferidasEnElMes(hogarOrigenId: string): Promise<number> {
+// excluirId: al aceptar, el gasto en decisión no se cuenta dos veces —
+// su horas ya está incluida en la operación que se está validando.
+async function horasTransferidasEnElMes(hogarOrigenId: string, excluirId?: string): Promise<number> {
   const usadas = await prisma.tiempo_gastos.aggregate({
     _sum: { horas: true },
     where: {
@@ -340,6 +342,7 @@ async function horasTransferidasEnElMes(hogarOrigenId: string): Promise<number> 
       hogar_origen_id: hogarOrigenId,
       estado: { in: ['propuesta', 'aceptada'] },
       created_at: { gte: inicioDeMes() },
+      ...(excluirId ? { id: { not: excluirId } } : {}),
     },
   });
   return usadas._sum.horas ?? 0;
@@ -467,7 +470,7 @@ async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 
       motivoRechazo = motivo;
     }
     if (decision === 'aceptada' && fila.tipo === 'transferencia_familiar' && fila.hogar_origen_id !== null) {
-      const usadas = await horasTransferidasEnElMes(fila.hogar_origen_id);
+      const usadas = await horasTransferidasEnElMes(fila.hogar_origen_id, id);
       if (usadas + fila.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
         res.status(400).json({ success: false, error: 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado al aceptar (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h)' });
         return;

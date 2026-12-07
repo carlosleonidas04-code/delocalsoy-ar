@@ -81,7 +81,7 @@ for (let m = RE_ESPEJO.exec(SEG_ESPEJO); m !== null; m = RE_ESPEJO.exec(SEG_ESPE
 
 describe('C5 (#412) — diente 2: el espejo MATRIZ_SELLOS_V0_2 es 1:1 con el doc', () => {
   it('tiene las mismas 52 filas en el mismo orden', () => {
-    expect(espejo).toHaveLength(65);
+    expect(espejo).toHaveLength(68);
     expect(espejo.map((f) => f.sello)).toEqual(filasDoc.map((f) => f.sello));
   });
 });
