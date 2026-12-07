@@ -71,5 +71,6 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'sellos.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'tallerTransito.ts', rutas: 5, jwtRefs: 4, roles: [] }, // M5-S3 #500: taller_transito (ADR-060) — alta/plan/estado con sesión (organización jamás persona ADR-041; matriz de transición cerrada; solo quien publicó decide), catálogo y cobertura públicos sin PII (plan_estado COMPUTADO: sin_plan_transito VISIBLE, R15; k≥5 no aplica: recursos, precedente sumideros)
   { archivo: 'territorios.ts', rutas: 5, jwtRefs: 0, roles: [] },
 ];
