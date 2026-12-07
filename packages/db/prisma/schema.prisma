@@ -1316,3 +1316,29 @@ model hogares {
   @@index([nodo_key])
   @@map("hogares")
 }
+
+// Plataforma Social León XIV — M0-S2 (#483, épica #459): padrón de referentes
+// territoriales (ADR-044/D4): validan, no deciden. El referente es un ALIAS
+// público pseudónimo — jamás nombre real ni contacto (Ley 25.326 / ADR-027).
+// La ratificación es acto institucional de la DH (patrón ADR-031): el mandato
+// NUNCA se persiste, solo su hash sha256 truncado. Tabla NACE VACÍA (R15);
+// el alta nace 'propuesto' y solo la DH ratifica.
+model referentes {
+  id                 String    @id @default(cuid())
+  nodo_key           String    @map("nodo_key") // ActorSocialNodoSchema: capital | caucete | iglesia
+  subnodo_key        String?   @map("subnodo_key")
+  alias              String    @map("alias") // pseudónimo público anti-PII — jamás nombre real
+  ambito             String    @map("ambito") // ReferenteAmbitoSchema: educacion | salud | produccion | habitat | comunicacion | cultura
+  descripcion        String?   @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  estado             String    @default("propuesto") @map("estado") // ReferenteEstadoSchema: propuesto | ratificado — nace propuesto (R15)
+  mandato_hash       String?   @map("mandato_hash") // sha256(32) del mandato de la DH — el texto jamás se persiste (ADR-031)
+  ratificado_en      DateTime? @map("ratificado_en")
+  propuesto_por_hash String    @map("propuesto_por_hash") // pseudónimo sha32 del admin que propone — sin PII
+  hash               String    @unique @map("hash") // idempotencia de la propuesta sha256 (payload|autor)
+  created_at         DateTime  @default(now()) @map("created_at")
+  updated_at         DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("referentes")
+}

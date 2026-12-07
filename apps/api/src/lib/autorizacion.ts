@@ -59,6 +59,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'pps.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'practicas.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'productos.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
+  { archivo: 'referentes.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] }, // M0-S2 #483: padrón curado por admin; ratificación = acto de la DH (ADR-031/044)
   { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'sellos.ts', rutas: 2, jwtRefs: 0, roles: [] },

@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 // Plataforma Social León XIV — dominio social (ECO-1: namespace social/*,
 // épica #459, Fase 1). M0-S1 (#482): actores_sociales (ADR-041) + hogares
-// (ADR-042) + sellos sin PII (ADR-045).
+// (ADR-042) + sellos sin PII (ADR-045). M0-S2 (#483): referentes territoriales
+// (ADR-044) — validan, no deciden; la ratificación es acto de la DH (ADR-031).
 //
 // Reglas del slice:
 // - ADR-041: sin datos de contacto públicos — mediación bilateral. Las
@@ -81,3 +82,50 @@ export type ActorSocialAlta = z.infer<typeof ActorSocialAltaSchema>;
 export type ActorSocialRow = z.infer<typeof ActorSocialRowSchema>;
 export type HogarAlta = z.infer<typeof HogarAltaSchema>;
 export type HogarAgregadoResponse = z.infer<typeof HogarAgregadoResponseSchema>;
+
+// M0-S2 (#483): referentes territoriales (ADR-044) — validan, no deciden (D4).
+// El alias es pseudónimo público anti-PII; la ratificación es acto institucional
+// de la DH (ADR-031): el mandato NUNCA viaja ni se persiste, solo su hash.
+// Nace 'propuesto' (R15); solo la DH ratifica.
+
+export const ReferenteAmbitoSchema = z.enum([
+  'educacion',
+  'salud',
+  'produccion',
+  'habitat',
+  'comunicacion',
+  'cultura',
+]);
+
+export const ReferenteEstadoSchema = z.enum(['propuesto', 'ratificado']);
+
+export const ReferentePropuestaSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().min(2).max(60).optional(),
+  alias: z.string().min(2).max(60),
+  ambito: ReferenteAmbitoSchema,
+  descripcion: z.string().max(500).optional(),
+});
+
+export const ReferenteRatificacionSchema = z.object({
+  // Mandato de la DH (resolución): SOLO su hash sha256 truncado se persiste y
+  // se sella — el texto jamás llega a la base ni al evento (ADR-031).
+  mandato: z.string().min(8).max(2000),
+});
+
+export const ReferenteRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  alias: z.string(),
+  ambito: ReferenteAmbitoSchema,
+  descripcion: z.string().nullable(),
+  estado: ReferenteEstadoSchema,
+  ratificado_en: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type ReferenteAmbito = z.infer<typeof ReferenteAmbitoSchema>;
+export type ReferentePropuesta = z.infer<typeof ReferentePropuestaSchema>;
+export type ReferenteRatificacion = z.infer<typeof ReferenteRatificacionSchema>;
+export type ReferenteRow = z.infer<typeof ReferenteRowSchema>;
