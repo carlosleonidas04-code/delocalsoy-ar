@@ -6,6 +6,9 @@ import {
   MUTUAL_CREDIT,
   ReciprocidadAcreditacionAltaSchema,
   ReciprocidadGastoAltaSchema,
+  ReciprocidadSumideroAltaSchema,
+  ReciprocidadSumideroEstadoCambioSchema,
+  ActorSocialNodoSchema,
   TOPE_SALDO_MAX_HORAS,
   TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS,
 } from '@delocalsoy/contracts';
@@ -696,6 +699,225 @@ router.get('/saldos/resumen', async (_req: Request, res: Response) => {
   }
 });
 
+// ─── M3-S4 (#495, épica #459): tiempo_sumideros ───
+// Catálogo de canje desde el día uno (anti-rezago de reciprocidad IJCCR,
+// conexión C13 Índice de Acogida): sin sumideros el banco de tiempo
+// rezaga — se acumula y se congela. Estado honesto (R15): el agotamiento
+// se DECLARA con motivo visible, jamás se oculta ni se borra. Regla de
+// activación: subnodo sin ≥2 sumideros activos no se activa
+// (GET /sumideros/cobertura). El catálogo NO es un agregado sobre
+// personas: la compuerta k≥5 (ADR-069) no le aplica; PII prohibido en
+// nombre/descripcion/motivo (ADR-027) y publicado_por_hash JAMÁS se
+// expone en lectura pública.
+
+type SumideroRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  estado: string;
+  motivo_estado: string | null;
+};
+
+router.post('/sumideros', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof ReciprocidadSumideroAltaSchema>;
+  try {
+    parsed = ReciprocidadSumideroAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos: nodo_key, nombre y campos opcionales según contrato (M3-S4)', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+    // Idempotencia honesta (nodo|subnodo|nombre|publicador) → 409.
+    const hash = createHash('sha256')
+      .update('reciprocidad.sumidero|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.nombre + '|' + publicador)
+      .digest('hex');
+    const fila = await prisma.tiempo_sumideros.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        nombre: parsed.nombre,
+        descripcion: parsed.descripcion ?? null,
+        costo_horas: parsed.costo_horas ?? null,
+        estado: 'activo',
+        publicado_por_hash: publicador,
+        hash,
+      },
+    });
+
+    const occurredAt = new Date();
+    const tipoSello = 'reciprocidad.sumidero_publicado';
+    const payloadSello = { sumidero_id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, estado: fila.estado };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: tipoSello,
+          payload: payloadSello as object,
+          hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      // Rollback honesto (R4/R15): sin sello no hay alta.
+      await prisma.tiempo_sumideros.delete({ where: { id: fila.id } }).catch(() => undefined);
+      console.error('[reciprocidad] sello sumidero:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'fallo al sellar el sumidero' });
+      return;
+    }
+
+    res.status(201).json({ success: true, data: { id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, nombre: fila.nombre, descripcion: fila.descripcion, costo_horas: fila.costo_horas, estado: fila.estado } });
+  } catch (err: any) {
+    if (err && err.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'sumidero duplicado: la idempotencia (nodo|subnodo|nombre|publicador) ya está registrada' });
+      return;
+    }
+    console.error('[reciprocidad] alta sumidero:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al registrar el sumidero' });
+  }
+});
+
+// GET /sumideros — catálogo público del destino de canje. Sin PII: jamás
+// expone publicado_por_hash. Filtro honesto por nodo (400 si el nodo no
+// existe — R5: los errores son visibles, jamás []).
+router.get('/sumideros', async (req: Request, res: Response) => {
+  const nodoQ = typeof req.query.nodo_key === 'string' ? req.query.nodo_key : null;
+  if (nodoQ !== null) {
+    const filtro = ActorSocialNodoSchema.safeParse(nodoQ);
+    if (!filtro.success) {
+      res.status(400).json({ success: false, error: 'nodo_key inválido: debe ser capital | caucete | iglesia' });
+      return;
+    }
+  }
+  try {
+    const filas = (await prisma.tiempo_sumideros.findMany({
+      where: nodoQ !== null ? { nodo_key: nodoQ as 'capital' | 'caucete' | 'iglesia' } : {},
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      take: 200,
+    })) as Array<{ id: string; nodo_key: string; subnodo_key: string | null; nombre: string; descripcion: string | null; costo_horas: number | null; estado: string; updated_at: Date }>;
+    res.json({
+      success: true,
+      data: filas.map((f) => ({
+        id: f.id,
+        nodo_key: f.nodo_key,
+        subnodo_key: f.subnodo_key,
+        nombre: f.nombre,
+        descripcion: f.descripcion,
+        costo_horas: f.costo_horas,
+        estado: f.estado,
+        actualizado_en: f.updated_at.toISOString(),
+      })),
+    });
+  } catch (err) {
+    console.error('[reciprocidad] catálogo sumideros:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer el catálogo de sumideros' });
+  }
+});
+
+// PATCH /sumideros/:id/estado — transición honesta activo | agotado |
+// retirado con motivo visible (R15). El agotamiento se DECLARA: el
+// catálogo queda auditable, jamás se borra. Con sesión: la escritura
+// jamás es anónima.
+router.patch('/sumideros/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof ReciprocidadSumideroEstadoCambioSchema>;
+  try {
+    parsed = ReciprocidadSumideroEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos: estado (activo | agotado | retirado) y motivo (4..300) según contrato', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const existente = (await prisma.tiempo_sumideros.findUnique({ where: { id: req.params.id } })) as SumideroRow | null;
+    if (!existente) {
+      res.status(404).json({ success: false, error: 'sumidero no encontrado' });
+      return;
+    }
+    const actualizado = await prisma.tiempo_sumideros.update({
+      where: { id: existente.id },
+      data: { estado: parsed.estado, motivo_estado: parsed.motivo },
+    });
+
+    const occurredAt = new Date();
+    const tipoSello = 'reciprocidad.sumidero_estado';
+    const payloadSello = { sumidero_id: existente.id, estado_previo: existente.estado, estado: actualizado.estado, motivo: parsed.motivo };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: tipoSello,
+          payload: payloadSello as object,
+          hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      // Rollback honesto (R4/R15): sin sello no hay transición.
+      await prisma.tiempo_sumideros.update({ where: { id: existente.id }, data: { estado: existente.estado, motivo_estado: existente.motivo_estado } }).catch(() => undefined);
+      console.error('[reciprocidad] sello estado sumidero:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'fallo al sellar la transición del sumidero' });
+      return;
+    }
+
+    res.json({ success: true, data: { id: actualizado.id, estado: actualizado.estado, motivo_estado: actualizado.motivo_estado } });
+  } catch (err) {
+    console.error('[reciprocidad] transición sumidero:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al actualizar el estado del sumidero' });
+  }
+});
+
+// GET /sumideros/cobertura — regla de activación honesta por subnodo
+// (anti-rezago IJCCR, C13): un subnodo sin ≥2 sumideros ACTIVOS no se
+// activa. Agregado sobre recursos del catálogo, no sobre personas: la
+// compuerta k≥5 (ADR-069) no le aplica y no expone ni un pseudónimo.
+router.get('/sumideros/cobertura', async (_req: Request, res: Response) => {
+  try {
+    const filas = (await prisma.tiempo_sumideros.findMany({
+      select: { nodo_key: true, subnodo_key: true, estado: true },
+    })) as Array<{ nodo_key: string; subnodo_key: string | null; estado: string }>;
+    const mapa = new Map<string, { nodo_key: string; subnodo_key: string | null; activos: number }>();
+    for (const f of filas) {
+      const clave = f.nodo_key + '|' + (f.subnodo_key ?? '');
+      const actual = mapa.get(clave) ?? { nodo_key: f.nodo_key, subnodo_key: f.subnodo_key, activos: 0 };
+      if (f.estado === 'activo') actual.activos += 1;
+      mapa.set(clave, actual);
+    }
+    const porSubnodo = Array.from(mapa.values())
+      .sort((a, b) => (a.nodo_key + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + (b.subnodo_key ?? '')))
+      .map((v) => ({ nodo_key: v.nodo_key, subnodo_key: v.subnodo_key, sumideros_activos: v.activos, cumple_minimo: v.activos >= 2 }));
+    res.json({
+      success: true,
+      data: {
+        minimo_sumideros: 2,
+        regla: 'un subnodo sin ≥2 sumideros activos no se activa (anti-rezago de reciprocidad IJCCR, ADR-054/C13)',
+        por_subnodo: porSubnodo,
+      },
+    });
+  } catch (err) {
+    console.error('[reciprocidad] cobertura sumideros:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al derivar la cobertura de sumideros' });
+  }
+});
+
+
 export default router;
-
-
