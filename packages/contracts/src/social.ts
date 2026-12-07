@@ -383,3 +383,28 @@ export const CuidadoDemandaAgregadoResponseSchema = z.object({
 
 export type CuidadoDemandaAlta = z.infer<typeof CuidadoDemandaAltaSchema>;
 export type CuidadoDemandaAgregadoResponse = z.infer<typeof CuidadoDemandaAgregadoResponseSchema>;
+
+
+// M4-S4 (#488): cuidado_vinculos (ADR-053) — el vínculo entre una oferta
+// federada y una demanda declarada nace 'propuesto' y SOLO se activa con
+// DOBLE ACEPTACIÓN BILATERAL REAL: quien acepta debe ser OTRA parte (hash
+// pseudónimo distinto — corrige el hallazgo del test de conexiones M1-S1,
+// que proponía y aceptaba con el mismo usuario). Revisión declarada cada 30
+// días + evaluación participativa de la persona cuidada (CDPD art.12).
+
+export const VinculoPropuestaSchema = z
+  .object({
+    oferta_id: z.string().min(10).max(60),
+    demanda_id: z.string().min(10).max(60),
+  })
+  .strict();
+
+export const VinculoEvaluacionSchema = z
+  .object({ evaluacion: z.string().min(1).max(500) })
+  .strict();
+
+export const VinculoEstadoSchema = z.enum(['propuesto', 'activo', 'cerrado']);
+
+export type VinculoPropuesta = z.infer<typeof VinculoPropuestaSchema>;
+export type VinculoEvaluacion = z.infer<typeof VinculoEvaluacionSchema>;
+export type VinculoEstado = z.infer<typeof VinculoEstadoSchema>;
