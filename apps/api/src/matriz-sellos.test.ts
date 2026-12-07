@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -52,7 +51,7 @@ const SELLOS_CANONICOS = [
 
 describe('C5 (#412) — diente 1: la tabla Matriz de docs/MATRIZ_SELLOS.md', () => {
   it('parsea exactamente 52 filas', () => {
-    expect(filasDoc).toHaveLength(65);
+    expect(filasDoc).toHaveLength(68);
   });
 
   it('contiene el set mínimo de sellos canónicos (guard anti-regex-podrido)', () => {

@@ -1,4 +1,3 @@
-/**
  * DELocalSoy.AR — Artefacto A4 (auditor y datos abiertos): matriz de permisos
  * v0.1, capacidades por sesión, huella de verificación y cliente HTTP puro
  * de LECTURA para las superficies REALES (ART-R3, #272, épica #268).
@@ -786,6 +785,9 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'social.vinculo_evaluado', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
   { sello: 'reciprocidad.acreditacion_registrada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
   { sello: 'reciprocidad.acreditacion_rechazada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
+  { sello: 'reciprocidad.gasto_propuesto', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
+  { sello: 'reciprocidad.gasto_aceptado', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
+  { sello: 'reciprocidad.gasto_rechazado', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
