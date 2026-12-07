@@ -574,3 +574,39 @@ export const ReciprocidadGastoVerificacionSchema = z.object({
 export type ReciprocidadGastoAlta = z.infer<typeof ReciprocidadGastoAltaSchema>;
 export type ReciprocidadGastoRow = z.infer<typeof ReciprocidadGastoRowSchema>;
 export type ReciprocidadGastoVerificacion = z.infer<typeof ReciprocidadGastoVerificacionSchema>;
+
+// ─── M3-S3 (#497): tiempo_saldos — SIEMPRE derivado del ledger (ADR-054) ───
+// El saldo jamás se escribe: se deriva en lectura de acreditaciones
+// (registradas) y gastos (aceptados). Una hora = una hora; conversión
+// horas→dinero prohibida; los saldos por persona NUNCA son públicos:
+// el agregado público exige k≥5 (ADR-069) y debajo es insuficiente_datos
+// (null honesto, jamás 0 — R15).
+
+export const TOPE_SALDO_MAX_HORAS = 200;
+
+export const ReciprocidadSaldoPropioSchema = z.object({
+  horas_acreditadas: z.number().int().nonnegative(),
+  horas_recibidas: z.number().int().nonnegative(),
+  horas_gastadas: z.number().int().nonnegative(),
+  saldo: z.number().int(),
+  tope_saldo_max: z.number().int().positive(),
+  excede_tope: z.boolean(),
+});
+
+export const ReciprocidadSaldosResumenNodoSchema = z.object({
+  nodo_key: z.string(),
+  insuficiente_datos: z.boolean(),
+  total_personas_saldo: z.number().int().nonnegative(),
+  horas_acreditadas_total: z.number().int().nonnegative().nullable(),
+  horas_gastadas_total: z.number().int().nonnegative().nullable(),
+  saldo_total: z.number().int().nullable(),
+});
+
+export const ReciprocidadSaldosResumenSchema = z.object({
+  tope_saldo_max: z.number().int().positive(),
+  por_nodo: z.array(ReciprocidadSaldosResumenNodoSchema),
+});
+
+export type ReciprocidadSaldoPropio = z.infer<typeof ReciprocidadSaldoPropioSchema>;
+export type ReciprocidadSaldosResumenNodo = z.infer<typeof ReciprocidadSaldosResumenNodoSchema>;
+export type ReciprocidadSaldosResumen = z.infer<typeof ReciprocidadSaldosResumenSchema>;
