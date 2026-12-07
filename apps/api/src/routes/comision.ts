@@ -32,6 +32,7 @@ type DocRow = {
   titulo: string;
   contenido: string | null;
   estado: string;
+  motivo_estado: string | null;
   ratificado_at: Date | null;
   created_at: Date;
 };
@@ -284,7 +285,7 @@ router.post('/resoluciones/:id/derogar', requireJwt, async (req: Request, res: R
     try {
       await sellar('comision.resolucion_derogada', { resolucion_id: existente.id, nodo_key: existente.nodo_key, numero: existente.numero, motivo: parsed.motivo });
     } catch (err) {
-      await prisma.comision_emisoras.update({ where: { id: existente.id }, data: { estado: existente.estado, motivo_estado: existente.contenido ? undefined : undefined } }).catch(() => undefined);
+      await prisma.comision_emisoras.update({ where: { id: existente.id }, data: { estado: existente.estado, motivo_estado: existente.motivo_estado } }).catch(() => undefined);
       console.error('[comision] sello derogación:', err instanceof Error ? err.message : String(err));
       res.status(500).json({ success: false, error: 'fallo al sellar la derogación' });
       return;

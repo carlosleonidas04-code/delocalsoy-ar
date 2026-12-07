@@ -53,7 +53,7 @@ describe.skipIf(!dbUp)('Comisión emisora comunitaria — comision_emisora (M3-S
   const jsonHeaders = { 'content-type': 'application/json' };
   const PASSWORD = 'contrasena-muy-secreta-8+chars';
   let tokenA = '';
-  let mandatoId = `` as string;
+  let mandatoId = '' as string;
 
   async function crearCuenta(prefijo: string): Promise<string> {
     const email = prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8) + '@test.local';
