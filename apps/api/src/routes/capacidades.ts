@@ -144,7 +144,7 @@ router.post('/perfil', requireJwt, async (req: Request, res: Response) => {
     })) as PerfilRow;
 
     try {
-      await sellar('capacidades.perfil_declarado', { perfil_id: fila.id, nodo_key: fila.nodo_key, titular_hash: titular });
+      await sellar('capacidades.perfil_declarado', { perfil_id: fila.id, nodo_key: fila.nodo_key });
     } catch (err) {
       // Rollback honesto (R4/R15): sin sello no hay perfil.
       await prisma.capacidad_perfiles.delete({ where: { id: fila.id } }).catch(() => undefined);
@@ -225,7 +225,7 @@ router.patch('/perfil', requireJwt, async (req: Request, res: Response) => {
     const actualizado = (await prisma.capacidad_perfiles.update({ where: { id: existente.id }, data })) as PerfilRow;
 
     try {
-      await sellar('capacidades.perfil_actualizado', { perfil_id: existente.id, nodo_key: existente.nodo_key, titular_hash: titular });
+      await sellar('capacidades.perfil_actualizado', { perfil_id: existente.id, nodo_key: existente.nodo_key });
     } catch (err) {
       // Rollback honesto (R4/R15): restaurar el estado previo.
       await prisma.capacidad_perfiles.update({
