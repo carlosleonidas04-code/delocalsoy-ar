@@ -36,6 +36,7 @@ import comisionRouter from './routes/comision.js';
 import capacidadesRouter from './routes/capacidades.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
 import destrezasRouter from './routes/destrezas.js';
+import apoyoLaboralRouter from './routes/apoyoLaboral.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -437,6 +438,20 @@ export function createApp(): Express {
   // k≥5 ADR-069 (agregado sobre PERSONAS, insuficiente_datos, insumo C13).
   // La tabla NACE VACÍA (R15).
   app.use('/api/destrezas', destrezasRouter);
+
+  // Dominio: apoyo_laboral — M5-S2 (#496, épica #459): empleo con apoyo
+  // (patrón Ayho/ONCE, ADR-059) — el ciclo lo declara y mueve la PROPIA
+  // persona con sesión (autodeterminación); matriz CERRADA ofrecida →
+  // en_prueba → acompañada → consolidada, con con_apoyos_permanentes como
+  // FINAL DIGNO desde acompañada (el apoyo se sostiene, no se retira — R15).
+  // El preparador laboral (extensión referentes R9/D4) se autodeclara
+  // acompañante con sesión: acompaña y valida revisiones, NUNCA decide el
+  // estado. Revisiones cada 30 días (espejo M4): la vencida se COMPUTA en
+  // lectura y se expone (ADR-038). NO hay lectura individual ni catálogo
+  // público de inserciones (Ley 25.326/ECO-1); GET /cobertura k≥5 ADR-069
+  // («X de N» honesta, DL-5; insumo C13). Sellos apoyo_laboral.* SIN PII con
+  // rollback (R4/R15). La tabla NACE VACÍA (R15).
+  app.use('/api/apoyo-laboral', apoyoLaboralRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

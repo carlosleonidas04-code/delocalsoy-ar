@@ -34,6 +34,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'activos.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
   { archivo: 'actoresSociales.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, lectura pública honesta (ADR-041)
   { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
+  { archivo: 'apoyoLaboral.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S2 #496: apoyo_laboral (ADR-059) — alta/estado con sesión (SOLO la persona titular decide su ciclo; preparador R9/D4 acompaña y valida revisiones, jamás decide), preparador/revision con sesión, cobertura pública k≥5 ADR-069 (agregado sobre personas; sin lectura individual de inserciones, Ley 25.326)
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
   { archivo: 'capacidades.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S1 #499: perfiles de fortalezas (ADR-058) — alta/patch/enlace-CUD con sesión (un perfil por persona, anti-PII sin eco, CUD solo como referencia externa opt-in de la propia persona — federación D3/C15), mi-perfil del titular y agregado público k≥5 (ADR-069) por fortaleza; jamás limitaciones ni diagnóstico (Ley 25.326), NUNCA default público
