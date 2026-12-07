@@ -170,3 +170,41 @@ export const ReferenciaExternaRowSchema = z.object({
 export type ReferenciaExternaFuente = z.infer<typeof ReferenciaExternaFuenteSchema>;
 export type ReferenciaExternaAlta = z.infer<typeof ReferenciaExternaAltaSchema>;
 export type ReferenciaExternaRow = z.infer<typeof ReferenciaExternaRowSchema>;
+
+// M1-S1 (#487): conexiones (ADR-046) — sugerencia transparente por reglas
+// versionadas, aceptación SIEMPRE humana y bilateral (2 pasos: propuesta →
+// aceptada), expiración DERIVADA en lectura (ADR-038): el matching jamás
+// automatiza la decisión (persona sobre algoritmo). En v1 solo actores
+// no-persona: el vínculo entre personas pasa por mediación bilateral
+// (ADR-041), jamás por matching.
+
+export const ConexionOrigenSchema = z.enum(['directa', 'sugerencia']);
+
+export const ConexionEstadoSchema = z.enum(['propuesta', 'aceptada']);
+
+export const ConexionEstadoLecturaSchema = z.enum(['propuesta', 'aceptada', 'expirada']);
+
+export const ConexionPropuestaSchema = z.object({
+  actor_a_id: z.string().min(10).max(60),
+  actor_b_id: z.string().min(10).max(60),
+  descripcion: z.string().max(500).optional(),
+});
+
+export const ConexionRowSchema = z.object({
+  id: z.string(),
+  actor_a_id: z.string(),
+  actor_b_id: z.string(),
+  origen: ConexionOrigenSchema,
+  estado: ConexionEstadoSchema,
+  // COMPUTADO en lectura (ADR-038) por el route — jamás persistido:
+  estado_lectura: ConexionEstadoLecturaSchema,
+  descripcion: z.string().nullable(),
+  aceptada_en: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type ConexionOrigen = z.infer<typeof ConexionOrigenSchema>;
+export type ConexionEstado = z.infer<typeof ConexionEstadoSchema>;
+export type ConexionEstadoLectura = z.infer<typeof ConexionEstadoLecturaSchema>;
+export type ConexionPropuesta = z.infer<typeof ConexionPropuestaSchema>;
+export type ConexionRow = z.infer<typeof ConexionRowSchema>;
