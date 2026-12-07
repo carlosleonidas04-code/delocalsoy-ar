@@ -26,6 +26,7 @@ import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
 import actoresSocialesRouter from './routes/actoresSociales.js';
 import hogaresRouter from './routes/hogares.js';
+import referentesRouter from './routes/referentes.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -307,6 +308,15 @@ export function createApp(): Express {
   app.use('/api/sellos', sellosRouter);
   app.use('/api/actores-sociales', actoresSocialesRouter);
   app.use('/api/hogares', hogaresRouter);
+
+  // Dominio: padrón de referentes territoriales — M0-S2 (#483, épica #459):
+  // ADR-044/D4 — validan, no deciden. GET público con estados honestos
+  // (propuesto | ratificado) y orden cronológico anti-ranking (R5/ADR-036);
+  // POST curaduría SOLO admin (nace 'propuesto', R15) y POST /:id/ratificar
+  // acto institucional de la DH (patrón ADR-031: el mandato jamás se
+  // persiste, solo su hash; sello referente.ratificado SIN PII con
+  // rollback R4/R15). Alias pseudónimo anti-PII (Ley 25.326/ADR-027).
+  app.use('/api/referentes', referentesRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
