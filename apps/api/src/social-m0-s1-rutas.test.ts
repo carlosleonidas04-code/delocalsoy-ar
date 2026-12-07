@@ -23,7 +23,7 @@ const prisma = (await import('./lib/prisma.js')).default;
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 const dbUp = await prisma
-  .$queryRaw\`SELECT 1\`
+  .$queryRaw`SELECT 1`
   .then(() => true)
   .catch(() => false);
 
@@ -71,7 +71,7 @@ describe.skipIf(!dbUp)('Actores sociales y hogares (M0-S1 — #482, épica #459)
   }
 
   beforeAll(async () => {
-    ciudadanoToken = await registrarYLoguear(\`m0s1-ciudadano-\${ts}@test.local\`);
+    ciudadanoToken = await registrarYLoguear(`m0s1-ciudadano-${ts}@test.local`);
   }, 30000);
 
   it('nace honesto: GET /actores-sociales responde con la tabla pública (R15)', async () => {
