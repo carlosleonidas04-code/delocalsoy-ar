@@ -37,6 +37,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
   { archivo: 'comercios.ts', rutas: 11, jwtRefs: 11, roles: ['admin', 'moderador'] },
+  { archivo: 'comision.ts', rutas: 6, jwtRefs: 4, roles: [] }, // M3-S5 #494: comision_emisora (ADR-057, extensión D4) — gobernanza ejecutora, nunca legisladora paralela (M7): mandato nace pendiente_ratificacion (la firma real es acto de la DH, ADR-031/044); sin mandato ratificado no hay resolución; resoluciones numeradas selladas sin PII; los saldos individuales jamás se tocan
   { archivo: 'conexiones.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)
   { archivo: 'comunicacion.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'convenios.ts', rutas: 5, jwtRefs: 3, roles: ['admin'] },
