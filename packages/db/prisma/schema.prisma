@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 896b606465d72746b3f9f6a94c24002d26af9fd8)// DELocalSoy.AR — núcleo Track A v7.1
+// DELocalSoy.AR — núcleo Track A v7.1
 // Convenciones: ids `cuid`, columnas mapeadas a snake_case con @map(),
 // `events_raw` con hash único para idempotencia.
 //

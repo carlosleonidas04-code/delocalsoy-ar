@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: fe042533c5e705ccda7d7cac683ac2ac4c0168e3)import express, { type Express, type Request, type Response, type NextFunction } from 'express';
+import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
 import { levelForStatus, logJson } from './logger.js';
 import activosRouter from './routes/activos.js';

@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 5cbfc65c786c5c60dd89a384e896784fd53e1f79)import { z } from "zod";
+import { z } from "zod";
 
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
