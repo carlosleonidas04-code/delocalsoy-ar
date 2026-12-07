@@ -834,3 +834,75 @@ export type CapacidadPerfilPatch = z.infer<typeof CapacidadPerfilPatchSchema>;
 export type CapacidadCudEnlace = z.infer<typeof CapacidadCudEnlaceSchema>;
 export type CapacidadPerfilMi = z.infer<typeof CapacidadPerfilMiSchema>;
 export type CapacidadAgregadoResponse = z.infer<typeof CapacidadAgregadoResponseSchema>;
+
+// ─── M5-S3 (#500, épica #459): taller_transito (ADR-060) ───
+// Ciclo en_taller → en_transito → insercion_inclusiva (Ley 26.816 de
+// Promoción del Empleo Registrado, Res. 213/2026 MTEySS). El estado honesto
+// `sin_plan_transito` SE DECLARA y se ve (R15: null ≠ 0) — un taller sin
+// plan de tránsito no se maquilla como si lo tuviera. La crítica CRPD es
+// regla de diseño, no exclusión: el taller no filtra por CUD ni por
+// condición de ninguna persona (Ley 25.326); el tránsito es un camino
+// institucional hacia la inserción inclusiva, jamás un circuito separado.
+// Federación C15: el taller ENLAZA su referencia externa, jamás la copia
+// (DL-7). Conexión C13: la cobertura es insumo del Índice de Acogida.
+
+export const TallerTransitoEstadoSchema = z.enum(['en_taller', 'en_transito', 'insercion_inclusiva']);
+
+// COMPUTADO en lectura (R15): plan_transito null → 'sin_plan_transito'.
+export const TallerPlanEstadoSchema = z.enum(['sin_plan_transito', 'declarado']);
+
+export const TallerTransitoAltaSchema = z
+  .object({
+    actor_social_id: z.string().min(10).max(60),
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    nombre: z.string().min(4).max(120),
+    descripcion: z.string().max(500).optional(),
+    referencia_externa_id: z.string().min(10).max(60).optional(),
+  })
+  .strict();
+
+export const TallerTransitoPlanSchema = z
+  .object({
+    plan: z.string().min(10).max(2000),
+  })
+  .strict();
+
+export const TallerTransitoEstadoCambioSchema = z
+  .object({ estado: TallerTransitoEstadoSchema })
+  .strict();
+
+export const TallerTransitoRowSchema = z.object({
+  id: z.string(),
+  actor_social_id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  nombre: z.string(),
+  descripcion: z.string().nullable(),
+  estado: TallerTransitoEstadoSchema,
+  plan_estado: TallerPlanEstadoSchema,
+  plan: z.string().nullable(),
+  referencia_externa_id: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const TallerTransitoCoberturaSchema = z.object({
+  total: z.number().int().nonnegative(),
+  con_plan: z.number().int().nonnegative(),
+  sin_plan_transito: z.number().int().nonnegative(),
+  por_nodo: z.array(
+    z.object({
+      nodo_key: ActorSocialNodoSchema,
+      talleres: z.number().int().nonnegative(),
+      con_plan: z.number().int().nonnegative(),
+    }),
+  ),
+});
+
+export type TallerTransitoEstado = z.infer<typeof TallerTransitoEstadoSchema>;
+export type TallerPlanEstado = z.infer<typeof TallerPlanEstadoSchema>;
+export type TallerTransitoAlta = z.infer<typeof TallerTransitoAltaSchema>;
+export type TallerTransitoPlan = z.infer<typeof TallerTransitoPlanSchema>;
+export type TallerTransitoEstadoCambio = z.infer<typeof TallerTransitoEstadoCambioSchema>;
+export type TallerTransitoRow = z.infer<typeof TallerTransitoRowSchema>;
+export type TallerTransitoCobertura = z.infer<typeof TallerTransitoCoberturaSchema>;

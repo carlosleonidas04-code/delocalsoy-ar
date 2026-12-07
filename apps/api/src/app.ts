@@ -34,6 +34,7 @@ import cuidadosRouter from './routes/cuidados.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
 import comisionRouter from './routes/comision.js';
 import capacidadesRouter from './routes/capacidades.js';
+import tallerTransitoRouter from './routes/tallerTransito.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -408,6 +409,19 @@ export function createApp(): Express {
   // GET /agregado público k≥5 ADR-069 por fortaleza (insuficiente_datos,
   // null ≠ 0 — insumo C13 del Índice de Acogida). La tabla NACE VACÍA (R15).
   app.use('/api/capacidades', capacidadesRouter);
+
+  // Dominio: taller_transito — M5-S3 (#500, épica #459): ADR-060 — ciclo
+  // en_taller → en_transito → insercion_inclusiva (Ley 26.816, Res. 213/2026).
+  // El taller es de una organización/institución/cooperativa (JAMÁS persona,
+  // ADR-041); el plan de tránsito null es el estado honesto
+  // 'sin_plan_transito' VISIBLE (R15); la crítica CRPD es regla de diseño,
+  // NO exclusión. POST /talleres con sesión (anti-PII sin eco, sello
+  // taller_transito.alta con rollback R4/R15), PATCH /:id/plan (solo quien
+  // publicó, sello plan_declarado), POST /:id/estado (matriz cerrada, 409
+  // honesto, sello estado), GET /talleres y GET /talleres/cobertura públicos
+  // sin PII («X de N» honesta, k≥5 no aplica: recursos, precedente sumideros).
+  // Federación C15 (ENLAZAR jamás copiar, DL-7). La tabla NACE VACÍA (R15).
+  app.use('/api/talleres-transito', tallerTransitoRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

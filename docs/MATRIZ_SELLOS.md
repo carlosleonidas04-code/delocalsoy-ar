@@ -91,6 +91,9 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `capacidades.perfil_declarado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058) | main |
 | `capacidades.perfil_actualizado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058) | main |
 | `capacidades.cud_enlazado` | capacidad_perfiles | M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058/C15) | main |
+| `taller_transito.alta` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
+| `taller_transito.plan_declarado` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
+| `taller_transito.estado` | taller_transitos | M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060) | main |
 
 ## Regla
 
