@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { ErrorA4, MATRIZ_SELLOS_V0_2, coberturaSellos, crearClienteA4 } from './artefactoA4';
 
 // Suite A4 (AR4 #403 — la primera del artefacto): transporte programado,
@@ -52,9 +51,9 @@ describe('ARTEFACTOS-ROLES AR4 — cobertura de la matriz (#403)', () => {
     expect(cobertura.sinFilaEnMatriz).toEqual([{ type: 'system.mode_change', count: 3 }]);
   });
 
-  it('la cobertura es exhaustiva: documentados + sinEventosAun = 63 filas de la matriz', () => {
+  it('la cobertura es exhaustiva: documentados + sinEventosAun = 68 filas de la matriz', () => {
     const cobertura = coberturaSellos(MATRIZ_SELLOS_V0_2.map((f, i) => ({ type: f.sello, count: i + 1 })));
-    expect(cobertura.documentados).toHaveLength(65);
+    expect(cobertura.documentados).toHaveLength(68);
     expect(cobertura.sinEventosAun).toHaveLength(0);
     expect(cobertura.sinFilaEnMatriz).toHaveLength(0);
   });
