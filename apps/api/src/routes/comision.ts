@@ -68,7 +68,7 @@ async function sellar(tipoSello: string, payloadSello: Record<string, unknown>):
   await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
 }
 
-const router = Router();
+const router: Router = Router();
 
 // POST /mandatos — registrar el mandato de la comisión emisora del nodo.
 // Nace pendiente_ratificacion (R15, honesto): la firma real es acto de la
