@@ -57,8 +57,14 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
   let tokenA = '';
   let tokenB = '';
   let tokenD = '';
+  let idB = '';
   const tokensP: string[] = [];
   let vinculo1 = '';
+
+  function idDeToken(token: string): string {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf8'));
+    return String(payload.id ?? payload.sub ?? '');
+  }
 
   async function crearCuenta(prefijo: string): Promise<string> {
     const email = prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8) + '@test.local';
@@ -134,6 +140,7 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
       tokensP.push(await crearCuenta('m3s3-p' + i));
     }
     vinculo1 = await crearVinculoActivo('v1');
+    idB = idDeToken(tokenB);
   }, 60000);
 
   it('/saldos/mi-saldo sin sesión → 401; /saldos/resumen público → 200', async () => {
@@ -156,26 +163,12 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
     const prop = await fetch(base + '/api/reciprocidad/gastos', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
-      body: JSON.stringify({ nodo_key: 'caucete', tipo: 'canje', horas: 2, contraparte_id: 'no-interesa-el-id-crudo', motivo: 'canje saldo derivado m3s3 ' + ts }),
+      body: JSON.stringify({ nodo_key: 'caucete', tipo: 'canje', horas: 2, contraparte_id: idB, motivo: 'canje saldo derivado m3s3 ' + ts }),
     });
-    // contraparte_id debe ser un id real de usuario: usamos el id dentro del token B
-    if (prop.status !== 201) {
-      const payloadB = JSON.parse(Buffer.from(tokenB.split('.')[1], 'base64').toString('utf8'));
-      const idB = String(payloadB.id ?? payloadB.sub ?? '');
-      const prop2 = await fetch(base + '/api/reciprocidad/gastos', {
-        method: 'POST',
-        headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
-        body: JSON.stringify({ nodo_key: 'caucete', tipo: 'canje', horas: 2, contraparte_id: idB, motivo: 'canje saldo derivado m3s3 ' + ts }),
-      });
-      expect(prop2.status).toBe(201);
-      const gasto = ((await prop2.json()) as any).data;
-      const ok = await fetch(base + '/api/reciprocidad/gastos/' + gasto.id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenB }, body: '{}' });
-      expect(ok.status).toBe(200);
-    } else {
-      const gasto = ((await prop.json()) as any).data;
-      const ok = await fetch(base + '/api/reciprocidad/gastos/' + gasto.id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenB }, body: '{}' });
-      expect(ok.status).toBe(200);
-    }
+    expect(prop.status).toBe(201);
+    const gasto = ((await prop.json()) as any).data;
+    const ok = await fetch(base + '/api/reciprocidad/gastos/' + gasto.id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenB }, body: '{}' });
+    expect(ok.status).toBe(200);
     const despuesA = await miSaldo(tokenA);
     expect(despuesA.saldo).toBe(despuesAcred.saldo - 2);
     const despuesB = await miSaldo(tokenB);
