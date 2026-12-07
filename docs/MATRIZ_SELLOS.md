@@ -70,6 +70,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `social.referencia_enlazada` | referencias_externas | M0-S3 (#484, épica #459 Plataforma Social León XIV — ADR-043) | main |
 | `social.conexion_propuesta` | conexiones | M1-S1 (#487, épica #459 Plataforma Social León XIV — ADR-046) | main |
 | `social.conexion_aceptada` | conexiones | M1-S1 (#487, épica #459 Plataforma Social León XIV — ADR-046) | main |
+| `social.perfil_cuidados_declarado` | cuidado_perfiles | M4-S1 (#491, épica #459 Plataforma Social León XIV — ADR-050/051) | main |
 
 ## Regla
 

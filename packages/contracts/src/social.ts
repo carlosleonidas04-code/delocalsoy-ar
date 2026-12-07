@@ -243,3 +243,61 @@ export const FormulaSocialSchema = z.object({
 });
 
 export type FormulaSocial = z.infer<typeof FormulaSocialSchema>;
+
+
+// M4-S1 (#491): dominio cuidados (ADR-050/D10) — dominio aparte, sin FKs
+// duras cross-dominio (ECO-1); NO toca el enum sellado de Bloque 9.
+// Perfil funcional SIN diagnóstico (ADR-051/D11): enum CERRADO de 10
+// categorías de apoyo; salud = dato sensible PROHIBIDO en todo el dominio
+// (Ley 25.326). El contrato .strict() rechaza campos ajenos por
+// construcción: un perfil jamás lleva diagnóstico, medicación ni CUD.
+
+export const CATEGORIAS_APOYO = [
+  'movilidad_desplazamientos',
+  'tareas_del_hogar',
+  'compras_y_gestiones',
+  'compania_y_participacion',
+  'comunicacion_apoyada',
+  'apoyo_educativo',
+  'apoyo_laboral',
+  'cuidado_de_ninos',
+  'tramites_digitales',
+  'transporte_acompanado',
+] as const;
+
+export const CategoriaApoyoSchema = z.enum(CATEGORIAS_APOYO);
+
+export const CuidadoPerfilEstadoSchema = z.enum(['activo', 'pausado']);
+
+export const CuidadoPerfilAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    categorias_apoyo: z.array(CategoriaApoyoSchema).min(1).max(10),
+    descripcion: z.string().max(500).optional(),
+  })
+  .strict();
+
+export const CuidadoPerfilRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  categorias_apoyo: z.array(CategoriaApoyoSchema),
+  descripcion: z.string().nullable(),
+  estado: CuidadoPerfilEstadoSchema,
+  created_at: z.string(),
+});
+
+export const CuidadoPerfilAgregadoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    total: z.number(),
+    por_categoria: z.array(z.object({ categoria: CategoriaApoyoSchema, perfiles: z.number() })),
+    insuficiente_datos: z.number(),
+  }),
+});
+
+export type CategoriaApoyo = z.infer<typeof CategoriaApoyoSchema>;
+export type CuidadoPerfilAlta = z.infer<typeof CuidadoPerfilAltaSchema>;
+export type CuidadoPerfilRow = z.infer<typeof CuidadoPerfilRowSchema>;
+export type CuidadoPerfilAgregadoResponse = z.infer<typeof CuidadoPerfilAgregadoResponseSchema>;

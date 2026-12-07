@@ -40,6 +40,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'conexiones.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)
   { archivo: 'comunicacion.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'convenios.ts', rutas: 5, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'cuidados.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M4-S1 #491: perfil funcional sin diagnóstico (ADR-050/051) — alta con sesión, agregado k-anónimo público (ADR-069)
   { archivo: 'corredores.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'curricular.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'events.ts', rutas: 1, jwtRefs: 0, roles: [] },
