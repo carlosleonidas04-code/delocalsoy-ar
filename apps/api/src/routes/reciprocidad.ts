@@ -1,8 +1,12 @@
-import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { MUTUAL_CREDIT, ReciprocidadAcreditacionAltaSchema } from '@delocalsoy/contracts';
+import {
+  MUTUAL_CREDIT,
+  ReciprocidadAcreditacionAltaSchema,
+  ReciprocidadGastoAltaSchema,
+  TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS,
+} from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -245,4 +249,307 @@ router.get('/ledger/verificacion', async (_req: Request, res: Response) => {
   }
 });
 
+
+// ─── M3-S2 (#498): tiempo_gastos — canje/intercambio con doble aceptación ───
+// + transferencia familiar con tope mensual por hogar (ADR-056).
+//
+// POST /api/reciprocidad/gastos              — propuesta de gasto (doble
+//                                        aceptación, parte 1: emisor).
+//                                        transferencia_familiar exige ambos
+//                                        hogares y respeta el tope mensual
+//                                        por hogar (default 20 h, a
+//                                        ratificar con piloto); las
+//                                        propuestas en curso también
+//                                        reservan cupo. Registro auditable
+//                                        con hash chain (ECO-9) y sello sin
+//                                        PII con rollback (R4/R15).
+// POST /api/reciprocidad/gastos/:id/aceptar — parte 2: SOLO la contraparte
+//                                        acepta (la doble aceptación jamás
+//                                        es unilateral); el tope se
+//                                        re-verifica al aceptar.
+// POST /api/reciprocidad/gastos/:id/rechazar — parte 2 alternativa: rechazo
+//                                        con motivo VISIBLE (R15).
+// GET  /api/reciprocidad/gastos/mias         — solo filas donde el titular
+//                                        es emisor o contraparte.
+// GET  /api/reciprocidad/ledger/verificacion/gastos — público: integridad
+//                                        del eslabonado SIN filas de
+//                                        personas (k-anonimato ADR-069).
+
+type GastoRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  tipo: string;
+  horas: number;
+  motivo: string;
+  estado: string;
+  motivo_rechazo: string | null;
+  emisor_hash: string;
+  contraparte_hash: string;
+  hogar_origen_id: string | null;
+  hogar_destino_id: string | null;
+  decidido_at: Date | null;
+  created_at: Date;
+};
+
+function filaGastoPropia(g: GastoRow, titular: string) {
+  return {
+    id: g.id,
+    nodo_key: g.nodo_key,
+    subnodo_key: g.subnodo_key,
+    tipo: g.tipo,
+    horas: g.horas,
+    motivo: g.motivo,
+    estado: g.estado,
+    motivo_rechazo: g.motivo_rechazo,
+    soy_emisor: g.emisor_hash === titular,
+    decidido_at: g.decidido_at,
+    created_at: g.created_at,
+  };
+}
+
+async function selloGasto(tipoSello: string, payload: object): Promise<void> {
+  const occurredAt = new Date();
+  const event = await prisma.events_raw.create({
+    data: {
+      type: tipoSello,
+      payload: payload as object,
+      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload)).digest('hex'),
+      occurred_at: occurredAt,
+    },
+  });
+  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+}
+
+// Inicio del mes corriente: el tope mensual (ADR-056) se computa por mes
+// calendario sobre propuestas + aceptadas (reserva honesta del cupo).
+function inicioDeMes(): Date {
+  const ahora = new Date();
+  return new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+}
+
+async function horasTransferidasEnElMes(hogarOrigenId: string): Promise<number> {
+  const usadas = await prisma.tiempo_gastos.aggregate({
+    _sum: { horas: true },
+    where: {
+      tipo: 'transferencia_familiar',
+      hogar_origen_id: hogarOrigenId,
+      estado: { in: ['propuesta', 'aceptada'] },
+      created_at: { gte: inicioDeMes() },
+    },
+  });
+  return usadas._sum.horas ?? 0;
+}
+
+router.post('/gastos', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof ReciprocidadGastoAltaSchema>;
+  try {
+    parsed = ReciprocidadGastoAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos: tipo, horas (1-24), contraparte y motivo (≥8) son obligatorios (ADR-056)', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const emisor = seudonimo(session.id);
+    const contraparte = seudonimo(parsed.contraparte_id);
+    if (contraparte === emisor) {
+      res.status(400).json({ success: false, error: 'el gasto exige dos partes distintas: la contraparte no puede ser el emisor' });
+      return;
+    }
+    const esTransferencia = parsed.tipo === 'transferencia_familiar';
+    if (esTransferencia !== Boolean(parsed.hogar_origen_id) || esTransferencia !== Boolean(parsed.hogar_destino_id)) {
+      res.status(400).json({ success: false, error: 'transferencia_familiar exige hogar_origen_id y hogar_destino_id; los demás tipos no los admiten (ADR-056)' });
+      return;
+    }
+    if (esTransferencia) {
+      const origen = await prisma.hogares.findUnique({ where: { id: parsed.hogar_origen_id as string } });
+      const destino = await prisma.hogares.findUnique({ where: { id: parsed.hogar_destino_id as string } });
+      if (!origen || !destino) {
+        res.status(400).json({ success: false, error: 'ADR-056: el hogar origen o destino no existe — la transferencia familiar se registra solo entre hogares reales' });
+        return;
+      }
+      const usadas = await horasTransferidasEnElMes(parsed.hogar_origen_id as string);
+      if (usadas + parsed.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
+        res.status(400).json({ success: false, error: 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h — default propuesto, a ratificar con piloto)' });
+        return;
+      }
+    }
+    const previa = (await prisma.tiempo_gastos.findFirst({
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+    })) as GastoRow | null;
+    const hashPrevio = previa ? previa.hash_propio : null;
+    const hash = createHash('sha256')
+      .update('reciprocidad.gasto|' + parsed.tipo + '|' + contraparte + '|' + String(parsed.horas) + '|' + parsed.motivo + '|' + emisor)
+      .digest('hex');
+    const hashPropio = createHash('sha256')
+      .update((hashPrevio ?? GENESIS) + '|' + hash + '|' + emisor)
+      .digest('hex');
+    const fila = await prisma.tiempo_gastos.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        tipo: parsed.tipo,
+        horas: parsed.horas,
+        motivo: parsed.motivo,
+        estado: 'propuesta',
+        emisor_hash: emisor,
+        contraparte_hash: contraparte,
+        hogar_origen_id: parsed.hogar_origen_id ?? null,
+        hogar_destino_id: parsed.hogar_destino_id ?? null,
+        hash,
+        hash_previo: hashPrevio,
+        hash_propio: hashPropio,
+      },
+    });
+    try {
+      await selloGasto('reciprocidad.gasto_propuesto', { gasto_id: fila.id, nodo_key: fila.nodo_key, tipo: fila.tipo, horas: fila.horas, estado: fila.estado, emisor_hash: emisor });
+    } catch (err) {
+      // Rollback honesto (R4/R15): sin sello no hay propuesta registrada.
+      await prisma.tiempo_gastos.delete({ where: { id: fila.id } }).catch(() => undefined);
+      console.error('[reciprocidad] sello gasto propuesto:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la propuesta de gasto' });
+      return;
+    }
+    res.status(201).json({ success: true, data: filaGastoPropia(fila as GastoRow, emisor) });
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'el gasto ya fue propuesto (idempotencia sha256)' });
+      return;
+    }
+    console.error('[reciprocidad] propuesta gasto:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al registrar la propuesta de gasto' });
+  }
+});
+
+async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 'rechazada'): Promise<void> {
+  try {
+    const session = res.locals.usuario as { id: string };
+    const titular = seudonimo(session.id);
+    const id = String(req.params.id ?? '');
+    const fila = (await prisma.tiempo_gastos.findUnique({ where: { id } })) as GastoRow | null;
+    if (!fila) {
+      res.status(404).json({ success: false, error: 'el gasto no existe' });
+      return;
+    }
+    if (fila.contraparte_hash !== titular) {
+      res.status(403).json({ success: false, error: 'la doble aceptación es bilateral: SOLO la contraparte puede decidir este gasto' });
+      return;
+    }
+    if (fila.estado !== 'propuesta') {
+      res.status(409).json({ success: false, error: 'el gasto ya fue decidido (' + fila.estado + ') — estado honesto, sin doble decisión' });
+      return;
+    }
+    let motivoRechazo: string | null = null;
+    if (decision === 'rechazada') {
+      const motivo = typeof (req.body ?? {}).motivo === 'string' ? (req.body as { motivo: string }).motivo.trim() : '';
+      if (motivo.length < 4 || motivo.length > 2000) {
+        res.status(400).json({ success: false, error: 'el rechazo exige motivo visible (4-2000 caracteres) — R15: el rechazo se registra, jamás se oculta' });
+        return;
+      }
+      const pii = detectaPII(motivo);
+      if (pii !== null) {
+        res.status(400).json({ success: false, error: 'motivo rechazado: contiene datos personales identificables (' + pii + ')' });
+        return;
+      }
+      motivoRechazo = motivo;
+    }
+    if (decision === 'aceptada' && fila.tipo === 'transferencia_familiar' && fila.hogar_origen_id !== null) {
+      const usadas = await horasTransferidasEnElMes(fila.hogar_origen_id);
+      if (usadas + fila.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
+        res.status(400).json({ success: false, error: 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado al aceptar (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h)' });
+        return;
+      }
+    }
+    const decididoAt = new Date();
+    const actualizada = await prisma.tiempo_gastos.update({
+      where: { id },
+      data: { estado: decision, motivo_rechazo: motivoRechazo, decidido_at: decididoAt },
+    });
+    const tipoSello = decision === 'aceptada' ? 'reciprocidad.gasto_aceptado' : 'reciprocidad.gasto_rechazado';
+    try {
+      await selloGasto(tipoSello, { gasto_id: id, nodo_key: actualizada.nodo_key, tipo: actualizada.tipo, horas: actualizada.horas, estado: decision, emisor_hash: actualizada.emisor_hash });
+    } catch (err) {
+      await prisma.tiempo_gastos.update({ where: { id }, data: { estado: 'propuesta', motivo_rechazo: null, decidido_at: null } }).catch(() => undefined);
+      console.error('[reciprocidad] sello decisión gasto:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la decisión del gasto' });
+      return;
+    }
+    res.json({ success: true, data: filaGastoPropia(actualizada as GastoRow, titular) });
+  } catch (err) {
+    console.error('[reciprocidad] decisión gasto:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al registrar la decisión del gasto' });
+  }
+}
+
+router.post('/gastos/:id/aceptar', requireJwt, async (req: Request, res: Response) => {
+  await decidirGasto(req, res, 'aceptada');
+});
+
+router.post('/gastos/:id/rechazar', requireJwt, async (req: Request, res: Response) => {
+  await decidirGasto(req, res, 'rechazada');
+});
+
+// GET /gastos/mias — solo las filas donde el titular es emisor o contraparte
+// (pseudónimos sha32); jamás gastos de terceros (k-anonimato ADR-069).
+router.get('/gastos/mias', requireJwt, async (_req: Request, res: Response) => {
+  try {
+    const session = res.locals.usuario as { id: string };
+    const titular = seudonimo(session.id);
+    const filas = (await prisma.tiempo_gastos.findMany({
+      where: { OR: [{ emisor_hash: titular }, { contraparte_hash: titular }] },
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      take: 200,
+    })) as GastoRow[];
+    res.json({ success: true, data: filas.map((g) => filaGastoPropia(g, titular)), count: filas.length });
+  } catch (err) {
+    console.error('[reciprocidad] gastos mias:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer los gastos propios' });
+  }
+});
+
+// GET /ledger/verificacion/gastos — público: integridad del eslabonado del
+// ledger de gastos (hash chain, ECO-9) SIN exponer filas de personas.
+router.get('/ledger/verificacion/gastos', async (_req: Request, res: Response) => {
+  try {
+    const filas = (await prisma.tiempo_gastos.findMany({
+      orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+      take: 10000,
+    })) as GastoRow[];
+    let cadenaIntegra = true;
+    for (let i = 1; i < filas.length; i++) {
+      if (filas[i].hash_previo !== filas[i - 1].hash_propio) {
+        cadenaIntegra = false;
+        break;
+      }
+    }
+    const propuestas = filas.filter((f) => f.estado === 'propuesta').length;
+    const aceptadas = filas.filter((f) => f.estado === 'aceptada').length;
+    const rechazadas = filas.filter((f) => f.estado === 'rechazada').length;
+    res.json({
+      success: true,
+      data: {
+        total_filas: filas.length,
+        propuestas,
+        aceptadas,
+        rechazadas,
+        cadena_integra: cadenaIntegra,
+        ultimo_hash: filas.length > 0 ? filas[filas.length - 1].hash_propio : null,
+      },
+    });
+  } catch (err) {
+    console.error('[reciprocidad] verificacion gastos:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al verificar el ledger de gastos' });
+  }
+});
+
 export default router;
+
