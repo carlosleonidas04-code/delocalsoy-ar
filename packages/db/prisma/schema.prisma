@@ -1564,3 +1564,22 @@ model tiempo_gastos {
   @@index([tipo])
   @@map("tiempo_gastos")
 }
+
+model tiempo_sumideros {
+  id                 String   @id @default(cuid())
+  nodo_key           String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key        String?  @map("subnodo_key")
+  nombre             String   @map("nombre") // nombre público del destino de canje — texto anti-PII (compuerta en la ruta, ADR-027)
+  descripcion        String?  @map("descripcion") // texto anti-PII
+  costo_horas        Int?     @map("costo_horas") // horas enteras sugeridas del canje: una hora = una hora (ADR-054)
+  estado             String   @default("activo") @map("estado") // ReciprocidadSumideroEstadoSchema: activo | agotado | retirado — el agotamiento se DECLARA, jamás se oculta (R15)
+  motivo_estado      String?  @map("motivo_estado") // motivo visible del último cambio de estado (R15)
+  publicado_por_hash String   @map("publicado_por_hash") // pseudónimo sha32 de quien publica — sin PII, sin FK (ECO-1); JAMÁS expuesto en lectura pública
+  hash               String   @unique @map("hash") // idempotencia sha256 (nodo|subnodo|nombre|publicador)
+  created_at         DateTime @default(now()) @map("created_at")
+  updated_at         DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("tiempo_sumideros")
+}
