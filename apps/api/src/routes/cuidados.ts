@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema, VinculoEvaluacionSchema, VinculoPropuestaSchema } from '@delocalsoy/contracts';
+import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema, INDICE_ACOGIDA_V0, VinculoEvaluacionSchema, VinculoPropuestaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -750,6 +750,94 @@ router.post('/vinculos/:id/evaluacion', requireJwt, async (req: Request, res: Re
   } catch (err) {
     console.error('[cuidados] evaluación vínculo:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al evaluar el vínculo de cuidado' });
+  }
+});
+
+
+// ─── M4-S5 (#492, épica #459): Índice de Acogida v0 (ADR-053) ───
+// POST /indice/recompute — recompute IDEMPOTENTE con sesión: 5 subindicadores
+//                         (20% c/u, metas declaradas en la fórmula pública);
+//                         gate k≥5 (ADR-069) sobre la base de personas del
+//                         nodo (perfiles + demandas): k<5 → insuficiente_datos
+//                         (valor null honesto, R15, sin parciales). Upsert en
+//                         kpi_snapshots (@@id([nodo_key, kpi_key])) — nunca
+//                         duplica.
+// GET  /indice           — público: cartografía agregada honesta por nodo SIN
+//                         geometría (patrón PNUD-HGC) con la fórmula publicada
+//                         (versión, pesos, metas). Sin fórmula pública no hay
+//                         puntaje (ADR-047/R5).
+
+const KPI_INDICE_ACOGIDA = 'indice_acogida_v0';
+const NODOS_SOCIALES = ['capital', 'caucete', 'iglesia'] as const;
+
+function formulaPublicaIndice() {
+  return {
+    version: INDICE_ACOGIDA_V0.version,
+    kpi_key: INDICE_ACOGIDA_V0.kpi_key,
+    peso_por_subindicador: INDICE_ACOGIDA_V0.peso_por_subindicador,
+    subindicadores: INDICE_ACOGIDA_V0.subindicadores.map((s) => ({ clave: s.clave, descripcion: s.descripcion, meta: s.meta })),
+  };
+}
+
+router.post('/indice/recompute', requireJwt, async (req: Request, res: Response) => {
+  try {
+    const ahora = new Date();
+    const nodos: Array<{ nodo_key: string; indice: number | null; k: number; suficiente: boolean; subindicadores: unknown[] }> = [];
+    for (const nodo of NODOS_SOCIALES) {
+      const perfiles = await prisma.cuidado_perfiles.count({ where: { nodo_key: nodo } });
+      const ofertasActivas = await prisma.cuidado_ofertas.count({ where: { nodo_key: nodo, estado: 'activa' } });
+      const demandas = await prisma.cuidado_demandas.count({ where: { nodo_key: nodo } });
+      const vinculosActivos = await prisma.cuidado_vinculos.count({ where: { nodo_key: nodo, estado: 'activo' } });
+      const evaluacionesVigentes = await prisma.cuidado_vinculos.count({
+        where: { nodo_key: nodo, estado: 'activo', evaluacion_at: { not: null }, proxima_revision_at: { gt: ahora } },
+      });
+      const k = perfiles + demandas;
+      let indice: number | null = null;
+      let subindicadores: Array<{ clave: string; count: number; meta: number; ratio: number }> = [];
+      if (k >= 5) {
+        subindicadores = [
+          { clave: 'perfiles_funcionales', count: perfiles, meta: 20, ratio: Math.min(1, perfiles / 20) },
+          { clave: 'ofertas_activas', count: ofertasActivas, meta: 5, ratio: Math.min(1, ofertasActivas / 5) },
+          { clave: 'demandas_consentidas', count: demandas, meta: 20, ratio: Math.min(1, demandas / 20) },
+          { clave: 'vinculos_activos', count: vinculosActivos, meta: 5, ratio: Math.min(1, vinculosActivos / 5) },
+          { clave: 'evaluaciones_vigentes', count: evaluacionesVigentes, meta: 5, ratio: Math.min(1, evaluacionesVigentes / 5) },
+        ];
+        const suma = subindicadores.reduce((acc, s) => acc + s.ratio, 0);
+        indice = Math.round(INDICE_ACOGIDA_V0.peso_por_subindicador * suma * 10000) / 10000;
+      }
+      const detalles = { k, suficiente: k >= 5, subindicadores };
+      await prisma.kpi_snapshots.upsert({
+        where: { nodo_key_kpi_key: { nodo_key: nodo, kpi_key: KPI_INDICE_ACOGIDA } },
+        update: { valor: indice, detalles: detalles as object, computed_at: ahora },
+        create: { nodo_key: nodo, kpi_key: KPI_INDICE_ACOGIDA, valor: indice, detalles: detalles as object, computed_at: ahora },
+      });
+      nodos.push({ nodo_key: nodo, indice, k, suficiente: k >= 5, subindicadores });
+    }
+    res.json({ success: true, data: { formula: formulaPublicaIndice(), nodos } });
+  } catch (err) {
+    console.error('[cuidados] recompute índice acogida:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al recomputar el Índice de Acogida' });
+  }
+});
+
+// GET /indice — público. Cartografía agregada honesta por nodo, sin geometría.
+router.get('/indice', async (req: Request, res: Response) => {
+  try {
+    const snaps = await prisma.kpi_snapshots.findMany({ where: { kpi_key: KPI_INDICE_ACOGIDA } });
+    const nodos = snaps.map((s) => {
+      const d = (s.detalles ?? {}) as { k?: number; suficiente?: boolean; subindicadores?: unknown[] };
+      return {
+        nodo_key: s.nodo_key,
+        indice: s.valor,
+        k: typeof d.k === 'number' ? d.k : 0,
+        suficiente: d.suficiente === true,
+        subindicadores: Array.isArray(d.subindicadores) ? d.subindicadores : [],
+      };
+    });
+    res.json({ success: true, data: { formula: formulaPublicaIndice(), nodos } });
+  } catch (err) {
+    console.error('[cuidados] índice acogida:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer el Índice de Acogida' });
   }
 });
 

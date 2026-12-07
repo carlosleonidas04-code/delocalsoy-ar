@@ -408,3 +408,54 @@ export const VinculoEstadoSchema = z.enum(['propuesto', 'activo', 'cerrado']);
 export type VinculoPropuesta = z.infer<typeof VinculoPropuestaSchema>;
 export type VinculoEvaluacion = z.infer<typeof VinculoEvaluacionSchema>;
 export type VinculoEstado = z.infer<typeof VinculoEstadoSchema>;
+
+
+// M4-S5 (#492): Índice de Acogida v0 (ADR-053) — fórmula PÚBLICA y
+// versionada: 5 subindicadores con 20% c/u, cada uno con tope (meta)
+// declarado; ratio = min(1, count/meta); índice = 0.2 * Σ ratios. Gate
+// k-anonimato ≥5 (ADR-069) sobre la base de personas del nodo (perfiles +
+// demandas): con k<5 el índice es `insuficiente_datos` (null honesto, R15,
+// jamás 0) y NO se publican parciales. Cartografía agregada por nodo sin
+// geometría (patrón PNUD-HGC). Snapshot idempotente en kpi_snapshots.
+
+export const INDICE_ACOGIDA_V0 = {
+  version: 1,
+  kpi_key: 'indice_acogida_v0',
+  peso_por_subindicador: 0.2,
+  subindicadores: [
+    { clave: 'perfiles_funcionales', descripcion: 'perfiles funcionales declarados (M4-S1)', meta: 20 },
+    { clave: 'ofertas_activas', descripcion: 'ofertas federadas activas (M4-S2)', meta: 5 },
+    { clave: 'demandas_consentidas', descripcion: 'demandas con consentimiento confirmado (M4-S3)', meta: 20 },
+    { clave: 'vinculos_activos', descripcion: 'vínculos con doble aceptación bilateral activos (M4-S4)', meta: 5 },
+    { clave: 'evaluaciones_vigentes', descripcion: 'vínculos activos con evaluación participativa vigente (revisión a 30 días no vencida)', meta: 5 },
+  ],
+} as const;
+
+export const IndiceAcogidaSubindicadorSchema = z.object({
+  clave: z.string(),
+  count: z.number().int().nonnegative(),
+  meta: z.number(),
+  ratio: z.number().min(0).max(1),
+});
+
+export const IndiceAcogidaSnapshotSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  indice: z.number().min(0).max(1).nullable(),
+  k: z.number().int().nonnegative(),
+  suficiente: z.boolean(),
+  subindicadores: z.array(IndiceAcogidaSubindicadorSchema),
+});
+
+export const IndiceAcogidaRespuestaSchema = z.object({
+  formula: z.object({
+    version: z.number(),
+    kpi_key: z.string(),
+    peso_por_subindicador: z.number(),
+    subindicadores: z.array(z.object({ clave: z.string(), descripcion: z.string(), meta: z.number() })),
+  }),
+  nodos: z.array(IndiceAcogidaSnapshotSchema),
+});
+
+export type IndiceAcogidaSubindicador = z.infer<typeof IndiceAcogidaSubindicadorSchema>;
+export type IndiceAcogidaSnapshot = z.infer<typeof IndiceAcogidaSnapshotSchema>;
+export type IndiceAcogidaRespuesta = z.infer<typeof IndiceAcogidaRespuestaSchema>;
