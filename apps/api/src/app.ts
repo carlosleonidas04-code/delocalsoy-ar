@@ -26,6 +26,7 @@ import pedidosRouter from './routes/pedidos.js';
 import portafoliosRouter from './routes/portafolios.js';
 import actoresSocialesRouter from './routes/actoresSociales.js';
 import hogaresRouter from './routes/hogares.js';
+import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
@@ -316,6 +317,20 @@ export function createApp(): Express {
   // acto institucional de la DH (patrón ADR-031: el mandato jamás se
   // persiste, solo su hash; sello referente.ratificado SIN PII con
   // rollback R4/R15). Alias pseudónimo anti-PII (Ley 25.326/ADR-027).
+  // Dominio: referencias externas federadas — M0-S3 (#484, épica #459):
+  // ADR-043/047/049 — ENLAZAR, jamás copiar (DL-7): cada fila apunta a la
+  // fuente externa (INAES, RUPEPYS, catálogo Dirección de Economía Social
+  // SJ, IGN) sin duplicar su contenido. GET público honesto con
+  // estado_lectura COMPUTADO en lectura (unverified | stale | verificada —
+  // ADR-038: el desactualizado se expone, jamás se borra); POST con sesión
+  // (cualquier rol autenticado — la escritura jamás es anónima) que nace
+  // 'unverified' (R15), idempotencia sha256 → 409, anti-PII sin eco
+  // (Ley 25.326/ADR-027) y sello social.referencia_enlazada con rollback
+  // (R4/R15). Guard cor_* → 400: los corredores viven en su dominio —
+  // jamás se duplican aquí (ADR-047/049). Orden cronológico anti-ranking
+  // (R5/ADR-036).
+  app.use('/api/referencias-externas', referenciasExternasRouter);
+
   app.use('/api/referentes', referentesRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores

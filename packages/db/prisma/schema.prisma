@@ -1342,3 +1342,28 @@ model referentes {
   @@index([estado])
   @@map("referentes")
 }
+
+// Plataforma Social León XIV — M0-S3 (#484, épica #459): referencias
+// externas federadas (ADR-043/047/049) — ENLAZAR, jamás copiar (DL-7):
+// cada fila apunta a la fuente externa (INAES, RUPEPYS, catálogo Dirección
+// de Economía Social SJ, IGN) sin duplicar su contenido. Estado honesto:
+// nace 'unverified' (R15); 'stale' se deriva EN LECTURA (ADR-038) — jamás
+// se borra ni se maquilla. created_by_hash = pseudónimo sha32, sin FK (ECO-1).
+model referencias_externas {
+  id                 String    @id @default(cuid())
+  nodo_key           String?   @map("nodo_key") // ActorSocialNodoSchema: capital | caucete | iglesia — null = referencia federal/global
+  fuente             String    @map("fuente") // ReferenciaExternaFuenteSchema: inaes | rupepys | economia_social_sj | ign | otra
+  referencia_externa String    @map("referencia_externa") // enlace o ID externo (max 500) — el contenido vive en la fuente, jamás aquí
+  descripcion        String?   @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  estado             String    @default("unverified") @map("estado") // ReferenciaExternaEstadoSchema: unverified | verificada — nace unverified (R15)
+  last_checked_at    DateTime? @map("last_checked_at") // null = sin verificación → estado_lectura computado en lectura (ADR-038)
+  created_by_hash    String    @map("created_by_hash") // pseudónimo sha32 de quien enlaza — sin PII, sin FK (ECO-1)
+  hash               String    @unique @map("hash") // idempotencia del enlace sha256 (payload|autor)
+  created_at         DateTime  @default(now()) @map("created_at")
+  updated_at         DateTime  @updatedAt @map("updated_at")
+
+  @@index([fuente])
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("referencias_externas")
+}
