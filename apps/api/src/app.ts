@@ -33,6 +33,7 @@ import referentesRouter from './routes/referentes.js';
 import cuidadosRouter from './routes/cuidados.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
 import comisionRouter from './routes/comision.js';
+import capacidadesRouter from './routes/capacidades.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -392,6 +393,21 @@ export function createApp(): Express {
   // hay resolución (409 honesto). Sellos comision.* SIN PII con rollback
   // (R4/R15). La tabla NACE VACÍA (R15).
   app.use('/api/comision', comisionRouter);
+
+  // Dominio: capacidades — M5-S1 (#499, épica #459): ADR-058 — perfiles de
+  // FORTALEZAS primero (patrón Ayho/ONCE): sin campo de limitaciones ni
+  // diagnóstico (el contrato .strict() los rechaza por construcción, Ley
+  // 25.326); ajustes preferidos con visibilidad controlada por la persona
+  // (NUNCA default público) y CUD solo como referencia externa opt-in
+  // (federación D3/C15: se enlaza referencias_externas, jamás se copia el
+  // documento; funciona con o sin CUD). POST /perfil con sesión (un perfil
+  // por persona, anti-PII sin eco, sello capacidades.perfil_declarado con
+  // rollback R4/R15), GET /perfil/mi (solo el titular), PATCH /perfil
+  // (fortalezas/ajustes/visibilidad/estado, sello perfil_actualizado),
+  // POST /perfil/cud-enlace (solo referencias propias, sello cud_enlazado) y
+  // GET /agregado público k≥5 ADR-069 por fortaleza (insuficiente_datos,
+  // null ≠ 0 — insumo C13 del Índice de Acogida). La tabla NACE VACÍA (R15).
+  app.use('/api/capacidades', capacidadesRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
