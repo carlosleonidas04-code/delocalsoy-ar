@@ -1632,3 +1632,32 @@ model capacidad_perfiles {
   @@index([estado])
   @@map("capacidad_perfiles")
 }
+
+
+// Plataforma Social León XIV — M5-S3 (#500, épica #459): taller_transitos
+// (ADR-060) — ciclo en_taller → en_transito → insercion_inclusiva (Ley
+// 26.816, Res. 213/2026). El taller es de una organización/institución/
+// cooperativa (JAMÁS persona, ADR-041). El plan de tránsito null es el
+// estado honesto `sin_plan_transito` VISIBLE (R15: null ≠ 0); la crítica
+// CRPD es regla de diseño, no exclusión. Federación C15: referencia
+// externa ENLAZADA, jamás copiada (DL-7). Tabla NACE VACÍA (R15).
+model taller_transitos {
+  id                    String    @id @default(cuid())
+  actor_social_id       String    @map("actor_social_id") // actores_sociales.id — referencia lógica, sin FK (ECO-1); jamás persona (ADR-041)
+  nodo_key              String    @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key           String?   @map("subnodo_key")
+  nombre                String    @map("nombre") // nombre público del taller — texto anti-PII (compuerta en la ruta, ADR-027)
+  descripcion           String?   @map("descripcion") // texto anti-PII
+  plan_transito         String?   @map("plan_transito") // texto anti-PII — null = sin_plan_transito VISIBLE (R15, ADR-060)
+  plan_declarado_at     DateTime? @map("plan_declarado_at") // registro de cuándo se declaró el plan (null = nunca)
+  estado                String    @default("en_taller") @map("estado") // TallerTransitoEstadoSchema: en_taller | en_transito | insercion_inclusiva — matriz de transición cerrada (ADR-060)
+  referencia_externa_id String?   @map("referencia_externa_id") // referencias_externas.id — federación C15, ENLAZAR jamás copiar (DL-7)
+  created_by_hash       String    @map("created_by_hash") // pseudónimo sha32 de quien publica — sin PII, sin FK (ECO-1); JAMÁS expuesto en lectura pública
+  hash                  String    @unique @map("hash") // idempotencia sha256 (actor|nodo|nombre|publicador)
+  created_at            DateTime  @default(now()) @map("created_at")
+  updated_at            DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("taller_transitos")
+}
