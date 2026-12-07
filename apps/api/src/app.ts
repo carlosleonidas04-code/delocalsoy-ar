@@ -32,6 +32,7 @@ import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
 import cuidadosRouter from './routes/cuidados.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
+import comisionRouter from './routes/comision.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -381,6 +382,16 @@ export function createApp(): Express {
   // público (integridad del eslabonado sin filas de personas). Una hora =
   // una hora. La tabla NACE VACÍA (R15).
   app.use('/api/reciprocidad', reciprocidadRouter);
+
+  // Dominio: comision_emisora — M3-S5 (#494, épica #459): ADR-057 (extensión
+  // D4) — comisión emisora comunitaria por nodo con mandato ratificado por
+  // la DH: gobernanza EJECUTORA, nunca legisladora paralela (M7).
+  // Resoluciones numeradas y selladas sin PII; los saldos individuales
+  // JAMÁS se tocan desde aquí. El mandato nace pendiente_ratificacion (la
+  // firma real es acto de la DH, ADR-031/044); sin mandato ratificado no
+  // hay resolución (409 honesto). Sellos comision.* SIN PII con rollback
+  // (R4/R15). La tabla NACE VACÍA (R15).
+  app.use('/api/comision', comisionRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
