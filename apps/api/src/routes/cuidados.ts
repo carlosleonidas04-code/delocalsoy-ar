@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { CuidadoPerfilAltaSchema } from '@delocalsoy/contracts';
+import { CuidadoPerfilAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -149,6 +149,257 @@ router.get('/perfil/agregado', async (_req: Request, res: Response) => {
   } catch (err) {
     console.error('[cuidados] agregado perfil:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al calcular el agregado de perfiles de cuidados' });
+  }
+});
+
+
+// ─── M4-S2 (#489, épica #459): cuidado_ofertas federadas (ADR-052/D12) ───
+// GET  /ofertas            — lectura PÚBLICA honesta: filtros categoria/nodo,
+//                            orden DECLARADO anti-ranking (cronológico por
+//                            publicación, jamás score — R5/ADR-036).
+// POST /ofertas            — alta con sesión: valida que el actor exista y NO
+//                            sea persona (la oferta es de una organización/
+//                            cooperativa/institución — ADR-041/052), nodo del
+//                            actor, referencia externa ENLAZADA (400 si no
+//                            existe — jamás se copia, DL-7/C15), anti-PII sin
+//                            eco, idempotencia sha256 → 409, sello
+//                            social.cuidado_oferta_publicada + rollback.
+// GET  /ofertas/:id        — ficha pública anónima; 404 honesto sin eco.
+// POST /ofertas/:id/estado — SOLO quien publicó (403 si no): 'saturada' y
+//                            'pausada' SE DECLARAN (R15, jamás se calculan);
+//                            sello social.cuidado_oferta_estado + rollback.
+
+type OfertaRow = {
+  id: string;
+  actor_social_id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  categoria: string;
+  modalidad: string;
+  cupo_declarado: number | null;
+  formacion_acreditada: boolean;
+  formacion_fuente: string | null;
+  referencia_externa_id: string | null;
+  estado: string;
+  descripcion: string | null;
+  created_at: Date;
+};
+
+function filaOfertaPublica(o: OfertaRow) {
+  return {
+    id: o.id,
+    actor_social_id: o.actor_social_id,
+    nodo_key: o.nodo_key,
+    subnodo_key: o.subnodo_key,
+    categoria: o.categoria,
+    modalidad: o.modalidad,
+    cupo_declarado: o.cupo_declarado,
+    formacion_acreditada: o.formacion_acreditada,
+    formacion_fuente: o.formacion_fuente,
+    referencia_externa_id: o.referencia_externa_id,
+    estado: o.estado,
+    descripcion: o.descripcion,
+    created_at: o.created_at,
+  };
+}
+
+// GET /ofertas — público. Orden DECLARADO anti-ranking: cronológico por publicación.
+router.get('/ofertas', async (req: Request, res: Response) => {
+  try {
+    const categoria = typeof req.query.categoria === 'string' ? req.query.categoria : undefined;
+    const nodo = typeof req.query.nodo === 'string' ? req.query.nodo : undefined;
+    const where: Record<string, unknown> = {};
+    if (categoria) where.categoria = categoria;
+    if (nodo) where.nodo_key = nodo;
+    const rows = (await prisma.cuidado_ofertas.findMany({
+      where,
+      orderBy: { created_at: 'asc' },
+      take: 200,
+    })) as OfertaRow[];
+    res.json({ success: true, data: rows.map(filaOfertaPublica), count: rows.length });
+  } catch (err) {
+    console.error('[cuidados] listar ofertas:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al listar las ofertas de cuidado' });
+  }
+});
+
+// POST /ofertas — alta con sesión (ciudadano+). La oferta es de un actor
+// no-persona (ADR-041/052); el nodo es el del actor; la referencia externa
+// se ENLAZA, jamás se copia (DL-7/C15).
+router.post('/ofertas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof CuidadoOfertaAltaSchema>;
+  try {
+    parsed = CuidadoOfertaAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const actor = await prisma.actores_sociales.findUnique({ where: { id: parsed.actor_social_id } });
+    if (!actor) {
+      res.status(404).json({ success: false, error: 'actor social inexistente' });
+      return;
+    }
+    if (actor.tipo === 'persona') {
+      res.status(400).json({ success: false, error: 'la oferta es de una organización, cooperativa o institución: la mediación de personas es bilateral (ADR-041/052)' });
+      return;
+    }
+    if (actor.nodo_key !== parsed.nodo_key) {
+      res.status(400).json({ success: false, error: 'la oferta se publica en el nodo del actor' });
+      return;
+    }
+    if (parsed.referencia_externa_id) {
+      const ref = await prisma.referencias_externas.findUnique({ where: { id: parsed.referencia_externa_id } });
+      if (!ref) {
+        res.status(400).json({ success: false, error: 'referencia externa inexistente: la oferta ENLAZA una referencia registrada, jamás la copia (DL-7/C15)' });
+        return;
+      }
+    }
+
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    const hash = createHash('sha256')
+      .update(
+        'social.cuidado_oferta_publicada|' +
+          JSON.stringify({
+            actor_social_id: parsed.actor_social_id,
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            categoria: parsed.categoria,
+            modalidad: parsed.modalidad,
+            cupo_declarado: parsed.cupo_declarado ?? null,
+            formacion_acreditada: parsed.formacion_acreditada ?? false,
+            formacion_fuente: parsed.formacion_fuente ?? null,
+            referencia_externa_id: parsed.referencia_externa_id ?? null,
+            descripcion: parsed.descripcion ?? null,
+          }) +
+          '|' +
+          autor,
+      )
+      .digest('hex');
+
+    const oferta = (await prisma.cuidado_ofertas.create({
+      data: {
+        actor_social_id: parsed.actor_social_id,
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        categoria: parsed.categoria,
+        modalidad: parsed.modalidad,
+        cupo_declarado: parsed.cupo_declarado ?? null,
+        formacion_acreditada: parsed.formacion_acreditada ?? false,
+        formacion_fuente: parsed.formacion_fuente ?? null,
+        referencia_externa_id: parsed.referencia_externa_id ?? null,
+        estado: 'activa',
+        descripcion: parsed.descripcion ?? null,
+        created_by_hash: autor,
+        hash,
+      },
+    })) as OfertaRow;
+
+    const occurredAt = new Date();
+    const payloadSello = { oferta_id: oferta.id, actor_social_id: oferta.actor_social_id, nodo_key: oferta.nodo_key, categoria: oferta.categoria, created_by_hash: autor };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.cuidado_oferta_publicada',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.cuidado_oferta_publicada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_ofertas.delete({ where: { id: oferta.id } }).catch(() => undefined);
+      console.error('[cuidados] sello alta oferta:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar la oferta de cuidado' });
+      return;
+    }
+
+    res.status(201).json({ success: true, data: filaOfertaPublica(oferta) });
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'la oferta ya fue publicada (idempotencia sha256)' });
+      return;
+    }
+    console.error('[cuidados] alta oferta:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al publicar la oferta de cuidado' });
+  }
+});
+
+// GET /ofertas/:id — ficha pública anónima; 404 honesto sin eco.
+router.get('/ofertas/:id', async (req: Request, res: Response) => {
+  try {
+    const o = (await prisma.cuidado_ofertas.findUnique({ where: { id: String(req.params.id) } })) as OfertaRow | null;
+    if (!o) {
+      res.status(404).json({ success: false, error: 'oferta inexistente' });
+      return;
+    }
+    res.json({ success: true, data: filaOfertaPublica(o) });
+  } catch (err) {
+    console.error('[cuidados] ficha oferta:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer la oferta de cuidado' });
+  }
+});
+
+// POST /ofertas/:id/estado — SOLO quien publicó (403 si no): 'saturada' y
+// 'pausada' SE DECLARAN (R15), jamás se calculan ni se infieren.
+router.post('/ofertas/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof CuidadoOfertaEstadoCambioSchema>;
+  try {
+    parsed = CuidadoOfertaEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  try {
+    const o = await prisma.cuidado_ofertas.findUnique({ where: { id: String(req.params.id) } });
+    if (!o) {
+      res.status(404).json({ success: false, error: 'oferta inexistente' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const autor = seudonimo(session.id);
+    if (o.created_by_hash !== autor) {
+      res.status(403).json({ success: false, error: 'solo quien publicó la oferta puede declarar su estado' });
+      return;
+    }
+    const previo = o.estado;
+    const actualizada = (await prisma.cuidado_ofertas.update({ where: { id: o.id }, data: { estado: parsed.estado } })) as OfertaRow;
+    const occurredAt = new Date();
+    const payloadSello = { oferta_id: o.id, estado_previo: previo, estado_nuevo: parsed.estado, created_by_hash: autor };
+    try {
+      const event = await prisma.events_raw.create({
+        data: {
+          type: 'social.cuidado_oferta_estado',
+          payload: payloadSello as object,
+          hash: createHash('sha256').update('social.cuidado_oferta_estado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+          occurred_at: occurredAt,
+        },
+      });
+      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+    } catch (err) {
+      await prisma.cuidado_ofertas.update({ where: { id: o.id }, data: { estado: previo } }).catch(() => undefined);
+      console.error('[cuidados] sello estado oferta:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ success: false, error: 'no se pudo sellar el cambio de estado de la oferta' });
+      return;
+    }
+    res.json({ success: true, data: filaOfertaPublica(actualizada) });
+  } catch (err) {
+    console.error('[cuidados] estado oferta:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al actualizar el estado de la oferta' });
   }
 });
 

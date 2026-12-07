@@ -1418,3 +1418,34 @@ model cuidado_perfiles {
   @@index([estado])
   @@map("cuidado_perfiles")
 }
+
+
+// Plataforma Social León XIV — M4-S2 (#489, épica #459): cuidado_ofertas
+// federadas (ADR-052/D12): cooperativas ANSOL y organizaciones publican como
+// actores_sociales; la oferta ENLAZA su referencia externa INAES (jamás la
+// copia, DL-7/C15, ADR-043). Estados honestos: nace 'activa'; 'saturada' se
+// DECLARA (R15), jamás se calcula. Sin FKs cross-dominio (ECO-1).
+model cuidado_ofertas {
+  id                    String   @id @default(cuid())
+  actor_social_id       String   @map("actor_social_id") // actores_sociales.id — referencia lógica, sin FK (ECO-1)
+  nodo_key              String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key           String?  @map("subnodo_key")
+  categoria             String   @map("categoria") // CategoriaApoyoSchema — 10 categorías funcionales
+  modalidad             String   @map("modalidad") // CuidadoOfertaModalidadSchema: presencial | domiciliaria | remota
+  cupo_declarado        Int?     @map("cupo_declarado") // null = sin cupo declarado (R15)
+  formacion_acreditada  Boolean  @default(false) @map("formacion_acreditada") // D12: formación acreditada declarada por quien ofrece
+  formacion_fuente      String?  @map("formacion_fuente") // fuente declarada de la formación (texto anti-PII)
+  referencia_externa_id String?  @map("referencia_externa_id") // referencias_externas.id — ENLAZAR, jamás copiar (DL-7/C15, ADR-043/052)
+  estado                String   @default("activa") @map("estado") // CuidadoOfertaEstadoSchema: activa | saturada | pausada — nace activa (R15)
+  descripcion           String?  @map("descripcion") // texto anti-PII (compuerta en la ruta)
+  created_by_hash       String   @map("created_by_hash") // pseudónimo sha32 de quien publica — sin PII, sin FK (ECO-1)
+  hash                  String   @unique @map("hash") // idempotencia de la publicación sha256 (payload|autor)
+  created_at            DateTime @default(now()) @map("created_at")
+  updated_at            DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([categoria])
+  @@index([estado])
+  @@index([actor_social_id])
+  @@map("cuidado_ofertas")
+}
