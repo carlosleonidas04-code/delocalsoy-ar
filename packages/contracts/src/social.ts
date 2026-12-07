@@ -1,4 +1,3 @@
-import { z } from 'zod';
 
 // Plataforma Social León XIV — dominio social (ECO-1: namespace social/*,
 // épica #459, Fase 1). M0-S1 (#482): actores_sociales (ADR-041) + hogares
@@ -519,3 +518,58 @@ export type ReciprocidadActividad = z.infer<typeof ReciprocidadActividadSchema>;
 export type ReciprocidadAcreditacionAlta = z.infer<typeof ReciprocidadAcreditacionAltaSchema>;
 export type ReciprocidadAcreditacionRow = z.infer<typeof ReciprocidadAcreditacionRowSchema>;
 export type ReciprocidadLedgerVerificacion = z.infer<typeof ReciprocidadLedgerVerificacionSchema>;
+
+// ─── M3-S2 (#498): tiempo_gastos — canje/intercambio con doble aceptación ───
+// + transferencia familiar con tope mensual por hogar (ADR-056). Registro
+// auditable: propuesta nace con la aceptación del emisor; la decisión final
+// es SIEMPRE de la contraparte (la doble aceptación jamás es unilateral).
+// Anti-PII (ADR-027): motivo es texto con compuerta server-side; los ids de
+// personas se guardan solo como pseudónimo sha32. Sin FKs cross-dominio
+// (ECO-1): hogar_origen_id / hogar_destino_id son referencias lógicas.
+
+export const ReciprocidadGastoTipoSchema = z.enum(['canje', 'intercambio', 'transferencia_familiar']);
+
+export const ReciprocidadGastoEstadoSchema = z.enum(['propuesta', 'aceptada', 'rechazada']);
+
+// ADR-056: tope mensual de transferencias familiares por hogar. DEFAULT
+// PROPUESTO (20 h) — a ratificar con el piloto; jamás se oculta: el excedente
+// se rechaza con motivo visible (R15).
+export const TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS = 20;
+
+export const ReciprocidadGastoAltaSchema = z.object({
+  nodo_key: z.enum(['capital', 'caucete', 'iglesia']),
+  subnodo_key: z.string().max(120).optional(),
+  tipo: ReciprocidadGastoTipoSchema,
+  horas: z.number().int().positive().max(24),
+  contraparte_id: z.string().min(1).max(128),
+  hogar_origen_id: z.string().min(1).max(128).optional(),
+  hogar_destino_id: z.string().min(1).max(128).optional(),
+  motivo: z.string().min(8).max(2000),
+}).strict();
+
+export const ReciprocidadGastoRowSchema = z.object({
+  id: z.string(),
+  nodo_key: z.string(),
+  subnodo_key: z.string().nullable(),
+  tipo: ReciprocidadGastoTipoSchema,
+  horas: z.number().int().positive(),
+  estado: ReciprocidadGastoEstadoSchema,
+  motivo: z.string(),
+  motivo_rechazo: z.string().nullable(),
+  soy_emisor: z.boolean(),
+  decidido_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const ReciprocidadGastoVerificacionSchema = z.object({
+  total_filas: z.number().int().nonnegative(),
+  propuestas: z.number().int().nonnegative(),
+  aceptadas: z.number().int().nonnegative(),
+  rechazadas: z.number().int().nonnegative(),
+  cadena_integra: z.boolean(),
+  ultimo_hash: z.string().nullable(),
+});
+
+export type ReciprocidadGastoAlta = z.infer<typeof ReciprocidadGastoAltaSchema>;
+export type ReciprocidadGastoRow = z.infer<typeof ReciprocidadGastoRowSchema>;
+export type ReciprocidadGastoVerificacion = z.infer<typeof ReciprocidadGastoVerificacionSchema>;
