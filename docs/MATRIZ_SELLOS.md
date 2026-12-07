@@ -79,6 +79,9 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `social.vinculo_evaluado` | cuidado_vinculos | M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053) | main |
 | `reciprocidad.acreditacion_registrada` | tiempo_acreditaciones | M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055) | main |
 | `reciprocidad.acreditacion_rechazada` | tiempo_acreditaciones | M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055) | main |
+| `reciprocidad.gasto_propuesto` | tiempo_gastos | M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056) | main |
+| `reciprocidad.gasto_aceptado` | tiempo_gastos | M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056) | main |
+| `reciprocidad.gasto_rechazado` | tiempo_gastos | M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056) | main |
 
 ## Regla
 
