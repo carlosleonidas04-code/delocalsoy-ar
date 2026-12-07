@@ -23,7 +23,7 @@ const prisma = (await import('./lib/prisma.js')).default;
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 const dbUp = await prisma
-  .`SELECT 1`
+  .$queryRaw`SELECT 1`
   .then(() => true)
   .catch(() => false);
 
