@@ -798,6 +798,9 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'capacidades.perfil_declarado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)' },
   { sello: 'capacidades.perfil_actualizado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)' },
   { sello: 'capacidades.cud_enlazado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058/C15)' },
+  { sello: 'taller_transito.alta', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
+  { sello: 'taller_transito.plan_declarado', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
+  { sello: 'taller_transito.estado', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

@@ -20,7 +20,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (32 archivos de ruta)
+## Matriz (33 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -55,6 +55,7 @@
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
+| `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorios.ts` | 5 | público | — |
 
 ## Notas por archivo
@@ -81,3 +82,5 @@
 - `comision.ts` (M3-S5 #494, épica #459 Plataforma Social León XIV — ADR-057, extensión D4): `POST /api/comision/mandatos` con `requireJwt` (el mandato de la comisión emisora del nodo nace `pendiente_ratificacion` — la firma real es acto de la DH, ADR-031/044; un solo mandato no derogado por nodo → 409) y `POST /api/comision/mandatos/:id/ratificar` con `requireJwt` (registro del acto, doble decisión jamás unilateral — R15); `POST /api/comision/resoluciones` con `requireJwt` SOLO con mandato ratificado (409 honesto si no — gobernanza ejecutora, nunca legisladora paralela, M7) con numeración secuencial por nodo y anti-PII (ADR-027); `POST /api/comision/resoluciones/:id/derogar` con `requireJwt` (motivo visible, el documento queda en el libro, R15); `GET /api/comision/documentos` y `GET /api/comision/cobertura` públicos sin PII (jamás `created_by_hash`; cobertura honesta: `sin_mandato` | `pendiente_ratificacion` | `ratificado`, `null ≠ 0`). Los saldos individuales jamás se tocan desde este dominio (ADR-057).
 
 - `capacidades.ts` (M5-S1 #499, épica #459 Plataforma Social León XIV — ADR-058): `POST /api/capacidades/perfil` con `requireJwt` (UN perfil de fortalezas por persona: re-post → 409; anti-PII sin eco, Ley 25.326/ADR-027; sello `capacidades.perfil_declarado` sin PII con rollback R4/R15), `GET /api/capacidades/perfil/mi` con `requireJwt` (ficha del PROPIO perfil — el CUD aparece como booleano, jamás el documento) y `PATCH /api/capacidades/perfil` con `requireJwt` (la persona actualiza SUS fortalezas, SUS ajustes preferidos y SU visibilidad — NUNCA default público, ADR-058; sello `capacidades.perfil_actualizado` con rollback); `POST /api/capacidades/perfil/cud-enlace` con `requireJwt` (CUD como referencia externa OPT-IN, federación D3/C15: solo referencias declaradas por la misma persona — 403 si es ajena; el documento jamás viaja ni se copia, DL-7; sello `capacidades.cud_enlazado` con rollback); `GET /api/capacidades/agregado` público sin PII (por fortaleza, gate k≥5 ADR-069 → debajo `insuficiente_datos`, null ≠ 0; ajustes preferidos y CUD jamás entran al agregado; insumo C13 del Índice de Acogida — la fórmula v0 ADR-053 no se toca). Sin campo de limitaciones ni diagnóstico: el contrato .strict() los rechaza por construcción (Ley 25.326).
+
+- `tallerTransito.ts` (M5-S3 #500, épica #459 Plataforma Social León XIV — ADR-060): `POST /api/talleres-transito/talleres` con `requireJwt` (alta del taller — organización/institución/cooperativa, JAMÁS persona, ADR-041; nace `en_taller` con plan null → `sin_plan_transito` VISIBLE, R15; federación C15: referencia externa ENLAZADA, jamás copiada, DL-7; anti-PII sin eco; idempotencia sha256 → 409; sello `taller_transito.alta` con rollback R4/R15), `PATCH /api/talleres-transito/talleres/:id/plan` con `requireJwt` (declara/reemplaza el plan de tránsito — SOLO quien publicó, 403 si no; sello `taller_transito.plan_declarado` con rollback) y `POST /api/talleres-transito/talleres/:id/estado` con `requireJwt` (transición por matriz CERRADA: en_taller → en_transito → insercion_inclusiva, Ley 26.816/Res. 213/2026 — 409 honesto si no; sello `taller_transito.estado` con rollback); `GET /api/talleres-transito/talleres` y `GET /api/talleres-transito/talleres/cobertura` públicos sin PII (jamás `created_by_hash`; `plan_estado` COMPUTADO en lectura — R15; «X de N» honesta; k≥5 no aplica: agregado sobre recursos institucionales, precedente sumideros M3-S4). La crítica CRPD es regla de diseño, NO exclusión.
