@@ -301,3 +301,56 @@ export type CategoriaApoyo = z.infer<typeof CategoriaApoyoSchema>;
 export type CuidadoPerfilAlta = z.infer<typeof CuidadoPerfilAltaSchema>;
 export type CuidadoPerfilRow = z.infer<typeof CuidadoPerfilRowSchema>;
 export type CuidadoPerfilAgregadoResponse = z.infer<typeof CuidadoPerfilAgregadoResponseSchema>;
+
+
+// M4-S2 (#489): cuidado_ofertas federadas (ADR-052/D12) — cooperativas
+// (ANSOL) y organizaciones publican como actores_sociales; la oferta ENLAZA
+// su referencia externa INAES (jamás la copia, DL-7/C15, ADR-043) y declara
+// su formación acreditada. Estados honestos: nace 'activa'; 'saturada' y
+// 'pausada' SE DECLARAN (R15), jamás se calculan. Persona sobre algoritmo:
+// la persona no publica oferta — la mediación es bilateral (ADR-041); la
+// oferta es de una organización/institución/cooperativa.
+
+export const CuidadoOfertaModalidadSchema = z.enum(['presencial', 'domiciliaria', 'remota']);
+
+export const CuidadoOfertaEstadoSchema = z.enum(['activa', 'saturada', 'pausada']);
+
+export const CuidadoOfertaAltaSchema = z
+  .object({
+    actor_social_id: z.string().min(10).max(60),
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    categoria: CategoriaApoyoSchema,
+    modalidad: CuidadoOfertaModalidadSchema,
+    cupo_declarado: z.number().int().min(1).max(500).optional(),
+    formacion_acreditada: z.boolean().optional(),
+    formacion_fuente: z.string().max(200).optional(),
+    referencia_externa_id: z.string().min(10).max(60).optional(),
+    descripcion: z.string().max(500).optional(),
+  })
+  .strict();
+
+export const CuidadoOfertaEstadoCambioSchema = z
+  .object({ estado: CuidadoOfertaEstadoSchema })
+  .strict();
+
+export const CuidadoOfertaRowSchema = z.object({
+  id: z.string(),
+  actor_social_id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  categoria: CategoriaApoyoSchema,
+  modalidad: CuidadoOfertaModalidadSchema,
+  cupo_declarado: z.number().nullable(),
+  formacion_acreditada: z.boolean(),
+  formacion_fuente: z.string().nullable(),
+  referencia_externa_id: z.string().nullable(),
+  estado: CuidadoOfertaEstadoSchema,
+  descripcion: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type CuidadoOfertaModalidad = z.infer<typeof CuidadoOfertaModalidadSchema>;
+export type CuidadoOfertaEstado = z.infer<typeof CuidadoOfertaEstadoSchema>;
+export type CuidadoOfertaAlta = z.infer<typeof CuidadoOfertaAltaSchema>;
+export type CuidadoOfertaRow = z.infer<typeof CuidadoOfertaRowSchema>;
