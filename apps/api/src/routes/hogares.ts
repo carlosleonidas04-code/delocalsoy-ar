@@ -5,6 +5,7 @@ import { prisma } from '@delocalsoy/db';
 import { HogarAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+import { xaddEventReference } from '@delocalsoy/redis';
 
 /**
  * Plataforma Social León XIV — M0-S1 (#482, épica #459): hogares SIN geometría
@@ -75,13 +76,20 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
     const occurredAt = new Date();
     const payloadSello = { hogar_id: hogar.id, nodo_key: hogar.nodo_key, subnodo_key: hogar.subnodo_key, created_by_hash: autor };
     try {
-      await prisma.events_raw.create({
+      const event = await prisma.events_raw.create({
         data: {
           type: 'social.hogar_declarado',
           payload: payloadSello as object,
           hash: createHash('sha256').update('social.hogar_declarado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
           occurred_at: occurredAt,
         },
+      });
+      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
+      await xaddEventReference('events:raw', {
+        event_id: event.id,
+        type: event.type,
+        hash: event.hash,
+        occurred_at: event.occurred_at.toISOString(),
       });
     } catch (err) {
       await prisma.hogares.delete({ where: { id: hogar.id } }).catch(() => undefined);

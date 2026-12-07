@@ -32,6 +32,7 @@ export type EntradaMatriz = {
 
 export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'activos.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
+  { archivo: 'actoresSociales.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, lectura pública honesta (ADR-041)
   { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
@@ -46,6 +47,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'fuentes.ts', rutas: 6, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'hogares.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, agregado k-anónimo público (ADR-042/069)
   { archivo: 'me.ts', rutas: 3, jwtRefs: 6, roles: ['admin', 'ciudadano', 'moderador'] },
   { archivo: 'mediadores.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'modeloFederado.ts', rutas: 1, jwtRefs: 0, roles: [] },

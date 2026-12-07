@@ -771,6 +771,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'pps.proyecto_declarado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — lado estudiante sobre convenios LIC-R9)' },
   { sello: 'pps.estado_cambiado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — matriz de transiciones declarada)' },
   { sello: 'convenio.referencia_enlazada', dominio: 'convenio_referencias', origen: 'OBJE-CAMPUS RFC-034 (#601, épica #531 — enlaces D3 enlazar-jamás-copiar)' },
+  { sello: 'social.actor_declarado', dominio: 'actores_sociales', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-041)' },
+  { sello: 'social.hogar_declarado', dominio: 'hogares', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-042)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
