@@ -1661,3 +1661,32 @@ model taller_transitos {
   @@index([estado])
   @@map("taller_transitos")
 }
+
+
+// Plataforma Social León XIV — M5-S4 (#501, épica #459): destrezas de
+// intercambio (Nazaret, ADR-046/055) — TODA persona puede ser oferente:
+// la oferta la declara la persona con sesión (titular pseudónimo sha32,
+// jamás FK, ECO-1). La destreza reusa el enum cerrado de fortalezas de
+// M5-S1. costo_horas null = sin costo declarado (R15); liquidable en horas
+// vía M3 (C14 — la emisión entra por el ledger cuando ADR-055 gane el
+// motivo, no se inventa aquí). Tabla NACE VACÍA (R15).
+model destrezas_intercambio {
+  id             String   @id @default(cuid())
+  nodo_key       String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key    String?  @map("subnodo_key")
+  destreza       String   @map("destreza") // FortalezaSchema (M5-S1) — enum cerrado, coherente con perfiles de fortalezas
+  descripcion    String?  @map("descripcion") // texto anti-PII (compuerta en la ruta, ADR-027)
+  costo_horas    Int?     @map("costo_horas") // horas enteras declaradas: null = sin costo declarado (R15) — una hora = una hora (ADR-054)
+  modalidad      String?  @map("modalidad") // DestrezaModalidadSchema: presencial | remota | mixta
+  estado         String   @default("activa") @map("estado") // DestrezaOfertaEstadoSchema: activa | pausada — nace activa (R15); la pausada sale del catálogo
+  titular_hash   String   @map("titular_hash") // pseudónimo sha32 de la persona oferente — sin PII, sin FK (ECO-1); JAMÁS expuesto en lectura pública
+  created_by_hash String  @map("created_by_hash") // pseudónimo sha32 de quien declara — sin PII
+  hash           String   @unique @map("hash") // idempotencia sha256 (titular|destreza|nodo)
+  created_at     DateTime @default(now()) @map("created_at")
+  updated_at     DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([destreza])
+  @@index([estado])
+  @@map("destrezas_intercambio")
+}

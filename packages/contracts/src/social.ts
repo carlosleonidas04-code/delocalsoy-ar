@@ -906,3 +906,62 @@ export type TallerTransitoPlan = z.infer<typeof TallerTransitoPlanSchema>;
 export type TallerTransitoEstadoCambio = z.infer<typeof TallerTransitoEstadoCambioSchema>;
 export type TallerTransitoRow = z.infer<typeof TallerTransitoRowSchema>;
 export type TallerTransitoCobertura = z.infer<typeof TallerTransitoCoberturaSchema>;
+
+// ─── M5-S4 (#501, épica #459): destrezas_intercambio (Nazaret, ADR-046/055) ───
+// TODA persona puede ser oferente (modelo Nazaret): a diferencia de las
+// ofertas M4 (organizaciones, ADR-041), aquí la oferta la declara la persona
+// con su sesión (titular pseudónimo sha32). La destreza reusa el enum
+// CERRADO de fortalezas de M5-S1 (coherencia de perfiles: tu perfil declara
+// fortalezas y podés ofrecerlas). costo_horas declarado (null = sin costo
+// declarado, R15) — liquidable en HORAS vía M3 (C14): la emisión real entra
+// por el ledger de reciprocidad cuando el enum de actividades verificadas
+// (ADR-055) gane el motivo destreza_intercambio con su evidencia; NO se
+// inventa la emisión aquí. Conexión C13: el agregado por destreza es insumo
+// del Índice de Acogida (gate k≥5 ADR-069 — el agregado es sobre personas).
+
+export const DestrezaModalidadSchema = z.enum(['presencial', 'remota', 'mixta']);
+
+export const DestrezaOfertaEstadoSchema = z.enum(['activa', 'pausada']);
+
+export const DestrezaIntercambioAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    destreza: FortalezaSchema,
+    descripcion: z.string().max(500).optional(),
+    costo_horas: z.number().int().min(1).max(200).optional(),
+    modalidad: DestrezaModalidadSchema.optional(),
+  })
+  .strict();
+
+export const DestrezaOfertaEstadoCambioSchema = z
+  .object({ estado: DestrezaOfertaEstadoSchema })
+  .strict();
+
+export const DestrezaIntercambioRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  destreza: FortalezaSchema,
+  descripcion: z.string().nullable(),
+  costo_horas: z.number().int().positive().nullable(),
+  modalidad: DestrezaModalidadSchema.nullable(),
+  estado: DestrezaOfertaEstadoSchema,
+  created_at: z.string(),
+});
+
+export const DestrezaAgregadoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    total: z.number(),
+    por_destreza: z.array(z.object({ destreza: FortalezaSchema, ofertas: z.number() })),
+    insuficiente_datos: z.number(),
+  }),
+});
+
+export type DestrezaModalidad = z.infer<typeof DestrezaModalidadSchema>;
+export type DestrezaOfertaEstado = z.infer<typeof DestrezaOfertaEstadoSchema>;
+export type DestrezaIntercambioAlta = z.infer<typeof DestrezaIntercambioAltaSchema>;
+export type DestrezaOfertaEstadoCambio = z.infer<typeof DestrezaOfertaEstadoCambioSchema>;
+export type DestrezaIntercambioRow = z.infer<typeof DestrezaIntercambioRowSchema>;
+export type DestrezaAgregadoResponse = z.infer<typeof DestrezaAgregadoResponseSchema>;
