@@ -3623,3 +3623,53 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   display: block;
   font-size: 0.875rem;
 }
+
+
+/* ÁREA DE SOSTENIBILIDAD URBANA Y LOCAL DEL TERRITORIO #890 (SOST-R1):
+   módulo M-SOST bajo #lab — tokens REF-R2, sin colores nuevos. */
+
+.sost-panel__aviso {
+  margin: 0.35rem 0;
+  color: var(--color-text-secondary, #40506b);
+  font-size: 0.875rem;
+}
+
+.sost-panel__seccion {
+  margin: 1rem 0;
+}
+
+.sost-panel__seccion h3 {
+  margin: 0.5rem 0;
+  font-size: 0.9375rem;
+}
+
+.sost-panel__estado {
+  margin: 0.35rem 0;
+  color: var(--color-text-secondary, #40506b);
+  font-size: 0.875rem;
+}
+
+.sost-panel__datos {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sost-panel__datos li {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border, #d9e2ef);
+  border-radius: 8px;
+}
+
+.sost-panel__datos li strong {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.sost-panel__grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
