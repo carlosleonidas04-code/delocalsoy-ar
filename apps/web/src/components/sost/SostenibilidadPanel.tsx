@@ -94,7 +94,7 @@ export function SostenibilidadPanel() {
 
       <SeccionLista
         titulo="Complejidad del nodo: mezcla de usos, sin puntaje"
-        nota={reglaPorId('REGLA_COMPLEJIDAD_SIN_PUNTAJE')}
+        nota={reglaPorId('REGLA_COMPLEJIDAD_POR_CATEGORIAS')}
         items={COMPLEJIDAD_NODO}
       />
 

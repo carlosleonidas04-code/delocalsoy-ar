@@ -25,4 +25,4 @@ Los cuatro bordes (\`INTERFAZ_OASIS\`) —frutihortícola, pedemonte, llanura á
 
 ## 3. El suelo como patrimonio
 
-El suelo del nodo es **stock patrimonial**, no flujo de producción: se valora, se cuida y se reutiliza antes que recalificar. La vacancia declarada (\`PATRIMONIO_NODO\`) es la primera oportunidad de la ciudad existente. La plataforma jamás media en mercados de suelo ni avala valorizaciones (LIMITE_DE_ROL, REGLA_COMPLEJIDAD_SIN_PUNTAJE).
+El suelo del nodo es **stock patrimonial**, no flujo de producción: se valora, se cuida y se reutiliza antes que recalificar. La vacancia declarada (\`PATRIMONIO_NODO\`) es la primera oportunidad de la ciudad existente. La plataforma jamás media en mercados de suelo ni avala valorizaciones (LIMITE_DE_ROL, REGLA_COMPLEJIDAD_POR_CATEGORIAS).
