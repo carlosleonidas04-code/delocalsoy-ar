@@ -3673,3 +3673,335 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   gap: 0.75rem;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }
+
+/* ------------------------------------------------------------------ */
+/* P0 del recorrido vecino (épica OPERATIVA #724): chips de categoría, */
+/* mapa de referencia, alta en línea (pantalla 4), estado (pantalla 5) */
+/* y mis reportes (pantalla 6). Solo var(--…): nada de hex sueltos.    */
+/* ------------------------------------------------------------------ */
+
+.reportar-destino__enlaces {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.reportar-destino__enlace {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  background: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.reportar-destino__enlace[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.reportar-destino__chips-titulo {
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.reportar-destino__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.reportar-destino__chip {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.reportar-destino__chip[aria-pressed='true'] {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent-primary);
+  font-weight: 600;
+}
+
+.reportar-destino__avanzado {
+  margin: 0.5rem 0;
+}
+
+.reportar-destino__avanzado summary {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.reportar-destino__mapa {
+  margin: 0.5rem 0;
+}
+
+.reportar-destino__boton--primario {
+  background: var(--delocal-dorado);
+  color: var(--color-text-primary);
+  border-color: var(--delocal-dorado);
+  font-weight: 600;
+}
+
+.reportar-destino__alta {
+  margin: 0.5rem 0;
+}
+
+.reportar-destino__parecidos-acciones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+}
+
+.crear-cuenta-vecino {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+}
+
+.crear-cuenta-vecino label {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+
+.crear-cuenta-vecino input,
+.crear-cuenta-vecino select {
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  min-height: var(--touch-target-min);
+  padding: 0.25rem 0.5rem;
+}
+
+.crear-cuenta-vecino__consentimiento {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.crear-cuenta-vecino__consentimiento input {
+  width: auto;
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  flex: none;
+}
+
+.crear-cuenta-vecino__modos {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.crear-cuenta-vecino__modos button {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.crear-cuenta-vecino__modos button[aria-pressed='true'] {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent-primary);
+  font-weight: 600;
+}
+
+.crear-cuenta-vecino__boton {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  margin-right: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.crear-cuenta-vecino__boton--primario {
+  background: var(--delocal-dorado);
+  color: var(--color-text-primary);
+  border-color: var(--delocal-dorado);
+  font-weight: 600;
+}
+
+.crear-cuenta-vecino__nota {
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0;
+}
+
+.crear-cuenta-vecino__aviso {
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0;
+}
+
+.mis-reportes {
+  margin: 0.75rem 0;
+}
+
+.mis-reportes__lista {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mis-reportes__tarjeta {
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-surface);
+}
+
+.mis-reportes__tarjeta-cabecera,
+.mis-reportes__fecha,
+.mis-reportes__nota {
+  font-size: 0.875rem;
+}
+
+.mis-reportes__justificacion {
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0.5rem;
+  font-style: italic;
+}
+
+.mis-reportes__boton {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  margin-right: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.mis-reportes__boton--primario {
+  background: var(--delocal-dorado);
+  color: var(--color-text-primary);
+  border-color: var(--delocal-dorado);
+  font-weight: 600;
+}
+
+.mis-reportes__estado {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mis-reportes__glifo {
+  letter-spacing: 0.15em;
+}
+
+/* Color de estado: acompaña al texto y al glifo, jamás única señal. */
+.mis-reportes__estado--state-publicado-fg {
+  color: var(--state-publicado-fg);
+}
+
+.mis-reportes__estado--state-pendiente-fg {
+  color: var(--state-pendiente-fg);
+}
+
+.mis-reportes__estado--state-en-revision-fg {
+  color: var(--state-en-revision-fg);
+}
+
+.mis-reportes__estado--state-verificado-fg {
+  color: var(--state-verificado-fg);
+}
+
+.mis-reportes__estado--state-rechazado-fg {
+  color: var(--state-rechazado-fg);
+}
+
+.reporte-estado {
+  margin: 0.5rem 0;
+}
+
+.reporte-estado__cabecera,
+.reporte-estado__descripcion,
+.reporte-estado__nota {
+  font-size: 0.875rem;
+}
+
+.reporte-estado__linea {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  border-left: 2px solid var(--color-border-default);
+  padding-left: 0.75rem;
+}
+
+.reporte-estado__cambio {
+  font-size: 0.875rem;
+}
+
+.reporte-estado__justificacion {
+  font-size: 0.875rem;
+  margin: 0.15rem 0 0;
+  font-style: italic;
+}
+
+.reporte-estado__justificacion--vacia {
+  font-style: normal;
+  color: var(--color-text-muted);
+}
+
+.reporte-estado__boton {
+  min-height: var(--touch-target-min);
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  margin-right: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+/* Foco visible 3 px en toda la superficie nueva (WCAG 2.4.11). */
+.reportar-destino__enlace:focus-visible,
+.reportar-destino__chip:focus-visible,
+.crear-cuenta-vecino input:focus-visible,
+.crear-cuenta-vecino select:focus-visible,
+.crear-cuenta-vecino__modos button:focus-visible,
+.crear-cuenta-vecino__boton:focus-visible,
+.mis-reportes__boton:focus-visible,
+.reporte-estado__boton:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reportar-destino__enlace,
+  .reportar-destino__chip,
+  .crear-cuenta-vecino__modos button,
+  .crear-cuenta-vecino__boton,
+  .mis-reportes__boton,
+  .reporte-estado__boton {
+    transition: none;
+  }
+}
