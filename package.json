@@ -1,20 +1,37 @@
 {
   "name": "delocalsoy-ar",
   "private": true,
-  "packageManager": "pnpm@9.0.0",
+  "version": "0.6.0-ncap.r2",
+  "type": "module",
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "db:migrate": "pnpm --filter @delocalsoy/db prisma:migrate"
+    "dev": "tsx server.ts",
+    "build": "tsc && vite build",
+    "lint": "tsc --noEmit",
+    "start": "node server.ts",
+    "preview": "vite preview --port 3000 --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@google/genai": "^3.7.0",
+    "@types/express": "^5.0.6",
+    "@vis.gl/react-google-maps": "^1.10.2",
+    "eslint": "^10.16.0",
+    "express": "^5.3.0",
+    "firebase": "^13.4.0",
+    "lucide-react": "^1.16.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsx": "^4.23.15",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "turbo": "^2.0.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "esbuild": "0.25.12"
-    }
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.2"
   }
 }
