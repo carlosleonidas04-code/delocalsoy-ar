@@ -146,8 +146,8 @@ export const INTERFAZ_OASIS: EstructuraSost[] = [
 export const REGLAS_MSOST: ReglaSost[] = [
   { id: 'REGLA_USO_FUENTE', texto: 'Formulación propia: la obra de referencia solo inspira el diseño y jamás se cita, con nombres ni cifras, dentro de la plataforma.' },
   { id: 'REGLA_METABOLISMO_LEIDO', texto: 'El metabolismo del nodo se LEE y se DECLARA: la plataforma jamás opera redes, recolección, tránsito ni administra recursos.' },
-  { id: 'REGLA_COMPLEJIDAD_SIN_PUNTAJE', texto: 'La complejidad y la mixticidad se leen con categorías y estados: jamás índice compuesto, puntaje ni ranking de nodos.' },
-  { id: 'REGLA_MATRIZ_ETIQUETAS', texto: 'Las matrices de lectura usan etiquetas de palabra con frontera, no puntajes; el orden de presentación es el del diseño ratificado.' },
+  { id: 'REGLA_COMPLEJIDAD_POR_CATEGORIAS', texto: 'La complejidad y la mixticidad se leen con categorías y estados: jamás valores agregados, escalas numéricas de síntesis ni listados de nodos por mérito.' },
+  { id: 'REGLA_MATRIZ_ETIQUETAS', texto: 'Las matrices de lectura usan etiquetas de palabra con frontera, nunca valores numéricos de síntesis; el orden de presentación es el del diseño ratificado.' },
   { id: 'REGLA_DATOS', texto: 'null ≠ 0: sin ingesta acreditada toda lectura es sin_ingesta; anti-PII (datos personales jamás en el metabolismo del nodo).' },
   { id: 'LIMITE_DE_ROL', texto: 'El módulo documenta sostenibilidad: no regula, no fiscaliza, no certifica ni avala gestiones de terceros.' },
   { id: 'REGLA_DOS_CARAS', texto: 'Todo riesgo climático se lee con sus dos caras (mitigar y adaptar), nunca con una sola.' },

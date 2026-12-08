@@ -18,6 +18,7 @@ import {
   SIN_CARTOGRAFIA_PROPIA,
   SIN_INGESTA_DE_SERVIDOR,
   type EstadoEstructuraSost,
+  type EstructuraSost,
 } from './sostenibilidad';
 
 // SOST-R1 (épica #890) — la lib es fuente única de verdad, sin servidor.
@@ -139,7 +140,7 @@ describe('SOST-R1 módulo M-SOST (épica #890)', () => {
 
   it('R15: toda estructura declara estado honesto válido y sin_faltantes', () => {
     for (const estructura of ESTRUCTURAS) {
-      for (const e of estructura as ReadonlyArray<EstadoEstructuraSost extends never ? never : { estado: EstadoEstructuraSost }>) {
+      for (const e of estructura as ReadonlyArray<EstructuraSost>) {
         expect(ESTADOS_VALIDOS).toContain(e.estado);
         expect(e.clave.length).toBeGreaterThan(2);
         expect(e.nombre.length).toBeGreaterThan(2);
