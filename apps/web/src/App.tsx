@@ -233,6 +233,14 @@ const CuenPanel = lazy(() =>
     default: m.CuenPanel,
   })),
 );
+/* Épica ÁREA DE SOSTENIBILIDAD URBANA Y LOCAL DEL TERRITORIO #890: SOST-R1 —
+   el panel del módulo M-SOST SOLO se monta bajo #lab: lazy() para que sus
+   textos no viajen en el chunk inicial. Complemento de M-CUENCA/M-CUEN. */
+const SostenibilidadPanel = lazy(() =>
+  import('./components/sost/SostenibilidadPanel').then((m) => ({
+    default: m.SostenibilidadPanel,
+  })),
+);
 const Rn150Panel = lazy(() =>
   import('./components/rn150/Rn150Panel').then((m) => ({
     default: m.Rn150Panel,
@@ -1626,6 +1634,14 @@ export function App() {
         mount; sin rutas nuevas (openapi intacta). */}
         {isLabRoute && (
           <CuenPanel />
+        )}
+
+        {/* Épica ÁREA DE SOSTENIBILIDAD URBANA Y LOCAL DEL TERRITORIO #890:
+        SOST-R1 — módulo M-SOST transversal bajo #lab: metabolismo del nodo
+        (flujos, forma, ambientes) complemento de M-CUENCA/M-CUEN. M0
+        declarada: 1 lazy + 1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <SostenibilidadPanel />
         )}
 
         {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
