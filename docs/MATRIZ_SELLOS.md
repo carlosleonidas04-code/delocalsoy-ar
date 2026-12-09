@@ -108,6 +108,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `mercado.ancla_publicada` | mercado_anclas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
 | `mercado.ancla_respuesta` | mercado_anclas_respuestas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
 | `mercado.ancla_estado` | mercado_anclas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
+| `mercado.sello_ess_solicitado` | sellos_ess | M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065) | main |
+| `mercado.sello_ess_estado` | sellos_ess | M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065) | main |
 
 ## Regla
 

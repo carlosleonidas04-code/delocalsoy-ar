@@ -1805,3 +1805,26 @@ model mercado_anclas_respuestas {
   @@index([nodo_key])
   @@map("mercado_anclas_respuestas")
 }
+
+model sellos_ess {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key         String?  @map("subnodo_key")
+  organizacion_nombre String   @map("organizacion_nombre") // texto anti-PII + validador anti-ranking (compuerta en contrato, ADR-065)
+  descripcion         String?  @map("descripcion")
+  reciprocidad        Boolean  @map("reciprocidad") // ADR-065: los CUATRO principios exigidos por refine
+  trabajo_digno       Boolean  @map("trabajo_digno")
+  precios_declarados  Boolean  @map("precios_declarados")
+  sin_descarte        Boolean  @map("sin_descarte")
+  estado              String   @default("solicitado") @map("estado") // solicitado | verificado | retirado — nace 'solicitado' (R15)
+  revalidado_hasta    String?  @map("revalidado_hasta") // AAAA-MM-DD: revalidación anual (ADR-065) — null = sin verificar aún (honesto)
+  resolucion          String?  @map("resolucion") // citada al retirar (ADR-065) — null = sin retiro (R15)
+  solicitante_hash    String   @map("solicitante_hash") // pseudónimo sha32 de la organización (ADR-041) — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash                String   @unique @map("hash") // idempotencia sha256 (nombre|nodo|solicitante)
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("sellos_ess")
+}
