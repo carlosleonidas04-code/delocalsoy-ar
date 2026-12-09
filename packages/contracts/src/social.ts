@@ -1262,3 +1262,49 @@ export type MercadoAnclaEstadoCambio = z.infer<typeof MercadoAnclaEstadoCambioSc
 export type MercadoAnclaRespuesta = z.infer<typeof MercadoAnclaRespuestaSchema>;
 export type MercadoAnclaRow = z.infer<typeof MercadoAnclaRowSchema>;
 export type MercadoAnclaCatalogoResponse = z.infer<typeof MercadoAnclaCatalogoResponseSchema>;
+
+
+// ─── M2-S4 (#506, épica #459): dominio mercado — datos de consumo como bien común (ADR-069) ───
+// Agregados públicos de consumo del mercado social con k-anonimato ≥5: los
+// agregados sobre QUIEN PRODUCE (personas y emprendimientos, pseudónimos)
+// solo se exponen cuando contribuyen ≥5 distintos; si no, insuficiente_datos
+// (JAMÁS 0 fabricado). Jamás por persona ni por emprendimiento individual:
+// sin filas por productor. Ciclos y anclas son recursos institucionales
+// (precedente ciclos: el 0 es dato honesto, DL-5).
+
+export const MercadoConsumoPedidosSchema = z.object({
+  productores_distintos: z.number(),
+  k_cumplido: z.boolean(),
+  insuficiente_datos: z.boolean(), // true = menos de 5 productores: agregados nulos (ADR-069)
+  total: z.number().nullable(), // null = insuficiente (k≥5 ADR-069)
+  por_modo: z.record(z.string(), z.number()).nullable(), // null = insuficiente (k≥5 ADR-069)
+  horas_comprometidas: z.number().nullable(), // null = insuficiente (k≥5 ADR-069)
+});
+
+export const MercadoConsumoNodoSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  ciclos: z.object({
+    total: z.number(),
+    por_estado: z.record(z.string(), z.number()),
+  }),
+  anclas: z.object({
+    total: z.number(),
+    con_deuda: z.number(),
+    por_estado: z.record(z.string(), z.number()),
+  }),
+  pedidos: MercadoConsumoPedidosSchema,
+});
+
+export const MercadoConsumoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    por_nodo: z.array(MercadoConsumoNodoSchema),
+    insuficiente_datos: z.number(), // nodos con < 5 productores distintos
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type MercadoConsumoPedidos = z.infer<typeof MercadoConsumoPedidosSchema>;
+export type MercadoConsumoNodo = z.infer<typeof MercadoConsumoNodoSchema>;
+export type MercadoConsumoResponse = z.infer<typeof MercadoConsumoResponseSchema>;
