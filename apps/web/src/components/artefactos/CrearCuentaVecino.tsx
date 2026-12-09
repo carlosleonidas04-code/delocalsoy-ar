@@ -1,0 +1,371 @@
+/**
+ * DELocalSoy.AR — Pantalla «Crear cuenta» del recorrido vecino (P0, épica
+ * OPERATIVA #724; especificación ratificada por la DH 2026-12-08).
+ *
+ * UNA pantalla que encadena las tres llamadas del alta: registrar →
+ * iniciar sesión → declarar residencia. Reemplaza el alta repartida entre
+ * la barra de sesión de Más y MiCuenta, con subnodos por clave técnica.
+ *
+ * Reglas vivas que NO se tocan:
+ * - ADR-027 / Ley 25.326: el consentimiento se exige ANTES de llamar a la
+ *   API (patrón registrarVisitante), con checkbox JAMÁS pre-marcado
+ *   (decisión DH 2026-12-08: el alta ciudadana ahora lo pide).
+ * - Errores sin eco del valor ingresado (patrón OP-R2): los mensajes son
+ *   genéricos y jamás repiten el correo ni la contraseña.
+ * - 409 (email_existente) → «Ya tengo cuenta»: cambia a iniciar sesión
+ *   conservando lo ya escrito.
+ * - Los subnodos se cargan al elegir nodo y se muestran POR NOMBRE
+ *   (label), jamás por clave.
+ * - R5/R15: nada simulado; cada error visible con su reintento.
+ *
+ * Este archivo NO toca App.tsx (lo monta ReportarDestino dentro del
+ * destino Reportar), lib/sesion.ts ni lib/miCuenta.ts: solo los compone.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSesion } from './SesionProvider';
+import {
+  crearSesion,
+  SesionError,
+  CLAVE_TOKEN_SESION,
+  type ModoSesion,
+} from '../../lib/sesion';
+import {
+  crearClienteMiCuenta,
+  NODOS,
+  type NodoCuenta,
+  type SubnodoPublico,
+} from '../../lib/miCuenta';
+
+const ETIQUETAS_NODO: Record<NodoCuenta, string> = {
+  capital: 'Nodo Capital',
+  caucete: 'Nodo Caucete',
+  iglesia: 'Nodo Valle de Iglesia',
+};
+
+const almacenNavegador = {
+  getItem: (clave: string) => window.localStorage.getItem(clave),
+  setItem: (clave: string, valor: string) => {
+    window.localStorage.setItem(clave, valor);
+  },
+  removeItem: (clave: string) => {
+    window.localStorage.removeItem(clave);
+  },
+};
+
+function modoDesdeOrigen(): ModoSesion {
+  // ADR-040: selector canónico único — VITE_MOCK_API === '1' activa la
+  // degradación honesta a synthetic; por defecto, JWT real.
+  const mockApi: unknown = import.meta.env.VITE_MOCK_API;
+  return mockApi === '1' ? 'synthetic' : 'jwt';
+}
+
+function mensajeDe(e: unknown, porDefecto: string): string {
+  return e instanceof Error ? e.message : porDefecto;
+}
+
+export interface PropsCrearCuentaVecino {
+  /** La cuenta quedó lista (sesión iniciada; residencia opcional). */
+  onCuentaLista: () => void;
+  /** Volver al reporte sin perder el borrador. */
+  onCancelar: () => void;
+}
+
+type Etapa = 'datos' | 'residencia';
+type Modo = 'alta' | 'entrar';
+
+export function CrearCuentaVecino({ onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
+  const { refrescar } = useSesion();
+
+  const sesion = useMemo(
+    () =>
+      crearSesion({
+        transporte: (ruta, init) => fetch(ruta, init),
+        almacen: almacenNavegador,
+        modo: modoDesdeOrigen(),
+      }),
+    []
+  );
+  const cliente = useMemo(
+    () =>
+      crearClienteMiCuenta({
+        transporte: (ruta, init) => fetch(ruta, init),
+        token: () => window.localStorage.getItem(CLAVE_TOKEN_SESION),
+      }),
+    []
+  );
+
+  const [modo, setModo] = useState<Modo>('alta');
+  const [etapa, setEtapa] = useState<Etapa>('datos');
+  const [correo, setCorreo] = useState('');
+  const [clave, setClave] = useState('');
+  const [nombreParaMostrar, setNombreParaMostrar] = useState('');
+  const [nodoKey, setNodoKey] = useState<NodoCuenta>('capital');
+  const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
+  const [subnodos, setSubnodos] = useState<SubnodoPublico[] | null>(null);
+  const [subnodoKey, setSubnodoKey] = useState('');
+  const [cargando, setCargando] = useState(false);
+  const [cargandoSubnodos, setCargandoSubnodos] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [errorSubnodos, setErrorSubnodos] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const cargarSubnodos = useCallback(
+    async (nodo: NodoCuenta) => {
+      setCargandoSubnodos(true);
+      setErrorSubnodos(null);
+      try {
+        const lista = await cliente.subnodos(nodo);
+        setSubnodos(lista);
+        setSubnodoKey('');
+      } catch (err) {
+        setSubnodos(null);
+        setErrorSubnodos(mensajeDe(err, 'no se pudieron cargar las zonas del nodo'));
+      } finally {
+        setCargandoSubnodos(false);
+      }
+    },
+    [cliente]
+  );
+
+  useEffect(() => {
+    if (etapa === 'residencia') void cargarSubnodos(nodoKey);
+  }, [etapa, nodoKey, cargarSubnodos]);
+
+  const crearCuenta = useCallback(async () => {
+    setError(null);
+    setAviso(null);
+    if (correo.trim() === '' || clave === '') {
+      setError('escribí tu correo y una contraseña para continuar');
+      return;
+    }
+    if (!consentimiento) {
+      setError('falta aceptar el uso de tu correo: marcá la casilla para continuar');
+      return;
+    }
+    setCargando(true);
+    try {
+      try {
+        await sesion.registrar(
+          correo.trim(),
+          clave,
+          nombreParaMostrar.trim() === '' ? undefined : nombreParaMostrar.trim()
+        );
+      } catch (e) {
+        if (e instanceof SesionError && e.codigo === 'email_existente') {
+          setModo('entrar');
+          setAviso('ya existe una cuenta con ese correo: si es tuya, entrá con tu contraseña');
+          return;
+        }
+        throw e;
+      }
+      await sesion.iniciar(correo.trim(), clave);
+      await refrescar();
+      setEtapa('residencia');
+      setAviso('cuenta creada y sesión iniciada: para terminar, decinos dónde vivís');
+    } catch (e) {
+      setError(mensajeDe(e, 'no se pudo crear la cuenta: probá de nuevo en un momento'));
+    } finally {
+      setCargando(false);
+    }
+  }, [consentimiento, correo, clave, nombreParaMostrar, sesion, refrescar]);
+
+  const entrar = useCallback(async () => {
+    setError(null);
+    setAviso(null);
+    if (correo.trim() === '' || clave === '') {
+      setError('escribí tu correo y tu contraseña para entrar');
+      return;
+    }
+    setCargando(true);
+    try {
+      await sesion.iniciar(correo.trim(), clave);
+      await refrescar();
+      setEtapa('residencia');
+      setAviso('sesión iniciada: si querés, decinos dónde vivís para terminar');
+    } catch (e) {
+      setError(mensajeDe(e, 'no se pudo iniciar sesión: revisá los datos y probá de nuevo'));
+    } finally {
+      setCargando(false);
+    }
+  }, [correo, clave, sesion, refrescar]);
+
+  const declarar = useCallback(async () => {
+    setError(null);
+    if (subnodoKey === '') {
+      setError('elegí la zona donde vivís para terminar');
+      return;
+    }
+    setCargando(true);
+    try {
+      await cliente.declararResidencia(subnodoKey);
+      await refrescar();
+      onCuentaLista();
+    } catch (e) {
+      setError(mensajeDe(e, 'no se pudo declarar la residencia: probá de nuevo'));
+    } finally {
+      setCargando(false);
+    }
+  }, [cliente, subnodoKey, refrescar, onCuentaLista]);
+
+  if (etapa === 'residencia') {
+    return (
+      <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
+        <h3 id="crear-cuenta-titulo">¿Dónde vivís?</h3>
+        <p className="crear-cuenta-vecino__nota">
+          con tu zona declarada la plataforma puede mostrarte lo que pasa cerca; tu domicilio exacto jamás se registra
+        </p>
+        {aviso && (
+          <p role="status" aria-live="polite" className="crear-cuenta-vecino__aviso">
+            {aviso}
+          </p>
+        )}
+        <label htmlFor="crear-cuenta-nodo">Tu nodo</label>
+        <select
+          id="crear-cuenta-nodo"
+          value={nodoKey}
+          onChange={(e) => setNodoKey(e.target.value as NodoCuenta)}
+        >
+          {NODOS.map((n) => (
+            <option key={n} value={n}>
+              {ETIQUETAS_NODO[n]}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="crear-cuenta-subnodo">Tu zona</label>
+        {cargandoSubnodos && <p role="status" aria-live="polite">cargando las zonas del nodo…</p>}
+        {errorSubnodos && (
+          <p role="alert" aria-live="polite">
+            {errorSubnodos}{' '}
+            <button
+              type="button"
+              className="crear-cuenta-vecino__boton"
+              onClick={() => void cargarSubnodos(nodoKey)}
+              disabled={cargandoSubnodos}
+            >
+              Reintentar
+            </button>
+          </p>
+        )}
+        {subnodos !== null && subnodos.length === 0 && (
+          <p className="crear-cuenta-vecino__nota">este nodo todavía no tiene zonas declaradas</p>
+        )}
+        {subnodos !== null && subnodos.length > 0 && (
+          <select id="crear-cuenta-subnodo" value={subnodoKey} onChange={(e) => setSubnodoKey(e.target.value)}>
+            <option value="">elegí tu zona…</option>
+            {subnodos.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        )}
+        {error && <p role="alert" aria-live="polite">{error}</p>}
+        <button
+          type="button"
+          className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"
+          onClick={() => void declarar()}
+          disabled={cargando || subnodoKey === ''}
+        >
+          {cargando ? 'declarando…' : 'Terminar'}
+        </button>
+        <button type="button" className="crear-cuenta-vecino__boton" onClick={onCuentaLista} disabled={cargando}>
+          Declarar después (podés hacerlo desde Más)
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
+      <h3 id="crear-cuenta-titulo">{modo === 'alta' ? 'Crear tu cuenta de vecino' : 'Entrar con tu cuenta'}</h3>
+      <div className="crear-cuenta-vecino__modos">
+        <button
+          type="button"
+          aria-pressed={modo === 'alta'}
+          onClick={() => {
+            setModo('alta');
+            setError(null);
+            setAviso(null);
+          }}
+        >
+          Quiero crearla
+        </button>
+        <button
+          type="button"
+          aria-pressed={modo === 'entrar'}
+          onClick={() => {
+            setModo('entrar');
+            setError(null);
+            setAviso(null);
+          }}
+        >
+          Ya tengo cuenta
+        </button>
+      </div>
+      {aviso && (
+        <p role="status" aria-live="polite" className="crear-cuenta-vecino__aviso">
+          {aviso}
+        </p>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void (modo === 'alta' ? crearCuenta() : entrar());
+        }}
+      >
+        <label htmlFor="crear-cuenta-correo">Tu correo</label>
+        <input
+          id="crear-cuenta-correo"
+          type="email"
+          autoComplete="email"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+        />
+        <label htmlFor="crear-cuenta-clave">{modo === 'alta' ? 'Elegí una contraseña' : 'Tu contraseña'}</label>
+        <input
+          id="crear-cuenta-clave"
+          type="password"
+          autoComplete={modo === 'alta' ? 'new-password' : 'current-password'}
+          value={clave}
+          onChange={(e) => setClave(e.target.value)}
+        />
+        {modo === 'alta' && (
+          <>
+            <label htmlFor="crear-cuenta-nombre">Un nombre para mostrarte (opcional)</label>
+            <input
+              id="crear-cuenta-nombre"
+              type="text"
+              value={nombreParaMostrar}
+              onChange={(e) => setNombreParaMostrar(e.target.value)}
+            />
+            <label className="crear-cuenta-vecino__consentimiento" htmlFor="crear-cuenta-consentimiento">
+              <input
+                id="crear-cuenta-consentimiento"
+                type="checkbox"
+                checked={consentimiento}
+                onChange={(e) => setConsentimiento(e.target.checked)}
+              />
+              Acepto que la plataforma guarde y use mi correo para gestionar mi cuenta y avisarme por mis reportes (ley de datos personales 25.326).
+            </label>
+          </>
+        )}
+        {error && <p role="alert" aria-live="polite">{error}</p>}
+        <button
+          type="submit"
+          className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"
+          disabled={cargando}
+        >
+          {cargando ? 'un momento…' : modo === 'alta' ? 'Crear cuenta y continuar' : 'Entrar y continuar'}
+        </button>
+      </form>
+      <p className="crear-cuenta-vecino__nota">
+        tu correo solo se usa para tu cuenta: jamás se muestra en los reportes públicos
+      </p>
+      <button type="button" className="crear-cuenta-vecino__boton" onClick={onCancelar} disabled={cargando}>
+        Volver al reporte (no se pierde lo que escribiste)
+      </button>
+    </div>
+  );
+}
+
+export default CrearCuentaVecino;
