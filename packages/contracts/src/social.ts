@@ -1488,3 +1488,44 @@ export type VoluntariadoPostulacion = z.infer<typeof VoluntariadoPostulacionSche
 export type VoluntariadoPostulacionEstadoCambio = z.infer<typeof VoluntariadoPostulacionEstadoCambioSchema>;
 export type VoluntariadoConvocatoriaRow = z.infer<typeof VoluntariadoConvocatoriaRowSchema>;
 export type VoluntariadoCatalogoResponse = z.infer<typeof VoluntariadoCatalogoResponseSchema>;
+
+
+// ─── M6-S2 (#514, épica #459): ABC Ley 25.855 digital — consentimiento granular (ADR-071) ───
+// Sin aceptación versionada REGISTRADA no hay participación: la postulación de
+// M6-S1 exige además una aceptación registrada POR convocatoria (C19 fichas
+// DDHH; patrón DL-12 de consentimientos del patrimonio). El texto del Acuerdo
+// Básico Común es público, versionado y en lenguaje llano.
+
+export const ABC_VERSION_VIGENTE = BASE_COMUN_VERSION;
+
+export const ABC_TEXTO_V1 =
+  'Acuerdo Básico Común (Ley 25.855) — versión L25.855-ABC-v1. ' +
+  '1) La participación en convocatorias de voluntariado es libre, informada y revocable; nadie participa bajo presión ni por necesidad. ' +
+  '2) Toda acción acredita como trabajo comunitario validado por referente (una sola economía de reciprocidad); no es empleo ni lo reemplaza. ' +
+  '3) No hay jerarquías ni premios: el reconocimiento no es competitivo y nunca se publican récords de horas por persona. ' +
+  '4) Los datos personales no se piden ni se publican: lo que se comparte es agregado y honesto (sin ranking). ' +
+  '5) El cuidado de quien participa importa: hay topes de compromiso activo y pausa sin penalización. ' +
+  '6) Registrar tu aceptación por convocatoria deja traza en el libro del nodo; puedes pedir su borrado conforme a la Ley 25.326.';
+
+export const VoluntariadoAbcVersionSchema = z.literal(BASE_COMUN_VERSION, {
+  message: 'versión del ABC distinta de la vigente (' + BASE_COMUN_VERSION + '): registrar la aceptación de la versión vigente',
+});
+
+export const VoluntariadoAbcAceptacionSchema = z
+  .object({
+    version: VoluntariadoAbcVersionSchema,
+  })
+  .strict();
+
+export const VoluntariadoAbcResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    version: z.string(),
+    texto: z.string(),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type VoluntariadoAbcAceptacion = z.infer<typeof VoluntariadoAbcAceptacionSchema>;
+export type VoluntariadoAbcResponse = z.infer<typeof VoluntariadoAbcResponseSchema>;

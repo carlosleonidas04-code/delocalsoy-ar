@@ -165,6 +165,15 @@ describe.skipIf(!dbUp)('Voluntariado — convocatorias con cupo y lista de esper
   });
 
   it('postulaciones: 201 con base común aceptada; duplicada 409; versión registrada', async () => {
+    // M6-S2 (#514, ADR-071): la postulación exige la aceptación ABC REGISTRADA por convocatoria
+    for (let p = 0; p < 4; p += 1) {
+      const abc = await fetch(base + '/api/voluntariado/convocatorias/' + convocatoriaId + '/abc', {
+        method: 'POST',
+        headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[p + 1] },
+        body: JSON.stringify({ version: 'L25.855-ABC-v1' }),
+      });
+      expect(abc.status, 'abc ' + p).toBe(201);
+    }
     for (let p = 0; p < 4; p += 1) {
       const res = await fetch(base + '/api/voluntariado/convocatorias/' + convocatoriaId + '/postulaciones', {
         method: 'POST',
