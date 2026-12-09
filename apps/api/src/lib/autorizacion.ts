@@ -55,6 +55,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'hogares.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, agregado k-anónimo público (ADR-042/069)
   { archivo: 'me.ts', rutas: 3, jwtRefs: 6, roles: ['admin', 'ciudadano', 'moderador'] },
+    { archivo: 'mercado.ts', rutas: 3, jwtRefs: 3, roles: [] }, // M2-S1 #503: ciclos_pedido (ADR-062/D22) — alta y estado con sesión (actor organizacional JAMÁS persona ADR-041; matriz cerrada; SOLO quien declaró decide; cancelado exige motivo D23), catálogo público honesto sin hashes (recursos, no personas: 0 honesto DL-5; sin pagos ADR-064)
   { archivo: 'mediadores.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'modeloFederado.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'nodos.ts', rutas: 12, jwtRefs: 0, roles: [] },
