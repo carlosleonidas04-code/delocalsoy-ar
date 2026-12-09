@@ -132,6 +132,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `participacion.mesa_abierta` | mesas_redactoras / mesa_postulaciones | M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075) | main |
 | `participacion.mesa_postulacion` | mesas_redactoras / mesa_postulaciones | M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075) | main |
 | `participacion.mesa_sorteada` | mesas_redactoras / mesa_postulaciones | M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075) | main |
+| `participacion.decision_abierta` | decisiones_ratif / decisiones_ratif_votos | M7-S4 (#521, épica #459 Plataforma Social León XIV — ADR-076) | main |
+| `participacion.voto_urna` | decisiones_ratif / decisiones_ratif_votos | M7-S4 (#521, épica #459 Plataforma Social León XIV — ADR-076) | main |
 
 ## Regla
 
