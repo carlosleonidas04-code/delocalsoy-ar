@@ -1936,3 +1936,48 @@ export const PostulacionMesaSchema = z
   })
   .strict();
 export type PostulacionMesa = z.infer<typeof PostulacionMesaSchema>;
+
+// ─── M7-S4 (#521, épica #459): decisiones_ratif — urna auditable (ADR-076) ───
+// Un voto = un miembro real avalado por referente (SIN KYC invasivo:
+// autodeclaración de aval, jamás documentos de identidad); moderación
+// colectiva tipo LiquidFeedback (los aportes M7-S2 son la sala de
+// enmiendas); REGLAS Y TIEMPOS PÚBLICOS predefinidos e INMUTABLES en curso
+// (no existe ruta de edición de opciones ni de tiempos); SIN delegación
+// transitiva en v1 (no existe ruta de delegación). Urna AUDITABLE: cada
+// voto recibe una huella verificable por su emisor (mi-voto) sin exponer
+// identidades. Quórum HONESTO: sin quórum la decisión NO se aprueba en
+// silencio (estado sin_quorum COMPUTADO visible, R15).
+
+export const REGLAS_URNA_V1 = 'REGLAS-URNA-v1';
+
+export const DecisionRatifAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(10).max(120),
+    descripcion: z.string().min(20).max(2000),
+    opciones: z.array(z.string().min(3).max(80)).min(2).max(6),
+    quorum_minimo: z.number().int().min(1).max(500),
+    apertura: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'apertura AAAA-MM-DD'),
+    cierre: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'cierre AAAA-MM-DD'),
+  })
+  .strict()
+  .refine((d) => new Set(d.opciones).size === d.opciones.length, {
+    message: 'ADR-076: las opciones deben ser únicas (reglas inmutables en curso)',
+  })
+  .refine((d) => new Date(d.cierre + 'T23:59:59Z').getTime() > new Date(d.apertura + 'T00:00:00Z').getTime(), {
+    message: 'ADR-076: el cierre debe ser posterior a la apertura (tiempos públicos predefinidos)',
+  });
+export type DecisionRatifAlta = z.infer<typeof DecisionRatifAltaSchema>;
+
+// Anti-astroturfing (ADR-076): un voto = un miembro real avalado por
+// referente SIN KYC invasivo (autodeclaración del aval + nombre del
+// referente declarado, verificado por la comisión; jamás documentos). Sin
+// delegación transitiva: no existe campo de delegado ni ruta de delegación.
+export const VotoUrnaSchema = z
+  .object({
+    opcion: z.string().min(3).max(80),
+    aval_referente: z.literal(true),
+    referente_declarado: z.string().min(3).max(60),
+  })
+  .strict();
+export type VotoUrna = z.infer<typeof VotoUrnaSchema>;
