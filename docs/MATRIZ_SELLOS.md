@@ -137,6 +137,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `asistente.capacidad_registrada` | capacidades_asistente | M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081) | main |
 | `asistente.capacidad_estado` | capacidades_asistente | M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081) | main |
 | `asistente.evaluacion_registrada` | evaluaciones_capacidad | M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081) | main |
+| `fuentes.registrada` | fuentes_autorizadas / fuentes_versiones | M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080) | main |
+| `fuentes.versionada` | fuentes_autorizadas / fuentes_versiones | M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080) | main |
 
 ## Regla
 

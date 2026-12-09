@@ -2162,3 +2162,35 @@ model evaluaciones_capacidad {
   @@index([capacidad_id])
   @@map("evaluaciones_capacidad")
 }
+
+model fuentes_autorizadas {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key")
+  dominio             String   @map("dominio") // documentos_institucionales | curriculo_dlui | normativa_vigente | acuerdos_asamblearios (ECO-8: fuentes por dominio)
+  titulo              String   @map("titulo") // anti-PII
+  descripcion         String   @map("descripcion") // anti-PII
+  referencia_externa  String?  @map("referencia_externa") // C15: federación referida, jamás copiada
+  registrada_por_hash String   @map("registrada_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                String   @unique @map("hash") // idempotencia
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([dominio])
+  @@map("fuentes_autorizadas")
+}
+
+model fuentes_versiones {
+  id                String   @id @default(cuid())
+  fuente_id         String   @map("fuente_id")
+  version           Int      @map("version")
+  nota_cambio       String   @map("nota_cambio") // anti-PII
+  stale             Boolean  @default(false) @map("stale") // versión superada: VISIBLE, jamás se borra (ADR-080)
+  registrada_por_hash String @map("registrada_por_hash") // pseudónimo sha32 — JAMÁS expuesto
+  hash              String   @unique @map("hash") // idempotencia
+  created_at        DateTime @default(now()) @map("created_at")
+
+  @@unique([fuente_id, version])
+  @@index([fuente_id])
+  @@map("fuentes_versiones")
+}

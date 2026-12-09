@@ -2055,6 +2055,35 @@ export const EvaluacionCapacidadSchema = z
   .strict();
 export type EvaluacionCapacidad = z.infer<typeof EvaluacionCapacidadSchema>;
 
+// ─── M8-S2 (#524, épica #459): fuentes_autorizadas versionadas con stale visible ───
+// ADR-080 (solo contenido autorizado + agregados k-anónimos; ni datos
+// individuales ni sensibles, Ley 25.326) y ADR-043 (federación de contexto).
+// RAG único ecosistémico (ECO-8): fuentes POR DOMINIO; el corpus DLUI-IT es
+// contenido/currículo, NUNCA actor (ECO-5). Toda versión superada queda
+// marcada stale=true VISIBLE: jamás se borra ni se oculta.
+
+export const DOMINIOS_FUENTES_AUTORIZADAS = ['documentos_institucionales', 'curriculo_dlui', 'normativa_vigente', 'acuerdos_asamblearios'] as const;
+
+export const FuenteAutorizadaAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    dominio: z.enum(DOMINIOS_FUENTES_AUTORIZADAS),
+    titulo: z.string().min(10).max(200),
+    descripcion: z.string().min(20).max(1000),
+    referencia_externa: z.string().max(200).optional(), // C15: federación referida, jamás copiada
+    version: z.number().int().min(1),
+  })
+  .strict();
+export type FuenteAutorizadaAlta = z.infer<typeof FuenteAutorizadaAltaSchema>;
+
+export const FuenteVersionNuevaSchema = z
+  .object({
+    version: z.number().int().min(2),
+    nota_cambio: z.string().min(10).max(1000),
+  })
+  .strict();
+export type FuenteVersionNueva = z.infer<typeof FuenteVersionNuevaSchema>;
+
 export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
   {
     clave: 'versiones_indice',
