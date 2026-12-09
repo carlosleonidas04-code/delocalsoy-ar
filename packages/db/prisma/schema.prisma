@@ -2003,3 +2003,48 @@ model asamblea_metrica_sesiones {
   @@index([estado])
   @@map("asamblea_metrica_sesiones")
 }
+
+model procesos_participacion {
+  id               String    @id @default(cuid())
+  nodo_key         String    @map("nodo_key") // capital | caucete | iglesia
+  titulo           String    @map("titulo") // anti-PII (compuerta en la ruta, ADR-027)
+  descripcion      String    @map("descripcion")
+  asamblea_fecha   String    @map("asamblea_fecha") // AAAA-MM-DD: asamblea presencial OBLIGATORIA (la digital jamás reemplaza el cuerpo presente, ADR-074)
+  estado           String    @default("deliberacion_digital") @map("estado") // deliberacion_digital | en_asamblea | resuelto — matriz cerrada
+  resolucion       String?   @map("resolucion") // del cuerpo presente (exigida al resolver)
+  resuelto_at      DateTime? @map("resuelto_at") // null = sin resolver (honesto)
+  abierto_por_hash String    @map("abierto_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash             String    @unique @map("hash") // idempotencia sha256 (nodo|título|asamblea)
+  created_at       DateTime  @default(now()) @map("created_at")
+  updated_at       DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("procesos_participacion")
+}
+
+model participacion_afirmaciones {
+  id                String   @id @default(cuid())
+  proceso_id        String   @map("proceso_id")
+  texto             String   @map("texto") // afirmación a votar (Pol.is): se votan afirmaciones, NO personas
+  agregada_por_hash String   @map("agregada_por_hash") // pseudónimo sha32 — JAMÁS expuesto
+  hash              String   @unique @map("hash") // idempotencia
+  created_at        DateTime @default(now()) @map("created_at")
+
+  @@index([proceso_id])
+  @@map("participacion_afirmaciones")
+}
+
+model participacion_votos {
+  id            String   @id @default(cuid())
+  proceso_id    String   @map("proceso_id")
+  afirmacion_id String   @map("afirmacion_id")
+  votante_hash  String   @map("votante_hash") // pseudónimo sha32 — JAMÁS expuesto en lecturas (ECO-1)
+  posicion      String   @map("posicion") // acuerdo | desacuerdo | pasa
+  hash          String   @unique @map("hash") // idempotencia
+  created_at    DateTime @default(now()) @map("created_at")
+
+  @@unique([afirmacion_id, votante_hash]) // un voto por miembro y afirmación (ADR-076)
+  @@index([proceso_id])
+  @@map("participacion_votos")
+}

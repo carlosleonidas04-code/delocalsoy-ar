@@ -41,6 +41,7 @@ import mercadoRouter from './routes/mercado.js';
 import voluntariadoRouter from './routes/voluntariado.js';
 import indiceAcogidaRouter from './routes/indiceAcogida.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
+import participacionRouter from './routes/participacion.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -465,6 +466,7 @@ export function createApp(): Express {
   app.use('/api/voluntariado', voluntariadoRouter);
 app.use('/api/indice-acogida', indiceAcogidaRouter);
 app.use('/api/visibilizacion', visibilizacionRouter);
+app.use('/api/participacion', participacionRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

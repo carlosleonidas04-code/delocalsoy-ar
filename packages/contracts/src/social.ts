@@ -1839,3 +1839,51 @@ export const AsambleaSesionEstadoCambioSchema = z
 
 export type AsambleaSesionAlta = z.infer<typeof AsambleaSesionAltaSchema>;
 export type AsambleaSesionEstadoCambio = z.infer<typeof AsambleaSesionEstadoCambioSchema>;
+
+
+// ─── M7-S1 (#518, épica #459): participacion — procesos híbridos (ADR-074) ───
+// Instrumento híbrido (patrón vTaiwan): deliberación digital con mapeo de
+// consensos tipo Pol.is (se votan AFIRMACIONES, no personas) + asamblea
+// presencial por subnodo que delibera y decide. La digital JAMÁS reemplaza
+// el cuerpo presente: la asamblea presencial es OBLIGATORIA (campo exigido
+// a nivel contrato). Estado honesto baja_participacion. Conexiones: C13
+// Índice de Acogida · C12 Bloque 10.
+
+export const ProcesoParticipacionAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(10).max(120),
+    descripcion: z.string().min(20).max(2000),
+    asamblea_fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'fecha de asamblea presencial AAAA-MM-DD'),
+  })
+  .strict();
+export type ProcesoParticipacionAlta = z.infer<typeof ProcesoParticipacionAltaSchema>;
+
+export const AfirmacionAltaSchema = z
+  .object({
+    texto: z.string().min(20).max(500),
+  })
+  .strict();
+export type AfirmacionAlta = z.infer<typeof AfirmacionAltaSchema>;
+
+// Se votan afirmaciones, no personas (Pol.is). Anti-astroturfing v1
+// (ADR-076): un voto = un miembro con sesión (sin KYC invasivo), UN voto por
+// miembro y afirmación, sin delegación transitiva en v1.
+export const VotoParticipacionSchema = z
+  .object({
+    afirmacion_id: z.string().min(5).max(60),
+    posicion: z.enum(['acuerdo', 'desacuerdo', 'pasa']),
+  })
+  .strict();
+export type VotoParticipacion = z.infer<typeof VotoParticipacionSchema>;
+
+export const ProcesoParticipacionEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['en_asamblea', 'resuelto']),
+    resolucion: z.string().max(2000).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'resuelto' || (typeof c.resolucion === 'string' && c.resolucion.length >= 20), {
+    message: 'ADR-074: el proceso se resuelve en la ASAMBLEA PRESENCIAL — la resolución del cuerpo presente es obligatoria',
+  });
+export type ProcesoParticipacionEstadoCambio = z.infer<typeof ProcesoParticipacionEstadoCambioSchema>;
