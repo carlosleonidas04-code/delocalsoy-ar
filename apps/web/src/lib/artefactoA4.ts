@@ -843,6 +843,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
 { sello: 'asistente.capacidad_registrada', dominio: 'capacidades_asistente', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
 { sello: 'asistente.capacidad_estado', dominio: 'capacidades_asistente', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
 { sello: 'asistente.evaluacion_registrada', dominio: 'evaluaciones_capacidad', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
+{ sello: 'fuentes.registrada', dominio: 'fuentes_autorizadas / fuentes_versiones', origen: 'M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)' },
+{ sello: 'fuentes.versionada', dominio: 'fuentes_autorizadas / fuentes_versiones', origen: 'M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
