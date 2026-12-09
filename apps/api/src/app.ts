@@ -15,6 +15,7 @@ import eventsRouter from './routes/events.js';
 import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesRouter from './routes/fuentes.js';
 import respuestasRouter from './routes/respuestas.js';
+import alertasRouter from './routes/alertas.js';
 import healthRouter from './routes/health.js';
 import healthDetailedRouter from './routes/healthDetailed.js';
 import mediadoresRouter from './routes/mediadores.js';
@@ -473,6 +474,7 @@ app.use('/api/participacion', participacionRouter);
 app.use('/api/asistente', asistenteRouter);
 app.use('/api/fuentes', fuentesRouter);
 app.use('/api/asistente', respuestasRouter); // M8-S3: /consultas y /consultas/:id/respuestas (ADR-079)
+app.use('/api/alertas', alertasRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

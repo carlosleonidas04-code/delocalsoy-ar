@@ -2221,3 +2221,22 @@ model respuestas_asistente {
 
   @@map("respuestas_asistente")
 }
+
+model alertas_red {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key")
+  vacio               String   @map("vacio") // demanda_sin_oferta | tramo_sin_acompanamiento | zona_sin_cobertura | otro (vacíos de la RED, jamás de personas — ADR-078)
+  descripcion         String   @map("descripcion") // anti-PII (compuerta en la ruta, ADR-027)
+  referencia_metrica  String?  @map("referencia_metrica") // C13: referencia a agregados k≥5 del índice de acogida, jamás datos de personas
+  estado              String   @default("abierta") @map("estado") // abierta | atendida | descartada (cierre SIEMPRE con acta)
+  acta_resolucion     String?  @map("acta_resolucion") // resolución numerada del acta (ADR-078); null = señal abierta
+  acta_resumen        String?  @map("acta_resumen") // resumen VISIBLE del acta; anti-PII
+  registrada_por_hash String   @map("registrada_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                String   @unique @map("hash") // idempotencia
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("alertas_red")
+}
