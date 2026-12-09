@@ -1828,3 +1828,43 @@ model sellos_ess {
   @@index([estado])
   @@map("sellos_ess")
 }
+
+model voluntariado_convocatorias {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key         String?  @map("subnodo_key")
+  organizacion_nombre String   @map("organizacion_nombre") // texto anti-PII (compuerta en la ruta, ADR-027) — la organización es actor social (ADR-041)
+  titulo              String   @map("titulo")
+  descripcion         String?  @map("descripcion")
+  cupo                Int      @map("cupo") // tope duro de aceptadas (ADR-070): lo que no entra queda en lista de espera
+  plazo_fecha         String?  @map("plazo_fecha") // AAAA-MM-DD opcional
+  estado              String   @default("publicada") @map("estado") // publicada | cerrada — nace 'publicada' (R15)
+  publicador_hash     String   @map("publicador_hash") // pseudónimo sha32 de la organización — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash                String   @unique @map("hash") // idempotencia sha256 (titulo|nodo|cupo|publicador)
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("voluntariado_convocatorias")
+}
+
+model voluntariado_postulaciones {
+  id                 String   @id @default(cuid())
+  convocatoria_id    String   @map("convocatoria_id") // convocatoria postulada — sin FK dura, coherencia en la ruta
+  nodo_key           String   @map("nodo_key") // denormalizado de la convocatoria
+  mensaje            String?  @map("mensaje") // texto anti-PII (compuerta en la ruta, ADR-027)
+  base_comun_version String   @default("L25.855-ABC-v1") @map("base_comun_version") // ADR-071: aceptación versionada de la base común EXIGIDA a nivel contrato
+  estado             String   @default("postulada") @map("estado") // postulada | aceptada | rechazada | acreditada — nace 'postulada' (R15)
+  referente          String?  @map("referente") // exigido al acreditar (ADR-070: trabajo_comunitario validado por referente, C14) — null = sin acreditar (honesto)
+  motivo_resolucion  String?  @map("motivo_resolucion") // declarado al rechazar — null = sin rechazo (R15)
+  postulante_hash    String   @map("postulante_hash") // pseudónimo sha32 de la persona — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash               String   @unique @map("hash") // idempotencia sha256 (convocatoria|postulante): una postulación por persona
+  created_at         DateTime @default(now()) @map("created_at")
+  updated_at         DateTime @updatedAt @map("updated_at")
+
+  @@index([convocatoria_id])
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("voluntariado_postulaciones")
+}

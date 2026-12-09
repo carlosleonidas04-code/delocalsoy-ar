@@ -816,6 +816,10 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
 , { sello: 'mercado.ancla_estado', dominio: 'mercado_anclas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' },
   { sello: 'mercado.sello_ess_solicitado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
   { sello: 'mercado.sello_ess_estado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
+  { sello: 'voluntariado.convocatoria_publicada', dominio: 'voluntariado_convocatorias', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
+  { sello: 'voluntariado.postulacion_recibida', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
+  { sello: 'voluntariado.postulacion_estado', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
+  { sello: 'voluntariado.trabajo_acreditado', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
