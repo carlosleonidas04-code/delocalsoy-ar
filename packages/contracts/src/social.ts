@@ -1180,3 +1180,85 @@ export type MercadoPedidoAlta = z.infer<typeof MercadoPedidoAltaSchema>;
 export type MercadoPedidoEstadoCambio = z.infer<typeof MercadoPedidoEstadoCambioSchema>;
 export type MercadoPedidoRow = z.infer<typeof MercadoPedidoRowSchema>;
 export type MercadoPedidoCatalogoResponse = z.infer<typeof MercadoPedidoCatalogoResponseSchema>;
+
+
+// ─── M2-S3 (#505, épica #459): dominio mercado — demanda_ancla institucional (ADR-063) ───
+// Patrón Preston/CLES: las instituciones ancla (municipio, escuelas, hospital,
+// Cottolengo) publican demanda con plazos; los emprendimientos federados
+// responden; la adjudicación es HUMANA y BILATERAL. Estados honestos
+// sin_ofertas/sin_respuesta COMPUTADOS en lectura: la deuda institucional se
+// declara, no se maquilla. C15: referencia a institución federada externa.
+// Sin pagos en v1 (ADR-064). Tablas NACEN VACÍAS (R15).
+
+export const MercadoAnclaEstadoSchema = z.enum(['publicada', 'adjudicada', 'cumplida', 'cancelada']);
+
+export const MercadoAnclaAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    titulo: z.string().min(2).max(120),
+    descripcion: z.string().max(1000).optional(),
+    plazo_fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'plazo en formato AAAA-MM-DD'),
+    referencia_externa: z.string().min(2).max(200).optional(),
+  })
+  .strict();
+
+export const MercadoAnclaEstadoCambioSchema = z
+  .object({
+    estado: MercadoAnclaEstadoSchema,
+    motivo: z.string().min(5).max(500).optional(),
+    respuesta_id: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'cancelada' || typeof c.motivo === 'string', {
+    message: 'ADR-063: cerrar una ancla exige motivo declarado (la deuda institucional se declara, no se maquilla)',
+  })
+  .refine((c) => c.estado !== 'adjudicada' || typeof c.respuesta_id === 'string', {
+    message: 'ADR-063: la adjudicación humana bilateral exige la respuesta adjudicada',
+  });
+
+export const MercadoAnclaRespuestaSchema = z
+  .object({
+    propuesta: z.string().min(5).max(1000),
+  })
+  .strict();
+
+export const MercadoAnclaRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  titulo: z.string(),
+  descripcion: z.string().nullable(),
+  plazo_fecha: z.string(),
+  referencia_externa: z.string().nullable(),
+  estado: MercadoAnclaEstadoSchema,
+  deuda_institucional: z.enum(['sin_ofertas', 'sin_respuesta']).nullable(),
+  respuestas: z.number(),
+  respuesta_adjudicada_id: z.string().nullable(),
+  motivo_cancelacion: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const MercadoAnclaCatalogoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    anclas: z.array(MercadoAnclaRowSchema),
+    por_nodo: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        total: z.number(),
+        con_deuda: z.number(),
+        por_estado: z.record(z.string(), z.number()),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type MercadoAnclaEstado = z.infer<typeof MercadoAnclaEstadoSchema>;
+export type MercadoAnclaAlta = z.infer<typeof MercadoAnclaAltaSchema>;
+export type MercadoAnclaEstadoCambio = z.infer<typeof MercadoAnclaEstadoCambioSchema>;
+export type MercadoAnclaRespuesta = z.infer<typeof MercadoAnclaRespuestaSchema>;
+export type MercadoAnclaRow = z.infer<typeof MercadoAnclaRowSchema>;
+export type MercadoAnclaCatalogoResponse = z.infer<typeof MercadoAnclaCatalogoResponseSchema>;

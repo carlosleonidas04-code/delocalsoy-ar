@@ -7,6 +7,9 @@ import {
   CicloPedidoEstadoCambioSchema,
   MercadoPedidoAltaSchema,
   MercadoPedidoEstadoCambioSchema,
+  MercadoAnclaAltaSchema,
+  MercadoAnclaEstadoCambioSchema,
+  MercadoAnclaRespuestaSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -454,6 +457,282 @@ router.get('/pedidos', async (_req: Request, res: Response) => {
         })),
         regla: 'ADR-062: pedido por ciclo declarado por quien produce; modo monetaria|mixta (mixta liquida horas M3, C14); el precio lo declara quien produce, nunca se sugiere ni se compara',
         cautela: 'Sin pagos en v1 (ADR-064): la entrega se registra con evidencia de liquidación externa; sin comisión ni fees. Pedidos nacen declarados (R15) y el 0 es dato honesto (DL-5).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M2-S3 (#505, épica #459): demanda_ancla institucional (ADR-063) ────────
+// Patrón Preston/CLES: la institución ancla (actor organizacional con sesión —
+// ADR-041, JAMÁS persona) publica demanda con plazo; los emprendimientos
+// federados responden con sesión; la adjudicación es humana y bilateral (SOLO
+// quien publicó adjudica una respuesta de SU ancla). Estados honestos
+// sin_ofertas/sin_respuesta COMPUTADOS en lectura (R15/DL-5): la deuda
+// institucional se declara, no se maquilla. C15: referencia_externa opcional.
+
+type AnclaRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  titulo: string;
+  descripcion: string | null;
+  plazo_fecha: string;
+  referencia_externa: string | null;
+  estado: string;
+  respuesta_adjudicada_id: string | null;
+  motivo_cancelacion: string | null;
+  created_at: Date;
+};
+
+function filaPublicaAncla(a: AnclaRow, respuestas: number, deuda: 'sin_ofertas' | 'sin_respuesta' | null) {
+  return {
+    id: a.id,
+    nodo_key: a.nodo_key,
+    subnodo_key: a.subnodo_key,
+    titulo: a.titulo,
+    descripcion: a.descripcion,
+    plazo_fecha: a.plazo_fecha,
+    referencia_externa: a.referencia_externa,
+    estado: a.estado,
+    deuda_institucional: deuda,
+    respuestas,
+    respuesta_adjudicada_id: a.respuesta_adjudicada_id,
+    motivo_cancelacion: a.motivo_cancelacion,
+    created_at: a.created_at.toISOString(),
+    // publicador_hash y hash JAMÁS se exponen (Ley 25.326/ECO-1).
+  };
+}
+
+function deudaDe(estado: string, respuestas: number): 'sin_ofertas' | 'sin_respuesta' | null {
+  if (estado !== 'publicada') return null;
+  return respuestas === 0 ? 'sin_ofertas' : 'sin_respuesta';
+}
+
+// Matriz CERRADA de la ancla: publicada → adjudicada → cumplida;
+// 'cancelada' con motivo (desde publicada o adjudicada) — jamás una tercera vía.
+const TRANSICIONES_ANCLA: Record<string, string[]> = {
+  publicada: ['adjudicada', 'cancelada'],
+  adjudicada: ['cumplida', 'cancelada'],
+  cumplida: [],
+  cancelada: [],
+};
+
+// POST /anclas — la institución ancla publica su demanda (con sesión).
+// Idempotencia por hash (nodo|titulo|plazo|publicador).
+router.post('/anclas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoAnclaAltaSchema>;
+  try {
+    parsed = MercadoAnclaAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+    const hash = createHash('sha256')
+      .update(
+        'social.ancla_mercado|' +
+          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, plazo_fecha: parsed.plazo_fecha }) +
+          '|' +
+          publicador,
+      )
+      .digest('hex');
+
+    const ancla = await prisma.mercado_anclas.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        titulo: parsed.titulo,
+        descripcion: parsed.descripcion ?? null,
+        plazo_fecha: parsed.plazo_fecha,
+        referencia_externa: parsed.referencia_externa ?? null,
+        estado: 'publicada',
+        publicador_hash: publicador,
+        hash,
+      },
+    });
+
+    await sellar('mercado.ancla_publicada', { ancla_id: ancla.id, nodo_key: ancla.nodo_key, subnodo_key: ancla.subnodo_key, estado: ancla.estado });
+
+    res.status(201).json({ success: true, data: filaPublicaAncla(ancla as unknown as AnclaRow, 0, 'sin_ofertas') });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'la ancla ya está publicada (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// POST /anclas/:id/respuestas — el emprendimiento federado responde (con
+// sesión). Una respuesta por respondedor por ancla (idempotencia).
+router.post('/anclas/:id/respuestas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoAnclaRespuestaSchema>;
+  try {
+    parsed = MercadoAnclaRespuestaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const respondedor = seudonimo(session.id);
+
+    const ancla = await prisma.mercado_anclas.findUnique({ where: { id: req.params.id } });
+    if (ancla === null) {
+      res.status(404).json({ success: false, error: 'ancla no encontrada' });
+      return;
+    }
+    if (ancla.estado !== 'publicada') {
+      res.status(409).json({ success: false, error: 'la ancla no está publicada: solo recibe respuestas en ese estado' });
+      return;
+    }
+
+    const hash = createHash('sha256').update('social.ancla_respuesta|' + ancla.id + '|' + respondedor).digest('hex');
+
+    const respuesta = await prisma.mercado_anclas_respuestas.create({
+      data: {
+        ancla_id: ancla.id,
+        nodo_key: ancla.nodo_key,
+        propuesta: parsed.propuesta,
+        respondedor_hash: respondedor,
+        hash,
+      },
+    });
+
+    await sellar('mercado.ancla_respuesta', { ancla_id: ancla.id, respuesta_id: respuesta.id, nodo_key: ancla.nodo_key });
+
+    res.status(201).json({ success: true, data: { id: respuesta.id, ancla_id: ancla.id, propuesta: respuesta.propuesta, created_at: respuesta.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'ya respondiste a esta ancla (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /anclas/:id/estado — transición de la matriz CERRADA (SOLO quien
+// publicó; 'cancelada' exige motivo D23; 'adjudicada' exige respuesta_id de
+// la PROPIA ancla — adjudicación humana bilateral, ADR-063).
+router.patch('/anclas/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoAnclaEstadoCambioSchema>;
+  try {
+    parsed = MercadoAnclaEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+
+    const ancla = await prisma.mercado_anclas.findUnique({ where: { id: req.params.id } });
+    if (ancla === null) {
+      res.status(404).json({ success: false, error: 'ancla no encontrada' });
+      return;
+    }
+    if (ancla.publicador_hash !== publicador) {
+      res.status(403).json({ success: false, error: 'solo quien publicó la ancla puede mover su estado' });
+      return;
+    }
+    const permitidas = TRANSICIONES_ANCLA[ancla.estado] ?? [];
+    if (!permitidas.includes(parsed.estado)) {
+      res.status(409).json({ success: false, error: 'transición no permitida desde ' + ancla.estado });
+      return;
+    }
+    if (parsed.estado === 'adjudicada') {
+      const respuesta = await prisma.mercado_anclas_respuestas.findUnique({ where: { id: parsed.respuesta_id! } });
+      if (respuesta === null || respuesta.ancla_id !== ancla.id) {
+        res.status(409).json({ success: false, error: 'la respuesta adjudicada no existe o no pertenece a esta ancla' });
+        return;
+      }
+    }
+
+    const actualizado = await prisma.mercado_anclas.update({
+      where: { id: ancla.id },
+      data: {
+        estado: parsed.estado,
+        motivo_cancelacion: parsed.estado === 'cancelada' ? (parsed.motivo ?? null) : null,
+        respuesta_adjudicada_id: parsed.estado === 'adjudicada' ? (parsed.respuesta_id ?? null) : ancla.respuesta_adjudicada_id,
+      },
+    });
+
+    await sellar('mercado.ancla_estado', { ancla_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelada' ? actualizado.motivo_cancelacion : null, respuesta_id: parsed.estado === 'adjudicada' ? actualizado.respuesta_adjudicada_id : null });
+
+    const nRespuestas = await prisma.mercado_anclas_respuestas.count({ where: { ancla_id: ancla.id } });
+    res.status(200).json({ success: true, data: filaPublicaAncla(actualizado as unknown as AnclaRow, nRespuestas, deudaDe(actualizado.estado, nRespuestas)) });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /anclas — catálogo público honesto (sin hashes) + resumen por nodo con
+// la deuda institucional VISIBLE (sin_ofertas/sin_respuesta computados). Las
+// anclas son recursos institucionales, no personas: sin gate k≥5 (precedente
+// ciclos) y el 0 es dato honesto (DL-5/R15). Orden de aparición, jamás ranking.
+router.get('/anclas', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.mercado_anclas.findMany({ orderBy: { created_at: 'asc' } });
+    const conteos = await prisma.mercado_anclas_respuestas.groupBy({ by: ['ancla_id'], _count: { _all: true } });
+    const respuestasPorAncla = new Map<string, number>(conteos.map((c: any) => [c.ancla_id, c._count._all]));
+
+    const porNodo = new Map<string, Map<string, number>>();
+    const datos = filas.map((f: any) => {
+      const n = respuestasPorAncla.get(f.id) ?? 0;
+      const deuda = deudaDe(f.estado, n);
+      const estados = porNodo.get(f.nodo_key) ?? new Map<string, number>();
+      estados.set(f.estado, (estados.get(f.estado) ?? 0) + 1);
+      if (deuda !== null) estados.set('con_deuda', (estados.get('con_deuda') ?? 0) + 1);
+      porNodo.set(f.nodo_key, estados);
+      return filaPublicaAncla(f as AnclaRow, n, deuda);
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        anclas: datos,
+        por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
+          nodo_key,
+          total: Array.from(estados.entries()).filter(([k]) => k !== 'con_deuda').reduce((a, b) => a + b[1], 0),
+          con_deuda: estados.get('con_deuda') ?? 0,
+          por_estado: Object.fromEntries(Array.from(estados.entries()).filter(([k]) => k !== 'con_deuda')),
+        })),
+        regla: 'ADR-063 (patrón Preston/CLES): la institución ancla publica demanda con plazo; los emprendimientos federados responden; la adjudicación es humana y bilateral (SOLO quien publicó adjudica)',
+        cautela: 'Estados sin_ofertas/sin_respuesta COMPUTADOS en lectura: la deuda institucional se declara, no se maquilla (R15/DL-5). Sin pagos en v1 (ADR-064). Las tablas nacen vacías y el 0 es dato honesto.',
       },
     });
   } catch (error) {
