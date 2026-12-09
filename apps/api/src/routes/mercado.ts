@@ -15,6 +15,7 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 import { xaddEventReference } from '@delocalsoy/redis';
 
 /**
@@ -764,7 +765,7 @@ router.get('/consumo', async (_req: Request, res: Response) => {
     for (const a of anclas) nodos.add(a.nodo_key);
     for (const p of pedidos) nodos.add(p.nodo_key);
 
-    const K_MIN = 5;
+    const K_MIN = K_ANON_MINIMO; // M9-S4 #511: única fuente del umbral (lib/kanon.ts, ADR-069)
     let nodosInsuficientes = 0;
     const porNodo = Array.from(nodos).sort().map((nodo_key) => {
       const ciclosNodo = ciclos.filter((c) => c.nodo_key === nodo_key);
@@ -803,9 +804,11 @@ router.get('/consumo', async (_req: Request, res: Response) => {
       };
     });
 
+    const auditoriaConsumo = auditarPrivacidad(porNodo);
     res.status(200).json({
       success: true,
       data: {
+        auditoria_privacidad: auditoriaConsumo,
         por_nodo: porNodo,
         insuficiente_datos: nodosInsuficientes,
         regla: 'ADR-069: los datos de consumo del mercado son bien común — agregados públicos con k-anonimato ≥5, JAMÁS por persona ni por emprendimiento individual (sin filas por productor)',

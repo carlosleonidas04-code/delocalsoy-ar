@@ -11,6 +11,7 @@ import {
   NUCLEO_INDICE_PESOS,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
+import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 
 /**
  * Plataforma Social León XIV — M9-S1 (#508, épica #459): dominio
@@ -32,6 +33,11 @@ import { requireJwt } from '../lib/auth.js';
  * persona en ninguna lectura (Ley 25.326/ECO-1).
  */
 
+// M9-S4 (#511, épica #459): toda publicación agregada de este dominio pasa
+// por el gate transversal lib/kanon.ts (ADR-069): k-anonimato ≥ 5
+// (K_ANON_MINIMO, única fuente del umbral) y auditoria_privacidad
+// anti-reidentificación sobre el payload AGREGADO antes de responder
+// (bloqueada → insuficiente_datos, jamás 0, R15).
 const router = Router();
 
 const DIAS_7 = 7 * 24 * 60 * 60 * 1000;
@@ -75,7 +81,7 @@ async function calcularIndice(nodoKey: string): Promise<{ nucleo: unknown[]; pan
     return c !== undefined && r.created_at.getTime() - c.getTime() <= DIAS_7;
   }).length;
   const respondedores = new Set(respuestas.map((r: { respondedor_hash: string }) => r.respondedor_hash)).size;
-  const n1Suficiente = respuestas.length > 0 && respondedores >= 5;
+  const n1Suficiente = respuestas.length > 0 && respondedores >= K_ANON_MINIMO;
   const n1 = subindicador(
     'respuesta_7d',
     n1Suficiente ? dentro7 / respuestas.length : null,
@@ -92,7 +98,7 @@ async function calcularIndice(nodoKey: string): Promise<{ nucleo: unknown[]; pan
   const viejas = partes.filter((p: { created_at: Date }) => ahora - p.created_at.getTime() >= DIAS_90);
   const personasViejas = new Set(viejas.map((p: { persona_hash: string }) => p.persona_hash)).size;
   const activasViejas = viejas.filter((p: { estado: string }) => p.estado === 'activa').length;
-  const n2Suficiente = viejas.length > 0 && personasViejas >= 5;
+  const n2Suficiente = viejas.length > 0 && personasViejas >= K_ANON_MINIMO;
   const n2 = subindicador(
     'sostenimiento_3m',
     n2Suficiente ? activasViejas / viejas.length : null,
@@ -117,7 +123,7 @@ async function calcularIndice(nodoKey: string): Promise<{ nucleo: unknown[]; pan
   });
   const horasAcreditadas = acred._sum.horas ?? 0;
   const horasGastadas = gastos._sum.horas ?? 0;
-  const n3Suficiente = (acred._count ?? 0) >= 5 && titularesAcred.length >= 5 && horasAcreditadas > 0;
+  const n3Suficiente = (acred._count ?? 0) >= K_ANON_MINIMO && titularesAcred.length >= K_ANON_MINIMO && horasAcreditadas > 0;
   const n3 = subindicador(
     'reciprocidad',
     n3Suficiente ? Math.min(1, horasGastadas / horasAcreditadas) : null,
@@ -166,7 +172,7 @@ async function calcularIndice(nodoKey: string): Promise<{ nucleo: unknown[]; pan
     select: { titular_hash: true },
   });
   const titularesSostenidas = new Set(sostenidas.map((s: { titular_hash: string }) => s.titular_hash)).size;
-  const p2Suficiente = sostenidas.length > 0 && titularesSostenidas >= 5;
+  const p2Suficiente = sostenidas.length > 0 && titularesSostenidas >= K_ANON_MINIMO;
   const p2 = subindicador(
     'P2_inserciones_sostenidas',
     p2Suficiente ? sostenidas.length : null,
@@ -265,9 +271,11 @@ router.get('/', async (_req: Request, res: Response) => {
       computed_at: v.created_at.toISOString(),
       fuente_nota: v.fuente_nota,
     }));
+    const auditoria = auditarPrivacidad(porNodo);
     res.status(200).json({
       success: true,
       data: {
+        auditoria_privacidad: auditoria,
         por_nodo: porNodo,
         regla: 'Índice de Acogida v1 (ADR-053/066): núcleo de 5 subindicadores con 20% c/u — fórmula PUBLICADA en contracts — más panel ampliado P1..P3 SIN pesos mezclados: los pesos del panel llegan con la primera asamblea con datos reales. Cada cómputo agrega una versión nueva: la historia NUNCA se sobrescribe.',
         cautela: 'k-anonimato ≥5 (ADR-069): subindicador con base < 5 personas distintas → valor null + insuficiente_datos, JAMÁS 0 fabricado. La red se mide, nunca las personas: sin datos individuales ni hashes (Ley 25.326/ECO-1). Vacío = sin versiones computadas aún (honesto, R15).',
@@ -290,9 +298,11 @@ router.get('/nodos/:nodo', async (req: Request, res: Response) => {
       where: { nodo_key: nodo.data },
       orderBy: { version: 'desc' },
     });
+    const auditoria = auditarPrivacidad(versiones);
     res.status(200).json({
       success: true,
       data: {
+        auditoria_privacidad: auditoria,
         nodo_key: nodo.data,
         versiones: versiones.map((v) => ({
           version: v.version,
