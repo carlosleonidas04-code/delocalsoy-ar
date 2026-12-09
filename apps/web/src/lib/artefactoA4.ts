@@ -824,6 +824,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'voluntariado.sosten_revision', dominio: 'voluntariado_revisiones_sosten', origen: 'M6-S3 (#515, épica #459 Plataforma Social León XIV — ADR-072)' },
   { sello: 'voluntariado.participacion_activa', dominio: 'voluntariado_participaciones', origen: 'M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)' },
   { sello: 'voluntariado.participacion_evaluada', dominio: 'voluntariado_participaciones', origen: 'M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)' },
+  { sello: 'voluntariado.fondo_donacion', dominio: 'voluntariado_fondo_movimientos', origen: 'M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)' },
+  { sello: 'voluntariado.fondo_asignacion', dominio: 'voluntariado_fondo_movimientos', origen: 'M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
