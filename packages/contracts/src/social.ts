@@ -1981,3 +1981,54 @@ export const VotoUrnaSchema = z
   })
   .strict();
 export type VotoUrna = z.infer<typeof VotoUrnaSchema>;
+
+// ─── M7-S5 (#522, épica #459): alcance v1 de la gobernanza (ADR-077) ───
+// Alcance v1 = GOBERNANZA INTERNA (R15: gobernar lo propio antes de federar
+// lo ajeno): versiones del Índice (M9, ADR-068), reglas del fondo (M6,
+// ADR-073), topes del nodo (M3) y prioridades de inversión (M7, ADR-074).
+// La comisión emisora es EJECUTORA, jamás legisladora paralela. Federación
+// con el Presupuesto Participativo de Capital San Juan (operativo, votación
+// por distrito) = SEGUNDO PASO, vía referencia externa (C15): diferida, no
+// implementada (R15: lo diseñado se marca diseñado).
+
+export const InstrumentoGobernanzaSchema = z
+  .object({
+    clave: z.enum(['versiones_indice', 'reglas_fondo', 'topes_nodo', 'prioridades_inversion']),
+    nombre: z.string().min(3).max(80),
+    modulo: z.string().min(2).max(20),
+    adr: z.string().min(3).max(20),
+    fuente_datos: z.string().min(3).max(120),
+  })
+  .strict();
+export type InstrumentoGobernanza = z.infer<typeof InstrumentoGobernanzaSchema>;
+
+export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
+  {
+    clave: 'versiones_indice',
+    nombre: 'Versiones del Índice de Acogida',
+    modulo: 'M9',
+    adr: 'ADR-068',
+    fuente_datos: 'asamblea_metrica_sesiones (resolución numerada que versiona la fórmula)',
+  },
+  {
+    clave: 'reglas_fondo',
+    nombre: 'Reglas del fondo de horas',
+    modulo: 'M6',
+    adr: 'ADR-073',
+    fuente_datos: 'REGLAS-FONDO-v1 (públicas y versionadas, patrón ADR-057 literal)',
+  },
+  {
+    clave: 'topes_nodo',
+    nombre: 'Topes del nodo (ledger M3)',
+    modulo: 'M3',
+    adr: 'ADR-057',
+    fuente_datos: 'tope de horas pública y versionado en contracts (patrón saldo derivado)',
+  },
+  {
+    clave: 'prioridades_inversion',
+    nombre: 'Prioridades de inversión del subnodo',
+    modulo: 'M7',
+    adr: 'ADR-074',
+    fuente_datos: 'procesos_participacion (instrumento híbrido: asamblea presencial decide)',
+  },
+] as const;
