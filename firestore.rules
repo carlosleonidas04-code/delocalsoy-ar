@@ -1,0 +1,464 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safety net global: denegación por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitivas globales endurecidas
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidNode(nodeId) {
+      return nodeId in [
+        'nodo-capital-san-juan',
+        'nodo-caucete-este',
+        'nodo-valle-de-iglesia'
+      ];
+    }
+
+    function isValidHonestState(estado) {
+      return estado in ['validado', 'comunitario', 'pendiente', 'sintetico'];
+    }
+
+    function isValidPrivacyLevel(level) {
+      return level in ['PUBLICO', 'COMUNITARIO_PROTEGIDO', 'RESERVADO_SENSIBLE'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['comercio-barrial', 'espacio-publico', 'eje-vial', 'patrimonio'];
+    }
+
+    function isValidTrajectory(traj) {
+      return traj in [
+        'Consolidación',
+        'Mejora progresiva',
+        'Estabilidad',
+        'Alerta de deterioro',
+        'Línea base inicial'
+      ];
+    }
+
+    function isValidScore(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100;
+    }
+
+    function isValidDelta(val) {
+      return (val is int || val is float) && val >= -100 && val <= 100;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredNode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredNode', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidNode(data.preferredNode)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpatialPoint(data, pointId) {
+      return data.keys().hasAll([
+          'id', 'nodoId', 'subnodoId', 'nombre', 'categoria', 'direccion',
+          'lat', 'lng', 'srid', 'estadoHonesto', 'privacidadNivel', 'ownerId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nodoId', 'subnodoId', 'nombre', 'categoria', 'direccion',
+          'lat', 'lng', 'srid', 'estadoHonesto', 'privacidadNivel', 'ownerId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id == pointId
+        && isValidNode(data.nodoId)
+        && data.subnodoId is string && data.subnodoId.size() >= 2 && data.subnodoId.size() <= 128
+        && data.nombre is string && data.nombre.size() >= 3 && data.nombre.size() <= 160
+        && isValidCategory(data.categoria)
+        && data.direccion is string && data.direccion.size() <= 200
+        && (data.lat is int || data.lat is float) && data.lat >= -34.0 && data.lat <= -28.0
+        && (data.lng is int || data.lng is float) && data.lng >= -71.0 && data.lng <= -66.0
+        && data.srid == 4326
+        && isValidHonestState(data.estadoHonesto)
+        && isValidPrivacyLevel(data.privacidadNivel)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpatialAudit(data, auditId) {
+      return data.keys().hasAll([
+          'id', 'pointId', 'nodoId', 'pointName', 'lat', 'lng', 'panoId',
+          'captureDate', 'heading', 'pitch', 'fov',
+          'scoreFachadasYArbolado', 'scoreDinamicaComercial',
+          'scoreUsoSueloYDensidad', 'scoreAccesibilidadYMobiliario',
+          'compositeScore', 'deltaComposite', 'trajectoryLabel',
+          'aiSummary', 'missionAlignmentNotes', 'alignedPillars',
+          'estadoHonesto', 'sha256Hash', 'ownerId', 'auditorName',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'pointId', 'nodoId', 'pointName', 'lat', 'lng', 'panoId',
+          'captureDate', 'comparisonBasePanoId', 'comparisonBaseDate',
+          'heading', 'pitch', 'fov',
+          'scoreFachadasYArbolado', 'scoreDinamicaComercial',
+          'scoreUsoSueloYDensidad', 'scoreAccesibilidadYMobiliario',
+          'compositeScore', 'deltaComposite', 'trajectoryLabel',
+          'aiSummary', 'missionAlignmentNotes', 'alignedPillars',
+          'estadoHonesto', 'sha256Hash', 'ownerId', 'auditorName',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.id == auditId
+        && isValidId(data.pointId)
+        && isValidNode(data.nodoId)
+        && data.pointName is string && data.pointName.size() >= 3 && data.pointName.size() <= 160
+        && (data.lat is int || data.lat is float) && data.lat >= -34.0 && data.lat <= -28.0
+        && (data.lng is int || data.lng is float) && data.lng >= -71.0 && data.lng <= -66.0
+        && data.panoId is string && data.panoId.size() >= 1 && data.panoId.size() <= 128
+        && data.captureDate is string && data.captureDate.size() >= 4 && data.captureDate.size() <= 32
+        && (!('comparisonBasePanoId' in data) || (data.comparisonBasePanoId is string && data.comparisonBasePanoId.size() <= 128))
+        && (!('comparisonBaseDate' in data) || (data.comparisonBaseDate is string && data.comparisonBaseDate.size() <= 32))
+        && (data.heading is int || data.heading is float) && data.heading >= 0 && data.heading <= 360
+        && (data.pitch is int || data.pitch is float) && data.pitch >= -90 && data.pitch <= 90
+        && (data.fov is int || data.fov is float) && data.fov >= 10 && data.fov <= 120
+        && isValidScore(data.scoreFachadasYArbolado)
+        && isValidScore(data.scoreDinamicaComercial)
+        && isValidScore(data.scoreUsoSueloYDensidad)
+        && isValidScore(data.scoreAccesibilidadYMobiliario)
+        && isValidScore(data.compositeScore)
+        && isValidDelta(data.deltaComposite)
+        && isValidTrajectory(data.trajectoryLabel)
+        && data.aiSummary is string && data.aiSummary.size() >= 1 && data.aiSummary.size() <= 2000
+        && data.missionAlignmentNotes is string && data.missionAlignmentNotes.size() <= 1000
+        && data.alignedPillars is list && data.alignedPillars.size() >= 1 && data.alignedPillars.size() <= 6
+        && data.alignedPillars[0] is string && data.alignedPillars[0].size() <= 120
+        && isValidHonestState(data.estadoHonesto)
+        && data.sha256Hash is string && data.sha256Hash.size() == 64 && data.sha256Hash.matches('^[a-f0-9]{64}$')
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.auditorName is string && data.auditorName.size() >= 1 && data.auditorName.size() <= 120
+        && data.visibility in ['public', 'private']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Perfiles de auditores (solo el propietario)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredNode', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Puntos espaciales de muestreo SRID 4326
+    match /spatial_points/{pointId} {
+      allow get: if isValidId(pointId)
+        && (existing().privacidadNivel == 'PUBLICO' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.privacidadNivel == 'PUBLICO'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(pointId)
+        && isVerifiedUser()
+        && isValidSpatialPoint(incoming(), pointId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(pointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidSpatialPoint(incoming(), pointId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nombre', 'direccion', 'estadoHonesto', 'privacidadNivel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(pointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Auditorías temporales de Street View
+    match /spatial_audits/{auditId} {
+      allow get: if isValidId(auditId)
+        && (existing().visibility == 'public' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(auditId)
+        && isVerifiedUser()
+        && isValidSpatialAudit(incoming(), auditId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/spatial_points/$(incoming().pointId));
+      allow update: if isValidId(auditId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidSpatialAudit(incoming(), auditId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().pointId == existing().pointId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'estadoHonesto', 'missionAlignmentNotes', 'visibility', 'sha256Hash', 'updatedAt'
+        ]);
+      allow delete: if isValidId(auditId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Validadores de Reportes Territoriales y Relay Institucional
+    function isValidReportCategory(cat) {
+      return cat in ['Vialidad', 'Alumbrado', 'Accesibilidad', 'Hídrico / Pluvial', 'Espacio Público'];
+    }
+
+    function isValidReportStatus(estado) {
+      return estado in ['recibido', 'en_revision', 'resuelto', 'sugerencia_duplicada'];
+    }
+
+    function isValidTerritorialReport(data, reportId) {
+      return data.keys().hasAll([
+          'id', 'nodoId', 'subnodoId', 'subnodoNombre', 'titulo', 'categoria',
+          'descripcion', 'justificacionPublica', 'estado', 'estadoHonesto',
+          'visibility', 'ownerId', 'authorAlias', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nodoId', 'subnodoId', 'subnodoNombre', 'titulo', 'categoria',
+          'descripcion', 'justificacionPublica', 'estado', 'estadoHonesto',
+          'visibility', 'ownerId', 'authorAlias', 'createdAt', 'updatedAt'
+        ])
+        && data.id == reportId
+        && isValidNode(data.nodoId)
+        && data.subnodoId is string && data.subnodoId.size() >= 2 && data.subnodoId.size() <= 128
+        && data.subnodoNombre is string && data.subnodoNombre.size() >= 2 && data.subnodoNombre.size() <= 160
+        && data.titulo is string && data.titulo.size() >= 3 && data.titulo.size() <= 160
+        && isValidReportCategory(data.categoria)
+        && data.descripcion is string && data.descripcion.size() >= 5 && data.descripcion.size() <= 1000
+        && data.justificacionPublica is string && data.justificacionPublica.size() >= 5 && data.justificacionPublica.size() <= 600
+        && isValidReportStatus(data.estado)
+        && isValidHonestState(data.estadoHonesto)
+        && data.visibility in ['public', 'private']
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.authorAlias is string && data.authorAlias.size() >= 1 && data.authorAlias.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRelayTargetKind(kind) {
+      return kind in ['comercio', 'cooperativa', 'taller'];
+    }
+
+    function isValidRelayMotivo(motivo) {
+      return motivo in [
+        'consulta_disponibilidad',
+        'articulacion_institucional',
+        'visita_territorial',
+        'pedido_presupuesto_cooperativo'
+      ];
+    }
+
+    function isValidRelayStatus(estado) {
+      return estado in ['enviado', 'en_canalizacion', 'respondido'];
+    }
+
+    function isValidRelayInquiry(data, inquiryId) {
+      return data.keys().hasAll([
+          'id', 'nodoId', 'targetEntityId', 'targetEntityName', 'targetKind',
+          'motivo', 'mensaje', 'estado', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nodoId', 'targetEntityId', 'targetEntityName', 'targetKind',
+          'motivo', 'mensaje', 'estado', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.id == inquiryId
+        && isValidNode(data.nodoId)
+        && data.targetEntityId is string && data.targetEntityId.size() >= 2 && data.targetEntityId.size() <= 128
+        && data.targetEntityName is string && data.targetEntityName.size() >= 2 && data.targetEntityName.size() <= 160
+        && isValidRelayTargetKind(data.targetKind)
+        && isValidRelayMotivo(data.motivo)
+        && data.mensaje is string && data.mensaje.size() >= 5 && data.mensaje.size() <= 800
+        && isValidRelayStatus(data.estado)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Reportes territoriales ciudadanos y comunitarios vinculados a subnodos
+    match /territorial_reports/{reportId} {
+      allow get: if isValidId(reportId)
+        && (existing().visibility == 'public' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(reportId)
+        && isVerifiedUser()
+        && isValidTerritorialReport(incoming(), reportId)
+        && incoming().estado == 'recibido'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reportId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && !(existing().estado in ['resuelto', 'sugerencia_duplicada'])
+        && isValidTerritorialReport(incoming(), reportId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().nodoId == existing().nodoId
+        && incoming().subnodoId == existing().subnodoId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'titulo', 'descripcion', 'justificacionPublica', 'visibility', 'updatedAt'
+          ])
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'updatedAt'])
+            && (
+              (existing().estado == 'recibido' && incoming().estado in ['en_revision', 'sugerencia_duplicada'])
+              || (existing().estado == 'en_revision' && incoming().estado in ['resuelto', 'sugerencia_duplicada'])
+            )
+          )
+        );
+      allow delete: if isValidId(reportId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Consultas privadas por Relay institucional sin PII
+    match /relay_inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId)
+        && isSignedIn()
+        && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidRelayInquiry(incoming(), inquiryId)
+        && incoming().estado == 'enviado'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && existing().estado != 'respondido'
+        && isValidRelayInquiry(incoming(), inquiryId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().nodoId == existing().nodoId
+        && incoming().targetEntityId == existing().targetEntityId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (existing().estado == 'enviado' && incoming().diff(existing()).affectedKeys().hasOnly(['mensaje', 'motivo', 'updatedAt']))
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'updatedAt'])
+            && (
+              (existing().estado == 'enviado' && incoming().estado in ['en_canalizacion', 'respondido'])
+              || (existing().estado == 'en_canalizacion' && incoming().estado == 'respondido')
+            )
+          )
+        );
+      allow delete: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Validadores de Checkpoints de Sesión y Acople GitHub/Vibe
+    function isValidSessionKey(key) {
+      return key in [
+        'sesion-1-atlas',
+        'sesion-2-vidriera',
+        'sesion-3-rutas-lab',
+        'sesion-4-observatorio-github'
+      ];
+    }
+
+    function isValidAcreditacionEstado(estado) {
+      return estado in [
+        'staging_propuesto',
+        'verificado_sha256',
+        'pr_abierto_pendiente_ci',
+        'ratificado_r9'
+      ];
+    }
+
+    function isValidSessionCheckpoint(data, checkpointId) {
+      return data.keys().hasAll([
+          'id', 'sesionKey', 'nodoId', 'targetRepo', 'protocolRefRepo',
+          'branchName', 'loteSha256', 'resumen', 'estadoAcreditacion',
+          'visibility', 'ownerId', 'auditorAlias', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'sesionKey', 'nodoId', 'targetRepo', 'protocolRefRepo',
+          'branchName', 'loteSha256', 'resumen', 'estadoAcreditacion',
+          'prUrl', 'visibility', 'ownerId', 'auditorAlias', 'createdAt', 'updatedAt'
+        ])
+        && data.id == checkpointId
+        && isValidSessionKey(data.sesionKey)
+        && isValidNode(data.nodoId)
+        && data.targetRepo is string && data.targetRepo.size() >= 3 && data.targetRepo.size() <= 140 && data.targetRepo.matches('^[a-zA-Z0-9._\\-]+/[a-zA-Z0-9._\\-]+$')
+        && data.protocolRefRepo is string && data.protocolRefRepo.size() >= 2 && data.protocolRefRepo.size() <= 100
+        && data.branchName is string && data.branchName.size() >= 3 && data.branchName.size() <= 140
+        && data.loteSha256 is string && data.loteSha256.size() == 64 && data.loteSha256.matches('^[a-f0-9]{64}$')
+        && data.resumen is string && data.resumen.size() >= 5 && data.resumen.size() <= 800
+        && isValidAcreditacionEstado(data.estadoAcreditacion)
+        && (!('prUrl' in data) || (data.prUrl is string && data.prUrl.size() <= 240 && data.prUrl.matches('^https://github\\.com/[a-zA-Z0-9._\\-/]+$')))
+        && data.visibility in ['public', 'private']
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.auditorAlias is string && data.auditorAlias.size() >= 1 && data.auditorAlias.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Checkpoints de sesión y trazabilidad de acople GitHub/Vibe
+    match /session_checkpoints/{checkpointId} {
+      allow get: if isValidId(checkpointId)
+        && (existing().visibility == 'public' || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(checkpointId)
+        && isVerifiedUser()
+        && isValidSessionCheckpoint(incoming(), checkpointId)
+        && incoming().estadoAcreditacion in ['staging_propuesto', 'verificado_sha256']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(checkpointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && existing().estadoAcreditacion != 'ratificado_r9'
+        && isValidSessionCheckpoint(incoming(), checkpointId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().sesionKey == existing().sesionKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'estadoAcreditacion', 'prUrl', 'resumen', 'loteSha256', 'branchName', 'visibility', 'updatedAt'
+        ]);
+      allow delete: if isValidId(checkpointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

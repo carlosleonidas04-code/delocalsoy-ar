@@ -1,0 +1,65 @@
+/**
+ * Matriz de autorización — OBJE-CAMPUS RFC-006 (#577, épica #531).
+ *
+ * Diente anti-drift: la matriz declara, POR ARCHIVO de ruta, cuántos
+ * endpoints expone, cuántas referencias al guard requireJwt contiene y qué
+ * roles exige requireRole. El test obje-rfc006-autorizacion.test.ts la
+ * contrasta contra el código real (conteos por regex) y contra el listado
+ * del directorio routes/ — agregar una ruta, un guard o un archivo sin
+ * actualizar la matriz hace fallar el test y obliga a la decisión
+ * consciente. El espejo humano vive en docs/AUTORIZACION-MATRIZ.md.
+ *
+ * Reglas del canon que la matriz custodia:
+ * - R8 fail-closed: sin JWT_SECRET (>= 16 chars) todo requireJwt responde 503.
+ * - ADR-031: los roles son ciudadano | visitante | moderador | admin; el
+ *   visitante es SOLO LECTURA v0.2 (la API es la compuerta, 403 real).
+ * - RFC-006 (#577): requireJwt valida además el epoch de sesión (claim ses
+ *   contra usuarios.session_epoch) cuando el token lo trae; POST
+ *   /api/me/logout-all lo incrementa y todo JWT previo queda inválido.
+ *
+ * Convención del diente (honestidad del instrumento): 'jwtRefs' cuenta
+ * OCURRENCIAS del token requireJwt en el archivo (import + usos + menciones
+ * en comentario de diseño) y 'rutas' cuenta llamadas router.<verbo>( — es
+ * un análisis de texto, no semántico. Su fuerza no es la semántica: es que
+ * cualquier cambio obliga a tocar la matriz, el test y el espejo doc.
+ */
+export type EntradaMatriz = {
+  archivo: string;
+  rutas: number;
+  jwtRefs: number;
+  roles: string[];
+};
+
+export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
+  { archivo: 'activos.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
+  { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
+  { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
+  { archivo: 'comercios.ts', rutas: 11, jwtRefs: 11, roles: ['admin', 'moderador'] },
+  { archivo: 'comunicacion.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'convenios.ts', rutas: 5, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'corredores.ts', rutas: 2, jwtRefs: 0, roles: [] },
+  { archivo: 'curricular.ts', rutas: 3, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'events.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'evidencias.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'fichasValoracion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
+  { archivo: 'fuentes.ts', rutas: 6, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
+  { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'me.ts', rutas: 3, jwtRefs: 6, roles: ['admin', 'ciudadano', 'moderador'] },
+  { archivo: 'mediadores.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'modeloFederado.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'nodos.ts', rutas: 12, jwtRefs: 0, roles: [] },
+  { archivo: 'oportunidades.ts', rutas: 9, jwtRefs: 7, roles: ['admin', 'moderador'] },
+  { archivo: 'patrimonio.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
+  { archivo: 'pedidos.ts', rutas: 4, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'portafolios.ts', rutas: 4, jwtRefs: 4, roles: ['admin', 'ciudadano', 'moderador'] },
+  { archivo: 'pps.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'practicas.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'productos.ts', rutas: 7, jwtRefs: 5, roles: ['admin', 'moderador'] },
+  { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
+  { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'sellos.ts', rutas: 2, jwtRefs: 0, roles: [] },
+  { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
+  { archivo: 'territorios.ts', rutas: 5, jwtRefs: 0, roles: [] },
+];

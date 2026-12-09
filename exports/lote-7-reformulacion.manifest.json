@@ -1,0 +1,278 @@
+{
+  "loteId": "lote-7-reformulacion-integral",
+  "nodo": "federado-3-nodos",
+  "version": "0.8.0-atlas.vibe.r1",
+  "descripcion": "Reformulación integral DELocalSoy.AR (Atlas Vivo, Vidriera Local, Rutas y Lab IA, Observatorio y Acople Real GitHub/Vibe · SRID 4326)",
+  "generatedAt": "2026-12-08T08:40:45.767Z",
+  "protocolo": "NCAP-R2-SIN-TAR-V1",
+  "maxFileSizeBytes": 1048576,
+  "archivos": [
+    {
+      "relPath": "package.json",
+      "exportedFileName": "package.json",
+      "scope": "config",
+      "description": "Dependencias y scripts del applet",
+      "sizeBytes": 965,
+      "sha256": "0ee748521b5eb1b20985e791dc8f26d99f86799bf7c394347447483ee6cc30f6",
+      "md5": "244dab65e073628ac28854b75d645b6d"
+    },
+    {
+      "relPath": ".env.example",
+      "exportedFileName": ".env.example",
+      "scope": "config",
+      "description": "Variables de entorno servidor sin secretos (Maps, Gemini, GitHub)",
+      "sizeBytes": 388,
+      "sha256": "1652fb0c8d2ab4a0a67405d025eeaf74707a2c6d097d326349c348181026bf39",
+      "md5": "acd392af4cf545f135a9ea35687d5898"
+    },
+    {
+      "relPath": "metadata.json",
+      "exportedFileName": "metadata.json",
+      "scope": "config",
+      "description": "Metadatos canónicos DELocalSoy.AR",
+      "sizeBytes": 480,
+      "sha256": "861dcf56b5659e07263010d6a2b17bbe4ab89ebaa022e33676cf592af62c35a3",
+      "md5": "44ea5975a84fc8ea23e9863a5582bfb3"
+    },
+    {
+      "relPath": "tsconfig.json",
+      "exportedFileName": "tsconfig.json",
+      "scope": "config",
+      "description": "Configuración TypeScript frontend y contratos",
+      "sizeBytes": 709,
+      "sha256": "0d5ff2c62440202726d5882cf4fff182b3a75c4c254e27157e7664444aced59c",
+      "md5": "f76fceb37b89590b91603a8cbd710d2b"
+    },
+    {
+      "relPath": "index.html",
+      "exportedFileName": "index.html",
+      "scope": "design",
+      "description": "HTML raíz con tipografía editorial Fraunces + Plus Jakarta Sans + JetBrains Mono",
+      "sizeBytes": 1709,
+      "sha256": "c5b3cf6dd80344cf548655ba25812897c95be78f13bc40d006ac09891653d79d",
+      "md5": "3bbed6f625c4d9d6a863607e2fcea757"
+    },
+    {
+      "relPath": "src/index.css",
+      "exportedFileName": "index.css",
+      "scope": "design",
+      "description": "Tokens Atlas Editorial claro, WCAG AAA alto contraste y focus-visible",
+      "sizeBytes": 1807,
+      "sha256": "e79b4e18ef26041b0cab7e839317dedb0ac2725fb14cbb1ca93b0c2d0f4dcf95",
+      "md5": "3c1a79052a9e522c8d07f3138f18f38d"
+    },
+    {
+      "relPath": "server.ts",
+      "exportedFileName": "server.ts",
+      "scope": "logic",
+      "description": "Servidor Express: Street View + Gemini + Exportación SIN TAR + Proxy GitHub REST",
+      "sizeBytes": 73166,
+      "sha256": "32f81acc6165c973cbfbd636cb7e90df0e724a9dabdcd385eb96ae4a32999dc8",
+      "md5": "ff5e96eedfeebe1d14e4a44c0ea32eed"
+    },
+    {
+      "relPath": "firebase-blueprint.json",
+      "exportedFileName": "firebase-blueprint.json",
+      "scope": "governance",
+      "description": "Esquema Firestore incluyendo TerritorialReport, RelayInquiry y SessionCheckpoint",
+      "sizeBytes": 16040,
+      "sha256": "dae3acb755d9d96f8c3cf81d3732d5a44dd563cb68fb848edde3f18ecd4af2c5",
+      "md5": "d4ec6ca3a6e600b054725896d69b590f"
+    },
+    {
+      "relPath": "firestore.rules",
+      "exportedFileName": "firestore.rules",
+      "scope": "governance",
+      "description": "Reglas Firestore endurecidas (8 Pilares + SessionCheckpoint)",
+      "sizeBytes": 21684,
+      "sha256": "4a306bb2887cd6e5eb517e80f188519c068e46ae7fc6eeab983c5c20931f9cc3",
+      "md5": "04ae22cacceb28a1dbd4202981805b94"
+    },
+    {
+      "relPath": "security_spec.md",
+      "exportedFileName": "security_spec.md",
+      "scope": "governance",
+      "description": "Invariantes de seguridad y matriz adversaria",
+      "sizeBytes": 3642,
+      "sha256": "5a4ab15f46944f3ff9a4d84a6b7277c13ff547ee254264c14bc2deeee3866356",
+      "md5": "68606d2eaf8030e034e6acb45914d4fa"
+    },
+    {
+      "relPath": "packages/contracts/src/index.ts",
+      "exportedFileName": "index.ts",
+      "scope": "contracts",
+      "description": "Contratos NCAP-R2, nodos federados y tipo NodoId",
+      "sizeBytes": 4025,
+      "sha256": "bdec29f9411ee8c4e42ee7d963d98c18f543e63eea6577c4e40a5f582beb9729",
+      "md5": "c33a869df905ea4a33635d0021297cfb"
+    },
+    {
+      "relPath": "src/App.tsx",
+      "exportedFileName": "App.tsx",
+      "scope": "logic",
+      "description": "Shell 3 zonas con navegación de 5 espacios y enrutamiento hash bidireccional",
+      "sizeBytes": 16720,
+      "sha256": "34341d55ea14239ceaf969f921d83389b4914fae5ee2c0071b0feacbf3972890",
+      "md5": "97216dc84ea86098017986ce7d4c4dcf"
+    },
+    {
+      "relPath": "src/data/territorialCatalog.ts",
+      "exportedFileName": "territorialCatalog.ts",
+      "scope": "logic",
+      "description": "Catálogo unificado Capital, Caucete, VIG, rutas y detector Anti-PII",
+      "sizeBytes": 30945,
+      "sha256": "91c7d4a16429892c4c1b6e467a282751d44597feb71c564558e958e1c15c3dce",
+      "md5": "3a66bc244235b016da6178d91b8b382e"
+    },
+    {
+      "relPath": "src/data/labModulesCatalog.ts",
+      "exportedFileName": "labModulesCatalog.ts",
+      "scope": "logic",
+      "description": "Catálogo verificado M-ALUVIÓN, M-ZONDA, M-CUENCAS, Donut, HQSL, Zwicky 12×66, DPV, Salud y Mapa de Rutas",
+      "sizeBytes": 73758,
+      "sha256": "2772d3d060775f7f5722715ad8b9267ae92656d0d32ccb0244055805e0a95945",
+      "md5": "0f8681a6c58b3e429aaa8918b1357c9a"
+    },
+    {
+      "relPath": "src/components/common/HonestStateSignal.tsx",
+      "exportedFileName": "HonestStateSignal.tsx",
+      "scope": "design",
+      "description": "Señal epistémica de 4 canales independientes (ADR-034)",
+      "sizeBytes": 3769,
+      "sha256": "a51cdb4d9fd99c074bc92e1b9630a3ddd9b9fb978f6d22eab15f97891a6a0ac1",
+      "md5": "41cd167baea03d8793f65e15064715ab"
+    },
+    {
+      "relPath": "src/components/common/PlacesSearchInput.tsx",
+      "exportedFileName": "PlacesSearchInput.tsx",
+      "scope": "logic",
+      "description": "Buscador Places API (New) con token de sesión",
+      "sizeBytes": 6194,
+      "sha256": "4a08b1702dc7397e9951b7aa595d5db1d272aaaee445980cdf718a6dc1f87af2",
+      "md5": "92f799f140caeb76a17a9b026efb1c2b"
+    },
+    {
+      "relPath": "src/components/atlas/AtlasVivoView.tsx",
+      "exportedFileName": "AtlasVivoView.tsx",
+      "scope": "logic",
+      "description": "Espacio Atlas Vivo unificado y bitácora Firestore",
+      "sizeBytes": 53017,
+      "sha256": "202c0993c172470027e79e67ca69cd486fe6976ee547a6278e479a67112bb30e",
+      "md5": "b09e67b9eef625742a309972421bb2bf"
+    },
+    {
+      "relPath": "src/components/vidriera/VidrieraLocalView.tsx",
+      "exportedFileName": "VidrieraLocalView.tsx",
+      "scope": "logic",
+      "description": "Vidriera Local, Matriz de Confianza y Relay Firestore",
+      "sizeBytes": 31402,
+      "sha256": "342b988dd0eabe8ad5063e074bb633bfebb951aee824a4619b7ef636192e31c9",
+      "md5": "a34e7cb93b57fb792b025ed7c527c7fb"
+    },
+    {
+      "relPath": "src/components/rutas-lab/RutasYLabView.tsx",
+      "exportedFileName": "RutasYLabView.tsx",
+      "scope": "logic",
+      "description": "Circuitos patrimoniales Routes API y estación Achango MHN",
+      "sizeBytes": 18655,
+      "sha256": "75cc00fe3513e5fe06db1fb483accb34612790beb488eddeebf51f34f54e8817",
+      "md5": "d780157f4aa27b349136e55e5258d741"
+    },
+    {
+      "relPath": "src/components/lab/LaboratorioIntegralView.tsx",
+      "exportedFileName": "LaboratorioIntegralView.tsx",
+      "scope": "logic",
+      "description": "Hub unificado del Laboratorio Integral con hash sub-routing (#lab/*)",
+      "sizeBytes": 7516,
+      "sha256": "1895ba910126bc9803133de59b81b197d1dc0a1c3de7a9cfbe94f0d32a00190a",
+      "md5": "131a11e2d5068bb6ddd35f6cdada7725"
+    },
+    {
+      "relPath": "src/components/lab/LabRiesgosYCuencasModule.tsx",
+      "exportedFileName": "LabRiesgosYCuencasModule.tsx",
+      "scope": "logic",
+      "description": "Módulos M-ALUVIÓN, M-ZONDA (null≠0) y M-CUENCAS",
+      "sizeBytes": 34607,
+      "sha256": "749d9bbe043c8937a6d021fbd02624323c52bbd0f0a62267777a91f2067adc4d",
+      "md5": "221854c9404ea4f92d4ec7b465b49109"
+    },
+    {
+      "relPath": "src/components/lab/LabGisYDonutModule.tsx",
+      "exportedFileName": "LabGisYDonutModule.tsx",
+      "scope": "logic",
+      "description": "Laboratorio GIS C6 + Simulador ADR-069 K-Anonimato (k=5) + M-DONUT y M-HQSL",
+      "sizeBytes": 25311,
+      "sha256": "278d94d5564cd46a14cbff4b31dd49624d9d9718b1aa0938129cd595baabd4c8",
+      "md5": "9da74181796f3d01b16cdf2c19703199"
+    },
+    {
+      "relPath": "src/components/lab/LabMorfologicoYTerritorioModule.tsx",
+      "exportedFileName": "LabMorfologicoYTerritorioModule.tsx",
+      "scope": "logic",
+      "description": "Matriz Morfológica Zwicky 12×66 pares C(12,2), Corredores, DPV y Salud Urbana",
+      "sizeBytes": 54534,
+      "sha256": "d112ae65ebdf045c3ff0b80bf1ceac6f97c6c84661dcbbf98c4a1eb25f96e265",
+      "md5": "8e45ebed1934b4e178ca1a2492aa72cf"
+    },
+    {
+      "relPath": "src/components/lab/LabComunidadYEstacionesModule.tsx",
+      "exportedFileName": "LabComunidadYEstacionesModule.tsx",
+      "scope": "logic",
+      "description": "PPS, Mediadores, Copiloto IA Ético Tripartito, 5 Estaciones y Auditoría de Rutas",
+      "sizeBytes": 46328,
+      "sha256": "4ceb75b444a23ad6787bcace90853a416704075b7ef9a58acdef7fb40185fae4",
+      "md5": "1ae90981052c50bc4928c191c01ee7c4"
+    },
+    {
+      "relPath": "src/components/observatorio/ObservatorioView.tsx",
+      "exportedFileName": "ObservatorioView.tsx",
+      "scope": "logic",
+      "description": "Observatorio epistémico, contratos, archivo portable y acople GitHub",
+      "sizeBytes": 31362,
+      "sha256": "7a9a958e4c28f4c17b053cb23004bf5c00066e54ca22871866888f1221bbb944",
+      "md5": "96bcfd3daa057fea47196827ecb40e0c"
+    },
+    {
+      "relPath": "src/components/observatorio/AcopleGitHubPanel.tsx",
+      "exportedFileName": "AcopleGitHubPanel.tsx",
+      "scope": "logic",
+      "description": "Panel de fortalecimiento de sesiones y acople real GitHub/Vibe con diagnóstico Fine-Grained PAT",
+      "sizeBytes": 70390,
+      "sha256": "8f3c38febb20490ca0cbccabf7c931c303708afef15fdb884744fc602177207d",
+      "md5": "6362e365b6afa03e92d4e09929e36827"
+    },
+    {
+      "relPath": "scripts/exportar-lote-7-reformulacion-sin-tar.mjs",
+      "exportedFileName": "exportar-lote-7-reformulacion-sin-tar.mjs",
+      "scope": "governance",
+      "description": "Exportador SIN TAR Lote 7",
+      "sizeBytes": 9702,
+      "sha256": "f876893ed922e76db5c7f524c54e0e9315ff2976e8622ea6bcdafcdead2a30ff",
+      "md5": "36773534ffe285d5a4cc8955238fcf33"
+    },
+    {
+      "relPath": "scripts/aterrizar-lote-7-reformulacion-sin-tar.mjs",
+      "exportedFileName": "aterrizar-lote-7-reformulacion-sin-tar.mjs",
+      "scope": "governance",
+      "description": "Aterrizador verificador SHA-256 Lote 7",
+      "sizeBytes": 2827,
+      "sha256": "c6d51489f7d67e53de6db031bac7d858a14dfaa8557823c2f00ba52d1f3c46eb",
+      "md5": "1e0458d8c4f791c1d75d9a831d50ade6"
+    }
+  ],
+  "compuertas": {
+    "requiereLabelR9": true,
+    "rutasCodeownersTocadas": [
+      "firestore.rules",
+      "scripts/exportar-lote-7-reformulacion-sin-tar.mjs",
+      "scripts/aterrizar-lote-7-reformulacion-sin-tar.mjs"
+    ],
+    "requiereMixtoR9": true
+  },
+  "resumen": {
+    "totalArchivos": 28,
+    "totalBytes": 641652,
+    "todosBajoLimite1MB": true,
+    "loteDigestSha256": "38d4c19166ae66033fd5c51e9dd77a88f126602a1850fff18866f5f0a35848da"
+  }
+}

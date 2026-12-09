@@ -1,0 +1,49 @@
+{
+  "loteId": "lote-stage-vig-008-009-corregido",
+  "nodo": "nodo-valle-de-iglesia",
+  "version": "1.0.1-vig.r2",
+  "protocolo": "NCAP-R2-SIN-TAR-V1",
+  "baseSha": "77500be",
+  "declaratoriaLegalVerificada": "Ley Nacional N° 24.790 (1997) MHN",
+  "salvaguardaGeoespacial": "ADR-036 Modo Protegido Activo · BAHRA 70049A00",
+  "fechaGeneracion": "2026-10-20T16:18:23.942Z",
+  "totalMiembros": 6,
+  "archivos": [
+    {
+      "relPath": "src/components/stage-vig/achangoData.ts",
+      "sizeBytes": 27624,
+      "sha256": "cc9c242800b14e6c99f54af32b7e3c0e56d8bbefb65808abc9fc08dbce306a7b",
+      "md5": "38c4de31a55b4ad3f3793369e47b7b54"
+    },
+    {
+      "relPath": "src/components/stage-vig/AchangoApoyoPanel.tsx",
+      "sizeBytes": 55547,
+      "sha256": "669484422af0e0b1368fe74f78f63f78c5d96b23fcc9e54257189ee11128b182",
+      "md5": "4a6ff2a1084fa50a1cc5e813d555d223"
+    },
+    {
+      "relPath": "src/components/stage-vig/cooperativasVigData.ts",
+      "sizeBytes": 33278,
+      "sha256": "d8927a022d0b307aa8a40c901eb65c76f30d2665e542767ebd6c5e9424ad91f4",
+      "md5": "25f8d099f13d6973d5e9c3c5b448b580"
+    },
+    {
+      "relPath": "src/components/stage-vig/CooperativasVallePanel.tsx",
+      "sizeBytes": 63212,
+      "sha256": "0c78504459148980ebf0bb222eecedbc38892d2a9c5514b37b61f77c609c4045",
+      "md5": "91ffde5df4a839c6a582e91077735345"
+    },
+    {
+      "relPath": "src/components/stage-vig/NodoValleDeIglesiaDashboard.tsx",
+      "sizeBytes": 15260,
+      "sha256": "d71ee59fc15a2653a1d105cc46eeec36d3639b9d52788a514fd4179423d72775",
+      "md5": "65ee0e063008a4ad1fb110a6f21f7d5d"
+    },
+    {
+      "relPath": "src/components/stage-vig/valleDeIglesiaData.ts",
+      "sizeBytes": 7621,
+      "sha256": "659dc4ccc5bc2e2632c08f9181dbbb2963fd1b9e976550c564707486622501b9",
+      "md5": "d3fc6be0b35478157600645d619f3a0b"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "DELocalSoy.AR — Plataforma Territorial Federada & HITUB",
+  "description": "Plataforma territorial federada de San Juan con Atlas Vivo, Street View Lab e IA en servidor, Vidriera Local con relay anti-PII, rutas multimodales, Laboratorio territorial (cuencas, HQSL, Zwicky, DPV) y trazabilidad Firestore + SHA-256.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

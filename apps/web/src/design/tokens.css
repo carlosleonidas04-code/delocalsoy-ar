@@ -1,0 +1,9 @@
+/**
+ * DELocalSoy.AR — design/tokens.css (RE-EXPORT)
+ * RFC-058 (#581, épica OBJE-CAMPUS #531): los tokens canónicos viven ahora en
+ * apps/web/src/styles/tokens.css (consolidación del sistema de diseño). Este
+ * archivo queda como re-export para no romper referencias externas — el
+ * contenido íntegro se MOVIO sin cambios de valores (refactor puro, R15).
+ * Dominio histórico [agent: google] bajo ADR-034 (Issue #114 · PR base #115).
+ */
+@import '../styles/tokens.css';

@@ -1,0 +1,69 @@
+# Matriz de autorización — RFC-006 (#577, épica #531)
+
+> Espejo humano de `apps/api/src/lib/autorizacion.ts`. El diente anti-drift
+> (`apps/api/src/obje-rfc006-autorizacion.test.ts`) contrasta esta tabla
+> contra el código real de `apps/api/src/routes/` en cada corrida de CI:
+> agregar una ruta, un guard o un archivo sin actualizar la matriz, el test
+> y este documento hace fallar el build.
+
+## Canon que la matriz custodia
+
+- **R8 fail-closed**: sin `JWT_SECRET` (>= 16 chars) todo `requireJwt`
+  responde 503 — la identidad queda CERRADA, nunca abierta por defecto.
+- **ADR-031**: roles `ciudadano | visitante | moderador | admin`. El
+  visitante es SOLO LECTURA v0.2 (la API es la compuerta: 403 real).
+- **RFC-006 (#577)**: `requireJwt` valida además el epoch de sesión (claim
+  `ses` del JWT contra la columna `usuarios.session_epoch`) cuando el
+  token lo trae; `POST /api/me/logout-all` incrementa la columna y todo JWT
+  emitido antes queda inválido (401), sin tabla de sesiones (stateless se
+  conserva: la columna es un contador, no un registro de sesión).
+- `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
+  su fuerza no es semántica, es que ningún cambio pasa desapercibido.
+
+## Matriz (31 archivos de ruta)
+
+| Archivo | Endpoints | Guard | Roles en escritura |
+|---|---|---|---|
+| `activos.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `amenazas.ts` | 2 | público | — |
+| `atlas.ts` | 1 | público | — |
+| `auth.ts` | 4 | `requireJwt` | — |
+| `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
+| `corredores.ts` | 2 | público | — |
+| `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `events.ts` | 1 | público | — |
+| `evidencias.ts` | 1 | público | — |
+| `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
+| `health.ts` | 2 | público | — |
+| `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
+| `me.ts` | 3 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
+| `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
+| `modeloFederado.ts` | 1 | público | — |
+| `nodos.ts` | 12 | público | — |
+| `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `patrimonio.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `pedidos.ts` | 4 | `requireJwt` | `requireRole('admin')` |
+| `portafolios.ts` | 4 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
+| `pps.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `practicas.ts` | 1 | `requireJwt` | `requireRole('admin')` |
+| `productos.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `reportes.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
+| `sellos.ts` | 2 | público | — |
+| `showcase.ts` | 1 | público | — |
+| `territorios.ts` | 5 | público | — |
+
+## Notas por archivo
+
+- `auth.ts`: register / register-visitante / login son públicos (rate
+  limit R5a); `GET /api/auth/me` exige `requireJwt` con cualquier rol.
+- `me.ts` (RFC-006): `PUT /residencia` ciudadano|moderador|admin (el
+  visitante es solo lectura); `GET /export` y `POST /logout-all` aceptan
+  cualquier rol autenticado — todo titular ejerce ARCO sobre SUS datos.
+- `healthDetailed.ts`: admin (expone internals operativos, ADR-031).
+- Los archivos `público` (sin jwt) son lectura anónima honesta: health,
+  territorios, nodos/subnodos, corredores, atlas, amenazas, events,
+  evidencias, modeloFederado, sellos, showcase.
