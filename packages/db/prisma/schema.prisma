@@ -2048,3 +2048,17 @@ model participacion_votos {
   @@index([proceso_id])
   @@map("participacion_votos")
 }
+
+model participacion_aportes {
+  id               String   @id @default(cuid())
+  proceso_id       String   @map("proceso_id")
+  afirmacion_id    String?  @map("afirmacion_id") // aporte anclado a una afirmación o general al proceso
+  texto            String   @map("texto") // argumento o pregunta (anti-PII, compuerta en la ruta ADR-027)
+  tipo             String   @map("tipo") // argumento | pregunta
+  aportado_por_hash String  @map("aportado_por_hash") // pseudónimo sha32 — JAMÁS expuesto (sin métricas de autor, ADR-074)
+  hash             String   @unique @map("hash") // idempotencia
+  created_at       DateTime @default(now()) @map("created_at")
+
+  @@index([proceso_id])
+  @@map("participacion_aportes")
+}

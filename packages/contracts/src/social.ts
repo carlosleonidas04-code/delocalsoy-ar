@@ -1887,3 +1887,20 @@ export const ProcesoParticipacionEstadoCambioSchema = z
     message: 'ADR-074: el proceso se resuelve en la ASAMBLEA PRESENCIAL — la resolución del cuerpo presente es obligatoria',
   });
 export type ProcesoParticipacionEstadoCambio = z.infer<typeof ProcesoParticipacionEstadoCambioSchema>;
+
+// ─── M7-S2 (#519, épica #459): aportes_deliberacion — consensos, no personas (ADR-074) ───
+// Aportes textuales al proceso (argumentos a favor/en contra y preguntas):
+// los argumentos MINORITARIOS NUNCA se borran (no existe ruta de borrado);
+// SIN métricas de autor (jamás likes/reacciones/contadores por persona);
+// M7 nunca delibera sobre personas. Los consensos transversales se COMPUTAN
+// en lectura (acuerdo ≥ 60% con base k≥5, ADR-069) y se marcan; jamás se
+// fabrican.
+
+export const AporteDeliberacionAltaSchema = z
+  .object({
+    texto: z.string().min(20).max(800),
+    tipo: z.enum(['argumento', 'pregunta']),
+    afirmacion_id: z.string().min(5).max(60).optional(),
+  })
+  .strict();
+export type AporteDeliberacionAlta = z.infer<typeof AporteDeliberacionAltaSchema>;

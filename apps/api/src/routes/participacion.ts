@@ -8,6 +8,7 @@ import {
   AfirmacionAltaSchema,
   VotoParticipacionSchema,
   ProcesoParticipacionEstadoCambioSchema,
+  AporteDeliberacionAltaSchema,
   ActorSocialNodoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
@@ -34,6 +35,11 @@ import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
  *   matriz cerrada deliberacion_digital → en_asamblea → resuelto; resuelto
  *   EXIGE asamblea ya realizada (fecha en el pasado) + resolución del
  *   cuerpo presente; sello participacion.proceso_estado.
+ * POST  /api/participacion/procesos/:id/aportes        — aportes de
+ *   deliberación (M7-S2 #519: argumentos y preguntas); argumentos
+ *   minoritarios NUNCA se borran; sello participacion.aporte_agregado.
+ * GET   /api/participacion/procesos/:id/aportes        — público: aportes SIN
+ *   métricas de autor + consensos transversales COMPUTADOS (k≥5).
  * GET   /api/participacion/procesos                    — público: mapeo de
  *   consensos COMPUTADO (k≥5 votantes, ADR-069), estado honesto
  *   baja_participacion, sin filas por persona, orden cronológico
@@ -285,6 +291,111 @@ router.get('/procesos', async (req: Request, res: Response) => {
         procesos: datos,
         regla: 'M7-S1 #518 (ADR-074): instrumento híbrido — deliberación digital con mapeo de consensos tipo Pol.is (se votan afirmaciones, NO personas) + asamblea presencial por subnodo que delibera y decide; la digital jamás reemplaza el cuerpo presente.',
         cautela: 'k≥5 (ADR-069): con menos de 5 votantes el mapeo queda null + insuficiente_datos y el proceso se marca baja_participacion (estado honesto, JAMÁS 0 fabricado). Sin filas por persona ni hashes (Ley 25.326/ECO-1); orden cronológico, sin ranking de consensos (R5/ADR-036).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M7-S2 (#519, épica #459): aportes_deliberacion — consensos, no personas ───
+// Los argumentos minoritarios NUNCA se borran (no existe DELETE); sin
+// métricas de autor (jamás likes ni contadores por persona); los consensos
+// transversales se COMPUTAN en lectura (acuerdo ≥ 60% con base k≥5, ADR-069)
+// y se marcan, jamás se fabrican. M7 nunca delibera sobre personas.
+
+// POST /procesos/:id/aportes — aporte con sesión (argumento o pregunta)
+router.post('/procesos/:id/aportes', requireJwt, async (req: Request, res: Response) => {
+  const parsed = parseO400(AporteDeliberacionAltaSchema, req, res);
+  if (parsed === null) return;
+  const pii = detectaPII(parsed.texto);
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const { id } = req.params;
+    const proceso = await prisma.procesos_participacion.findUnique({ where: { id } });
+    if (proceso === null) {
+      res.status(404).json({ success: false, error: 'proceso no encontrado' });
+      return;
+    }
+    if (parsed.afirmacion_id !== undefined) {
+      const afirmacion = await prisma.participacion_afirmaciones.findFirst({ where: { id: parsed.afirmacion_id, proceso_id: id } });
+      if (afirmacion === null) {
+        res.status(404).json({ success: false, error: 'afirmación no encontrada en este proceso' });
+        return;
+      }
+    }
+    const session = res.locals.usuario as { id: string };
+    const hash = createHash('sha256').update('social.aporte|' + id + '|' + parsed.texto).digest('hex');
+    const existente = await prisma.participacion_aportes.findUnique({ where: { hash } });
+    if (existente !== null) {
+      res.status(409).json({ success: false, error: 'aporte duplicado en este proceso (idempotencia)' });
+      return;
+    }
+    const fila = await prisma.participacion_aportes.create({
+      data: {
+        proceso_id: id,
+        afirmacion_id: parsed.afirmacion_id ?? null,
+        texto: parsed.texto,
+        tipo: parsed.tipo,
+        aportado_por_hash: seudonimo(session.id),
+        hash,
+      },
+    });
+    await sellar('participacion.aporte_agregado', { proceso_id: id, aporte_id: fila.id, tipo: fila.tipo });
+    res.status(201).json({ success: true, data: { aporte_id: fila.id, proceso_id: id } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /procesos/:id/aportes — público: SIN métricas de autor, minoritarios visibles,
+// consensos transversales COMPUTADOS (k≥5)
+router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const proceso = await prisma.procesos_participacion.findUnique({ where: { id } });
+    if (proceso === null) {
+      res.status(404).json({ success: false, error: 'proceso no encontrado' });
+      return;
+    }
+    const aportes = await prisma.participacion_aportes.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
+    const afirmaciones = await prisma.participacion_afirmaciones.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
+    const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { afirmacion_id: true, posicion: true } });
+    const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v) => v.votante_hash));
+    const suficientes = votantes.size >= K_ANON_MINIMO;
+    const consensos = afirmaciones.map((a) => {
+      const deA = votos.filter((v) => v.afirmacion_id === a.id);
+      const acuerdo = deA.filter((v) => v.posicion === 'acuerdo').length;
+      const pct = deA.length > 0 && suficientes ? Math.round((acuerdo / deA.length) * 100) : null;
+      return {
+        afirmacion_id: a.id,
+        texto: a.texto,
+        acuerdo_pct: pct,
+        insuficiente_datos: !suficientes, // k≥5 (ADR-069): JAMÁS 0 fabricado, R15
+        es_consenso_transversal: pct !== null && pct >= 60, // umbral PUBLICADO: 60% con base k≥5
+      };
+    });
+    const datos = {
+      aportes: aportes.map((a) => ({
+        aporte_id: a.id,
+        afirmacion_id: a.afirmacion_id,
+        texto: a.texto,
+        tipo: a.tipo,
+        // SIN autor, SIN hash, SIN métricas (likes/reacciones): el aporte habla solo (ADR-074)
+      })),
+      consensos_transversales: consensos,
+    };
+    const auditoria = auditarPrivacidad(datos);
+    res.status(200).json({
+      success: true,
+      data: {
+        auditoria_privacidad: auditoria,
+        ...datos,
+        regla: 'M7-S2 #519 (ADR-074): consensos, no personas — los argumentos minoritarios NUNCA se borran (todos los aportes quedan visibles); SIN métricas de autor (jamás likes ni contadores por persona); el consenso transversal se COMPUTA (acuerdo ≥ 60% con base k≥5, ADR-069) y se marca, jamás se fabrica. M7 nunca delibera sobre personas.',
+        cautela: 'Sin hashes ni datos individuales (Ley 25.326/ECO-1); orden cronológico de aparición, sin ranking de aportes (R5/ADR-036).',
       },
     });
   } catch (error) {
