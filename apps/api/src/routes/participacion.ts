@@ -9,11 +9,14 @@ import {
   VotoParticipacionSchema,
   ProcesoParticipacionEstadoCambioSchema,
   AporteDeliberacionAltaSchema,
+  MesaRedactoraAltaSchema,
+  PostulacionMesaSchema,
   ActorSocialNodoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
+import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js';
 
 /**
  * Plataforma Social León XIV — M7-S1 (#518, épica #459): dominio
@@ -40,6 +43,16 @@ import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
  *   minoritarios NUNCA se borran; sello participacion.aporte_agregado.
  * GET   /api/participacion/procesos/:id/aportes        — público: aportes SIN
  *   métricas de autor + consensos transversales COMPUTADOS (k≥5).
+ * POST  /api/participacion/mesas                       — abrir mesa
+ *   redactora (M7-S3 #520, ADR-075): cupos por estrato PÚBLICOS y semilla
+ *   PÚBLICA desde el alta (auditable); sello participacion.mesa_abierta.
+ * POST  /api/participacion/mesas/:id/postulaciones     — postularse (una
+ *   por miembro, sin métricas de actividad); sello participacion.mesa_postulacion.
+ * POST  /api/participacion/mesas/:id/sorteo            — sorteo ESTRATIFICADO
+ *   verificable (SORTEO-v1, SOLO quien abrió, una vez); sello participacion.mesa_sorteada.
+ * GET   /api/participacion/mesas                       — público: semilla,
+ *   algoritmo versionado, cobertura honesta.
+ * GET   /api/participacion/mesas/:id/mi-postulacion    — estado PROPIO (sesión).
  * GET   /api/participacion/procesos                    — público: mapeo de
  *   consensos COMPUTADO (k≥5 votantes, ADR-069), estado honesto
  *   baja_participacion, sin filas por persona, orden cronológico
@@ -398,6 +411,183 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
         cautela: 'Sin hashes ni datos individuales (Ley 25.326/ECO-1); orden cronológico de aparición, sin ranking de aportes (R5/ADR-036).',
       },
     });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M7-S3 (#520, épica #459): mesas_redactoras — sorteo cívico verificable ───
+// (ADR-075, patrón OCDE/DemocracyNext): algoritmo PÚBLICO (SORTEO-v1,
+// lib/sorteo.ts) y semilla PÚBLICA declarada desde el alta; sorteo
+// ESTRATIFICADO con cupos por estrato públicos; jamás métricas de actividad
+// (el sorteo evita la captura por los más activos — las sillas se sortean,
+// no se ganan, R5/ADR-036). Sin KYC invasivo: la postulación es
+// autodeclaración de estrato con sesión.
+
+// POST /mesas — abrir mesa redactora con sesión
+router.post('/mesas', requireJwt, async (req: Request, res: Response) => {
+  const parsed = parseO400(MesaRedactoraAltaSchema, req, res);
+  if (parsed === null) return;
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const hash = createHash('sha256').update('social.mesa|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.semilla_publica).digest('hex');
+    const existente = await prisma.mesas_redactoras.findUnique({ where: { hash } });
+    if (existente !== null) {
+      res.status(409).json({ success: false, error: 'ya existe una mesa con este título, nodo y semilla (idempotencia)' });
+      return;
+    }
+    const fila = await prisma.mesas_redactoras.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        titulo: parsed.titulo,
+        descripcion: parsed.descripcion,
+        cupos: parsed.cupos,
+        cupos_por_estrato: parsed.cupos_por_estrato as object,
+        semilla_publica: parsed.semilla_publica,
+        abierta_por_hash: seudonimo(session.id),
+        hash,
+      },
+    });
+    await sellar('participacion.mesa_abierta', { mesa_id: fila.id, nodo_key: fila.nodo_key, cupos: fila.cupos });
+    res.status(201).json({ success: true, data: { mesa_id: fila.id, estado: fila.estado, cupos: fila.cupos } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// POST /mesas/:id/postulaciones — postularse (una por miembro; sin métricas de actividad)
+router.post('/mesas/:id/postulaciones', requireJwt, async (req: Request, res: Response) => {
+  const parsed = parseO400(PostulacionMesaSchema, req, res);
+  if (parsed === null) return;
+  try {
+    const { id } = req.params;
+    const mesa = await prisma.mesas_redactoras.findUnique({ where: { id } });
+    if (mesa === null) {
+      res.status(404).json({ success: false, error: 'mesa no encontrada' });
+      return;
+    }
+    if (mesa.estado !== 'convocatoria_abierta') {
+      res.status(409).json({ success: false, error: 'la convocatoria está cerrada: la mesa ya fue sorteada' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const postulanteHash = seudonimo(session.id);
+    const previa = await prisma.mesa_postulaciones.findFirst({ where: { mesa_id: id, postulante_hash: postulanteHash } });
+    if (previa !== null) {
+      res.status(409).json({ success: false, error: 'ya te postulaste a esta mesa: una postulación por miembro' });
+      return;
+    }
+    await prisma.mesa_postulaciones.create({
+      data: { mesa_id: id, postulante_hash: postulanteHash, estrato: parsed.estrato },
+    });
+    await sellar('participacion.mesa_postulacion', { mesa_id: id, estrato: parsed.estrato });
+    res.status(201).json({ success: true, data: { postulada: true } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// POST /mesas/:id/sorteo — SOLO quien abrió; SORTEO-v1 una sola vez
+router.post('/mesas/:id/sorteo', requireJwt, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const mesa = await prisma.mesas_redactoras.findUnique({ where: { id } });
+    if (mesa === null) {
+      res.status(404).json({ success: false, error: 'mesa no encontrada' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    if (mesa.abierta_por_hash !== seudonimo(session.id)) {
+      res.status(403).json({ success: false, error: 'solo quien abrió la mesa ejecuta el sorteo' });
+      return;
+    }
+    if (mesa.estado !== 'convocatoria_abierta') {
+      res.status(409).json({ success: false, error: 'la mesa ya fue sorteada (el sorteo es una sola vez, verificable)' });
+      return;
+    }
+    const postulaciones = await prisma.mesa_postulaciones.findMany({ where: { mesa_id: id } });
+    const resultado = sortearEstratificado(
+      postulaciones.map((p) => ({ clave: p.postulante_hash, estrato: p.estrato })),
+      mesa.cupos_por_estrato as Record<string, number>,
+      mesa.semilla_publica,
+    );
+    const seleccionadas: string[] = [];
+    for (const [, claves] of resultado) seleccionadas.push(...claves);
+    const fila = await prisma.mesas_redactoras.update({
+      where: { id },
+      data: {
+        estado: 'sorteada',
+        resultado_seleccion: { algoritmo: SORTEO_ALGORITMO_VERSION, semilla: mesa.semilla_publica, sillas: seleccionadas } as object,
+        sorteada_at: new Date(),
+      },
+    });
+    await sellar('participacion.mesa_sorteada', { mesa_id: id, algoritmo: SORTEO_ALGORITMO_VERSION, sillas: seleccionadas.length });
+    res.status(200).json({ success: true, data: { mesa_id: id, estado: fila.estado, sillas_cubiertas: seleccionadas.length, algoritmo: SORTEO_ALGORITMO_VERSION } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /mesas — público: semilla, algoritmo versionado, cobertura honesta
+router.get('/mesas', async (_req: Request, res: Response) => {
+  try {
+    const mesas = await prisma.mesas_redactoras.findMany({ orderBy: { created_at: 'desc' } });
+    const conteos = await prisma.mesa_postulaciones.groupBy({ by: ['mesa_id'], _count: true });
+    const conteoPorMesa = new Map(conteos.map((c) => [c.mesa_id, c._count]));
+    const datos = mesas.map((m) => ({
+      mesa_id: m.id,
+      nodo_key: m.nodo_key,
+      titulo: m.titulo,
+      estado: m.estado,
+      cupos: m.cupos,
+      cupos_por_estrato: m.cupos_por_estrato,
+      postulados: conteoPorMesa.get(m.id) ?? 0, // conteo institucional honesto (DL-5): el 0 es dato honesto
+      semilla_publica: m.semilla_publica,
+      algoritmo: SORTEO_ALGORITMO_VERSION,
+      sillas_cubiertas: m.estado === 'sorteada' ? ((m.resultado_seleccion as { sillas?: string[] } | null)?.sillas?.length ?? null) : null,
+    }));
+    const auditoria = auditarPrivacidad(datos.filter((d) => d.estado !== 'sorteada'));
+    res.status(200).json({
+      success: true,
+      data: {
+        auditoria_privacidad: auditoria,
+        mesas: datos,
+        regla: 'M7-S3 #520 (ADR-075): mesas redactoras por SORTEO CÍVICO verificable — algoritmo PÚBLICO y versionado (' + SORTEO_ALGORITMO_VERSION + ': orden sha256(semilla|postulante|contador), replicable por cualquiera) y semilla PÚBLICA declarada desde el alta (nadie la ajusta post-hoc); sorteo ESTRATIFICADO con cupos por estrato declarados al abrir. El sorteo evita la captura por los más activos: jamás se usan métricas de actividad — las sillas se sortean, no se ganan.',
+        cautela: 'Las sillas sorteadas jamás se exponen como identidad pública (sin filas por persona, Ley 25.326/ECO-1): cada postulante verifica su PROPIO estado con sesión. Postulación sin KYC invasivo (autodeclaración de estrato).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /mesas/:id/mi-postulacion — estado PROPIO (sesión), jamás el de otros
+router.get('/mesas/:id/mi-postulacion', requireJwt, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const mesa = await prisma.mesas_redactoras.findUnique({ where: { id } });
+    if (mesa === null) {
+      res.status(404).json({ success: false, error: 'mesa no encontrada' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const postulanteHash = seudonimo(session.id);
+    const mia = await prisma.mesa_postulaciones.findFirst({ where: { mesa_id: id, postulante_hash: postulanteHash } });
+    if (mia === null) {
+      res.status(200).json({ success: true, data: { postulada: null, estado: mesa.estado } });
+      return;
+    }
+    if (mesa.estado !== 'sorteada') {
+      res.status(200).json({ success: true, data: { postulada: true, estrato: mia.estrato, estado: mesa.estado, seleccionada: null } });
+      return;
+    }
+    const sillas = (mesa.resultado_seleccion as { sillas?: string[] } | null)?.sillas ?? [];
+    res.status(200).json({ success: true, data: { postulada: true, estrato: mia.estrato, estado: mesa.estado, seleccionada: sillas.includes(postulanteHash) } });
   } catch (error) {
     throw error;
   }

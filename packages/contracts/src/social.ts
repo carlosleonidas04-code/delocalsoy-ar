@@ -1904,3 +1904,35 @@ export const AporteDeliberacionAltaSchema = z
   })
   .strict();
 export type AporteDeliberacionAlta = z.infer<typeof AporteDeliberacionAltaSchema>;
+
+// ─── M7-S3 (#520, épica #459): mesas_redactoras — sorteo cívico verificable (ADR-075) ───
+// Voto universal + sorteo cívico (patrón OCDE/DemocracyNext): algoritmo
+// público (SORTEO-v1 en apps/api/src/lib/sorteo.ts) y semilla PÚBLICA
+// declarada desde el alta (auditable, nadie la ajusta post-hoc); sorteo
+// ESTRATIFICADO con cupos por estrato declarados al abrir la mesa. El sorteo
+// evita la captura por los más activos: jamás se usan métricas de actividad
+// (R5/ADR-036) — las sillas se sortean, no se ganan.
+
+export const ESTRATOS_MESA = ['vecino', 'trabajador_comunitario', 'referente'] as const;
+
+export const MesaRedactoraAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(10).max(120),
+    descripcion: z.string().min(20).max(2000),
+    cupos: z.number().int().min(2).max(12),
+    cupos_por_estrato: z.record(z.enum(ESTRATOS_MESA), z.number().int().min(1)),
+    semilla_publica: z.string().min(16).max(64),
+  })
+  .strict()
+  .refine((m) => Object.values(m.cupos_por_estrato).reduce((acc, n) => acc + n, 0) === m.cupos, {
+    message: 'ADR-075: los cupos por estrato deben sumar exactamente los cupos totales de la mesa',
+  });
+export type MesaRedactoraAlta = z.infer<typeof MesaRedactoraAltaSchema>;
+
+export const PostulacionMesaSchema = z
+  .object({
+    estrato: z.enum(ESTRATOS_MESA),
+  })
+  .strict();
+export type PostulacionMesa = z.infer<typeof PostulacionMesaSchema>;
