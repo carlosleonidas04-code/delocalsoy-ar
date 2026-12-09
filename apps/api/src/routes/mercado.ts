@@ -740,4 +740,79 @@ router.get('/anclas', async (_req: Request, res: Response) => {
   }
 });
 
+// ─── M2-S4 (#506, épica #459): datos de consumo como bien común (ADR-069) ───
+// Agregado público de LECTURA PURA (sin sellos, sin escritura). Los agregados
+// sobre QUIEN PRODUCE (personas y emprendimientos pseudónimos) exigen k≥5
+// distintos (ADR-069): si hay menos, insuficiente_datos honesto y los campos
+// de productores quedan null (JAMÁS 0 fabricado). JAMÁS filas por persona ni
+// por emprendimiento individual. Ciclos y anclas: recursos institucionales
+// (el 0 es dato honesto, DL-5 — precedente ciclos GET). Sin pagos (ADR-064).
+router.get('/consumo', async (_req: Request, res: Response) => {
+  try {
+    const ciclos = await prisma.ciclos_pedidos.findMany({ select: { nodo_key: true, estado: true } });
+    const anclas = await prisma.mercado_anclas.findMany({ select: { id: true, nodo_key: true, estado: true } });
+    const respuestas = await prisma.mercado_anclas_respuestas.findMany({ select: { ancla_id: true } });
+    const pedidos = await prisma.mercado_pedidos.findMany({ select: { nodo_key: true, modo: true, horas_comprometidas: true, productor_hash: true } });
+
+    const respuestasPorAncla = new Map<string, number>();
+    for (const r of respuestas) respuestasPorAncla.set(r.ancla_id, (respuestasPorAncla.get(r.ancla_id) ?? 0) + 1);
+
+    const nodos = new Set<string>();
+    for (const c of ciclos) nodos.add(c.nodo_key);
+    for (const a of anclas) nodos.add(a.nodo_key);
+    for (const p of pedidos) nodos.add(p.nodo_key);
+
+    const K_MIN = 5;
+    let nodosInsuficientes = 0;
+    const porNodo = Array.from(nodos).sort().map((nodo_key) => {
+      const ciclosNodo = ciclos.filter((c) => c.nodo_key === nodo_key);
+      const ciclosPorEstado: Record<string, number> = {};
+      for (const c of ciclosNodo) ciclosPorEstado[c.estado] = (ciclosPorEstado[c.estado] ?? 0) + 1;
+
+      const anclasNodo = anclas.filter((a) => a.nodo_key === nodo_key);
+      const anclasPorEstado: Record<string, number> = {};
+      let conDeuda = 0;
+      for (const a of anclasNodo) {
+        anclasPorEstado[a.estado] = (anclasPorEstado[a.estado] ?? 0) + 1;
+        if (deudaDe(a.estado, respuestasPorAncla.get(a.id) ?? 0) !== null) conDeuda += 1;
+      }
+
+      const pedidosNodo = pedidos.filter((p) => p.nodo_key === nodo_key);
+      const productores = new Set(pedidosNodo.map((p) => p.productor_hash));
+      const kCumplido = productores.size >= K_MIN;
+      if (!kCumplido) nodosInsuficientes += 1;
+      const porModo: Record<string, number> | null = kCumplido
+        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p) => p.modo))).map((m) => [m, pedidosNodo.filter((p) => p.modo === m).length]))
+        : null;
+      const horas = kCumplido ? pedidosNodo.reduce((acc, p) => acc + (p.horas_comprometidas ?? 0), 0) : null;
+
+      return {
+        nodo_key,
+        ciclos: { total: ciclosNodo.length, por_estado: ciclosPorEstado },
+        anclas: { total: anclasNodo.length, con_deuda: conDeuda, por_estado: anclasPorEstado },
+        pedidos: {
+          productores_distintos: productores.size,
+          k_cumplido: kCumplido,
+          insuficiente_datos: !kCumplido,
+          total: kCumplido ? pedidosNodo.length : null,
+          por_modo: porModo,
+          horas_comprometidas: horas,
+        },
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        por_nodo: porNodo,
+        insuficiente_datos: nodosInsuficientes,
+        regla: 'ADR-069: los datos de consumo del mercado son bien común — agregados públicos con k-anonimato ≥5, JAMÁS por persona ni por emprendimiento individual (sin filas por productor)',
+        cautela: 'Con menos de 5 productores distintos, los agregados de pedidos quedan null (insuficiente_datos honesto, nunca 0 fabricado). Ciclos y anclas son recursos institucionales: el 0 es dato honesto (DL-5/R15). C13: insumo del Índice de Acogida; C1: insumo de KPIs.',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
 export default router;
