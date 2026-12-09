@@ -9,9 +9,11 @@ import {
   AsambleaSesionEstadoCambioSchema,
   ActorSocialNodoSchema,
   ASAMBLEA_DIAS_PROPUESTAS,
+  FUENTES_FEDERADAS,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+import { auditarPrivacidad } from '../lib/kanon.js';
 
 /**
  * Plataforma Social León XIV — M9-S2 (#509, épica #459): dominio
@@ -34,6 +36,10 @@ import { detectaPII } from '../lib/anti-pii.js';
  *   cerrada; resuelta EXIGE resolución numerada + versión de fórmula.
  * GET /api/visibilizacion/asambleas — público: sesiones con días restantes
  *   computados.
+ * GET /api/visibilizacion/tablero-contexto — público (M9-S5 #512, ADR-043):
+ *   tablero de contexto federado sobre referencias_externas (C15/C6): stale
+ *   visible, SIN leaderboard (anti-ranking R5/ADR-036), telemetría no
+ *   punitiva; gate M9-S4 (auditoria_privacidad).
  *
  * Anti-PII (ADR-027/Ley 25.326): compuerta server-side en título y teoría del
  * cambio; sin hashes ni filas por persona en lecturas.
@@ -321,6 +327,66 @@ router.get('/asambleas', async (_req: Request, res: Response) => {
         })),
         regla: 'M9-S3 #510 (ADR-068): revisión anual del Índice por nodo — investigación-acción participativa; propuestas visibles 30 días ANTES (fecha mínima exigida a nivel contrato); resolución NUMERADA que versiona la fórmula en contracts; la DH ratifica, la comisión ejecuta. Conexión con M7 (procesos de decisión).',
         cautela: 'Matriz cerrada: propuestas_abiertas → deliberando → resuelta. Sin datos individuales ni hashes (Ley 25.326/ECO-1); sin sesiones = sin filas (honesto, R15).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /tablero-contexto — M9-S5 (#512, épica #459): federación de contexto
+// (ADR-043, C15/C6): tablero PÚBLICO de LECTURA PURA sobre
+// referencias_externas (enlazar, jamás copiar — DL-7): por fuente federada
+// (contracts FUENTES_FEDERADAS, catálogo publicado), conteos por
+// estado_lectura COMPUTADO (unverified | stale | verificada — ADR-038: el
+// stale se expone, jamás se borra ni se maquilla), última verificación y
+// cobertura "X de N fuentes". Anti-ranking (R5/ADR-036): SIN leaderboard —
+// ninguna vista ordena fuentes ni subnodos por puntaje; orden alfabético
+// DECLARADO por fuente. Telemetría NO punitiva (ADR-043): índice bajo =
+// inversión, no sanción. Gate M9-S4 (#511): auditoria_privacidad sobre el
+// agregado antes de responder. Recursos institucionales: el 0 es dato
+// honesto (DL-5), sin gate k≥5 (precedente ciclos/anclas/P3).
+router.get('/tablero-contexto', async (_req: Request, res: Response) => {
+  try {
+    const refs = await prisma.referencias_externas.findMany({ select: { fuente: true, estado: true, last_checked_at: true } });
+    const DIAS_STALE = 90;
+    const estadoLectura = (r: { estado: string; last_checked_at: Date | null }): 'unverified' | 'stale' | 'verificada' => {
+      if (r.estado === 'unverified' || r.last_checked_at === null) return 'unverified';
+      return (Date.now() - r.last_checked_at.getTime()) / 86400000 > DIAS_STALE ? 'stale' : 'verificada';
+    };
+    const fuentes = (FUENTES_FEDERADAS as readonly { clave: string; nombre: string; contexto: string }[])
+      .slice()
+      .sort((a, b) => a.nombre.localeCompare(b.nombre))
+      .map((f) => {
+        const deFuente = refs.filter((r) => r.fuente === f.clave || r.fuente === f.nombre);
+        const porEstado: Record<string, number> = { verificada: 0, stale: 0, unverified: 0 };
+        let ultima: string | null = null;
+        for (const r of deFuente) {
+          porEstado[estadoLectura(r)] += 1;
+          const t = r.last_checked_at ? r.last_checked_at.getTime() : 0;
+          if (t > 0 && (ultima === null || t > new Date(ultima).getTime())) ultima = (r.last_checked_at as Date).toISOString();
+        }
+        return {
+          clave: f.clave,
+          nombre: f.nombre,
+          contexto: f.contexto,
+          total_referencias: deFuente.length,
+          por_estado_lectura: porEstado,
+          stale_visible: porEstado.stale,
+          ultima_verificacion: ultima,
+        };
+      });
+    const conReferencias = fuentes.filter((f) => f.total_referencias > 0).length;
+    const auditoria = auditarPrivacidad(fuentes);
+    res.status(200).json({
+      success: true,
+      data: {
+        auditoria_privacidad: auditoria,
+        fuentes,
+        cobertura: conReferencias + ' de ' + fuentes.length + ' fuentes federadas con referencias enlazadas',
+        regla: 'M9-S5 #512 (ADR-043): tablero de contexto federado — la plataforma APUNTA a las fuentes externas (INAES 18.379 cooperativas oct 2026, Dirección de Economía Social SJ, RUPEPYS, IGN), jamás copia su contenido (DL-7/C15). Anti-ranking (R5/ADR-036): SIN leaderboard, ninguna vista ordena fuentes ni subnodos por puntaje — orden alfabético declarado por fuente.',
+        telemetria: 'Telemetría NO punitiva (ADR-043): un índice bajo o una fuente stale señala DÓNDE invertir, jamás a quién sancionar. El desactualizado se expone (stale visible, ADR-038): jamás se borra ni se maquilla.',
+        cautela: 'Recursos institucionales: el 0 es dato honesto (DL-5). Sin datos individuales ni hashes (Ley 25.326/ECO-1).',
       },
     });
   } catch (error) {

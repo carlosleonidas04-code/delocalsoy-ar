@@ -1765,6 +1765,45 @@ export const InformeVisibilizacionPublicoSchema = z.object({
 export type InformeVisibilizacionAlta = z.infer<typeof InformeVisibilizacionAltaSchema>;
 export type InformeVisibilizacionPublico = z.infer<typeof InformeVisibilizacionPublicoSchema>;
 
+// ─── M9-S5 (#512, épica #459): federación de contexto (ADR-043) ───
+// Tableros de contexto federados: la plataforma APUNTA a las fuentes
+// externas (C15 referencias_externas · C6 catálogo de fuentes), jamás copia
+// su contenido (DL-7). Catálogo PUBLICADO y VERSIONADO de las fuentes
+// federadas v1 (la fórmula del tablero vive aquí, jamás score opaco).
+// Telemetría NO punitiva: índice bajo = inversión, no sanción.
+
+export const FuenteFederadaSchema = z
+  .object({
+    clave: z.enum(['inaes', 'ess_sj', 'rupepys', 'ign']),
+    nombre: z.string().min(3).max(80),
+    contexto: z.string().min(10).max(300),
+  })
+  .strict();
+export type FuenteFederada = z.infer<typeof FuenteFederadaSchema>;
+
+export const FUENTES_FEDERADAS: readonly FuenteFederada[] = [
+  {
+    clave: 'inaes',
+    nombre: 'INAES',
+    contexto: 'Registro federal de cooperativas — Resolución 18.379 (octubre 2026): bastidor de contexto nacional para la economía social.',
+  },
+  {
+    clave: 'ess_sj',
+    nombre: 'Dirección de Economía Social de San Juan',
+    contexto: 'Catálogo provincial de emprendimientos y unidades de economía social de San Juan: contexto del nodo y sus subnodos.',
+  },
+  {
+    clave: 'rupepys',
+    nombre: 'RUPEPYS',
+    contexto: 'Registro Único de Personas de la Economía Popular y Social: contexto nacional de unidades productivas.',
+  },
+  {
+    clave: 'ign',
+    nombre: 'IGN',
+    contexto: 'Instituto Geográfico Nacional: referencias territoriales para la lectura del Índice.',
+  },
+] as const;
+
 
 // ─── M9-S3 (#510, épica #459): asamblea_metrica — gobernanza asamblearia (ADR-068) ───
 // Revisión anual del Índice por nodo (investigación-acción participativa):
