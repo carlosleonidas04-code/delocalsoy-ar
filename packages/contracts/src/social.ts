@@ -2125,6 +2125,41 @@ export const RespuestaAsistenteSchema = z
   });
 export type RespuestaAsistente = z.infer<typeof RespuestaAsistenteSchema>;
 
+// ─── M8-S4 (#526, épica #459): alertas_red — señales a referentes (ADR-078) ───
+// Detección de vacíos de la red → alertas_red SOLO a referentes, con
+// atención/descarte CON ACTA (resolución numerada + resumen visible). La IA
+// NUNCA decide sobre personas (ni matching, ni adjudicaciones, ni saldos) y
+// no delibera ni modera (M7): toda transición es HUMANA, con sesión, y la
+// acta queda visible. C13 Índice de Acogida · C12 Bloque 9.
+
+export const TIPOS_VACIO_RED = ['demanda_sin_oferta', 'tramo_sin_acompanamiento', 'zona_sin_cobertura', 'otro'] as const;
+
+export const AlertaRedAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    vacio: z.enum(TIPOS_VACIO_RED),
+    descripcion: z.string().min(20).max(1000),
+    referencia_metrica: z.string().max(200).optional(), // C13: referencia al índice de acogida (agregado k≥5), jamás datos de personas
+  })
+  .strict();
+export type AlertaRedAlta = z.infer<typeof AlertaRedAltaSchema>;
+
+export const ActaAlertaSchema = z
+  .object({
+    resolucion_numero: z.string().min(3).max(40),
+    resumen: z.string().min(20).max(2000),
+  })
+  .strict();
+export type ActaAlerta = z.infer<typeof ActaAlertaSchema>;
+
+export const AlertaRedEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['atendida', 'descartada']),
+    acta: ActaAlertaSchema, // atención/descarte CON ACTA (ADR-078): sin acta no hay transición
+  })
+  .strict();
+export type AlertaRedEstadoCambio = z.infer<typeof AlertaRedEstadoCambioSchema>;
+
 export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
   {
     clave: 'versiones_indice',

@@ -38,6 +38,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'asistente.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M8-S1 #523: capacidades_asistente (ADR-081) — alta/estado/evaluaciones con sesión, catálogo público de lectura pura
   { archivo: 'fuentes.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S2 #524: fuentes_autorizadas versionadas con stale visible (ADR-080) — alta/versiones con sesión, catálogo público
   { archivo: 'respuestas.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S3 #525: respuestas_asistente (ADR-079) — consultas/salidas con sesión, registro público con citas abribles y abstención explícita
+  { archivo: 'alertas.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S4 #526: alertas_red (ADR-078) — señales de vacíos de la red con cierre CON ACTA; la IA NUNCA decide sobre personas
   { archivo: 'atlas.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'auth.ts', rutas: 4, jwtRefs: 3, roles: [] },
   { archivo: 'capacidades.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S1 #499: perfiles de fortalezas (ADR-058) — alta/patch/enlace-CUD con sesión (un perfil por persona, anti-PII sin eco, CUD solo como referencia externa opt-in de la propia persona — federación D3/C15), mi-perfil del titular y agregado público k≥5 (ADR-069) por fortaleza; jamás limitaciones ni diagnóstico (Ley 25.326), NUNCA default público
