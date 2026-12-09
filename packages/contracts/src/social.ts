@@ -1308,3 +1308,93 @@ export const MercadoConsumoResponseSchema = z.object({
 export type MercadoConsumoPedidos = z.infer<typeof MercadoConsumoPedidosSchema>;
 export type MercadoConsumoNodo = z.infer<typeof MercadoConsumoNodoSchema>;
 export type MercadoConsumoResponse = z.infer<typeof MercadoConsumoResponseSchema>;
+
+
+// ─── M2-S5 (#507, épica #459): dominio mercado — sello_ess por principios (ADR-065) ───
+// Patrón WFTO adaptado: el sello verifica a la ORGANIZACIÓN (reciprocidad,
+// trabajo digno, precios declarados por quien produce, sin descarte); la
+// verificación es HUMANA y JAMÁS auto (otro actor con sesión); revalidación
+// anual; retiro con resolución CITADA. Sin ranking, sin niveles, sin
+// posicionamiento pagado: validador anti-ranking A NIVEL CONTRATO (rechaza
+// vocabulario de rúbrica en los textos declarados). C12 (Bloque 9): el sello
+// DISTINGUE, no habilita. Tabla NACE VACÍA (R15).
+
+export const ANTI_RANKING_RE = /(ranking|score|posicionamiento|nivel|destacad|premium|patrocinad)/i;
+
+export const MercadoSelloEssAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    organizacion_nombre: z.string().min(2).max(120),
+    descripcion: z.string().max(1000).optional(),
+    principios: z
+      .object({
+        reciprocidad: z.boolean(),
+        trabajo_digno: z.boolean(),
+        precios_declarados: z.boolean(),
+        sin_descarte: z.boolean(),
+      })
+      .strict(),
+  })
+  .strict()
+  .refine((s) => s.principios.reciprocidad && s.principios.trabajo_digno && s.principios.precios_declarados && s.principios.sin_descarte, {
+    message: 'ADR-065: el sello ESS exige los CUATRO principios (reciprocidad, trabajo digno, precios declarados por quien produce, sin descarte)',
+  })
+  .refine((s) => !ANTI_RANKING_RE.test(s.organizacion_nombre + ' ' + (s.descripcion ?? '')), {
+    message: 'ADR-065: sin ranking ni niveles ni posicionamiento pagado — el contrato rechaza vocabulario de rúbrica',
+  });
+
+export const MercadoSelloEssEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['verificado', 'retirado']),
+    resolucion: z.string().min(5).max(500).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'retirado' || typeof c.resolucion === 'string', {
+    message: 'ADR-065: el retiro del sello exige resolución CITADA (la deuda se declara, no se maquilla)',
+  })
+  .refine((c) => !ANTI_RANKING_RE.test(c.resolucion ?? ''), {
+    message: 'ADR-065: sin ranking ni niveles ni posicionamiento pagado',
+  });
+
+export const MercadoSelloEssRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  organizacion_nombre: z.string(),
+  descripcion: z.string().nullable(),
+  principios: z.object({
+    reciprocidad: z.boolean(),
+    trabajo_digno: z.boolean(),
+    precios_declarados: z.boolean(),
+    sin_descarte: z.boolean(),
+  }),
+  estado: z.enum(['solicitado', 'verificado', 'retirado']),
+  revalidado_hasta: z.string().nullable(),
+  revalidacion_vencida: z.boolean().nullable(), // computada en lectura; null = no aplica (R15)
+  resolucion: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const MercadoSelloEssCatalogoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    sellos: z.array(MercadoSelloEssRowSchema),
+    por_nodo: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        total: z.number(),
+        verificados: z.number(),
+        retirados: z.number(),
+        vencidas: z.number(),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type MercadoSelloEssAlta = z.infer<typeof MercadoSelloEssAltaSchema>;
+export type MercadoSelloEssEstadoCambio = z.infer<typeof MercadoSelloEssEstadoCambioSchema>;
+export type MercadoSelloEssRow = z.infer<typeof MercadoSelloEssRowSchema>;
+export type MercadoSelloEssCatalogoResponse = z.infer<typeof MercadoSelloEssCatalogoResponseSchema>;

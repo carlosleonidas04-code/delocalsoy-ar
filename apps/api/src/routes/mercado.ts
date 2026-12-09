@@ -10,6 +10,8 @@ import {
   MercadoAnclaAltaSchema,
   MercadoAnclaEstadoCambioSchema,
   MercadoAnclaRespuestaSchema,
+  MercadoSelloEssAltaSchema,
+  MercadoSelloEssEstadoCambioSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -808,6 +810,220 @@ router.get('/consumo', async (_req: Request, res: Response) => {
         insuficiente_datos: nodosInsuficientes,
         regla: 'ADR-069: los datos de consumo del mercado son bien común — agregados públicos con k-anonimato ≥5, JAMÁS por persona ni por emprendimiento individual (sin filas por productor)',
         cautela: 'Con menos de 5 productores distintos, los agregados de pedidos quedan null (insuficiente_datos honesto, nunca 0 fabricado). Ciclos y anclas son recursos institucionales: el 0 es dato honesto (DL-5/R15). C13: insumo del Índice de Acogida; C1: insumo de KPIs.',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M2-S5 (#507, épica #459): sello_ess por principios (ADR-065) ───────────
+// Patrón WFTO adaptado: la organización declara sus CUATRO principios (con
+// sesión, ADR-041); la verificación es HUMANA y JAMÁS auto (otro actor con
+// sesión, 409 si intenta autoverificarse); revalidación anual (transición
+// verificado → verificado que avanza revalidado_hasta); retiro con resolución
+// CITADA (refine D23-style). Validador anti-ranking A NIVEL CONTRATO
+// (ANTI_RANKING_RE: sin ranking, sin niveles, sin posicionamiento pagado).
+// C12 (Bloque 9): el sello DISTINGUE, no habilita ninguna puerta comercial.
+
+type SelloEssRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  organizacion_nombre: string;
+  descripcion: string | null;
+  reciprocidad: boolean;
+  trabajo_digno: boolean;
+  precios_declarados: boolean;
+  sin_descarte: boolean;
+  estado: string;
+  revalidado_hasta: string | null;
+  resolucion: string | null;
+  created_at: Date;
+};
+
+function filaPublicaSelloEss(s: SelloEssRow, hoy: string) {
+  return {
+    id: s.id,
+    nodo_key: s.nodo_key,
+    subnodo_key: s.subnodo_key,
+    organizacion_nombre: s.organizacion_nombre,
+    descripcion: s.descripcion,
+    principios: {
+      reciprocidad: s.reciprocidad,
+      trabajo_digno: s.trabajo_digno,
+      precios_declarados: s.precios_declarados,
+      sin_descarte: s.sin_descarte,
+    },
+    estado: s.estado,
+    revalidado_hasta: s.revalidado_hasta,
+    revalidacion_vencida: s.estado === 'verificado' && s.revalidado_hasta !== null ? s.revalidado_hasta < hoy : null,
+    resolucion: s.resolucion,
+    created_at: s.created_at.toISOString(),
+    // solicitante_hash y hash JAMÁS se exponen (Ley 25.326/ECO-1).
+  };
+}
+
+// Matriz CERRADA del sello: solicitado → verificado/retirado; verificado →
+// retirado o revalidación (verificado → verificado avanza revalidado_hasta).
+const TRANSICIONES_SELLO_ESS: Record<string, string[]> = {
+  solicitado: ['verificado', 'retirado'],
+  verificado: ['retirado', 'verificado'],
+  retirado: [],
+};
+
+// POST /sellos-ess — la organización declara sus principios (con sesión).
+// Idempotencia por hash (nombre|nodo|solicitante).
+router.post('/sellos-ess', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoSelloEssAltaSchema>;
+  try {
+    parsed = MercadoSelloEssAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const solicitante = seudonimo(session.id);
+    const hash = createHash('sha256')
+      .update(
+        'social.sello_ess|' +
+          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, organizacion_nombre: parsed.organizacion_nombre }) +
+          '|' +
+          solicitante,
+      )
+      .digest('hex');
+
+    const sello = await prisma.sellos_ess.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        organizacion_nombre: parsed.organizacion_nombre,
+        descripcion: parsed.descripcion ?? null,
+        reciprocidad: parsed.principios.reciprocidad,
+        trabajo_digno: parsed.principios.trabajo_digno,
+        precios_declarados: parsed.principios.precios_declarados,
+        sin_descarte: parsed.principios.sin_descarte,
+        estado: 'solicitado',
+        solicitante_hash: solicitante,
+        hash,
+      },
+    });
+
+    await sellar('mercado.sello_ess_solicitado', { sello_id: sello.id, nodo_key: sello.nodo_key, subnodo_key: sello.subnodo_key, estado: sello.estado });
+
+    res.status(201).json({ success: true, data: filaPublicaSelloEss(sello as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'el sello ya está declarado (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /sellos-ess/:id/estado — verificación humana JAMÁS auto (otro actor
+// con sesión); 'retirado' exige resolución citada; 'verificado' desde
+// 'verificado' ES la revalidación anual (avanza revalidado_hasta +365 días).
+router.patch('/sellos-ess/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoSelloEssEstadoCambioSchema>;
+  try {
+    parsed = MercadoSelloEssEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const verificador = seudonimo(session.id);
+
+    const sello = await prisma.sellos_ess.findUnique({ where: { id: req.params.id } });
+    if (sello === null) {
+      res.status(404).json({ success: false, error: 'sello no encontrado' });
+      return;
+    }
+    if (sello.solicitante_hash === verificador) {
+      res.status(409).json({ success: false, error: 'nadie verifica su propia declaración (ADR-065)' });
+      return;
+    }
+    const permitidas = TRANSICIONES_SELLO_ESS[sello.estado] ?? [];
+    if (!permitidas.includes(parsed.estado)) {
+      res.status(409).json({ success: false, error: 'transición no permitida desde ' + sello.estado });
+      return;
+    }
+
+    const esRevalidacion = sello.estado === 'verificado' && parsed.estado === 'verificado';
+    const revalidadoHasta = parsed.estado === 'verificado' ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) : sello.revalidado_hasta;
+
+    const actualizado = await prisma.sellos_ess.update({
+      where: { id: sello.id },
+      data: {
+        estado: parsed.estado,
+        revalidado_hasta: revalidadoHasta,
+        resolucion: parsed.estado === 'retirado' ? (parsed.resolucion ?? null) : null,
+      },
+    });
+
+    await sellar('mercado.sello_ess_estado', { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null });
+
+    res.status(200).json({ success: true, data: filaPublicaSelloEss(actualizado as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /sellos-ess — catálogo público honesto (sin hashes) + resumen por nodo.
+// El sello es DISTINCIÓN PÚBLICA por diseño (distinguido ≠ habilitado, C12):
+// sin gate k≥5 (precedente ciclos/sellos públicos) y el 0 es dato honesto
+// (DL-5/R15). Orden de aparición, jamás ranking (R5/ADR-036).
+router.get('/sellos-ess', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.sellos_ess.findMany({ orderBy: { created_at: 'asc' } });
+    const hoy = new Date().toISOString().slice(0, 10);
+
+    const porNodo = new Map<string, Map<string, number>>();
+    const datos = filas.map((f: any) => {
+      const fila = filaPublicaSelloEss(f as SelloEssRow, hoy);
+      const estados = porNodo.get(f.nodo_key) ?? new Map<string, number>();
+      estados.set(f.estado, (estados.get(f.estado) ?? 0) + 1);
+      if (fila.revalidacion_vencida === true) estados.set('vencidas', (estados.get('vencidas') ?? 0) + 1);
+      porNodo.set(f.nodo_key, estados);
+      return fila;
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        sellos: datos,
+        por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
+          nodo_key,
+          total: Array.from(estados.entries()).filter(([k]) => k !== 'vencidas').reduce((a, b) => a + b[1], 0),
+          verificados: estados.get('verificado') ?? 0,
+          retirados: estados.get('retirado') ?? 0,
+          vencidas: estados.get('vencidas') ?? 0,
+        })),
+        regla: 'ADR-065 (patrón WFTO adaptado): el sello ESS verifica a la organización por CUATRO principios (reciprocidad, trabajo digno, precios declarados por quien produce, sin descarte); verificación humana JAMÁS auto; revalidación anual; retiro con resolución citada',
+        cautela: 'C12/Bloque 9: el sello DISTINGUE, no habilita — ninguna puerta comercial se abre o cierra por el sello. Sin ranking, sin niveles, sin posicionamiento pagado (validador anti-ranking a nivel contrato). El 0 es dato honesto (DL-5/R15).',
       },
     });
   } catch (error) {
