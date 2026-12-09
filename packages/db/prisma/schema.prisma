@@ -1921,3 +1921,23 @@ model voluntariado_participaciones {
   @@index([estado])
   @@map("voluntariado_participaciones")
 }
+
+model voluntariado_fondo_movimientos {
+  id            String   @id @default(cuid())
+  nodo_key      String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key   String?  @map("subnodo_key")
+  tipo          String   @map("tipo") // entrada_donacion (horas excedentes, C14) | salida_asignacion (hogares que aún no pueden reciprocar)
+  horas         Int      @map("horas") // 1..24 por movimiento
+  nota          String?  @map("nota") // motivo general SIN identidad (anti-PII, compuerta en la ruta, ADR-027)
+  referente     String?  @map("referente") // exigido en salidas (ADR-073: decisión con referente, jamás algorítmica); null en entradas (honesto)
+  reglas_version String? @map("reglas_version") // reglas públicas versionadas de la comisión (ADR-057), exigidas en salidas
+  quien_hash    String   @map("quien_hash") // pseudónimo sha32 de quien registra — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash          String   @unique @map("hash") // idempotencia sha256 del movimiento
+  created_at    DateTime @default(now()) @map("created_at")
+  updated_at    DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([subnodo_key])
+  @@index([tipo])
+  @@map("voluntariado_fondo_movimientos")
+}

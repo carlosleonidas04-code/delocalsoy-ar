@@ -15,6 +15,10 @@ import {
   REVISION_SOSTEN_DIAS,
   VoluntariadoConfirmacionSchema,
   VoluntariadoEvaluacionSchema,
+  VoluntariadoFondoDonacionSchema,
+  VoluntariadoFondoAsignacionSchema,
+  REGLAS_FONDO_VERSION,
+  REGLAS_FONDO_TEXTO,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -57,6 +61,13 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *   BILATERAL (una por rol, sin ranking público).
  * GET /api/voluntariado/participaciones          — agregado público honesto
  *   con k≥5 (ADR-069); sin filas por persona.
+ * POST /api/voluntariado/fondo/horas            — entrada al fondo: donación
+ *   de horas excedentes (C14 ledger M3; M6-S5 #517, ADR-073).
+ * POST /api/voluntariado/fondo/asignaciones      — salida del fondo: asignación
+ *   a hogares que aún no pueden reciprocar, con referente (jamás algorítmica)
+ *   y reglas públicas versionadas (ADR-057); saldo tope duro → agotado honesto.
+ * GET /api/voluntariado/fondo                    — estado público honesto por
+ *   subnodo + reglas vigentes; sin hashes ni filas por persona.
  * GET /api/voluntariado/convocatorias            — catálogo público honesto:
  *   cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda
  *   insatisfecha es señal, C13/C12); sin hashes; el 0 es dato honesto (DL-5).
@@ -708,6 +719,164 @@ router.get('/participaciones', async (_req: Request, res: Response) => {
         por_nodo: datos,
         regla: 'M6-S4 #516: participaciones con DOBLE aceptación (la organización acepta la postulación y la persona confirma) y evaluación BILATERAL (una por rol). ADR-046/071: el trabajo comunitario NO sustituye empleo (Ley 25.855) y no reemplaza responsabilidades del Estado.',
         cautela: 'k-anonimato ≥5 (ADR-069): con menos de 5 participantes distintos los agregados son null con insuficiente_datos — JAMÁS 0 fabricado. Sin filas por persona (Ley 25.326/ECO-1). Las listas de espera permanecen VISIBLES: el voluntariado no tapa la demanda insatisfecha (C13). Nazaret: personas cuidadas o con discapacidad pueden ser voluntarias CON APOYOS declarados, sin datos de salud (C19/ADR-027).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// POST /fondo/horas — ENTRADA al fondo: la persona dona horas excedentes
+// (tipo donacion_fondo, C14 ledger M3); sello voluntariado.fondo_donacion.
+router.post('/fondo/horas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoFondoDonacionSchema>;
+  try {
+    parsed = VoluntariadoFondoDonacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const donante = seudonimo(session.id);
+
+    const hash = createHash('sha256').update('social.fondo_entrada|' + donante + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.nota ?? '')).digest('hex');
+
+    const movimiento = await prisma.voluntariado_fondo_movimientos.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        tipo: 'entrada_donacion',
+        horas: parsed.horas,
+        nota: parsed.nota ?? null,
+        quien_hash: donante,
+        hash,
+      },
+    });
+
+    await sellar('voluntariado.fondo_donacion', { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas });
+
+    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, created_at: movimiento.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'esa donación ya quedó registrada (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// POST /fondo/asignaciones — SALIDA del fondo: horas asignadas a hogares que
+// aún no pueden reciprocar; decisión CON REFERENTE (jamás algorítmica, ADR-073)
+// bajo las reglas públicas versionadas (ADR-057); saldo es tope duro →
+// 'agotado' honesto; sello voluntariado.fondo_asignacion.
+router.post('/fondo/asignaciones', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoFondoAsignacionSchema>;
+  try {
+    parsed = VoluntariadoFondoAsignacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const registrante = seudonimo(session.id);
+
+    // saldo actual del subnodo (tope duro, estado honesto agotado)
+    const agrupado = await prisma.voluntariado_fondo_movimientos.groupBy({
+      by: ['tipo'],
+      where: { nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null },
+      _sum: { horas: true },
+    });
+    const entradas = agrupado.find((a: { tipo: string }) => a.tipo === 'entrada_donacion')?._sum.horas ?? 0;
+    const salidas = agrupado.find((a: { tipo: string }) => a.tipo === 'salida_asignacion')?._sum.horas ?? 0;
+    const saldo = entradas - salidas;
+    if (parsed.horas > saldo) {
+      res.status(409).json({ success: false, error: 'fondo agotado para asignar ' + parsed.horas + ' h: saldo actual ' + saldo + ' h (estado honesto agotado, ADR-073)' });
+      return;
+    }
+
+    const hash = createHash('sha256').update('social.fondo_salida|' + parsed.referente + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.motivo ?? '')).digest('hex');
+
+    const movimiento = await prisma.voluntariado_fondo_movimientos.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        tipo: 'salida_asignacion',
+        horas: parsed.horas,
+        nota: parsed.motivo ?? null,
+        referente: parsed.referente,
+        reglas_version: parsed.reglas_version,
+        quien_hash: registrante,
+        hash,
+      },
+    });
+
+    await sellar('voluntariado.fondo_asignacion', { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas, reglas_version: movimiento.reglas_version, referente_declarado: true });
+
+    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, referente: movimiento.referente, saldo_restante: saldo - parsed.horas, created_at: movimiento.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'esa asignación ya quedó registrada (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// GET /fondo — estado público honesto por subnodo: entradas, salidas, saldo y
+// estado (con_saldo | agotado | sin_movimientos); reglas públicas versionadas
+// (ADR-057); sin hashes ni filas por persona (Ley 25.326/ECO-1).
+router.get('/fondo', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.voluntariado_fondo_movimientos.findMany({ select: { nodo_key: true, subnodo_key: true, tipo: true, horas: true } });
+
+    const porSubnodo = new Map<string, { nodo_key: string; subnodo_key: string | null; entradas: number; salidas: number }>();
+    for (const f of filas) {
+      const clave = f.nodo_key + '|' + (f.subnodo_key ?? '');
+      const acc = porSubnodo.get(clave) ?? { nodo_key: f.nodo_key, subnodo_key: f.subnodo_key, entradas: 0, salidas: 0 };
+      if (f.tipo === 'entrada_donacion') acc.entradas += f.horas;
+      else acc.salidas += f.horas;
+      porSubnodo.set(clave, acc);
+    }
+
+    const datos = Array.from(porSubnodo.values()).map((a) => {
+      const saldo = a.entradas - a.salidas;
+      const conMovimientos = a.entradas + a.salidas > 0;
+      return {
+        nodo_key: a.nodo_key,
+        subnodo_key: a.subnodo_key,
+        entradas_horas: a.entradas,
+        salidas_horas: a.salidas,
+        saldo,
+        estado: !conMovimientos ? 'sin_movimientos' : saldo > 0 ? 'con_saldo' : 'agotado',
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        por_subnodo: datos,
+        reglas_version: REGLAS_FONDO_VERSION,
+        reglas_texto: REGLAS_FONDO_TEXTO,
+        regla: 'M6-S5 #517 (ADR-073): fondo comunitario de horas por subnodo — entradas = donaciones de horas excedentes (tipo donacion_fondo, C14 ledger M3); salidas = asignación a hogares que aún no pueden reciprocar, con decisión CON REFERENTE (jamás algorítmica) bajo reglas públicas versionadas (ADR-057).',
+        cautela: 'Reciprocidad DIFERIDA, no caridad unidireccional. Saldo = tope duro: lo que no alcanza queda en estado agotado VISIBLE (R15/DL-5: la necesidad insatisfecha es señal, C13). Sin datos personales en movimientos (Ley 25.326/ADR-027): la coordinación con el hogar es offline del referente.',
       },
     });
   } catch (error) {

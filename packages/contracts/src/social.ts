@@ -1595,3 +1595,68 @@ export const VoluntariadoParticipacionesPublicasSchema = z.object({
 export type VoluntariadoConfirmacion = z.infer<typeof VoluntariadoConfirmacionSchema>;
 export type VoluntariadoEvaluacion = z.infer<typeof VoluntariadoEvaluacionSchema>;
 export type VoluntariadoParticipacionesPublicas = z.infer<typeof VoluntariadoParticipacionesPublicasSchema>;
+
+
+// ─── M6-S5 (#517, épica #459): fondo_horas comunitario por subnodo (ADR-073) ───
+// Entradas = donaciones de horas excedentes (tipo donacion_fondo, C14 ledger
+// M3); salidas = asignación a hogares que aún no pueden reciprocar, con reglas
+// públicas versionadas de la comisión (ADR-057) y decisión CON REFERENTE
+// (jamás algorítmica). Reciprocidad DIFERIDA, no caridad unidireccional.
+// Estado honesto agotado (R15/DL-5). C13 Índice de Acogida.
+
+export const REGLAS_FONDO_VERSION = 'REGLAS-FONDO-v1';
+
+export const REGLAS_FONDO_TEXTO =
+  'Reglas públicas del Fondo Comunitario de Horas — versión REGLAS-FONDO-v1. ' +
+  '1) Entradas: horas excedentes donadas libremente (tipo donacion_fondo en el ledger M3). ' +
+  '2) Salidas: horas asignadas a hogares que aún no pueden reciprocar — reciprocidad DIFERIDA, no caridad. ' +
+  '3) Toda asignación la decide y declara una persona referente con nombre; JAMÁS un algoritmo (ADR-073). ' +
+  '4) Si el saldo no alcanza, el estado del subnodo queda en agotado: la necesidad insatisfecha es señal visible (C13), no un fracaso. ' +
+  '5) Sin datos personales: la asignación registra horas y motivo general, jamás identidad (Ley 25.326/ADR-027); la coordinación con el hogar es offline del referente.';
+
+export const VoluntariadoFondoDonacionSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    horas: z.number().int().min(1).max(24),
+    nota: z.string().max(300).optional(),
+  })
+  .strict();
+
+export const VoluntariadoFondoAsignacionSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    horas: z.number().int().min(1).max(24),
+    reglas_version: z.literal(REGLAS_FONDO_VERSION, {
+      message: 'versión de reglas distinta de la vigente (' + REGLAS_FONDO_VERSION + '): asignar bajo las reglas públicas vigentes',
+    }),
+    referente: z.string().min(2).max(120), // ADR-073: decisión CON REFERENTE, jamás algorítmica
+    motivo: z.string().max(300).optional(), // motivo general SIN identidad (anti-PII, compuerta en la ruta)
+  })
+  .strict();
+
+export const VoluntariadoFondoSubnodoSchema = z.object({
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  entradas_horas: z.number(),
+  salidas_horas: z.number(),
+  saldo: z.number(),
+  estado: z.enum(['con_saldo', 'agotado', 'sin_movimientos']),
+});
+
+export const VoluntariadoFondoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    por_subnodo: z.array(VoluntariadoFondoSubnodoSchema),
+    reglas_version: z.string(),
+    reglas_texto: z.string(),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type VoluntariadoFondoDonacion = z.infer<typeof VoluntariadoFondoDonacionSchema>;
+export type VoluntariadoFondoAsignacion = z.infer<typeof VoluntariadoFondoAsignacionSchema>;
+export type VoluntariadoFondoSubnodo = z.infer<typeof VoluntariadoFondoSubnodoSchema>;
+export type VoluntariadoFondoResponse = z.infer<typeof VoluntariadoFondoResponseSchema>;
