@@ -1529,3 +1529,26 @@ export const VoluntariadoAbcResponseSchema = z.object({
 
 export type VoluntariadoAbcAceptacion = z.infer<typeof VoluntariadoAbcAceptacionSchema>;
 export type VoluntariadoAbcResponse = z.infer<typeof VoluntariadoAbcResponseSchema>;
+
+
+// ─── M6-S3 (#515, épica #459): anti-burnout por diseño (ADR-072) ───
+// Tope de convocatorias activas por persona (default 2), revisiones_sosten
+// cada 30 días (patrón M4), pausa_activa SIN penalización y reconocimiento no
+// competitivo (sin «voluntario del mes», sin récords públicos de horas por
+// persona). Sin cultura del descarte: el cuidado de quien cuida. C13 Índice
+// de Acogida.
+
+export const VOLUNTARIADO_TOPE_ACTIVAS = 2;
+export const REVISION_SOSTEN_DIAS = 30;
+
+export const VoluntariadoSostenRevisionSchema = z
+  .object({
+    resultado: z.enum(['continua', 'pausa_activa', 'finaliza']),
+    motivo: z.string().min(5).max(500).optional(),
+  })
+  .strict()
+  .refine((c) => c.resultado !== 'finaliza' || typeof c.motivo === 'string', {
+    message: 'finalizar sin motivo deja a la persona sin explicación: declarar motivo (el cierre se declara, no se maquilla)',
+  });
+
+export type VoluntariadoSostenRevision = z.infer<typeof VoluntariadoSostenRevisionSchema>;

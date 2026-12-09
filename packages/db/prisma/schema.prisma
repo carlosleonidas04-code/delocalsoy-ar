@@ -1855,7 +1855,8 @@ model voluntariado_postulaciones {
   nodo_key           String   @map("nodo_key") // denormalizado de la convocatoria
   mensaje            String?  @map("mensaje") // texto anti-PII (compuerta en la ruta, ADR-027)
   base_comun_version String   @default("L25.855-ABC-v1") @map("base_comun_version") // ADR-071: aceptación versionada de la base común EXIGIDA a nivel contrato
-  estado             String   @default("postulada") @map("estado") // postulada | aceptada | rechazada | acreditada — nace 'postulada' (R15)
+  estado             String   @default("postulada") @map("estado") // postulada | aceptada | rechazada | acreditada | finalizada — nace 'postulada' (R15)
+  acreditada_desde   String?  @map("acreditada_desde") // fecha ISO de acreditación (base de las revisiones_sosten cada 30 días, ADR-072) — null = sin acreditar (honesto)
   referente          String?  @map("referente") // exigido al acreditar (ADR-070: trabajo_comunitario validado por referente, C14) — null = sin acreditar (honesto)
   motivo_resolucion  String?  @map("motivo_resolucion") // declarado al rechazar — null = sin rechazo (R15)
   postulante_hash    String   @map("postulante_hash") // pseudónimo sha32 de la persona — sin PII, sin FK (ECO-1); JAMÁS expuesto
@@ -1882,4 +1883,20 @@ model voluntariado_aceptaciones_abc {
   @@index([convocatoria_id])
   @@index([persona_hash])
   @@map("voluntariado_aceptaciones_abc")
+}
+
+model voluntariado_revisiones_sosten {
+  id                     String   @id @default(cuid())
+  postulacion_id         String   @map("postulacion_id") // participación revisada — sin FK dura, coherencia en la ruta
+  resultado              String   @map("resultado") // continua | pausa_activa (SIN penalización, ADR-072) | finaliza (con motivo)
+  motivo                 String?  @map("motivo") // texto anti-PII (compuerta en la ruta, ADR-027); exigido al finalizar
+  realizada_por_hash     String   @map("realizada_por_hash") // pseudónimo sha32 de quien resolvió — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  proxima_revision_fecha String?  @map("proxima_revision_fecha") // AAAA-MM-DD (+30 días si continua, patrón M4); null = sin próxima agendada (honesto)
+  hash                   String   @unique @map("hash") // idempotencia sha256 (postulación|fecha|resultado): una revisión por resultado y día
+  created_at             DateTime @default(now()) @map("created_at")
+  updated_at             DateTime @updatedAt @map("updated_at")
+
+  @@index([postulacion_id])
+  @@index([resultado])
+  @@map("voluntariado_revisiones_sosten")
 }
