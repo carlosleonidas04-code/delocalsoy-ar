@@ -11,6 +11,9 @@ import {
   AporteDeliberacionAltaSchema,
   MesaRedactoraAltaSchema,
   PostulacionMesaSchema,
+  DecisionRatifAltaSchema,
+  VotoUrnaSchema,
+  REGLAS_URNA_V1,
   ActorSocialNodoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
@@ -53,6 +56,15 @@ import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js
  * GET   /api/participacion/mesas                       — público: semilla,
  *   algoritmo versionado, cobertura honesta.
  * GET   /api/participacion/mesas/:id/mi-postulacion    — estado PROPIO (sesión).
+ * POST  /api/participacion/decisiones                  — abrir decisión de
+ *   ratificación (M7-S4 #521, ADR-076): opciones y tiempos PÚBLICOS e
+ *   INMUTABLES en curso; sello participacion.decision_abierta.
+ * POST  /api/participacion/decisiones/:id/votos        — urna auditable: un
+ *   voto por miembro avalado por referente (sin KYC invasivo), huella
+ *   verificable; sello participacion.voto_urna.
+ * GET   /api/participacion/decisiones                  — público: resultados
+ *   COMPUTADOS k≥5, quórum honesto (sin_quorum visible).
+ * GET   /api/participacion/decisiones/:id/mi-voto      — huella PROPIA con sesión.
  * GET   /api/participacion/procesos                    — público: mapeo de
  *   consensos COMPUTADO (k≥5 votantes, ADR-069), estado honesto
  *   baja_participacion, sin filas por persona, orden cronológico
@@ -588,6 +600,177 @@ router.get('/mesas/:id/mi-postulacion', requireJwt, async (req: Request, res: Re
     }
     const sillas = (mesa.resultado_seleccion as { sillas?: string[] } | null)?.sillas ?? [];
     res.status(200).json({ success: true, data: { postulada: true, estrato: mia.estrato, estado: mesa.estado, seleccionada: sillas.includes(postulanteHash) } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M7-S4 (#521, épica #459): decisiones_ratif — urna auditable ───
+// (ADR-076): un voto = un miembro real avalado por referente (sin KYC
+// invasivo); reglas y tiempos PÚBLICOS predefinidos e INMUTABLES en curso
+// (no existe ruta de edición); sin delegación transitiva en v1 (no existe
+// ruta de delegación); moderación colectiva tipo LiquidFeedback (la sala de
+// enmiendas son los aportes M7-S2); urna AUDITABLE con huella por voto; sin
+// delegación transitiva. Quórum HONESTO: sin quórum → sin_quorum visible,
+// la decisión jamás se aprueba en silencio (R15). Resultados COMPUTADOS
+// k≥5 (ADR-069) con gate M9-S4.
+
+// POST /decisiones — abrir decisión de ratificación con sesión
+router.post('/decisiones', requireJwt, async (req: Request, res: Response) => {
+  const parsed = parseO400(DecisionRatifAltaSchema, req, res);
+  if (parsed === null) return;
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const hash = createHash('sha256').update('social.decision|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.cierre).digest('hex');
+    const existente = await prisma.decisiones_ratif.findUnique({ where: { hash } });
+    if (existente !== null) {
+      res.status(409).json({ success: false, error: 'ya existe una decisión con este título, nodo y cierre (idempotencia)' });
+      return;
+    }
+    const fila = await prisma.decisiones_ratif.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        titulo: parsed.titulo,
+        descripcion: parsed.descripcion,
+        opciones: parsed.opciones,
+        quorum_minimo: parsed.quorum_minimo,
+        apertura: parsed.apertura,
+        cierre: parsed.cierre,
+        reglas_version: REGLAS_URNA_V1,
+        abierta_por_hash: seudonimo(session.id),
+        hash,
+      },
+    });
+    await sellar('participacion.decision_abierta', { decision_id: fila.id, nodo_key: fila.nodo_key, opciones: parsed.opciones.length, cierre: fila.cierre });
+    res.status(201).json({ success: true, data: { decision_id: fila.id, reglas: REGLAS_URNA_V1, opciones: parsed.opciones.length } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// POST /decisiones/:id/votos — urna auditable: un voto por miembro avalado por referente
+router.post('/decisiones/:id/votos', requireJwt, async (req: Request, res: Response) => {
+  const parsed = parseO400(VotoUrnaSchema, req, res);
+  if (parsed === null) return;
+  try {
+    const { id } = req.params;
+    const decision = await prisma.decisiones_ratif.findUnique({ where: { id } });
+    if (decision === null) {
+      res.status(404).json({ success: false, error: 'decisión no encontrada' });
+      return;
+    }
+    if (!decision.opciones.includes(parsed.opcion)) {
+      res.status(400).json({ success: false, error: 'opción inexistente: las reglas son inmutables en curso (ADR-076)' });
+      return;
+    }
+    if (new Date(decision.cierre + 'T23:59:59Z').getTime() < Date.now()) {
+      res.status(409).json({ success: false, error: 'la urna cerró: los tiempos son públicos e inmutables en curso (ADR-076)' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const votanteHash = seudonimo(session.id);
+    const previo = await prisma.decisiones_ratif_votos.findFirst({ where: { decision_id: id, votante_hash: votanteHash } });
+    if (previo !== null) {
+      res.status(409).json({ success: false, error: 'ya votaste en esta urna: un voto por miembro (ADR-076)' });
+      return;
+    }
+    const occurredAt = new Date();
+    // Huella AUDITABLE: el emisor puede verificar su voto (mi-voto) sin exponer identidades
+    const huella = createHash('sha256').update('urna|' + id + '|' + votanteHash + '|' + parsed.opcion + '|' + occurredAt.toISOString()).digest('hex');
+    await prisma.decisiones_ratif_votos.create({
+      data: {
+        decision_id: id,
+        votante_hash: votanteHash,
+        opcion: parsed.opcion,
+        aval_referente: true, // autodeclaración SIN KYC invasivo (verificada por la comisión, ADR-076)
+        referente_declarado_hash: createHash('sha256').update(parsed.referente_declarado).digest('hex').slice(0, 32),
+        huella,
+      },
+    });
+    await sellar('participacion.voto_urna', { decision_id: id });
+    res.status(201).json({ success: true, data: { registrado: true, huella } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /decisiones — público: resultados COMPUTADOS k≥5, quórum honesto
+router.get('/decisiones', async (req: Request, res: Response) => {
+  try {
+    const nodo = ActorSocialNodoSchema.safeParse(req.query.nodo);
+    const decisiones = await prisma.decisiones_ratif.findMany({
+      where: nodo.success ? { nodo_key: nodo.data } : {},
+      orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
+    });
+    const hoy = Date.now();
+    const datos = await Promise.all(
+      decisiones.map(async (d) => {
+        const votos = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { opcion: true } });
+        const votantes = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { votante_hash: true } });
+        const n = new Set(votantes.map((v) => v.votante_hash)).size;
+        const suficientes = n >= K_ANON_MINIMO;
+        const cerrada = new Date(d.cierre + 'T23:59:59Z').getTime() < hoy;
+        const quorumAlcanzado = suficientes ? n >= d.quorum_minimo : null; // honesto: k<5 → null (JAMÁS 0, R15)
+        let estado: string;
+        if (!cerrada) estado = 'abierta';
+        else if (quorumAlcanzado !== true) estado = 'sin_quorum'; // la decisión NO se aprueba en silencio (R15)
+        else estado = 'aprobada';
+        const resultados = suficientes
+          ? Object.fromEntries(d.opciones.map((op) => [op, Math.round((votos.filter((v) => v.opcion === op).length / votos.length) * 100)]))
+          : null;
+        return {
+          decision_id: d.id,
+          nodo_key: d.nodo_key,
+          titulo: d.titulo,
+          estado, // COMPUTADO en lectura (precedente estado_lectura ADR-038)
+          apertura: d.apertura,
+          cierre: d.cierre,
+          reglas_version: d.reglas_version, // reglas públicas INMUTABLES en curso
+          votantes: suficientes ? n : null,
+          quorum_minimo: d.quorum_minimo,
+          quorum_alcanzado: quorumAlcanzado,
+          resultados_pct: resultados,
+          insuficiente_datos: !suficientes, // k≥5 (ADR-069), JAMÁS 0 fabricado
+        };
+      }),
+    );
+    const auditoria = auditarPrivacidad(datos.filter((x) => x.estado !== 'aprobada' && x.estado !== 'sin_quorum'));
+    res.status(200).json({
+      success: true,
+      data: {
+        auditoria_privacidad: auditoria,
+        decisiones: datos,
+        regla: 'M7-S4 #521 (ADR-076): urna auditable — un voto = un miembro real avalado por referente SIN KYC invasivo (autodeclaración verificada por la comisión); reglas y tiempos PÚBLICOS predefinidos e INMUTABLES en curso; SIN delegación transitiva en v1 (no existe ruta de delegación); moderación colectiva tipo LiquidFeedback (la sala de enmiendas son los aportes M7-S2); cada voto deja huella verificable por su emisor (mi-voto) sin exponer identidades.',
+        cautela: 'Quórum HONESTO (R15): sin quórum la decisión queda sin_quorum visible, JAMÁS aprobada en silencio. Resultados k≥5 (ADR-069): con menos de 5 votantes, null + insuficiente_datos. Sin hashes ni filas por persona (Ley 25.326/ECO-1); orden cronológico anti-ranking (R5/ADR-036).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /decisiones/:id/mi-voto — huella PROPIA con sesión (urna auditable sin doxxing)
+router.get('/decisiones/:id/mi-voto', requireJwt, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const decision = await prisma.decisiones_ratif.findUnique({ where: { id } });
+    if (decision === null) {
+      res.status(404).json({ success: false, error: 'decisión no encontrada' });
+      return;
+    }
+    const session = res.locals.usuario as { id: string };
+    const votanteHash = seudonimo(session.id);
+    const mio = await prisma.decisiones_ratif_votos.findFirst({ where: { decision_id: id, votante_hash: votanteHash } });
+    if (mio === null) {
+      res.status(200).json({ success: true, data: { votado: null } });
+      return;
+    }
+    res.status(200).json({ success: true, data: { votado: mio.opcion, huella: mio.huella } });
   } catch (error) {
     throw error;
   }

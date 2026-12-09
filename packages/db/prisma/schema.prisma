@@ -2095,3 +2095,37 @@ model mesa_postulaciones {
   @@index([mesa_id])
   @@map("mesa_postulaciones")
 }
+
+model decisiones_ratif {
+  id               String   @id @default(cuid())
+  nodo_key         String   @map("nodo_key")
+  titulo           String   @map("titulo") // anti-PII (compuerta en la ruta, ADR-027)
+  descripcion      String   @map("descripcion")
+  opciones         Json     @map("opciones") // 2..6 opciones únicas — INMUTABLES en curso (ADR-076)
+  quorum_minimo    Int      @map("quorum_minimo") // quórum declarado PÚBLICO al abrir
+  apertura         String   @map("apertura") // AAAA-MM-DD — tiempos públicos predefinidos
+  cierre           String   @map("cierre") // AAAA-MM-DD — INMUTABLE en curso
+  reglas_version   String   @map("reglas_version") // REGLAS-URNA-v1 (públicas y versionadas)
+  abierta_por_hash String   @map("abierta_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash             String   @unique @map("hash") // idempotencia
+  created_at       DateTime @default(now()) @map("created_at")
+  updated_at       DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@map("decisiones_ratif")
+}
+
+model decisiones_ratif_votos {
+  id                      String   @id @default(cuid())
+  decision_id             String   @map("decision_id")
+  votante_hash            String   @map("votante_hash") // pseudónimo sha32 — JAMÁS expuesto en lecturas públicas (ECO-1)
+  opcion                  String   @map("opcion")
+  aval_referente          Boolean  @default(false) @map("aval_referente") // autodeclaración SIN KYC invasivo (ADR-076)
+  referente_declarado_hash String  @map("referente_declarado_hash") // sha32 del referente declarado — JAMÁS expuesto
+  huella                  String   @unique @map("huella") // urna auditable: verificable por su emisor (mi-voto)
+  created_at              DateTime @default(now()) @map("created_at")
+
+  @@unique([decision_id, votante_hash]) // un voto por miembro y decisión (ADR-076)
+  @@index([decision_id])
+  @@map("decisiones_ratif_votos")
+}
