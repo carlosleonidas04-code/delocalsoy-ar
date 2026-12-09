@@ -1959,3 +1959,25 @@ model indice_acogida_versiones {
   @@index([nodo_key])
   @@map("indice_acogida_versiones")
 }
+
+model informes_visibilizacion {
+  id                      String   @id @default(cuid())
+  nodo_key                String   @map("nodo_key") // capital | caucete | iglesia
+  version                 Int      @map("version") // versionado ADR-067: cada publicación agrega una versión — jamás sobrescribe
+  titulo                  String   @map("titulo") // texto anti-PII (compuerta en la ruta, ADR-027); validador ANTI-MONETIZACIÓN a nivel contrato
+  teoria_cambio           String   @map("teoria_cambio") // EXIGIDA (ADR-067: teoría del cambio en lugar de SROI); texto anti-PII
+  horas_acreditadas       Int      @map("horas_acreditadas") // snapshot del ledger M3 al publicar — SOLO horas, nunca dinero
+  horas_gastadas          Int      @map("horas_gastadas") // snapshot del ledger M3 al publicar
+  acreditaciones          Int      @map("acreditaciones") // cantidad de acreditaciones registradas
+  gastos                  Int      @map("gastos") // cantidad de gastos aceptados
+  participaciones_activas Int      @map("participaciones_activas") // participaciones de voluntariado activas (C13)
+  convocatorias_abiertas  Int      @map("convocatorias_abiertas") // convocatorias publicadas activas
+  publicado_por_hash      String   @map("publicado_por_hash") // pseudónimo sha32 de quien publica — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash                    String   @unique @map("hash") // idempotencia sha256 (nodo|versión|título|teoría)
+  created_at              DateTime @default(now()) @map("created_at")
+  updated_at              DateTime @updatedAt @map("updated_at")
+
+  @@unique([nodo_key, version])
+  @@index([nodo_key])
+  @@map("informes_visibilizacion")
+}

@@ -1714,3 +1714,53 @@ export const IndiceAcogidaVersionPublicaSchema = z.object({
 
 export type IndiceAcogidaSubindicador = z.infer<typeof IndiceAcogidaSubindicadorSchema>;
 export type IndiceAcogidaVersionPublica = z.infer<typeof IndiceAcogidaVersionPublicaSchema>;
+
+
+// ─── M9-S2 (#509, épica #459): informes_visibilizacion solo en horas (ADR-067) ───
+// Las horas son unidad de valor PROPIA, nunca monetizadas: informe público
+// SIN ratios financieros ni equivalentes monetarios; SROI rechazado incluso
+// en informes internos (validador ANTI-MONETIZACIÓN a nivel contrato). Se
+// adoptan VERSIONADO y TEORÍA DEL CAMPO del cambio (teoría del cambio exigida
+// a nivel contrato). C13 Índice de Acogida · C14 ledger M3.
+
+export const ANTI_MONETIZACION_RE =
+  /\b(sroi|monetizaci[oó]n|monetizar|monetizad[oa]|retorno de inversi[oó]n|equivalente monetario|valorizaci[oó]n econ[oó]mica|en pesos|en d[oó]lares|en billetes)\b|\$|USD\b|ARS\b/i;
+
+export const InformeVisibilizacionAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    titulo: z.string().min(5).max(120),
+    teoria_cambio: z.string().min(50).max(2000),
+  })
+  .strict()
+  .refine((c) => !ANTI_MONETIZACION_RE.test(c.titulo + ' ' + c.teoria_cambio), {
+    message: 'ADR-067: las horas son unidad de valor propia, nunca monetizadas — sin SROI, sin ratios financieros ni equivalentes monetarios (tampoco en informes internos)',
+  });
+
+export const InformeVisibilizacionPublicoSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    informes: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        version: z.number().int(),
+        titulo: z.string(),
+        teoria_cambio: z.string(),
+        agregados: z.object({
+          horas_acreditadas: z.number(),
+          horas_gastadas: z.number(),
+          acreditaciones: z.number(),
+          gastos: z.number(),
+          participaciones_activas: z.number(),
+          convocatorias_abiertas: z.number(),
+        }),
+        created_at: z.string(),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type InformeVisibilizacionAlta = z.infer<typeof InformeVisibilizacionAltaSchema>;
+export type InformeVisibilizacionPublico = z.infer<typeof InformeVisibilizacionPublicoSchema>;
