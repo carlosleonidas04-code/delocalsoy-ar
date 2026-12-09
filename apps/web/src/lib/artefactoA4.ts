@@ -835,6 +835,9 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
 { sello: 'participacion.voto_emitido', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
 { sello: 'participacion.proceso_estado', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
 { sello: 'participacion.aporte_agregado', dominio: 'participacion_aportes', origen: 'M7-S2 (#519, épica #459 Plataforma Social León XIV — ADR-074)' },
+{ sello: 'participacion.mesa_abierta', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
+{ sello: 'participacion.mesa_postulacion', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
+{ sello: 'participacion.mesa_sorteada', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
