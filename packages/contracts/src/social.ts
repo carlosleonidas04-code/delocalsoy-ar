@@ -1764,3 +1764,39 @@ export const InformeVisibilizacionPublicoSchema = z.object({
 
 export type InformeVisibilizacionAlta = z.infer<typeof InformeVisibilizacionAltaSchema>;
 export type InformeVisibilizacionPublico = z.infer<typeof InformeVisibilizacionPublicoSchema>;
+
+
+// ─── M9-S3 (#510, épica #459): asamblea_metrica — gobernanza asamblearia (ADR-068) ───
+// Revisión anual del Índice por nodo (investigación-acción participativa):
+// propuestas visibles 30 días ANTES de la asamblea; resolución NUMERADA que
+// versiona la fórmula en contracts; la DH ratifica, la comisión ejecuta.
+// Conexiones: C13 Índice de Acogida · módulo M7 (procesos de decisión).
+
+export const ASAMBLEA_DIAS_PROPUESTAS = 30;
+
+export const AsambleaSesionAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    anio: z.number().int().min(2026).max(2100),
+    sesion_fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'fecha de asamblea AAAA-MM-DD'),
+    propuesta: z.string().min(20).max(2000),
+  })
+  .strict()
+  .refine((c) => new Date(c.sesion_fecha + 'T23:59:59Z').getTime() - Date.now() >= ASAMBLEA_DIAS_PROPUESTAS * 24 * 60 * 60 * 1000, {
+    message: 'ADR-068: las propuestas deben quedar visibles al menos 30 días antes de la asamblea — elegí una fecha posterior',
+  });
+
+export const AsambleaSesionEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['deliberando', 'resuelta']),
+    resolucion_numero: z.string().min(3).max(40).optional(),
+    formula_version: z.string().min(2).max(40).optional(),
+    resolucion: z.string().max(2000).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'resuelta' || (typeof c.resolucion_numero === 'string' && typeof c.formula_version === 'string' && typeof c.resolucion === 'string'), {
+    message: 'la resolución NUMERADA exige número, versión de fórmula y texto de resolución (ADR-068: la DH ratifica, la comisión ejecuta)',
+  });
+
+export type AsambleaSesionAlta = z.infer<typeof AsambleaSesionAltaSchema>;
+export type AsambleaSesionEstadoCambio = z.infer<typeof AsambleaSesionEstadoCambioSchema>;

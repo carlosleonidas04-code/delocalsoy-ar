@@ -3,7 +3,13 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { xaddEventReference } from '@delocalsoy/redis';
-import { InformeVisibilizacionAltaSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
+import {
+  InformeVisibilizacionAltaSchema,
+  AsambleaSesionAltaSchema,
+  AsambleaSesionEstadoCambioSchema,
+  ActorSocialNodoSchema,
+  ASAMBLEA_DIAS_PROPUESTAS,
+} from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 
@@ -21,6 +27,13 @@ import { detectaPII } from '../lib/anti-pii.js';
  *   visibilizacion.informe_publicado.
  * GET /api/visibilizacion/informes — público: informes con agregados de
  *   horas, regla y cautela; sin informes → vacío honesto (R15).
+ * POST /api/visibilizacion/asambleas — apertura de la revisión anual del
+ *   Índice por nodo (M9-S3 #510, ADR-068): propuestas visibles 30 días antes
+ *   (a nivel contrato), una sesión por nodo y año.
+ * PATCH /api/visibilizacion/asambleas/:id/estado — SOLO quien abrió; matriz
+ *   cerrada; resuelta EXIGE resolución numerada + versión de fórmula.
+ * GET /api/visibilizacion/asambleas — público: sesiones con días restantes
+ *   computados.
  *
  * Anti-PII (ADR-027/Ley 25.326): compuerta server-side en título y teoría del
  * cambio; sin hashes ni filas por persona en lecturas.
@@ -171,6 +184,143 @@ router.get('/informes', async (_req: Request, res: Response) => {
         })),
         regla: 'M9-S2 #509 (ADR-067): las horas son unidad de valor PROPIA, nunca monetizadas — este informe no contiene ratios financieros ni equivalentes monetarios, y el SROI está rechazado incluso para informes internos (validador a nivel contrato). Versionado: cada publicación agrega una versión nueva, jamás sobrescribe.',
         cautela: 'Solo agregados de horas del ledger M3 (C14) con participación del voluntariado (C13); el 0 es dato honesto (DL-5). Sin datos individuales ni hashes (Ley 25.326/ECO-1). Teoría del cambio exigida en cada versión.',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// POST /asambleas — apertura de la revisión anual del Índice por nodo
+// (investigación-acción participativa, ADR-068): la asamblea NO puede ser a
+// menos de 30 días (propuestas visibles 30 días antes, computado a nivel
+// contrato); una sesión por nodo y año (idempotencia); sello
+// asamblea.sesion_abierta.
+router.post('/asambleas', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof AsambleaSesionAltaSchema>;
+  try {
+    parsed = AsambleaSesionAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const abridora = seudonimo(session.id);
+    const hash = createHash('sha256').update('social.asamblea|' + parsed.nodo_key + '|' + parsed.anio).digest('hex');
+
+    const sesion = await prisma.asamblea_metrica_sesiones.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        anio: parsed.anio,
+        sesion_fecha: parsed.sesion_fecha,
+        propuesta: parsed.propuesta,
+        estado: 'propuestas_abiertas',
+        abierta_por_hash: abridora,
+        hash,
+      },
+    });
+
+    await sellar('asamblea.sesion_abierta', { sesion_id: sesion.id, nodo_key: sesion.nodo_key, anio: sesion.anio, sesion_fecha: sesion.sesion_fecha });
+
+    res.status(201).json({ success: true, data: { id: sesion.id, nodo_key: sesion.nodo_key, anio: sesion.anio, estado: sesion.estado, sesion_fecha: sesion.sesion_fecha, propuesta: sesion.propuesta, dias_minimos_propuestas: ASAMBLEA_DIAS_PROPUESTAS } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'ya existe una sesión de revisión para ese nodo y año (una revisión anual por nodo, ADR-068)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /asambleas/:id/estado — SOLO quien abrió la sesión; matriz cerrada
+// propuestas_abiertas → deliberando → resuelta; resuelta EXIGE resolución
+// NUMERADA + versión de fórmula (la DH ratifica, la comisión ejecuta); sello
+// asamblea.sesion_estado.
+router.patch('/asambleas/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof AsambleaSesionEstadoCambioSchema>;
+  try {
+    parsed = AsambleaSesionEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const quien = seudonimo(session.id);
+
+    const sesion = await prisma.asamblea_metrica_sesiones.findUnique({ where: { id: req.params.id } });
+    if (sesion === null) {
+      res.status(404).json({ success: false, error: 'sesión de asamblea no encontrada' });
+      return;
+    }
+    if (sesion.abierta_por_hash !== quien) {
+      res.status(403).json({ success: false, error: 'solo quien abrió la sesión mueve su estado' });
+      return;
+    }
+    const permitidas: Record<string, string[]> = { propuestas_abiertas: ['deliberando'], deliberando: ['resuelta'], resuelta: [] };
+    if (!(permitidas[sesion.estado] ?? []).includes(parsed.estado)) {
+      res.status(409).json({ success: false, error: 'transición no permitida: ' + sesion.estado + ' → ' + parsed.estado + ' (matriz cerrada)' });
+      return;
+    }
+
+    const actualizada = await prisma.asamblea_metrica_sesiones.update({
+      where: { id: sesion.id },
+      data: {
+        estado: parsed.estado,
+        resolucion_numero: parsed.resolucion_numero ?? null,
+        formula_version: parsed.formula_version ?? null,
+        resolucion: parsed.resolucion ?? null,
+        resuelta_at: parsed.estado === 'resuelta' ? new Date() : null,
+      },
+    });
+
+    await sellar('asamblea.sesion_estado', { sesion_id: sesion.id, estado: parsed.estado, resolucion_numero: parsed.resolucion_numero ?? null, formula_version: parsed.formula_version ?? null });
+
+    res.status(200).json({ success: true, data: { id: actualizada.id, estado: actualizada.estado, resolucion_numero: actualizada.resolucion_numero, formula_version: actualizada.formula_version } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /asambleas — público: sesiones por nodo con días restantes COMPUTADOS
+// (propuestas visibles 30 días antes, DL-5); sin hashes.
+router.get('/asambleas', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.asamblea_metrica_sesiones.findMany({ orderBy: [{ nodo_key: 'asc' }, { anio: 'desc' }] });
+    const hoy = Date.now();
+    res.status(200).json({
+      success: true,
+      data: {
+        sesiones: filas.map((s) => ({
+          nodo_key: s.nodo_key,
+          anio: s.anio,
+          estado: s.estado,
+          sesion_fecha: s.sesion_fecha,
+          propuesta: s.propuesta,
+          dias_para_sesion: Math.max(0, Math.ceil((new Date(s.sesion_fecha + 'T00:00:00Z').getTime() - hoy) / (24 * 60 * 60 * 1000))),
+          resolucion_numero: s.resolucion_numero,
+          formula_version: s.formula_version,
+          resolucion: s.resolucion,
+        })),
+        regla: 'M9-S3 #510 (ADR-068): revisión anual del Índice por nodo — investigación-acción participativa; propuestas visibles 30 días ANTES (fecha mínima exigida a nivel contrato); resolución NUMERADA que versiona la fórmula en contracts; la DH ratifica, la comisión ejecuta. Conexión con M7 (procesos de decisión).',
+        cautela: 'Matriz cerrada: propuestas_abiertas → deliberando → resuelta. Sin datos individuales ni hashes (Ley 25.326/ECO-1); sin sesiones = sin filas (honesto, R15).',
       },
     });
   } catch (error) {

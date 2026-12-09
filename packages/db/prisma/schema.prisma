@@ -1981,3 +1981,25 @@ model informes_visibilizacion {
   @@index([nodo_key])
   @@map("informes_visibilizacion")
 }
+
+model asamblea_metrica_sesiones {
+  id               String    @id @default(cuid())
+  nodo_key         String    @map("nodo_key") // capital | caucete | iglesia
+  anio             Int       @map("anio") // revisión anual: una sesión por nodo y año (idempotencia)
+  sesion_fecha     String    @map("sesion_fecha") // AAAA-MM-DD; a nivel contrato NO puede ser a menos de 30 días (propuestas visibles 30 días antes, ADR-068)
+  propuesta        String    @map("propuesta") // texto anti-PII (compuerta en la ruta, ADR-027)
+  estado           String    @default("propuestas_abiertas") @map("estado") // propuestas_abiertas | deliberando | resuelta — matriz cerrada; nace 'propuestas_abiertas' (R15)
+  resolucion_numero String?  @map("resolucion_numero") // numerada (exigida al resolver, ADR-068)
+  formula_version  String?   @map("formula_version") // versión de fórmula declarada (la fórmula misma versiona en contracts vía PR de la DH)
+  resolucion       String?   @map("resolucion") // texto anti-PII
+  resuelta_at      DateTime? @map("resuelta_at") // null = sin resolver (honesto)
+  abierta_por_hash String    @map("abierta_por_hash") // pseudónimo sha32 de quien abrió — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash             String    @unique @map("hash") // idempotencia sha256 (nodo|año)
+  created_at       DateTime  @default(now()) @map("created_at")
+  updated_at       DateTime  @updatedAt @map("updated_at")
+
+  @@unique([nodo_key, anio])
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("asamblea_metrica_sesiones")
+}
