@@ -1094,3 +1094,89 @@ export type CicloPedidoAlta = z.infer<typeof CicloPedidoAltaSchema>;
 export type CicloPedidoEstadoCambio = z.infer<typeof CicloPedidoEstadoCambioSchema>;
 export type CicloPedidoRow = z.infer<typeof CicloPedidoRowSchema>;
 export type CicloPedidoCatalogoResponse = z.infer<typeof CicloPedidoCatalogoResponseSchema>;
+
+
+// ─── M2-S2 (#504, épica #459): dominio mercado — pedidos (ADR-062/064) ───
+// Pedidos POR CICLO: quien produce declara su pedido dentro de un ciclo
+// abierto. modo monetaria|mixta — mixta liquida horas M3 (C14); el precio lo
+// declara quien produce (JAMÁS sugerido ni comparado: sin orden por precio,
+// R5/ADR-036); sin pagos en v1 (ADR-064): la entrega se registra con evidencia
+// de liquidación EXTERNA; sin comisión ni fees. Tabla NACE VACÍA (R15).
+
+export const MercadoPedidoModoSchema = z.enum(['monetaria', 'mixta']);
+
+export const MercadoPedidoEstadoSchema = z.enum(['declarado', 'confirmado', 'entregado', 'cancelado']);
+
+export const MercadoPedidoAltaSchema = z
+  .object({
+    ciclo_id: z.string().min(1),
+    titulo: z.string().min(2).max(120),
+    descripcion: z.string().max(1000).optional(),
+    modo: MercadoPedidoModoSchema,
+    precio_declarado: z.string().min(1).max(200).optional(),
+    horas_comprometidas: z.number().int().min(1).max(24).optional(),
+  })
+  .strict()
+  .refine((p) => p.modo !== 'monetaria' || typeof p.precio_declarado === 'string', {
+    message: 'ADR-062: en modo monetaria el precio lo declara quien produce (nunca sugerido ni comparado)',
+  })
+  .refine((p) => p.modo !== 'monetaria' || p.horas_comprometidas === undefined, {
+    message: 'ADR-054/C14: en modo monetaria no hay horas — la conversión horas-dinero no existe en la plataforma',
+  })
+  .refine((p) => p.modo !== 'mixta' || typeof p.horas_comprometidas === 'number', {
+    message: 'ADR-062/C14: en modo mixta las horas a liquidar en M3 se declaran (1-24)',
+  });
+
+export const MercadoPedidoEstadoCambioSchema = z
+  .object({
+    estado: MercadoPedidoEstadoSchema,
+    motivo: z.string().min(5).max(500).optional(),
+    evidencia_liquidacion: z.string().min(5).max(500).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'cancelado' || typeof c.motivo === 'string', {
+    message: 'ADR-062/D23: cancelar un pedido exige motivo declarado (la deuda se declara, no se maquilla)',
+  })
+  .refine((c) => c.estado !== 'entregado' || typeof c.evidencia_liquidacion === 'string', {
+    message: 'ADR-064: sin pagos en v1 — la entrega se registra con evidencia de liquidación externa declarada',
+  });
+
+export const MercadoPedidoRowSchema = z.object({
+  id: z.string(),
+  ciclo_id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  titulo: z.string(),
+  descripcion: z.string().nullable(),
+  modo: MercadoPedidoModoSchema,
+  precio_declarado: z.string().nullable(),
+  horas_comprometidas: z.number().nullable(),
+  estado: MercadoPedidoEstadoSchema,
+  motivo_cancelacion: z.string().nullable(),
+  evidencia_liquidacion: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const MercadoPedidoCatalogoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    pedidos: z.array(MercadoPedidoRowSchema),
+    por_ciclo: z.array(
+      z.object({
+        ciclo_id: z.string(),
+        nodo_key: ActorSocialNodoSchema,
+        total: z.number(),
+        por_estado: z.record(z.string(), z.number()),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type MercadoPedidoModo = z.infer<typeof MercadoPedidoModoSchema>;
+export type MercadoPedidoEstado = z.infer<typeof MercadoPedidoEstadoSchema>;
+export type MercadoPedidoAlta = z.infer<typeof MercadoPedidoAltaSchema>;
+export type MercadoPedidoEstadoCambio = z.infer<typeof MercadoPedidoEstadoCambioSchema>;
+export type MercadoPedidoRow = z.infer<typeof MercadoPedidoRowSchema>;
+export type MercadoPedidoCatalogoResponse = z.infer<typeof MercadoPedidoCatalogoResponseSchema>;
