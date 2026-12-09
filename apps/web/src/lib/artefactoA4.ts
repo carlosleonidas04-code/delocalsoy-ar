@@ -814,6 +814,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'mercado.ancla_publicada', dominio: 'mercado_anclas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' }
 , { sello: 'mercado.ancla_respuesta', dominio: 'mercado_anclas_respuestas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' }
 , { sello: 'mercado.ancla_estado', dominio: 'mercado_anclas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' },
+  { sello: 'mercado.sello_ess_solicitado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
+  { sello: 'mercado.sello_ess_estado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

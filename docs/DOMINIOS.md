@@ -21,7 +21,7 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 | Mapa / subnodos / fuentes | Sí | Sí | Atlas bajo `#mapa` (IT-R1..R6) | Vocabulario; pocos features verificados |
 | Comercios y ofertas (MK-1..4) | Sí | Sí | Panel A2 | Semilla 0 |
 | Social M0–M5 (actores, hogares, referentes, conexiones, cuidados, banco de tiempo, capacidades, empleo con apoyo) | Sí (M5 completo en main, PR #889) | Sí | No (solo libro del auditor `artefactoA4`) | Tablas nacen vacías |
-| Mercado social M2 (ciclos, pedidos monetaria-mixta, demanda ancla institucional, consumo bien común) | Sí (`/api/mercado`, openapi 7.82.0; M2-S1..S4) | Sí (E2E) | No | Tablas nacen vacías |
+| Mercado social M2 (ciclos, pedidos monetaria-mixta, demanda ancla institucional, consumo bien común, sello ESS) | Sí (`/api/mercado`, openapi 7.83.0; M2-S1..S5) | Sí (E2E) | No | Tablas nacen vacías |
 | M6 Voluntariado | No (issues #513–#517) | No | No | — |
 | M9 Visibilización | No (issues #508–#512) | No | No | — |
 | M7 Deliberación | No (issues #518–#522) | No | No | — |
