@@ -105,6 +105,9 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `mercado.ciclo_estado` | ciclos_pedidos | M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062) | main |
 | `mercado.pedido_declarado` | mercado_pedidos | M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064) | main |
 | `mercado.pedido_estado` | mercado_pedidos | M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064) | main |
+| `mercado.ancla_publicada` | mercado_anclas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
+| `mercado.ancla_respuesta` | mercado_anclas_respuestas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
+| `mercado.ancla_estado` | mercado_anclas | M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063) | main |
 
 ## Regla
 
