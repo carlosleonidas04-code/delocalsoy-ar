@@ -6,7 +6,10 @@ import {
   VoluntariadoConvocatoriaAltaSchema,
   VoluntariadoPostulacionSchema,
   VoluntariadoPostulacionEstadoCambioSchema,
+  VoluntariadoAbcAceptacionSchema,
   BASE_COMUN_VERSION,
+  ABC_VERSION_VIGENTE,
+  ABC_TEXTO_V1,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -31,6 +34,13 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *   (ADR-070: toda acción acredita como trabajo_comunitario validado por
  *   referente — C14 ledger M3); sellos voluntariado.postulacion_estado y
  *   voluntariado.trabajo_acreditado SIN PII.
+ * GET /api/voluntariado/abc                      — el Acuerdo Básico Común
+ *   (Ley 25.855) público, versionado y en lenguaje llano (M6-S2 #514, ADR-071;
+ *   C19; patrón DL-12).
+ * POST /api/voluntariado/convocatorias/:id/abc   — la persona registra su
+ *   aceptación versionada POR convocatoria (consentimiento granular);
+ *   idempotencia; sello voluntariado.abc_aceptado. La POSTULACIÓN exige esa
+ *   aceptación registrada: sin ella NO hay participación (refuerzo server-side).
  * GET /api/voluntariado/convocatorias            — catálogo público honesto:
  *   cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda
  *   insatisfecha es señal, C13/C12); sin hashes; el 0 es dato honesto (DL-5).
@@ -174,6 +184,15 @@ router.post('/convocatorias/:id/postulaciones', requireJwt, async (req: Request,
     }
     if (convocatoria.estado !== 'publicada') {
       res.status(409).json({ success: false, error: 'la convocatoria no está publicada: no recibe postulaciones' });
+      return;
+    }
+
+    // M6-S2 #514 (ADR-071): sin aceptación versionada REGISTRADA no hay participación.
+    const aceptacion = await prisma.voluntariado_aceptaciones_abc.findFirst({
+      where: { convocatoria_id: convocatoria.id, persona_hash: postulante, version: BASE_COMUN_VERSION },
+    });
+    if (aceptacion === null) {
+      res.status(409).json({ success: false, error: 'sin aceptación versionada registrada del Acuerdo Básico Común (Ley 25.855) NO hay participación (ADR-071): registrá tu aceptación por convocatoria en POST /api/voluntariado/convocatorias/' + convocatoria.id + '/abc' });
       return;
     }
 
@@ -332,6 +351,67 @@ router.get('/convocatorias', async (_req: Request, res: Response) => {
       },
     });
   } catch (error) {
+    throw error;
+  }
+});
+
+// GET /abc — el Acuerdo Básico Común es público, versionado y en lenguaje llano.
+router.get('/abc', async (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      version: ABC_VERSION_VIGENTE,
+      texto: ABC_TEXTO_V1,
+      regla: 'ADR-071: consentimiento granular POR convocatoria — la aceptación se registra por convocatoria y con versión; sin aceptación versionada registrada NO hay participación (también exigido a nivel contrato en la postulación). C19 fichas DDHH; patrón DL-12 (consentimientos del patrimonio).',
+      cautela: 'Anti-PII (ADR-027/Ley 25.326): la traza es pseudónima (sin datos personales en sellos ni textos); puedes pedir el borrado de tu aceptación conforme a la Ley 25.326.',
+    },
+  });
+});
+
+// POST /convocatorias/:id/abc — la persona registra su aceptación versionada
+// POR convocatoria (consentimiento granular); una aceptación vigente por
+// persona y convocatoria (idempotencia); sello voluntariado.abc_aceptado.
+router.post('/convocatorias/:id/abc', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoAbcAceptacionSchema>;
+  try {
+    parsed = VoluntariadoAbcAceptacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const persona = seudonimo(session.id);
+
+    const convocatoria = await prisma.voluntariado_convocatorias.findUnique({ where: { id: req.params.id } });
+    if (convocatoria === null) {
+      res.status(404).json({ success: false, error: 'convocatoria no encontrada' });
+      return;
+    }
+
+    const hash = createHash('sha256').update('social.abc_aceptado|' + convocatoria.id + '|' + persona + '|' + parsed.version).digest('hex');
+
+    const aceptacion = await prisma.voluntariado_aceptaciones_abc.create({
+      data: {
+        convocatoria_id: convocatoria.id,
+        nodo_key: convocatoria.nodo_key,
+        version: parsed.version,
+        persona_hash: persona,
+        hash,
+      },
+    });
+
+    await sellar('voluntariado.abc_aceptado', { convocatoria_id: convocatoria.id, version: aceptacion.version, nodo_key: convocatoria.nodo_key });
+
+    res.status(201).json({ success: true, data: { id: aceptacion.id, convocatoria_id: aceptacion.convocatoria_id, version: aceptacion.version, created_at: aceptacion.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'ya registraste tu aceptación de esta versión para esta convocatoria (idempotencia)' });
+      return;
+    }
     throw error;
   }
 });

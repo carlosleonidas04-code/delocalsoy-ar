@@ -1868,3 +1868,18 @@ model voluntariado_postulaciones {
   @@index([estado])
   @@map("voluntariado_postulaciones")
 }
+
+model voluntariado_aceptaciones_abc {
+  id             String   @id @default(cuid())
+  convocatoria_id String  @map("convocatoria_id") // consentimiento GRANULAR por convocatoria (ADR-071) — sin FK dura, coherencia en la ruta
+  nodo_key       String   @map("nodo_key") // denormalizado de la convocatoria
+  version        String   @map("version") // versión del ABC aceptada (vigente: L25.855-ABC-v1)
+  persona_hash   String   @map("persona_hash") // pseudónimo sha32 de la persona — sin PII, sin FK (ECO-1); JAMÁS expuesto; borrable a pedido (Ley 25.326)
+  hash           String   @unique @map("hash") // idempotencia sha256 (convocatoria|persona|versión)
+  created_at     DateTime @default(now()) @map("created_at")
+  updated_at     DateTime @updatedAt @map("updated_at")
+
+  @@index([convocatoria_id])
+  @@index([persona_hash])
+  @@map("voluntariado_aceptaciones_abc")
+}
