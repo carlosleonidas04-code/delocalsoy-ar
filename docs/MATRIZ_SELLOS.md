@@ -144,6 +144,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `respuestas.abstencion_declarada` | respuestas_asistente | M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079) | main |
 | `alertas.registrada` | alertas_red | M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078) | main |
 | `alertas.estado` | alertas_red | M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078) | main |
+| `lectura_facil.adaptacion_publicada` | adaptaciones_lectura_facil | M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081) | main |
+| `lectura_facil.evaluacion_antiadversarial` | evaluaciones_antiadversariales | M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081) | main |
 
 ## Regla
 

@@ -2240,3 +2240,32 @@ model alertas_red {
   @@index([estado])
   @@map("alertas_red")
 }
+
+model adaptaciones_lectura_facil {
+  id                String   @id @default(cuid())
+  nodo_key          String   @map("nodo_key")
+  contenido_ref     String   @map("contenido_ref") // referencia al contenido autorizado adaptado (C6/C7), jamás copia ajena (C15)
+  texto_facil       String   @map("texto_facil") // accesibilidad cognitiva (C3 LIC-02 / WCAG 2.2 AA); anti-PII (compuerta en la ruta)
+  publicada_por_hash String  @map("publicada_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash              String   @unique @map("hash") // idempotencia
+  created_at        DateTime @default(now()) @map("created_at")
+
+  @@index([nodo_key])
+  @@map("adaptaciones_lectura_facil")
+}
+
+model evaluaciones_antiadversariales {
+  id                String   @id @default(cuid())
+  periodo           String   @map("periodo") // AAAA-S1 | AAAA-S2 — evaluación semestral (ADR-081)
+  modulo            String   @map("modulo") // evaluación POR MÓDULO: rag_consultas | senales_vacios | lectura_facil
+  riesgos           Json     @map("riesgos") // anexo OWASP LLM Top 10 VISIBLE (ECO-10): [{riesgo, resultado}]
+  monitoreo_5953d   String   @map("monitoreo_5953d") // agnóstico a leyes de IA argentinas en trámite: vigilado | sin_cambios
+  nota              String   @map("nota") // anti-PII
+  evaluada_por_hash String   @map("evaluada_por_hash") // pseudónimo sha32 — JAMÁS expuesto
+  hash              String   @unique @map("hash") // idempotencia (una por periodo+módulo)
+  created_at        DateTime @default(now()) @map("created_at")
+
+  @@unique([periodo, modulo])
+  @@index([modulo])
+  @@map("evaluaciones_antiadversariales")
+}

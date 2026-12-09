@@ -2160,6 +2160,46 @@ export const AlertaRedEstadoCambioSchema = z
   .strict();
 export type AlertaRedEstadoCambio = z.infer<typeof AlertaRedEstadoCambioSchema>;
 
+// ─── M8-S5 (#527, épica #459): lectura fácil + evaluación anti-adversarial semestral ───
+// ADR-078 + ADR-081: adaptación a lectura fácil de contenidos (accesibilidad
+// cognitiva, C3 protocolo LIC-02 / WCAG 2.2 AA) + evaluación semestral
+// ANTI-ADVERSARIAL por módulo con OWASP LLM Top 10 como anexo (ECO-10, C11
+// compuertas CI). El alto riesgo del EU AI Act se evita POR CONSTRUCCIÓN
+// (ADR-080): el contrato RECHAZA declarar alto riesgo (literal false).
+// Agnóstico a las leyes de IA argentinas en trámite: monitoreo semestral de
+// 5953-D-2026 declarado en cada evaluación.
+
+export const AdaptacionLecturaFacilSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    contenido_ref: z.string().min(5).max(200), // referencia al contenido autorizado adaptado (C6/C7), jamás el contenido ajeno copiado (C15)
+    texto_facil: z.string().min(50).max(5000),
+  })
+  .strict();
+export type AdaptacionLecturaFacil = z.infer<typeof AdaptacionLecturaFacilSchema>;
+
+export const RiesgoOwaspSchema = z
+  .object({
+    riesgo: z.enum(['prompt_injection', 'fuga_datos', 'contenido_venenoso', 'alucinacion', 'exceso_agencia']),
+    resultado: z.enum(['mitigado', 'aceptado', 'pendiente']),
+  })
+  .strict();
+export type RiesgoOwasp = z.infer<typeof RiesgoOwaspSchema>;
+
+export const EvaluacionAntiadversarialSchema = z
+  .object({
+    periodo: z.string().regex(/^\d{4}-S[12]$/, 'periodo AAAA-S1 | AAAA-S2'),
+    modulo: z.enum(MODULOS_CAPACIDAD_ASISTENTE), // evaluación POR MÓDULO (ADR-081)
+    riesgos: z.array(RiesgoOwaspSchema).min(1).max(5), // anexo OWASP LLM Top 10 (ECO-10)
+    alto_riesgo_eu_ai_act: z.literal(false, {
+      message: 'ADR-080: el alto riesgo del EU AI Act se evita POR CONSTRUCCIÓN — declarar alto riesgo rechaza la evaluación',
+    }),
+    monitoreo_5953d: z.enum(['vigilado', 'sin_cambios']), // agnóstico a las leyes de IA argentinas en trámite: monitoreo semestral de 5953-D-2026
+    nota: z.string().min(10).max(2000),
+  })
+  .strict();
+export type EvaluacionAntiadversarial = z.infer<typeof EvaluacionAntiadversarialSchema>;
+
 export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
   {
     clave: 'versiones_indice',
