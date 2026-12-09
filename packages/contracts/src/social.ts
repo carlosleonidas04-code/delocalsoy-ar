@@ -1660,3 +1660,57 @@ export type VoluntariadoFondoDonacion = z.infer<typeof VoluntariadoFondoDonacion
 export type VoluntariadoFondoAsignacion = z.infer<typeof VoluntariadoFondoAsignacionSchema>;
 export type VoluntariadoFondoSubnodo = z.infer<typeof VoluntariadoFondoSubnodoSchema>;
 export type VoluntariadoFondoResponse = z.infer<typeof VoluntariadoFondoResponseSchema>;
+
+
+// ─── M9-S1 (#508, épica #459): Índice de Acogida v1 — núcleo de 5 + panel ampliado (ADR-053/066) ───
+// Fórmula PUBLICADA en contracts: núcleo de 5 subindicadores con 20% c/u
+// (respuesta ≤7 días, sostenimiento >3 meses, reciprocidad, cobertura,
+// federación activa). Panel ampliado P1..P3 SIN pesos mezclados: los pesos del
+// panel recién en la primera asamblea con datos reales (ADR-066). Historia
+// NUNCA sobrescrita (cada cómputo agrega una versión). La red se mide, nunca
+// las personas. C13 Índice de Acogida · C1 kpi.ts · cruce RFC-035/LIC-R1.
+
+export const NUCLEO_INDICE_CLAVES = ['respuesta_7d', 'sostenimiento_3m', 'reciprocidad', 'cobertura', 'federacion_activa'] as const;
+export type NucleoIndiceClave = (typeof NUCLEO_INDICE_CLAVES)[number];
+
+export const NUCLEO_INDICE_PESOS: Record<NucleoIndiceClave, number> = {
+  respuesta_7d: 0.2,
+  sostenimiento_3m: 0.2,
+  reciprocidad: 0.2,
+  cobertura: 0.2,
+  federacion_activa: 0.2,
+};
+
+export const INDICE_PESOS_PANEL = null as number | null; // ADR-066: los pesos del panel recién en la primera asamblea con datos reales
+
+export const IndiceAcogidaSubindicadorSchema = z
+  .object({
+    clave: z.string(),
+    valor: z.number().nullable(), // null honesto (R15): sin fuente computable o base < 5 — JAMÁS 0 fabricado (ADR-069)
+    base: z.number().int(),
+    insuficiente_datos: z.boolean(),
+    nota: z.string(),
+  })
+  .strict();
+
+export const IndiceAcogidaCalculoSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+  })
+  .strict();
+
+export const IndiceAcogidaVersionPublicaSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    nodo_key: ActorSocialNodoSchema,
+    version: z.number().int(),
+    nucleo: z.array(IndiceAcogidaSubindicadorSchema),
+    panel: z.array(IndiceAcogidaSubindicadorSchema),
+    indice_valor: z.number().nullable(), // núcleo ponderado 20% c/u; null mientras haya subindicadores sin fuente (honesto)
+    computed_at: z.string(),
+    fuente_nota: z.string(),
+  }),
+});
+
+export type IndiceAcogidaSubindicador = z.infer<typeof IndiceAcogidaSubindicadorSchema>;
+export type IndiceAcogidaVersionPublica = z.infer<typeof IndiceAcogidaVersionPublicaSchema>;

@@ -1941,3 +1941,21 @@ model voluntariado_fondo_movimientos {
   @@index([tipo])
   @@map("voluntariado_fondo_movimientos")
 }
+
+model indice_acogida_versiones {
+  id               String   @id @default(cuid())
+  nodo_key         String   @map("nodo_key") // capital | caucete | iglesia
+  version          Int      @map("version") // append-only: cada cómputo agrega una versión — NUNCA se actualiza ni se borra (ADR-066, historia nunca sobrescrita)
+  nucleo           Json     @map("nucleo") // 5 subindicadores (ADR-053): valor nullable + insuficiente_datos — solo agregados numéricos
+  panel            Json     @map("panel") // P1 rezago reciprocidad M3, P2 inserciones sostenidas M5, P3 anclas adjudicadas M2 — SIN pesos (ADR-066)
+  indice_valor     Float?   @map("indice_valor") // núcleo ponderado 20% c/u; null mientras haya subindicadores sin fuente computable (honesto, R15)
+  fuente_nota      String   @map("fuente_nota") // qué fuentes faltan, declarado (R15)
+  computed_by_hash String   @map("computed_by_hash") // pseudónimo sha32 de quien computó — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash             String   @unique @map("hash") // idempotencia sha256 (nodo|fecha|contenido del cómputo)
+  created_at       DateTime @default(now()) @map("created_at")
+  updated_at       DateTime @updatedAt @map("updated_at")
+
+  @@unique([nodo_key, version])
+  @@index([nodo_key])
+  @@map("indice_acogida_versiones")
+}

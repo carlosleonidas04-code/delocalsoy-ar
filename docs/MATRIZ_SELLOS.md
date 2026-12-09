@@ -120,6 +120,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `voluntariado.participacion_evaluada` | voluntariado_participaciones | M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071) | main |
 | `voluntariado.fondo_donacion` | voluntariado_fondo_movimientos | M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073) | main |
 | `voluntariado.fondo_asignacion` | voluntariado_fondo_movimientos | M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073) | main |
+| `indice_acogida.version_registrada` | indice_acogida_versiones | M9-S1 (#508, épica #459 Plataforma Social León XIV — ADR-053/066) | main |
 
 ## Regla
 
