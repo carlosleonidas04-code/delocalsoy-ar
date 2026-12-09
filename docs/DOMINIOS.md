@@ -1,6 +1,6 @@
 # Índice vivo por dominio
 
-> **Vigencia de esta tabla:** hasta el próximo push a main. main @ `0e3ee529` (openapi 7.79.0).
+> **Vigencia de esta tabla:** hasta el próximo push a main. main @ `6b3d45d2` (openapi 7.103.0).
 
 Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ningún dominio pasa a «producto» (navegación de 5 destinos) sin sus columnas cerradas**. Los paneles bajo `#lab` son lentes metodológicas de lectura, jamás producto.
 
@@ -13,7 +13,7 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 | UI vecino | Pantalla montada en la navegación de 5 destinos, NO bajo `#lab` |
 | Dato real | Datos verificados en el piloto, no semillas ni fixtures. `null` ≠ 0 |
 
-## Matriz (v0.1, snapshot manual; la regeneración por CI es el siguiente slice)
+## Matriz (v0.2, estado por PR + totales de contrato regenerados por CI)
 
 | Dominio | Contrato + API | Test | UI vecino | Dato real |
 |---|---|---|---|---|
@@ -29,12 +29,74 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 | Territorio: patrimonio, corredores, accesibilidad, pedidos formales | Sí | Sí | Parcial (fichas, corredores v0.1) | Anclas verificadas en Iglesia; geometría sensible |
 | Lentes metodológicas (SOST, CUEN, CUENCA, UCI, HQSL, DONUT, MORF, MV, PLAT, clima, zonda, andes, rn150, metro y áreas temáticas) | Doc rector + panel `#lab` | Variable | No debe ser producto | Lectura, no dominio |
 
+<!-- dominios:ci:inicio -->
+### Totales de contrato por dominio (regenerado por CI)
+
+Fuente: `docs/api/openapi.json` 7.103.0 — 202 paths / 245 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
+
+| Dominio | Paths | Operaciones |
+|---|---|---|
+| `activos` | 3 | 5 |
+| `actores-sociales` | 2 | 3 |
+| `alertas` | 2 | 3 |
+| `amenazas` | 2 | 2 |
+| `apoyo-laboral` | 5 | 5 |
+| `asistente` | 5 | 7 |
+| `atlas` | 1 | 1 |
+| `auth` | 4 | 4 |
+| `capacidades` | 4 | 5 |
+| `comercios` | 8 | 11 |
+| `comision` | 6 | 6 |
+| `comunicacion` | 2 | 3 |
+| `conexiones` | 3 | 4 |
+| `convenios` | 3 | 5 |
+| `corredores` | 2 | 2 |
+| `cuidados` | 12 | 13 |
+| `curricular` | 3 | 3 |
+| `destrezas` | 3 | 4 |
+| `events` | 1 | 1 |
+| `evidencias` | 1 | 1 |
+| `fichas-valoracion` | 2 | 3 |
+| `fuentes` | 3 | 4 |
+| `health` | 3 | 3 |
+| `hogares` | 2 | 2 |
+| `indice-acogida` | 3 | 3 |
+| `ingestas` | 3 | 4 |
+| `lectura-facil` | 3 | 3 |
+| `me` | 3 | 3 |
+| `mediadores` | 1 | 2 |
+| `mercado` | 10 | 14 |
+| `nodos` | 12 | 12 |
+| `operativa` | 1 | 1 |
+| `oportunidades` | 7 | 9 |
+| `participacion` | 13 | 17 |
+| `patrimonio` | 4 | 7 |
+| `pedidos` | 3 | 4 |
+| `portafolios` | 3 | 4 |
+| `pps` | 2 | 3 |
+| `practicas` | 1 | 1 |
+| `productos` | 3 | 4 |
+| `reciprocidad` | 13 | 14 |
+| `referencias-externas` | 1 | 2 |
+| `referentes` | 2 | 3 |
+| `reportes` | 5 | 5 |
+| `salud` | 2 | 2 |
+| `scoring-social` | 1 | 1 |
+| `sellos` | 2 | 2 |
+| `showcase` | 1 | 1 |
+| `talleres-transito` | 4 | 5 |
+| `territorios` | 1 | 1 |
+| `visibilizacion` | 4 | 5 |
+| `voluntariado` | 12 | 13 |
+| **TOTAL** | **202** | **245** |
+<!-- dominios:ci:fin -->
+
 ## Reglas de la matriz
 
 1. La matriz es un índice, no un roadmap: registra estado, no promesas.
 2. Estados honestos de la casa: `null` ≠ 0; «casi vacío» se declara, no se maquilla.
 3. Un dominio nuevo entra a la navegación de 5 destinos solo con sus columnas cerradas; mientras tanto queda bajo `#lab` o fuera del producto.
-4. La regeneración por CI (script + workflow) es el siguiente slice: los totales de contrato se derivan de `openapi.json`, el estado de UI vecino del montaje en `App.tsx`; «dato real» sigue siendo verificación humana (DH) hasta que exista fuente automatizada. Los workflows son paths de compuerta R9: ese slice requiere ratificación DH expresa.
+4. Los totales de contrato del bloque regenerado por CI derivan de `openapi.json` (script `scripts/regenerar-dominios.mjs`, workflow `dominios-regeneracion.yml`); editarlos a mano rompe CI — la fuente de verdad es la openapi.
 5. Este archivo reemplaza a las secciones de «estado» dispersas en README y `ARCHITECTURE_STATE`: esos dos pasan a ser portada de una página + changelog.
 
 ## Procedencia

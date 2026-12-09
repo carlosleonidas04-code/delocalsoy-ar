@@ -1,0 +1,27 @@
+name: dominios-regeneracion
+
+# S2 del índice vivo por dominio (#910): compuerta de integridad documental.
+# Verifica que la tabla de totales de docs/DOMINIOS.md derive exactamente de
+# docs/api/openapi.json. No reemplaza a compuerta-r9 (rutas de CODEOWNERS):
+# falla solo si alguien editó la tabla a mano o tocó la openapi sin regenerar.
+# Regeneración local: node scripts/regenerar-dominios.mjs
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: La tabla de dominios deriva de openapi.json
+        run: node scripts/regenerar-dominios.mjs --check
