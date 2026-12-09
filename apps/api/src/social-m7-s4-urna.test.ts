@@ -157,7 +157,7 @@ describe.skipIf(!dbUp)('Urna auditable — decisiones de ratificación (M7-S4 �
     expect(opInvalida.status).toBe(400); // reglas inmutables en curso
 
     // sin delegación transitiva: no existe ruta de delegación
-    const delegar = await fetch(base + '/api/participacion/decisiones/' + decisionId + '/delegaciones', { method: 'POST', headers: auth(6), headers: auth(6), body: '{}' });
+    const delegar = await fetch(base + '/api/participacion/decisiones/' + decisionId + '/delegaciones', { method: 'POST', headers: auth(6), body: '{}' });
     expect(delegar.status).toBe(404);
   });
 
