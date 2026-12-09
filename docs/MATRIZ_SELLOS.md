@@ -124,6 +124,10 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `visibilizacion.informe_publicado` | informes_visibilizacion | M9-S2 (#509, épica #459 Plataforma Social León XIV — ADR-067) | main |
 | `asamblea.sesion_abierta` | asamblea_metrica_sesiones | M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068) | main |
 | `asamblea.sesion_estado` | asamblea_metrica_sesiones | M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068) | main |
+| `participacion.proceso_abierto` | procesos_participacion / participacion_afirmaciones / participacion_votos | M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076) | main |
+| `participacion.afirmacion_agregada` | procesos_participacion / participacion_afirmaciones / participacion_votos | M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076) | main |
+| `participacion.voto_emitido` | procesos_participacion / participacion_afirmaciones / participacion_votos | M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076) | main |
+| `participacion.proceso_estado` | procesos_participacion / participacion_afirmaciones / participacion_votos | M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076) | main |
 
 ## Regla
 
