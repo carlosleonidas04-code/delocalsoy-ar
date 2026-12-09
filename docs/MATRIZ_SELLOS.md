@@ -101,6 +101,9 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `apoyo_laboral.preparador` | apoyo_laborales | M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059) | main |
 | `apoyo_laboral.revision` | apoyo_laborales | M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059) | main |
 
+| `mercado.ciclo_declarado` | ciclos_pedidos | M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062) | main |
+| `mercado.ciclo_estado` | ciclos_pedidos | M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062) | main |
+
 ## Regla
 
 Todo PR que agrega un sello nuevo agrega su fila aquí **en el mismo PR** (regla 5 de `docs/MANTENIMIENTO.md`). El estado "en cola" se actualiza al merge. La columna de origen se mantiene anclada a PR/EV reales (R15: nada sin acreditación).

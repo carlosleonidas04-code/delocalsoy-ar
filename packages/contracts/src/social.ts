@@ -1033,3 +1033,64 @@ export type ApoyoLaboralAlta = z.infer<typeof ApoyoLaboralAltaSchema>;
 export type ApoyoLaboralEstadoCambio = z.infer<typeof ApoyoLaboralEstadoCambioSchema>;
 export type ApoyoLaboralRow = z.infer<typeof ApoyoLaboralRowSchema>;
 export type ApoyoLaboralCoberturaResponse = z.infer<typeof ApoyoLaboralCoberturaResponseSchema>;
+
+// ─── M2-S1 (#503, épica #459): dominio mercado — ciclos_pedido (ADR-062/D22) ───
+// Patrón OFN/Katuma: pedidos POR CICLO (borrador → abierto → cerrado →
+// entregado; 'cancelado' con motivo exigido). NO es marketplace de stock
+// individual (ADR-062): la agregación es poder de negociación de la economía
+// social. El ciclo lo declara un actor organizacional con sesión (ADR-041:
+// JAMÁS persona). Sin pagos en v1 (ADR-064). Tabla NACE VACÍA (R15).
+
+export const CicloPedidoEstadoSchema = z.enum(['borrador', 'abierto', 'cerrado', 'entregado', 'cancelado']);
+
+export const CicloPedidoAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    nombre: z.string().min(2).max(120),
+    descripcion: z.string().max(1000).optional(),
+  })
+  .strict();
+
+export const CicloPedidoEstadoCambioSchema = z
+  .object({
+    estado: CicloPedidoEstadoSchema,
+    motivo: z.string().min(5).max(500).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'cancelado' || typeof c.motivo === 'string', {
+    message: 'ADR-062/D23: cancelar un ciclo exige motivo declarado (la deuda se declara, no se maquilla)',
+  });
+
+export const CicloPedidoRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  nombre: z.string(),
+  descripcion: z.string().nullable(),
+  estado: CicloPedidoEstadoSchema,
+  motivo_cancelacion: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const CicloPedidoCatalogoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    ciclos: z.array(CicloPedidoRowSchema),
+    por_nodo: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        total: z.number(),
+        por_estado: z.record(z.string(), z.number()),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type CicloPedidoEstado = z.infer<typeof CicloPedidoEstadoSchema>;
+export type CicloPedidoAlta = z.infer<typeof CicloPedidoAltaSchema>;
+export type CicloPedidoEstadoCambio = z.infer<typeof CicloPedidoEstadoCambioSchema>;
+export type CicloPedidoRow = z.infer<typeof CicloPedidoRowSchema>;
+export type CicloPedidoCatalogoResponse = z.infer<typeof CicloPedidoCatalogoResponseSchema>;

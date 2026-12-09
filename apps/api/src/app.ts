@@ -37,6 +37,7 @@ import capacidadesRouter from './routes/capacidades.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
 import destrezasRouter from './routes/destrezas.js';
 import apoyoLaboralRouter from './routes/apoyoLaboral.js';
+import mercadoRouter from './routes/mercado.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -452,6 +453,7 @@ export function createApp(): Express {
   // («X de N» honesta, DL-5; insumo C13). Sellos apoyo_laboral.* SIN PII con
   // rollback (R4/R15). La tabla NACE VACÍA (R15).
   app.use('/api/apoyo-laboral', apoyoLaboralRouter);
+  app.use('/api/mercado', mercadoRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

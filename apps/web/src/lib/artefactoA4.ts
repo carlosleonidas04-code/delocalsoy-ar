@@ -807,6 +807,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'apoyo_laboral.estado', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
   { sello: 'apoyo_laboral.preparador', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
   { sello: 'apoyo_laboral.revision', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
+  { sello: 'mercado.ciclo_declarado', dominio: 'ciclos_pedidos', origen: 'M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)' },
+  { sello: 'mercado.ciclo_estado', dominio: 'ciclos_pedidos', origen: 'M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */

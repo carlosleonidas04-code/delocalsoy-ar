@@ -1720,3 +1720,28 @@ model apoyo_laborales {
   @@index([estado])
   @@map("apoyo_laborales")
 }
+
+// Plataforma Social León XIV — M2-S1 (#503, épica #459): dominio mercado —
+// ciclos_pedido (ADR-062/D22, patrón OFN/Katuma): pedidos POR CICLO
+// (borrador → abierto → cerrado → entregado; cancelado con motivo exigido)
+// con demanda agregada y consolidación logística por subnodo. NO marketplace
+// de stock individual. Sin pagos en v1 (ADR-064). El ciclo lo declara un
+// actor organizacional con sesión (ADR-041); transiciones selladas sin PII
+// (ADR-038/027). Tabla NACE VACÍA (R15).
+model ciclos_pedidos {
+  id                 String   @id @default(cuid())
+  nodo_key           String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key        String?  @map("subnodo_key")
+  nombre             String   @map("nombre") // texto anti-PII (compuerta en la ruta, ADR-027)
+  descripcion        String?  @map("descripcion")
+  estado             String   @default("borrador") @map("estado") // CicloPedidoEstadoSchema — nace 'borrador' (R15)
+  motivo_cancelacion String?  @map("motivo_cancelacion") // exigido al cancelar (ADR-062/D23) — null = sin cancelación (R15)
+  titular_hash       String   @map("titular_hash") // pseudónimo sha32 de quien declara el ciclo — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash               String   @unique @map("hash") // idempotencia sha256 (nombre|nodo|subnodo|titular)
+  created_at         DateTime @default(now()) @map("created_at")
+  updated_at         DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("ciclos_pedidos")
+}
