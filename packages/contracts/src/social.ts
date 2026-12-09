@@ -2084,6 +2084,47 @@ export const FuenteVersionNuevaSchema = z
   .strict();
 export type FuenteVersionNueva = z.infer<typeof FuenteVersionNuevaSchema>;
 
+// ─── M8-S3 (#525, épica #459): respuestas_asistente — grounding + abstención + responsable (ADR-079) ───
+// VALIDADOR DE SALIDA A NIVEL CONTRATO: toda respuesta del asistente EXIGE
+// al menos una cita visible y abrible a una fuente_autorizada versionada
+// (M8-S2); sin ancla → ABSTENCIÓN EXPLÍCITA con derivación visible al
+// referente (estado honesto aplicado a la IA). Humano responsable VISIBLE;
+// consultas sin PII almacenada (compuerta server-side); identidad de
+// herramienta declarada («son herramientas, no personas»).
+
+export const ConsultaAsistenteSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    pregunta: z.string().min(10).max(500),
+  })
+  .strict();
+export type ConsultaAsistente = z.infer<typeof ConsultaAsistenteSchema>;
+
+export const CitaFuenteSchema = z
+  .object({
+    fuente_id: z.string().min(5).max(40),
+    version: z.number().int().min(1),
+    fragmento_ref: z.string().min(3).max(200),
+  })
+  .strict();
+
+export const RespuestaAsistenteSchema = z
+  .object({
+    tipo: z.enum(['respuesta', 'abstencion']),
+    texto: z.string().min(20).max(3000),
+    citas: z.array(CitaFuenteSchema).max(10).optional(),
+    responsable_humano: z.string().min(3).max(80), // humano responsable VISIBLE (ADR-079)
+    derivacion_referente: z.string().max(120).optional(),
+  })
+  .strict()
+  .refine((r) => r.tipo !== 'respuesta' || (Array.isArray(r.citas) && r.citas.length >= 1), {
+    message: 'ADR-079: respuesta sin cita → INVÁLIDA (grounding con citas visibles y abribles)',
+  })
+  .refine((r) => r.tipo !== 'abstencion' || (!r.citas && typeof r.derivacion_referente === 'string' && r.derivacion_referente.length >= 5), {
+    message: 'ADR-079: la abstención es EXPLÍCITA — sin citas y con derivación visible al referente',
+  });
+export type RespuestaAsistente = z.infer<typeof RespuestaAsistenteSchema>;
+
 export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
   {
     clave: 'versiones_indice',

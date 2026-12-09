@@ -2194,3 +2194,30 @@ model fuentes_versiones {
   @@index([fuente_id])
   @@map("fuentes_versiones")
 }
+
+model consultas_asistente {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key")
+  pregunta            String   @map("pregunta") // sin PII: compuerta server-side antes de guardar (ADR-027/Ley 25.326)
+  consultada_por_hash String   @map("consultada_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                String   @unique @map("hash") // idempotencia
+  created_at          DateTime @default(now()) @map("created_at")
+
+  @@index([nodo_key])
+  @@map("consultas_asistente")
+}
+
+model respuestas_asistente {
+  id                   String   @id @default(cuid())
+  consulta_id          String   @unique @map("consulta_id") // UNA salida por consulta (ADR-079)
+  tipo                 String   @map("tipo") // respuesta (EXIGE ≥1 cita) | abstencion (EXIGE derivación, PROHÍBE citas)
+  texto                String   @map("texto") // anti-PII (compuerta en la ruta)
+  citas                Json?    @map("citas") // citas visibles y abribles a fuentes_autorizadas versionadas (C6/C7); null en abstención
+  responsable_humano   String   @map("responsable_humano") // humano responsable VISIBLE (ADR-079)
+  derivacion_referente String?  @map("derivacion_referente") // abstención explícita: derivación visible al referente
+  respondida_por_hash  String   @map("respondida_por_hash") // pseudónimo sha32 — JAMÁS expuesto
+  hash                 String   @unique @map("hash") // idempotencia
+  created_at           DateTime @default(now()) @map("created_at")
+
+  @@map("respuestas_asistente")
+}
