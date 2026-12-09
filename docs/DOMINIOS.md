@@ -1,0 +1,44 @@
+# Índice vivo por dominio
+
+> **Vigencia de esta tabla:** hasta el próximo push a main. main @ `0e3ee529` (openapi 7.79.0).
+
+Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ningún dominio pasa a «producto» (navegación de 5 destinos) sin sus columnas cerradas**. Los paneles bajo `#lab` son lentes metodológicas de lectura, jamás producto.
+
+## Cómo se lee
+
+| Columna | Significa |
+|---|---|
+| Contrato + API | Rutas declaradas en `openapi.json` y montadas en `apps/api` |
+| Test | Suite que ejerce el dominio y pasa en CI |
+| UI vecino | Pantalla montada en la navegación de 5 destinos, NO bajo `#lab` |
+| Dato real | Datos verificados en el piloto, no semillas ni fixtures. `null` ≠ 0 |
+
+## Matriz (v0.1, snapshot manual; la regeneración por CI es el siguiente slice)
+
+| Dominio | Contrato + API | Test | UI vecino | Dato real |
+|---|---|---|---|---|
+| Reportar y ver estado | Sí | Sí | P0 aterrizada (PR #905, main @ `cc0f6f5f`) | Casi vacío (0 reportes reales) |
+| Mapa / subnodos / fuentes | Sí | Sí | Atlas bajo `#mapa` (IT-R1..R6) | Vocabulario; pocos features verificados |
+| Comercios y ofertas (MK-1..4) | Sí | Sí | Panel A2 | Semilla 0 |
+| Social M0–M5 (actores, hogares, referentes, conexiones, cuidados, banco de tiempo, capacidades, empleo con apoyo) | Sí (M5 completo en main, PR #889) | Sí | No (solo libro del auditor `artefactoA4`) | Tablas nacen vacías |
+| Mercado social M2 (ciclos de pedido) | Sí (`/api/mercado`, openapi 7.79.0, PR #909) | Sí (E2E) | No | Tablas nacen vacías |
+| M6 Voluntariado | No (issues #513–#517) | No | No | — |
+| M9 Visibilización | No (issues #508–#512) | No | No | — |
+| M7 Deliberación | No (issues #518–#522) | No | No | — |
+| M8 Asistente con fuentes autorizadas | No (issues #523–#527) | No | No | — |
+| Territorio: patrimonio, corredores, accesibilidad, pedidos formales | Sí | Sí | Parcial (fichas, corredores v0.1) | Anclas verificadas en Iglesia; geometría sensible |
+| Lentes metodológicas (SOST, CUEN, CUENCA, UCI, HQSL, DONUT, MORF, MV, PLAT, clima, zonda, andes, rn150, metro y áreas temáticas) | Doc rector + panel `#lab` | Variable | No debe ser producto | Lectura, no dominio |
+
+## Reglas de la matriz
+
+1. La matriz es un índice, no un roadmap: registra estado, no promesas.
+2. Estados honestos de la casa: `null` ≠ 0; «casi vacío» se declara, no se maquilla.
+3. Un dominio nuevo entra a la navegación de 5 destinos solo con sus columnas cerradas; mientras tanto queda bajo `#lab` o fuera del producto.
+4. La regeneración por CI (script + workflow) es el siguiente slice: los totales de contrato se derivan de `openapi.json`, el estado de UI vecino del montaje en `App.tsx`; «dato real» sigue siendo verificación humana (DH) hasta que exista fuente automatizada. Los workflows son paths de compuerta R9: ese slice requiere ratificación DH expresa.
+5. Este archivo reemplaza a las secciones de «estado» dispersas en README y `ARCHITECTURE_STATE`: esos dos pasan a ser portada de una página + changelog.
+
+## Procedencia
+
+- Mandato DH 2026-12-09 (móvil): índice vivo por dominio como issue + doc en repo, regenerado por CI.
+- Decisiones DH de la misma sesión: seguir el orden ratificado M2→M6→M9→M7→M8 (sin congelamiento de lote social); el subnodo de densidad de enero se decide después del go/no-go del 30/12 (épica #724).
+- Snapshot v0.1 construido y verificado en vivo contra main @ `0e3ee529bb1e7f0ecbb84bd2552aff336dca9adc` (openapi 7.79.0).
