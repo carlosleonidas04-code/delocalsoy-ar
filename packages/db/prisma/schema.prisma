@@ -2129,3 +2129,36 @@ model decisiones_ratif_votos {
   @@index([decision_id])
   @@map("decisiones_ratif_votos")
 }
+
+model capacidades_asistente {
+  id                  String   @id @default(cuid())
+  nodo_key            String   @map("nodo_key")
+  modulo_capacidad    String   @map("modulo_capacidad") // rag_consultas | senales_vacios | lectura_facil (ADR-078 — el asistente NUNCA decide sobre personas)
+  descripcion         String   @map("descripcion") // anti-PII (compuerta en la ruta, ADR-027)
+  estado              String   @default("activa") @map("estado") // activa | pausada
+  motivo_estado       String?  @map("motivo_estado") // apagado VISIBLE con motivo (ADR-081); null = sin apagado
+  mandato_resolucion  String   @map("mandato_resolucion") // resolución numerada del proceso M7 (mandato asambleario, ADR-081)
+  registrada_por_hash String   @map("registrada_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                String   @unique @map("hash") // idempotencia
+  created_at          DateTime @default(now()) @map("created_at")
+  updated_at          DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("capacidades_asistente")
+}
+
+model evaluaciones_capacidad {
+  id                String   @id @default(cuid())
+  capacidad_id      String   @map("capacidad_id")
+  periodo           String   @map("periodo") // AAAA-S1 | AAAA-S2 — evaluación semestral junto a la asamblea (ADR-081)
+  aumenta_acogida   Boolean? @map("aumenta_acogida") // pregunta rectora: ¿aumenta la acogida (M9)? null = sin datos suficientes (honesto, R15); false → pausa server-side
+  nota              String   @map("nota") // anti-PII
+  evaluada_por_hash String   @map("evaluada_por_hash") // pseudónimo sha32 — JAMÁS expuesto
+  hash              String   @unique @map("hash") // idempotencia (una por semestre)
+  created_at        DateTime @default(now()) @map("created_at")
+
+  @@unique([capacidad_id, periodo])
+  @@index([capacidad_id])
+  @@map("evaluaciones_capacidad")
+}
