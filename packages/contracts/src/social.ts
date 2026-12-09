@@ -2002,6 +2002,59 @@ export const InstrumentoGobernanzaSchema = z
   .strict();
 export type InstrumentoGobernanza = z.infer<typeof InstrumentoGobernanzaSchema>;
 
+// ─── M8-S1 (#523, épica #459): capacidades_asistente — activación asamblearia (ADR-081) ───
+// Activación por capacidad con MANDATO ASAMBLEARIO (proceso M7): registro
+// público de capacidades activas del asistente, apagado por módulo visible
+// con motivo, evaluación semestral junto a la asamblea — pregunta rectora:
+// ¿aumenta la acogida (M9)? Si no acoge, se pausa (*M.H.* 154: el acceso al
+// trabajo juzga a la tecnología). El asistente NUNCA decide sobre personas
+// (ADR-078): las capacidades v1 son solo las tres de ADR-078.
+
+export const MODULOS_CAPACIDAD_ASISTENTE = ['rag_consultas', 'senales_vacios', 'lectura_facil'] as const;
+
+export const CapacidadAsistenteAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    modulo_capacidad: z.enum(MODULOS_CAPACIDAD_ASISTENTE),
+    descripcion: z.string().min(20).max(1000),
+    mandato_asambleario: z
+      .object({
+        resolucion_numero: z.string().min(3).max(40),
+      })
+      .strict(),
+  })
+  .strict();
+export type CapacidadAsistenteAlta = z.infer<typeof CapacidadAsistenteAltaSchema>;
+
+export const CapacidadEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['activa', 'pausada']),
+    motivo: z.string().max(1000).optional(),
+    mandato_asambleario: z
+      .object({
+        resolucion_numero: z.string().min(3).max(40),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'pausada' || (typeof c.motivo === 'string' && c.motivo.length >= 10), {
+    message: 'ADR-081: el apagado es VISIBLE — el motivo es obligatorio',
+  })
+  .refine((c) => c.estado !== 'activa' || typeof c.mandato_asambleario === 'object', {
+    message: 'ADR-081: reactivar una capacidad EXIGE mandato asambleario nuevo',
+  });
+export type CapacidadEstadoCambio = z.infer<typeof CapacidadEstadoCambioSchema>;
+
+export const EvaluacionCapacidadSchema = z
+  .object({
+    periodo: z.string().regex(/^\d{4}-S[12]$/, 'periodo AAAA-S1 | AAAA-S2'),
+    aumenta_acogida: z.boolean().nullable(), // null = sin datos suficientes (honesto, R15)
+    nota: z.string().min(10).max(2000),
+  })
+  .strict();
+export type EvaluacionCapacidad = z.infer<typeof EvaluacionCapacidadSchema>;
+
 export const ALCANCE_GOBERNANZA_V1: readonly InstrumentoGobernanza[] = [
   {
     clave: 'versiones_indice',
