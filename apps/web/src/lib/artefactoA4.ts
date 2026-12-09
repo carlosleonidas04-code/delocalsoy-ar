@@ -830,6 +830,10 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'visibilizacion.informe_publicado', dominio: 'informes_visibilizacion', origen: 'M9-S2 (#509, épica #459 Plataforma Social León XIV — ADR-067)' },
   { sello: 'asamblea.sesion_abierta', dominio: 'asamblea_metrica_sesiones', origen: 'M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)' },
   { sello: 'asamblea.sesion_estado', dominio: 'asamblea_metrica_sesiones', origen: 'M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)' },
+{ sello: 'participacion.proceso_abierto', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
+{ sello: 'participacion.afirmacion_agregada', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
+{ sello: 'participacion.voto_emitido', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
+{ sello: 'participacion.proceso_estado', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
 ];
 
 /** Parser local del sello (mismo patrón que los parsers A4). */
