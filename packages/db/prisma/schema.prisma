@@ -1769,3 +1769,39 @@ model mercado_pedidos {
   @@index([estado])
   @@map("mercado_pedidos")
 }
+
+model mercado_anclas {
+  id                      String   @id @default(cuid())
+  nodo_key                String   @map("nodo_key") // capital | caucete | iglesia
+  subnodo_key             String?  @map("subnodo_key")
+  titulo                  String   @map("titulo") // texto anti-PII (compuerta en la ruta, ADR-027)
+  descripcion             String?  @map("descripcion")
+  plazo_fecha             String   @map("plazo_fecha") // AAAA-MM-DD: la demanda institucional se publica con plazo (ADR-063)
+  referencia_externa      String?  @map("referencia_externa") // C15: institución federada externa (municipio, escuela, hospital, Cottolengo) — texto declarado, sin FK
+  estado                  String   @default("publicada") @map("estado") // MercadoAnclaEstadoSchema — nace 'publicada' (R15)
+  respuesta_adjudicada_id String?  @map("respuesta_adjudicada_id") // adjudicación humana bilateral (ADR-063) — null = sin adjudicar (honesto)
+  motivo_cancelacion      String?  @map("motivo_cancelacion") // exigido al cancelar (D23: la deuda se declara) — null = sin cancelación
+  publicador_hash         String   @map("publicador_hash") // pseudónimo sha32 de la institución (actor organizacional ADR-041) — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash                    String   @unique @map("hash") // idempotencia sha256 (nodo|titulo|plazo|publicador)
+  created_at              DateTime @default(now()) @map("created_at")
+  updated_at              DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("mercado_anclas")
+}
+
+model mercado_anclas_respuestas {
+  id               String   @id @default(cuid())
+  ancla_id         String   @map("ancla_id") // ancla respondida — sin FK dura, coherencia en la ruta
+  nodo_key         String   @map("nodo_key") // denormalizado del ancla
+  propuesta        String   @map("propuesta") // texto anti-PII (compuerta en la ruta, ADR-027)
+  respondedor_hash String   @map("respondedor_hash") // pseudónimo sha32 del emprendimiento federado — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash             String   @unique @map("hash") // idempotencia sha256 (ancla|respondedor): una respuesta por respondedor
+  created_at       DateTime @default(now()) @map("created_at")
+  updated_at       DateTime @updatedAt @map("updated_at")
+
+  @@index([ancla_id])
+  @@index([nodo_key])
+  @@map("mercado_anclas_respuestas")
+}
