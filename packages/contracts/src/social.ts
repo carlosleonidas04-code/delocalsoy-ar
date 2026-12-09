@@ -1398,3 +1398,90 @@ export type MercadoSelloEssAlta = z.infer<typeof MercadoSelloEssAltaSchema>;
 export type MercadoSelloEssEstadoCambio = z.infer<typeof MercadoSelloEssEstadoCambioSchema>;
 export type MercadoSelloEssRow = z.infer<typeof MercadoSelloEssRowSchema>;
 export type MercadoSelloEssCatalogoResponse = z.infer<typeof MercadoSelloEssCatalogoResponseSchema>;
+
+
+// ─── M6-S1 (#513, épica #459): dominio voluntariado unificado al ledger M3 (ADR-070/071) ───
+// Una sola economía de reciprocidad, SIN voluntariado paralelo: toda acción
+// acredita como trabajo_comunitario validado por referente. Las organizaciones
+// publican convocatorias como actores sociales (ADR-041) con cupo y LISTA DE
+// ESPERA VISIBLE (la demanda insatisfecha es señal, no fracaso). ADR-071:
+// sin aceptación versionada de la base común (Ley 25.855) NO hay participación
+// — la postulación la exige a nivel contrato. C14: el trabajo acreditado es
+// insumo del ledger M3. Tablas NACEN VACÍAS (R15).
+
+export const BASE_COMUN_VERSION = 'L25.855-ABC-v1';
+
+export const VoluntariadoConvocatoriaEstadoSchema = z.enum(['publicada', 'cerrada']);
+
+export const VoluntariadoConvocatoriaAltaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    organizacion_nombre: z.string().min(2).max(120),
+    titulo: z.string().min(2).max(120),
+    descripcion: z.string().max(1000).optional(),
+    cupo: z.number().int().min(1).max(500),
+    plazo_fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'plazo en formato AAAA-MM-DD').optional(),
+  })
+  .strict();
+
+export const VoluntariadoPostulacionSchema = z
+  .object({
+    mensaje: z.string().max(500).optional(),
+    acepto_base_comun: z.literal(true, {
+      message: 'ADR-071/Ley 25.855: sin aceptación versionada de la base común NO hay participación',
+    }),
+  })
+  .strict();
+
+export const VoluntariadoPostulacionEstadoCambioSchema = z
+  .object({
+    estado: z.enum(['aceptada', 'rechazada', 'acreditada']),
+    motivo: z.string().min(5).max(500).optional(),
+    referente: z.string().min(2).max(120).optional(),
+  })
+  .strict()
+  .refine((c) => c.estado !== 'acreditada' || typeof c.referente === 'string', {
+    message: 'ADR-070: toda acción acredita como trabajo_comunitario VALIDADO POR REFERENTE (declarar quién valida)',
+  });
+
+export const VoluntariadoConvocatoriaRowSchema = z.object({
+  id: z.string(),
+  nodo_key: ActorSocialNodoSchema,
+  subnodo_key: z.string().nullable(),
+  organizacion_nombre: z.string(),
+  titulo: z.string(),
+  descripcion: z.string().nullable(),
+  cupo: z.number(),
+  plazo_fecha: z.string().nullable(),
+  estado: VoluntariadoConvocatoriaEstadoSchema,
+  postulaciones: z.number(),
+  aceptados: z.number(),
+  en_espera: z.number(), // lista de espera VISIBLE: la demanda insatisfecha es señal (C13)
+  created_at: z.string(),
+});
+
+export const VoluntariadoCatalogoResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    convocatorias: z.array(VoluntariadoConvocatoriaRowSchema),
+    por_nodo: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        total: z.number(),
+        abiertas: z.number(),
+        cupos: z.number(),
+        en_espera: z.number(),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type VoluntariadoConvocatoriaEstado = z.infer<typeof VoluntariadoConvocatoriaEstadoSchema>;
+export type VoluntariadoConvocatoriaAlta = z.infer<typeof VoluntariadoConvocatoriaAltaSchema>;
+export type VoluntariadoPostulacion = z.infer<typeof VoluntariadoPostulacionSchema>;
+export type VoluntariadoPostulacionEstadoCambio = z.infer<typeof VoluntariadoPostulacionEstadoCambioSchema>;
+export type VoluntariadoConvocatoriaRow = z.infer<typeof VoluntariadoConvocatoriaRowSchema>;
+export type VoluntariadoCatalogoResponse = z.infer<typeof VoluntariadoCatalogoResponseSchema>;

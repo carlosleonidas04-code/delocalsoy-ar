@@ -38,6 +38,7 @@ import tallerTransitoRouter from './routes/tallerTransito.js';
 import destrezasRouter from './routes/destrezas.js';
 import apoyoLaboralRouter from './routes/apoyoLaboral.js';
 import mercadoRouter from './routes/mercado.js';
+import voluntariadoRouter from './routes/voluntariado.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';
@@ -454,6 +455,12 @@ export function createApp(): Express {
   // rollback (R4/R15). La tabla NACE VACÍA (R15).
   app.use('/api/apoyo-laboral', apoyoLaboralRouter);
   app.use('/api/mercado', mercadoRouter);
+
+  // M6-S1 #513 (épica #459): voluntariado unificado al ledger M3 (ADR-070/071) —
+  // convocatorias con cupo y lista de espera VISIBLE (demanda insatisfecha como
+  // señal, C13/C12); toda acción acredita trabajo_comunitario validado por
+  // referente (C14); sin base común versionada no hay participación (ADR-071).
+  app.use('/api/voluntariado', voluntariadoRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).

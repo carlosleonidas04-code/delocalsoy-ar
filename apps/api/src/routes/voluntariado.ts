@@ -1,0 +1,339 @@
+import { Router, type Request, type Response } from 'express';
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import { prisma } from '@delocalsoy/db';
+import {
+  VoluntariadoConvocatoriaAltaSchema,
+  VoluntariadoPostulacionSchema,
+  VoluntariadoPostulacionEstadoCambioSchema,
+  BASE_COMUN_VERSION,
+} from '@delocalsoy/contracts';
+import { requireJwt } from '../lib/auth.js';
+import { detectaPII } from '../lib/anti-pii.js';
+import { xaddEventReference } from '@delocalsoy/redis';
+
+/**
+ * Plataforma Social León XIV — M6-S1 (#513, épica #459): dominio voluntariado
+ * unificado al ledger M3 (ADR-070/071).
+ *
+ * POST /api/voluntariado/convocatorias           — la organización publica la
+ *   convocatoria como actor social (ADR-041: JAMÁS persona); cupo obligatorio;
+ *   nace 'publicada' (R15); sello voluntariado.convocatoria_publicada.
+ * POST /api/voluntariado/convocatorias/:id/postulaciones — la persona se
+ *   postula con sesión; ADR-071: sin aceptación versionada de la base común
+ *   NO hay participación (refine a nivel contrato); una postulación por
+ *   persona por convocatoria (idempotencia); sello
+ *   voluntariado.postulacion_recibida.
+ * PATCH /api/voluntariado/convocatorias/:id/postulaciones/:pid — SOLO quien
+ *   publicó; matriz CERRADA: postulada → aceptada/rechazada; aceptada →
+ *   acreditada; el cupo es tope duro de aceptadas (409 'cupo completo': la
+ *   postulación queda en lista de espera VISIBLE); acreditada EXIGE referente
+ *   (ADR-070: toda acción acredita como trabajo_comunitario validado por
+ *   referente — C14 ledger M3); sellos voluntariado.postulacion_estado y
+ *   voluntariado.trabajo_acreditado SIN PII.
+ * GET /api/voluntariado/convocatorias            — catálogo público honesto:
+ *   cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda
+ *   insatisfecha es señal, C13/C12); sin hashes; el 0 es dato honesto (DL-5).
+ *
+ * Anti-PII sin eco (ADR-027). Tablas NACEN VACÍAS (R15). C12: acreditar
+ * trabajo comunitario DISTINGUE, no habilita ninguna puerta.
+ */
+
+const router: Router = Router();
+
+// Matriz CERRADA de la postulación (ADR-070).
+const TRANSICIONES_POSTULACION: Record<string, string[]> = {
+  postulada: ['aceptada', 'rechazada'],
+  aceptada: ['acreditada'],
+  rechazada: [],
+  acreditada: [],
+};
+
+type ConvocatoriaRow = {
+  id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  organizacion_nombre: string;
+  titulo: string;
+  descripcion: string | null;
+  cupo: number;
+  plazo_fecha: string | null;
+  estado: string;
+  created_at: Date;
+};
+
+type PostulacionRow = {
+  id: string;
+  convocatoria_id: string;
+  estado: string;
+  referente: string | null;
+};
+
+function seudonimo(usuarioId: string): string {
+  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
+}
+
+async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
+  const occurredAt = new Date();
+  const event = await prisma.events_raw.create({
+    data: {
+      type: tipoSello,
+      payload: payloadSello as object,
+      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
+      occurred_at: occurredAt,
+    },
+  });
+  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
+}
+
+// POST /convocatorias — alta de la convocatoria (organización con sesión).
+router.post('/convocatorias', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoConvocatoriaAltaSchema>;
+  try {
+    parsed = VoluntariadoConvocatoriaAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+    const hash = createHash('sha256')
+      .update(
+        'social.convocatoria|' +
+          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, cupo: parsed.cupo }) +
+          '|' +
+          publicador,
+      )
+      .digest('hex');
+
+    const convocatoria = await prisma.voluntariado_convocatorias.create({
+      data: {
+        nodo_key: parsed.nodo_key,
+        subnodo_key: parsed.subnodo_key ?? null,
+        organizacion_nombre: parsed.organizacion_nombre,
+        titulo: parsed.titulo,
+        descripcion: parsed.descripcion ?? null,
+        cupo: parsed.cupo,
+        plazo_fecha: parsed.plazo_fecha ?? null,
+        estado: 'publicada',
+        publicador_hash: publicador,
+        hash,
+      },
+    });
+
+    await sellar('voluntariado.convocatoria_publicada', { convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, cupo: convocatoria.cupo, estado: convocatoria.estado });
+
+    res.status(201).json({ success: true, data: { id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, organizacion_nombre: convocatoria.organizacion_nombre, titulo: convocatoria.titulo, descripcion: convocatoria.descripcion, cupo: convocatoria.cupo, plazo_fecha: convocatoria.plazo_fecha, estado: convocatoria.estado, postulaciones: 0, aceptados: 0, en_espera: 0, created_at: convocatoria.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'la convocatoria ya está publicada (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// POST /convocatorias/:id/postulaciones — la persona se postula (con sesión).
+router.post('/convocatorias/:id/postulaciones', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoPostulacionSchema>;
+  try {
+    parsed = VoluntariadoPostulacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const postulante = seudonimo(session.id);
+
+    const convocatoria = await prisma.voluntariado_convocatorias.findUnique({ where: { id: req.params.id } });
+    if (convocatoria === null) {
+      res.status(404).json({ success: false, error: 'convocatoria no encontrada' });
+      return;
+    }
+    if (convocatoria.estado !== 'publicada') {
+      res.status(409).json({ success: false, error: 'la convocatoria no está publicada: no recibe postulaciones' });
+      return;
+    }
+
+    const hash = createHash('sha256').update('social.postulacion|' + convocatoria.id + '|' + postulante).digest('hex');
+
+    const postulacion = await prisma.voluntariado_postulaciones.create({
+      data: {
+        convocatoria_id: convocatoria.id,
+        nodo_key: convocatoria.nodo_key,
+        mensaje: parsed.mensaje ?? null,
+        base_comun_version: BASE_COMUN_VERSION,
+        estado: 'postulada',
+        postulante_hash: postulante,
+        hash,
+      },
+    });
+
+    await sellar('voluntariado.postulacion_recibida', { convocatoria_id: convocatoria.id, postulacion_id: postulacion.id, nodo_key: convocatoria.nodo_key, base_comun_version: BASE_COMUN_VERSION });
+
+    res.status(201).json({ success: true, data: { id: postulacion.id, convocatoria_id: convocatoria.id, estado: postulacion.estado, base_comun_version: postulacion.base_comun_version, created_at: postulacion.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'ya te postulaste a esta convocatoria (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /convocatorias/:id/postulaciones/:pid — SOLO quien publicó; cupo tope
+// duro de aceptadas; acreditada exige referente (ADR-070, C14 ledger M3).
+router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoPostulacionEstadoCambioSchema>;
+  try {
+    parsed = VoluntariadoPostulacionEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+
+    const convocatoria = await prisma.voluntariado_convocatorias.findUnique({ where: { id: req.params.id } });
+    if (convocatoria === null) {
+      res.status(404).json({ success: false, error: 'convocatoria no encontrada' });
+      return;
+    }
+    if (convocatoria.publicador_hash !== publicador) {
+      res.status(403).json({ success: false, error: 'solo quien publicó la convocatoria resuelve sus postulaciones' });
+      return;
+    }
+    const postulacion = await prisma.voluntariado_postulaciones.findUnique({ where: { id: req.params.pid } });
+    if (postulacion === null || postulacion.convocatoria_id !== convocatoria.id) {
+      res.status(404).json({ success: false, error: 'postulación no encontrada en esta convocatoria' });
+      return;
+    }
+    const permitidas = TRANSICIONES_POSTULACION[postulacion.estado] ?? [];
+    if (!permitidas.includes(parsed.estado)) {
+      res.status(409).json({ success: false, error: 'transición no permitida desde ' + postulacion.estado });
+      return;
+    }
+    if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
+      const ocupadas = await prisma.voluntariado_postulaciones.count({ where: { convocatoria_id: convocatoria.id, estado: { in: ['aceptada', 'acreditada'] }, id: { not: postulacion.id } } });
+      if (ocupadas >= convocatoria.cupo) {
+        res.status(409).json({ success: false, error: 'cupo completo: la postulación queda en lista de espera (demanda insatisfecha visible)' });
+        return;
+      }
+    }
+
+    const actualizado = await prisma.voluntariado_postulaciones.update({
+      where: { id: postulacion.id },
+      data: {
+        estado: parsed.estado,
+        referente: parsed.estado === 'acreditada' ? (parsed.referente ?? null) : postulacion.referente,
+        motivo_resolucion: parsed.estado === 'rechazada' ? (parsed.motivo ?? null) : null,
+      },
+    });
+
+    await sellar('voluntariado.postulacion_estado', { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, motivo: parsed.estado === 'rechazada' ? actualizado.motivo_resolucion : null });
+
+    if (parsed.estado === 'acreditada') {
+      await sellar('voluntariado.trabajo_acreditado', { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, tipo: 'trabajo_comunitario' });
+    }
+
+    res.status(200).json({ success: true, data: { id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, referente: actualizado.referente, motivo_resolucion: actualizado.motivo_resolucion } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /convocatorias — catálogo público honesto con la lista de espera VISIBLE.
+router.get('/convocatorias', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.voluntariado_convocatorias.findMany({ orderBy: { created_at: 'asc' } });
+    const postulaciones = await prisma.voluntariado_postulaciones.findMany({ select: { convocatoria_id: true, estado: true } });
+
+    const porConvocatoria = new Map<string, { total: number; aceptados: number }>();
+    for (const p of postulaciones) {
+      const acc = porConvocatoria.get(p.convocatoria_id) ?? { total: 0, aceptados: 0 };
+      acc.total += 1;
+      if (p.estado === 'aceptada' || p.estado === 'acreditada') acc.aceptados += 1;
+      porConvocatoria.set(p.convocatoria_id, acc);
+    }
+
+    const porNodo = new Map<string, Map<string, number>>();
+    const datos = filas.map((f: any) => {
+      const c = porConvocatoria.get(f.id) ?? { total: 0, aceptados: 0 };
+      const enEspera = c.total - c.aceptados;
+      const estados = porNodo.get(f.nodo_key) ?? new Map<string, number>();
+      estados.set(f.estado, (estados.get(f.estado) ?? 0) + 1);
+      estados.set('en_espera', (estados.get('en_espera') ?? 0) + enEspera);
+      estados.set('cupos', (estados.get('cupos') ?? 0) + f.cupo);
+      porNodo.set(f.nodo_key, estados);
+      return {
+        id: f.id,
+        nodo_key: f.nodo_key,
+        subnodo_key: f.subnodo_key,
+        organizacion_nombre: f.organizacion_nombre,
+        titulo: f.titulo,
+        descripcion: f.descripcion,
+        cupo: f.cupo,
+        plazo_fecha: f.plazo_fecha,
+        estado: f.estado,
+        postulaciones: c.total,
+        aceptados: c.aceptados,
+        en_espera: enEspera,
+        created_at: f.created_at.toISOString(),
+        // publicador_hash y hash JAMÁS se exponen (Ley 25.326/ECO-1).
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        convocatorias: datos,
+        por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
+          nodo_key,
+          total: Array.from(estados.entries()).filter(([k]) => k !== 'en_espera' && k !== 'cupos').reduce((a, b) => a + b[1], 0),
+          abiertas: estados.get('publicada') ?? 0,
+          cupos: estados.get('cupos') ?? 0,
+          en_espera: estados.get('en_espera') ?? 0,
+        })),
+        regla: 'ADR-070: voluntariado unificado al ledger M3 — toda acción acredita como trabajo_comunitario validado por referente (una sola economía de reciprocidad, sin voluntariado paralelo); organizaciones publican convocatorias como actores sociales (ADR-041)',
+        cautela: 'Cupo tope duro de aceptadas: lo que no entra queda en LISTA DE ESPERA VISIBLE — la demanda insatisfecha es señal, no fracaso (C13/C12). ADR-071: sin aceptación versionada de la base común (Ley 25.855) no hay participación. El 0 es dato honesto (DL-5/R15).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+export default router;
