@@ -1745,3 +1745,27 @@ model ciclos_pedidos {
   @@index([estado])
   @@map("ciclos_pedidos")
 }
+
+model mercado_pedidos {
+  id                    String   @id @default(cuid())
+  ciclo_id              String   @map("ciclo_id") // ciclo del pedido (ADR-062: pedidos POR CICLO) — sin FK dura, coherencia en la ruta
+  nodo_key              String   @map("nodo_key") // denormalizado del ciclo (lectura pública sin join de personas)
+  subnodo_key           String?  @map("subnodo_key")
+  titulo                String   @map("titulo") // texto anti-PII (compuerta en la ruta, ADR-027)
+  descripcion           String?  @map("descripcion")
+  modo                  String   @map("modo") // monetaria | mixta (ADR-062) — mixta liquida horas M3 (C14)
+  precio_declarado      String?  @map("precio_declarado") // lo declara quien produce; JAMÁS sugerido ni comparado (R5/ADR-036)
+  horas_comprometidas   Int?     @map("horas_comprometidas") // solo mixta: horas M3 (C14); sin conversión a dinero (ADR-054)
+  estado                String   @default("declarado") @map("estado") // MercadoPedidoEstadoSchema — nace 'declarado' (R15)
+  motivo_cancelacion    String?  @map("motivo_cancelacion") // exigido al cancelar (ADR-062/D23) — null = sin cancelación (R15)
+  evidencia_liquidacion String?  @map("evidencia_liquidacion") // exigida al entregar: liquidación EXTERNA declarada, sin pagos (ADR-064)
+  productor_hash        String   @map("productor_hash") // pseudónimo sha32 de quien declara el pedido — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  hash                  String   @unique @map("hash") // idempotencia sha256 (ciclo|titulo|productor)
+  created_at            DateTime @default(now()) @map("created_at")
+  updated_at            DateTime @updatedAt @map("updated_at")
+
+  @@index([ciclo_id])
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("mercado_pedidos")
+}

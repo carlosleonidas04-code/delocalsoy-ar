@@ -2,7 +2,12 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { CicloPedidoAltaSchema, CicloPedidoEstadoCambioSchema } from '@delocalsoy/contracts';
+import {
+  CicloPedidoAltaSchema,
+  CicloPedidoEstadoCambioSchema,
+  MercadoPedidoAltaSchema,
+  MercadoPedidoEstadoCambioSchema,
+} from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { xaddEventReference } from '@delocalsoy/redis';
@@ -230,6 +235,225 @@ router.get('/ciclos', async (_req: Request, res: Response) => {
         })),
         regla: 'ADR-062/D22: pedidos por ciclo con demanda agregada y consolidación logística por subnodo; NO es marketplace de stock individual',
         cautela: 'Sin pagos en v1 (ADR-064): la plataforma registra el intercambio, jamás interpone financiera. Ciclos nacen borrador (R15) y el 0 es dato honesto (DL-5).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// ─── M2-S2 (#504, épica #459): pedidos del ciclo (ADR-062/064) ──────────────
+// Quien produce declara su pedido dentro de un ciclo ABIERTO. modo
+// monetaria|mixta — mixta liquida horas M3 (C14); el precio lo declara quien
+// produce (JAMÁS sugerido ni comparado: sin orden por precio, R5/ADR-036);
+// sin pagos en v1 (ADR-064): la entrega se registra con evidencia de
+// liquidación EXTERNA; sin comisión ni fees. Anti-PII sin eco (ADR-027).
+
+type PedidoRow = {
+  id: string;
+  ciclo_id: string;
+  nodo_key: string;
+  subnodo_key: string | null;
+  titulo: string;
+  descripcion: string | null;
+  modo: string;
+  precio_declarado: string | null;
+  horas_comprometidas: number | null;
+  estado: string;
+  motivo_cancelacion: string | null;
+  evidencia_liquidacion: string | null;
+  created_at: Date;
+};
+
+function filaPublicaPedido(p: PedidoRow) {
+  return {
+    id: p.id,
+    ciclo_id: p.ciclo_id,
+    nodo_key: p.nodo_key,
+    subnodo_key: p.subnodo_key,
+    titulo: p.titulo,
+    descripcion: p.descripcion,
+    modo: p.modo,
+    precio_declarado: p.precio_declarado,
+    horas_comprometidas: p.horas_comprometidas,
+    estado: p.estado,
+    motivo_cancelacion: p.motivo_cancelacion,
+    evidencia_liquidacion: p.evidencia_liquidacion,
+    created_at: p.created_at.toISOString(),
+    // productor_hash y hash JAMÁS se exponen (Ley 25.326/ECO-1).
+  };
+}
+
+// Matriz CERRADA del pedido: declarado → confirmado → entregado;
+// 'cancelado' con motivo (desde declarado o confirmado) — jamás una tercera vía.
+const TRANSICIONES_PEDIDO: Record<string, string[]> = {
+  declarado: ['confirmado', 'cancelado'],
+  confirmado: ['entregado', 'cancelado'],
+  entregado: [],
+  cancelado: [],
+};
+
+// POST /pedidos — alta del pedido (quien produce, con sesión).
+// Idempotencia por hash (ciclo|titulo|productor). Solo ciclos ABIERTOS.
+router.post('/pedidos', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoPedidoAltaSchema>;
+  try {
+    parsed = MercadoPedidoAltaSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const productor = seudonimo(session.id);
+
+    const ciclo = await prisma.ciclos_pedidos.findUnique({ where: { id: parsed.ciclo_id } });
+    if (ciclo === null) {
+      res.status(404).json({ success: false, error: 'ciclo no encontrado' });
+      return;
+    }
+    if (ciclo.estado !== 'abierto') {
+      res.status(409).json({ success: false, error: 'el ciclo no está abierto: los pedidos se declaran en ciclos abiertos' });
+      return;
+    }
+
+    const hash = createHash('sha256')
+      .update(
+        'social.pedido_mercado|' +
+          JSON.stringify({
+            ciclo_id: parsed.ciclo_id,
+            titulo: parsed.titulo,
+            modo: parsed.modo,
+          }) +
+          '|' +
+          productor,
+      )
+      .digest('hex');
+
+    const pedido = await prisma.mercado_pedidos.create({
+      data: {
+        ciclo_id: ciclo.id,
+        nodo_key: ciclo.nodo_key,
+        subnodo_key: ciclo.subnodo_key,
+        titulo: parsed.titulo,
+        descripcion: parsed.descripcion ?? null,
+        modo: parsed.modo,
+        precio_declarado: parsed.precio_declarado ?? null,
+        horas_comprometidas: parsed.horas_comprometidas ?? null,
+        estado: 'declarado',
+        productor_hash: productor,
+        hash,
+      },
+    });
+
+    await sellar('mercado.pedido_declarado', { pedido_id: pedido.id, ciclo_id: ciclo.id, nodo_key: pedido.nodo_key, subnodo_key: pedido.subnodo_key, modo: pedido.modo, estado: pedido.estado });
+
+    res.status(201).json({ success: true, data: filaPublicaPedido(pedido as unknown as PedidoRow) });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'el pedido ya está declarado (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /pedidos/:id/estado — transición de la matriz CERRADA (solo quien
+// declaró el pedido; 'cancelado' exige motivo D23; 'entregado' exige
+// evidencia de liquidación externa — ADR-064, sin pagos).
+router.patch('/pedidos/:id/estado', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof MercadoPedidoEstadoCambioSchema>;
+  try {
+    parsed = MercadoPedidoEstadoCambioSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+
+  try {
+    const session = res.locals.usuario as { id: string };
+    const productor = seudonimo(session.id);
+
+    const pedido = await prisma.mercado_pedidos.findUnique({ where: { id: req.params.id } });
+    if (pedido === null) {
+      res.status(404).json({ success: false, error: 'pedido no encontrado' });
+      return;
+    }
+    if (pedido.productor_hash !== productor) {
+      res.status(403).json({ success: false, error: 'solo quien declaró el pedido puede mover su estado' });
+      return;
+    }
+    const permitidas = TRANSICIONES_PEDIDO[pedido.estado] ?? [];
+    if (!permitidas.includes(parsed.estado)) {
+      res.status(409).json({ success: false, error: 'transición no permitida desde ' + pedido.estado });
+      return;
+    }
+
+    const actualizado = await prisma.mercado_pedidos.update({
+      where: { id: pedido.id },
+      data: {
+        estado: parsed.estado,
+        motivo_cancelacion: parsed.estado === 'cancelado' ? (parsed.motivo ?? null) : null,
+        evidencia_liquidacion: parsed.estado === 'entregado' ? (parsed.evidencia_liquidacion ?? null) : null,
+      },
+    });
+
+    await sellar('mercado.pedido_estado', { pedido_id: actualizado.id, ciclo_id: actualizado.ciclo_id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null });
+
+    res.status(200).json({ success: true, data: filaPublicaPedido(actualizado as unknown as PedidoRow) });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /pedidos — catálogo público honesto (sin hashes) + resumen por ciclo.
+// Recursos, no personas: sin gate k≥5 (precedente ciclos) y el 0 es dato
+// honesto (DL-5/R15). Orden de aparición por created_at, JAMÁS orden por
+// precio (R5/ADR-036: el precio se declara, nunca se compara).
+router.get('/pedidos', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.mercado_pedidos.findMany({ orderBy: { created_at: 'asc' } });
+
+    const porCiclo = new Map<string, Map<string, number>>();
+    const nodoDeCiclo = new Map<string, string | null>();
+    for (const f of filas) {
+      const estados = porCiclo.get(f.ciclo_id) ?? new Map<string, number>();
+      estados.set(f.estado, (estados.get(f.estado) ?? 0) + 1);
+      porCiclo.set(f.ciclo_id, estados);
+      nodoDeCiclo.set(f.ciclo_id, f.nodo_key);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        pedidos: filas.map((f: any) => filaPublicaPedido(f as PedidoRow)),
+        por_ciclo: Array.from(porCiclo.entries()).map(([ciclo_id, estados]) => ({
+          ciclo_id,
+          nodo_key: nodoDeCiclo.get(ciclo_id) ?? null,
+          total: Array.from(estados.values()).reduce((a, b) => a + b, 0),
+          por_estado: Object.fromEntries(estados.entries()),
+        })),
+        regla: 'ADR-062: pedido por ciclo declarado por quien produce; modo monetaria|mixta (mixta liquida horas M3, C14); el precio lo declara quien produce, nunca se sugiere ni se compara',
+        cautela: 'Sin pagos en v1 (ADR-064): la entrega se registra con evidencia de liquidación externa; sin comisión ni fees. Pedidos nacen declarados (R15) y el 0 es dato honesto (DL-5).',
       },
     });
   } catch (error) {
