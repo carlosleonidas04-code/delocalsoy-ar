@@ -7,9 +7,12 @@ import {
   VoluntariadoPostulacionSchema,
   VoluntariadoPostulacionEstadoCambioSchema,
   VoluntariadoAbcAceptacionSchema,
+  VoluntariadoSostenRevisionSchema,
   BASE_COMUN_VERSION,
   ABC_VERSION_VIGENTE,
   ABC_TEXTO_V1,
+  VOLUNTARIADO_TOPE_ACTIVAS,
+  REVISION_SOSTEN_DIAS,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -41,6 +44,10 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *   aceptación versionada POR convocatoria (consentimiento granular);
  *   idempotencia; sello voluntariado.abc_aceptado. La POSTULACIÓN exige esa
  *   aceptación registrada: sin ella NO hay participación (refuerzo server-side).
+ * PATCH /api/voluntariado/convocatorias/:id/postulaciones/:pid/sosten — revisión
+ *   de sosten cada 30 días (patrón M4): continua | pausa_activa SIN penalización
+ *   | finaliza con motivo; tope de convocatorias activas por persona (default 2);
+ *   reconocimiento no competitivo (ADR-072, M6-S3 #515).
  * GET /api/voluntariado/convocatorias            — catálogo público honesto:
  *   cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda
  *   insatisfecha es señal, C13/C12); sin hashes; el 0 es dato honesto (DL-5).
@@ -78,6 +85,14 @@ type PostulacionRow = {
   estado: string;
   referente: string | null;
 };
+
+function fechaIso(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+function fechaMasDias(d: Date, dias: number): string {
+  return fechaIso(new Date(d.getTime() + dias * 24 * 60 * 60 * 1000));
+}
 
 function seudonimo(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
@@ -273,6 +288,21 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
       }
     }
 
+    // M6-S3 #515 (ADR-072): tope de convocatorias activas por persona (default 2).
+    if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
+      const convocatoriasPublicadas = await prisma.voluntariado_convocatorias.findMany({ where: { estado: 'publicada' }, select: { id: true } });
+      const idsPublicadas = new Set(convocatoriasPublicadas.map((c: { id: string }) => c.id));
+      const activas = await prisma.voluntariado_postulaciones.findMany({
+        where: { postulante_hash: postulacion.postulante_hash, estado: { in: ['aceptada', 'acreditada'] } },
+        select: { id: true, convocatoria_id: true },
+      });
+      const activasOtras = activas.filter((a: { id: string; convocatoria_id: string }) => a.id !== postulacion.id && idsPublicadas.has(a.convocatoria_id));
+      if (activasOtras.length >= VOLUNTARIADO_TOPE_ACTIVAS) {
+        res.status(409).json({ success: false, error: 'tope de compromiso activo alcanzado (' + VOLUNTARIADO_TOPE_ACTIVAS + ' convocatorias activas): el cuidado de quien participa importa (ADR-072). Puede ponerse en pausa_activa sin penalización o finalizar un compromiso.' });
+        return;
+      }
+    }
+
     const actualizado = await prisma.voluntariado_postulaciones.update({
       where: { id: postulacion.id },
       data: {
@@ -286,6 +316,16 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
 
     if (parsed.estado === 'acreditada') {
       await sellar('voluntariado.trabajo_acreditado', { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, tipo: 'trabajo_comunitario' });
+      // M6-S3 #515 (ADR-072): revisiones_sosten cada 30 días (patrón M4) — nace al acreditar
+      await prisma.voluntariado_revisiones_sosten.create({
+        data: {
+          postulacion_id: actualizado.id,
+          resultado: 'continua',
+          realizada_por_hash: publicador,
+          proxima_revision_fecha: fechaMasDias(new Date(), REVISION_SOSTEN_DIAS),
+          hash: createHash('sha256').update('social.sosten|' + actualizado.id + '|' + fechaIso(new Date()) + '|continua').digest('hex'),
+        },
+      });
     }
 
     res.status(200).json({ success: true, data: { id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, referente: actualizado.referente, motivo_resolucion: actualizado.motivo_resolucion } });
@@ -410,6 +450,79 @@ router.post('/convocatorias/:id/abc', requireJwt, async (req: Request, res: Resp
   } catch (error: any) {
     if (error?.code === 'P2002') {
       res.status(409).json({ success: false, error: 'ya registraste tu aceptación de esta versión para esta convocatoria (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /convocatorias/:id/postulaciones/:pid/sosten — revisión de sosten
+// (patrón M4, cada 30 días): continua | pausa_activa (SIN penalización) |
+// finaliza (exige motivo). SOLO quien publicó. Reconocimiento no competitivo:
+// aquí no hay ranking ni premios (ADR-072); sello voluntariado.sosten_revision.
+router.patch('/convocatorias/:id/postulaciones/:pid/sosten', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoSostenRevisionSchema>;
+  try {
+    parsed = VoluntariadoSostenRevisionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const publicador = seudonimo(session.id);
+
+    const convocatoria = await prisma.voluntariado_convocatorias.findUnique({ where: { id: req.params.id } });
+    if (convocatoria === null) {
+      res.status(404).json({ success: false, error: 'convocatoria no encontrada' });
+      return;
+    }
+    if (convocatoria.publicador_hash !== publicador) {
+      res.status(403).json({ success: false, error: 'solo quien publicó la convocatoria registra las revisiones de sosten' });
+      return;
+    }
+    const postulacion = await prisma.voluntariado_postulaciones.findUnique({ where: { id: req.params.pid } });
+    if (postulacion === null || postulacion.convocatoria_id !== convocatoria.id) {
+      res.status(404).json({ success: false, error: 'postulación no encontrada en esta convocatoria' });
+      return;
+    }
+    if (postulacion.estado !== 'acreditada' && postulacion.estado !== 'aceptada') {
+      res.status(409).json({ success: false, error: 'la revisión de sosten aplica a participaciones activas (aceptada o acreditada), no a ' + postulacion.estado });
+      return;
+    }
+
+    const hoy = fechaIso(new Date());
+    const hash = createHash('sha256').update('social.sosten|' + postulacion.id + '|' + hoy + '|' + parsed.resultado).digest('hex');
+
+    const revision = await prisma.voluntariado_revisiones_sosten.create({
+      data: {
+        postulacion_id: postulacion.id,
+        resultado: parsed.resultado,
+        motivo: parsed.motivo ?? null,
+        realizada_por_hash: publicador,
+        proxima_revision_fecha: parsed.resultado === 'continua' ? fechaMasDias(new Date(), REVISION_SOSTEN_DIAS) : null,
+        hash,
+      },
+    });
+
+    if (parsed.resultado === 'finaliza') {
+      await prisma.voluntariado_postulaciones.update({ where: { id: postulacion.id }, data: { estado: 'finalizada', motivo_resolucion: parsed.motivo ?? null } });
+    }
+
+    await sellar('voluntariado.sosten_revision', { postulacion_id: postulacion.id, convocatoria_id: convocatoria.id, resultado: parsed.resultado, proxima_revision_fecha: revision.proxima_revision_fecha });
+
+    res.status(200).json({ success: true, data: { id: revision.id, postulacion_id: postulacion.id, resultado: revision.resultado, motivo: revision.motivo, proxima_revision_fecha: revision.proxima_revision_fecha, penalizacion: false } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'ya existe una revisión de sosten con ese resultado para hoy (idempotencia)' });
       return;
     }
     throw error;
