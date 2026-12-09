@@ -13,6 +13,8 @@ import {
   ABC_TEXTO_V1,
   VOLUNTARIADO_TOPE_ACTIVAS,
   REVISION_SOSTEN_DIAS,
+  VoluntariadoConfirmacionSchema,
+  VoluntariadoEvaluacionSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -48,6 +50,13 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *   de sosten cada 30 días (patrón M4): continua | pausa_activa SIN penalización
  *   | finaliza con motivo; tope de convocatorias activas por persona (default 2);
  *   reconocimiento no competitivo (ADR-072, M6-S3 #515).
+ * POST /api/voluntariado/convocatorias/:id/postulaciones/:pid/confirmacion —
+ *   DOBLE aceptación: la persona confirma su postulación aceptada →
+ *   participación activa (M6-S4 #516, ADR-046/071).
+ * PATCH /api/voluntariado/participaciones/:id/evaluacion — evaluación
+ *   BILATERAL (una por rol, sin ranking público).
+ * GET /api/voluntariado/participaciones          — agregado público honesto
+ *   con k≥5 (ADR-069); sin filas por persona.
  * GET /api/voluntariado/convocatorias            — catálogo público honesto:
  *   cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda
  *   insatisfecha es señal, C13/C12); sin hashes; el 0 es dato honesto (DL-5).
@@ -525,6 +534,183 @@ router.patch('/convocatorias/:id/postulaciones/:pid/sosten', requireJwt, async (
       res.status(409).json({ success: false, error: 'ya existe una revisión de sosten con ese resultado para hoy (idempotencia)' });
       return;
     }
+    throw error;
+  }
+});
+
+// POST /convocatorias/:id/postulaciones/:pid/confirmacion — DOBLE aceptación:
+// la organización aceptó (M6-S1) y la persona confirma → participación activa.
+// SOLO quien se postuló confirma; solo postulaciones aceptadas; idempotencia;
+// sello voluntariado.participacion_activa.
+router.post('/convocatorias/:id/postulaciones/:pid/confirmacion', requireJwt, async (req: Request, res: Response) => {
+  try {
+    VoluntariadoConfirmacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const persona = seudonimo(session.id);
+
+    const convocatoria = await prisma.voluntariado_convocatorias.findUnique({ where: { id: req.params.id } });
+    if (convocatoria === null) {
+      res.status(404).json({ success: false, error: 'convocatoria no encontrada' });
+      return;
+    }
+    const postulacion = await prisma.voluntariado_postulaciones.findUnique({ where: { id: req.params.pid } });
+    if (postulacion === null || postulacion.convocatoria_id !== convocatoria.id) {
+      res.status(404).json({ success: false, error: 'postulación no encontrada en esta convocatoria' });
+      return;
+    }
+    if (postulacion.postulante_hash !== persona) {
+      res.status(403).json({ success: false, error: 'solo quien se postuló puede confirmar su participación (doble aceptación)' });
+      return;
+    }
+    if (postulacion.estado !== 'aceptada') {
+      res.status(409).json({ success: false, error: 'solo una postulación ACEPTADA por la organización puede confirmarse (doble aceptación)' });
+      return;
+    }
+
+    const participacion = await prisma.voluntariado_participaciones.create({
+      data: {
+        convocatoria_id: convocatoria.id,
+        postulacion_id: postulacion.id,
+        nodo_key: convocatoria.nodo_key,
+        persona_hash: persona,
+        organizacion_hash: convocatoria.publicador_hash,
+        estado: 'activa',
+        hash: createHash('sha256').update('social.participacion|' + postulacion.id).digest('hex'),
+      },
+    });
+
+    await sellar('voluntariado.participacion_activa', { participacion_id: participacion.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key });
+
+    res.status(201).json({ success: true, data: { id: participacion.id, convocatoria_id: participacion.convocatoria_id, estado: participacion.estado, created_at: participacion.created_at.toISOString() } });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      res.status(409).json({ success: false, error: 'esa participación ya está confirmada (idempotencia)' });
+      return;
+    }
+    throw error;
+  }
+});
+
+// PATCH /participaciones/:id/evaluacion — evaluación BILATERAL: una por rol
+// (persona y organización), sin ranking público; sello
+// voluntariado.participacion_evaluada sin PII.
+router.patch('/participaciones/:id/evaluacion', requireJwt, async (req: Request, res: Response) => {
+  let parsed: z.infer<typeof VoluntariadoEvaluacionSchema>;
+  try {
+    parsed = VoluntariadoEvaluacionSchema.parse(req.body ?? {});
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
+      return;
+    }
+    throw error;
+  }
+  const pii = detectaPII(JSON.stringify(parsed));
+  if (pii !== null) {
+    res.status(400).json({ success: false, error: 'payload rechazado: contiene datos personales identificables (' + pii + ')' });
+    return;
+  }
+  try {
+    const session = res.locals.usuario as { id: string };
+    const quien = seudonimo(session.id);
+
+    const participacion = await prisma.voluntariado_participaciones.findUnique({ where: { id: req.params.id } });
+    if (participacion === null) {
+      res.status(404).json({ success: false, error: 'participación no encontrada' });
+      return;
+    }
+    if (parsed.rol === 'persona' && participacion.persona_hash !== quien) {
+      res.status(403).json({ success: false, error: 'solo la persona participante evalúa en su rol' });
+      return;
+    }
+    if (parsed.rol === 'organizacion' && participacion.organizacion_hash !== quien) {
+      res.status(403).json({ success: false, error: 'solo la organización que publicó evalúa en su rol' });
+      return;
+    }
+    if (parsed.rol === 'persona' && participacion.evaluacion_persona !== null) {
+      res.status(409).json({ success: false, error: 'tu evaluación como persona ya quedó registrada (idempotencia)' });
+      return;
+    }
+    if (parsed.rol === 'organizacion' && participacion.evaluacion_organizacion !== null) {
+      res.status(409).json({ success: false, error: 'tu evaluación como organización ya quedó registrada (idempotencia)' });
+      return;
+    }
+
+    const actualizada = await prisma.voluntariado_participaciones.update({
+      where: { id: participacion.id },
+      data:
+        parsed.rol === 'persona'
+          ? { evaluacion_persona: parsed.valoracion, comentario_persona: parsed.comentario ?? null }
+          : { evaluacion_organizacion: parsed.valoracion, comentario_organizacion: parsed.comentario ?? null },
+    });
+
+    await sellar('voluntariado.participacion_evaluada', { participacion_id: participacion.id, rol: parsed.rol, valoracion: parsed.valoracion });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: actualizada.id,
+        estado: actualizada.estado,
+        evaluacion_persona: actualizada.evaluacion_persona,
+        evaluacion_organizacion: actualizada.evaluacion_organizacion,
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /participaciones — agregado público honesto con k≥5 (ADR-069): menos de
+// 5 participantes distintos → null + insuficiente_datos, JAMÁS 0. Sin filas
+// por persona (Ley 25.326/ECO-1).
+router.get('/participaciones', async (_req: Request, res: Response) => {
+  try {
+    const filas = await prisma.voluntariado_participaciones.findMany({
+      select: { nodo_key: true, persona_hash: true, estado: true, evaluacion_persona: true, evaluacion_organizacion: true },
+    });
+
+    const porNodo = new Map<string, { personas: Set<string>; activas: number; cerradas: number; evPersona: number; evOrganizacion: number }>();
+    for (const p of filas) {
+      const acc = porNodo.get(p.nodo_key) ?? { personas: new Set<string>(), activas: 0, cerradas: 0, evPersona: 0, evOrganizacion: 0 };
+      acc.personas.add(p.persona_hash);
+      if (p.estado === 'activa') acc.activas += 1;
+      else acc.cerradas += 1;
+      if (p.evaluacion_persona !== null) acc.evPersona += 1;
+      if (p.evaluacion_organizacion !== null) acc.evOrganizacion += 1;
+      porNodo.set(p.nodo_key, acc);
+    }
+
+    const datos = Array.from(porNodo.entries()).map(([nodo_key, acc]) => {
+      const participantes = acc.personas.size;
+      const suficiente = participantes >= 5;
+      return {
+        nodo_key,
+        participantes_distintos: participantes,
+        activas: suficiente ? acc.activas : null,
+        cerradas: suficiente ? acc.cerradas : null,
+        evaluadas_persona: suficiente ? acc.evPersona : null,
+        evaluadas_organizacion: suficiente ? acc.evOrganizacion : null,
+        insuficiente_datos: !suficiente,
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        por_nodo: datos,
+        regla: 'M6-S4 #516: participaciones con DOBLE aceptación (la organización acepta la postulación y la persona confirma) y evaluación BILATERAL (una por rol). ADR-046/071: el trabajo comunitario NO sustituye empleo (Ley 25.855) y no reemplaza responsabilidades del Estado.',
+        cautela: 'k-anonimato ≥5 (ADR-069): con menos de 5 participantes distintos los agregados son null con insuficiente_datos — JAMÁS 0 fabricado. Sin filas por persona (Ley 25.326/ECO-1). Las listas de espera permanecen VISIBLES: el voluntariado no tapa la demanda insatisfecha (C13). Nazaret: personas cuidadas o con discapacidad pueden ser voluntarias CON APOYOS declarados, sin datos de salud (C19/ADR-027).',
+      },
+    });
+  } catch (error) {
     throw error;
   }
 });

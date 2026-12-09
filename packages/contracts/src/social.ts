@@ -1552,3 +1552,46 @@ export const VoluntariadoSostenRevisionSchema = z
   });
 
 export type VoluntariadoSostenRevision = z.infer<typeof VoluntariadoSostenRevisionSchema>;
+
+
+// ─── M6-S4 (#516, épica #459): participaciones — doble aceptación y evaluación bilateral ───
+// La participación nace de la DOBLE aceptación: la organización acepta la
+// postulación (M6-S1) y la persona CONFIRMA (aquí). Luego, evaluación
+// BILATERAL (persona y organización, una por rol, sin ranking público). El
+// voluntariado NO sustituye empleo (Ley 25.855) ni tapa al Estado (listas de
+// espera visibles). Nazaret: personas cuidadas o con discapacidad pueden ser
+// voluntarias CON APOYOS — los apoyos se declaran, no se presuponen (C19,
+// sin datos de salud, ADR-027). C13 Índice de Acogida.
+
+export const VoluntariadoConfirmacionSchema = z.object({}).strict();
+
+export const VoluntariadoEvaluacionSchema = z
+  .object({
+    rol: z.enum(['persona', 'organizacion']),
+    valoracion: z.enum(['buena', 'mejorable']),
+    comentario: z.string().max(500).optional(),
+  })
+  .strict();
+
+export const VoluntariadoParticipacionesPublicasSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    por_nodo: z.array(
+      z.object({
+        nodo_key: ActorSocialNodoSchema,
+        participantes_distintos: z.number(),
+        activas: z.number().nullable(), // < 5 participantes → null honesto (ADR-069), JAMÁS 0
+        cerradas: z.number().nullable(),
+        evaluadas_persona: z.number().nullable(),
+        evaluadas_organizacion: z.number().nullable(),
+        insuficiente_datos: z.boolean(),
+      }),
+    ),
+    regla: z.string(),
+    cautela: z.string(),
+  }),
+});
+
+export type VoluntariadoConfirmacion = z.infer<typeof VoluntariadoConfirmacionSchema>;
+export type VoluntariadoEvaluacion = z.infer<typeof VoluntariadoEvaluacionSchema>;
+export type VoluntariadoParticipacionesPublicas = z.infer<typeof VoluntariadoParticipacionesPublicasSchema>;

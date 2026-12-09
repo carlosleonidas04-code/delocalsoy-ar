@@ -1900,3 +1900,24 @@ model voluntariado_revisiones_sosten {
   @@index([resultado])
   @@map("voluntariado_revisiones_sosten")
 }
+
+model voluntariado_participaciones {
+  id                      String   @id @default(cuid())
+  convocatoria_id         String   @map("convocatoria_id") // convocatoria de la participación — sin FK dura, coherencia en la ruta
+  postulacion_id          String   @unique @map("postulacion_id") // una participación por postulación confirmada (doble aceptación)
+  nodo_key                String   @map("nodo_key") // denormalizado de la convocatoria
+  persona_hash            String   @map("persona_hash") // pseudónimo sha32 de la persona — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  organizacion_hash       String   @map("organizacion_hash") // pseudónimo sha32 de la organización — sin PII, sin FK (ECO-1); JAMÁS expuesto
+  estado                  String   @default("activa") @map("estado") // activa | cerrada — nace 'activa' (R15)
+  evaluacion_persona      String?  @map("evaluacion_persona") // buena | mejorable — evaluación BILATERAL, una por rol
+  comentario_persona      String?  @map("comentario_persona") // texto anti-PII (compuerta en la ruta, ADR-027)
+  evaluacion_organizacion String?  @map("evaluacion_organizacion") // buena | mejorable
+  comentario_organizacion String?  @map("comentario_organizacion") // texto anti-PII (compuerta en la ruta, ADR-027)
+  hash                    String   @unique @map("hash") // idempotencia sha256 (postulación)
+  created_at              DateTime @default(now()) @map("created_at")
+  updated_at              DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("voluntariado_participaciones")
+}
