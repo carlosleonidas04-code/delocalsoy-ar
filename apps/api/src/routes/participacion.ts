@@ -14,6 +14,7 @@ import {
   DecisionRatifAltaSchema,
   VotoUrnaSchema,
   REGLAS_URNA_V1,
+  ALCANCE_GOBERNANZA_V1,
   ActorSocialNodoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
@@ -65,6 +66,9 @@ import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js
  * GET   /api/participacion/decisiones                  — público: resultados
  *   COMPUTADOS k≥5, quórum honesto (sin_quorum visible).
  * GET   /api/participacion/decisiones/:id/mi-voto      — huella PROPIA con sesión.
+ * GET   /api/participacion/alcance                     — público: alcance
+ *   v1 de gobernanza interna (M7-S5 #522, ADR-077) con cobertura honesta
+ *   COMPUTADA y federación PP Capital DIFERIDA (C15).
  * GET   /api/participacion/procesos                    — público: mapeo de
  *   consensos COMPUTADO (k≥5 votantes, ADR-069), estado honesto
  *   baja_participacion, sin filas por persona, orden cronológico
@@ -771,6 +775,57 @@ router.get('/decisiones/:id/mi-voto', requireJwt, async (req: Request, res: Resp
       return;
     }
     res.status(200).json({ success: true, data: { votado: mio.opcion, huella: mio.huella } });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /alcance — M7-S5 (#522, épica #459): alcance v1 de la gobernanza
+// interna (ADR-077, R15: gobernar lo propio antes de federar lo ajeno).
+// PÚBLICO, LECTURA PURA: por instrumento (contracts
+// ALCANCE_GOBERNANZA_V1), cobertura honesta COMPUTADA contra datos reales
+// (el 0 es dato honesto, DL-5). La comisión emisora es EJECUTORA, jamás
+// legisladora paralela. Federación con el Presupuesto Participativo de
+// Capital San Juan = SEGUNDO PASO vía referencia externa (C15): DIFERIDA
+// declarada (lo diseñado se marca diseñado, R15). Gate M9-S4
+// (auditoria_privacidad). Orden del catálogo declarado (anti-ranking).
+router.get('/alcance', async (_req: Request, res: Response) => {
+  try {
+    const asambleasResueltas = await prisma.asamblea_metrica_sesiones.count({ where: { estado: 'resuelta' } });
+    const procesosResueltos = await prisma.procesos_participacion.count({ where: { estado: 'resuelto' } });
+    const decisionesAprobadas = await prisma.decisiones_ratif_votos.count(); // acciones de gobernanza acreditadas en urna
+    const instrumentos = (ALCANCE_GOBERNANZA_V1 as readonly { clave: string; nombre: string; modulo: string; adr: string; fuente_datos: string }[]).map((i) => {
+      let acciones = 0;
+      if (i.clave === 'versiones_indice') acciones = asambleasResueltas;
+      if (i.clave === 'prioridades_inversion') acciones = procesosResueltos;
+      // reglas_fondo y topes_nodo: reglas públicas y versionadas VIGENTES desde el diseño (REGLAS-FONDO-v1 / topes en contracts)
+      const reglasVigentes = i.clave === 'reglas_fondo' || i.clave === 'topes_nodo';
+      return {
+        ...i,
+        acciones_gobernanza: acciones, // conteo institucional honesto: el 0 es dato honesto (DL-5)
+        reglas_vigentes: reglasVigentes,
+        gobernado: reglasVigentes || acciones > 0,
+      };
+    });
+    const gobernados = instrumentos.filter((i) => i.gobernado).length;
+    const datos = { instrumentos, cobertura: gobernados + ' de ' + instrumentos.length + ' instrumentos con gobernanza acreditada' };
+    const auditoria = auditarPrivacidad(datos);
+    res.status(200).json({
+      success: true,
+      data: {
+        auditoria_privacidad: auditoria,
+        ...datos,
+        comision_emisora: 'La comisión emisora es EJECUTORA de lo ratificado, JAMÁS legisladora paralela (ADR-077): las versiones de reglas nacen de asamblea/urna (M7) y la comisión las ejecuta.',
+        federacion_pp_capital: {
+          estado: 'diferida', // SEGUNDO PASO (ADR-077, R15: lo diseñado se marca diseñado)
+          via: 'referencias_externas (C15 federación · C20 presupuesto participativo)',
+          nota: 'El Presupuesto Participativo de Capital San Juan es operativo con votación por distrito: la federación se hará enlazando la referencia externa, jamás copiando su contenido (DL-7). Gobernar lo propio antes de federar lo ajeno.',
+          referencia_externa_creada: false, // honesto: aún no creada (R15)
+        },
+        regla: 'M7-S5 #522 (ADR-077): alcance v1 = gobernanza interna — versiones del Índice (M9), reglas del fondo (M6), topes del nodo (M3) y prioridades de inversión (M7); cobertura honesta COMPUTADA contra datos reales (el 0 es dato honesto, DL-5).',
+        cautela: 'Conteos institucionales (asambleas, procesos, urnas): sin datos de personas (Ley 25.326/ECO-1); catálogo público y versionado en contracts (ALCANCE_GOBERNANZA_V1), orden declarado anti-ranking (R5/ADR-036).',
+      },
+    });
   } catch (error) {
     throw error;
   }
