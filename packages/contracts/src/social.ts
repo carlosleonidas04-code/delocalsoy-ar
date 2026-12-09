@@ -1443,6 +1443,9 @@ export const VoluntariadoPostulacionEstadoCambioSchema = z
   .strict()
   .refine((c) => c.estado !== 'acreditada' || typeof c.referente === 'string', {
     message: 'ADR-070: toda acción acredita como trabajo_comunitario VALIDADO POR REFERENTE (declarar quién valida)',
+  })
+  .refine((c) => c.estado !== 'rechazada' || typeof c.motivo === 'string', {
+    message: 'rechazar sin motivo deja a la persona sin explicación: declarar motivo',
   });
 
 export const VoluntariadoConvocatoriaRowSchema = z.object({
