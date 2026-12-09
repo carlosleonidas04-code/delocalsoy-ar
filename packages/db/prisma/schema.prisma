@@ -2062,3 +2062,36 @@ model participacion_aportes {
   @@index([proceso_id])
   @@map("participacion_aportes")
 }
+
+model mesas_redactoras {
+  id                  String    @id @default(cuid())
+  nodo_key            String    @map("nodo_key")
+  titulo              String    @map("titulo") // anti-PII (compuerta en la ruta, ADR-027)
+  descripcion         String    @map("descripcion")
+  cupos               Int       @map("cupos") // 2..12; cupos_por_estrato suma exactamente cupos
+  cupos_por_estrato   Json      @map("cupos_por_estrato") // PÚBLICOS al abrir (sorteo estratificado, ADR-075)
+  semilla_publica     String    @map("semilla_publica") // PÚBLICA desde el alta: auditable, nadie la ajusta post-hoc (ADR-075)
+  estado              String    @default("convocatoria_abierta") @map("estado") // convocatoria_abierta | sorteada
+  resultado_seleccion Json?     @map("resultado_seleccion") // { algoritmo: SORTEO-v1, semilla, sillas: [hashes internos JAMÁS expuestos] }
+  sorteada_at         DateTime? @map("sorteada_at") // null = sin sortear (honesto)
+  abierta_por_hash    String    @map("abierta_por_hash") // pseudónimo sha32 — sin PII, sin FK (ECO-1)
+  hash                String    @unique @map("hash") // idempotencia
+  created_at          DateTime  @default(now()) @map("created_at")
+  updated_at          DateTime  @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([estado])
+  @@map("mesas_redactoras")
+}
+
+model mesa_postulaciones {
+  id             String   @id @default(cuid())
+  mesa_id        String   @map("mesa_id")
+  postulante_hash String  @map("postulante_hash") // pseudónimo sha32 — JAMÁS expuesto en lecturas públicas (ECO-1)
+  estrato        String   @map("estrato") // autodeclaración sin KYC invasivo (ADR-075)
+  created_at     DateTime @default(now()) @map("created_at")
+
+  @@unique([mesa_id, postulante_hash]) // una postulación por miembro y mesa
+  @@index([mesa_id])
+  @@map("mesa_postulaciones")
+}
