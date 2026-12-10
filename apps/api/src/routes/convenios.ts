@@ -149,14 +149,14 @@ router.get('/', async (req: Request, res: Response) => {
 router.get('/cobertura', async (_req: Request, res: Response) => {
   try {
     const nodos = (await prisma.nodos.findMany({ select: { key: true } })) as Array<{ key: string }>;
-    const claves = nodos.map((n) => n.key).sort((a, b) => a.localeCompare(b));
+    const claves = nodos.map((n: any) => n.key).sort((a: any, b: any) => a.localeCompare(b));
     const declarados = (await prisma.convenios.groupBy({
       by: ['nodo_key'],
       _count: { _all: true },
     })) as Array<{ nodo_key: string; _count: { _all: number } }>;
     const porNodo = new Map<string, number>(declarados.map((p: any) => [p.nodo_key, p._count._all]));
     const detalle = claves.map((nodo_key) => ({ nodo_key, convenios_declarados: porNodo.get(nodo_key) ?? 0 }));
-    const con = detalle.filter((d) => d.convenios_declarados > 0).length;
+    const con = detalle.filter((d: any) => d.convenios_declarados > 0).length;
     const data = {
       dominio: DOMINIO,
       regla: REGLA,
