@@ -393,7 +393,7 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
     const aportes = await prisma.participacion_aportes.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
     const afirmaciones = await prisma.participacion_afirmaciones.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
     const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { afirmacion_id: true, posicion: true } });
-    const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v) => v.votante_hash));
+    const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v: any) => v.votante_hash));
     const suficientes = votantes.size >= K_ANON_MINIMO;
     const consensos = afirmaciones.map((a: any) => {
       const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
