@@ -335,7 +335,7 @@ router.get('/agregado', async (_req: Request, res: Response) => {
       if (n >= GATE_K) por_fortaleza.push({ fortaleza, perfiles: n });
       else insuficiente += 1; // fortaleza bajo el gate: se declara, jamás se publica
     }
-    por_fortaleza.sort((a, b) => a.fortaleza.localeCompare(b.fortaleza)); // alfabético anti-ranking (R5/ADR-036)
+    por_fortaleza.sort((a: any, b: any) => a.fortaleza.localeCompare(b.fortaleza)); // alfabético anti-ranking (R5/ADR-036)
     res.json({ success: true, data: { total, por_fortaleza, insuficiente_datos: insuficiente } });
   } catch (err) {
     console.error('[capacidades] agregado:', err instanceof Error ? err.message : String(err));

@@ -162,7 +162,7 @@ describe.skipIf(!dbUp)('Participación — procesos híbridos (M7-S1 — #518, �
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     const procesos = body.data.procesos as any[];
-    const mio = procesos.find((p) => p.proceso_id === procesoId);
+    const mio = procesos.find((p: any) => p.proceso_id === procesoId);
     expect(mio).toBeDefined();
     expect(mio.baja_participacion).toBe(false);
     expect(mio.participantes).toBe(6);
@@ -246,7 +246,7 @@ describe.skipIf(!dbUp)('Participación — procesos híbridos (M7-S1 — #518, �
       body: JSON.stringify({ nodo_key: 'caucete', titulo: 'Proceso de prueba con asamblea ya pasada', descripcion: 'Proceso alternativo para verificar que resuelto exige asamblea realizada en el pasado.', asamblea_fecha: fechaPasada(3) }),
     });
     const lista = (await (await fetch(base + '/api/participacion/procesos?nodo=caucete')).json()).data.procesos as any[];
-    const alt = lista.find((p) => p.titulo === 'Proceso de prueba con asamblea ya pasada');
+    const alt = lista.find((p: any) => p.titulo === 'Proceso de prueba con asamblea ya pasada');
     await fetch(base + '/api/participacion/procesos/' + alt.proceso_id + '/estado', {
       method: 'PATCH',
       headers: auth(0),

@@ -427,7 +427,7 @@ router.get('/:key', async (req: Request, res: Response) => {
       },
       orderBy: { occurred_at: 'asc' },
     })) as SelloRow[];
-    const transiciones = sellos.map((s) => {
+    const transiciones = sellos.map((s: any) => {
       const p = s.payload as Record<string, unknown>;
       return {
         estado_nuevo: (p.estado_nuevo as string | undefined) ?? 'presentado',

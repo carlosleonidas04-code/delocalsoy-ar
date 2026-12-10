@@ -76,7 +76,7 @@ type Ruptura = {
 // segmento debe retomar donde terminó el anterior (por secuencia) — ok si
 // la cadena es continua, ruptura si se corta, con el detalle del corte.
 function revisarContinuidad(segmentos: SegmentoRow[]): { continuidad: 'ok' | 'ruptura'; rupturas: Ruptura[] } {
-  const ordenados = [...segmentos].sort((a, b) => a.secuencia - b.secuencia);
+  const ordenados = [...segmentos].sort((a: any, b: any) => a.secuencia - b.secuencia);
   const rupturas: Ruptura[] = [];
   for (let i = 1; i < ordenados.length; i += 1) {
     const prev = ordenados[i - 1];
@@ -113,7 +113,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { key: 'asc' },
       include: { segmentos: true },
     })) as CorredorRow[];
-    const data = corredores.map((c) => {
+    const data = corredores.map((c: any) => {
       const { continuidad } = revisarContinuidad(c.segmentos);
       return {
         key: c.key,
@@ -151,7 +151,7 @@ router.get('/:key', async (req: Request, res: Response) => {
     const hitoKeys = hitosDeLosSegmentos(corredor.segmentos);
     const subnodoKeys = Array.from(
       new Set(
-        corredor.segmentos.flatMap((s) => {
+        corredor.segmentos.flatMap((s: any) => {
           const out: string[] = [];
           if (s.from_tipo === 'subnodo') out.push(s.from_key);
           if (s.to_tipo === 'subnodo') out.push(s.to_key);
@@ -180,7 +180,7 @@ router.get('/:key', async (req: Request, res: Response) => {
         proposito: corredor.proposito,
         status: corredor.status,
         nodo_key: corredor.nodo_key,
-        hitos: hitos.map((h) => ({
+        hitos: hitos.map((h: any) => ({
           key: h.key,
           label: h.label,
           tipo: h.tipo,
@@ -189,7 +189,7 @@ router.get('/:key', async (req: Request, res: Response) => {
           notas: h.notas,
         })),
         subnodos,
-        segmentos: corredor.segmentos.map((s) => ({
+        segmentos: corredor.segmentos.map((s: any) => ({
           secuencia: s.secuencia,
           from: { tipo: s.from_tipo, key: s.from_key },
           to: { tipo: s.to_tipo, key: s.to_key },

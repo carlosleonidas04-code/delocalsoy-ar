@@ -620,7 +620,7 @@ router.post('/:key/ask', async (req: Request, res: Response) => {
       Prisma.sql`SELECT source_type, source_id, subnodo_key, texto, fuentes FROM rag_index WHERE ${Prisma.join(conditions, ' AND ')} ORDER BY ts_rank(search, websearch_to_tsquery('spanish', ${pregunta})) DESC LIMIT 8`
     )) as any;
 
-    const dato = rows.map((r) => ({
+    const dato = rows.map((r: any) => ({
       source_type: r.source_type,
       source_id: r.source_id,
       subnodo_key: r.subnodo_key,
@@ -631,7 +631,7 @@ router.post('/:key/ask', async (req: Request, res: Response) => {
     // Dominio dominante: N1 primaria más frecuente de los activos
     // recuperados; si solo hay subnodos/KPIs → 'territorial'. Sin
     // fragmentos → null honesto (R15).
-    const activoIds = dato.filter((f) => f.source_type === 'activo').map((f) => f.source_id);
+    const activoIds = dato.filter((f: any) => f.source_type === 'activo').map((f: any) => f.source_id);
     const conteo: Record<string, number> = { patrimonial: 0, productivo_rural: 0, turistico: 0 };
     if (activoIds.length > 0) {
       const clasifs = await prisma.activos_clasificaciones.findMany({
@@ -645,7 +645,7 @@ router.post('/:key/ask', async (req: Request, res: Response) => {
     let dominio: 'patrimonial' | 'productivo_rural' | 'turistico' | 'territorial' | null = null;
     const n = dato.length;
     if (n > 0) {
-      const mejor = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0];
+      const mejor = Object.entries(conteo).sort((a: any, b: any) => b[1] - a[1])[0];
       dominio = mejor[1] > 0 ? (mejor[0] as 'patrimonial' | 'productivo_rural' | 'turistico') : 'territorial';
     }
 
@@ -679,7 +679,7 @@ router.post('/:key/ask', async (req: Request, res: Response) => {
     }
 
     // confidence DERIVADO de la cobertura de fuentes (nunca declarado).
-    const conFuente = dato.filter((f) => f.fuentes.length > 0).length;
+    const conFuente = dato.filter((f: any) => f.fuentes.length > 0).length;
     const confidence = n === 0 ? 0 : conFuente / n;
 
     // Fuentes deduplicadas por fuente+fecha.

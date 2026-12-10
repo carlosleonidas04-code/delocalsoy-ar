@@ -144,7 +144,7 @@ router.get('/perfil/agregado', async (_req: Request, res: Response) => {
       if (n >= GATE_K) por_categoria.push({ categoria, perfiles: n });
       else insuficiente += 1; // categoría bajo el gate: se declara, jamás se publica
     }
-    por_categoria.sort((a, b) => a.categoria.localeCompare(b.categoria)); // alfabético anti-ranking (R5/ADR-036)
+    por_categoria.sort((a: any, b: any) => a.categoria.localeCompare(b.categoria)); // alfabético anti-ranking (R5/ADR-036)
     res.json({ success: true, data: { total, por_categoria, insuficiente_datos: insuficiente } });
   } catch (err) {
     console.error('[cuidados] agregado perfil:', err instanceof Error ? err.message : String(err));
@@ -530,8 +530,8 @@ router.get('/demandas/agregado', async (req: Request, res: Response) => {
       data: {
         k,
         suficiente: true,
-        por_categoria: porCategoria.map((g) => ({ categoria: g.categoria, count: g._count._all })),
-        por_nodo: porNodo.map((g) => ({ nodo_key: g.nodo_key, count: g._count._all })),
+        por_categoria: porCategoria.map((g: any) => ({ categoria: g.categoria, count: g._count._all })),
+        por_nodo: porNodo.map((g: any) => ({ nodo_key: g.nodo_key, count: g._count._all })),
       },
     });
   } catch (err) {
@@ -802,7 +802,7 @@ router.post('/indice/recompute', requireJwt, async (req: Request, res: Response)
           { clave: 'vinculos_activos', count: vinculosActivos, meta: 5, ratio: Math.min(1, vinculosActivos / 5) },
           { clave: 'evaluaciones_vigentes', count: evaluacionesVigentes, meta: 5, ratio: Math.min(1, evaluacionesVigentes / 5) },
         ];
-        const suma = subindicadores.reduce((acc, s) => acc + s.ratio, 0);
+        const suma = subindicadores.reduce((acc: any, s: any) => acc + s.ratio, 0);
         indice = Math.round(INDICE_ACOGIDA_V0.peso_por_subindicador * suma * 10000) / 10000;
       }
       const detalles = { k, suficiente: k >= 5, subindicadores };
@@ -824,7 +824,7 @@ router.post('/indice/recompute', requireJwt, async (req: Request, res: Response)
 router.get('/indice', async (req: Request, res: Response) => {
   try {
     const snaps = (await prisma.kpi_snapshots.findMany({ where: { kpi_key: KPI_INDICE_ACOGIDA } })) as Array<{ nodo_key: string; valor: number | null; detalles: unknown }>;
-    const nodos = snaps.map((s) => {
+    const nodos = snaps.map((s: any) => {
       const d = (s.detalles ?? {}) as { k?: number; suficiente?: boolean; subindicadores?: unknown[] };
       return {
         nodo_key: s.nodo_key,

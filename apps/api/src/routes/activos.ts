@@ -130,7 +130,7 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
         ...(parsed.clasificaciones !== undefined
           ? {
               clasificaciones: {
-                create: parsed.clasificaciones.map((c) => ({
+                create: parsed.clasificaciones.map((c: any) => ({
                   n1: c.n1,
                   n2: c.n2,
                   n3: c.n3 ?? '',

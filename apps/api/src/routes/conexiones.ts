@@ -111,7 +111,7 @@ router.get('/sugerencias', async (_req: Request, res: Response) => {
       take: 100,
     })) as ActorRow[];
     const existentes = (await prisma.conexiones.findMany({ select: { par_hash: true }, take: 1000 })) as { par_hash: string }[];
-    const yaVinculados = new Set(existentes.map((c) => c.par_hash));
+    const yaVinculados = new Set(existentes.map((c: any) => c.par_hash));
     const pares: Array<{ actor_a: { id: string; nombre_publico: string | null; tipo: string; nodo_key: string }; actor_b: { id: string; nombre_publico: string | null; tipo: string; nodo_key: string }; reglas: string[] }> = [];
     for (let i = 0; i < actores.length && pares.length < 20; i++) {
       for (let j = i + 1; j < actores.length && pares.length < 20; j++) {

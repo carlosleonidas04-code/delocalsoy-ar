@@ -127,10 +127,10 @@ router.get('/', async (_req: Request, res: Response) => {
 router.get('/cobertura', async (_req: Request, res: Response) => {
   try {
     const nodos = await estadoAmenaza();
-    const publicados = nodos.filter((n) => n.estado === 'publicada');
+    const publicados = nodos.filter((n: any) => n.estado === 'publicada');
     const fechas = publicados
-      .map((n) => n.ingesta?.fecha_corte ?? '')
-      .filter((f) => f.length > 0)
+      .map((n: any) => n.ingesta?.fecha_corte ?? '')
+      .filter((f: any) => f.length > 0)
       .sort()
       .reverse();
     const data = {
