@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comercios locales — DELocalSoy.AR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #0D0B08;
+    --bg-surface: #181410;
+    --bg-elevated: #1F1A14;
+    --bg-subtle: #262018;
+    --bg-inset: #120F0B;
+    --border-default: #332C22;
+    --border-strong: #7A715F;
+    --accent-primary: #FFC72C;
+    --accent-hover: #FFD45E;
+    --celeste: #75AADB;
+    --amber: #F2A71B;
+    --green: #4ADE80;
+    --red: #F87171;
+    --ink: #F5F1E8;
+    --ink-secondary: #B8AFA0;
+    --ink-muted: #9A9283;
+    --ink-on-accent: #0D0B08;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #070604;
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 3px solid #FFC72C;
+    outline-offset: 2px;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #B8AFA0;
+    opacity: 1;
+  }
+  .artboard {
+    width: 390px;
+    min-height: 844px;
+    margin: 24px auto;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 18px;
+    min-height: 44px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .cta-reportar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .main-scroll {
+    flex: 1;
+    padding: 16px 14px 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1, h2, h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    margin: 0;
+    color: var(--ink);
+  }
+  h1 { font-size: 24px; line-height: 1.25; }
+  h2 { font-size: 18px; line-height: 1.3; }
+  p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-elevated {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    width: fit-content;
+  }
+  .chip-verificado {
+    color: #4ADE80;
+    background: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.42);
+  }
+  .chip-publicado {
+    color: #75AADB;
+    background: rgba(117, 170, 219, 0.14);
+    border-color: rgba(117, 170, 219, 0.42);
+  }
+  .chip-pendiente {
+    color: #F2A71B;
+    background: rgba(242, 167, 27, 0.14);
+    border-color: rgba(242, 167, 27, 0.42);
+  }
+  .chip-rechazado {
+    color: #F87171;
+    background: rgba(248, 113, 113, 0.14);
+    border-color: rgba(248, 113, 113, 0.42);
+  }
+  .chip-revision {
+    color: #FFC72C;
+    background: rgba(255, 199, 44, 0.14);
+    border-color: rgba(255, 199, 44, 0.42);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .input, .textarea, .select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border-color: var(--accent-primary);
+  }
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    height: 60px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .bottom-nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--ink-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    border-top: 3px solid transparent;
+  }
+  .bottom-nav a[aria-current="page"] {
+    color: var(--accent-primary);
+    border-top-color: var(--accent-primary);
+  }
+</style>
+</head>
+<body>
+  <div class="artboard">
+    <header class="topbar">
+      <a class="brand" href="Inicio.dc.html">
+        <span class="brand-mark" aria-hidden="true">DL</span>
+        <span>DELocalSoy.AR</span>
+      </a>
+      <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
+    </header>
+    <main class="main-scroll">
+      
+      <section class="card">
+        <a class="btn-secondary" href="Mas.dc.html">‹ Más</a>
+        <h1>Comercios locales</h1>
+        <p>Orden alfabético, sin ranking. No mostramos puntajes ni comparamos precios.</p>
+        <div class="filter-row" role="group" aria-label="Rubros visibles">
+          <button type="button" class="filter-btn" aria-pressed="true">Todos</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Alimentos</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Panadería</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Salud</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Oficios</button>
+        </div>
+        <button type="button" class="btn-secondary">Ver las 10 opciones</button>
+      </section>
+      <section class="card">
+        <span class="chip chip-publicado">Referenciado por vecinos</span>
+        <h2>Almacén de Barrio Concepción</h2>
+        <p>Productos locales · Sin precio cargado</p>
+        <a class="btn-primary" href="Reclamar.dc.html">Es mi comercio</a>
+        <a class="btn-secondary" href="Mensajes.dc.html">Enviar consulta por la plataforma</a>
+      </section>
+    
+    </main>
+    <nav class="bottom-nav" aria-label="Destinos principales">
+      <a href="Inicio.dc.html">Inicio</a>
+      <a href="Mapa.dc.html">Mapa</a>
+      <a href="Preguntar.dc.html">Preguntar</a>
+      <a href="Mas.dc.html" aria-current="page">Más</a>
+      <a href="Portal.dc.html">Portal</a>
+    </nav>
+  </div>
+</body>
+</html>

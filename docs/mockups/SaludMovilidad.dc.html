@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salud y movilidad — DELocalSoy.AR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #0D0B08;
+    --bg-surface: #181410;
+    --bg-elevated: #1F1A14;
+    --border-default: #332C22;
+    --border-strong: #7A715F;
+    --accent-primary: #FFC72C;
+    --celeste: #75AADB;
+    --ink: #F5F1E8;
+    --ink-secondary: #B8AFA0;
+    --ink-on-accent: #0D0B08;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #070604; color: var(--ink); font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #FFC72C; outline-offset: 2px; }
+  .artboard { width: 390px; min-height: 844px; margin: 24px auto; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .topbar { background: var(--bg-surface); border-bottom: 1px solid var(--border-default); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand-lockup { display: inline-flex; align-items: center; gap: 8px; padding: 5px 9px; border-radius: 12px; background: #0D0B08; border: 1px solid var(--border-strong); text-decoration: none; min-height: 44px; }
+  .brand-lockup img.logo-word { height: 22px; width: auto; display: block; }
+  .brand-lockup .sep { width: 1px; height: 24px; background: #332C22; display: inline-block; }
+  .brand-lockup img.logo-iso { height: 26px; width: auto; display: block; }
+  .cta-reportar { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--accent-primary); color: var(--ink-on-accent); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .main-scroll { flex: 1; padding: 16px 14px 84px; display: flex; flex-direction: column; gap: 14px; }
+  h1, h2 { font-family: 'Fraunces', Georgia, serif; margin: 0; color: var(--ink); }
+  h1 { font-size: 24px; line-height: 1.25; }
+  h2 { font-size: 18px; line-height: 1.3; }
+  p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+  .card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card-elevated { background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .chip-revision { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #FFC72C; background: rgba(255, 199, 44, 0.14); border: 1px solid rgba(255, 199, 44, 0.42); width: fit-content; }
+  .btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--border-strong); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn { min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--border-strong); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .filter-btn[aria-pressed="true"] { background: var(--accent-primary); color: var(--ink-on-accent); border-color: var(--accent-primary); }
+  .bottom-nav { position: sticky; bottom: 0; height: 60px; background: var(--bg-surface); border-top: 1px solid var(--border-default); display: grid; grid-template-columns: repeat(5, 1fr); }
+  .bottom-nav a { min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink-secondary); font-size: 14px; font-weight: 600; border-top: 3px solid transparent; }
+  .bottom-nav a[aria-current="page"] { color: var(--accent-primary); border-top-color: var(--accent-primary); }
+  </style>
+</head>
+<body>
+  <div class="artboard">
+    <header class="topbar">
+      <a class="brand-lockup" href="Inicio.dc.html" aria-label="DELocalSoy.AR">
+        <img class="logo-word" src="assets/Screenshot_20260930_180357_Claude_2_0d0d14cb.jpg" alt="DELocalSoy.AR" />
+        <span class="sep" aria-hidden="true"></span>
+        <img class="logo-iso" src="assets/Screenshot_20260930_223535_Canva_2_6f10e465.jpg" alt="" aria-hidden="true" />
+      </a>
+      <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
+    </header>
+    <main class="main-scroll">
+      <section class="card">
+        <a class="btn-secondary" href="Mas.dc.html">‹ Más</a>
+        <h1>Salud pública y movilidad urbana</h1>
+        <p>Centros sanitarios, líneas de colectivos y corredores propuestos sin asignar puntajes entre territorios.</p>
+        <div class="filter-row" role="group" aria-label="Elegir vista">
+          <button type="button" class="filter-btn" aria-pressed="true">Salud pública</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Corredores</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Capacidad institucional — Sin dato todavía</h2>
+        <p>Las estadísticas oficiales por departamento aún no fueron contrastadas; solo mostramos lo relevado con fuente.</p>
+      </section>
+      <section class="card">
+        <h2>Corredores y colectivos</h2>
+        <span class="chip-revision">Hipótesis de diseño (aún no oficial)</span>
+        <div class="card-elevated">
+          <strong style="color:#F5F1E8">Enlace Centro Cívico – Plaza 25</strong>
+          <p>4 tramos a pie y en colectivo · Capital</p>
+        </div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Destinos principales">
+      <a href="Inicio.dc.html">Inicio</a>
+      <a href="Mapa.dc.html">Mapa</a>
+      <a href="Preguntar.dc.html">Preguntar</a>
+      <a href="Mas.dc.html" aria-current="page">Más</a>
+      <a href="Portal.dc.html">Portal</a>
+    </nav>
+  </div>
+</body>
+</html>
