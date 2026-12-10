@@ -725,7 +725,7 @@ router.get('/decisiones', async (req: Request, res: Response) => {
         else if (quorumAlcanzado !== true) estado = 'sin_quorum'; // la decisión NO se aprueba en silencio (R15)
         else estado = 'aprobada';
         const resultados = suficientes
-          ? Object.fromEntries(d.opciones.map((op) => [op, Math.round((votos.filter((v: any) => v.opcion === op).length / votos.length) * 100)]))
+          ? Object.fromEntries(d.opciones.map((op: string) => [op, Math.round((votos.filter((v: any) => v.opcion === op).length / votos.length) * 100)]))
           : null;
         return {
           decision_id: d.id,
