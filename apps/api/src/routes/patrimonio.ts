@@ -368,7 +368,7 @@ router.get('/:activoId/observaciones', async (req: Request, res: Response) => {
     })) as ObservacionRow[];
     res.json({
       success: true,
-      data: observaciones.map((o) => ({
+      data: observaciones.map((o: any) => ({
         id: o.id,
         activo_id: o.activo_id,
         fecha_observacion: o.fecha_observacion,
