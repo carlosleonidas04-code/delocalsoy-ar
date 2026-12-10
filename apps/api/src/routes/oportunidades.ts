@@ -356,7 +356,7 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
     // ('validated') cuyo grafo de segmentos toca algún subnodo con agregado
     // publicado (≥5). El vínculo es información del corredor (ya pública en
     // /api/corredores), jamás del conteo de oportunidades debajo del gate.
-    const subnodosConGate = new Set(por_subnodo.map((p) => p.subnodo_key));
+    const subnodosConGate = new Set(por_subnodo.map((p: any) => p.subnodo_key));
     let corredores_vinculados: Array<{ key: string; label: string; nodo_key: string; status: string }> = [];
     if (subnodosConGate.size > 0 && corredoresRatificados.length > 0) {
       const segmentos = (await prisma.corredor_segmentos.findMany({
