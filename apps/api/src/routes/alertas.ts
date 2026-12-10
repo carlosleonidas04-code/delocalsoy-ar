@@ -141,7 +141,7 @@ router.get('/alertas', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
     });
     const abiertas = alertas.filter((a: any) => a.estado === 'abierta').length;
-    const datos = alertas.map((a: any) => (
+    const datos = alertas.map((a: any) => ({
       alerta_id: a.id,
       nodo_key: a.nodo_key,
       vacio: a.vacio,
