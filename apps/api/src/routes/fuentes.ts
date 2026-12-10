@@ -188,4 +188,39 @@ router.get('/fuentes', async (req: Request, res: Response) => {
   }
 });
 
+// GET /fuentes/:clave — ficha pública de la fuente del catálogo global (ADR-035).
+// VIG-010 (#381): el catálogo global (tabla `fuentes`) existía con seed y test
+// acreditado (vig010) pero SIN ruta que lo lea. Lectura pública pura (R15):
+// 404 honesto si la clave no existe, jamás 200 maquillado. Anti-PII: solo
+// metadatos institucionales (organismo, estado, cautela), sin datos de personas.
+router.get('/fuentes/:clave', async (req: Request, res: Response) => {
+  try {
+    const fila = await prisma.fuentes.findUnique({ where: { key: String(req.params.clave ?? '') } });
+    if (!fila) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          codigo: 'fuente_no_encontrada',
+          mensaje: 'No hay una fuente con esa clave en el catálogo. Si creés que falta, avisanos por Preguntar.',
+        },
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        key: fila.key,
+        organismo: fila.organismo,
+        nombre: fila.nombre,
+        url: fila.url, // null honesto: sin URL estable verificada no se inventa (R15)
+        tipo: fila.tipo,
+        licencia: fila.licencia,
+        estado: fila.estado,
+        cautela: fila.cautela,
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
 export default router;
