@@ -154,7 +154,7 @@ router.get('/cobertura', async (_req: Request, res: Response) => {
       by: ['nodo_key'],
       _count: { _all: true },
     })) as Array<{ nodo_key: string; _count: { _all: number } }>;
-    const porNodo = new Map<string, number>(declarados.map((p) => [p.nodo_key, p._count._all]));
+    const porNodo = new Map<string, number>(declarados.map((p: any) => [p.nodo_key, p._count._all]));
     const detalle = claves.map((nodo_key) => ({ nodo_key, convenios_declarados: porNodo.get(nodo_key) ?? 0 }));
     const con = detalle.filter((d) => d.convenios_declarados > 0).length;
     const data = {
