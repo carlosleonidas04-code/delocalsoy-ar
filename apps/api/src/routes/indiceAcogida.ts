@@ -38,7 +38,7 @@ import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 // (K_ANON_MINIMO, única fuente del umbral) y auditoria_privacidad
 // anti-reidentificación sobre el payload AGREGADO antes de responder
 // (bloqueada → insuficiente_datos, jamás 0, R15).
-const router = Router();
+const router: Router = Router();
 
 const DIAS_7 = 7 * 24 * 60 * 60 * 1000;
 const DIAS_90 = 90 * 24 * 60 * 60 * 1000;
@@ -262,7 +262,7 @@ router.get('/', async (_req: Request, res: Response) => {
     for (const v of todas) {
       if (!ultimaPorNodo.has(v.nodo_key)) ultimaPorNodo.set(v.nodo_key, v);
     }
-    const porNodo = Array.from(ultimaPorNodo.values()).map((v) => ({
+    const porNodo = Array.from(ultimaPorNodo.values()).map((v: any) => ({
       nodo_key: v.nodo_key,
       version: v.version,
       nucleo: v.nucleo,
@@ -304,7 +304,7 @@ router.get('/nodos/:nodo', async (req: Request, res: Response) => {
       data: {
         auditoria_privacidad: auditoria,
         nodo_key: nodo.data,
-        versiones: versiones.map((v) => ({
+        versiones: versiones.map((v: any) => ({
           version: v.version,
           nucleo: v.nucleo,
           panel: v.panel,

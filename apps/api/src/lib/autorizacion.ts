@@ -36,7 +36,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'apoyoLaboral.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S2 #496: apoyo_laboral (ADR-059) — alta/estado con sesión (SOLO la persona titular decide su ciclo; preparador R9/D4 acompaña y valida revisiones, jamás decide), preparador/revision con sesión, cobertura pública k≥5 ADR-069 (agregado sobre personas; sin lectura individual de inserciones, Ley 25.326)
   { archivo: 'asistente.ts', rutas: 4, jwtRefs: 3, roles: [] }, // M8-S1 #523: capacidades_asistente (ADR-081) — alta/estado/evaluaciones con sesión, catálogo público de lectura pura
-  { archivo: 'fuentes.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S2 #524: fuentes_autorizadas versionadas con stale visible (ADR-080) — alta/versiones con sesión, catálogo público
+  { archivo: 'fuentes.ts', rutas: 4, jwtRefs: 2, roles: [] }, // M8-S2 #524: fuentes_autorizadas versionadas con stale visible (ADR-080) — alta/versiones con sesión, catálogo público; + GET /fuentes/:clave ficha pública (hotfix vig010, sin sesión: lectura pura de metadatos)
   { archivo: 'respuestas.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S3 #525: respuestas_asistente (ADR-079) — consultas/salidas con sesión, registro público con citas abribles y abstención explícita
   { archivo: 'alertas.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S4 #526: alertas_red (ADR-078) — señales de vacíos de la red con cierre CON ACTA; la IA NUNCA decide sobre personas
   { archivo: 'lecturaFacil.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M8-S5 #527: lectura fácil + evaluación anti-adversarial semestral (ADR-078/081, ECO-10); alto riesgo EU AI Act evitado por construcción

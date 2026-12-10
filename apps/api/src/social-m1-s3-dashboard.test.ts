@@ -124,7 +124,7 @@ describe.skipIf(!dbUp)('Dashboard stats/resumen (M1-S3 — #485, épica #459)', 
   it('anti-ranking: por_subnodo orden alfabético, jamás por conteo (R5/ADR-036)', async () => {
     const res = await fetch(base + '/api/oportunidades/stats/resumen');
     const body = (await res.json()) as any;
-    const claves = (body.data.por_subnodo as any[]).map((p) => p.nodo_key + '|' + p.subnodo_key);
+    const claves = (body.data.por_subnodo as any[]).map((p: any) => p.nodo_key + '|' + p.subnodo_key);
     const ordenado = [...claves].sort((a, b) => a.localeCompare(b));
     expect(claves).toEqual(ordenado);
     for (const p of body.data.por_subnodo as any[]) expect(p.oportunidades).toBeGreaterThanOrEqual(5);

@@ -268,7 +268,7 @@ router.get('/', async (req: Request, res: Response) => {
     // Espacio ancla: sin bbox no hay recorte espacial, pero la lectura sigue
     // acreditando el feature (título/ubicación/fuente) — la ficha nunca se
     // publica sin su espacio.
-    const featureIds = [...new Set(fichas.map((f) => f.feature_id))];
+    const featureIds = [...new Set(fichas.map((f: any) => f.feature_id))];
     const espacios = (
       featureIds.length > 0 ? await prisma.features.findMany({ where: { id: { in: featureIds } } }) : []
     ) as EspacioRow[];
@@ -277,7 +277,7 @@ router.get('/', async (req: Request, res: Response) => {
       espacioPorId.set(espacio.id, espacio);
     }
 
-    const data = fichas.map((f) => {
+    const data = fichas.map((f: any) => {
       const espacio = espacioPorId.get(f.feature_id);
       return {
         ...f,

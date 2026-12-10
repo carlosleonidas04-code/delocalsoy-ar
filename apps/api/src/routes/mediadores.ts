@@ -122,7 +122,7 @@ router.get('/', async (_req: Request, res: Response) => {
     })) as { key: string; label: string; aval: string; nodo_key: string }[];
     res.json({
       success: true,
-      data: rows.map((m) => ({ key: m.key, label: m.label, aval: m.aval, nodo_key: m.nodo_key })),
+      data: rows.map((m: any) => ({ key: m.key, label: m.label, aval: m.aval, nodo_key: m.nodo_key })),
       count: rows.length,
     });
   } catch (err) {

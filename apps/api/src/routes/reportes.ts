@@ -197,9 +197,9 @@ async function convergenciaCluster(
       )
       .digest('hex')
       .slice(0, 24);
-  const latProm = miembros.reduce((acc, m) => acc + (m.lat ?? 0), 0) / miembros.length;
-  const lngProm = miembros.reduce((acc, m) => acc + (m.lng ?? 0), 0) / miembros.length;
-  const fechaMax = miembros.reduce((acc, m) => (m.fecha > acc ? m.fecha : acc), miembros[0].fecha);
+  const latProm = miembros.reduce((acc: any, m: any) => acc + (m.lat ?? 0), 0) / miembros.length;
+  const lngProm = miembros.reduce((acc: any, m: any) => acc + (m.lng ?? 0), 0) / miembros.length;
+  const fechaMax = miembros.reduce((acc: any, m: any) => (m.fecha > acc ? m.fecha : acc), miembros[0].fecha);
 
   const capa = await prisma.capas.findFirst({ where: { key: 'punto_critico', nodo_id: nodoId } });
   if (capa === null) return null;
@@ -261,7 +261,7 @@ async function convergenciaCluster(
   }
 
   await prisma.reportes.updateMany({
-    where: { id: { in: miembros.map((m) => m.id) } },
+    where: { id: { in: miembros.map((m: any) => m.id) } },
     data: { cluster_key: clusterKey },
   });
 
@@ -306,7 +306,7 @@ async function sugerirDuplicados(
     ORDER BY distancia_m ASC
     LIMIT 5
   `) as DuplicadoRow[];
-  return rows.map((r) => ({
+  return rows.map((r: any) => ({
     id: r.id,
     categoria: r.categoria,
     estado: r.estado,
@@ -893,9 +893,9 @@ router.get('/mios', requireJwt, async (req: Request, res: Response) => {
     // Historial derivado de events_raw (única fuente de verdad, ADR-032/
     // ADR-038): cada reporte lleva sus transiciones selladas con
     // justificación — nunca una tabla mutable de historial.
-    const nodoIds = [...new Set(rows.map((r) => r.nodo_id))];
+    const nodoIds = [...new Set(rows.map((r: any) => r.nodo_id))];
     const nodosRows = (await prisma.nodos.findMany({ where: { id: { in: nodoIds } } })) as NodoRow[];
-    const nodoPorId = new Map(nodosRows.map((n) => [n.id, n.key]));
+    const nodoPorId = new Map(nodosRows.map((n: any) => [n.id, n.key]));
 
     const data = [];
     for (const r of rows) {
@@ -912,7 +912,7 @@ router.get('/mios', requireJwt, async (req: Request, res: Response) => {
         lat: r.lat,
         lng: r.lng,
         created_at: r.created_at,
-        transiciones: sellos.map((s) => {
+        transiciones: sellos.map((s: any) => {
           const p = s.payload as Record<string, unknown>;
           return {
             estado_anterior: p.estado_anterior,
@@ -954,7 +954,7 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
       where: { type: 'reporte.estado_cambiado', payload: { path: ['reporte_id'], equals: reporteId } },
       orderBy: { occurred_at: 'asc' },
     })) as SelloRow[];
-    const transiciones = sellos.map((s) => {
+    const transiciones = sellos.map((s: any) => {
       const p = s.payload as Record<string, unknown>;
       return {
         estado_anterior: p.estado_anterior,

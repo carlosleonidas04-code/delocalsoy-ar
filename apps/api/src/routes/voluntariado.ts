@@ -401,7 +401,7 @@ router.get('/convocatorias', async (_req: Request, res: Response) => {
         convocatorias: datos,
         por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
           nodo_key,
-          total: Array.from(estados.entries()).filter(([k]) => k !== 'en_espera' && k !== 'cupos').reduce((a, b) => a + b[1], 0),
+          total: Array.from(estados.entries()).filter(([k]: [string, unknown]) => k !== 'en_espera' && k !== 'cupos').reduce((a: any, b) => a + b[1], 0),
           abiertas: estados.get('publicada') ?? 0,
           cupos: estados.get('cupos') ?? 0,
           en_espera: estados.get('en_espera') ?? 0,
@@ -856,7 +856,7 @@ router.get('/fondo', async (_req: Request, res: Response) => {
       porSubnodo.set(clave, acc);
     }
 
-    const datos = Array.from(porSubnodo.values()).map((a) => {
+    const datos = Array.from(porSubnodo.values()).map((a: any) => {
       const saldo = a.entradas - a.salidas;
       const conMovimientos = a.entradas + a.salidas > 0;
       return {

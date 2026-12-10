@@ -339,7 +339,7 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
 
     // k-anonimato ≥5 (ADR-069): solo subnodos con ≥5 oportunidades publicadas;
     // el resto se consolida HONESTO en insuficiente_datos (null ≠ 0 — R15).
-    const porSubnodoOrdenado = [...porSubnodoRows].sort((a, b) =>
+    const porSubnodoOrdenado = [...porSubnodoRows].sort((a: any, b: any) =>
       (a.nodo_key + '|' + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + '|' + (b.subnodo_key ?? '')),
     );
     const por_subnodo: Array<{ nodo_key: string; subnodo_key: string; oportunidades: number }> = [];
@@ -356,7 +356,7 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
     // ('validated') cuyo grafo de segmentos toca algún subnodo con agregado
     // publicado (≥5). El vínculo es información del corredor (ya pública en
     // /api/corredores), jamás del conteo de oportunidades debajo del gate.
-    const subnodosConGate = new Set(por_subnodo.map((p) => p.subnodo_key));
+    const subnodosConGate = new Set(por_subnodo.map((p: any) => p.subnodo_key));
     let corredores_vinculados: Array<{ key: string; label: string; nodo_key: string; status: string }> = [];
     if (subnodosConGate.size > 0 && corredoresRatificados.length > 0) {
       const segmentos = (await prisma.corredor_segmentos.findMany({

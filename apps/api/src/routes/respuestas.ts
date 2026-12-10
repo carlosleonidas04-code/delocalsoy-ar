@@ -29,7 +29,7 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  * Anti-PII (ADR-027/Ley 25.326); tablas NACEN VACÍAS (R15).
  */
 
-const router = Router();
+const router: Router = Router();
 
 function seudonimo(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
@@ -158,7 +158,7 @@ router.get('/consultas', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
     });
     const datos = await Promise.all(
-      consultas.map(async (c) => {
+      consultas.map(async (c: any) => {
         const salida = await prisma.respuestas_asistente.findUnique({ where: { hash: createHash('sha256').update('social.respuesta|' + c.id).digest('hex') } });
         return {
           consulta_id: c.id,

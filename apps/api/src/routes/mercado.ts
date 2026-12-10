@@ -236,7 +236,7 @@ router.get('/ciclos', async (_req: Request, res: Response) => {
         ciclos: filas.map((f: any) => filaPublica(f as CicloRow)),
         por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
           nodo_key,
-          total: Array.from(estados.values()).reduce((a, b) => a + b, 0),
+          total: Array.from(estados.values()).reduce((a: any, b: any) => a + b, 0),
           por_estado: Object.fromEntries(estados.entries()),
         })),
         regla: 'ADR-062/D22: pedidos por ciclo con demanda agregada y consolidación logística por subnodo; NO es marketplace de stock individual',
@@ -455,7 +455,7 @@ router.get('/pedidos', async (_req: Request, res: Response) => {
         por_ciclo: Array.from(porCiclo.entries()).map(([ciclo_id, estados]) => ({
           ciclo_id,
           nodo_key: nodoDeCiclo.get(ciclo_id) ?? null,
-          total: Array.from(estados.values()).reduce((a, b) => a + b, 0),
+          total: Array.from(estados.values()).reduce((a: any, b: any) => a + b, 0),
           por_estado: Object.fromEntries(estados.entries()),
         })),
         regla: 'ADR-062: pedido por ciclo declarado por quien produce; modo monetaria|mixta (mixta liquida horas M3, C14); el precio lo declara quien produce, nunca se sugiere ni se compara',
@@ -730,7 +730,7 @@ router.get('/anclas', async (_req: Request, res: Response) => {
         anclas: datos,
         por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
           nodo_key,
-          total: Array.from(estados.entries()).filter(([k]) => k !== 'con_deuda').reduce((a, b) => a + b[1], 0),
+          total: Array.from(estados.entries()).filter(([k]: [string, number]) => k !== 'con_deuda').reduce((a: any, b: any) => a + b[1], 0),
           con_deuda: estados.get('con_deuda') ?? 0,
           por_estado: Object.fromEntries(Array.from(estados.entries()).filter(([k]) => k !== 'con_deuda')),
         })),
@@ -768,11 +768,11 @@ router.get('/consumo', async (_req: Request, res: Response) => {
     const K_MIN = K_ANON_MINIMO; // M9-S4 #511: única fuente del umbral (lib/kanon.ts, ADR-069)
     let nodosInsuficientes = 0;
     const porNodo = Array.from(nodos).sort().map((nodo_key) => {
-      const ciclosNodo = ciclos.filter((c) => c.nodo_key === nodo_key);
+      const ciclosNodo = ciclos.filter((c: any) => c.nodo_key === nodo_key);
       const ciclosPorEstado: Record<string, number> = {};
       for (const c of ciclosNodo) ciclosPorEstado[c.estado] = (ciclosPorEstado[c.estado] ?? 0) + 1;
 
-      const anclasNodo = anclas.filter((a) => a.nodo_key === nodo_key);
+      const anclasNodo = anclas.filter((a: any) => a.nodo_key === nodo_key);
       const anclasPorEstado: Record<string, number> = {};
       let conDeuda = 0;
       for (const a of anclasNodo) {
@@ -780,14 +780,14 @@ router.get('/consumo', async (_req: Request, res: Response) => {
         if (deudaDe(a.estado, respuestasPorAncla.get(a.id) ?? 0) !== null) conDeuda += 1;
       }
 
-      const pedidosNodo = pedidos.filter((p) => p.nodo_key === nodo_key);
-      const productores = new Set(pedidosNodo.map((p) => p.productor_hash));
+      const pedidosNodo = pedidos.filter((p: any) => p.nodo_key === nodo_key);
+      const productores = new Set(pedidosNodo.map((p: any) => p.productor_hash));
       const kCumplido = productores.size >= K_MIN;
       if (!kCumplido) nodosInsuficientes += 1;
       const porModo: Record<string, number> | null = kCumplido
-        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p) => p.modo))).map((m) => [m, pedidosNodo.filter((p) => p.modo === m).length]))
+        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p: any) => p.modo))).map((m) => [m, pedidosNodo.filter((p: any) => p.modo === m).length]))
         : null;
-      const horas = kCumplido ? pedidosNodo.reduce((acc, p) => acc + (p.horas_comprometidas ?? 0), 0) : null;
+      const horas = kCumplido ? pedidosNodo.reduce((acc: any, p: any) => acc + (p.horas_comprometidas ?? 0), 0) : null;
 
       return {
         nodo_key,
@@ -1020,7 +1020,7 @@ router.get('/sellos-ess', async (_req: Request, res: Response) => {
         sellos: datos,
         por_nodo: Array.from(porNodo.entries()).map(([nodo_key, estados]) => ({
           nodo_key,
-          total: Array.from(estados.entries()).filter(([k]) => k !== 'vencidas').reduce((a, b) => a + b[1], 0),
+          total: Array.from(estados.entries()).filter(([k]: [string, number]) => k !== 'vencidas').reduce((a: any, b: any) => a + b[1], 0),
           verificados: estados.get('verificado') ?? 0,
           retirados: estados.get('retirado') ?? 0,
           vencidas: estados.get('vencidas') ?? 0,
