@@ -261,7 +261,7 @@ async function convergenciaCluster(
   }
 
   await prisma.reportes.updateMany({
-    where: { id: { in: miembros.map((m) => m.id) } },
+    where: { id: { in: miembros.map((m: any) => m.id) } },
     data: { cluster_key: clusterKey },
   });
 
@@ -895,7 +895,7 @@ router.get('/mios', requireJwt, async (req: Request, res: Response) => {
     // justificación — nunca una tabla mutable de historial.
     const nodoIds = [...new Set(rows.map((r) => r.nodo_id))];
     const nodosRows = (await prisma.nodos.findMany({ where: { id: { in: nodoIds } } })) as NodoRow[];
-    const nodoPorId = new Map(nodosRows.map((n) => [n.id, n.key]));
+    const nodoPorId = new Map(nodosRows.map((n: any) => [n.id, n.key]));
 
     const data = [];
     for (const r of rows) {
@@ -912,7 +912,7 @@ router.get('/mios', requireJwt, async (req: Request, res: Response) => {
         lat: r.lat,
         lng: r.lng,
         created_at: r.created_at,
-        transiciones: sellos.map((s) => {
+        transiciones: sellos.map((s: any) => {
           const p = s.payload as Record<string, unknown>;
           return {
             estado_anterior: p.estado_anterior,
@@ -954,7 +954,7 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
       where: { type: 'reporte.estado_cambiado', payload: { path: ['reporte_id'], equals: reporteId } },
       orderBy: { occurred_at: 'asc' },
     })) as SelloRow[];
-    const transiciones = sellos.map((s) => {
+    const transiciones = sellos.map((s: any) => {
       const p = s.payload as Record<string, unknown>;
       return {
         estado_anterior: p.estado_anterior,
