@@ -262,7 +262,7 @@ router.get('/', async (_req: Request, res: Response) => {
     for (const v of todas) {
       if (!ultimaPorNodo.has(v.nodo_key)) ultimaPorNodo.set(v.nodo_key, v);
     }
-    const porNodo = Array.from(ultimaPorNodo.values()).map((v) => ({
+    const porNodo = Array.from(ultimaPorNodo.values()).map((v: any) => ({
       nodo_key: v.nodo_key,
       version: v.version,
       nucleo: v.nucleo,
@@ -304,7 +304,7 @@ router.get('/nodos/:nodo', async (req: Request, res: Response) => {
       data: {
         auditoria_privacidad: auditoria,
         nodo_key: nodo.data,
-        versiones: versiones.map((v) => ({
+        versiones: versiones.map((v: any) => ({
           version: v.version,
           nucleo: v.nucleo,
           panel: v.panel,
