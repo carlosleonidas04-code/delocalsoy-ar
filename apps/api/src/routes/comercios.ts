@@ -457,7 +457,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       return;
     }
     const productos = ((activo.productos ?? []) as Array<{ estado?: string }>).filter(
-      (p) => p.estado === 'aprobado',
+      (p: any) => p.estado === 'aprobado',
     );
     const operativa = activo.operativa ?? null;
     const ficha = fichaPublica(activo as ActivoConFicha);
