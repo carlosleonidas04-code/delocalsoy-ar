@@ -68,7 +68,7 @@ router.get('/', async (req: Request, res: Response) => {
       prisma.events_raw.count({ where }),
     ]);
 
-    const data = (rows as SelloRow[]).map((s) => ({
+    const data = (rows as SelloRow[]).map((s: any) => ({
       id: s.id,
       type: s.type,
       hash: s.hash,
@@ -103,7 +103,7 @@ router.get('/tipos', async (_req: Request, res: Response) => {
       orderBy: { _count: { type: 'desc' } },
     })) as TipoCountRow[];
 
-    const data = grouped.map((g) => ({ type: g.type, count: g._count.type }));
+    const data = grouped.map((g: any) => ({ type: g.type, count: g._count.type }));
     res.json({
       success: true,
       data,
