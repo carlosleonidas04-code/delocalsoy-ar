@@ -146,7 +146,7 @@ router.get('/', async (req: Request, res: Response) => {
         contenido_ref: a.contenido_ref, // referencia C6/C7, jamás copia C15
         texto_facil: a.texto_facil,
       })),
-      evaluaciones_antiadversariales: evaluaciones.map((e: any) => (
+      evaluaciones_antiadversariales: evaluaciones.map((e: any) => ({
         periodo: e.periodo,
         modulo: e.modulo,
         riesgos: e.riesgos, // anexo OWASP LLM Top 10 VISIBLE (ECO-10)
