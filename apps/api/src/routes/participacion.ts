@@ -280,7 +280,7 @@ router.get('/procesos', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036): jamás orden por acuerdo
     });
     const datos = await Promise.all(
-      procesos.map(async (p) => {
+      procesos.map(async (p: any) => {
         const afirmaciones = await prisma.participacion_afirmaciones.findMany({ where: { proceso_id: p.id }, orderBy: { created_at: 'asc' } });
         const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: p.id }, select: { afirmacion_id: true, votante_hash: true, posicion: true } });
         const votantes = new Set(votos.map((v) => v.votante_hash));
@@ -528,7 +528,7 @@ router.post('/mesas/:id/sorteo', requireJwt, async (req: Request, res: Response)
     }
     const postulaciones = await prisma.mesa_postulaciones.findMany({ where: { mesa_id: id } });
     const resultado = sortearEstratificado(
-      postulaciones.map((p) => ({ clave: p.postulante_hash, estrato: p.estrato })),
+      postulaciones.map((p: any) => ({ clave: p.postulante_hash, estrato: p.estrato })),
       mesa.cupos_por_estrato as Record<string, number>,
       mesa.semilla_publica,
     );
