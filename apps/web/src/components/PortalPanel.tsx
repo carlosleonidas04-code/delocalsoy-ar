@@ -31,6 +31,7 @@ import { ProductoAltaPanel } from './ProductoAltaPanel';
 import { CorredoresPanel } from './CorredoresPanel';
 import { PatrimonioPublicoPanel } from './PatrimonioPublicoPanel';
 import { ServicioInformativoPanel } from './ServicioInformativoPanel';
+import { DelocalSoyBrandLockup } from '../lib/DelocalSoyBrand';
 import {
   PORTAL_COMO_FUNCIONA,
   PORTAL_REPUTACION,
@@ -42,6 +43,10 @@ import type { DataSource } from '../lib/dataSource';
 export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
   return (
     <div className="portal" aria-label="Portal institucional de la plataforma">
+      <section className="card" data-state="ok" aria-label="Identidad DELocalSoy.AR">
+        <DelocalSoyBrandLockup variant="portal-hero" />
+      </section>
+
       <InicioQueEs />
 
       <section className="card" data-state="ok">
