@@ -158,7 +158,7 @@ router.get('/consultas', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
     });
     const datos = await Promise.all(
-      consultas.map(async (c) => {
+      consultas.map(async (c: any) => {
         const salida = await prisma.respuestas_asistente.findUnique({ where: { hash: createHash('sha256').update('social.respuesta|' + c.id).digest('hex') } });
         return {
           consulta_id: c.id,
