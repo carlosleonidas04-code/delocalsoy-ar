@@ -780,14 +780,14 @@ router.get('/consumo', async (_req: Request, res: Response) => {
         if (deudaDe(a.estado, respuestasPorAncla.get(a.id) ?? 0) !== null) conDeuda += 1;
       }
 
-      const pedidosNodo = pedidos.filter((p) => p.nodo_key === nodo_key);
-      const productores = new Set(pedidosNodo.map((p) => p.productor_hash));
+      const pedidosNodo = pedidos.filter((p: any) => p.nodo_key === nodo_key);
+      const productores = new Set(pedidosNodo.map((p: any) => p.productor_hash));
       const kCumplido = productores.size >= K_MIN;
       if (!kCumplido) nodosInsuficientes += 1;
       const porModo: Record<string, number> | null = kCumplido
-        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p) => p.modo))).map((m) => [m, pedidosNodo.filter((p) => p.modo === m).length]))
+        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p) => p.modo))).map((m) => [m, pedidosNodo.filter((p: any) => p.modo === m).length]))
         : null;
-      const horas = kCumplido ? pedidosNodo.reduce((acc, p) => acc + (p.horas_comprometidas ?? 0), 0) : null;
+      const horas = kCumplido ? pedidosNodo.reduce((acc: any, p: any) => acc + (p.horas_comprometidas ?? 0), 0) : null;
 
       return {
         nodo_key,
