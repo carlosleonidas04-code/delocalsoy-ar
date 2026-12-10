@@ -785,7 +785,7 @@ router.get('/consumo', async (_req: Request, res: Response) => {
       const kCumplido = productores.size >= K_MIN;
       if (!kCumplido) nodosInsuficientes += 1;
       const porModo: Record<string, number> | null = kCumplido
-        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p) => p.modo))).map((m) => [m, pedidosNodo.filter((p: any) => p.modo === m).length]))
+        ? Object.fromEntries(Array.from(new Set(pedidosNodo.map((p: any) => p.modo))).map((m) => [m, pedidosNodo.filter((p: any) => p.modo === m).length]))
         : null;
       const horas = kCumplido ? pedidosNodo.reduce((acc: any, p: any) => acc + (p.horas_comprometidas ?? 0), 0) : null;
 
