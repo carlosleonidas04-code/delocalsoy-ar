@@ -38,7 +38,7 @@ import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 // (K_ANON_MINIMO, única fuente del umbral) y auditoria_privacidad
 // anti-reidentificación sobre el payload AGREGADO antes de responder
 // (bloqueada → insuficiente_datos, jamás 0, R15).
-const router = Router();
+const router: Router = Router();
 
 const DIAS_7 = 7 * 24 * 60 * 60 * 1000;
 const DIAS_90 = 90 * 24 * 60 * 60 * 1000;
