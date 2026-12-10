@@ -153,8 +153,8 @@ router.get('/avisos', async (req: Request, res: Response) => {
     })) as AvisoRow[];
     const filas = rows
       .map(aFilaPublica)
-      .filter((f) => (q.estado ? f.estado === q.estado : true))
-      .map((f) => {
+      .filter((f: any) => (q.estado ? f.estado === q.estado : true))
+      .map((f: any) => {
         AvisoSchema.parse(f);
         return f;
       });
