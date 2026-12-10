@@ -66,7 +66,7 @@ describe('Sorteo cívico SORTEO-v1 — unidad (M7-S3 — #520, épica #459)', ()
     const r = sortearEstratificado(postulantes, { vecino: 2, referente: 1 }, 'semilla-publica-2026');
     expect(r.get('vecino')?.length).toBe(2);
     expect(r.get('referente')?.length).toBe(1);
-    expect(r.get('vecino')?.every((c) => postulantes.find((p) => p.clave === c)?.estrato === 'vecino')).toBe(true);
+    expect(r.get('vecino')?.every((c) => postulantes.find((p: any) => p.clave === c)?.estrato === 'vecino')).toBe(true);
   });
 
   it('replicable: el resultado se verifica recalculando sha256(semilla|clave|n) con el algoritmo público', () => {
@@ -74,7 +74,7 @@ describe('Sorteo cívico SORTEO-v1 — unidad (M7-S3 — #520, épica #459)', ()
     const vecino = (r.get('vecino') ?? [])[0];
     const huella = createHash('sha256').update('semilla-publica-2026|' + vecino + '|0').digest('hex');
     expect(huella).toMatch(/^[0-9a-f]{64}$/);
-    const otras = postulantes.filter((p) => p.estrato === 'vecino' && p.clave !== vecino).map((p) => createHash('sha256').update('semilla-publica-2026|' + p.clave + '|0').digest('hex'));
+    const otras = postulantes.filter((p: any) => p.estrato === 'vecino' && p.clave !== vecino).map((p) => createHash('sha256').update('semilla-publica-2026|' + p.clave + '|0').digest('hex'));
     expect(otras.every((h) => h >= huella)).toBe(true);
   });
 

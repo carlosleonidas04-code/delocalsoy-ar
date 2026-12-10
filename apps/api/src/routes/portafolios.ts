@@ -46,7 +46,7 @@ const TransicionSchema = z
     estado: z.enum(['en_construccion', 'publicado', 'archivado']).optional(),
     visibilidad: z.enum(['privado', 'nodo', 'publico']).optional(),
   })
-  .refine((v) => v.estado !== undefined || v.visibilidad !== undefined, { message: 'nada que cambiar' });
+  .refine((v: any) => v.estado !== undefined || v.visibilidad !== undefined, { message: 'nada que cambiar' });
 
 // Pseudónimo del titular: sha256(usuario_id) truncado — irreversible, sin PII.
 function seudonimo(usuarioId: string): string {

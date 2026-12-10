@@ -25,7 +25,7 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  * Anti-PII (ADR-027/Ley 25.326); tablas NACEN VACÍAS (R15).
  */
 
-const router = Router();
+const router: Router = Router();
 
 function seudonimo(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
@@ -157,9 +157,9 @@ router.get('/fuentes', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
     });
     const datos = await Promise.all(
-      fuentes.map(async (f) => {
+      fuentes.map(async (f: any) => {
         const versiones = await prisma.fuentes_versiones.findMany({ where: { fuente_id: f.id }, orderBy: { version: 'desc' } });
-        const vigente = versiones.find((v) => !v.stale) ?? null; // null = todas superadas (honesto, R15)
+        const vigente = versiones.find((v: any) => !v.stale) ?? null; // null = todas superadas (honesto, R15)
         return {
           fuente_id: f.id,
           nodo_key: f.nodo_key,
@@ -169,7 +169,7 @@ router.get('/fuentes', async (req: Request, res: Response) => {
           referencia_externa: f.referencia_externa, // C15: federación referida, jamás copiada
           version_vigente: vigente?.version ?? null,
           nota_cambio_vigente: vigente?.nota_cambio ?? null,
-          versiones: versiones.map((v) => ({ version: v.version, stale: v.stale, nota_cambio: v.nota_cambio })), // stale VISIBLE (ADR-080)
+          versiones: versiones.map((v: any) => ({ version: v.version, stale: v.stale, nota_cambio: v.nota_cambio })), // stale VISIBLE (ADR-080)
         };
       }),
     );
@@ -181,6 +181,41 @@ router.get('/fuentes', async (req: Request, res: Response) => {
         fuentes: datos,
         regla: 'M8-S2 #524 (ADR-080): fuentes_autorizadas del RAG único (C7) versionadas con stale VISIBLE — solo contenido autorizado + agregados k-anónimos (Ley 25.326); ni datos individuales ni sensibles. RAG único ecosistémico (ECO-8): fuentes por dominio. El corpus DLUI-IT es contenido/currículo, NUNCA actor (ECO-5).',
         cautela: 'C15: la federación es por referencia externa, jamás se copia contenido ajeno. Catálogo de metadatos, sin contenido sensible; versiones superadas marcadas stale y visibles (jamás se borran ni se reescriben). Vacío honesto sin fuentes (R15); orden cronológico anti-ranking (R5/ADR-036).',
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+});
+
+// GET /fuentes/:clave — ficha pública de la fuente del catálogo global (ADR-035).
+// VIG-010 (#381): el catálogo global (tabla `fuentes`) existía con seed y test
+// acreditado (vig010) pero SIN ruta que lo lea. Lectura pública pura (R15):
+// 404 honesto si la clave no existe, jamás 200 maquillado. Anti-PII: solo
+// metadatos institucionales (organismo, estado, cautela), sin datos de personas.
+router.get('/fuentes/:clave', async (req: Request, res: Response) => {
+  try {
+    const fila = await prisma.fuentes.findUnique({ where: { key: String(req.params.clave ?? '') } });
+    if (!fila) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          codigo: 'fuente_no_encontrada',
+          mensaje: 'No hay una fuente con esa clave en el catálogo. Si creés que falta, avisanos por Preguntar.',
+        },
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        key: fila.key,
+        organismo: fila.organismo,
+        nombre: fila.nombre,
+        url: fila.url, // null honesto: sin URL estable verificada no se inventa (R15)
+        tipo: fila.tipo,
+        licencia: fila.licencia,
+        estado: fila.estado,
+        cautela: fila.cautela,
       },
     });
   } catch (error) {

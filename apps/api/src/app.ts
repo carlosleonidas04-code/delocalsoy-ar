@@ -46,7 +46,6 @@ import indiceAcogidaRouter from './routes/indiceAcogida.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import participacionRouter from './routes/participacion.js';
 import asistenteRouter from './routes/asistente.js';
-import fuentesRouter from './routes/fuentes.js';
 import practicasRouter from './routes/practicas.js';
 import ppsRouter from './routes/pps.js';
 import productosRouter from './routes/productos.js';

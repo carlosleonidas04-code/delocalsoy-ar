@@ -86,7 +86,12 @@ describe.skipIf(!dbUp)('Tablero de contexto federado — E2E (M9-S5 — #512, é
     const nombres = (body.data.fuentes as any[]).map((f) => f.nombre);
     const ordenado = nombres.slice().sort((a: string, b: string) => a.localeCompare(b));
     expect(nombres).toEqual(ordenado);
-    expect(JSON.stringify(body.data)).not.toMatch(/leaderboard|puntaje_total|orden_por_valor/);
+    // anti-ranking estructural: la prohibición es de CLAVES/semántica, no de substrings —
+    // la regla misma contiene la palabra «leaderboard» al explicarlo (ver línea anterior).
+    const claves = Object.keys(body.data).concat(...(body.data.fuentes as any[]).flatMap((f: any) => Object.keys(f)));
+    expect(claves).not.toContain('leaderboard');
+    expect(claves).not.toContain('puntaje_total');
+    expect(claves).not.toContain('orden_por_valor');
   });
 
   it('telemetría NO punitiva declarada (ADR-043): índice bajo = inversión, no sanción', async () => {

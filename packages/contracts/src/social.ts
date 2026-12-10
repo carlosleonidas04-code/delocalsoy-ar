@@ -431,34 +431,6 @@ export const INDICE_ACOGIDA_V0 = {
   ],
 } as const;
 
-export const IndiceAcogidaSubindicadorSchema = z.object({
-  clave: z.string(),
-  count: z.number().int().nonnegative(),
-  meta: z.number(),
-  ratio: z.number().min(0).max(1),
-});
-
-export const IndiceAcogidaSnapshotSchema = z.object({
-  nodo_key: ActorSocialNodoSchema,
-  indice: z.number().min(0).max(1).nullable(),
-  k: z.number().int().nonnegative(),
-  suficiente: z.boolean(),
-  subindicadores: z.array(IndiceAcogidaSubindicadorSchema),
-});
-
-export const IndiceAcogidaRespuestaSchema = z.object({
-  formula: z.object({
-    version: z.number(),
-    kpi_key: z.string(),
-    peso_por_subindicador: z.number(),
-    subindicadores: z.array(z.object({ clave: z.string(), descripcion: z.string(), meta: z.number() })),
-  }),
-  nodos: z.array(IndiceAcogidaSnapshotSchema),
-});
-
-export type IndiceAcogidaSubindicador = z.infer<typeof IndiceAcogidaSubindicadorSchema>;
-export type IndiceAcogidaSnapshot = z.infer<typeof IndiceAcogidaSnapshotSchema>;
-export type IndiceAcogidaRespuesta = z.infer<typeof IndiceAcogidaRespuestaSchema>;
 
 
 // ─── M3-S1 (#493, épica #459): dominio `reciprocidad` — banco de tiempo fase 1 ───
@@ -1117,13 +1089,13 @@ export const MercadoPedidoAltaSchema = z
     horas_comprometidas: z.number().int().min(1).max(24).optional(),
   })
   .strict()
-  .refine((p) => p.modo !== 'monetaria' || typeof p.precio_declarado === 'string', {
+  .refine((p: any) => p.modo !== 'monetaria' || typeof p.precio_declarado === 'string', {
     message: 'ADR-062: en modo monetaria el precio lo declara quien produce (nunca sugerido ni comparado)',
   })
-  .refine((p) => p.modo !== 'monetaria' || p.horas_comprometidas === undefined, {
+  .refine((p: any) => p.modo !== 'monetaria' || p.horas_comprometidas === undefined, {
     message: 'ADR-054/C14: en modo monetaria no hay horas — la conversión horas-dinero no existe en la plataforma',
   })
-  .refine((p) => p.modo !== 'mixta' || typeof p.horas_comprometidas === 'number', {
+  .refine((p: any) => p.modo !== 'mixta' || typeof p.horas_comprometidas === 'number', {
     message: 'ADR-062/C14: en modo mixta las horas a liquidar en M3 se declaran (1-24)',
   });
 

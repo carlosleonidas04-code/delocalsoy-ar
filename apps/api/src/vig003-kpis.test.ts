@@ -209,11 +209,47 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     expect(map.get('drenajes_con_relevamiento')?.detalles).toEqual({ drenajes_con_reporte: raw });
   });
 
-  it('re-computar es idempotente: sin duplicados y valores estables', async () => {
-    const antes = await kpisDe('iglesia');
-    const despues = await kpisDe('iglesia');
-    for (const [k, row] of antes) {
-      expect(despues.get(k)?.valor).toBe(row.valor);
+  it('re-computar es idempotente: sin duplicados y valores estables (nodo testigo aislado)', async () => {
+    // R4: iglesia/caucete son nodos compartidos del job de test — otras
+    // suites escriben activos entre dos recomputes y la comparación deja de
+    // ser determinista. El test usa un nodo testigo aislado, que NADIE más
+    // escribe, para acreditar exactamente lo que verifica: el upsert
+    // idempotente por nodo_key+kpi_key y la estabilidad de valores.
+    const key = 'vig003-testigo-' + Date.now();
+    await prisma.nodos.create({
+      data: {
+        key,
+        nombre: 'Nodo testigo VIG-003',
+        subtitle: 'idempotencia',
+        foco: 'test',
+        centro_lat: -31.5333,
+        centro_lng: -68.5333,
+        poblacion: 0,
+      },
+    });
+    try {
+      const leer = async (): Promise<Map<string, SnapshotRow>> => {
+        await recomputeKpisForNode(key);
+        const res = await getJson('/api/nodos/' + key + '/kpis');
+        expect(res.status).toBe(200);
+        const map = new Map<string, SnapshotRow>();
+        for (const row of res.body.data ?? []) map.set(row.kpi_key, row);
+        expect(map.size).toBeGreaterThan(0); // set completo materializado (R15)
+        return map;
+      };
+      const antes = await leer();
+      const despues = await leer();
+      for (const [k, row] of antes) {
+        expect(despues.get(k)?.valor).toBe(row.valor);
+      }
+      // Sin duplicados: upsert por (nodo_key, kpi_key).
+      const dups = (await prisma.$queryRaw(
+        Prisma.sql`SELECT kpi_key, COUNT(*)::int AS n FROM kpi_snapshots WHERE nodo_key = ${key} GROUP BY kpi_key HAVING COUNT(*) > 1`
+      )) as Array<{ kpi_key: string; n: number }>;
+      expect(dups.length).toBe(0);
+    } finally {
+      await prisma.$executeRawUnsafe('DELETE FROM kpi_snapshots WHERE nodo_key = $1', key);
+      await prisma.$executeRawUnsafe('DELETE FROM nodos WHERE key = $1', key);
     }
   });
 

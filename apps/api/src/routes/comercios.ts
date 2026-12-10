@@ -427,7 +427,7 @@ router.get('/', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' },
       take: 100,
     });
-    const data = (activos as ActivoConFicha[]).map((a) => fichaPublica(a));
+    const data = (activos as ActivoConFicha[]).map((a: any) => fichaPublica(a));
     res.json({ success: true, data, count: data.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
@@ -457,7 +457,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       return;
     }
     const productos = ((activo.productos ?? []) as Array<{ estado?: string }>).filter(
-      (p) => p.estado === 'aprobado',
+      (p: any) => p.estado === 'aprobado',
     );
     const operativa = activo.operativa ?? null;
     const ficha = fichaPublica(activo as ActivoConFicha);

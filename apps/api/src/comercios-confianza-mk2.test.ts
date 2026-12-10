@@ -229,7 +229,10 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     const email = 'mk2-' + ts + '-d@example.test';
     const id = await altaYAprobada(email, 'D');
     const tokenModerador = await registrarYLoguear(email);
-    await prisma.$executeRawUnsafe("ALTER TABLE events_raw ADD CONSTRAINT mk2_test_bloquea_sello CHECK (type <> 'comercio.habilitacion_actualizada') NOT VALID");
+    // El CHECK es SCOPED al comercio propio del test: un bloqueo global de la
+    // tabla events_raw pisa a otras suites que corren en paralelo sobre la
+    // misma base (misma BD compartida del job test) y las hace fallar.
+    await prisma.$executeRawUnsafe("ALTER TABLE events_raw ADD CONSTRAINT mk2_test_bloquea_sello CHECK (type <> 'comercio.habilitacion_actualizada' OR payload->>'comercio_id' IS DISTINCT FROM '" + id + "') NOT VALID");
     try {
       const patch = await fetch(base + '/api/comercios/' + id + '/habilitacion', {
         method: 'PATCH',

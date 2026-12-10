@@ -123,7 +123,7 @@ async function estadoSalud() {
   const ingestas = (await prisma.ingestas.findMany({
     select: { id: true, source_id: true, fuente_key: true, fecha_corte: true, estado: true },
   })) as IngestaRow[];
-  const ingestaPorId = new Map<string, IngestaRow>(ingestas.map((i) => [i.id, i]));
+  const ingestaPorId = new Map<string, IngestaRow>(ingestas.map((i: any) => [i.id, i]));
 
   // El ÚLTIMO agregado por (nodo, indicador) define el estado del par.
   const ultimo = new Map<string, AgregadoRow>();
@@ -184,7 +184,7 @@ router.get('/', async (_req: Request, res: Response) => {
       dominio: DOMINIO,
       regla: REGLA,
       cautela: CAUTELA,
-      indicadores: SALUD_INDICADORES.map((i) => ({
+      indicadores: SALUD_INDICADORES.map((i: any) => ({
         key: i.key,
         nombre: i.nombre,
         unidad: i.unidad,
