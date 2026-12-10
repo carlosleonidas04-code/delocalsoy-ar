@@ -151,7 +151,7 @@ router.get('/:key', async (req: Request, res: Response) => {
     const hitoKeys = hitosDeLosSegmentos(corredor.segmentos);
     const subnodoKeys = Array.from(
       new Set(
-        corredor.segmentos.flatMap((s) => {
+        corredor.segmentos.flatMap((s: any) => {
           const out: string[] = [];
           if (s.from_tipo === 'subnodo') out.push(s.from_key);
           if (s.to_tipo === 'subnodo') out.push(s.to_key);
@@ -189,7 +189,7 @@ router.get('/:key', async (req: Request, res: Response) => {
           notas: h.notas,
         })),
         subnodos,
-        segmentos: corredor.segmentos.map((s) => ({
+        segmentos: corredor.segmentos.map((s: any) => ({
           secuencia: s.secuencia,
           from: { tipo: s.from_tipo, key: s.from_key },
           to: { tipo: s.to_tipo, key: s.to_key },
