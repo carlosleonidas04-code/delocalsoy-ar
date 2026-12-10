@@ -283,11 +283,11 @@ router.get('/procesos', async (req: Request, res: Response) => {
       procesos.map(async (p: any) => {
         const afirmaciones = await prisma.participacion_afirmaciones.findMany({ where: { proceso_id: p.id }, orderBy: { created_at: 'asc' } });
         const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: p.id }, select: { afirmacion_id: true, votante_hash: true, posicion: true } });
-        const votantes = new Set(votos.map((v) => v.votante_hash));
+        const votantes = new Set(votos.map((v: any) => v.votante_hash));
         const participantes = votantes.size;
         const suficientes = participantes >= K_ANON_MINIMO;
         const mapeo = afirmaciones.map((a) => {
-          const deA = votos.filter((v) => v.afirmacion_id === a.id);
+          const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
           const acuerdo = deA.filter((v) => v.posicion === 'acuerdo').length;
           const desacuerdo = deA.filter((v) => v.posicion === 'desacuerdo').length;
           const pasa = deA.filter((v) => v.posicion === 'pasa').length;
@@ -396,7 +396,7 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
     const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v) => v.votante_hash));
     const suficientes = votantes.size >= K_ANON_MINIMO;
     const consensos = afirmaciones.map((a) => {
-      const deA = votos.filter((v) => v.afirmacion_id === a.id);
+      const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
       const acuerdo = deA.filter((v) => v.posicion === 'acuerdo').length;
       const pct = deA.length > 0 && suficientes ? Math.round((acuerdo / deA.length) * 100) : null;
       return {
