@@ -76,7 +76,7 @@ type Ruptura = {
 // segmento debe retomar donde terminó el anterior (por secuencia) — ok si
 // la cadena es continua, ruptura si se corta, con el detalle del corte.
 function revisarContinuidad(segmentos: SegmentoRow[]): { continuidad: 'ok' | 'ruptura'; rupturas: Ruptura[] } {
-  const ordenados = [...segmentos].sort((a, b) => a.secuencia - b.secuencia);
+  const ordenados = [...segmentos].sort((a: any, b: any) => a.secuencia - b.secuencia);
   const rupturas: Ruptura[] = [];
   for (let i = 1; i < ordenados.length; i += 1) {
     const prev = ordenados[i - 1];
@@ -113,7 +113,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { key: 'asc' },
       include: { segmentos: true },
     })) as CorredorRow[];
-    const data = corredores.map((c) => {
+    const data = corredores.map((c: any) => {
       const { continuidad } = revisarContinuidad(c.segmentos);
       return {
         key: c.key,
