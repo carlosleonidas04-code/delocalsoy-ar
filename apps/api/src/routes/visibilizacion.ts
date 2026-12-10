@@ -45,7 +45,7 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  * cambio; sin hashes ni filas por persona en lecturas.
  */
 
-const router = Router();
+const router: Router = Router();
 
 function seudonimo(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
