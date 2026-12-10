@@ -171,7 +171,7 @@ router.get('/avisos', async (req: Request, res: Response) => {
 router.get('/cobertura', async (_req: Request, res: Response) => {
   try {
     const nodos = (await prisma.nodos.findMany({ select: { key: true } })) as Array<{ key: string }>;
-    const claves = nodos.map((n) => n.key).sort((a, b) => a.localeCompare(b));
+    const claves = nodos.map((n: any) => n.key).sort((a: any, b: any) => a.localeCompare(b));
     const publicados = (await prisma.avisos.groupBy({
       by: ['nodo_key'],
       where: { estado: 'publicado' },
@@ -179,7 +179,7 @@ router.get('/cobertura', async (_req: Request, res: Response) => {
     })) as Array<{ nodo_key: string; _count: { _all: number } }>;
     const porNodo = new Map<string, number>(publicados.map((p: any) => [p.nodo_key, p._count._all]));
     const detalle = claves.map((nodo_key) => ({ nodo_key, avisos_publicados: porNodo.get(nodo_key) ?? 0 }));
-    const con = detalle.filter((d) => d.avisos_publicados > 0).length;
+    const con = detalle.filter((d: any) => d.avisos_publicados > 0).length;
     const data = {
       dominio: DOMINIO,
       regla: REGLA,
