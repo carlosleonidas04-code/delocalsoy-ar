@@ -248,7 +248,7 @@ router.get('/ledger/verificacion', async (_req: Request, res: Response) => {
         break;
       }
     }
-    const registradas = filas.filter((f) => f.estado === 'registrada').length;
+    const registradas = filas.filter((f: any) => f.estado === 'registrada').length;
     res.json({
       success: true,
       data: {
@@ -531,7 +531,7 @@ router.get('/gastos/mias', requireJwt, async (_req: Request, res: Response) => {
       orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
       take: 200,
     })) as GastoRow[];
-    res.json({ success: true, data: filas.map((g) => filaGastoPropia(g, titular)), count: filas.length });
+    res.json({ success: true, data: filas.map((g: any) => filaGastoPropia(g, titular)), count: filas.length });
   } catch (err) {
     console.error('[reciprocidad] gastos mias:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al leer los gastos propios' });
@@ -553,9 +553,9 @@ router.get('/ledger/verificacion/gastos', async (_req: Request, res: Response) =
         break;
       }
     }
-    const propuestas = filas.filter((f) => f.estado === 'propuesta').length;
-    const aceptadas = filas.filter((f) => f.estado === 'aceptada').length;
-    const rechazadas = filas.filter((f) => f.estado === 'rechazada').length;
+    const propuestas = filas.filter((f: any) => f.estado === 'propuesta').length;
+    const aceptadas = filas.filter((f: any) => f.estado === 'aceptada').length;
+    const rechazadas = filas.filter((f: any) => f.estado === 'rechazada').length;
     res.json({
       success: true,
       data: {
@@ -808,7 +808,7 @@ router.get('/sumideros', async (req: Request, res: Response) => {
     })) as Array<{ id: string; nodo_key: string; subnodo_key: string | null; nombre: string; descripcion: string | null; costo_horas: number | null; estado: string; updated_at: Date }>;
     res.json({
       success: true,
-      data: filas.map((f) => ({
+      data: filas.map((f: any) => ({
         id: f.id,
         nodo_key: f.nodo_key,
         subnodo_key: f.subnodo_key,
