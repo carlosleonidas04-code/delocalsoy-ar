@@ -159,8 +159,8 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
 
   // 2) Modelos canónicos del estado real.
   const parsed = parseSchema(source);
-  const missingModels = EXPECTED_MODELS.filter((m) => !parsed.models.includes(m));
-  const unexpectedModels = parsed.models.filter((m) => !EXPECTED_MODELS.includes(m));
+  const missingModels = EXPECTED_MODELS.filter((m: any) => !parsed.models.includes(m));
+  const unexpectedModels = parsed.models.filter((m: any) => !EXPECTED_MODELS.includes(m));
   const modelsOk = missingModels.length === 0 && unexpectedModels.length === 0;
 
   // 3) Aristas @relation declaradas vs esperadas.
