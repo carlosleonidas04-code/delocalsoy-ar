@@ -140,13 +140,13 @@ router.get('/', async (req: Request, res: Response) => {
     });
     const evaluaciones = await prisma.evaluaciones_antiadversariales.findMany({ orderBy: { created_at: 'desc' } });
     const datos = {
-      adaptaciones: adaptaciones.map((a) => ({
+      adaptaciones: adaptaciones.map((a: any) => ({
         adaptacion_id: a.id,
         nodo_key: a.nodo_key,
         contenido_ref: a.contenido_ref, // referencia C6/C7, jamás copia C15
         texto_facil: a.texto_facil,
       })),
-      evaluaciones_antiadversariales: evaluaciones.map((e) => ({
+      evaluaciones_antiadversariales: evaluaciones.map((e: any) => (
         periodo: e.periodo,
         modulo: e.modulo,
         riesgos: e.riesgos, // anexo OWASP LLM Top 10 VISIBLE (ECO-10)
