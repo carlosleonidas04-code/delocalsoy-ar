@@ -288,9 +288,9 @@ router.get('/procesos', async (req: Request, res: Response) => {
         const suficientes = participantes >= K_ANON_MINIMO;
         const mapeo = afirmaciones.map((a) => {
           const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
-          const acuerdo = deA.filter((v) => v.posicion === 'acuerdo').length;
-          const desacuerdo = deA.filter((v) => v.posicion === 'desacuerdo').length;
-          const pasa = deA.filter((v) => v.posicion === 'pasa').length;
+          const acuerdo = deA.filter((v: any) => v.posicion === 'acuerdo').length;
+          const desacuerdo = deA.filter((v: any) => v.posicion === 'desacuerdo').length;
+          const pasa = deA.filter((v: any) => v.posicion === 'pasa').length;
           return {
             afirmacion_id: a.id,
             acuerdo_pct: suficientes ? Math.round((acuerdo / deA.length) * 100) : null,
@@ -397,7 +397,7 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
     const suficientes = votantes.size >= K_ANON_MINIMO;
     const consensos = afirmaciones.map((a) => {
       const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
-      const acuerdo = deA.filter((v) => v.posicion === 'acuerdo').length;
+      const acuerdo = deA.filter((v: any) => v.posicion === 'acuerdo').length;
       const pct = deA.length > 0 && suficientes ? Math.round((acuerdo / deA.length) * 100) : null;
       return {
         afirmacion_id: a.id,
@@ -716,7 +716,7 @@ router.get('/decisiones', async (req: Request, res: Response) => {
       decisiones.map(async (d) => {
         const votos = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { opcion: true } });
         const votantes = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { votante_hash: true } });
-        const n = new Set(votantes.map((v) => v.votante_hash)).size;
+        const n = new Set(votantes.map((v: any) => v.votante_hash)).size;
         const suficientes = n >= K_ANON_MINIMO;
         const cerrada = new Date(d.cierre + 'T23:59:59Z').getTime() < hoy;
         const quorumAlcanzado = suficientes ? n >= d.quorum_minimo : null; // honesto: k<5 → null (JAMÁS 0, R15)
@@ -725,7 +725,7 @@ router.get('/decisiones', async (req: Request, res: Response) => {
         else if (quorumAlcanzado !== true) estado = 'sin_quorum'; // la decisión NO se aprueba en silencio (R15)
         else estado = 'aprobada';
         const resultados = suficientes
-          ? Object.fromEntries(d.opciones.map((op) => [op, Math.round((votos.filter((v) => v.opcion === op).length / votos.length) * 100)]))
+          ? Object.fromEntries(d.opciones.map((op) => [op, Math.round((votos.filter((v: any) => v.opcion === op).length / votos.length) * 100)]))
           : null;
         return {
           decision_id: d.id,
