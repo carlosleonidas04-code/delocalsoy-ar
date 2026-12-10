@@ -114,12 +114,12 @@ function parseSchema(source: string): { models: string[]; edges: DeclaredEdge[] 
       const fk = /\bfields\s*:\s*\[([^\]]*)\]/
         .exec(args)?.[1]
         ?.split(',')
-        .map((s) => s.trim())
+        .map((s: any) => s.trim())
         .filter(Boolean)[0];
       const pk = /\breferences\s*:\s*\[([^\]]*)\]/
         .exec(args)?.[1]
         ?.split(',')
-        .map((s) => s.trim())
+        .map((s: any) => s.trim())
         .filter(Boolean)[0];
       const onDelete = /\bonDelete\s*:\s*(\w+)/.exec(args)?.[1] ?? null;
       if (fk && pk) {
@@ -166,7 +166,7 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
   // 3) Aristas @relation declaradas vs esperadas.
   const edgeResults = EXPECTED_EDGES.map((expected) => {
     const declared = parsed.edges.find(
-      (e) => e.child === expected.child && e.fk === expected.fk && e.parent === expected.parent,
+      (e: any) => e.child === expected.child && e.fk === expected.fk && e.parent === expected.parent,
     );
     const onDeleteOk =
       declared != null &&
@@ -178,7 +178,7 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
       status: declared != null && onDeleteOk ? 'ok' : 'fallo',
     };
   });
-  const edgesOk = edgeResults.every((e) => e.status === 'ok');
+  const edgesOk = edgeResults.every((e: any) => e.status === 'ok');
 
   // 4) Huérfanos contra PostgreSQL — solo si la base responde (R5 honesto).
   let dbAvailable = false;
@@ -225,7 +225,7 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
   if (c5GateUnlocked) {
     const payload = {
       modelsVerified: parsed.models.length,
-      edgesVerified: edgeResults.filter((e) => e.status === 'ok').length,
+      edgesVerified: edgeResults.filter((e: any) => e.status === 'ok').length,
       orphanRecordsCount,
       gate: 'unlocked',
       via: 'POST /api/contracts/validate-prisma-referential-integrity',
@@ -270,7 +270,7 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
     },
     referentialEdges: {
       expected: EXPECTED_EDGES.length,
-      verified: edgeResults.filter((e) => e.status === 'ok').length,
+      verified: edgeResults.filter((e: any) => e.status === 'ok').length,
       edges: edgeResults,
     },
     orphanCheck: {
@@ -283,7 +283,7 @@ router.post('/validate-prisma-referential-integrity', async (_req: Request, res:
     c5GateUnlocked,
     seal,
     message: c5GateUnlocked
-      ? `Integridad referencial Prisma verificada (${parsed.models.length}/${EXPECTED_MODELS.length} modelos · ${edgeResults.filter((e) => e.status === 'ok').length}/${EXPECTED_EDGES.length} aristas @relation · 0 huérfanos en postgres) → Compuerta C5 HABILITADA`
+      ? `Integridad referencial Prisma verificada (${parsed.models.length}/${EXPECTED_MODELS.length} modelos · ${edgeResults.filter((e: any) => e.status === 'ok').length}/${EXPECTED_EDGES.length} aristas @relation · 0 huérfanos en postgres) → Compuerta C5 HABILITADA`
       : `Compuerta C5 BLOQUEADA — modelos: ${modelsOk ? 'ok' : 'fallo'} · aristas: ${edgesOk ? 'ok' : 'fallo'} · huérfanos: ${orphansOk ? 'ok' : dbAvailable ? 'no verificable' : 'base no disponible'} (R5: sin salida real, sin acreditación)`,
   });
 });
