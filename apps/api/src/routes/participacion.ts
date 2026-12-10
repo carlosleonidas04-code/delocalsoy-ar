@@ -78,7 +78,7 @@ import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js
  * jamás exponen votantes individuales ni hashes. Tablas NACEN VACÍAS (R15).
  */
 
-const router = Router();
+const router: Router = Router();
 
 // Pseudónimo de quien participa (sha256 truncado) — irreversible, sin PII.
 function seudonimo(usuarioId: string): string {
