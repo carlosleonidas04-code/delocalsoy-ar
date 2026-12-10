@@ -802,7 +802,7 @@ router.post('/indice/recompute', requireJwt, async (req: Request, res: Response)
           { clave: 'vinculos_activos', count: vinculosActivos, meta: 5, ratio: Math.min(1, vinculosActivos / 5) },
           { clave: 'evaluaciones_vigentes', count: evaluacionesVigentes, meta: 5, ratio: Math.min(1, evaluacionesVigentes / 5) },
         ];
-        const suma = subindicadores.reduce((acc, s) => acc + s.ratio, 0);
+        const suma = subindicadores.reduce((acc: any, s: any) => acc + s.ratio, 0);
         indice = Math.round(INDICE_ACOGIDA_V0.peso_por_subindicador * suma * 10000) / 10000;
       }
       const detalles = { k, suficiente: k >= 5, subindicadores };
