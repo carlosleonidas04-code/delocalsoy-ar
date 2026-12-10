@@ -212,7 +212,7 @@ describe.skipIf(!dbUp)('Dashboard infraestructura-movilidad VIG-013 (#382, épic
     const pedidos: any[] = await prisma.pedidos.findMany({ where: { nodo_key: 'iglesia' } });
     const presentados = pedidos.length;
     const respondidos = pedidos.filter(
-      (p) => p.estado === 'respondido_en_plazo' || p.estado === 'respondido_tardio'
+      (p: any) => p.estado === 'respondido_en_plazo' || p.estado === 'respondido_tardio'
     ).length;
 
     expect(dpv.esperados_documento).toBe(15); // PEDIDOS_DPV_ESPERADOS
