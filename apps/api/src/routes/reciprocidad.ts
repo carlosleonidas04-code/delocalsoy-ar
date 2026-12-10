@@ -903,7 +903,7 @@ router.get('/sumideros/cobertura', async (_req: Request, res: Response) => {
       mapa.set(clave, actual);
     }
     const porSubnodo = Array.from(mapa.values())
-      .sort((a, b) => (a.nodo_key + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + (b.subnodo_key ?? '')))
+      .sort((a: any, b: any) => (a.nodo_key + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + (b.subnodo_key ?? '')))
       .map((v: any) => ({ nodo_key: v.nodo_key, subnodo_key: v.subnodo_key, sumideros_activos: v.activos, cumple_minimo: v.activos >= 2 }));
     res.json({
       success: true,
