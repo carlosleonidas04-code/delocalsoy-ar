@@ -173,7 +173,7 @@ router.get('/informes', async (_req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       data: {
-        informes: filas.map((f) => ({
+        informes: filas.map((f: any) => ({
           nodo_key: f.nodo_key,
           version: f.version,
           titulo: f.titulo,
@@ -314,7 +314,7 @@ router.get('/asambleas', async (_req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       data: {
-        sesiones: filas.map((s) => ({
+        sesiones: filas.map((s: any) => ({
           nodo_key: s.nodo_key,
           anio: s.anio,
           estado: s.estado,
@@ -356,9 +356,9 @@ router.get('/tablero-contexto', async (_req: Request, res: Response) => {
     };
     const fuentes = (FUENTES_FEDERADAS as readonly { clave: string; nombre: string; contexto: string }[])
       .slice()
-      .sort((a, b) => a.nombre.localeCompare(b.nombre))
-      .map((f) => {
-        const deFuente = refs.filter((r) => r.fuente === f.clave || r.fuente === f.nombre);
+      .sort((a: any, b: any) => a.nombre.localeCompare(b.nombre))
+      .map((f: any) => {
+        const deFuente = refs.filter((r: any) => r.fuente === f.clave || r.fuente === f.nombre);
         const porEstado: Record<string, number> = { verificada: 0, stale: 0, unverified: 0 };
         let ultima: string | null = null;
         for (const r of deFuente) {
@@ -376,7 +376,7 @@ router.get('/tablero-contexto', async (_req: Request, res: Response) => {
           ultima_verificacion: ultima,
         };
       });
-    const conReferencias = fuentes.filter((f) => f.total_referencias > 0).length;
+    const conReferencias = fuentes.filter((f: any) => f.total_referencias > 0).length;
     const auditoria = auditarPrivacidad(fuentes);
     res.status(200).json({
       success: true,
