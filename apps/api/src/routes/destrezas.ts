@@ -238,7 +238,7 @@ router.get('/agregado', async (_req: Request, res: Response) => {
       if (ofertas >= 5) suficientes.push({ destreza, ofertas });
       else insuficiente += 1;
     }
-    suficientes.sort((a, b) => a.destreza.localeCompare(b.destreza)); // alfabético anti-ranking
+    suficientes.sort((a: any, b: any) => a.destreza.localeCompare(b.destreza)); // alfabético anti-ranking
     res.json({
       success: true,
       data: {
