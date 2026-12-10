@@ -9,15 +9,14 @@
  *
  * WCAG 2.2 AA: CTA con target táctil de 44 px (tokens REF-R2).
  */
-import { DelocalSoyNetworkLogoSvg, DelocalSoyWordmark } from '../lib/DelocalSoyBrand';
+import { DelocalSoyBrandLockup } from '../lib/DelocalSoyBrand';
 import { CTA_REPORTAR } from '../lib/productoTexto';
 
 export function TopBarHeader() {
   return (
     <header className="top-bar">
-      <a href="#inicio" className="brand-wordmark">
-        <DelocalSoyNetworkLogoSvg size={28} />
-        <DelocalSoyWordmark fontSize="1.22rem" />
+      <a href="#inicio" className="brand-wordmark" aria-label="DELocalSoy.AR — Ir a Inicio">
+        <DelocalSoyBrandLockup variant="compact-header" />
       </a>
 
       <div className="top-actions">
