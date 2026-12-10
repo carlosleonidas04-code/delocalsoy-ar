@@ -530,8 +530,8 @@ router.get('/demandas/agregado', async (req: Request, res: Response) => {
       data: {
         k,
         suficiente: true,
-        por_categoria: porCategoria.map((g) => ({ categoria: g.categoria, count: g._count._all })),
-        por_nodo: porNodo.map((g) => ({ nodo_key: g.nodo_key, count: g._count._all })),
+        por_categoria: porCategoria.map((g: any) => ({ categoria: g.categoria, count: g._count._all })),
+        por_nodo: porNodo.map((g: any) => ({ nodo_key: g.nodo_key, count: g._count._all })),
       },
     });
   } catch (err) {
