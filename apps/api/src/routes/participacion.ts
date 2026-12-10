@@ -286,7 +286,7 @@ router.get('/procesos', async (req: Request, res: Response) => {
         const votantes = new Set(votos.map((v: any) => v.votante_hash));
         const participantes = votantes.size;
         const suficientes = participantes >= K_ANON_MINIMO;
-        const mapeo = afirmaciones.map((a) => {
+        const mapeo = afirmaciones.map((a: any) => {
           const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
           const acuerdo = deA.filter((v: any) => v.posicion === 'acuerdo').length;
           const desacuerdo = deA.filter((v: any) => v.posicion === 'desacuerdo').length;
@@ -395,7 +395,7 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
     const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { afirmacion_id: true, posicion: true } });
     const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v) => v.votante_hash));
     const suficientes = votantes.size >= K_ANON_MINIMO;
-    const consensos = afirmaciones.map((a) => {
+    const consensos = afirmaciones.map((a: any) => {
       const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
       const acuerdo = deA.filter((v: any) => v.posicion === 'acuerdo').length;
       const pct = deA.length > 0 && suficientes ? Math.round((acuerdo / deA.length) * 100) : null;
@@ -408,7 +408,7 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
       };
     });
     const datos = {
-      aportes: aportes.map((a) => ({
+      aportes: aportes.map((a: any) => ({
         aporte_id: a.id,
         afirmacion_id: a.afirmacion_id,
         texto: a.texto,
@@ -554,8 +554,8 @@ router.get('/mesas', async (_req: Request, res: Response) => {
   try {
     const mesas = await prisma.mesas_redactoras.findMany({ orderBy: { created_at: 'desc' } });
     const conteos = await prisma.mesa_postulaciones.groupBy({ by: ['mesa_id'], _count: true });
-    const conteoPorMesa = new Map(conteos.map((c) => [c.mesa_id, c._count]));
-    const datos = mesas.map((m) => ({
+    const conteoPorMesa = new Map(conteos.map((c: any) => [c.mesa_id, c._count]));
+    const datos = mesas.map((m: any) => ({
       mesa_id: m.id,
       nodo_key: m.nodo_key,
       titulo: m.titulo,
@@ -567,7 +567,7 @@ router.get('/mesas', async (_req: Request, res: Response) => {
       algoritmo: SORTEO_ALGORITMO_VERSION,
       sillas_cubiertas: m.estado === 'sorteada' ? ((m.resultado_seleccion as { sillas?: string[] } | null)?.sillas?.length ?? null) : null,
     }));
-    const auditoria = auditarPrivacidad(datos.filter((d) => d.estado !== 'sorteada'));
+    const auditoria = auditarPrivacidad(datos.filter((d: any) => d.estado !== 'sorteada'));
     res.status(200).json({
       success: true,
       data: {
@@ -713,7 +713,7 @@ router.get('/decisiones', async (req: Request, res: Response) => {
     });
     const hoy = Date.now();
     const datos = await Promise.all(
-      decisiones.map(async (d) => {
+      decisiones.map(async (d: any) => {
         const votos = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { opcion: true } });
         const votantes = await prisma.decisiones_ratif_votos.findMany({ where: { decision_id: d.id }, select: { votante_hash: true } });
         const n = new Set(votantes.map((v: any) => v.votante_hash)).size;
@@ -743,7 +743,7 @@ router.get('/decisiones', async (req: Request, res: Response) => {
         };
       }),
     );
-    const auditoria = auditarPrivacidad(datos.filter((x) => x.estado !== 'aprobada' && x.estado !== 'sin_quorum'));
+    const auditoria = auditarPrivacidad(datos.filter((x: any) => x.estado !== 'aprobada' && x.estado !== 'sin_quorum'));
     res.status(200).json({
       success: true,
       data: {
