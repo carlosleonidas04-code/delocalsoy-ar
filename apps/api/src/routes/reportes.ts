@@ -306,7 +306,7 @@ async function sugerirDuplicados(
     ORDER BY distancia_m ASC
     LIMIT 5
   `) as DuplicadoRow[];
-  return rows.map((r) => ({
+  return rows.map((r: any) => ({
     id: r.id,
     categoria: r.categoria,
     estado: r.estado,
@@ -893,7 +893,7 @@ router.get('/mios', requireJwt, async (req: Request, res: Response) => {
     // Historial derivado de events_raw (única fuente de verdad, ADR-032/
     // ADR-038): cada reporte lleva sus transiciones selladas con
     // justificación — nunca una tabla mutable de historial.
-    const nodoIds = [...new Set(rows.map((r) => r.nodo_id))];
+    const nodoIds = [...new Set(rows.map((r: any) => r.nodo_id))];
     const nodosRows = (await prisma.nodos.findMany({ where: { id: { in: nodoIds } } })) as NodoRow[];
     const nodoPorId = new Map(nodosRows.map((n: any) => [n.id, n.key]));
 
