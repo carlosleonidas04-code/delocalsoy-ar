@@ -180,7 +180,7 @@ router.get('/:key', async (req: Request, res: Response) => {
         proposito: corredor.proposito,
         status: corredor.status,
         nodo_key: corredor.nodo_key,
-        hitos: hitos.map((h) => ({
+        hitos: hitos.map((h: any) => ({
           key: h.key,
           label: h.label,
           tipo: h.tipo,
