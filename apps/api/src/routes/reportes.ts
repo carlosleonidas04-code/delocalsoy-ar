@@ -197,9 +197,9 @@ async function convergenciaCluster(
       )
       .digest('hex')
       .slice(0, 24);
-  const latProm = miembros.reduce((acc, m) => acc + (m.lat ?? 0), 0) / miembros.length;
-  const lngProm = miembros.reduce((acc, m) => acc + (m.lng ?? 0), 0) / miembros.length;
-  const fechaMax = miembros.reduce((acc, m) => (m.fecha > acc ? m.fecha : acc), miembros[0].fecha);
+  const latProm = miembros.reduce((acc: any, m: any) => acc + (m.lat ?? 0), 0) / miembros.length;
+  const lngProm = miembros.reduce((acc: any, m: any) => acc + (m.lng ?? 0), 0) / miembros.length;
+  const fechaMax = miembros.reduce((acc: any, m: any) => (m.fecha > acc ? m.fecha : acc), miembros[0].fecha);
 
   const capa = await prisma.capas.findFirst({ where: { key: 'punto_critico', nodo_id: nodoId } });
   if (capa === null) return null;
