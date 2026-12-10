@@ -29,7 +29,7 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  * Anti-PII (ADR-027/Ley 25.326); tablas NACEN VACÍAS (R15).
  */
 
-const router = Router();
+const router: Router = Router();
 
 function seudonimo(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
