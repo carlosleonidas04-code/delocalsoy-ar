@@ -157,9 +157,9 @@ router.get('/fuentes', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' }, // orden cronológico DECLARADO (R5/ADR-036)
     });
     const datos = await Promise.all(
-      fuentes.map(async (f) => {
+      fuentes.map(async (f: any) => {
         const versiones = await prisma.fuentes_versiones.findMany({ where: { fuente_id: f.id }, orderBy: { version: 'desc' } });
-        const vigente = versiones.find((v) => !v.stale) ?? null; // null = todas superadas (honesto, R15)
+        const vigente = versiones.find((v: any) => !v.stale) ?? null; // null = todas superadas (honesto, R15)
         return {
           fuente_id: f.id,
           nodo_key: f.nodo_key,
@@ -169,7 +169,7 @@ router.get('/fuentes', async (req: Request, res: Response) => {
           referencia_externa: f.referencia_externa, // C15: federación referida, jamás copiada
           version_vigente: vigente?.version ?? null,
           nota_cambio_vigente: vigente?.nota_cambio ?? null,
-          versiones: versiones.map((v) => ({ version: v.version, stale: v.stale, nota_cambio: v.nota_cambio })), // stale VISIBLE (ADR-080)
+          versiones: versiones.map((v: any) => ({ version: v.version, stale: v.stale, nota_cambio: v.nota_cambio })), // stale VISIBLE (ADR-080)
         };
       }),
     );
