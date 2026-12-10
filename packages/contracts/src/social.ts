@@ -1089,13 +1089,13 @@ export const MercadoPedidoAltaSchema = z
     horas_comprometidas: z.number().int().min(1).max(24).optional(),
   })
   .strict()
-  .refine((p) => p.modo !== 'monetaria' || typeof p.precio_declarado === 'string', {
+  .refine((p: any) => p.modo !== 'monetaria' || typeof p.precio_declarado === 'string', {
     message: 'ADR-062: en modo monetaria el precio lo declara quien produce (nunca sugerido ni comparado)',
   })
-  .refine((p) => p.modo !== 'monetaria' || p.horas_comprometidas === undefined, {
+  .refine((p: any) => p.modo !== 'monetaria' || p.horas_comprometidas === undefined, {
     message: 'ADR-054/C14: en modo monetaria no hay horas — la conversión horas-dinero no existe en la plataforma',
   })
-  .refine((p) => p.modo !== 'mixta' || typeof p.horas_comprometidas === 'number', {
+  .refine((p: any) => p.modo !== 'mixta' || typeof p.horas_comprometidas === 'number', {
     message: 'ADR-062/C14: en modo mixta las horas a liquidar en M3 se declaran (1-24)',
   });
 
