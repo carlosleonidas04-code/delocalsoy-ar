@@ -132,7 +132,7 @@ router.get('/', async (req: Request, res: Response) => {
       where,
       orderBy: [{ creado_en: 'desc' }],
     })) as ConvenioRow[];
-    const filas = rows.map(aFilaPublica).map((f) => {
+    const filas = rows.map(aFilaPublica).map((f: any) => {
       ConvenioSchema.parse(f);
       return f;
     });
@@ -314,7 +314,7 @@ router.get('/:id/referencias', async (req: Request, res: Response) => {
       where: { convenio_id: req.params.id },
       orderBy: [{ fecha_verificacion: 'asc' }, { creado_en: 'asc' }],
     })) as ReferenciaRow[];
-    const filas = rows.map(aReferenciaPublica).map((f) => {
+    const filas = rows.map(aReferenciaPublica).map((f: any) => {
       ConvenioReferenciaSchema.parse(f);
       return f;
     });
