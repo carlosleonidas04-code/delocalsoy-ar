@@ -108,7 +108,7 @@ router.get('/tipos', async (_req: Request, res: Response) => {
       success: true,
       data,
       count: data.length,
-      total: data.reduce((acc, x) => acc + x.count, 0),
+      total: data.reduce((acc: any, x: any) => acc + x.count, 0),
     });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
