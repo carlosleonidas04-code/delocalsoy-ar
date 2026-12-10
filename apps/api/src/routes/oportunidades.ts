@@ -339,7 +339,7 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
 
     // k-anonimato ≥5 (ADR-069): solo subnodos con ≥5 oportunidades publicadas;
     // el resto se consolida HONESTO en insuficiente_datos (null ≠ 0 — R15).
-    const porSubnodoOrdenado = [...porSubnodoRows].sort((a, b) =>
+    const porSubnodoOrdenado = [...porSubnodoRows].sort((a: any, b: any) =>
       (a.nodo_key + '|' + (a.subnodo_key ?? '')).localeCompare(b.nodo_key + '|' + (b.subnodo_key ?? '')),
     );
     const por_subnodo: Array<{ nodo_key: string; subnodo_key: string; oportunidades: number }> = [];
