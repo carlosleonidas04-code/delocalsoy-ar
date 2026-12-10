@@ -645,7 +645,7 @@ router.post('/:key/ask', async (req: Request, res: Response) => {
     let dominio: 'patrimonial' | 'productivo_rural' | 'turistico' | 'territorial' | null = null;
     const n = dato.length;
     if (n > 0) {
-      const mejor = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0];
+      const mejor = Object.entries(conteo).sort((a: any, b: any) => b[1] - a[1])[0];
       dominio = mejor[1] > 0 ? (mejor[0] as 'patrimonial' | 'productivo_rural' | 'turistico') : 'territorial';
     }
 
