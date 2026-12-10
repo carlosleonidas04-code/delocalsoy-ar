@@ -94,8 +94,8 @@ router.get('/:activoId', async (req: Request, res: Response) => {
       orderBy: { created_at: 'asc' },
       take: 100,
     })) as ConsentimientoRow[];
-    const vigentes = consentimientos.filter((c) => c.estado === 'vigente');
-    const alcancesVigentes = [...new Set(vigentes.flatMap((c) => Object.keys(c.alcances as Record<string, boolean>)))].sort();
+    const vigentes = consentimientos.filter((c: any) => c.estado === 'vigente');
+    const alcancesVigentes = [...new Set(vigentes.flatMap((c: any) => Object.keys(c.alcances as Record<string, boolean>)))].sort();
     res.json({
       success: true,
       data: {
@@ -588,7 +588,7 @@ router.get('/:activoId/consentimientos', async (req: Request, res: Response) => 
     })) as ConsentimientoRow[];
     res.json({
       success: true,
-      data: consentimientos.map((c) => ({
+      data: consentimientos.map((c: any) => ({
         id: c.id,
         activo_id: c.activo_id,
         firmante_rol: c.firmante_rol,
