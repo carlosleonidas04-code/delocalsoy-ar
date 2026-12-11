@@ -5,8 +5,23 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // necesita base (el JWT se firma local con signToken) y el endpoint responde
 // 200 degraded con nulls declarados (R15). La suite con servicios reales
 // vive en health-detailed-db.test.ts (skipIf !dbUp).
+const ENV_PREVIA: Record<string, string | undefined> = {
+  DATABASE_URL: process.env.DATABASE_URL,
+  SYSTEM_MODE: process.env.SYSTEM_MODE,
+  JWT_SECRET: process.env.JWT_SECRET,
+};
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 process.env.SYSTEM_MODE = 'real';
+// Fix #949: restaurar el env al terminar la suite. Con isolate:true vitest
+// reinicia el registro de módulos por archivo pero NO process.env del worker,
+// así que sin restauración la suite siguiente (p. ej. fuentes) construye un
+// PrismaClient muerto (localhost:9) y falla con 404.
+afterAll(() => {
+  for (const [k, v] of Object.entries(ENV_PREVIA)) {
+    if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
+    else process.env[k] = v;
+  }
+});
 
 const { createApp } = await import('./app.js');
 const { signToken } = await import('./lib/auth.js');
@@ -32,7 +47,7 @@ afterAll(async () => {
 
 describe('A1 /api/health/detailed — guard admin y estado sin base (#290)', () => {
   it('sin JWT_SECRET la identidad queda cerrada → 503 fail-closed (R8)', async () => {
-    delete process.env.JWT_SECRET;
+    delete process.env.JWT_SECRET; // restaurado por ENV_PREVIA en afterAll
     const res = await fetch(base + '/api/health/detailed');
     expect(res.status).toBe(503);
     await res.arrayBuffer();
