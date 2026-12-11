@@ -34,6 +34,18 @@
   .brand-lockup .sep { width: 1px; height: 24px; background: #332C22; display: inline-block; }
   .brand-lockup img.logo-iso { height: 26px; width: auto; display: block; }
   .cta-reportar { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--accent-primary); color: var(--ink-on-accent); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .nav-strip { background: var(--bg-elevated); border-bottom: 1px solid var(--border-default); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .node-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-default); }
+  .node-pill { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 0; background: transparent; color: var(--ink-secondary); font-size: 14px; font-weight: 600; cursor: pointer; flex: 1 1 auto; }
+  .node-pill[aria-pressed="true"] { background: var(--accent-primary); color: var(--ink-on-accent); }
+  .crumb-row { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-secondary); animation: dl-crumb-shift 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .crumb-row a { color: var(--celeste); font-weight: 600; text-decoration: none; }
+  .crumb-row strong { color: var(--accent-primary); }
+  .subnode-rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .subnode-btn { min-height: 44px; padding: 6px 12px; border-radius: 8px; background: var(--bg-surface); color: var(--ink); border: 1px solid var(--border-default); font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .subnode-btn[aria-pressed="true"] { background: var(--accent-primary); color: var(--ink-on-accent); border-color: var(--accent-primary); font-weight: 600; }
+  @keyframes dl-crumb-shift { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .crumb-row { animation: none; } }
   .main-scroll { flex: 1; padding: 16px 14px 84px; display: flex; flex-direction: column; gap: 14px; }
   h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; margin: 0; color: var(--ink); }
   h1 { font-size: 24px; line-height: 1.25; }
@@ -65,15 +77,35 @@
       </a>
       <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
     </header>
+    <section class="nav-strip" aria-label="Navegación continua de nodos y subnodos">
+      <div class="node-row" role="group" aria-label="Nodos territoriales">
+        <button type="button" class="node-pill" aria-pressed="false">Capital</button>
+        <button type="button" class="node-pill" aria-pressed="false">Caucete</button>
+        <button type="button" class="node-pill" aria-pressed="true">Iglesia</button>
+      </div>
+      <nav class="crumb-row" aria-label="Ruta territorial">
+        <span>San Juan</span>
+        <span aria-hidden="true">›</span>
+        <a href="Expediente.dc.html">Valle de Iglesia</a>
+        <span aria-hidden="true">›</span>
+        <strong>Angualasto</strong>
+      </nav>
+      <div class="subnode-rail" role="group" aria-label="Subnodos de Valle de Iglesia">
+        <button type="button" class="subnode-btn" aria-pressed="false">Todo Iglesia</button>
+        <button type="button" class="subnode-btn" aria-pressed="false">Rodeo</button>
+        <button type="button" class="subnode-btn" aria-pressed="true">Angualasto (resguardo)</button>
+        <button type="button" class="subnode-btn" aria-pressed="false">Las Flores</button>
+      </div>
+    </section>
     <main class="main-scroll">
       <section class="card">
         <a class="btn-secondary" href="Inicio.dc.html">‹ Inicio</a>
         <span class="chip chip-publicado">Expediente público sin puntaje</span>
-        <h1>Expediente de Valle de Iglesia</h1>
-        <p>Cordillera frontal y valles de Rodeo, Las Flores, Tudcum y Achango. Sin ranking ni comparación de precios.</p>
+        <h1>Expediente de Angualasto (Valle de Iglesia)</h1>
+        <p>Distrito bajo resguardo patrimonial R15. El mapa muestra encuadre general del valle sin pin exacto.</p>
         <div class="filter-row" role="group" aria-label="Cambiar territorio">
           <button type="button" class="filter-btn" aria-pressed="false">Capital</button>
-          <button type="button" class="filter-btn" aria-pressed="false">Caucete Este</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Caucete</button>
           <button type="button" class="filter-btn" aria-pressed="true">Iglesia</button>
         </div>
       </section>
