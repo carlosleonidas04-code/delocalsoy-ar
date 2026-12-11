@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Lab temático por nodo — DELocalSoy.AR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #0D0B08;
+    --bg-surface: #181410;
+    --bg-elevated: #1F1A14;
+    --bg-subtle: #262018;
+    --bg-inset: #120F0B;
+    --border-default: #332C22;
+    --border-strong: #7A715F;
+    --accent-primary: #FFC72C;
+    --celeste: #75AADB;
+    --amber: #F2A71B;
+    --green: #4ADE80;
+    --ink: #F5F1E8;
+    --ink-secondary: #B8AFA0;
+    --ink-muted: #9A9283;
+    --ink-on-accent: #0D0B08;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #070604;
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid #FFC72C;
+    outline-offset: 2px;
+  }
+  .artboard {
+    width: 390px;
+    min-height: 844px;
+    margin: 24px auto;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: #0D0B08;
+    border: 1px solid var(--border-strong);
+    text-decoration: none;
+    min-height: 54px;
+    overflow: hidden;
+  }
+  .brand-lockup img.logo-word {
+    width: 148px;
+    height: 36px;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1.32);
+    clip-path: inset(13% 12%);
+    display: block;
+  }
+  .brand-lockup .sep {
+    width: 1px;
+    height: 34px;
+    background: #332C22;
+    display: inline-block;
+  }
+  .brand-lockup img.logo-iso {
+    width: 32px;
+    height: 40px;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1.24);
+    clip-path: inset(10%);
+    display: block;
+  }
+  .cta-reportar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .nav-strip {
+    position: relative;
+    z-index: 20;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-default);
+    padding: 6px 14px;
+  }
+  .strip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .sj-details { display: inline-block; }
+  .sj-trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sj-trigger::-webkit-details-marker { display: none; }
+  .sj-details[open] .sj-trigger {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+  .crumb-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crumb-row a { color: var(--celeste); font-weight: 600; text-decoration: none; }
+  .crumb-row strong { color: var(--accent-primary); overflow: hidden; text-overflow: ellipsis; }
+  .tree-popover {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(100% + 4px);
+    z-index: 40;
+    border-radius: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tree-header {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tree-node-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tree-node-btn[aria-expanded="true"] {
+    background: var(--bg-elevated);
+    color: var(--accent-primary);
+  }
+  .tree-children {
+    margin: 4px 0 6px 16px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border-default);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tree-sub-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--bg-inset);
+    color: var(--ink-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tree-sub-btn[aria-pressed="true"] {
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border-color: var(--accent-primary);
+    font-weight: 600;
+  }
+  .main-scroll {
+    flex: 1;
+    padding: 16px 14px 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1, h2, h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    margin: 0;
+    color: var(--ink);
+  }
+  h1 { font-size: 22px; line-height: 1.25; }
+  h2 { font-size: 18px; line-height: 1.3; }
+  h3 { font-size: 16px; line-height: 1.3; }
+  p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-elevated {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card-accent {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(255, 199, 44, 0.45);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    width: fit-content;
+  }
+  .chip-verificado {
+    color: #4ADE80;
+    background: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.42);
+  }
+  .chip-publicado {
+    color: #75AADB;
+    background: rgba(117, 170, 219, 0.14);
+    border-color: rgba(117, 170, 219, 0.42);
+  }
+  .chip-pendiente {
+    color: #F2A71B;
+    background: rgba(242, 167, 27, 0.14);
+    border-color: rgba(242, 167, 27, 0.42);
+  }
+  .btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent-primary); color: var(--ink-on-accent); border: 0; }
+  .btn-secondary { background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--border-strong); }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border-color: var(--accent-primary);
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .summary-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .summary-tile .k {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .summary-tile .v {
+    display: block;
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    height: 60px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .bottom-nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--ink-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    border-top: 3px solid transparent;
+  }
+  .bottom-nav a[aria-current="page"] {
+    color: var(--accent-primary);
+    border-top-color: var(--accent-primary);
+  }
+  </style>
+</head>
+<body>
+  <div class="artboard">
+    <header class="topbar">
+      <a class="brand-lockup" href="Inicio.dc.html" aria-label="DELocalSoy.AR">
+        <img class="logo-word" src="assets/Screenshot_20260930_180357_Claude_2_0d0d14cb.jpg" alt="DELocalSoy.AR" />
+        <span class="sep" aria-hidden="true"></span>
+        <img class="logo-iso" src="assets/Screenshot_20260930_223535_Canva_2_6f10e465.jpg" alt="" aria-hidden="true" />
+      </a>
+      <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
+    </header>
+
+    <section class="nav-strip" aria-label="Selector territorial de San Juan">
+      <div class="strip-row">
+        <details class="sj-details">
+          <summary class="sj-trigger" aria-label="Elegir nodo y subnodo desde San Juan">San Juan <span aria-hidden="true">▾</span></summary>
+          <div class="tree-popover" role="tree" aria-label="Nodos y subnodos de San Juan">
+            <div class="tree-header"><span>Territorios de San Juan</span><span>3 nodos</span></div>
+            <div role="treeitem" aria-expanded="false">
+              <button type="button" class="tree-node-btn" aria-expanded="false"><span>Capital</span><span>+</span></button>
+            </div>
+            <div role="treeitem" aria-expanded="false">
+              <button type="button" class="tree-node-btn" aria-expanded="false"><span>Caucete</span><span>+</span></button>
+            </div>
+            <div role="treeitem" aria-expanded="true">
+              <button type="button" class="tree-node-btn" aria-expanded="true"><span>Valle de Iglesia</span><span>−</span></button>
+              <div class="tree-children" role="group" aria-label="Subnodos de Valle de Iglesia">
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Todo Iglesia</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Rodeo</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Angualasto</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="true"><span>Las Flores</span></button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <nav class="crumb-row" aria-label="Ruta territorial">
+          <span aria-hidden="true">›</span>
+          <a href="Expediente.dc.html">Valle de Iglesia</a>
+          <span aria-hidden="true">›</span>
+          <strong>Las Flores</strong>
+        </nav>
+      </div>
+    </section>
+
+    <main class="main-scroll">
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="chip chip-publicado">Atlas Lab por nodo · M-ANDES</span>
+          <a class="btn-secondary" href="Mas.dc.html" style="min-height:36px;padding:6px 10px;font-size:13px">‹ Más</a>
+        </div>
+        <h1>Laboratorio en Valle de Iglesia</h1>
+        <p>Subnodo activo: <strong style="color:#FFC72C">Las Flores</strong>. Todos los módulos comparten el nodo sin perder contexto ni usar relleno sintético (R15).</p>
+        <div class="filter-row" role="group" aria-label="Cambiar nodo dentro del Atlas">
+          <button type="button" class="filter-btn" aria-pressed="false">Capital</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Caucete</button>
+          <button type="button" class="filter-btn" aria-pressed="true">Iglesia</button>
+        </div>
+        <div class="summary-grid" aria-label="Resumen contextual del nodo activo">
+          <div class="summary-tile">
+            <span class="k">Riesgos y cuenca</span>
+            <span class="v">Zonda · Jáchal</span>
+          </div>
+          <div class="summary-tile">
+            <span class="k">Privacidad GIS</span>
+            <span class="v">k = 5 estricto</span>
+          </div>
+          <div class="summary-tile">
+            <span class="k">Pedidos DPV</span>
+            <span class="v">null ≠ 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4 ejes prioritarios del nodo</h2>
+
+        <article class="card-accent">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h3>1. Agua, Riesgos y Clima</h3>
+            <span class="chip chip-pendiente">En foco</span>
+          </div>
+          <p>Cuenca Río Jáchal · Corredor Zonda Z1/Z4 y frente aluvional sin datos locales inventados.</p>
+          <span style="font-size:12px;color:#B8AFA0;font-variant-numeric:tabular-nums">Estado hidrológico: null hasta ingesta acreditada · SMN / INA</span>
+        </article>
+
+        <article class="card-elevated">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h3>2. GIS, Donut y Disciplinas</h3>
+            <span class="chip chip-verificado">k ≥ 5 activo</span>
+          </div>
+          <p>Celdas con n &lt; 5 puntos en Las Flores se resguardan bajo privacidad k-anónima; cero promedios ficticios.</p>
+        </article>
+
+        <article class="card-elevated">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h3>3. Street View T0 → T1</h3>
+            <span class="chip chip-publicado">Campo público</span>
+          </div>
+          <p>Contraste histórico de veredas y cruces viales en Las Flores sin puntuación estética ni captura de personas.</p>
+        </article>
+
+        <article class="card-elevated">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h3>4. Rutas, Achango e Identidad</h3>
+            <span class="chip chip-pendiente">Resguardo ADR-036</span>
+          </div>
+          <p>Polilínea de referencia con coordenadas BAHRA protegidas + sistema dual Negro Cálido / Claro sin blancos puros.</p>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Territorio, Vialidad y Comunidad</h2>
+        <div class="card-elevated">
+          <strong style="color:#F5F1E8">Corredor Norte RN 150 y Agua Negra</strong>
+          <p>Separa fase oficial declarada vs evidencia física (`no_construido`).</p>
+        </div>
+        <div class="card-elevated">
+          <strong style="color:#F5F1E8">Autodiagnóstico Procomún y Relevamiento 4D</strong>
+          <p>7 compromisos verificables y ficha «No lo sé» válida en formato texto plano sin PII.</p>
+        </div>
+        <a class="btn-primary" href="Expediente.dc.html">Abrir expediente de Valle de Iglesia</a>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Destinos principales">
+      <a href="Inicio.dc.html">Inicio</a>
+      <a href="Mapa.dc.html">Mapa</a>
+      <a href="Preguntar.dc.html">Preguntar</a>
+      <a href="Mas.dc.html" aria-current="page">Más</a>
+      <a href="Portal.dc.html">Portal</a>
+    </nav>
+  </div>
+</body>
+</html>
