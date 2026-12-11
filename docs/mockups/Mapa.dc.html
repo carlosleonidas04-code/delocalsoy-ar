@@ -69,28 +69,37 @@
   .brand-lockup {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 9px;
+    gap: 10px;
+    padding: 6px 10px;
     border-radius: 12px;
     background: #0D0B08;
     border: 1px solid var(--border-strong);
     text-decoration: none;
-    min-height: 44px;
+    min-height: 54px;
+    overflow: hidden;
   }
   .brand-lockup img.logo-word {
-    height: 22px;
-    width: auto;
+    width: 148px;
+    height: 36px;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1.32);
+    clip-path: inset(13% 12%);
     display: block;
   }
   .brand-lockup .sep {
     width: 1px;
-    height: 24px;
+    height: 34px;
     background: #332C22;
     display: inline-block;
   }
   .brand-lockup img.logo-iso {
-    height: 26px;
-    width: auto;
+    width: 32px;
+    height: 40px;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1.24);
+    clip-path: inset(10%);
     display: block;
   }
   .cta-reportar {
@@ -107,44 +116,55 @@
     font-weight: 600;
   }
   .nav-strip {
+    position: relative;
+    z-index: 20;
     background: var(--bg-elevated);
     border-bottom: 1px solid var(--border-default);
-    padding: 10px 14px;
+    padding: 6px 14px;
+  }
+  .strip-row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 8px;
-  }
-  .node-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 4px;
-    border-radius: 12px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-  }
-  .node-pill {
     min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 0;
-    background: transparent;
-    color: var(--ink-secondary);
+  }
+  .sj-details {
+    display: inline-block;
+  }
+  .sj-trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    flex: 1 1 auto;
+    white-space: nowrap;
   }
-  .node-pill[aria-pressed="true"] {
+  .sj-trigger::-webkit-details-marker {
+    display: none;
+  }
+  .sj-details[open] .sj-trigger {
     background: var(--accent-primary);
+    border-color: var(--accent-primary);
     color: var(--ink-on-accent);
   }
   .crumb-row {
     display: flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     font-size: 14px;
     color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     animation: dl-crumb-shift 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .crumb-row a {
@@ -154,27 +174,83 @@
   }
   .crumb-row strong {
     color: var(--accent-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .subnode-rail {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-  .subnode-btn {
-    min-height: 44px;
-    padding: 6px 12px;
-    border-radius: 8px;
+  .tree-popover {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(100% + 4px);
+    z-index: 40;
+    border-radius: 14px;
     background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transform-origin: top left;
+    animation: dl-drawer-open 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .tree-header {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tree-node-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
     color: var(--ink);
-    border: 1px solid var(--border-default);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tree-node-btn[aria-expanded="true"] {
+    background: var(--bg-elevated);
+    color: var(--accent-primary);
+  }
+  .tree-children {
+    margin: 4px 0 6px 16px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border-default);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tree-sub-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--bg-inset);
+    color: var(--ink-secondary);
     font-size: 14px;
     font-weight: 500;
-    white-space: nowrap;
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
   }
-  .subnode-btn[aria-pressed="true"] {
+  .tree-sub-btn[aria-pressed="true"] {
     background: var(--accent-primary);
     color: var(--ink-on-accent);
     border-color: var(--accent-primary);
@@ -184,8 +260,12 @@
     from { opacity: 0; transform: translateX(-6px); }
     to { opacity: 1; transform: translateX(0); }
   }
+  @keyframes dl-drawer-open {
+    from { opacity: 0; transform: translateY(-4px) scaleY(0.98); }
+    to { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .crumb-row { animation: none; }
+    .crumb-row, .tree-popover { animation: none; }
   }
   .main-scroll {
     flex: 1;
@@ -361,25 +441,37 @@
       </a>
       <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
     </header>
-    <section class="nav-strip" aria-label="Navegación continua de nodos y subnodos">
-      <div class="node-row" role="group" aria-label="Nodos territoriales">
-        <button type="button" class="node-pill" aria-pressed="false">Capital</button>
-        <button type="button" class="node-pill" aria-pressed="true">Caucete</button>
-        <button type="button" class="node-pill" aria-pressed="false">Iglesia</button>
-      </div>
-      <nav class="crumb-row" aria-label="Ruta territorial">
-        <span>San Juan</span>
-        <span aria-hidden="true">›</span>
-        <a href="Mapa.dc.html">Caucete</a>
-        <span aria-hidden="true">›</span>
-        <strong>Vallecito</strong>
-      </nav>
-      <div class="subnode-rail" role="group" aria-label="Subnodos de Caucete">
-        <button type="button" class="subnode-btn" aria-pressed="false">Todo Caucete</button>
-        <button type="button" class="subnode-btn" aria-pressed="false">Villa Cabecera</button>
-        <button type="button" class="subnode-btn" aria-pressed="true">Vallecito</button>
-        <button type="button" class="subnode-btn" aria-pressed="false">Las Talas</button>
-        <button type="button" class="subnode-btn" aria-pressed="false">Bermejo</button>
+    <section class="nav-strip" aria-label="Selector territorial de San Juan">
+      <div class="strip-row">
+        <details class="sj-details" open>
+          <summary class="sj-trigger" aria-label="Elegir nodo y subnodo desde San Juan">San Juan <span aria-hidden="true">▾</span></summary>
+          <div class="tree-popover" role="tree" aria-label="Nodos y subnodos de San Juan">
+            <div class="tree-header"><span>Territorios de San Juan</span><span>3 nodos</span></div>
+            <div role="treeitem" aria-expanded="false">
+              <button type="button" class="tree-node-btn" aria-expanded="false"><span>Capital</span><span>+</span></button>
+            </div>
+            <div role="treeitem" aria-expanded="true">
+              <button type="button" class="tree-node-btn" aria-expanded="true"><span>Caucete</span><span>−</span></button>
+              <div class="tree-children" role="group" aria-label="Subnodos de Caucete">
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Todo Caucete</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Ciudad de Caucete</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="true"><span>Vallecito</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Bermejo</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Marayes</span></button>
+                <button type="button" class="tree-sub-btn" aria-pressed="false"><span>Pie de Palo</span></button>
+              </div>
+            </div>
+            <div role="treeitem" aria-expanded="false">
+              <button type="button" class="tree-node-btn" aria-expanded="false"><span>Valle de Iglesia</span><span>+</span></button>
+            </div>
+          </div>
+        </details>
+        <nav class="crumb-row" aria-label="Ruta territorial">
+          <span aria-hidden="true">›</span>
+          <a href="Mapa.dc.html">Caucete</a>
+          <span aria-hidden="true">›</span>
+          <strong>Vallecito</strong>
+        </nav>
       </div>
     </section>
     <main class="main-scroll">
