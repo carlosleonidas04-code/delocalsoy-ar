@@ -21,7 +21,7 @@ export const NodosFederadosTab: React.FC<NodosFederadosTabProps> = ({ onSelectNo
           Pestaña 3: Topología Federada & Red de 3 Nodos San Juan (ADR-021)
         </h2>
         <p className="text-sm text-stone-600 mt-1">
-          Arquitectura descentralizada HITUB: 3 nodos territoriales ratificados (Capital, Valle de Iglesia, Caucete Este) con soberanía de datos, cuencas hídricas y consensos locales.
+          Arquitectura descentralizada HITUB: 3 nodos territoriales ratificados (Capital, Valle de Iglesia, Caucete) con soberanía de datos, cuencas hídricas y consensos locales.
         </p>
       </div>
 
@@ -52,7 +52,9 @@ export const NodosFederadosTab: React.FC<NodosFederadosTabProps> = ({ onSelectNo
                     {nodo.estadoHonesto}
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-stone-900 leading-snug">{nodo.nombre}</h4>
+                <h4 className="text-base font-bold text-stone-900 leading-snug">
+                  {nodo.id === 'nodo-caucete-este' ? 'Nodo Caucete' : nodo.nombre}
+                </h4>
                 <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">{nodo.descripcion}</p>
               </div>
 
@@ -80,7 +82,9 @@ export const NodosFederadosTab: React.FC<NodosFederadosTabProps> = ({ onSelectNo
                 ADR-021 Ratificado
               </span>
             </div>
-            <h3 className="text-xl font-bold text-stone-900">{selectedNodo.nombre}</h3>
+            <h3 className="text-xl font-bold text-stone-900">
+              {selectedNodo.id === 'nodo-caucete-este' ? 'Nodo Caucete' : selectedNodo.nombre}
+            </h3>
             <p className="text-xs text-stone-600 mt-1">{selectedNodo.descripcion}</p>
           </div>
 
@@ -105,7 +109,7 @@ export const NodosFederadosTab: React.FC<NodosFederadosTabProps> = ({ onSelectNo
               <span>Conexiones Activas de Red (ADR-021)</span>
             </div>
             <div className="text-xl font-bold text-stone-900">2 Enlaces Inter-Nodales</div>
-            <p className="text-[11px] text-stone-500">Capital ↔ Valle de Iglesia ↔ Caucete Este</p>
+            <p className="text-[11px] text-stone-500">Capital ↔ Valle de Iglesia ↔ Caucete</p>
           </div>
 
           <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 space-y-1">
