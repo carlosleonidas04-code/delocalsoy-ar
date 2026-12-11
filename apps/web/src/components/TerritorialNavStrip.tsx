@@ -2,11 +2,11 @@
  * DELocalSoy.AR — Franja continua de navegación de Nodos y Subnodos.
  *
  * Características:
- * - Dos niveles coherentes: Nodos (Capital, Caucete, Valle de Iglesia) + Subnodos del nodo activo.
+ * - Dos niveles coherentes: Nodos (Capital, Caucete, Valle de Iglesia) + despliegue animado de Subnodos del nodo activo.
  * - Ruta jerárquica animada (San Juan › Nodo › Subnodo) con vuelta rápida al nodo completo.
  * - WCAG 2.2 AA: objetivos táctiles mínimos de 44 px y cero dependencias de UI externas.
  */
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   NODOS_NAV_ITEMS,
   getNodoNavItem,
@@ -56,10 +56,20 @@ export function TerritorialNavStrip({
   onSelectSubnodo,
   onNavigateHash,
 }: TerritorialNavStripProps) {
+  const [drawerOpen, setDrawerOpen] = useState(true);
   const activeNodo = getNodoNavItem(activeNodeId);
   const subnodos = getSubnodosByNode(activeNodeId);
   const activeSubnodo: SubnodoNavItem | null =
     subnodos.find((s) => s.id === activeSubnodoId) || null;
+
+  const handleNodeClick = (nodeId: NodoCanonicoId) => {
+    if (nodeId === activeNodeId) {
+      setDrawerOpen((prev) => !prev);
+      return;
+    }
+    onSelectNode(nodeId);
+    setDrawerOpen(true);
+  };
 
   return (
     <section
@@ -80,12 +90,14 @@ export function TerritorialNavStrip({
           <div role="group" aria-label="Nodos territoriales (orden alfabético, sin ranking)" style={nodeGroupStyle}>
             {NODOS_NAV_ITEMS.map((nodo) => {
               const selected = activeNodeId === nodo.id;
+              const expanded = selected && drawerOpen;
               return (
                 <button
                   key={nodo.id}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => onSelectNode(nodo.id)}
+                  aria-expanded={expanded}
+                  onClick={() => handleNodeClick(nodo.id)}
                   style={{
                     minHeight: '44px',
                     padding: '8px 14px',
@@ -95,11 +107,17 @@ export function TerritorialNavStrip({
                     fontSize: '14px',
                     fontWeight: 600,
                     whiteSpace: 'nowrap',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
                     backgroundColor: selected ? `var(--color-accent-primary, ${COLORS.dorado})` : 'transparent',
                     color: selected ? '#0D0B08' : `var(--color-text-secondary, ${COLORS.textoSuave})`,
                   }}
                 >
-                  {nodo.label}
+                  <span>{nodo.label}</span>
+                  <span aria-hidden="true" style={{ fontSize: '11px', opacity: expanded ? 1 : 0.7 }}>
+                    {expanded ? '▲' : '▼'}
+                  </span>
                 </button>
               );
             })}
@@ -208,16 +226,43 @@ export function TerritorialNavStrip({
             )}
           </nav>
 
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="apps-web-subnodos-drawer"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            style={{
+              minHeight: '44px',
+              padding: '6px 12px',
+              borderRadius: '10px',
+              border: `1px solid ${COLORS.border}`,
+              backgroundColor: COLORS.bgCard,
+              color: COLORS.texto,
+              fontSize: '14px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {drawerOpen ? 'Ocultar subnodos' : `Ver subnodos (${subnodos.length})`}
+          </button>
+        </div>
+
+        {drawerOpen && (
           <div
+            id="apps-web-subnodos-drawer"
+            key={activeNodeId}
             role="group"
             aria-label={`Subnodos de ${activeNodo.label}`}
+            className="dl-drawer-enter"
             style={{
               display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              overflowX: 'auto',
-              maxWidth: '100%',
-              paddingBottom: '2px',
+              flexWrap: 'wrap',
+              gap: '8px',
+              padding: '10px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--color-bg-inset, #120F0B)',
+              border: `1px solid var(--color-border-default, ${COLORS.border})`,
             }}
           >
             <button
@@ -269,7 +314,7 @@ export function TerritorialNavStrip({
               );
             })}
           </div>
-        </div>
+        )}
 
         {activeSubnodo?.coordsProtected && (
           <p style={{ margin: 0, fontSize: '14px', color: COLORS.ambar }}>
