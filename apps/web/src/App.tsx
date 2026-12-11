@@ -22,7 +22,7 @@ import {
   textoEstadoModeloFederado,
   type EstadoModeloFederado,
 } from './lib/productoTexto';
-import { destinoDesdeHash, DESTINOS_IA, type DestinoIA } from './lib/navegacionIA';
+import { destinoDesdeHash, tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
 import { NavDestinos } from './components/NavDestinos';
 import { InicioNodoPanel } from './components/InicioNodoPanel';
 import { InicioQueEs } from './components/InicioQueEs';
@@ -902,10 +902,7 @@ export function App() {
     window.addEventListener('hashchange', onHashChangeDestino);
     return () => window.removeEventListener('hashchange', onHashChangeDestino);
   }, []);
-  const tituloDestinoIA =
-    destinoIA === 'lab'
-      ? 'Transparencia'
-      : (DESTINOS_IA.find((d) => d.id === destinoIA)?.titulo ?? destinoIA);
+  const tituloDestinoIA = tituloDeDestino(destinoIA);
   const effectiveDesignLens: DesignLensKey = isLabRoute
     ? activeDesignLens
     : 'all';
@@ -947,7 +944,7 @@ export function App() {
       {/* OP-R1 (épica #724): cabecera en lenguaje de vecino — marca (→ #inicio)
           + una sola acción primaria «Reportar» (→ #reportar). Sin jerga ni
           acciones de laboratorio; la navegación de 5 destinos es NavDestinos. */}
-      <TopBarHeader />
+      <TopBarHeader destinoActivo={destinoIA} />
 
       {/* REF-R3 (#636, épica REF #633): navegación de 5 destinos + entrada a
           Transparencia (#lab, guard intacto). Links de hash reales con
