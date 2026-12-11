@@ -5,8 +5,22 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // Puerto cerrado (localhost:9): PrismaClient se construye, pero toda query
 // falla → dbConnected() false → el modo efectivo reportado es 'degraded'.
 // La honestidad es la invariant: nunca 200 'ok' silencioso sin base.
+const ENV_PREVIA: Record<string, string | undefined> = {
+  DATABASE_URL: process.env.DATABASE_URL,
+  SYSTEM_MODE: process.env.SYSTEM_MODE,
+};
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 process.env.SYSTEM_MODE = 'real';
+// Fix #949: restaurar el env al terminar la suite. Con isolate:true vitest
+// reinicia el registro de módulos por archivo pero NO process.env del worker,
+// así que sin restauración la suite siguiente (p. ej. fuentes) construye un
+// PrismaClient muerto (localhost:9) y falla con 404.
+afterAll(() => {
+  for (const [k, v] of Object.entries(ENV_PREVIA)) {
+    if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
+    else process.env[k] = v;
+  }
+});
 
 const { createApp } = await import('./app.js');
 
