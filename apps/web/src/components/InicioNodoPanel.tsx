@@ -13,6 +13,15 @@ import { DatoConFuente } from './base/DatoConFuente';
 import { PieDeFuente } from './base/PieDeFuente';
 import { InicioAvisosPanel } from './InicioAvisosPanel';
 import type { Territorio } from '../lib/territorioTypes';
+import {
+  MENSAJES_SUPERFICIE_NODO,
+  NOMBRE_NODO_CARGANDO,
+  TEXTO_VER_TODO_EL_NODO,
+  ofreceReintento,
+  textoPieDatosNodo,
+  textoTemasSinFuente,
+  type EstadoSuperficieNodo,
+} from '../lib/inicioNodoTexto';
 
 /** Cliente de LECTURA PÚBLICA sin sesión (mismo patrón de ItinerarioNodoPanel). */
 const cliente = crearClienteA1({
@@ -20,15 +29,9 @@ const cliente = crearClienteA1({
   token: () => null,
 });
 
-type EstadoSuperficie = 'cargando' | 'ok' | 'vacias' | 'noencontrado' | 'sinconexion';
-
-const MENSAJES_SUPERFICIE: Record<EstadoSuperficie, string> = {
-  cargando: 'cargando datos del nodo…',
-  ok: '',
-  vacias: 'el observatorio no devolvió indicadores aún (ausencia declarada, null ≠ 0)',
-  noencontrado: 'el nodo no fue encontrado en el observatorio (HTTP 404)',
-  sinconexion: 'sin conexión a la plataforma en este momento',
-};
+/* Los textos visibles viven en lib/inicioNodoTexto.ts (lenguaje de vecino,
+   OP-R1): este panel no escribe mensajes técnicos. */
+type EstadoSuperficie = EstadoSuperficieNodo;
 
 /** Unidad humana por clave de KPI (el código de la clave nunca se muestra — REF-R4). */
 const UNIDADES: Record<string, string> = {
@@ -74,6 +77,7 @@ export function coberturaDeDetalles(detalles: Record<string, number>): { con: nu
 export function InicioNodoPanel({ nodoKey, nodo }: InicioNodoPanelProps) {
   const [observatorio, setObservatorio] = useState<ObservatorioNodo | null>(null);
   const [estadoObs, setEstadoObs] = useState<EstadoSuperficie>('cargando');
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     let vivo = true;
@@ -95,10 +99,11 @@ export function InicioNodoPanel({ nodoKey, nodo }: InicioNodoPanelProps) {
     return () => {
       vivo = false;
     };
-  }, [nodoKey]);
+  }, [nodoKey, intento]);
 
   const fichaDe = (clave: string) => observatorio?.fichas_metodologicas.find((f) => f.clave === clave) ?? null;
-  const nombreNodo = nodo?.nombre ?? 'nodo en carga (el directorio aún no lo reporta)';
+  const nombreNodo = nodo?.nombre ?? NOMBRE_NODO_CARGANDO;
+  const avisoTemasSinFuente = observatorio === null ? null : textoTemasSinFuente(observatorio.familias_sin_fuente_ingestada.length);
 
   return (
     <section className="inicio-nodo card" id="inicio-nodo" aria-labelledby="inicio-nodo-titulo">
@@ -147,24 +152,25 @@ export function InicioNodoPanel({ nodoKey, nodo }: InicioNodoPanelProps) {
               />
             ))}
           </div>
-          {observatorio.familias_sin_fuente_ingestada.length > 0 && (
-            <p className="inicio-nodo__familias">
-              {observatorio.familias_sin_fuente_ingestada.length} familias del temario aún no tienen fuente ingestado — la
-              ausencia se declara, jamás se estima.
-            </p>
-          )}
-          <PieDeFuente
-            texto={`Observatorio del nodo · corte: ${observatorio.kpis.fecha_corte === null ? 'sin fecha declarada' : observatorio.kpis.fecha_corte} · regla: ${observatorio.regla}`}
-          />
+          {avisoTemasSinFuente !== null && <p className="inicio-nodo__familias">{avisoTemasSinFuente}</p>}
+          <PieDeFuente texto={textoPieDatosNodo(observatorio.kpis.fecha_corte)} />
           <p>
-            <a href={`#nodo/${nodoKey}`}>Ver todos los datos del nodo</a> — itinerario completo con mapa, observatorio,
-            reportes y fichas.
+            <a href={`#nodo/${nodoKey}`} className="inicio-nodo__ver-todo">
+              {TEXTO_VER_TODO_EL_NODO}
+            </a>
           </p>
         </div>
       ) : (
-        <p role={estadoObs === 'cargando' ? 'status' : 'alert'} aria-live="polite">
-          {MENSAJES_SUPERFICIE[estadoObs]}
-        </p>
+        <div>
+          <p role={estadoObs === 'cargando' ? 'status' : 'alert'} aria-live="polite">
+            {MENSAJES_SUPERFICIE_NODO[estadoObs]}
+          </p>
+          {ofreceReintento(estadoObs) && (
+            <button type="button" className="inicio-nodo__reintento" onClick={() => setIntento((n) => n + 1)}>
+              Reintentar
+            </button>
+          )}
+        </div>
       )}
     </section>
   );
