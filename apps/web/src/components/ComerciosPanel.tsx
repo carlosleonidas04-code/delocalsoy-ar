@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
+import { ComercioRelayForm } from './ComercioRelayForm';
 import {
   esOrigenSintetico,
   type ComercioHistorialEntrada,
@@ -191,6 +192,9 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
           {textoBotonHistorial(c.id)}
         </button>
         {renderHistorial(c.id)}
+        {!esOrigenSintetico(c) && (
+          <ComercioRelayForm comercioId={c.id} nombre={c.titulo} titularidadEstado={c.titularidad_estado} />
+        )}
       </li>
     );
   };

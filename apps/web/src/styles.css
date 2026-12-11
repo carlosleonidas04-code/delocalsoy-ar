@@ -2716,6 +2716,41 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* Rediseño del territorio, slice 2b: mensaje al comercio dentro de la ficha.
+   Solo tokens existentes; texto mínimo 0.875 rem; el campo y el botón miden
+   44 px o más; el texto para lectores de pantalla no se ve pero sí se anuncia. */
+.vitrina-comercios__relay {
+  margin-top: 0.5rem;
+}
+
+.vitrina-comercios__relay label {
+  display: block;
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.vitrina-comercios__mensaje {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  resize: vertical;
+}
+
+.vitrina-comercios__solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* REF-R7 (#640, épica REF #633): lectura del mapa en texto + fuente por capa.
    Solo tokens REF-R2; touch targets 44 px; texto mínimo 0.875 rem (regla
    REF-R4); sin hex nuevos (paleta accesible). */
@@ -2741,6 +2776,44 @@ code {
 
 .mapa-lectura__capa {
   margin-top: 0.5rem;
+}
+
+/* Rediseño del territorio, slice 3: el mapa en texto para celular. Cada nodo
+   es un bloque con sus capas en una sublista (antes, una línea larga con
+   separadores). Solo tokens existentes; texto mínimo 0.875 rem; el nombre y el
+   enlace se parten en vez de desbordar a 390 px; el enlace conserva 44 px. */
+.mapa-lectura__intro,
+.mapa-lectura__nota {
+  font-size: 0.875rem;
+}
+
+.mapa-lectura__lista {
+  list-style: none;
+  padding-left: 0;
+}
+
+.mapa-lectura__nodo {
+  border: 1px solid var(--color-border-default);
+  border-radius: 0.5rem;
+  background: var(--color-bg-surface);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  min-width: 0;
+}
+
+.mapa-lectura__nombre {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.mapa-lectura__capas {
+  margin: 0.375rem 0;
+  padding-left: 1.25rem;
+}
+
+.mapa-lectura__capas li {
+  font-size: 0.875rem;
+  margin-bottom: 0.125rem;
 }
 
 /* REF-R8 (#641, épica REF #633): destino Reportar — wizard de 3 pasos.
