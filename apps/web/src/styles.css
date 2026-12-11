@@ -2588,6 +2588,134 @@ code {
   font-size: 0.875rem;
 }
 
+/* Rediseño del territorio, slice 1: «Reintentar» ante la falta de conexión
+   (R5) con target de 44 px, y nombre/enlace que se parten en vez de desbordar
+   a 390 px. Solo tokens existentes. */
+.inicio-nodo__reintento {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.inicio-nodo__nombre,
+.inicio-nodo__ver-todo {
+  overflow-wrap: anywhere;
+}
+
+.inicio-nodo__ver-todo {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+/* Rediseño del territorio, slice 2: vitrina de comercios para celular.
+   Reemplaza los estilos inline del panel (que usaban 0.68–0.75 rem, por
+   debajo del mínimo de 0.875 rem de REF-R4). Solo tokens existentes; touch
+   44 px; una columna a 390 px y dos desde 700 px; las etiquetas llevan texto
+   (el color nunca es la única señal, WCAG 1.4.1). */
+.vitrina-comercios__intro,
+.vitrina-comercios__nota,
+.vitrina-comercios__meta,
+.vitrina-comercios__pasos {
+  font-size: 0.875rem;
+}
+
+.vitrina-comercios__nota,
+.vitrina-comercios__meta {
+  color: var(--color-text-secondary);
+  margin: 0.25rem 0;
+}
+
+.vitrina-comercios__resumen {
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0.75rem 0;
+}
+
+.vitrina-comercios__nodo h4 {
+  margin: 1rem 0 0.5rem;
+}
+
+.vitrina-comercios__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 700px) {
+  .vitrina-comercios__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vitrina-comercios__ficha {
+  border: 1px solid var(--color-border-default);
+  border-radius: 0.5rem;
+  background: var(--color-bg-surface);
+  padding: 0.75rem 1rem;
+  min-width: 0;
+}
+
+.vitrina-comercios__nombre {
+  font-size: 1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vitrina-comercios__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.5rem 0;
+}
+
+.vitrina-comercios__etiqueta {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+}
+
+.vitrina-comercios__etiqueta[data-tipo='origen-demo'] {
+  border-style: dashed;
+  font-weight: 700;
+}
+
+.vitrina-comercios__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.vitrina-comercios__historial {
+  margin-top: 0.5rem;
+}
+
+.vitrina-comercios__pasos {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.vitrina-comercios__pasos li {
+  margin: 0.375rem 0;
+  overflow-wrap: anywhere;
+}
+
 /* REF-R7 (#640, épica REF #633): lectura del mapa en texto + fuente por capa.
    Solo tokens REF-R2; touch targets 44 px; texto mínimo 0.875 rem (regla
    REF-R4); sin hex nuevos (paleta accesible). */
