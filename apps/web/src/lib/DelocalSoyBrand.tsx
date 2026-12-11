@@ -110,25 +110,25 @@ export function DelocalSoyBrandLockup({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: isHero ? 'space-between' : 'flex-start',
-        gap: isHero ? '14px' : '10px',
-        padding: isHero ? '10px 14px' : '5px 10px',
+        gap: isHero ? '14px' : '12px',
+        padding: isHero ? '12px 16px' : '7px 12px',
         borderRadius: '12px',
         backgroundColor: 'var(--color-bg-canvas)',
         border: '1.5px solid var(--color-border-strong)',
         width: isHero ? '100%' : 'auto',
       }}
     >
-      <DelocalSoyWordmark fontSize={isHero ? '1.65rem' : '1.18rem'} />
+      <DelocalSoyWordmark fontSize={isHero ? '1.75rem' : '1.38rem'} />
       <span
         aria-hidden="true"
         style={{
           width: '1px',
-          height: isHero ? '36px' : '24px',
+          height: isHero ? '40px' : '30px',
           backgroundColor: 'var(--color-border-default)',
           flexShrink: 0,
         }}
       />
-      <DelocalSoyNetworkLogoSvg size={isHero ? 42 : 28} />
+      <DelocalSoyNetworkLogoSvg size={isHero ? 46 : 36} />
     </span>
   );
 }

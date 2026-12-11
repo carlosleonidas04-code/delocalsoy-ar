@@ -1,12 +1,12 @@
 /**
- * DELocalSoy.AR — Franja continua de navegación de Nodos y Subnodos.
+ * DELocalSoy.AR — Franja continua compacta desde San Juan con árbol vertical flotante.
  *
  * Características:
- * - Dos niveles coherentes: Nodos (Capital, Caucete, Valle de Iglesia) + Subnodos del nodo activo.
- * - Ruta jerárquica animada (San Juan › Nodo › Subnodo) con vuelta rápida al nodo completo.
- * - WCAG 2.2 AA: objetivos táctiles mínimos de 44 px y cero dependencias de UI externas.
+ * - Una sola fila fija (San Juan ▾ › Nodo › Subnodo) para no desplazar ni desfasar el contenido inferior.
+ * - Menú flotante en árbol vertical desde San Juan: reúne Capital, Caucete y Valle de Iglesia y despliega subnodos debajo del nodo elegido.
+ * - WCAG 2.2 AA: objetivos táctiles mínimos de 44 px, Escape/clic fuera y cero dependencias de UI externas.
  */
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   NODOS_NAV_ITEMS,
   getNodoNavItem,
@@ -25,6 +25,8 @@ export interface TerritorialNavStripProps {
 }
 
 const stripContainerStyle: CSSProperties = {
+  position: 'relative',
+  zIndex: 20,
   backgroundColor: 'var(--color-bg-elevated, #1F1A14)',
   borderBottom: `1px solid var(--color-border-default, ${COLORS.border})`,
 };
@@ -32,21 +34,8 @@ const stripContainerStyle: CSSProperties = {
 const innerStyle: CSSProperties = {
   maxWidth: '80rem',
   margin: '0 auto',
-  padding: '10px 16px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '10px',
-};
-
-const nodeGroupStyle: CSSProperties = {
-  display: 'inline-flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '4px',
-  padding: '4px',
-  borderRadius: '12px',
-  backgroundColor: 'var(--color-bg-inset, #120F0B)',
-  border: `1px solid var(--color-border-default, ${COLORS.border})`,
+  padding: '6px 16px',
+  position: 'relative',
 };
 
 export function TerritorialNavStrip({
@@ -56,14 +45,65 @@ export function TerritorialNavStrip({
   onSelectSubnodo,
   onNavigateHash,
 }: TerritorialNavStripProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedNodeId, setExpandedNodeId] = useState<NodoCanonicoId | null>(activeNodeId);
+  const containerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   const activeNodo = getNodoNavItem(activeNodeId);
   const subnodos = getSubnodosByNode(activeNodeId);
   const activeSubnodo: SubnodoNavItem | null =
     subnodos.find((s) => s.id === activeSubnodoId) || null;
 
+  useEffect(() => {
+    setExpandedNodeId(activeNodeId);
+  }, [activeNodeId]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleToggleMenu = () => {
+    setMenuOpen((prev) => {
+      const next = !prev;
+      if (next) setExpandedNodeId(activeNodeId);
+      return next;
+    });
+  };
+
+  const handleTreeNodeClick = (nodoId: NodoCanonicoId) => {
+    if (nodoId !== activeNodeId) {
+      onSelectNode(nodoId);
+      setExpandedNodeId(nodoId);
+      return;
+    }
+    setExpandedNodeId((prev) => (prev === nodoId ? null : nodoId));
+  };
+
   return (
     <section
-      aria-label="Navegación continua de nodos y subnodos"
+      ref={containerRef}
+      aria-label="Navegación territorial desde San Juan"
       className="dl-territorial-nav-strip"
       style={stripContainerStyle}
     >
@@ -71,42 +111,107 @@ export function TerritorialNavStrip({
         <div
           style={{
             display: 'flex',
-            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '10px',
+            gap: '12px',
+            overflowX: 'auto',
           }}
         >
-          <div role="group" aria-label="Nodos territoriales (orden alfabético, sin ranking)" style={nodeGroupStyle}>
-            {NODOS_NAV_ITEMS.map((nodo) => {
-              const selected = activeNodeId === nodo.id;
-              return (
-                <button
-                  key={nodo.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onSelectNode(nodo.id)}
-                  style={{
-                    minHeight: '44px',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    whiteSpace: 'nowrap',
-                    backgroundColor: selected ? `var(--color-accent-primary, ${COLORS.dorado})` : 'transparent',
-                    color: selected ? '#0D0B08' : `var(--color-text-secondary, ${COLORS.textoSuave})`,
-                  }}
-                >
-                  {nodo.label}
-                </button>
-              );
-            })}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-haspopup="tree"
+              aria-controls="apps-web-san-juan-tree"
+              onClick={handleToggleMenu}
+              style={{
+                minHeight: '44px',
+                padding: '6px 12px',
+                borderRadius: '10px',
+                border: `1px solid ${menuOpen ? COLORS.dorado : COLORS.border}`,
+                backgroundColor: menuOpen ? COLORS.dorado : '#120F0B',
+                color: menuOpen ? '#0D0B08' : COLORS.texto,
+                fontSize: '14px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <span>San Juan</span>
+              <span aria-hidden="true" style={{ fontSize: '11px' }}>
+                {menuOpen ? '▲' : '▼'}
+              </span>
+            </button>
+
+            <nav
+              key={`${activeNodeId}:${activeSubnodo?.id ?? 'all'}`}
+              aria-label="Ruta territorial"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '14px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
+                ›
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeSubnodo) onSelectSubnodo(null);
+                  else handleToggleMenu();
+                }}
+                aria-current={!activeSubnodo ? 'location' : undefined}
+                style={{
+                  minHeight: '44px',
+                  padding: '0 8px',
+                  border: 'none',
+                  borderRadius: '8px',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: activeSubnodo ? 500 : 600,
+                  color: activeSubnodo ? COLORS.celeste : COLORS.texto,
+                }}
+              >
+                {activeNodo.label}
+              </button>
+              {activeSubnodo && (
+                <>
+                  <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
+                    ›
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleToggleMenu}
+                    aria-current="location"
+                    style={{
+                      minHeight: '44px',
+                      padding: '0 8px',
+                      border: 'none',
+                      borderRadius: '8px',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: COLORS.dorado,
+                    }}
+                  >
+                    {activeSubnodo.nombreCorto}
+                  </button>
+                </>
+              )}
+            </nav>
           </div>
 
           {onNavigateHash && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={() =>
@@ -124,6 +229,7 @@ export function TerritorialNavStrip({
                   color: `var(--color-accent-primary, ${COLORS.dorado})`,
                   fontWeight: 600,
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 Expediente
@@ -139,6 +245,7 @@ export function TerritorialNavStrip({
                   color: `var(--color-accent-secondary, ${COLORS.celeste})`,
                   fontWeight: 600,
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 Comparar
@@ -147,134 +254,196 @@ export function TerritorialNavStrip({
           )}
         </div>
 
-        <div
-          style={{
-            paddingTop: '8px',
-            borderTop: '1px solid var(--color-border-hairline, #262018)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '8px',
-          }}
-        >
-          <nav
-            key={`${activeNodeId}:${activeSubnodo?.id ?? 'all'}`}
-            aria-label="Ruta territorial"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '14px',
-              color: `var(--color-text-secondary, ${COLORS.textoSuave})`,
-            }}
-          >
-            <span>San Juan</span>
-            <span aria-hidden="true">›</span>
-            <button
-              type="button"
-              onClick={() => onSelectSubnodo(null)}
-              aria-current={!activeSubnodo ? 'location' : undefined}
-              style={{
-                minHeight: '44px',
-                padding: '0 8px',
-                border: 'none',
-                borderRadius: '8px',
-                background: 'transparent',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: activeSubnodo ? 500 : 600,
-                color: activeSubnodo
-                  ? `var(--color-accent-secondary, ${COLORS.celeste})`
-                  : `var(--color-text-primary, ${COLORS.texto})`,
-              }}
-            >
-              {activeNodo.label}
-            </button>
-            {activeSubnodo && (
-              <>
-                <span aria-hidden="true">›</span>
-                <span
-                  aria-current="location"
-                  style={{
-                    fontWeight: 600,
-                    color: `var(--color-accent-primary, ${COLORS.dorado})`,
-                  }}
-                >
-                  {activeSubnodo.nombreCorto}
-                </span>
-              </>
-            )}
-          </nav>
-
+        {menuOpen && (
           <div
-            role="group"
-            aria-label={`Subnodos de ${activeNodo.label}`}
+            id="apps-web-san-juan-tree"
+            role="tree"
+            aria-label="Territorios y subnodos de San Juan"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              overflowX: 'auto',
-              maxWidth: '100%',
-              paddingBottom: '2px',
+              position: 'absolute',
+              left: '16px',
+              right: '16px',
+              maxWidth: '400px',
+              top: '100%',
+              marginTop: '6px',
+              zIndex: 40,
+              borderRadius: '14px',
+              backgroundColor: 'var(--color-bg-surface, #181410)',
+              border: `1px solid ${COLORS.border}`,
+              boxShadow: '0 18px 40px rgba(0, 0, 0, 0.55)',
+              overflow: 'hidden',
             }}
           >
-            <button
-              type="button"
-              aria-pressed={activeSubnodoId === null}
-              onClick={() => onSelectSubnodo(null)}
+            <div
               style={{
-                minHeight: '44px',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-                border: `1px solid ${
-                  activeSubnodoId === null ? COLORS.dorado : COLORS.border
-                }`,
-                backgroundColor:
-                  activeSubnodoId === null ? COLORS.bgCard : '#120F0B',
-                color:
-                  activeSubnodoId === null ? COLORS.dorado : COLORS.textoSuave,
+                padding: '10px 14px',
+                borderBottom: `1px solid ${COLORS.border}`,
+                backgroundColor: 'var(--color-bg-elevated, #1F1A14)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
               }}
             >
-              Todo {activeNodo.label}
-            </button>
-            {subnodos.map((sub) => {
-              const selected = activeSubnodoId === sub.id;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onSelectSubnodo(selected ? null : sub.id)}
-                  style={{
-                    minHeight: '44px',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    fontSize: '14px',
-                    fontWeight: selected ? 600 : 500,
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                    border: `1px solid ${selected ? COLORS.dorado : COLORS.border}`,
-                    backgroundColor: selected ? COLORS.dorado : COLORS.bgCard,
-                    color: selected ? '#0D0B08' : COLORS.texto,
-                  }}
-                >
-                  {sub.coordsProtected ? `${sub.nombreCorto} (resguardo)` : sub.nombreCorto}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+              <div>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: COLORS.texto }}>
+                  San Juan · Red territorial
+                </div>
+                <div style={{ fontSize: '13px', color: COLORS.textoSuave }}>
+                  Elegí un nodo y desplegá sus subnodos
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar menú territorial"
+                onClick={() => setMenuOpen(false)}
+                style={{
+                  minWidth: '44px',
+                  minHeight: '44px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: 'transparent',
+                  color: COLORS.textoSuave,
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                ✕
+              </button>
+            </div>
 
-        {activeSubnodo?.coordsProtected && (
-          <p style={{ margin: 0, fontSize: '14px', color: COLORS.ambar }}>
-            {activeSubnodo.notaR15}
-          </p>
+            <div style={{ maxHeight: '60vh', overflowY: 'auto', padding: '8px' }}>
+              {NODOS_NAV_ITEMS.map((nodo) => {
+                const isActiveNode = activeNodeId === nodo.id;
+                const isExpanded = expandedNodeId === nodo.id;
+                const nodoSubs = getSubnodosByNode(nodo.id);
+                return (
+                  <div
+                    key={nodo.id}
+                    role="treeitem"
+                    aria-expanded={isExpanded}
+                    aria-selected={isActiveNode}
+                    style={{ marginBottom: '4px' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleTreeNodeClick(nodo.id)}
+                      style={{
+                        minHeight: '44px',
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '10px',
+                        border: 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        textAlign: 'left',
+                        backgroundColor: isActiveNode ? '#262018' : 'transparent',
+                        color: COLORS.texto,
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span aria-hidden="true" style={{ fontSize: '12px', color: COLORS.textoSuave }}>
+                          {isExpanded ? '▾' : '▸'}
+                        </span>
+                        <span>
+                          <span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+                            {nodo.label}
+                          </span>
+                          <span style={{ display: 'block', fontSize: '13px', color: COLORS.textoSuave }}>
+                            {nodo.region}
+                          </span>
+                        </span>
+                      </span>
+                      <span style={{ fontSize: '13px', color: COLORS.textoSuave }}>
+                        {nodoSubs.length} zonas
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div
+                        role="group"
+                        aria-label={`Subnodos de ${nodo.label}`}
+                        style={{
+                          marginLeft: '18px',
+                          paddingLeft: '12px',
+                          marginTop: '4px',
+                          marginBottom: '6px',
+                          borderLeft: `1px solid ${COLORS.border}`,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (nodo.id !== activeNodeId) onSelectNode(nodo.id);
+                            onSelectSubnodo(null);
+                            setMenuOpen(false);
+                          }}
+                          style={{
+                            minHeight: '44px',
+                            width: '100%',
+                            padding: '8px 12px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            backgroundColor:
+                              isActiveNode && activeSubnodoId === null
+                                ? COLORS.dorado
+                                : 'transparent',
+                            color:
+                              isActiveNode && activeSubnodoId === null
+                                ? '#0D0B08'
+                                : COLORS.celeste,
+                          }}
+                        >
+                          Todo {nodo.label}
+                        </button>
+
+                        {nodoSubs.map((sub) => {
+                          const selected = isActiveNode && activeSubnodoId === sub.id;
+                          return (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() => {
+                                if (nodo.id !== activeNodeId) onSelectNode(nodo.id);
+                                onSelectSubnodo(sub.id);
+                                setMenuOpen(false);
+                              }}
+                              style={{
+                                minHeight: '44px',
+                                width: '100%',
+                                padding: '8px 12px',
+                                borderRadius: '8px',
+                                border: 'none',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                fontSize: '14px',
+                                fontWeight: selected ? 600 : 500,
+                                backgroundColor: selected ? COLORS.dorado : 'transparent',
+                                color: selected ? '#0D0B08' : COLORS.texto,
+                              }}
+                            >
+                              {sub.coordsProtected ? `${sub.nombreCorto} (resguardo)` : sub.nombreCorto}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
     </section>
