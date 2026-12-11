@@ -66,28 +66,32 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .brand {
+  .brand-lockup {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: #0D0B08;
+    border: 1px solid var(--border-strong);
     text-decoration: none;
-    color: var(--ink);
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 600;
-    font-size: 18px;
     min-height: 44px;
   }
-  .brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: var(--accent-primary);
-    color: var(--ink-on-accent);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
+  .brand-lockup img.logo-word {
+    height: 22px;
+    width: auto;
+    display: block;
+  }
+  .brand-lockup .sep {
+    width: 1px;
+    height: 24px;
+    background: #332C22;
+    display: inline-block;
+  }
+  .brand-lockup img.logo-iso {
+    height: 26px;
+    width: auto;
+    display: block;
   }
   .cta-reportar {
     display: inline-flex;
@@ -101,6 +105,87 @@
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
+  }
+  .nav-strip {
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-default);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .node-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+  }
+  .node-pill {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .node-pill[aria-pressed="true"] {
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+  .crumb-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+    animation: dl-crumb-shift 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .crumb-row a {
+    color: var(--celeste);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .crumb-row strong {
+    color: var(--accent-primary);
+  }
+  .subnode-rail {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .subnode-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--border-default);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .subnode-btn[aria-pressed="true"] {
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border-color: var(--accent-primary);
+    font-weight: 600;
+  }
+  @keyframes dl-crumb-shift {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .crumb-row { animation: none; }
   }
   .main-scroll {
     flex: 1;
@@ -269,23 +354,45 @@
 <body>
   <div class="artboard">
     <header class="topbar">
-      <a class="brand" href="Inicio.dc.html">
-        <span class="brand-mark" aria-hidden="true">DL</span>
-        <span>DELocalSoy.AR</span>
+      <a class="brand-lockup" href="Inicio.dc.html" aria-label="DELocalSoy.AR">
+        <img class="logo-word" src="assets/Screenshot_20260930_180357_Claude_2_0d0d14cb.jpg" alt="DELocalSoy.AR" />
+        <span class="sep" aria-hidden="true"></span>
+        <img class="logo-iso" src="assets/Screenshot_20260930_223535_Canva_2_6f10e465.jpg" alt="" aria-hidden="true" />
       </a>
       <a class="cta-reportar" href="Reportar.dc.html">Reportar</a>
     </header>
+    <section class="nav-strip" aria-label="Navegación continua de nodos y subnodos">
+      <div class="node-row" role="group" aria-label="Nodos territoriales">
+        <button type="button" class="node-pill" aria-pressed="false">Capital</button>
+        <button type="button" class="node-pill" aria-pressed="true">Caucete</button>
+        <button type="button" class="node-pill" aria-pressed="false">Iglesia</button>
+      </div>
+      <nav class="crumb-row" aria-label="Ruta territorial">
+        <span>San Juan</span>
+        <span aria-hidden="true">›</span>
+        <a href="Mapa.dc.html">Caucete</a>
+        <span aria-hidden="true">›</span>
+        <strong>Vallecito</strong>
+      </nav>
+      <div class="subnode-rail" role="group" aria-label="Subnodos de Caucete">
+        <button type="button" class="subnode-btn" aria-pressed="false">Todo Caucete</button>
+        <button type="button" class="subnode-btn" aria-pressed="false">Villa Cabecera</button>
+        <button type="button" class="subnode-btn" aria-pressed="true">Vallecito</button>
+        <button type="button" class="subnode-btn" aria-pressed="false">Las Talas</button>
+        <button type="button" class="subnode-btn" aria-pressed="false">Bermejo</button>
+      </div>
+    </section>
     <main class="main-scroll">
       
       <section class="card">
-        <h1>Mapa de Capital</h1>
-        <p>Los puntos del mapa son de referencia pública, nunca un domicilio.</p>
+        <h1>Caucete › Vallecito</h1>
+        <p>Enfoque automático en mapa · Los puntos son de referencia pública, nunca un domicilio.</p>
         <div class="filter-row" role="group" aria-label="Capas del mapa">
           <button type="button" class="filter-btn" aria-pressed="true">Todas</button>
           <button type="button" class="filter-btn" aria-pressed="false">Plazas</button>
-          <button type="button" class="filter-btn" aria-pressed="false">Comercios</button>
+          <button type="button" class="filter-btn" aria-pressed="false">Patrimonio</button>
         </div>
-        <svg viewBox="0 0 334 190" style="width:100%;border-radius:12px;border:1px solid #332C22;background:#120F0B" role="img" aria-label="Esquema referencial de Capital con puntos verificados, referenciados por vecinos y sin verificar">
+        <svg viewBox="0 0 334 190" style="width:100%;border-radius:12px;border:1px solid #332C22;background:#120F0B" role="img" aria-label="Esquema referencial de Vallecito en Caucete con puntos verificados, referenciados por vecinos y sin verificar">
           <line x1="0" y1="95" x2="334" y2="95" stroke="#332C22" />
           <line x1="167" y1="0" x2="167" y2="190" stroke="#332C22" />
           <circle cx="167" cy="95" r="8" fill="#FFC72C" stroke="#0D0B08" stroke-width="2" />
@@ -296,9 +403,9 @@
         <p style="font-size:14px;color:#B8AFA0">Leyenda: Dorado = seleccionado · Verde = verificado · Celeste = vecinos · Ámbar = sin verificar</p>
       </section>
       <section class="card">
-        <span class="chip chip-verificado">Verificado</span>
-        <h2>Plaza 25 de Mayo</h2>
-        <p>Espacio cívico principal de Capital · Fuente: municipio local</p>
+        <span class="chip chip-verificado">Referenciado por vecinos</span>
+        <h2>Santuario Difunta Correa</h2>
+        <p>Paraje Vallecito · RN 141 · Corredor de Caucete</p>
         <a class="btn-primary" href="Reportar.dc.html">Sumar una observación</a>
       </section>
     
