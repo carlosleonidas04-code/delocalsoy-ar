@@ -16,7 +16,6 @@ import { ServicioInformativoPanel } from './components/ServicioInformativoPanel'
 import { SyntheticModeWarningBanner } from './components/SyntheticModeWarningBanner';
 import { TerritoriosMap } from './components/TerritoriosMap';
 import { ItinerarioNodoPanel } from './components/ItinerarioNodoPanel';
-import { nodoKeyDesdeRuta } from './lib/nodosRuta';
 import {
   PIE_PRODUCTO,
   textoEstadoModeloFederado,
@@ -79,6 +78,41 @@ import type {
 } from './data/federatedModel';
 import type { DesignLensKey } from './lab/CognitiveLensSelector';
 import type { CockpitMacroView } from './lab/LensOneAtlasWorkbench';
+import { TerritorialNavStrip } from './components/TerritorialNavStrip';
+import {
+  NODOS_NAV_ITEMS,
+  getSubnodosByNode,
+  type NodoCanonicoId,
+} from './lib/nodosSubnodosCatalog';
+// MONTAJE #962 (orden M0 expresa de la DH, 11/12): mapa canónico nodo ↔ slug de
+// ruta «#nodo/:key». Solo claves ratificadas (EV-212). El parseo sigue ESTRICTO
+// (R15: hash desconocido → null); la existencia del nodo se valida contra
+// territorios (t.key) y la del subnodo contra el catálogo, en App.
+const NODO_CANONICO_SLUG: Record<string, NodoCanonicoId> = {
+  capital: 'nodo-capital-san-juan',
+  caucete: 'nodo-caucete-este',
+  iglesia: 'nodo-valle-de-iglesia',
+};
+
+const SLUG_DE_NODO_CANONICO: Record<NodoCanonicoId, string> = {
+  'nodo-capital-san-juan': 'capital',
+  'nodo-caucete-este': 'caucete',
+  'nodo-valle-de-iglesia': 'iglesia',
+};
+
+// Ruta territorial con subnodo opcional: «#nodo/:key» o «#nodo/:key/:sub».
+// Mismo carácter estricto que nodosRuta.ts (que queda intacta y sigue siendo
+// la lib de referencia); el subnodo se valida contra el catálogo en App.
+const PATRON_RUTA_TERRITORIAL = /^#nodo\/([a-z0-9_-]+)(?:\/([a-z0-9_-]+))?$/;
+
+function rutaTerritorialDesdeHash(hash: string | null | undefined): { nodo: string; sub: string | null } | null {
+  if (typeof hash !== 'string' || hash.length === 0) {
+    return null;
+  }
+  const m = PATRON_RUTA_TERRITORIAL.exec(hash);
+  return m === null ? null : { nodo: m[1], sub: m[2] ?? null };
+}
+
 
 /* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
    import estático a lazy() — sus textos no viajan en el chunk inicial
@@ -875,10 +909,10 @@ export function App() {
   // hashchange; la existencia del nodo se valida contra territorios (t.key) en
   // el render — sin hash de nodo no monta nada. M0: obra sobre App declarada.
   const [rutaNodoKey, setRutaNodoKey] = useState<string | null>(() =>
-    typeof window !== 'undefined' ? nodoKeyDesdeRuta(window.location.hash) : null,
+    typeof window !== 'undefined' ? (rutaTerritorialDesdeHash(window.location.hash)?.nodo ?? null) : null,
   );
   useEffect(() => {
-    const onHashChangeNodo = () => setRutaNodoKey(nodoKeyDesdeRuta(window.location.hash));
+    const onHashChangeNodo = () => setRutaNodoKey(rutaTerritorialDesdeHash(window.location.hash)?.nodo ?? null);
     window.addEventListener('hashchange', onHashChangeNodo);
     return () => window.removeEventListener('hashchange', onHashChangeNodo);
   }, []);
@@ -886,6 +920,24 @@ export function App() {
     if (typeof document === 'undefined' || rutaNodoKey === null) return;
     document.getElementById('itinerario-nodo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [rutaNodoKey]);
+  // MONTAJE #962: estado territorial activo para TerritorialNavStrip — nodo y
+  // subnodo leídos del hash con parseo estricto (R15: hash desconocido → null).
+  const [rutaTerritorial, setRutaTerritorial] = useState<{ nodo: string; sub: string | null } | null>(() =>
+    typeof window !== 'undefined' ? rutaTerritorialDesdeHash(window.location.hash) : null,
+  );
+  useEffect(() => {
+    const onHashChangeTerritorial = () => setRutaTerritorial(rutaTerritorialDesdeHash(window.location.hash));
+    window.addEventListener('hashchange', onHashChangeTerritorial);
+    return () => window.removeEventListener('hashchange', onHashChangeTerritorial);
+  }, []);
+
+  // Nodo canónico activo real (no hardcodeado): primero la ruta «#nodo/:key»,
+  // luego el nodo seleccionado del explorador; fallback declarado «capital».
+  const nodoCanonicoActivo: NodoCanonicoId =
+    (rutaTerritorial?.nodo ? NODO_CANONICO_SLUG[rutaTerritorial.nodo] : null) ??
+    NODO_CANONICO_SLUG[selectedNodeKey ?? 'capital'] ??
+    'nodo-capital-san-juan';
+
 
   // REF-R3 (#636, épica REF #633): IA de 5 destinos + 3 capas — la vista ES el
   // hash (patrón #nodo/:key, parseo estricto en lib/navegacionIA.ts). Sin hash
@@ -951,6 +1003,52 @@ export function App() {
           aria-current; el cambio de destino se anuncia en la región de estado
           (SC 4.1.3, patrón EV-122). */}
       <NavDestinos destinoActivo={destinoIA} />
+      {/* MONTAJE #962 (orden M0 expresa de la DH, 11/12): selector compacto
+          «San Juan ▾ › Nodo › Subnodo» con árbol flotante (PR #961, versión
+          ratificada en EV-212). Sincroniza con el hash «#nodo/:key[/:sub]»
+          (parseo estricto R15); selección escribe hash + nodo activo y aterriza
+          en la vista territorial (mapa); jamás geometría puntual de persona;
+          sin ranking (orden ratificado EV-212). */}
+      {!isLabRoute && (
+        <TerritorialNavStrip
+          activeNodeId={nodoCanonicoActivo}
+          activeSubnodoId={
+            (() => {
+              if (!rutaTerritorial?.sub) return null;
+              const canon = NODO_CANONICO_SLUG[rutaTerritorial.nodo];
+              if (!canon) return null;
+              return getSubnodosByNode(canon).find((s) => s.slug === rutaTerritorial.sub)?.id ?? null;
+            })()
+          }
+          onSelectNode={(nodeId) => {
+            const slug = SLUG_DE_NODO_CANONICO[nodeId];
+            if (!slug) return; // R15: jamás escribir un hash que no sepamos leer
+            setSelectedNodeKey(slug);
+            setDestinoIA('mapa');
+            window.location.hash = `#nodo/${slug}`;
+          }}
+          onSelectSubnodo={(subId) => {
+            if (subId === null) {
+              setDestinoIA('mapa');
+              window.location.hash = `#nodo/${SLUG_DE_NODO_CANONICO[nodoCanonicoActivo]}`;
+              return;
+            }
+            const entrada = NODOS_NAV_ITEMS.find((n) =>
+              getSubnodosByNode(n.id).some((s) => s.id === subId),
+            );
+            const sub = entrada ? getSubnodosByNode(entrada.id).find((s) => s.id === subId) : null;
+            const slugNodo = entrada ? SLUG_DE_NODO_CANONICO[entrada.id] : null;
+            if (!entrada || !sub || !slugNodo) return; // R15
+            setSelectedNodeKey(SLUG_DE_NODO_CANONICO[entrada.id]);
+            setDestinoIA('mapa');
+            window.location.hash = `#nodo/${slugNodo}/${sub.slug}`;
+          }}
+          onNavigateHash={(hash) => {
+            window.location.hash = hash; // App ya resuelve destinos con parseo estricto
+          }}
+        />
+      )}
+
       <p role="status" aria-live="polite" className="sr-only">
         destino: {tituloDestinoIA}
       </p>
