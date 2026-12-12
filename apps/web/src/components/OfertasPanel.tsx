@@ -15,6 +15,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { SanJuanNodeSlugSchema } from '@delocalsoy/contracts';
 import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
 import * as O from '../lib/ofertasVitrina';
+import { TITULARIDAD_DESCONOCIDA } from '../lib/comercioRelay';
+import { ComercioRelayForm } from './ComercioRelayForm';
 
 type Estado =
   | { tipo: 'cargando' }
@@ -131,6 +133,13 @@ export function OfertasPanel() {
                   <span className="ofertas__texto">{O.textoCategoria(o.categoria)}</span>
                   <span className="ofertas__etiqueta" data-vigencia={o.vigencia}>{O.textoVigencia(o)}</span>
                   <span className="ofertas__texto">{O.textoComercioDeOferta(o.comercio)}</span>
+                  {o.comercio.id !== null && (
+                    <ComercioRelayForm
+                      comercioId={o.comercio.id}
+                      nombre={o.comercio.titulo ?? 'el comercio'}
+                      titularidadEstado={TITULARIDAD_DESCONOCIDA}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

@@ -61,9 +61,20 @@ export interface DependenciasRelay {
   token: () => string | null;
 }
 
+/**
+ * Estado «no lo sabemos»: lo usa quien llega desde una oferta, que no trae la
+ * titularidad del comercio. Se deja intentar y es el servidor quien dice la
+ * verdad (409 → «todavía no tiene un titular»). R15: no se supone ni se esconde.
+ */
+export const TITULARIDAD_DESCONOCIDA = 'desconocida';
+
 /** El canal abre con titularidad reclamada o verificada (decisión DH 2026-11-07). */
 export function puedeEnviarRelay(titularidadEstado: string): boolean {
-  return titularidadEstado === 'reclamada' || titularidadEstado === 'verificada';
+  return (
+    titularidadEstado === 'reclamada' ||
+    titularidadEstado === 'verificada' ||
+    titularidadEstado === TITULARIDAD_DESCONOCIDA
+  );
 }
 
 export const TEXTO_BOTON_ESCRIBIR = 'Escribirle al comercio';
