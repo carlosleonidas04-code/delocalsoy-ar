@@ -2962,6 +2962,105 @@ code {
   border-style: dashed;
 }
 
+/* Rediseño del territorio, slice 5: pedidos a Vialidad y seguimiento.
+   Solo tokens existentes; texto mínimo 0.875 rem; botones de 44 px; el estado
+   se distingue por palabra y por borde, nunca solo por color. */
+.pedidos__texto {
+  font-size: 0.875rem;
+  margin: 0.25rem 0;
+}
+
+.pedidos__cifra {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.pedidos__resumen {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.pedidos__lista {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40rem) {
+  .pedidos__lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.pedidos__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.pedidos__estado {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+}
+
+.pedidos__estado[data-estado='sin_respuesta'] {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.pedidos__boton {
+  align-self: flex-start;
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.pedidos__boton[aria-current='true'] {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.pedidos__seguimiento {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.pedidos__pasos {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.pedidos__solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* REF-R7 (#640, épica REF #633): lectura del mapa en texto + fuente por capa.
    Solo tokens REF-R2; touch targets 44 px; texto mínimo 0.875 rem (regla
    REF-R4); sin hex nuevos (paleta accesible). */
