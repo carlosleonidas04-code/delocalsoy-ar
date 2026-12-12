@@ -16,6 +16,11 @@ import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 
 /**
+ * ADR-069: todos los agregados públicos de este router pasan por el gate de
+ * k-anonimato (K_ANON_MINIMO, lib/kanon.js). Bajo el mínimo la lectura es
+ * insuficiente_datos: vacío honesto, jamás 0 (R15).
+ */
+/**
  * Plataforma Social León XIV — M9-S2 (#509, épica #459): dominio
  * visibilizacion — informes de visibilización SOLO en horas (ADR-067).
  * C13 Índice de Acogida · C14 ledger M3.
