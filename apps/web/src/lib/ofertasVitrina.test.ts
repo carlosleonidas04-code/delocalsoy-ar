@@ -3,6 +3,8 @@
 // (R15) y lenguaje de vecino (OP-R1, épica #724).
 
 import { describe, expect, it } from 'vitest';
+import { SanJuanNodeSlugSchema } from '@delocalsoy/contracts';
+import { NODOS_PATRIMONIO } from './patrimonio';
 import * as O from './ofertasVitrina';
 
 const PROHIBIDAS = [
@@ -130,5 +132,11 @@ describe('Ofertas — textos de vecino (R15, OP-R1)', () => {
     for (const t of [...fijos, ...dinamicos]) {
       for (const p of PROHIBIDAS) expect(t.includes(p), 'jerga "' + p + '" en: ' + t).toBe(false);
     }
+  });
+});
+
+describe('Ofertas — lista de nodos', () => {
+  it('el filtro usa la lista canónica del contrato, igual a la del dominio patrimonio', () => {
+    expect([...SanJuanNodeSlugSchema.options]).toEqual([...NODOS_PATRIMONIO]);
   });
 });

@@ -12,7 +12,7 @@
  * y alert, objetivos de 44 px, la vigencia lleva palabra además del color.
  */
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { NODOS_PATRIMONIO } from '../lib/patrimonio';
+import { SanJuanNodeSlugSchema } from '@delocalsoy/contracts';
 import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
 import * as O from '../lib/ofertasVitrina';
 
@@ -78,7 +78,8 @@ export function OfertasPanel() {
           Nodo
           <select value={filtros.nodo} onChange={(e) => setFiltros({ ...filtros, nodo: e.target.value })}>
             <option value="">{O.ETIQUETA_TODOS_LOS_NODOS}</option>
-            {NODOS_PATRIMONIO.map((n) => (
+            {/* Lista canónica de nodos del contrato (SanJuanNodeSlugSchema), la misma que valida el filtro ?nodo del servidor. */}
+            {SanJuanNodeSlugSchema.options.map((n) => (
               <option key={n} value={n}>{etiquetaNodoVecino(n)}</option>
             ))}
           </select>

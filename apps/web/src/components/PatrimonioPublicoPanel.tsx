@@ -19,7 +19,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
-import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
+import { etiquetaNodoVecino, etiquetaZonaVecino } from '../lib/comerciosVitrinaTexto';
 import {
   ETIQUETAS_CHECKLIST_OBSERVACION,
   ETIQUETAS_TIPO_EVIDENCIA,
@@ -263,12 +263,12 @@ export function PatrimonioPublicoPanel() {
                   <strong>{a.titulo}</strong>
                   <span className="lugares__texto">
                     {T.etiquetaTipoLugar(a.tipo)}
-                    {a.subnodo_key ? ' · ' + (a.subnodo_key.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase())) : ''}
+                    {etiquetaZonaVecino(a.subnodo_key) !== null ? ' · ' + (etiquetaZonaVecino(a.subnodo_key) ?? '') : ''}
                   </span>
                   <button
                     type="button"
                     className="lugares__boton"
-                    aria-pressed={activoElegido === a.id}
+                    aria-current={activoElegido === a.id ? 'true' : undefined}
                     onClick={() => void abrirFicha(a.id)}
                     disabled={cargandoFicha !== null}
                   >
@@ -412,7 +412,6 @@ export function PatrimonioPublicoPanel() {
             {mensajeForm !== null && (
               <p
                 role={mensajeForm.tipo === 'error' ? 'alert' : 'status'}
-                aria-live="polite"
                 className="territory-meta lugares__texto"
               >
                 {mensajeForm.texto}
