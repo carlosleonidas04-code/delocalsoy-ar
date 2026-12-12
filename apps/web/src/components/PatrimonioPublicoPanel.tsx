@@ -17,6 +17,7 @@
  * Todos los textos viven en lib/patrimonioTexto.ts (OP-R1, con su test).
  * WCAG 2.2 AA: role=status/alert, headings jerárquicos, objetivos de 44 px.
  */
+import { lugarIdDesdeHash } from '../lib/navegacionIA';
 import { useCallback, useEffect, useState } from 'react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { etiquetaNodoVecino, etiquetaZonaVecino } from '../lib/comerciosVitrinaTexto';
@@ -152,6 +153,18 @@ export function PatrimonioPublicoPanel() {
       if (!refresco) setCargandoFicha(null);
     }
   }, []);
+
+  // F5: enlace «#lugar/:id». Abre la ficha de ese lugar; si no existe, la propia
+  // ficha lo dice («sin ficha», R15). Se vuelve a leer al cambiar el hash.
+  useEffect(() => {
+    const abrirDesdeHash = () => {
+      const id = lugarIdDesdeHash(window.location.hash);
+      if (id !== null) void abrirFicha(id);
+    };
+    abrirDesdeHash();
+    window.addEventListener('hashchange', abrirDesdeHash);
+    return () => window.removeEventListener('hashchange', abrirDesdeHash);
+  }, [abrirFicha]);
 
   const enviarObservacion = useCallback(async () => {
     const ficha = fichaState.status === 'ok' ? fichaState.ficha : null;

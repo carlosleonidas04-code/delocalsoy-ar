@@ -17,6 +17,7 @@ import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
 import * as O from '../lib/ofertasVitrina';
 import { TITULARIDAD_DESCONOCIDA } from '../lib/comercioRelay';
 import { ComercioRelayForm } from './ComercioRelayForm';
+import { hashDeComercio } from '../lib/navegacionIA';
 
 type Estado =
   | { tipo: 'cargando' }
@@ -133,6 +134,11 @@ export function OfertasPanel() {
                   <span className="ofertas__texto">{O.textoCategoria(o.categoria)}</span>
                   <span className="ofertas__etiqueta" data-vigencia={o.vigencia}>{O.textoVigencia(o)}</span>
                   <span className="ofertas__texto">{O.textoComercioDeOferta(o.comercio)}</span>
+                  {o.comercio.id !== null && hashDeComercio(o.comercio.id) !== null && (
+                    <a className="ofertas__boton" href={hashDeComercio(o.comercio.id) ?? undefined}>
+                      {O.TEXTO_VER_COMERCIO}
+                    </a>
+                  )}
                   {o.comercio.id !== null && (
                     <ComercioRelayForm
                       comercioId={o.comercio.id}

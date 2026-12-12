@@ -41,6 +41,10 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
 
 const RE_DESTINO = /^#(inicio|mapa|reportar|preguntar|mas|portal|lab)$/;
 const RE_NODO = /^#nodo\/([a-z0-9_-]+)$/;
+// Enlaces a una ficha concreta (F5 de docs/pantallas/ESPECIFICACION_PANTALLAS_FALTANTES.md).
+// El id es el del activo tal como lo entrega la API (mayúsculas posibles), acotado y sin barras.
+const RE_COMERCIO = /^#comercio\/([A-Za-z0-9_-]{1,64})$/;
+const RE_LUGAR = /^#lugar\/([A-Za-z0-9_-]{1,64})$/;
 
 /**
  * Parseo estricto del hash a destino:
@@ -56,6 +60,8 @@ export function destinoDesdeHash(hash: string): DestinoIA | null {
   if (hash === '' || hash === '#') return 'inicio';
   if (RE_DESTINO.test(hash)) return hash.slice(1) as DestinoIA;
   if (RE_NODO.test(hash)) return 'mapa';
+  if (RE_COMERCIO.test(hash)) return 'mas'; // la vitrina de comercios vive en Más
+  if (RE_LUGAR.test(hash)) return 'portal'; // la ficha de lugar vive en el Portal
   return null;
 }
 
@@ -69,4 +75,26 @@ export function tituloDeDestino(d: DestinoIA): string {
   if (d === 'lab') return 'Transparencia';
   if (d === ACCION_PRIMARIA.id) return ACCION_PRIMARIA.titulo;
   return DESTINOS_IA.find((item) => item.id === d)?.titulo ?? d;
+}
+
+/** Id de comercio de un hash «#comercio/:id», o null si el hash no es de ese tipo. */
+export function comercioIdDesdeHash(hash: string): string | null {
+  const m = RE_COMERCIO.exec(hash);
+  return m === null ? null : m[1];
+}
+
+/** Id de lugar de un hash «#lugar/:id», o null si el hash no es de ese tipo. */
+export function lugarIdDesdeHash(hash: string): string | null {
+  const m = RE_LUGAR.exec(hash);
+  return m === null ? null : m[1];
+}
+
+/** Enlace a la ficha de un comercio. El id se acota igual que al leerlo. */
+export function hashDeComercio(id: string): string | null {
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? '#comercio/' + id : null;
+}
+
+/** Enlace a la ficha de un lugar. */
+export function hashDeLugar(id: string): string | null {
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? '#lugar/' + id : null;
 }
