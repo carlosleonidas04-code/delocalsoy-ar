@@ -104,6 +104,8 @@ export const TEXTO_SIN_COMERCIOS =
   'Todavía no reclamaste ningún comercio. Para reclamar uno, buscalo en la lista de comercios y elegí «Reclamar este comercio».';
 export const TEXTO_SIN_MENSAJES = 'Todavía no recibiste mensajes en este comercio.';
 export const TEXTO_BOTON_REINTENTAR = 'Reintentar';
+export const TEXTO_COMERCIO_NO_ESTA =
+  'No encontramos ese comercio en la lista. Puede que ya no esté publicado o que todavía no esté aprobado.';
 export const TEXTO_RECORTE =
   'Se muestran los primeros 100 mensajes, del más antiguo al más nuevo. Puede haber otros que no aparecen acá.';
 

@@ -5,6 +5,8 @@ import { ComercioRelayForm } from './ComercioRelayForm';
 import { ReclamarTitularidad } from './ReclamarTitularidad';
 import { MiComercioPanel } from './MiComercioPanel';
 import { puedeEnviarRelay } from '../lib/comercioRelay';
+import { comercioIdDesdeHash } from '../lib/navegacionIA';
+import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
   type ComercioHistorialEntrada,
@@ -79,6 +81,25 @@ function Etiqueta({ texto, tipo }: { texto: string; tipo?: 'origen-demo' }) {
 export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
   const [state, setState] = useState<PanelState>({ status: 'loading' });
   const [intento, setIntento] = useState(0);
+
+  // F5: enlace «#comercio/:id» (desde una oferta o un enlace compartido). Se lleva
+  // la vista a esa ficha; si no está en la lista, se dice (R15: jamás se supone).
+  const [comercioBuscado, setComercioBuscado] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? comercioIdDesdeHash(window.location.hash) : null
+  );
+  useEffect(() => {
+    const alCambiarHash = () => setComercioBuscado(comercioIdDesdeHash(window.location.hash));
+    window.addEventListener('hashchange', alCambiarHash);
+    return () => window.removeEventListener('hashchange', alCambiarHash);
+  }, []);
+  useEffect(() => {
+    if (comercioBuscado === null || state.status !== 'ok') return;
+    const el = document.getElementById('comercio-' + comercioBuscado);
+    if (el !== null) {
+      el.scrollIntoView({ block: 'start' });
+      el.focus();
+    }
+  }, [comercioBuscado, state]);
 
   // Cascada local Nodo -> Subnodo exclusiva para el Mercado de Proximidad
   const [nodoFilter, setNodoFilter] = useState<string>('all');
@@ -210,7 +231,7 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
   const renderFicha = (c: ComercioItem) => {
     const zona = etiquetaZonaVecino(c.subnodo_key);
     return (
-      <li key={c.id} className="vitrina-comercios__ficha">
+      <li key={c.id} id={'comercio-' + c.id} tabIndex={-1} className="vitrina-comercios__ficha">
         <h5 className="vitrina-comercios__nombre">{c.titulo}</h5>
         <p className="vitrina-comercios__meta">
           {etiquetaRubroVecino(c)}
@@ -314,6 +335,11 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
         </a>
       </div>
       <p className="vitrina-comercios__intro">{INTRO_VITRINA}</p>
+      {comercioBuscado !== null &&
+        state.status === 'ok' &&
+        !state.comercios.some((c) => c.id === comercioBuscado) && (
+          <p role="status" className="vitrina-comercios__nota">{TEXTO_COMERCIO_NO_ESTA}</p>
+        )}
 
       {/* Barra desplegable en cascada Nodo -> Subnodo exclusiva del marketplace */}
       <div

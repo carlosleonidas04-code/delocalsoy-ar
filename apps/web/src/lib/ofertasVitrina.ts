@@ -119,6 +119,7 @@ export const AVISO_LIMITE_OFERTAS =
 export const AVISO_BUSQUEDA_CORTA = 'Para buscar por nombre escribí al menos 2 letras.';
 export const TEXTO_BOTON_BUSCAR = 'Buscar';
 export const TEXTO_BOTON_REINTENTAR_OFERTAS = 'Probar de nuevo';
+export const TEXTO_VER_COMERCIO = 'Ver el comercio';
 export const TEXTO_BOTON_LIMPIAR = 'Quitar filtros';
 export const ETIQUETA_TODOS_LOS_NODOS = 'Todos los nodos';
 export const ETIQUETA_SOLO_VIGENTES = 'Mostrar solo ofertas vigentes';

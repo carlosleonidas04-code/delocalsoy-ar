@@ -5,7 +5,17 @@ import { describe, expect, it } from 'vitest';
 // un hash no reconocido NUNCA cambia el destino (R15). #reportar y #portal
 // siguen resolviendo a una vista real.
 
-import { ACCION_PRIMARIA, DESTINOS_IA, destinoDesdeHash, hashDeDestino, tituloDeDestino } from './navegacionIA';
+import {
+  ACCION_PRIMARIA,
+  comercioIdDesdeHash,
+  DESTINOS_IA,
+  destinoDesdeHash,
+  hashDeComercio,
+  hashDeDestino,
+  hashDeLugar,
+  lugarIdDesdeHash,
+  tituloDeDestino,
+} from './navegacionIA';
 
 describe('carcasa #945 — 5 destinos equivalentes + Reportar como acción primaria', () => {
   it('sin hash abre Inicio; la barra y la acción primaria y Transparencia resuelven', () => {
@@ -67,5 +77,30 @@ describe('carcasa #945 — 5 destinos equivalentes + Reportar como acción prima
     expect(tituloDeDestino('portal')).toBe('Portal');
     expect(tituloDeDestino('lab')).toBe('Transparencia');
     expect(tituloDeDestino('inicio')).toBe('Inicio');
+  });
+});
+
+describe('F5 — enlaces a fichas concretas', () => {
+  it('#comercio/:id va a Más y #lugar/:id va al Portal', () => {
+    expect(destinoDesdeHash('#comercio/abc-123')).toBe('mas');
+    expect(destinoDesdeHash('#comercio/ABC_9')).toBe('mas');
+    expect(destinoDesdeHash('#lugar/xyz')).toBe('portal');
+  });
+  it('parseo estricto: sin id, con barras, con caracteres raros o demasiado largo no cambian el destino', () => {
+    for (const h of ['#comercio/', '#comercio', '#comercio/a/b', '#comercio/a b', '#comercio/a%20b', '#lugar/', '#lugar/../x', '#lugar/<x>', '#COMERCIO/a']) {
+      expect(destinoDesdeHash(h)).toBeNull();
+    }
+    expect(destinoDesdeHash('#comercio/' + 'a'.repeat(65))).toBeNull();
+    expect(destinoDesdeHash('#comercio/' + 'a'.repeat(64))).toBe('mas');
+  });
+  it('lee y arma el id (round-trip) y rechaza ids no seguros', () => {
+    expect(comercioIdDesdeHash('#comercio/c1')).toBe('c1');
+    expect(comercioIdDesdeHash('#lugar/c1')).toBeNull();
+    expect(lugarIdDesdeHash('#lugar/l_9')).toBe('l_9');
+    expect(hashDeComercio('c1')).toBe('#comercio/c1');
+    expect(hashDeLugar('l_9')).toBe('#lugar/l_9');
+    expect(comercioIdDesdeHash(hashDeComercio('Ab-1') ?? '')).toBe('Ab-1');
+    expect(hashDeComercio('a/b')).toBeNull();
+    expect(hashDeLugar('')).toBeNull();
   });
 });
