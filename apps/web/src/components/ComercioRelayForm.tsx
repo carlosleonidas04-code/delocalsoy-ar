@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
+import { TEXTO_BOTON_INGRESAR } from '../lib/ingresoCuenta';
+import { IngresarCuenta } from './IngresarCuenta';
 import {
   ErrorRelay,
   TEXTO_AYUDA_MENSAJE,
@@ -57,6 +59,7 @@ export function ComercioRelayForm({ comercioId, nombre, titularidadEstado }: Pro
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState('');
   const [envio, setEnvio] = useState<EstadoEnvio>({ tipo: 'reposo' });
+  const [ingresando, setIngresando] = useState(false);
   const idCampo = 'relay-' + comercioId;
 
   const hayCanal = puedeEnviarRelay(titularidadEstado);
@@ -100,7 +103,17 @@ export function ComercioRelayForm({ comercioId, nombre, titularidadEstado }: Pro
         <div id={idCampo + '-panel'}>
           {!hayCanal && <p className="vitrina-comercios__nota">{textoSinCanal(titularidadEstado)}</p>}
 
-          {hayCanal && !hayToken && <p className="vitrina-comercios__nota">{TEXTO_SIN_SESION}</p>}
+          {hayCanal && !hayToken && !ingresando && (
+            <>
+              <p className="vitrina-comercios__nota">{TEXTO_SIN_SESION}</p>
+              <button type="button" className="vitrina-comercios__boton" onClick={() => setIngresando(true)}>
+                {TEXTO_BOTON_INGRESAR}
+              </button>
+            </>
+          )}
+          {hayCanal && !hayToken && ingresando && (
+            <IngresarCuenta onListo={() => setIngresando(false)} onCancelar={() => setIngresando(false)} />
+          )}
 
           {hayCanal && hayToken && (
             <form onSubmit={(e) => void enviar(e)}>
