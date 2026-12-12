@@ -1,21 +1,30 @@
-# Slice Frontend — Mercado de Proximidad Verificado, Chat Directo y Panel de Productos Ofrecidos
+# Corrección PR #994 — Mercado de Proximidad MK-1, Honestidad R15 y Decisiones DH
 
-## Alcance portado a `apps/web/src/`
-1. **Mercado de Proximidad (`apps/web/src/components/ComerciosPanel.tsx`, `apps/web/src/lib/marketplaceCatalog.ts`)**
-   - Excluye del listado público toda ficha que no cuente con verificación real (`estado_epistemico === 'verified'`), mostrando estado vacío honesto con llamado a registrar/acreditar comercio.
-   - Incorpora selector en cascada local **Nodo › Subnodo** exclusivo para el marketplace junto a 15 categorías completas de proximidad y búsqueda alfabética sin ranking.
-2. **Canal de comunicación directo ida y vuelta + WhatsApp opt-in (`apps/web/src/components/MarketplaceChatThreadBox.tsx`, `apps/web/src/components/MiComercioPanel.tsx`, `apps/web/src/lib/marketplaceChatStore.ts`)**
-   - Chat bidireccional entre vecino y titular del comercio sincronizando mensaje de apertura con `/api/comercios/:id/relay` y lectura de bandejas con `/api/comercios/relay/mios`.
-   - Enlace de WhatsApp (`wa.me`) únicamente cuando el comercio otorga consentimiento expreso (`whatsappConsentido`) y con validación anti-PII en mensajes internos.
-3. **Panel independiente de productos ofrecidos (`apps/web/src/components/ProductosOfrecidosPanel.tsx`, `apps/web/src/lib/merchantProductsStore.ts`, `apps/web/src/lib/merchantProductImageUpload.ts`, montado con `React.lazy` en `apps/web/src/App.tsx`)**
-   - Precios opcionales en ARS sin comparador, control rápido de stock (`-1` / `+1`) y estado de publicación.
-   - Carga directa de fotografías únicamente desde galería o cámara del dispositivo (`capture="environment"`), optimizadas en `<canvas>` antes de enviarse a `/api/merchant-products/photos`.
-   - 4 bloques de atributos: unidad de venta/medidas/variantes, entrega barrial/retiro/demora, condición/marca/origen local/SKU y especificaciones clave/lote/temporada.
+## 1. Restauración de la vitrina MK-1 (#243) y ADR-036
+- `apps/web/src/components/ComerciosPanel.tsx` preserva íntegramente el docblock MK-1/ADR-036 y muestra **todos los estados epistémicos reales** (`verified`, `community_validated`, `pending`) con sus chips honestos visibles, además de separar `synthetic_demo` bajo `SYNTHETIC_MODE_WARNING_TEXT`.
+- Se mantienen intactos `<ComercioRelayForm />` (canal MK-4a acreditado), `<ReclamarTitularidad />`, `<OfertasPanel />` y `<MiComercioPanel />` (`GET /api/comercios/relay/mios` con `TEXTO_CANAL_UNA_VIA`).
+- Sobre la vitrina MK-1 se suma la barra desplegable en cascada **Nodo › Subnodo** exclusiva del Mercado de Proximidad, los 15 rubros de proximidad y búsqueda alfabética sin ranking.
 
-## Artefactos complementarios fuera del alcance frontend de este PR
-Conforme a `.github/CODEOWNERS`, `packages/contracts` y las reglas de alcance del monorepo, este PR no modifica raíz del servidor, `apps/api/**` ni `firestore.rules`. Los endpoints complementarios esperados para persistencia multiusuario en servidor quedan documentados para su slice de API/DB correspondiente:
-- `POST /api/merchant-products/photos` y `DELETE /api/merchant-products/photos/:filename`
+## 2. Honestidad R15 sobre lo que vive solo en el dispositivo
+- **Productos ofrecidos (`ProductosOfrecidosPanel.tsx`, `merchantProductsStore.ts`, `merchantProductImageUpload.ts`):** mientras el servidor no responda `200 OK` en `/api/merchant-products`, la interfaz declara de forma prominente y permanente **`En este dispositivo, no publicado`**.
+- Ningún borrador local puede quedar marcado ni mostrarse como `publicado` (`getEstadoPublicacionVisible` fuerza `'En este dispositivo, no publicado'`, el botón de publicar se oculta y la opción `'publicado'` del formulario queda deshabilitada cuando no hay servidor conectado).
+- **Mensajería:** se eliminó el almacenamiento local que simulaba respuestas bidireccionales; el canal activo vuelve a ser estrictamente MK-4a (`POST /api/comercios/:id/relay` + `GET /api/comercios/relay/mios`).
+
+## 3. Propuesta para veredicto DH — WhatsApp comercial opt-in (`wa.me`) frente a ADR-027
+Con el fin de someterlo a decisión expresa de la DH **antes** de implementarlo en producción, este slice retira cualquier enlace `wa.me` o teléfono comercial del código y deja documentado el contrato propuesto:
+1. **Consentimiento expreso (opt-in):** el titular verificado (`titularidad_estado === 'verificada'`) elige de forma no pre-marcada publicar un número comercial en `PATCH /api/comercios/:id/canal-whatsapp`.
+2. **Normalización y resguardo:** el servidor valida formato E.164 argentino (`549...`) sin mezclar el teléfono con el identificador personal del titular (Ley 25.326 / ADR-027).
+3. **Revocación del consentimiento:** cuando el titular desmarca la opción o revoca su consentimiento:
+   - La ficha pública **deja de mostrar inmediatamente** el enlace `wa.me` en el mismo ciclo de lectura.
+   - El servidor elimina/desvincula el número comercial activo en el registro operativo, emite un sello append-only de evento (`comercio.canal_whatsapp_revocado`, sin almacenar el número saliente en el log) y la comunicación con vecinos continúa por el buzón MK-4a de la plataforma.
+
+## 4. Alcance del montaje en `apps/web/src/App.tsx` (mandato DH expreso)
+- Se agregan únicamente **2 bloques** sobre `main`:
+  1. Un `React.lazy` para `ProductosOfrecidosPanel` (0 bytes agregados al chunk inicial ciudadano).
+  2. Un único montaje `<ProductosOfrecidosPanel dataSource={defaultDataSource} />` debajo de `<ComerciosPanel />` bajo la vista `destinoIA === 'mas'`.
+- No se modifican `NavDestinos`, `navegacionIA.ts`, `styles.css`, `design/*`, `packages/contracts`, `apps/api/**`, `firestore.rules` ni archivos raíz.
+
+## 5. Endpoints complementarios pendientes de slice backend
 - `GET/POST/PATCH/DELETE /api/merchant-products`
-- Hilos bidireccionales y preferencia opt-in de WhatsApp en backend (`GET/POST /api/comercios/:id/mensajes`, `PATCH /api/comercios/:id/canal-whatsapp`)
-
-Hasta tanto esas rutas estén montadas en `apps/api`, los módulos de cliente declaran de forma explícita y honesta el almacenamiento local en dispositivo (`local_device`) como respaldo sin bloquear la interfaz.
+- `POST /api/merchant-products/photos` y `DELETE /api/merchant-products/photos/:filename`
+- `GET/POST /api/comercios/:id/mensajes` (mensajería bidireccional por plataforma) y `PATCH /api/comercios/:id/canal-whatsapp` (sujeto a veredicto DH).

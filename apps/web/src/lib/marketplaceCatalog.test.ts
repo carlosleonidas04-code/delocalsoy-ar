@@ -6,15 +6,13 @@ import {
   NODOS_MERCADO_SELECTOR,
   TEXTOS_MERCADO_PROXIMIDAD,
   TEXTOS_PRODUCTOS_STUDIO,
-  buildSafeWhatsAppUrl,
   deriveAvailabilityFromStock,
   detectarDatoPersonalTexto,
   filtrarComerciosMarketplace,
-  filtrarComerciosVerificados,
+  filtrarComerciosRealesMK1,
   formatPriceArs,
+  getEstadoPublicacionVisible,
   getSubnodosParaMercado,
-  isValidWhatsAppDigits,
-  normalizeWhatsAppDigits,
   parseOptionalPriceArs,
   validateMerchantProductInput,
 } from './marketplaceCatalog';
@@ -41,8 +39,8 @@ function mockComercio(overrides: Partial<ComercioItem> = {}): ComercioItem {
   };
 }
 
-describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subnodo', () => {
-  it('excluye comercios pending, community_validated o synthetic_demo del listado público', () => {
+describe('Vitrina MK-1 — preservación de todos los estados reales y cascada Nodo > Subnodo', () => {
+  it('conserva comercios verified, community_validated y pending y separa synthetic_demo', () => {
     const items: ComercioItem[] = [
       mockComercio({ id: '1', titulo: 'Zeta Verificado', estado_epistemico: 'verified' }),
       mockComercio({ id: '2', titulo: 'Beta Pendiente', estado_epistemico: 'pending' }),
@@ -52,11 +50,14 @@ describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subn
         estado_epistemico: 'community_validated',
       }),
       mockComercio({ id: '4', titulo: 'Demo Sintético', estado_epistemico: 'synthetic_demo' }),
-      mockComercio({ id: '5', titulo: 'Alfa Verificado', estado_epistemico: 'verified' }),
     ];
 
-    const filtrados = filtrarComerciosVerificados(items);
-    expect(filtrados.map((c) => c.titulo)).toEqual(['Alfa Verificado', 'Zeta Verificado']);
+    const reales = filtrarComerciosRealesMK1(items);
+    expect(reales.map((c) => c.titulo)).toEqual([
+      'Alfa Validado Comunidad',
+      'Beta Pendiente',
+      'Zeta Verificado',
+    ]);
   });
 
   it('expone los 15 rubros completos de proximidad + opción Todos', () => {
@@ -70,7 +71,7 @@ describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subn
     expect(MARKETPLACE_RUBROS_15).toContain('Bicicletería, telefonía y reparaciones');
   });
 
-  it('filtra en cascada por Nodo, Subnodo y categoría sobre comercios verificados', () => {
+  it('filtra en cascada por Nodo, Subnodo y categoría sin ocultar estados epistémicos reales', () => {
     expect(NODOS_MERCADO_SELECTOR.length).toBeGreaterThanOrEqual(3);
     const subnodosCapital = getSubnodosParaMercado('capital');
     expect(subnodosCapital.length).toBeGreaterThan(0);
@@ -86,6 +87,7 @@ describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subn
         titulo: 'Panadería del Oeste',
         nodo_key: 'capital',
         subnodo_key: 'desamparados',
+        estado_epistemico: 'community_validated',
         rubro: { id: 'panaderia', rama: null, label: 'Panadería y elaborados' },
       }),
       mockComercio({
@@ -93,6 +95,7 @@ describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subn
         titulo: 'Ferretería Caucete',
         nodo_key: 'caucete',
         subnodo_key: 'caucete-villa-colon',
+        estado_epistemico: 'pending',
         rubro: { id: 'ferreteria', rama: null, label: 'Ferretería, electricidad y bazar' },
       }),
     ];
@@ -115,21 +118,27 @@ describe('Mercado de Proximidad — verificación estricta y cascada Nodo > Subn
   });
 });
 
-describe('Canal directo — WhatsApp opt-in y cuidado de datos personales en chat interno', () => {
-  it('normaliza dígitos argentinos y construye enlaces wa.me seguros solo si es válido', () => {
-    const digits = normalizeWhatsAppDigits('0264 412-3456');
-    expect(digits).toBe('5492644123456');
-    expect(isValidWhatsAppDigits(digits)).toBe(true);
+describe('Honestidad R15 y cuidado de datos personales (Ley 25.326)', () => {
+  it('nunca muestra como publicado un producto guardado únicamente en el dispositivo', () => {
+    expect(
+      getEstadoPublicacionVisible({
+        estadoPublicacion: 'publicado',
+        syncMode: 'local_device',
+      })
+    ).toBe('En este dispositivo, no publicado');
 
-    const url = buildSafeWhatsAppUrl(digits, 'Verdulería Sol', 'Desamparados');
-    expect(url).toContain('https://wa.me/5492644123456?text=');
-    expect(buildSafeWhatsAppUrl('123', 'Test')).toBeNull();
+    expect(
+      getEstadoPublicacionVisible({
+        estadoPublicacion: 'publicado',
+        syncMode: 'api',
+      })
+    ).toBe('Publicado en servidor');
   });
 
-  it('detecta CUIT, correo electrónico o teléfono dentro del chat interno', () => {
-    expect(detectarDatoPersonalTexto('Hola, consulto si tienen stock hoy a la tarde')).toBeNull();
-    expect(detectarDatoPersonalTexto('Mi correo es vecino@ejemplo.com')).not.toBeNull();
-    expect(detectarDatoPersonalTexto('Llamame al 264 412-3456')).not.toBeNull();
+  it('detecta CUIT, correo electrónico o teléfono en descripciones públicas', () => {
+    expect(detectarDatoPersonalTexto('Elaborado el mismo día con harina orgánica')).toBeNull();
+    expect(detectarDatoPersonalTexto('Contacto vecino@ejemplo.com')).not.toBeNull();
+    expect(detectarDatoPersonalTexto('Llamar al 264 412-3456')).not.toBeNull();
     expect(detectarDatoPersonalTexto('CUIT 20-12345678-9')).not.toBeNull();
   });
 });

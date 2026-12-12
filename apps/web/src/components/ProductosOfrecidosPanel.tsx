@@ -29,11 +29,11 @@ import {
   PRODUCT_ESTADOS_PUBLICACION,
   PRODUCT_UNIDADES_VENTA,
   TEXTOS_PRODUCTOS_STUDIO,
-  filtrarComerciosVerificados,
+  filtrarComerciosRealesMK1,
   formatPriceArs,
   getCondicionLabel,
   getDisponibilidadLabel,
-  getPublicacionLabel,
+  getEstadoPublicacionVisible,
   getSubnodosParaMercado,
   getUnidadLabel,
   parseOptionalPriceArs,
@@ -237,6 +237,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   const [draftSubnodoId, setDraftSubnodoId] = useState('');
 
   const [products, setProducts] = useState<MerchantProductDoc[]>([]);
+  const [serverCatalogAvailable, setServerCatalogAvailable] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [savingProduct, setSavingProduct] = useState(false);
 
@@ -296,7 +297,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
     try {
       const lista = dataSource.listComercios ? await dataSource.listComercios() : [];
-      const verificados = filtrarComerciosVerificados(lista);
+      const verificados = filtrarComerciosRealesMK1(lista);
       for (const c of verificados) {
         const existing = optionsMap.get(c.id);
         optionsMap.set(c.id, {
@@ -317,6 +318,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
     const loadedProducts = await loadMerchantProducts(activeToken);
     setProducts(loadedProducts.items);
+    setServerCatalogAvailable(loadedProducts.serverCatalogAvailable);
     setLoadingProducts(false);
   }, [dataSource]);
 
@@ -375,9 +377,9 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   }, [products, activeComercio]);
 
   const metrics = useMemo(() => {
-    const total = comercioProducts.length;
+    const enDispositivo = comercioProducts.filter((p) => p.syncMode !== 'api').length;
     const publicados = comercioProducts.filter(
-      (p) => p.estadoPublicacion === 'publicado'
+      (p) => p.syncMode === 'api' && p.estadoPublicacion === 'publicado'
     ).length;
     const alertaStock = comercioProducts.filter(
       (p) =>
@@ -385,7 +387,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
         p.disponibilidadEstado === 'sin_stock'
     ).length;
     const conVariantes = comercioProducts.filter((p) => p.variantes.length > 0).length;
-    return { total, publicados, alertaStock, conVariantes };
+    return { enDispositivo, publicados, alertaStock, conVariantes };
   }, [comercioProducts]);
 
   const filteredProducts = useMemo(() => {
@@ -464,7 +466,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
       }));
       if (hadLocal) {
         setPhotoFeedback(
-          'Fotografía optimizada en el dispositivo. Cuando el servidor de medios esté conectado en esta instancia se sincroniza automáticamente.'
+          'Foto optimizada solo en este dispositivo (no subida a servidor; no visible para vecinos).'
         );
       }
     } catch (err) {
@@ -640,7 +642,9 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
         return;
       }
 
-      setProducts((await loadMerchantProducts(token)).items);
+      const reloaded = await loadMerchantProducts(token);
+      setProducts(reloaded.items);
+      setServerCatalogAvailable(reloaded.serverCatalogAvailable);
       setBannerFeedback({ type: 'success', text: res.mensaje });
       setMode('list');
     } finally {
@@ -650,14 +654,16 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
   const handleAdjustStock = async (prod: MerchantProductDoc, delta: number) => {
     const updated = await adjustMerchantProductStock(prod, delta, token);
-    setProducts(updated);
+    setProducts(updated.items);
+    setServerCatalogAvailable(updated.serverCatalogAvailable);
   };
 
   const handleTogglePub = async (prod: MerchantProductDoc) => {
     const nextState: ProductEstadoPublicacion =
       prod.estadoPublicacion === 'publicado' ? 'pausado' : 'publicado';
     const updated = await toggleMerchantProductPubState(prod, nextState, token);
-    setProducts(updated);
+    setProducts(updated.items);
+    setServerCatalogAvailable(updated.serverCatalogAvailable);
   };
 
   const handleConfirmDelete = async (prod: MerchantProductDoc) => {
@@ -744,6 +750,24 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
       <p className="vitrina-comercios__nota" style={{ marginTop: '0.5rem' }}>
         {TEXTOS_PRODUCTOS_STUDIO.subtitulo}
       </p>
+
+      {!serverCatalogAvailable && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            marginTop: '0.75rem',
+            padding: '0.875rem',
+            borderRadius: '0.5rem',
+            border: '1px solid var(--state-pendiente-border)',
+            background: 'var(--state-pendiente-bg)',
+            color: 'var(--state-pendiente-fg)',
+            fontSize: '0.875rem',
+          }}
+        >
+          <strong>En este dispositivo, no publicado:</strong> {TEXTOS_PRODUCTOS_STUDIO.avisoSoloDispositivo}
+        </div>
+      )}
 
       {/* Autenticación del comerciante */}
       {!token && !ingresando && (
@@ -962,9 +986,9 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
               }}
             >
               <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
-                Total productos
+                En este dispositivo
               </span>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{metrics.total}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{metrics.enDispositivo}</div>
             </div>
             <div
               style={{
@@ -975,7 +999,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
               }}
             >
               <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
-                Activos en catálogo
+                Publicados en servidor
               </span>
               <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{metrics.publicados}</div>
             </div>
@@ -1176,7 +1200,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
                     <p className="vitrina-comercios__etiquetas" style={{ margin: 0 }}>
                       <span className="vitrina-comercios__etiqueta">
-                        {getPublicacionLabel(prod.estadoPublicacion)}
+                        {getEstadoPublicacionVisible(prod)}
                       </span>
                       <span className="vitrina-comercios__etiqueta">
                         {getDisponibilidadLabel(prod.disponibilidadEstado)}
@@ -1276,13 +1300,15 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                         <Edit3 size={14} aria-hidden="true" />
                         <span>Editar</span>
                       </button>
-                      <button
-                        type="button"
-                        className="vitrina-comercios__boton"
-                        onClick={() => void handleTogglePub(prod)}
-                      >
-                        {prod.estadoPublicacion === 'publicado' ? 'Pausar' : 'Activar'}
-                      </button>
+                      {serverCatalogAvailable && prod.syncMode === 'api' && (
+                        <button
+                          type="button"
+                          className="vitrina-comercios__boton"
+                          onClick={() => void handleTogglePub(prod)}
+                        >
+                          {prod.estadoPublicacion === 'publicado' ? 'Pausar' : 'Publicar'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="vitrina-comercios__boton"
@@ -1446,6 +1472,11 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       gap: '0.375rem',
                     }}
                   >
+                    {foto.storageMode !== 'server' && (
+                      <span style={{ fontSize: '0.875rem', color: 'var(--state-pendiente-fg)' }}>
+                        Solo en dispositivo
+                      </span>
+                    )}
                     <img
                       src={foto.url}
                       alt={foto.alt || form.nombre || 'Vista previa'}
@@ -1632,11 +1663,14 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   }
                   style={inputStyle}
                 >
-                  {PRODUCT_ESTADOS_PUBLICACION.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.label}
-                    </option>
-                  ))}
+                  {PRODUCT_ESTADOS_PUBLICACION.map((st) => {
+                    const blocked = !serverCatalogAvailable && (st.id === 'publicado' || st.id === 'pausado');
+                    return (
+                      <option key={st.id} value={st.id} disabled={blocked}>
+                        {blocked ? `${st.label} (requiere servidor conectado)` : st.label}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 

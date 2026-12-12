@@ -2,13 +2,15 @@
  * Mercado de Proximidad y Catálogo de Productos Ofrecidos — DELocalSoy.AR
  *
  * Capa pura (sin DOM ni red):
- * - Exclusión estricta de comercios no verificados (estado 'verified' real únicamente).
+ * - Preserva la vitrina MK-1 (#243): conserva todos los estados epistémicos reales
+ *   (verified, community_validated, pending) con sus etiquetas honestas, sin
+ *   excluir comercios por estado ni mezclar ejemplos sintéticos (R15).
  * - Cascada territorial Nodo -> Subnodo sobre el catálogo canónico de San Juan.
- * - 15 rubros completos de proximidad barrial y búsqueda sin ranking.
- * - Normalización y consentimiento expreso de WhatsApp comercial.
- * - Modelo completo de productos ofrecidos (precios opcionales, stock, fotos del
- *   dispositivo, variantes, entrega, condición/marca/origen/SKU y especificaciones).
+ * - 15 rubros completos de proximidad barrial y orden alfabético sin ranking.
+ * - Detector anti-PII en textos y modelo de productos ofrecidos con estado
+ *   inequívoco cuando vive solo en este dispositivo (R15).
  */
+
 import { esOrigenSintetico, type ComercioItem } from './comercios';
 import {
   NODOS_NAV_ITEMS,
@@ -38,19 +40,6 @@ export const MARKETPLACE_RUBROS_15 = [
 export type MarketplaceRubro = (typeof MARKETPLACE_RUBROS_15)[number];
 export const MARKETPLACE_CATEGORIAS = ['Todos', ...MARKETPLACE_RUBROS_15] as const;
 export type MarketplaceCategoria = (typeof MARKETPLACE_CATEGORIAS)[number];
-
-export type MarketplaceMotivo =
-  | 'consulta_disponibilidad'
-  | 'horarios_atencion'
-  | 'encargo_retiro'
-  | 'consulta_comunitaria';
-
-export const MARKETPLACE_MOTIVO_LABELS: Record<MarketplaceMotivo, string> = {
-  consulta_disponibilidad: 'Consultar disponibilidad',
-  horarios_atencion: 'Horarios de atención o visita',
-  encargo_retiro: 'Acordar encargo o retiro',
-  consulta_comunitaria: 'Consulta comunitaria',
-};
 
 export interface NodoMercadoOption {
   slug: 'capital' | 'caucete' | 'iglesia';
@@ -97,12 +86,12 @@ function normalizarTextoPlano(valor: string): string {
 }
 
 /**
- * Excluye del listado público cualquier comercio sin verificación real o
- * de demostración. Orden alfabético fijo (sin ranking).
+ * Conserva todos los comercios reales (verified, community_validated, pending)
+ * excluyendo únicamente las fichas de demostración sintética, en orden alfabético fijo.
  */
-export function filtrarComerciosVerificados(comercios: readonly ComercioItem[]): ComercioItem[] {
+export function filtrarComerciosRealesMK1(comercios: readonly ComercioItem[]): ComercioItem[] {
   return comercios
-    .filter((c) => !esOrigenSintetico(c) && c.estado_epistemico === 'verified')
+    .filter((c) => !esOrigenSintetico(c))
     .sort((a, b) => a.titulo.localeCompare(b.titulo, 'es-AR'));
 }
 
@@ -112,8 +101,10 @@ export function matchComercioConSubnodo(comercio: ComercioItem, subnodoId: strin
     (s) => s.id === subnodoId || s.matchIds.includes(subnodoId) || s.slug === subnodoId
   );
   if (!sub) return false;
+
   const subRaw = normalizarTextoPlano(comercio.subnodo_key ?? '');
   if (!subRaw) return false;
+
   if (subRaw === normalizarTextoPlano(sub.id) || subRaw === normalizarTextoPlano(sub.slug)) {
     return true;
   }
@@ -151,6 +142,7 @@ export function matchComercioConRubro(
   if (labelNorm !== '' && (labelNorm === catNorm || labelNorm.includes(catNorm))) {
     return true;
   }
+
   const haystack = normalizarTextoPlano(
     `${comercio.rubro.id} ${comercio.rubro.label ?? ''} ${comercio.titulo} ${comercio.descripcion ?? ''}`
   );
@@ -158,6 +150,10 @@ export function matchComercioConRubro(
   return kws.some((kw) => haystack.includes(normalizarTextoPlano(kw)));
 }
 
+/**
+ * Filtra comercios reales (sin excluir estados epistémicos) por Nodo, Subnodo,
+ * rubro de proximidad y búsqueda libre, manteniendo orden alfabético.
+ */
 export function filtrarComerciosMarketplace(
   comercios: readonly ComercioItem[],
   filtros: {
@@ -167,14 +163,14 @@ export function filtrarComerciosMarketplace(
     busqueda: string;
   }
 ): ComercioItem[] {
-  const verificados = filtrarComerciosVerificados(comercios);
+  const reales = filtrarComerciosRealesMK1(comercios);
   const q = normalizarTextoPlano(filtros.busqueda);
   const nodoFiltroShort =
     filtros.nodoKey !== 'all' && filtros.nodoKey !== ''
       ? toNodoShortKey(filtros.nodoKey)
       : null;
 
-  return verificados.filter((c) => {
+  return reales.filter((c) => {
     if (nodoFiltroShort !== null && toNodoShortKey(c.nodo_key) !== nodoFiltroShort) {
       return false;
     }
@@ -195,54 +191,10 @@ export function filtrarComerciosMarketplace(
 }
 
 // ============================================================================
-// WhatsApp opt-in y cuidado de datos personales en mensajes internos
+// Cuidado de datos personales en textos de catálogo (Ley 25.326 / ADR-027)
 // ============================================================================
 
-export function normalizeWhatsAppDigits(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.startsWith('0')) {
-    const trimmed = digits.replace(/^0+/, '');
-    if (trimmed.length === 10) return `549${trimmed}`;
-    return trimmed;
-  }
-  if (digits.length === 10) {
-    return `549${digits}`;
-  }
-  if (digits.startsWith('54') && digits.length === 12 && !digits.startsWith('549')) {
-    return `549${digits.slice(2)}`;
-  }
-  return digits;
-}
-
-export function isValidWhatsAppDigits(digits: string): boolean {
-  return /^[1-9][0-9]{9,14}$/.test(digits);
-}
-
-export function formatWhatsAppDisplay(digits?: string): string {
-  if (!digits) return '';
-  if (digits.startsWith('549') && digits.length >= 13) {
-    const area = digits.slice(3, 6);
-    const body = digits.slice(6);
-    return `+54 9 ${area} ${body}`;
-  }
-  return `+${digits}`;
-}
-
-export function buildSafeWhatsAppUrl(
-  digits: string | undefined,
-  comercioNombre: string,
-  subnodoNombre?: string
-): string | null {
-  if (!digits) return null;
-  const clean = digits.replace(/\D/g, '');
-  if (!isValidWhatsAppDigits(clean)) return null;
-  const lugar = subnodoNombre ? ` (${subnodoNombre})` : '';
-  const message = `Hola ${comercioNombre}${lugar}, te escribo desde el Mercado de Proximidad de DELocalSoy.AR.`;
-  return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
-}
-
-const CHAT_PII_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
+const TEXT_PII_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'CUIL o CUIT', regex: /\b(?:20|23|24|27|30|33|34)-?\d{8}-?\d\b/ },
   {
     label: 'documento',
@@ -260,16 +212,16 @@ const CHAT_PII_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
 ];
 
 export function detectarDatoPersonalTexto(texto: string): string | null {
-  for (const p of CHAT_PII_PATTERNS) {
+  for (const p of TEXT_PII_PATTERNS) {
     if (p.regex.test(texto)) {
-      return `Evitá incluir ${p.label} dentro del chat interno; para contacto telefónico usá el botón oficial de WhatsApp si el comercio lo habilitó.`;
+      return `Evitá incluir ${p.label} en las descripciones públicas del catálogo.`;
     }
   }
   return null;
 }
 
 // ============================================================================
-// Productos Ofrecidos del Comerciante (4 Bloques de Atributos)
+// Productos Ofrecidos del Comerciante (4 Bloques de Atributos + Honestidad R15)
 // ============================================================================
 
 export const PRODUCT_UNIDADES_VENTA = [
@@ -306,10 +258,10 @@ export type ProductDisponibilidadEstado =
   (typeof PRODUCT_DISPONIBILIDAD_ESTADOS)[number]['id'];
 
 export const PRODUCT_ESTADOS_PUBLICACION = [
-  { id: 'borrador', label: 'Borrador privado' },
-  { id: 'en_revision', label: 'En revisión comunitaria' },
-  { id: 'publicado', label: 'Activo en catálogo' },
-  { id: 'pausado', label: 'Pausado temporalmente' },
+  { id: 'borrador', label: 'Borrador en este dispositivo (no publicado)' },
+  { id: 'en_revision', label: 'Listo para revisar (solo en este dispositivo)' },
+  { id: 'publicado', label: 'Publicado en servidor' },
+  { id: 'pausado', label: 'Pausado' },
 ] as const;
 
 export type ProductEstadoPublicacion =
@@ -439,7 +391,23 @@ export function getDisponibilidadLabel(disp: ProductDisponibilidadEstado): strin
 }
 
 export function getPublicacionLabel(estado: ProductEstadoPublicacion): string {
-  return PRODUCT_ESTADOS_PUBLICACION.find((e) => e.id === estado)?.label ?? 'Borrador privado';
+  return (
+    PRODUCT_ESTADOS_PUBLICACION.find((e) => e.id === estado)?.label ??
+    'Borrador en este dispositivo (no publicado)'
+  );
+}
+
+/**
+ * R15: un producto guardado únicamente en el dispositivo jamás puede mostrarse
+ * como «publicado» en la interfaz ni inducir a error al comerciante.
+ */
+export function getEstadoPublicacionVisible(
+  prod: Pick<MerchantProductDoc, 'estadoPublicacion' | 'syncMode'>
+): string {
+  if (prod.syncMode !== 'api') {
+    return 'En este dispositivo, no publicado';
+  }
+  return getPublicacionLabel(prod.estadoPublicacion);
 }
 
 export function validateMerchantProductInput(input: {
@@ -475,7 +443,7 @@ export function validateMerchantProductInput(input: {
   if (!input.retiroEnLocal && !input.envioBarrial) {
     return 'Indicá al menos una forma de entrega: retiro en local o envío barrial.';
   }
-  const pii = detectarDatoPersonalTexto(
+  return detectarDatoPersonalTexto(
     [
       cleanNombre,
       input.descripcion ?? '',
@@ -486,25 +454,22 @@ export function validateMerchantProductInput(input: {
       input.loteOTemporada ?? '',
     ].join(' ')
   );
-  return pii;
 }
 
 export const TEXTOS_MERCADO_PROXIMIDAD = {
   titulo: 'Mercado de Proximidad · Comercios de Barrio',
-  intro:
-    'Mostramos únicamente comercios reales verificados por nodo y subnodo. Excluimos fichas de prueba o sin verificación. Podés comunicarte por chat interno ida y vuelta o por WhatsApp si el comercio lo habilitó.',
-  sinVerificados:
-    'Todavía no hay comercios reales verificados publicados en este marketplace. Cuando un comercio complete su verificación aparecerá acá en orden alfabético.',
   sinResultadosFiltro:
-    'No encontramos comercios verificados para ese nodo, subnodo o rubro. Probá ampliar el filtro.',
-  botonRegistrar: 'Registrar o acreditar comercio',
-  botonProductosPanel: 'Ir al panel de productos ofrecidos',
+    'Ningún comercio coincide con ese nodo, subnodo o rubro. Probá limpiar los filtros para ver todo el listado.',
+  botonLimpiarFiltros: 'Limpiar filtros',
+  botonProductosPanel: 'Preparar catálogo de productos (borrador)',
 } as const;
 
 export const TEXTOS_PRODUCTOS_STUDIO = {
   titulo: 'Gestión de productos ofrecidos',
   subtitulo:
-    'Panel independiente del comerciante para administrar precios opcionales, stock disponible, fotos desde cámara o galería y características completas, sin comparador de precios.',
+    'Panel independiente del comerciante para preparar precios opcionales, stock visible, fotos desde cámara o galería y características completas, sin comparador de precios.',
+  avisoSoloDispositivo:
+    'En este dispositivo, no publicado: el servidor del catálogo de productos todavía no está conectado en esta versión. Todo lo que guardes acá queda únicamente como borrador local en este navegador y no es visible para los vecinos.',
   sinSesion:
-    'Iniciá sesión con tu cuenta de comerciante para cargar y actualizar los productos ofrecidos, sus cantidades, precios opcionales y fotografías.',
+    'Iniciá sesión con tu cuenta de comerciante para vincular tu comercio. Mientras el servidor de productos no esté conectado, las fichas quedan guardadas solo en este dispositivo (no publicadas).',
 } as const;

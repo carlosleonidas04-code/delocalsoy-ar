@@ -1706,8 +1706,8 @@ export function App() {
         )}
 
         {/* 6d-bis. Panel independiente de gestión de productos ofrecidos para el comerciante
-            (precios opcionales, stock visible, fotos desde cámara/galería y 4 bloques de atributos,
-            cargado por demanda con React.lazy para no engrosar el chunk inicial). */}
+            (regla M0: 1 lazy import + 1 montaje bajo Más, 0 bytes en chunk inicial;
+            sujeto a ratificación expresa DH y R15 explícito hasta montar ruta de servidor). */}
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <ProductosOfrecidosPanel dataSource={defaultDataSource} />
         )}
