@@ -23,6 +23,7 @@ import {
   type RespuestaAsk,
 } from '../../lib/artefactoA1';
 import { ETIQUETA_DOMINIO, ETIQUETA_N1, etiquetaN1 } from '../../lib/rotulosPIZR3';
+import { ConsultaAsistente } from './ConsultaAsistente';
 
 /** PIZ-R3: etiqueta humana del dominio con el valor crudo preservado
  * entre paréntesis (R15: el dato del servidor no se reescribe). */
@@ -163,6 +164,8 @@ export function PreguntarDestino({ nodoKey = 'capital' }: PropsPreguntarDestino)
           </p>
         </div>
       )}
+      {/* Fase 4 (#967): consulta con persona responsable (POST /api/asistente/consultas). El ask de plantillas de arriba se mantiene hasta nuevo veredicto. */}
+      <ConsultaAsistente nodoKey={nodoKey} />
     </section>
   );
 }
