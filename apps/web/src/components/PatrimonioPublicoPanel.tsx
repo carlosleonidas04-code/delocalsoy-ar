@@ -1,29 +1,26 @@
 /**
- * DELocalSoy.AR — Tablero 9: patrimonio del nodo (issue #778, mapa de las
- * rutas P1 ratificada por la DH el 5/12/2026).
+ * DELocalSoy.AR — Tablero 9: lugares con valor patrimonial (issue #778, mapa
+ * de las rutas P1 ratificada por la DH el 5/12/2026). Rediseño de la slice 3b
+ * del territorio: lenguaje de vecino, reintento ante cada fallo y estilos por
+ * clase (sin estilos en línea).
  *
- * Pantalla PÚBLICA de la ficha patrimonial y sus observaciones ciudadanas
- * (VIG-004 + VIG-009 R1). Montada en PortalPanel (patrón Tablero 8 #775);
- * el PATCH de custodia NO entra aquí: ya tiene pantalla de gestión en A3
- * (VIG-004, EV-044).
+ * Pantalla PÚBLICA de la ficha patrimonial y sus testimonios (VIG-004 +
+ * VIG-009 R1). Montada en PortalPanel (patrón Tablero 8 #775); el PATCH de
+ * custodia NO entra aquí: ya tiene pantalla de gestión en A3 (VIG-004, EV-044).
  *
- * La ficha pública NUNCA trae sensible ni sensible_nota (ADR-036) y la
- * bandeja SIEMPRE declara el estado global como no verificado (R15): la
- * observación es testimonio del EDIFICIO, jamás diagnóstico — un false del
- * checklist «no lo observó», no «está sano». El observador queda como hash
- * del servidor; la UI jamás pide ni muestra nombre (Ley 25.326, ADR-027).
- * El alta exige sesión (la API es la compuerta, 401 real): sin sesión se
- * invita a entrar, con sesión se testifica (D7: escribir es a propósito).
+ * La ficha pública NUNCA trae sensible ni sensible_nota (ADR-036) y los
+ * testimonios SIEMPRE declaran que no son diagnóstico (R15): un false del
+ * checklist «no lo observó», no «está sano». El observador queda como hash del
+ * servidor y NO se muestra; la UI jamás pide ni muestra nombre (Ley 25.326,
+ * ADR-027). El alta exige sesión (la API es la compuerta, 401 real).
  *
- * WCAG 2.2 AA: role=status/alert, headings jerárquicos, targets ≥24px,
- * aria-live. Estilos: SOLO clases/tokens existentes (.card, .territory-meta).
+ * Todos los textos viven en lib/patrimonioTexto.ts (OP-R1, con su test).
+ * WCAG 2.2 AA: role=status/alert, headings jerárquicos, objetivos de 44 px.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
+import { etiquetaNodoVecino, etiquetaZonaVecino } from '../lib/comerciosVitrinaTexto';
 import {
-  etiquetaNivelProteccion,
-  etiquetaSensibleStatus,
-  etiquetaTipoEvidencia,
   ETIQUETAS_CHECKLIST_OBSERVACION,
   ETIQUETAS_TIPO_EVIDENCIA,
   normalizarAltaObservacion,
@@ -37,18 +34,19 @@ import {
   type FichaPatrimonio,
   type NodoPatrimonio,
 } from '../lib/patrimonio';
+import * as T from '../lib/patrimonioTexto';
 
 type ListaState =
   | { status: 'loading' }
   | { status: 'ok'; activos: ActivoPublico[] }
-  | { status: 'error'; message: string };
+  | { status: 'error' };
 
 type FichaState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'ok'; ficha: FichaPatrimonio; bandeja: BandejaObservaciones }
-  | { status: 'sin_ficha'; message: string }
-  | { status: 'error'; message: string };
+  | { status: 'sin_ficha' }
+  | { status: 'error' };
 
 const CHECKLIST_VACIO: ChecklistObservacion = {
   grietas: false,
@@ -60,8 +58,12 @@ const CHECKLIST_VACIO: ChecklistObservacion = {
 
 function tokenSesion(): string | null {
   if (typeof window === 'undefined') return null;
-  const token = window.localStorage.getItem(CLAVE_TOKEN_SESION);
-  return token !== null && token !== '' ? token : null;
+  try {
+    const token = window.localStorage.getItem(CLAVE_TOKEN_SESION);
+    return token !== null && token !== '' ? token : null;
+  } catch {
+    return null; // almacenamiento bloqueado: se trata como «sin sesión» (R15)
+  }
 }
 
 function hoyISO(): string {
@@ -72,10 +74,10 @@ export function PatrimonioPublicoPanel() {
   const [nodo, setNodo] = useState<NodoPatrimonio>('iglesia');
   const [lista, setLista] = useState<ListaState>({ status: 'loading' });
   const [fichaState, setFichaState] = useState<FichaState>({ status: 'idle' });
-  const [, setActivoElegido] = useState<string | null>(null);
+  const [activoElegido, setActivoElegido] = useState<string | null>(null);
   const [cargandoFicha, setCargandoFicha] = useState<string | null>(null);
 
-  // Formulario de observación (solo con sesión; casillas DESMARCADAS por defecto)
+  // Formulario de testimonio (solo con sesión; casillas DESMARCADAS por defecto)
   const [fecha, setFecha] = useState(hoyISO());
   const [checklist, setChecklist] = useState<ChecklistObservacion>({ ...CHECKLIST_VACIO });
   const [nota, setNota] = useState('');
@@ -98,10 +100,10 @@ export function PatrimonioPublicoPanel() {
       } else if (res.status === 404) {
         setLista({ status: 'ok', activos: [] });
       } else {
-        setLista({ status: 'error', message: 'no se pudo cargar la lista de activos del nodo (HTTP ' + String(res.status) + ')' });
+        setLista({ status: 'error' });
       }
     } catch {
-      setLista({ status: 'error', message: 'no se pudo contactar la plataforma para la lista de activos' });
+      setLista({ status: 'error' });
     }
   }, []);
 
@@ -109,45 +111,45 @@ export function PatrimonioPublicoPanel() {
     void cargarLista(nodo);
   }, [nodo, cargarLista]);
 
-  const abrirFicha = useCallback(async (activoId: string) => {
+  /** `refresco` vuelve a leer la ficha tras un testimonio sin desmontar el
+   * formulario ni borrar el aviso de «listo». */
+  const abrirFicha = useCallback(async (activoId: string, refresco = false) => {
     setActivoElegido(activoId);
-    setFichaState({ status: 'loading' });
-    setCargandoFicha(activoId);
-    setMensajeForm(null);
+    if (!refresco) {
+      setFichaState({ status: 'loading' });
+      setCargandoFicha(activoId);
+      setMensajeForm(null);
+    }
     try {
       const resFicha = await fetch('/api/patrimonio/' + encodeURIComponent(activoId));
       const cuerpoFicha: unknown = await resFicha.json().catch(() => null);
       if (resFicha.status === 404) {
-        setFichaState({ status: 'sin_ficha', message: 'este activo todavía no tiene ficha patrimonial (R15: sin eco del detalle)' });
+        setFichaState({ status: 'sin_ficha' });
         return;
       }
       const ficha = normalizarFichaPatrimonio(cuerpoFicha);
       if (resFicha.status !== 200 || ficha === null) {
-        setFichaState({ status: 'error', message: 'no se pudo cargar la ficha patrimonial (HTTP ' + String(resFicha.status) + ')' });
+        if (!refresco) setFichaState({ status: 'error' });
         return;
       }
       const resObs = await fetch('/api/patrimonio/' + encodeURIComponent(activoId) + '/observaciones');
       const cuerpoObs: unknown = await resObs.json().catch(() => null);
-      const bandeja =
-        resObs.status === 200 ? normalizarObservaciones(cuerpoObs) : null;
-      if (bandeja === null) {
-        setFichaState({
-          status: 'ok',
-          ficha,
-          bandeja: {
+      const bandeja = resObs.status === 200 ? normalizarObservaciones(cuerpoObs) : null;
+      setFichaState({
+        status: 'ok',
+        ficha,
+        bandeja:
+          bandeja ?? {
             observaciones: [],
             count: 0,
             estado_conservacion_global: null,
-            estado_conservacion_nota: 'estado global no verificado: requiere informe técnico oficial (R15)',
+            estado_conservacion_nota: T.TEXTO_NOTA_TESTIMONIOS,
           },
-        });
-        return;
-      }
-      setFichaState({ status: 'ok', ficha, bandeja });
+      });
     } catch {
-      setFichaState({ status: 'error', message: 'no se pudo contactar la plataforma para la ficha patrimonial' });
+      if (!refresco) setFichaState({ status: 'error' });
     } finally {
-      setCargandoFicha(null);
+      if (!refresco) setCargandoFicha(null);
     }
   }, []);
 
@@ -156,31 +158,29 @@ export function PatrimonioPublicoPanel() {
     if (ficha === null) return;
     const token = tokenSesion();
     if (token === null) {
-      setMensajeForm({ tipo: 'error', texto: 'para dejar tu testimonio iniciá sesión con tu cuenta ciudadana — la API es la compuerta (401 real)' });
+      setMensajeForm({ tipo: 'error', texto: T.ERROR_SIN_SESION });
       return;
     }
     if (fecha > hoyISO()) {
-      setMensajeForm({ tipo: 'error', texto: 'la fecha del relevamiento no puede ser futura — sin fecha real no es relevamiento (DL-4)' });
+      setMensajeForm({ tipo: 'error', texto: T.ERROR_FECHA_FUTURA });
       return;
     }
     if (descripcionEvidencia.trim().length < 3) {
-      setMensajeForm({ tipo: 'error', texto: 'la evidencia requiere una descripción de al menos 3 caracteres' });
+      setMensajeForm({ tipo: 'error', texto: T.ERROR_EVIDENCIA_CORTA });
       return;
     }
     setEnviando(true);
     setMensajeForm(null);
     try {
+      const evidencia: Record<string, unknown> = {
+        evidence_type: tipoEvidencia,
+        descripcion: descripcionEvidencia.trim(),
+      };
+      if (urlEvidencia.trim() !== '') evidencia.reference_url = urlEvidencia.trim();
       const cuerpo: Record<string, unknown> = {
         fecha_observacion: fecha,
         checklist: { ...checklist },
-        evidencia: (() => {
-          const base: Record<string, unknown> = {
-            evidence_type: tipoEvidencia,
-            descripcion: descripcionEvidencia.trim(),
-          };
-          if (urlEvidencia.trim() !== '') base.reference_url = urlEvidencia.trim();
-          return base;
-        })(),
+        evidencia,
       };
       if (nota.trim() !== '') cuerpo.nota = nota.trim();
       const res = await fetch('/api/patrimonio/' + encodeURIComponent(ficha.activo_id) + '/observaciones', {
@@ -190,31 +190,27 @@ export function PatrimonioPublicoPanel() {
       });
       const crudo: unknown = await res.json().catch(() => null);
       if (res.status === 401) {
-        setMensajeForm({ tipo: 'error', texto: 'tu sesión no está vigente — volvé a entrar y contá de nuevo' });
+        setMensajeForm({ tipo: 'error', texto: T.ERROR_SESION_VENCIDA });
         return;
       }
       if (res.status === 400) {
-        setMensajeForm({ tipo: 'error', texto: 'la plataforma rechazó el testimonio: la observación es del edificio, nunca de personas (Ley 25.326) — revisá que no haya nombres ni contactos' });
+        setMensajeForm({ tipo: 'error', texto: T.ERROR_DATOS_PERSONALES });
         return;
       }
       const alta = normalizarAltaObservacion(crudo);
       if ((res.status === 200 || res.status === 201) && alta !== null) {
-        if (alta.duplicada) {
-          setMensajeForm({ tipo: 'ok', texto: 'ya registramos exactamente esta observación — no se creó una fila nueva' });
-        } else {
-          setMensajeForm({ tipo: 'ok', texto: 'testimonio registrado: aparece en la bandeja como lo dejaste, fechado y con su evidencia' });
-        }
+        setMensajeForm({ tipo: 'ok', texto: alta.duplicada ? T.OK_TESTIMONIO_REPETIDO : T.OK_TESTIMONIO });
         setChecklist({ ...CHECKLIST_VACIO });
         setNota('');
         setDescripcionEvidencia('');
         setUrlEvidencia('');
         setFecha(hoyISO());
-        void abrirFicha(ficha.activo_id);
+        void abrirFicha(ficha.activo_id, true);
         return;
       }
-      setMensajeForm({ tipo: 'error', texto: 'no se pudo registrar el testimonio (HTTP ' + String(res.status) + ')' });
+      setMensajeForm({ tipo: 'error', texto: T.ERROR_ENVIO });
     } catch {
-      setMensajeForm({ tipo: 'error', texto: 'no se pudo contactar la plataforma para registrar el testimonio' });
+      setMensajeForm({ tipo: 'error', texto: T.ERROR_ENVIO_RED });
     } finally {
       setEnviando(false);
     }
@@ -225,186 +221,160 @@ export function PatrimonioPublicoPanel() {
 
   return (
     <section
-      className="card"
+      className="card lugares"
       data-state={lista.status === 'error' ? 'error' : 'ok'}
       aria-labelledby="patrimonio-titulo"
     >
-      <h3 id="patrimonio-titulo">Patrimonio del nodo — ficha y testimonios</h3>
-      <p className="territory-meta" style={{ fontSize: '0.78rem' }}>
-        La declaratoria, las reglas de acceso y el punto público de cada activo patrimonial,
-        más el testimonio fechado de la comunidad. La plataforma no diagnostica: sin informe
-        técnico oficial no existe estado de conservación verificado (R15).
-      </p>
+      <h3 id="patrimonio-titulo">{T.TITULO_LUGARES}</h3>
+      <p className="territory-meta lugares__texto">{T.INTRO_LUGARES}</p>
 
-      <fieldset style={{ border: 'none', margin: '0.3rem 0', padding: 0 }}>
-        <legend className="territory-meta" style={{ fontSize: '0.75rem' }}>Nodo</legend>
-        <div role="group" aria-label="Elegí el nodo" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          {NODOS_PATRIMONIO.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={nodo === n}
-              onClick={() => setNodo(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <div role="group" aria-label="Elegí el nodo" className="lugares__nodos">
+        {NODOS_PATRIMONIO.map((n) => (
+          <button
+            key={n}
+            type="button"
+            className="lugares__boton"
+            aria-pressed={nodo === n}
+            onClick={() => setNodo(n)}
+          >
+            {etiquetaNodoVecino(n)}
+          </button>
+        ))}
+      </div>
 
       {lista.status === 'loading' && (
-        <p role="status" className="territory-meta">Cargando los activos del nodo {nodo}…</p>
+        <p role="status" className="territory-meta lugares__texto">{T.MENSAJE_CARGANDO_LUGARES}</p>
       )}
       {lista.status === 'error' && (
-        <p role="alert" className="territory-meta">{lista.message}</p>
+        <div role="alert">
+          <p className="territory-meta lugares__texto">{T.MENSAJE_ERROR_LUGARES}</p>
+          <button type="button" className="lugares__boton" onClick={() => void cargarLista(nodo)}>
+            {T.TEXTO_BOTON_REINTENTAR}
+          </button>
+        </div>
       )}
       {lista.status === 'ok' && (
-        lista.activos.length === 0 ? (
-          <p className="territory-meta" style={{ fontSize: '0.75rem' }}>
-            Sin activos aprobados en este nodo todavía — 0 es un dato honesto, no un error (R15).
-          </p>
-        ) : (
-          <ul aria-label={'Activos aprobados del nodo ' + nodo} style={{ paddingLeft: '1.2rem', fontSize: '0.78rem' }}>
-            {lista.activos.map((a) => (
-              <li key={a.id} style={{ margin: '0.25rem 0' }}>
-                {a.titulo}
-                <span style={{ opacity: 0.75 }}> · {a.tipo}{a.subnodo_key ? ' · ' + a.subnodo_key : ''}</span>
-                <br />
-                <button
-                  type="button"
-                  onClick={() => void abrirFicha(a.id)}
-                  disabled={cargandoFicha !== null}
-                >
-                  {cargandoFicha === a.id ? 'cargando…' : 'ver ficha patrimonial'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )
+        <>
+          <p className="territory-meta lugares__texto">{T.textoLugaresDelNodo(lista.activos.length)}</p>
+          {lista.activos.length > 0 && (
+            <ul aria-label={'Lugares aprobados: ' + etiquetaNodoVecino(nodo)} className="lugares__lista">
+              {lista.activos.map((a) => (
+                <li key={a.id} className="lugares__item">
+                  <strong>{a.titulo}</strong>
+                  <span className="lugares__texto">
+                    {T.etiquetaTipoLugar(a.tipo)}
+                    {etiquetaZonaVecino(a.subnodo_key) !== null ? ' · ' + (etiquetaZonaVecino(a.subnodo_key) ?? '') : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className="lugares__boton"
+                    aria-current={activoElegido === a.id ? 'true' : undefined}
+                    onClick={() => void abrirFicha(a.id)}
+                    disabled={cargandoFicha !== null}
+                  >
+                    {cargandoFicha === a.id ? T.TEXTO_BOTON_CARGANDO : T.TEXTO_BOTON_VER_FICHA}
+                    <span className="lugares__solo-lectores"> de {a.titulo}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       {fichaState.status === 'loading' && (
-        <p role="status" className="territory-meta">Cargando la ficha patrimonial…</p>
+        <p role="status" className="territory-meta lugares__texto">{T.MENSAJE_CARGANDO_FICHA}</p>
       )}
       {fichaState.status === 'sin_ficha' && (
-        <p role="status" className="territory-meta">{fichaState.message}</p>
+        <p role="status" className="territory-meta lugares__texto">{T.MENSAJE_SIN_FICHA}</p>
       )}
       {fichaState.status === 'error' && (
-        <p role="alert" className="territory-meta">{fichaState.message}</p>
+        <div role="alert">
+          <p className="territory-meta lugares__texto">{T.MENSAJE_ERROR_FICHA}</p>
+          {activoElegido !== null && (
+            <button type="button" className="lugares__boton" onClick={() => void abrirFicha(activoElegido)}>
+              {T.TEXTO_BOTON_REINTENTAR}
+            </button>
+          )}
+        </div>
       )}
 
       {fichaState.status === 'ok' && (
         <>
-          <div
-            role="region"
-            aria-label={'Ficha patrimonial de ' + fichaState.ficha.titulo}
-            style={{ border: '1px solid var(--color-border-hairline, #444)', padding: '0.5rem', margin: '0.5rem 0', fontSize: '0.78rem' }}
-          >
-            <strong>{fichaState.ficha.titulo}</strong>
-            <p style={{ margin: '0.2rem 0' }}>
-              {etiquetaNivelProteccion(fichaState.ficha.proteccion_nivel)} — {fichaState.ficha.proteccion_norma}
+          <div role="region" aria-label={T.tituloFichaLugar(fichaState.ficha.titulo)} className="lugares__ficha">
+            <h4>{fichaState.ficha.titulo}</h4>
+            <p>
+              {T.etiquetaProteccion(fichaState.ficha.proteccion_nivel)}
+              {fichaState.ficha.proteccion_norma.trim() !== '' ? ' — ' + fichaState.ficha.proteccion_norma : ''}
             </p>
-            <p style={{ margin: '0.2rem 0' }}>
-              Estado de conservación declarado: {fichaState.ficha.conservacion_estado ?? 'sin dato (null honesto, R15)'}
-            </p>
-            <p style={{ margin: '0.2rem 0' }}>
-              {etiquetaSensibleStatus(fichaState.ficha.sensible_status)}
-            </p>
-            {(fichaState.ficha.acceso_lat !== null && fichaState.ficha.acceso_lng !== null) && (
-              <p style={{ margin: '0.2rem 0' }}>
-                Punto público de acceso: {String(fichaState.ficha.acceso_lat)}, {String(fichaState.ficha.acceso_lng)}
-              </p>
+            <p>{T.textoConservacion(fichaState.ficha.conservacion_estado)}</p>
+            <p>{T.etiquetaRelevamiento(fichaState.ficha.sensible_status)}</p>
+            {T.textoPuntoAcceso(fichaState.ficha.acceso_lat, fichaState.ficha.acceso_lng) !== null && (
+              <p>{T.textoPuntoAcceso(fichaState.ficha.acceso_lat, fichaState.ficha.acceso_lng)}</p>
             )}
-            <h4 style={{ margin: '0.4rem 0 0.2rem', fontSize: '0.78rem' }}>Reglas de acceso (cada una con su fuente)</h4>
+            <h5>{T.TITULO_REGLAS_ACCESO}</h5>
             {fichaState.ficha.reglas_acceso.length === 0 ? (
-              <p className="territory-meta" style={{ margin: 0 }}>
-                Sin reglas de acceso declaradas — 0 es honesto (R15).
-              </p>
+              <p className="territory-meta">{T.TEXTO_SIN_REGLAS}</p>
             ) : (
-              <ul style={{ margin: '0.15rem 0', paddingLeft: '1.2rem' }}>
+              <ul className="lugares__lista">
                 {fichaState.ficha.reglas_acceso.map((g, i) => (
                   <li key={'regla-' + String(i)}>
-                    {g.regla} <span style={{ opacity: 0.75 }}>(fuente: {g.fuente})</span>
+                    {g.regla} <span className="lugares__texto">(fuente: {g.fuente})</span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="territory-meta" style={{ margin: '0.3rem 0 0', fontSize: '0.72rem' }}>
-              Consentimientos del portador: {String(fichaState.ficha.consentimientos.vigentes)} vigentes ·{' '}
-              {String(fichaState.ficha.consentimientos.revocados)} revocados — {fichaState.ficha.consentimientos.nota}
+            <p className="territory-meta lugares__texto">
+              {T.textoAutorizaciones(fichaState.ficha.consentimientos.vigentes, fichaState.ficha.consentimientos.revocados)}
             </p>
           </div>
 
-          <div
-            role="region"
-            aria-label="Bandeja de observaciones ciudadanas"
-            style={{ margin: '0.5rem 0', fontSize: '0.78rem' }}
-          >
-            <h4 style={{ margin: '0.2rem 0', fontSize: '0.78rem' }}>Testimonios de la comunidad (append-only)</h4>
-            <p role="status" className="territory-meta" style={{ fontSize: '0.75rem' }}>
-              {fichaState.bandeja.estado_conservacion_nota}
-            </p>
+          <div role="region" aria-label={T.TITULO_TESTIMONIOS} className="lugares__ficha">
+            <h4>{T.TITULO_TESTIMONIOS}</h4>
+            <p className="territory-meta lugares__texto">{T.TEXTO_NOTA_TESTIMONIOS}</p>
             {fichaState.bandeja.observaciones.length === 0 ? (
-              <p className="territory-meta" style={{ fontSize: '0.75rem' }}>
-                Sin testimonios todavía — 0 es honesto (R15).
-              </p>
+              <p className="territory-meta lugares__texto">{T.TEXTO_SIN_TESTIMONIOS}</p>
             ) : (
-              <ul style={{ paddingLeft: '1.2rem' }}>
+              <ul className="lugares__lista">
                 {fichaState.bandeja.observaciones.map((o) => (
-                  <li key={o.id} style={{ margin: '0.3rem 0' }}>
-                    <strong>Relevamiento del {o.fecha_observacion}</strong> — observador: hash de cuenta (sin nombre, Ley 25.326)
-                    <ul style={{ paddingLeft: '1.2rem' }}>
-                      {clavesChecklist.filter((c) => o.checklist[c]).length === 0 ? (
-                        <li className="territory-meta">sin síntomas reportados en esta observación</li>
-                      ) : (
-                        clavesChecklist
-                          .filter((c) => o.checklist[c])
-                          .map((c) => <li key={c}>reporta: {ETIQUETAS_CHECKLIST_OBSERVACION[c]}</li>)
-                      )}
-                    </ul>
-                    {o.nota !== null && o.nota !== '' && <p style={{ margin: '0.15rem 0' }}>Nota: {o.nota}</p>}
-                    <p className="territory-meta" style={{ margin: '0.1rem 0' }}>
-                      Evidencia ({etiquetaTipoEvidencia(o.evidencia.evidence_type)}): {o.evidencia.descripcion}
+                  <li key={o.id} className="lugares__item">
+                    <strong>{T.textoRelevamientoDel(o.fecha_observacion)}</strong>
+                    <span className="lugares__texto">{T.TEXTO_AUTOR_TESTIMONIO}</span>
+                    <span>
+                      {T.textoMarcados(clavesChecklist.filter((c) => o.checklist[c]).map((c) => ETIQUETAS_CHECKLIST_OBSERVACION[c]))}
+                    </span>
+                    {o.nota !== null && o.nota !== '' && <span>Nota: {o.nota}</span>}
+                    <span className="lugares__texto">
+                      {T.etiquetaEvidencia(o.evidencia.evidence_type)}: {o.evidencia.descripcion}
                       {o.evidencia.reference_url !== null && (
                         <>
                           {' '}
-                          <a href={o.evidencia.reference_url}>ver referencia</a>
+                          <a href={o.evidencia.reference_url}>Ver referencia</a>
                         </>
                       )}
-                    </p>
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
 
-          <div
-            role="region"
-            aria-label="Dejá tu testimonio sobre el estado del activo"
-            style={{ border: '1px solid var(--color-border-hairline, #444)', padding: '0.5rem', margin: '0.5rem 0', fontSize: '0.78rem' }}
-          >
-            <h4 style={{ margin: '0.2rem 0', fontSize: '0.78rem' }}>Dejá tu testimonio</h4>
+          <div role="region" aria-label={T.TITULO_FORMULARIO} className="lugares__ficha">
+            <h4>{T.TITULO_FORMULARIO}</h4>
             {!enSesion && (
-              <p role="status" className="territory-meta">
-                Para testimoniar necesitás sesión iniciada: entrá con tu cuenta ciudadana desde
-                la barra de sesión. Sin sesión podés leer todo el tablero.
-              </p>
+              <p role="status" className="territory-meta lugares__texto">{T.TEXTO_SIN_SESION_TESTIMONIO}</p>
             )}
             {enSesion && (
               <>
-                <p className="territory-meta" style={{ fontSize: '0.72rem' }}>
-                  Tu testimonio es del EDIFICIO, nunca de personas: la plataforma rechaza nombres
-                  y contactos (Ley 25.326). Marcar una casilla = «lo observo»; no marcarla NO
-                  afirma que esté sano.
-                </p>
-                <label style={{ display: 'block', margin: '0.2rem 0' }}>
-                  Fecha del relevamiento:{' '}
+                <p className="territory-meta lugares__texto">{T.TEXTO_AYUDA_TESTIMONIO}</p>
+                <label className="lugares__campo">
+                  Fecha del relevamiento
                   <input type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
                 </label>
-                <fieldset style={{ border: 'none', margin: '0.2rem 0', padding: 0 }}>
-                  <legend className="territory-meta" style={{ fontSize: '0.72rem' }}>Qué observaste (todo desmarcado por defecto)</legend>
+                <fieldset className="lugares__grupo">
+                  <legend>Qué observaste (todo empieza sin marcar)</legend>
                   {clavesChecklist.map((c) => (
-                    <label key={c} style={{ display: 'block' }}>
+                    <label key={c} className="lugares__casilla">
                       <input
                         type="checkbox"
                         checked={checklist[c]}
@@ -414,58 +384,35 @@ export function PatrimonioPublicoPanel() {
                     </label>
                   ))}
                 </fieldset>
-                <label style={{ display: 'block', margin: '0.2rem 0' }}>
-                  Nota (opcional, máx. 2000):{' '}
-                  <textarea
-                    value={nota}
-                    maxLength={2000}
-                    rows={2}
-                    onChange={(e) => setNota(e.target.value)}
-                    style={{ width: '100%' }}
-                  />
+                <label className="lugares__campo">
+                  Nota (opcional, hasta 2000 caracteres)
+                  <textarea value={nota} maxLength={2000} rows={3} onChange={(e) => setNota(e.target.value)} />
                 </label>
-                <label style={{ display: 'block', margin: '0.2rem 0' }}>
-                  Tipo de evidencia:{' '}
+                <label className="lugares__campo">
+                  Tipo de evidencia
                   <select value={tipoEvidencia} onChange={(e) => setTipoEvidencia(e.target.value)}>
                     {Object.keys(ETIQUETAS_TIPO_EVIDENCIA).map((t) => (
                       <option key={t} value={t}>{ETIQUETAS_TIPO_EVIDENCIA[t]}</option>
                     ))}
                   </select>
                 </label>
-                <label style={{ display: 'block', margin: '0.2rem 0' }}>
-                  Descripción de la evidencia (obligatoria):{' '}
-                  <input
-                    type="text"
-                    value={descripcionEvidencia}
-                    onChange={(e) => setDescripcionEvidencia(e.target.value)}
-                    style={{ width: '100%' }}
-                  />
+                <label className="lugares__campo">
+                  Descripción de la evidencia (obligatoria)
+                  <input type="text" value={descripcionEvidencia} onChange={(e) => setDescripcionEvidencia(e.target.value)} />
                 </label>
-                <label style={{ display: 'block', margin: '0.2rem 0' }}>
-                  URL de referencia (opcional):{' '}
-                  <input
-                    type="url"
-                    value={urlEvidencia}
-                    onChange={(e) => setUrlEvidencia(e.target.value)}
-                    style={{ width: '100%' }}
-                  />
+                <label className="lugares__campo">
+                  Enlace de referencia (opcional)
+                  <input type="url" value={urlEvidencia} onChange={(e) => setUrlEvidencia(e.target.value)} />
                 </label>
-                <button
-                  type="button"
-                  onClick={() => void enviarObservacion()}
-                  disabled={enviando}
-                  style={{ minHeight: '44px' }}
-                >
-                  {enviando ? 'enviando…' : 'registrar testimonio'}
+                <button type="button" className="lugares__boton" onClick={() => void enviarObservacion()} disabled={enviando}>
+                  {enviando ? T.TEXTO_BOTON_ENVIANDO : T.TEXTO_BOTON_ENVIAR_TESTIMONIO}
                 </button>
               </>
             )}
             {mensajeForm !== null && (
               <p
                 role={mensajeForm.tipo === 'error' ? 'alert' : 'status'}
-                aria-live="polite"
-                className="territory-meta"
-                style={{ fontSize: '0.75rem' }}
+                className="territory-meta lugares__texto"
               >
                 {mensajeForm.texto}
               </p>
