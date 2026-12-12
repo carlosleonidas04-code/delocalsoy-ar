@@ -4,6 +4,8 @@ import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
 import { RelevamientoLecturaPanel } from './components/relevamiento/RelevamientoLecturaPanel';
 import { ComerciosPanel } from './components/ComerciosPanel';
+import { MasIndice } from './components/MasIndice';
+import { FederatedCompareView } from './components/FederatedCompareView';
 import { FederatedCompareView } from './components/FederatedCompareView';
 import { FederatedNodeDetailModal } from './components/FederatedNodeDetailModal';
 import { FederatedNodeExplorer } from './components/FederatedNodeExplorer';
@@ -1681,6 +1683,9 @@ export function App() {
           <SurPanel />
         )}
 
+        {/* F6 (orden M0 de la DH, 2026-12-12): índice de Más — 1 import + 1 mount. */}
+        {destinoIA === 'mas' && <MasIndice />}
+
         {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <ShowcaseRecorridoPanel />
@@ -1704,6 +1709,12 @@ export function App() {
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <ComerciosPanel dataSource={defaultDataSource} />
         )}
+        {/* F6 (orden M0 de la DH, 2026-12-12): Cuidados sale de «Herramientas por rol» y se
+            muestra junto a los comercios — 1 mount (el import se suma arriba). Lectura pública. */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <CuidadosPanel />
+        )}
+
 
         {/* 6d-bis. Panel independiente de gestión de productos ofrecidos para el comerciante
             (regla M0: 1 lazy import + 1 montaje bajo Más, 0 bytes en chunk inicial;
