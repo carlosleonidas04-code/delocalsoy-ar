@@ -50,6 +50,7 @@
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { GestionPedidosDPV } from './GestionPedidosDPV';
+import { ETIQUETA_HERRAMIENTAS_POR_ROL, TITULO_HERRAMIENTAS_POR_ROL } from '../../lib/masIndice';
 import { SesionProvider, useSesion } from './SesionProvider';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from '../../lib/sesion';
 import A1VecinoCiudadano from './A1VecinoCiudadano';
@@ -58,7 +59,6 @@ import A3GestorAdmin from './A3GestorAdmin';
 import A4AuditorDatosAbiertos from './A4AuditorDatosAbiertos';
 import MiCuenta from './MiCuenta';
 import InstitucionPanel from './InstitucionPanel';
-import { CuidadosPanel } from '../CuidadosPanel';
 
 /**
  * PIZ-R7 (#550, épica #543): título unificado del panel de Sesión — el
@@ -189,8 +189,8 @@ function BarraSesion() {
 export function ArtefactosRoot() {
   return (
     <SesionProvider>
-      <section id="artefactos" aria-label="Artefactos de la plataforma por rol (A1–A4)">
-        <h2>Artefactos por rol (A1–A4)</h2>
+      <section id="artefactos" aria-label={ETIQUETA_HERRAMIENTAS_POR_ROL}>
+        <h2>{TITULO_HERRAMIENTAS_POR_ROL}</h2>
         <p>
           Paneles por rol sobre las superficies reales de la API: A1 vecino/ciudadano/visitante
           (escritura ciudadana y lectura pública), A2 comerciante y titular verificado (mercado
@@ -202,8 +202,6 @@ export function ArtefactosRoot() {
         <InstitucionPanel />
         <BarraSesion />
         <MiCuenta />
-        {/* Fase 5 (#968): Más › Cuidados, lectura pública (ofertas + agregado k≥5). */}
-        <CuidadosPanel />
         <A1VecinoCiudadano />
         <A2Comerciante />
         <A3GestorAdmin />
