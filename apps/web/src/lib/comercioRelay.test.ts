@@ -116,6 +116,7 @@ describe('Mensaje al comercio — ausencia declarada y validación (R15, R5)', (
   it('solo la titularidad reclamada o verificada abre el canal', () => {
     expect(puedeEnviarRelay('reclamada')).toBe(true);
     expect(puedeEnviarRelay('verificada')).toBe(true);
+    expect(puedeEnviarRelay('desconocida')).toBe(true); // oferta: lo confirma el servidor (409)
     expect(puedeEnviarRelay('sin_reclamo')).toBe(false);
     expect(puedeEnviarRelay('desistida')).toBe(false);
     expect(puedeEnviarRelay('algo_nuevo')).toBe(false);

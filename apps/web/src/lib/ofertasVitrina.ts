@@ -24,7 +24,7 @@ export interface OfertaItem {
   vigencia_desde: string | null;
   vigencia_hasta: string | null;
   vigencia: VigenciaOferta;
-  comercio: { titulo: string | null; rubro: string | null; nodo_key: string | null; subnodo_key: string | null };
+  comercio: { id: string | null; titulo: string | null; rubro: string | null; nodo_key: string | null; subnodo_key: string | null };
 }
 
 /** Límite de la paginación v1 del servidor (take 100, declarado en MK-0). */
@@ -60,6 +60,7 @@ export function normalizarListaOfertas(payload: unknown): OfertaItem[] | null {
       vigencia_hasta: texto(o.vigencia_hasta),
       vigencia: VIGENCIAS.has(v) ? (v as VigenciaOferta) : 'sin_clasificar',
       comercio: {
+        id: texto(c.id),
         titulo: texto(c.titulo),
         rubro: texto(c.rubro),
         nodo_key: texto(c.nodo_key),

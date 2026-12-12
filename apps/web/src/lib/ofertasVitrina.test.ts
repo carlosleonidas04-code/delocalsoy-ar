@@ -49,9 +49,13 @@ describe('Ofertas — normalización defensiva', () => {
     expect(r?.map((x) => x.vigencia)).toEqual(['sin_clasificar', 'sin_clasificar']);
   });
 
+  it('conserva el id del comercio para poder escribirle (F7)', () => {
+    const r = O.normalizarListaOfertas({ data: [oferta({})] });
+    expect(r?.[0].comercio.id).toBe('c1');
+  });
   it('un comercio ausente no rompe', () => {
     const r = O.normalizarListaOfertas({ data: [oferta({ comercio: null })] });
-    expect(r?.[0].comercio).toEqual({ titulo: null, rubro: null, nodo_key: null, subnodo_key: null });
+    expect(r?.[0].comercio).toEqual({ id: null, titulo: null, rubro: null, nodo_key: null, subnodo_key: null });
   });
 });
 
@@ -107,8 +111,8 @@ describe('Ofertas — textos de vecino (R15, OP-R1)', () => {
   it('categoría y comercio dicen lo que falta', () => {
     expect(O.textoCategoria('frutas_secas')).toBe('Frutas secas');
     expect(O.textoCategoria(null)).toBe('Categoría sin dato');
-    expect(O.textoComercioDeOferta({ titulo: null, rubro: null, nodo_key: null, subnodo_key: null })).toBe('Comercio sin nombre · rubro sin dato');
-    expect(O.textoComercioDeOferta({ titulo: 'Sol', rubro: 'Panadería', nodo_key: 'caucete', subnodo_key: 'centro' })).toBe('Sol · Panadería · Zona Centro · Nodo Caucete');
+    expect(O.textoComercioDeOferta({ id: null, titulo: null, rubro: null, nodo_key: null, subnodo_key: null })).toBe('Comercio sin nombre · rubro sin dato');
+    expect(O.textoComercioDeOferta({ id: null, titulo: 'Sol', rubro: 'Panadería', nodo_key: 'caucete', subnodo_key: 'centro' })).toBe('Sol · Panadería · Zona Centro · Nodo Caucete');
   });
 
   it('la cantidad concuerda y el límite del servidor se avisa', () => {
@@ -127,7 +131,7 @@ describe('Ofertas — textos de vecino (R15, OP-R1)', () => {
     const dinamicos = [
       O.textoPrecio(null), O.textoPrecio(150050), O.textoCategoria(null), O.textoCantidadOfertas(2),
       ...(['sin_vigencia', 'programada', 'vigente', 'vencida', 'sin_clasificar'] as const).map((vigencia) => O.textoVigencia({ vigencia, vigencia_desde: '2026-01-01', vigencia_hasta: '2026-02-01' })),
-      O.textoComercioDeOferta({ titulo: null, rubro: null, nodo_key: 'iglesia', subnodo_key: null }),
+      O.textoComercioDeOferta({ id: null, titulo: null, rubro: null, nodo_key: 'iglesia', subnodo_key: null }),
     ];
     for (const t of [...fijos, ...dinamicos]) {
       for (const p of PROHIBIDAS) expect(t.includes(p), 'jerga "' + p + '" en: ' + t).toBe(false);
