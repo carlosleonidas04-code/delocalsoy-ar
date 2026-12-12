@@ -27,6 +27,8 @@ import {
   type ConsultaPublica,
 } from '../../lib/consultaAsistente';
 import * as T from '../../lib/consultaAsistenteTexto';
+import { TEXTO_BOTON_INGRESAR } from '../../lib/ingresoCuenta';
+import { IngresarCuenta } from '../IngresarCuenta';
 
 type EstadoLista = { tipo: 'cargando' } | { tipo: 'ok'; consultas: ConsultaPublica[] } | { tipo: 'error' };
 type EstadoEnvio =
@@ -46,6 +48,7 @@ function leerToken(): string | null {
 export function ConsultaAsistente({ nodoKey }: { nodoKey: string }) {
   const [pregunta, setPregunta] = useState('');
   const [envio, setEnvio] = useState<EstadoEnvio>({ tipo: 'reposo' });
+  const [ingresando, setIngresando] = useState(false);
   const [lista, setLista] = useState<EstadoLista>({ tipo: 'cargando' });
   const [catalogo, setCatalogo] = useState<CatalogoFuentes | null>(null);
   const [catalogoFallo, setCatalogoFallo] = useState(false);
@@ -103,7 +106,17 @@ export function ConsultaAsistente({ nodoKey }: { nodoKey: string }) {
 
       {!nodoValido && <p role="status" className="preguntar-destino__nota">{T.TEXTO_NODO_INVALIDO}</p>}
 
-      {nodoValido && !hayToken && <p role="status" className="preguntar-destino__nota">{T.TEXTO_SIN_SESION}</p>}
+      {nodoValido && !hayToken && !ingresando && (
+        <>
+          <p role="status" className="preguntar-destino__nota">{T.TEXTO_SIN_SESION}</p>
+          <button type="button" className="preguntar-destino__boton" onClick={() => setIngresando(true)}>
+            {TEXTO_BOTON_INGRESAR}
+          </button>
+        </>
+      )}
+      {nodoValido && !hayToken && ingresando && (
+        <IngresarCuenta onListo={() => setIngresando(false)} onCancelar={() => setIngresando(false)} />
+      )}
 
       {nodoValido && hayToken && (
         <form onSubmit={(e) => void enviar(e)} className="preguntar-destino__form">
