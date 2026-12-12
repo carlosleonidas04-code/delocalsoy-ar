@@ -57,6 +57,7 @@ import A3GestorAdmin from './A3GestorAdmin';
 import A4AuditorDatosAbiertos from './A4AuditorDatosAbiertos';
 import MiCuenta from './MiCuenta';
 import InstitucionPanel from './InstitucionPanel';
+import { CuidadosPanel } from '../CuidadosPanel';
 
 /**
  * PIZ-R7 (#550, épica #543): título unificado del panel de Sesión — el
@@ -200,6 +201,8 @@ export function ArtefactosRoot() {
         <InstitucionPanel />
         <BarraSesion />
         <MiCuenta />
+        {/* Fase 5 (#968): Más › Cuidados, lectura pública (ofertas + agregado k≥5). */}
+        <CuidadosPanel />
         <A1VecinoCiudadano />
         <A2Comerciante />
         <A3GestorAdmin />
