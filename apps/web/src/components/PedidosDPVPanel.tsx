@@ -1,208 +1,212 @@
 /**
- * DELocalSoy.AR — Tablero 8: pedidos al DPV del nodo Iglesia (issue #775).
+ * DELocalSoy.AR — Tablero 8: pedidos a Vialidad del Valle de Iglesia (issue
+ * #775). Rediseño de la slice 5 del territorio: lenguaje de vecino, tarjetas
+ * en vez de tabla (se lee en celular), reintento ante cada fallo y estilos por
+ * clase (sin estilos en línea).
  *
  * Pantalla PÚBLICA (sin sesión) del tablero de pedidos al organismo y su
- * seguimiento. Decisión DH D8 (5/12/2026): SOLO el nodo Iglesia (piloto) —
- * el nodo va fijo en el código y DECLARADO en el título; ampliarlo a otros
- * nodos es un slice de DH. El registro de pedidos (POST) es admin y sigue
- * por A3/API — aquí solo lectura.
+ * seguimiento. Decisión DH D8 (5/12/2026): SOLO el nodo Iglesia (piloto) — el
+ * nodo va fijo en el código y DECLARADO en el título; ampliarlo es un slice
+ * de DH. El registro de pedidos (POST) es admin y sigue por A3/API: aquí solo
+ * lectura.
  *
- * La línea de tiempo es DERIVADA de los sellos por la API (ADR-038): las
- * transiciones son la acreditación, jamás el estado puntual de la fila (R15).
- * WCAG 2.2 AA: role=status/alert, headings jerárquicos, targets ≥24px.
- * Estilos: SOLO clases/tokens existentes (.card, .territory-meta).
+ * El estado «sin respuesta» lo DERIVA la API (plazo vencido sin respuesta); la
+ * UI lo muestra tal como llega (R15). La línea de tiempo sale de los registros
+ * fechados (ADR-038). Sin puntajes ni rankings. Todos los textos viven en
+ * lib/pedidosDPVTexto.ts (OP-R1, con su test); los textos libres del servidor
+ * (cobertura, fuente) no se muestran.
+ *
+ * WCAG 2.2 AA: role=status/alert, headings jerárquicos, objetivos de 44 px,
+ * el estado lleva palabra además del color, el seguimiento recibe el foco al
+ * abrirse y el pedido elegido se marca con aria-current.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  etiquetaEstadoPedido,
   normalizarPedidoDetalle,
   normalizarTablero,
   NODO_PEDIDOS,
   type SeguimientoPedido,
   type TableroPedidosDPV,
 } from '../lib/pedidosDPV';
+import * as P from '../lib/pedidosDPVTexto';
 
 type TableroState =
   | { status: 'loading' }
   | { status: 'ok'; tablero: TableroPedidosDPV }
-  | { status: 'error'; message: string };
+  | { status: 'error' };
+
+type SeguimientoState =
+  | { status: 'idle' }
+  | { status: 'loading'; key: string }
+  | { status: 'ok'; detalle: SeguimientoPedido }
+  | { status: 'no_disponible' }
+  | { status: 'error'; key: string };
 
 export function PedidosDPVPanel() {
   const [state, setState] = useState<TableroState>({ status: 'loading' });
-  const [seguimiento, setSeguimiento] = useState<SeguimientoPedido | null>(null);
-  const [errorSeguimiento, setErrorSeguimiento] = useState<string | null>(null);
-  const [cargandoSeguimiento, setCargandoSeguimiento] = useState<string | null>(null);
+  const [seguimiento, setSeguimiento] = useState<SeguimientoState>({ status: 'idle' });
+  const regionSeguimiento = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    let cancelado = false;
-    const cargar = async () => {
-      try {
-        const res = await fetch('/api/pedidos?nodo=' + NODO_PEDIDOS);
-        const cuerpo: unknown = await res.json().catch(() => null);
-        const tablero = normalizarTablero(cuerpo);
-        if (res.status === 200 && tablero !== null) {
-          if (!cancelado) setState({ status: 'ok', tablero });
-        } else if (!cancelado) {
-          setState({
-            status: 'error',
-            message: 'no se pudo cargar el tablero de pedidos (HTTP ' + String(res.status) + ')',
-          });
-        }
-      } catch {
-        if (!cancelado) {
-          setState({ status: 'error', message: 'no se pudo contactar la plataforma para el tablero de pedidos' });
-        }
-      }
-    };
-    void cargar();
-    return () => {
-      cancelado = true;
-    };
+  const cargarTablero = useCallback(async () => {
+    setState({ status: 'loading' });
+    setSeguimiento({ status: 'idle' });
+    try {
+      const res = await fetch('/api/pedidos?nodo=' + NODO_PEDIDOS);
+      const cuerpo: unknown = await res.json().catch(() => null);
+      const tablero = normalizarTablero(cuerpo);
+      setState(res.status === 200 && tablero !== null ? { status: 'ok', tablero } : { status: 'error' });
+    } catch {
+      setState({ status: 'error' });
+    }
   }, []);
 
+  useEffect(() => {
+    void cargarTablero();
+  }, [cargarTablero]);
+
   const verSeguimiento = useCallback(async (key: string) => {
-    setErrorSeguimiento(null);
-    setSeguimiento(null);
-    setCargandoSeguimiento(key);
+    setSeguimiento({ status: 'loading', key });
     try {
       const res = await fetch('/api/pedidos/' + encodeURIComponent(key));
       const cuerpo: unknown = await res.json().catch(() => null);
       if (res.status === 404) {
-        setErrorSeguimiento('el pedido ' + key + ' no existe (R15: sin eco)');
+        setSeguimiento({ status: 'no_disponible' });
         return;
       }
       const detalle = normalizarPedidoDetalle(cuerpo);
-      if (res.status === 200 && detalle !== null) {
-        setSeguimiento(detalle);
-      } else {
-        setErrorSeguimiento('no se pudo cargar el seguimiento del pedido (HTTP ' + String(res.status) + ')');
-      }
+      setSeguimiento(res.status === 200 && detalle !== null ? { status: 'ok', detalle } : { status: 'error', key });
     } catch {
-      setErrorSeguimiento('no se pudo contactar la plataforma para el seguimiento del pedido');
-    } finally {
-      setCargandoSeguimiento(null);
+      setSeguimiento({ status: 'error', key });
     }
   }, []);
 
+  // El foco pasa al seguimiento recién abierto para que un lector de pantalla lo anuncie.
+  useEffect(() => {
+    if (seguimiento.status === 'ok') regionSeguimiento.current?.focus();
+  }, [seguimiento]);
+
+  const claveElegida =
+    seguimiento.status === 'ok' ? seguimiento.detalle.key : seguimiento.status === 'loading' ? seguimiento.key : null;
+  const cargandoClave = seguimiento.status === 'loading' ? seguimiento.key : null;
+
   return (
-    <section
-      className="card"
-      data-state={state.status}
-      aria-labelledby="pedidos-dpv-titulo"
-    >
-      <h3 id="pedidos-dpv-titulo">Pedidos al DPV — nodo Iglesia (piloto)</h3>
-      <p className="territory-meta" style={{ fontSize: '0.78rem' }}>
-        Qué le pide la comunidad al organismo vial y qué respondió: tablero público del
-        nodo Iglesia con el estado efectivo de cada pedido y su línea de tiempo.
-        «Sin respuesta» es un estado derivado honesto: plazo vencido, sin respuesta
-        registrada (R15).
-      </p>
+    <section className="card pedidos" data-state={state.status} aria-labelledby="pedidos-dpv-titulo">
+      <h3 id="pedidos-dpv-titulo">{P.TITULO_PEDIDOS}</h3>
+      <p className="territory-meta pedidos__texto">{P.INTRO_PEDIDOS}</p>
+
       {state.status === 'loading' && (
-        <p role="status" className="territory-meta">Cargando el tablero de pedidos del nodo Iglesia…</p>
+        <p role="status" className="territory-meta pedidos__texto">{P.MENSAJE_CARGANDO_PEDIDOS}</p>
       )}
+
       {state.status === 'error' && (
-        <p role="alert" className="territory-meta">{state.message}</p>
+        <div role="alert">
+          <p className="territory-meta pedidos__texto">{P.MENSAJE_ERROR_PEDIDOS}</p>
+          <button type="button" className="pedidos__boton" onClick={() => void cargarTablero()}>
+            {P.TEXTO_BOTON_REINTENTAR}
+          </button>
+        </div>
       )}
+
       {state.status === 'ok' && (
         <>
-          <p role="status" className="territory-meta" style={{ fontSize: '0.8rem' }}>
-            {state.tablero.cobertura}
+          <p role="status" className="pedidos__cifra">
+            {P.textoPresentados(state.tablero.presentados, state.tablero.esperados_documento)}
           </p>
-          <p className="territory-meta" style={{ fontSize: '0.7rem' }}>
-            fuente: {state.tablero.fuente}
-          </p>
+          <p className="territory-meta pedidos__texto">{P.textoCorte(state.tablero.fecha_corte)}</p>
+          <ul className="pedidos__resumen" aria-label="Pedidos según su estado">
+            {P.textosResumenPedidos(state.tablero).map((linea) => (
+              <li key={linea}>{linea}</li>
+            ))}
+          </ul>
+          <p className="territory-meta pedidos__texto">{P.NOTA_SIN_PUNTAJE}</p>
+
           {state.tablero.pedidos.length === 0 ? (
-            <p className="territory-meta" style={{ fontSize: '0.75rem' }}>
-              Sin pedidos presentados aún — 0 es un dato honesto, no un error (R15).
-            </p>
+            <p className="territory-meta pedidos__texto">{P.MENSAJE_PEDIDOS_VACIO}</p>
           ) : (
-            <table
-              aria-label="Pedidos al DPV del nodo Iglesia"
-              style={{ width: '100%', fontSize: '0.72rem', borderCollapse: 'collapse' }}
-            >
-              <thead>
-                <tr>
-                  <th scope="col" style={{ textAlign: 'left' }}>Pedido</th>
-                  <th scope="col" style={{ textAlign: 'left' }}>Fecha</th>
-                  <th scope="col" style={{ textAlign: 'left' }}>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.tablero.pedidos.map((p) => (
-                  <tr key={p.key} style={{ borderTop: '1px solid var(--color-border-hairline, #444)' }}>
-                    <td>
-                      {p.tema}
-                      <br />
-                      <span style={{ opacity: 0.75 }}>{p.bloque} · {p.destinatario}</span>
-                      <br />
-                      <button
-                        type="button"
-                        onClick={() => void verSeguimiento(p.key)}
-                        disabled={cargandoSeguimiento !== null}
-                      >
-                        {cargandoSeguimiento === p.key ? 'cargando…' : 'ver seguimiento'}
-                      </button>
-                    </td>
-                    <td>
-                      {p.fecha_presentacion}
-                      <br />
-                      <span style={{ opacity: 0.75 }}>plazo {String(p.plazo_dias)} días</span>
-                    </td>
-                    <td>
-                      {etiquetaEstadoPedido(p.estado_efectivo)}
-                      {p.respondido_en ? ' · respondido el ' + p.respondido_en : ''}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="pedidos__lista" aria-label="Pedidos a Vialidad del Valle de Iglesia">
+              {P.ordenarPedidos(state.tablero.pedidos).map((p) => (
+                <li key={p.key} className="pedidos__tarjeta">
+                  <strong>{p.tema}</strong>
+                  <span className="pedidos__texto">{P.textoDestino(p)}</span>
+                  <span className="pedidos__estado" data-estado={p.estado_efectivo}>
+                    {P.etiquetaEstadoPedidoVecino(p.estado_efectivo)}
+                  </span>
+                  <span className="pedidos__texto">
+                    {P.textoPresentadoEl(p.fecha_presentacion)} · {P.textoPlazo(p.plazo_dias)}
+                  </span>
+                  {P.textoRespondidoEl(p.respondido_en) !== null && (
+                    <span className="pedidos__texto">{P.textoRespondidoEl(p.respondido_en)}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="pedidos__boton"
+                    aria-current={claveElegida === p.key ? 'true' : undefined}
+                    onClick={() => void verSeguimiento(p.key)}
+                    disabled={cargandoClave !== null}
+                  >
+                    {cargandoClave === p.key ? P.TEXTO_BOTON_CARGANDO : P.TEXTO_BOTON_VER_SEGUIMIENTO}
+                    <span className="pedidos__solo-lectores"> de {p.tema}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-          {seguimiento !== null && (
+
+          {seguimiento.status === 'loading' && (
+            <p role="status" className="territory-meta pedidos__texto">{P.MENSAJE_CARGANDO_SEGUIMIENTO}</p>
+          )}
+          {seguimiento.status === 'no_disponible' && (
+            <p role="status" className="territory-meta pedidos__texto">{P.MENSAJE_SEGUIMIENTO_NO_DISPONIBLE}</p>
+          )}
+          {seguimiento.status === 'error' && (
+            <div role="alert">
+              <p className="territory-meta pedidos__texto">{P.MENSAJE_ERROR_SEGUIMIENTO}</p>
+              <button type="button" className="pedidos__boton" onClick={() => void verSeguimiento(seguimiento.key)}>
+                {P.TEXTO_BOTON_REINTENTAR}
+              </button>
+            </div>
+          )}
+
+          {seguimiento.status === 'ok' && (
             <div
+              ref={regionSeguimiento}
+              tabIndex={-1}
               role="region"
-              aria-label={'Seguimiento del pedido ' + seguimiento.key}
-              style={{ border: '1px solid var(--color-border-hairline, #444)', padding: '0.5rem', margin: '0.5rem 0', fontSize: '0.75rem' }}
+              aria-label={P.tituloSeguimiento(seguimiento.detalle.tema)}
+              className="pedidos__seguimiento"
             >
-              <strong>Seguimiento del pedido {seguimiento.key}</strong> — {seguimiento.tema}
-              <h4 style={{ margin: '0.4rem 0 0.2rem', fontSize: '0.78rem' }}>Línea de tiempo (derivada de los sellos, ADR-038)</h4>
-              {seguimiento.transiciones.length === 0 ? (
-                <p className="territory-meta" style={{ margin: 0 }}>
-                  Sin transiciones registradas aún — 0 es honesto (R15).
-                </p>
+              <h4>{P.tituloSeguimiento(seguimiento.detalle.tema)}</h4>
+
+              <h5>{P.TITULO_LINEA_DE_TIEMPO}</h5>
+              <p className="territory-meta pedidos__texto">{P.NOTA_LINEA_DE_TIEMPO}</p>
+              {seguimiento.detalle.transiciones.length === 0 ? (
+                <p className="territory-meta pedidos__texto">{P.TEXTO_SIN_PASOS}</p>
               ) : (
-                <ol style={{ margin: '0.15rem 0 0.5rem', paddingLeft: '1.2rem' }}>
-                  {seguimiento.transiciones.map((t, i) => (
-                    <li key={t.occurred_at + '-' + String(i)}>
-                      {etiquetaEstadoPedido(t.estado_nuevo)} — {t.occurred_at}
-                    </li>
+                <ol className="pedidos__pasos">
+                  {seguimiento.detalle.transiciones.map((t, i) => (
+                    <li key={t.occurred_at + '-' + String(i)}>{P.textoPaso(t.estado_nuevo, t.occurred_at)}</li>
                   ))}
                 </ol>
               )}
-              <h4 style={{ margin: '0.2rem 0', fontSize: '0.78rem' }}>Evidencia vecinal</h4>
-              {seguimiento.evidencia.length === 0 ? (
-                <p className="territory-meta" style={{ margin: 0 }}>
-                  Sin evidencia vecinal asociada — 0 es honesto (R15).
-                </p>
+
+              <h5>{P.TITULO_EVIDENCIA}</h5>
+              {seguimiento.detalle.evidencia.length === 0 ? (
+                <p className="territory-meta pedidos__texto">{P.TEXTO_SIN_EVIDENCIA}</p>
               ) : (
-                <ul style={{ margin: '0.15rem 0', paddingLeft: '1.2rem' }}>
-                  {seguimiento.evidencia.map((e) => (
-                    <li key={e.cluster_key}>
-                      {e.titulo ?? e.cluster_key} — estado {e.estado ?? 'sin dato'}
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <p className="pedidos__texto">{P.textoEvidenciaCantidad(seguimiento.detalle.evidencia.length)}</p>
+                  <ul className="pedidos__pasos">
+                    {seguimiento.detalle.evidencia.map((e, i) => (
+                      <li key={e.cluster_key + '-' + String(i)}>{P.textoTituloEvidencia(e.titulo)}</li>
+                    ))}
+                  </ul>
+                </>
               )}
-              {seguimiento.nota_respuesta !== null && seguimiento.nota_respuesta !== '' && (
-                <p className="territory-meta" style={{ margin: '0.3rem 0 0' }}>
-                  Nota de la respuesta: {seguimiento.nota_respuesta}
-                </p>
+
+              {seguimiento.detalle.nota_respuesta !== null && seguimiento.detalle.nota_respuesta !== '' && (
+                <p className="pedidos__texto">Lo que respondió Vialidad: {seguimiento.detalle.nota_respuesta}</p>
               )}
             </div>
-          )}
-          {errorSeguimiento !== null && (
-            <p role="alert" aria-live="polite" className="territory-meta" style={{ fontSize: '0.75rem' }}>
-              {errorSeguimiento}
-            </p>
           )}
         </>
       )}
