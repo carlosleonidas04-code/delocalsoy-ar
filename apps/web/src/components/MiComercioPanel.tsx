@@ -8,9 +8,11 @@
  * Sesión: fuera de SesionProvider (como ComercioRelayForm) → lee el token
  * de CLAVE_TOKEN_SESION; sin token ofrece el ingreso transversal (F1).
  * Reglas: R5 (error con reintento), R15 (vacío y recorte declarados),
- * canal de una sola vía declarado en pantalla.
+ * canal de una sola vía declarado en pantalla (MK-4a; mensajería bidireccional
+ * y WhatsApp opt-in quedan sujetos a decisión DH / ADR-027 antes de implementarse).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { Package } from 'lucide-react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { TEXTO_BOTON_INGRESAR } from '../lib/ingresoCuenta';
 import { IngresarCuenta } from './IngresarCuenta';
@@ -47,7 +49,9 @@ function leerToken(): string | null {
 }
 
 export function MiComercioPanel() {
-  const [estado, setEstado] = useState<Estado>(() => (leerToken() === null ? { tipo: 'sin_sesion' } : { tipo: 'cargando' }));
+  const [estado, setEstado] = useState<Estado>(() =>
+    leerToken() === null ? { tipo: 'sin_sesion' } : { tipo: 'cargando' }
+  );
   const [ingresando, setIngresando] = useState(false);
 
   const cargar = useCallback(async () => {
@@ -57,11 +61,18 @@ export function MiComercioPanel() {
     }
     setEstado({ tipo: 'cargando' });
     try {
-      const bandejas = await cargarBandejas({ transporte: (ruta, init) => fetch(ruta, init), token: leerToken });
+      const bandejas = await cargarBandejas({
+        transporte: (ruta, init) => fetch(ruta, init),
+        token: leerToken,
+      });
       setEstado({ tipo: 'ok', bandejas });
     } catch (err) {
       const codigo = err instanceof ErrorMiComercio ? err.codigo : 'servidor';
-      setEstado(codigo === 'sin_sesion' ? { tipo: 'sin_sesion' } : { tipo: 'error', texto: mensajeErrorMiComercio(codigo) });
+      setEstado(
+        codigo === 'sin_sesion'
+          ? { tipo: 'sin_sesion' }
+          : { tipo: 'error', texto: mensajeErrorMiComercio(codigo) }
+      );
     }
   }, []);
 
@@ -71,14 +82,44 @@ export function MiComercioPanel() {
 
   return (
     <section className="vitrina-comercios" aria-labelledby="mi-comercio-titulo">
-      <h3 id="mi-comercio-titulo">{TITULO_MI_COMERCIO}</h3>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '0.5rem',
+        }}
+      >
+        <h3 id="mi-comercio-titulo" style={{ margin: 0 }}>
+          {TITULO_MI_COMERCIO}
+        </h3>
+        <a
+          href="#productos-comercio"
+          className="vitrina-comercios__boton"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.375rem',
+            textDecoration: 'none',
+          }}
+        >
+          <Package size={15} aria-hidden="true" />
+          <span>Preparar productos (borrador local)</span>
+        </a>
+      </div>
       <p className="vitrina-comercios__nota">{INTRO_MI_COMERCIO}</p>
       <p className="vitrina-comercios__nota">{TEXTO_CANAL_UNA_VIA}</p>
-
       {estado.tipo === 'sin_sesion' && !ingresando && (
         <>
-          <p role="status" className="vitrina-comercios__nota">{TEXTO_SIN_SESION_BANDEJA}</p>
-          <button type="button" className="vitrina-comercios__boton" onClick={() => setIngresando(true)}>
+          <p role="status" className="vitrina-comercios__nota">
+            {TEXTO_SIN_SESION_BANDEJA}
+          </p>
+          <button
+            type="button"
+            className="vitrina-comercios__boton"
+            onClick={() => setIngresando(true)}
+          >
             {TEXTO_BOTON_INGRESAR}
           </button>
         </>
@@ -92,22 +133,26 @@ export function MiComercioPanel() {
           onCancelar={() => setIngresando(false)}
         />
       )}
-
-      {estado.tipo === 'cargando' && <p role="status" className="vitrina-comercios__nota">{TEXTO_CARGANDO}</p>}
-
+      {estado.tipo === 'cargando' && (
+        <p role="status" className="vitrina-comercios__nota">
+          {TEXTO_CARGANDO}
+        </p>
+      )}
       {estado.tipo === 'error' && (
         <p role="alert" className="vitrina-comercios__nota">
           {estado.texto}{' '}
-          <button type="button" className="vitrina-comercios__boton" onClick={() => void cargar()}>
+          <button
+            type="button"
+            className="vitrina-comercios__boton"
+            onClick={() => void cargar()}
+          >
             {TEXTO_BOTON_REINTENTAR}
           </button>
         </p>
       )}
-
       {estado.tipo === 'ok' && estado.bandejas.length === 0 && (
         <p className="vitrina-comercios__nota">{TEXTO_SIN_COMERCIOS}</p>
       )}
-
       {estado.tipo === 'ok' &&
         estado.bandejas.map((b) => (
           <article key={b.comercioId} aria-labelledby={'mi-comercio-' + b.comercioId}>
@@ -120,7 +165,9 @@ export function MiComercioPanel() {
                 {b.mensajes.map((m) => (
                   <li key={m.id}>
                     <p>{m.texto}</p>
-                    <p className="vitrina-comercios__nota">Recibido: {formatearFecha(m.fecha)}</p>
+                    <p className="vitrina-comercios__nota">
+                      Recibido: {formatearFecha(m.fecha)}
+                    </p>
                   </li>
                 ))}
               </ul>

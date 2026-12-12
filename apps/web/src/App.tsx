@@ -276,6 +276,11 @@ const MontajePlataforma = lazy(() =>
     default: m.MontajePlataforma,
   })),
 );
+const ProductosOfrecidosPanel = lazy(() =>
+  import('./components/ProductosOfrecidosPanel').then((m) => ({
+    default: m.ProductosOfrecidosPanel,
+  })),
+);
 
 // Refactor /lab (PR-1): los 22 modulos de laboratorio cargan por demanda via
 // React.lazy — el chunk inicial del ciudadano deja de arrastrar ~800 KB de lab.
@@ -1698,6 +1703,13 @@ export function App() {
             DataSource (ADR-029), multinodo desde día 1 (decisión DH) */}
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
           <ComerciosPanel dataSource={defaultDataSource} />
+        )}
+
+        {/* 6d-bis. Panel independiente de gestión de productos ofrecidos para el comerciante
+            (regla M0: 1 lazy import + 1 montaje bajo Más, 0 bytes en chunk inicial;
+            sujeto a ratificación expresa DH y R15 explícito hasta montar ruta de servidor). */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <ProductosOfrecidosPanel dataSource={defaultDataSource} />
         )}
 
         {/* 6e. Vista del nodo Capital (NCAP-FE #163, cascada NODO-CAPITAL ratificada DH
