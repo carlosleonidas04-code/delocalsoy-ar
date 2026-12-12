@@ -29,14 +29,14 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #070604;
+    background: var(--bg-canvas);
     color: var(--ink);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 16px;
     line-height: 1.5;
   }
   a:focus-visible, button:focus-visible, summary:focus-visible {
-    outline: 3px solid #FFC72C;
+    outline: 3px solid var(--accent-primary);
     outline-offset: 2px;
   }
   .artboard {
@@ -66,7 +66,7 @@
     gap: 10px;
     padding: 6px 10px;
     border-radius: 12px;
-    background: #0D0B08;
+    background: var(--bg-canvas);
     border: 1px solid var(--border-strong);
     text-decoration: none;
     min-height: 54px;
@@ -84,7 +84,7 @@
   .brand-lockup .sep {
     width: 1px;
     height: 34px;
-    background: #332C22;
+    background: var(--border-default);
     display: inline-block;
   }
   .brand-lockup img.logo-iso {
@@ -176,10 +176,8 @@
   .tree-header {
     padding: 6px 10px;
     border-bottom: 1px solid var(--border-default);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--ink-secondary);
     display: flex;
     align-items: center;
@@ -283,23 +281,23 @@
     align-items: center;
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     border: 1px solid transparent;
     width: fit-content;
   }
   .chip-verificado {
-    color: #4ADE80;
+    color: var(--green);
     background: rgba(74, 222, 128, 0.14);
     border-color: rgba(74, 222, 128, 0.42);
   }
   .chip-publicado {
-    color: #75AADB;
+    color: var(--celeste);
     background: rgba(117, 170, 219, 0.14);
     border-color: rgba(117, 170, 219, 0.42);
   }
   .chip-pendiente {
-    color: #F2A71B;
+    color: var(--amber);
     background: rgba(242, 167, 27, 0.14);
     border-color: rgba(242, 167, 27, 0.42);
   }
@@ -336,29 +334,35 @@
   }
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .summary-tile {
     background: var(--bg-inset);
     border: 1px solid var(--border-default);
     border-radius: 10px;
-    padding: 8px;
-    font-size: 12px;
+    padding: 10px 8px;
+    font-size: 14px;
   }
   .summary-tile .k {
     display: block;
     color: var(--ink-muted);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 14px;
+    line-height: 1.3;
   }
   .summary-tile .v {
     display: block;
     color: var(--ink);
+    font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     margin-top: 2px;
+    line-height: 1.3;
+  }
+  .source-note {
+    font-size: 14px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
   }
   .bottom-nav {
     position: sticky;
@@ -433,10 +437,10 @@
       <section class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <span class="chip chip-publicado">Atlas Lab por nodo · M-ANDES</span>
-          <a class="btn-secondary" href="Mas.dc.html" style="min-height:36px;padding:6px 10px;font-size:13px">‹ Más</a>
+          <a class="btn-secondary" href="Mas.dc.html">‹ Más</a>
         </div>
         <h1>Laboratorio en Valle de Iglesia</h1>
-        <p>Subnodo activo: <strong style="color:#FFC72C">Las Flores</strong>. Todos los módulos comparten el nodo sin perder contexto ni usar relleno sintético (R15).</p>
+        <p>Subnodo activo: <strong style="color:var(--accent-primary)">Las Flores</strong>. Todos los módulos comparten el nodo sin perder contexto ni usar relleno sintético (R15).</p>
         <div class="filter-row" role="group" aria-label="Cambiar nodo dentro del Atlas">
           <button type="button" class="filter-btn" aria-pressed="false">Capital</button>
           <button type="button" class="filter-btn" aria-pressed="false">Caucete</button>
@@ -444,11 +448,11 @@
         </div>
         <div class="summary-grid" aria-label="Resumen contextual del nodo activo">
           <div class="summary-tile">
-            <span class="k">Riesgos y cuenca</span>
+            <span class="k">Riesgos</span>
             <span class="v">Zonda · Jáchal</span>
           </div>
           <div class="summary-tile">
-            <span class="k">Privacidad GIS</span>
+            <span class="k">Privacidad</span>
             <span class="v">k = 5 estricto</span>
           </div>
           <div class="summary-tile">
@@ -459,51 +463,51 @@
       </section>
 
       <section class="card">
-        <h2>4 ejes prioritarios del nodo</h2>
+        <h2>Ejes temáticos del nodo</h2>
 
         <article class="card-accent">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h3>1. Agua, Riesgos y Clima</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>Agua, Riesgos y Clima</h3>
             <span class="chip chip-pendiente">En foco</span>
           </div>
           <p>Cuenca Río Jáchal · Corredor Zonda Z1/Z4 y frente aluvional sin datos locales inventados.</p>
-          <span style="font-size:12px;color:#B8AFA0;font-variant-numeric:tabular-nums">Estado hidrológico: null hasta ingesta acreditada · SMN / INA</span>
+          <p class="source-note">Estado hidrológico: null hasta ingesta acreditada · SMN / INA</p>
         </article>
 
         <article class="card-elevated">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h3>2. GIS, Donut y Disciplinas</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>GIS, Donut y Disciplinas</h3>
             <span class="chip chip-verificado">k ≥ 5 activo</span>
           </div>
           <p>Celdas con n &lt; 5 puntos en Las Flores se resguardan bajo privacidad k-anónima; cero promedios ficticios.</p>
         </article>
 
         <article class="card-elevated">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h3>3. Street View T0 → T1</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>Street View T0 → T1</h3>
             <span class="chip chip-publicado">Campo público</span>
           </div>
           <p>Contraste histórico de veredas y cruces viales en Las Flores sin puntuación estética ni captura de personas.</p>
         </article>
 
         <article class="card-elevated">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h3>4. Rutas, Achango e Identidad</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>Rutas, Achango e Identidad</h3>
             <span class="chip chip-pendiente">Resguardo ADR-036</span>
           </div>
-          <p>Polilínea de referencia con coordenadas BAHRA protegidas + sistema dual Negro Cálido / Claro sin blancos puros.</p>
+          <p>Polilínea de referencia con coordenadas BAHRA protegidas + sistema dual Negro Cálido / Claro.</p>
         </article>
       </section>
 
       <section class="card">
         <h2>Territorio, Vialidad y Comunidad</h2>
         <div class="card-elevated">
-          <strong style="color:#F5F1E8">Corredor Norte RN 150 y Agua Negra</strong>
-          <p>Separa fase oficial declarada vs evidencia física (`no_construido`).</p>
+          <strong style="color:var(--ink)">Corredor Norte RN 150 y Agua Negra</strong>
+          <p>Separa fase oficial declarada vs evidencia física (no construido).</p>
         </div>
         <div class="card-elevated">
-          <strong style="color:#F5F1E8">Autodiagnóstico Procomún y Relevamiento 4D</strong>
-          <p>7 compromisos verificables y ficha «No lo sé» válida en formato texto plano sin PII.</p>
+          <strong style="color:var(--ink)">Autodiagnóstico Procomún y Relevamiento 4D</strong>
+          <p>Compromisos verificables y ficha «No lo sé» válida en formato texto plano sin PII.</p>
         </div>
         <a class="btn-primary" href="Expediente.dc.html">Abrir expediente de Valle de Iglesia</a>
       </section>
