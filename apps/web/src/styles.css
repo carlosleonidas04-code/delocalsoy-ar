@@ -3061,6 +3061,106 @@ code {
   white-space: nowrap;
 }
 
+/* Fase 5 (#968): Más › Cuidados (lectura pública). Solo tokens existentes;
+   texto mínimo 0.875 rem; controles de 44 px; el estado se distingue por
+   palabra y por borde, nunca solo por color. */
+.cuidados__texto {
+  font-size: 0.875rem;
+  margin: 0.25rem 0;
+}
+
+.cuidados__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.cuidados__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.cuidados__campo select {
+  min-height: var(--touch-target-min);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+}
+
+.cuidados__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.cuidados__lista {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40rem) {
+  .cuidados__lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cuidados__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.cuidados__estado {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+}
+
+.cuidados__estado[data-estado='saturada'] {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.cuidados__estado[data-estado='pausada'] {
+  border-style: dashed;
+}
+
+.cuidados__cifra {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.cuidados__resumen {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
 /* REF-R7 (#640, épica REF #633): lectura del mapa en texto + fuente por capa.
    Solo tokens REF-R2; touch targets 44 px; texto mínimo 0.875 rem (regla
    REF-R4); sin hex nuevos (paleta accesible). */
