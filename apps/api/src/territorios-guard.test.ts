@@ -5,8 +5,22 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // construye, pero toda query falla → el guard responde ANTES de tocar la base,
 // así que el 401 es verificable sin PostGIS (aislamiento por archivo, patrón de
 // health.test.ts).
+const ENV_PREVIA: Record<string, string | undefined> = {
+  DATABASE_URL: process.env.DATABASE_URL,
+  TERRITORIOS_API_KEY: process.env.TERRITORIOS_API_KEY,
+};
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 process.env.TERRITORIOS_API_KEY = 'test-key-guard-t1';
+// Fix #949 (cont. de #976): restaurar el env al terminar la suite — mismo
+// patrón de health.test.ts. Con isolate:true vitest reinicia el registro de
+// módulos por archivo pero NO process.env del worker: sin restauración, la
+// suite siguiente construye un PrismaClient muerto (localhost:9) y falla.
+afterAll(() => {
+  for (const [k, v] of Object.entries(ENV_PREVIA)) {
+    if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
+    else process.env[k] = v;
+  }
+});
 
 const { createApp } = await import('./app.js');
 
