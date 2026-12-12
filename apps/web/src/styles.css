@@ -2751,6 +2751,102 @@ code {
   white-space: nowrap;
 }
 
+/* Rediseño del territorio, slice 3b: ficha de lugar (patrimonio).
+   Solo tokens existentes; texto mínimo 0.875 rem; botones y campos de 44 px. */
+.lugares__texto {
+  font-size: 0.875rem;
+  margin: 0.25rem 0;
+}
+
+.lugares__nodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.lugares__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.lugares__boton[aria-pressed='true'] {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.lugares__lista {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.lugares__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+
+.lugares__ficha {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.lugares__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.lugares__campo input,
+.lugares__campo select,
+.lugares__campo textarea {
+  min-height: var(--touch-target-min);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+}
+
+.lugares__grupo {
+  border: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.lugares__casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target-min);
+}
+
+.lugares__solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* REF-R7 (#640, épica REF #633): lectura del mapa en texto + fuente por capa.
    Solo tokens REF-R2; touch targets 44 px; texto mínimo 0.875 rem (regla
    REF-R4); sin hex nuevos (paleta accesible). */
