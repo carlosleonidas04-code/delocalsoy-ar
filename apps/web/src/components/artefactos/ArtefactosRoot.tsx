@@ -49,6 +49,7 @@
  * (RATE_LIMIT_POR_ROL de sesion.ts: 10/100/500 req/min).
  */
 import { useEffect, useState, type FormEvent } from 'react';
+import { GestionPedidosDPV } from './GestionPedidosDPV';
 import { SesionProvider, useSesion } from './SesionProvider';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from '../../lib/sesion';
 import A1VecinoCiudadano from './A1VecinoCiudadano';
@@ -203,6 +204,7 @@ export function ArtefactosRoot() {
         <A1VecinoCiudadano />
         <A2Comerciante />
         <A3GestorAdmin />
+        <GestionPedidosDPV />
         <A4AuditorDatosAbiertos />
       </section>
     </SesionProvider>
