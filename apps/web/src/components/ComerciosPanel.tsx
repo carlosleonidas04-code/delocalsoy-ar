@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
+import { ReclamarTitularidad } from './ReclamarTitularidad';
+import { MiComercioPanel } from './MiComercioPanel';
+import { puedeEnviarRelay } from '../lib/comercioRelay';
 import {
   esOrigenSintetico,
   type ComercioHistorialEntrada,
@@ -196,6 +199,9 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
         {!esOrigenSintetico(c) && (
           <ComercioRelayForm comercioId={c.id} nombre={c.titulo} titularidadEstado={c.titularidad_estado} />
         )}
+        {!esOrigenSintetico(c) && !puedeEnviarRelay(c.titularidad_estado) && (
+          <ReclamarTitularidad comercioId={c.id} nombre={c.titulo} />
+        )}
       </li>
     );
   };
@@ -279,6 +285,7 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
 
       {/* Ofertas leen el catálogo real: no se mezclan con la demostración sintética (R15). */}
       {dataSource.mode !== 'synthetic' && <OfertasPanel />}
+      {dataSource.mode !== 'synthetic' && <MiComercioPanel />}
     </section>
   );
 }
