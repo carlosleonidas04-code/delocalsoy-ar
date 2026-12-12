@@ -3215,6 +3215,16 @@ code {
   font-size: 0.875rem;
 }
 
+/* Fase 4 (#967): campo de la consulta con persona responsable (textarea). */
+.preguntar-destino textarea {
+  width: 100%;
+  max-width: 30rem;
+  min-height: 6rem;
+  margin-top: 0.25rem;
+  font: inherit;
+  font-size: 1rem;
+}
+
 .preguntar-destino__boton {
   min-height: var(--touch-target-min);
   min-width: var(--touch-target-min);
