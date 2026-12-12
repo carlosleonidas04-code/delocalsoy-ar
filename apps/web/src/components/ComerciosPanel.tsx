@@ -27,6 +27,7 @@ import {
   fechaCortaVecino,
   textoCantidadComercios,
 } from '../lib/comerciosVitrinaTexto';
+import { OfertasPanel } from './OfertasPanel';
 
 /**
  * Mercado de Proximidad — vitrina de comercios (MARKET-CAP MK-1 #243;
@@ -275,6 +276,9 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
           )}
         </>
       )}
+
+      {/* Ofertas leen el catálogo real: no se mezclan con la demostración sintética (R15). */}
+      {dataSource.mode !== 'synthetic' && <OfertasPanel />}
     </section>
   );
 }
