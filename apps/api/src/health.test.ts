@@ -98,5 +98,5 @@ describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => 
         await res.arrayBuffer();
       }
     }
-  });
+  }, 60000); // el barrido son ~246 ops sobre el server sin base: 5s default se queda corto bajo carga paralela
 });
