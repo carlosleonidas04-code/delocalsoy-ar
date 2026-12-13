@@ -77,7 +77,8 @@ describe.skipIf(!dbUp)('Asistente — respuestas con grounding (M8-S3 — #525, 
   let consultaAbstencionId = '';
 
   it('preparación: fuente autorizada versionada (ancla del grounding)', async () => {
-    const res = await fetch(base + '/api/fuentes', {
+    // Ruta RAG única (ADR-080, separación ADR-085 de #1000): el catálogo vive en /api/asistente/fuentes.
+    const res = await fetch(base + '/api/asistente/fuentes', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'caucete', dominio: 'documentos_institucionales', titulo: 'Reglamento del fondo de horas del nodo ' + ts, descripcion: 'Documento institucional que autoriza las respuestas del asistente sobre el fondo de horas con citas visibles.', version: 1 }),

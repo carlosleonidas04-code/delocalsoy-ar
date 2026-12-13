@@ -208,8 +208,9 @@ describe.skipIf(!dbUp)('Mesas redactoras — E2E (M7-S3 — #520, épica #459)',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'capital', titulo: 'Mesa cerrada de prueba de convocatoria', descripcion: 'Mesa alternativa para verificar el cierre de convocatoria tras el sorteo verificado.', cupos: 2, cupos_por_estrato: { vecino: 2 }, semilla_publica: SEMILLA + '-cerrada' }),
     });
-    expect(res.status).toBe(201);
-    const mesa2 = ((await res.json()) as any).data.mesa_id;
+    const rawMesa2 = await res.text();
+    expect(res.status, 'diagnóstico temporal (m7-s3:211): body=' + rawMesa2).toBe(201);
+    const mesa2 = (JSON.parse(rawMesa2) as any).data.mesa_id;
     await fetch(base + '/api/participacion/mesas/' + mesa2 + '/postulaciones', {
       method: 'POST',
       headers: auth(1),
@@ -231,7 +232,7 @@ describe.skipIf(!dbUp)('Mesas redactoras — E2E (M7-S3 — #520, épica #459)',
 
   it('sellos de mesas sin PII (ids, nodo, cupos, algoritmo)', async () => {
     const sellos = await prisma.events_raw.findMany({ where: { type: { startsWith: 'participacion.mesa' } } });
-    expect(sellos.length).toBeGreaterThanOrEqual(4);
+    expect(sellos.length, 'diagnóstico temporal (sellos): tipos=' + JSON.stringify(sellos.map((s: any) => s.type))).toBeGreaterThanOrEqual(4);
     for (const s of sellos) {
       const payload = JSON.stringify(s.payload);
       expect(payload).not.toContain('@test.local');

@@ -112,13 +112,15 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
     expect(JSON.stringify(body)).not.toContain('juan.perez@mail.com');
   });
 
-  it('versión nueva menor o igual → 409 (las superadas quedan stale, jamás se reescriben)', async () => {
+  it('versión menor que la vigente → 400 por contrato (min 2); el 409 server se acredita con el reintento de la v2', async () => {
     const res = await fetch(base + '/api/asistente/fuentes/' + fuenteId + '/versiones', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ version: 1, nota_cambio: 'Intento de reescribir la versión vigente, debe rechazarse.' }),
     });
-    expect(res.status).toBe(409);
+    // FuenteVersionNuevaSchema exige version >= 2: el contrato rechaza ANTES
+    // del chequeo server-side de "mayor que la vigente" (409, prueba siguiente).
+    expect(res.status).toBe(400);
   });
 
   it('versión nueva mayor: la anterior queda stale=true VISIBLE', async () => {
@@ -138,6 +140,13 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
     expect(v1.stale).toBe(true);
     const v2 = (fila.versiones as any[]).find((v) => v.version === 2);
     expect(v2.stale).toBe(false);
+
+    const reintento = await fetch(base + '/api/asistente/fuentes/' + fuenteId + '/versiones', {
+      method: 'POST',
+      headers: auth(0),
+      body: JSON.stringify({ version: 2, nota_cambio: 'Reintento de la versión vigente: debe rechazarse (las superadas quedan stale, jamás se reescriben).' }),
+    });
+    expect(reintento.status).toBe(409);
   });
 
   it('GET público honesto: regla y cautela visibles, sin hashes ni @test.local; gate M9-S4', async () => {

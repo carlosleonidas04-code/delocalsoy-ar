@@ -475,7 +475,7 @@ app.use('/api/participacion', participacionRouter);
 app.use('/api/asistente', asistenteRouter);
 app.use('/api/asistente', fuentesAutorizadasRouter); // M8-S2: catálogo RAG (ADR-080) — antes pisaba /api/fuentes; separación ADR-085 (DH 13/12)
 app.use('/api/asistente', respuestasRouter); // M8-S3: /consultas y /consultas/:id/respuestas (ADR-079)
-app.use('/api/alertas', alertasRouter);
+app.use('/api', alertasRouter); // M8-S4: el router ya declara /alertas… — el doble prefijo dejaba las rutas en /api/alertas/alertas (404). Patrón del arreglo de fuentes (#1000).
 app.use('/api/lectura-facil', lecturaFacilRouter);
 
   // Riesgo #57 (ADR-028): la ruta legada /health fue retirada — sin consumidores

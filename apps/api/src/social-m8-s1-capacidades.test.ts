@@ -105,8 +105,9 @@ describe.skipIf(!dbUp)('Asistente — capacidades con activación asamblearia (M
       body: JSON.stringify({ nodo_key: 'caucete', modulo_capacidad: 'rag_consultas', descripcion: DESCRIPCION, mandato_asambleario: { resolucion_numero: MANDATO } }),
     });
     expect(res.status).toBe(201);
-    capacidadId = ((await res.json()) as any).data.capacidad_id;
-    expect(((await res.json()) as any).data.estado).toBe('activa');
+    const alta = (await res.json()) as any;
+    capacidadId = alta.data.capacidad_id;
+    expect(alta.data.estado).toBe('activa');
 
     const dup = await fetch(base + '/api/asistente/capacidades', {
       method: 'POST',

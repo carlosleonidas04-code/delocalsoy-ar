@@ -214,7 +214,7 @@ describe.skipIf(!dbUp)('Urna auditable — decisiones de ratificación (M7-S4 �
 
   it('sellos de urna sin PII (solo decision_id)', async () => {
     const sellos = await prisma.events_raw.findMany({ where: { type: { startsWith: 'participacion.decision' } } });
-    expect(sellos.length).toBeGreaterThanOrEqual(3);
+    expect(sellos.length, 'diagnóstico temporal (sellos urna): tipos=' + JSON.stringify(sellos.map((s: any) => s.type))).toBeGreaterThanOrEqual(3);
     for (const s of sellos) {
       const payload = JSON.stringify(s.payload);
       expect(payload).not.toContain('@test.local');
