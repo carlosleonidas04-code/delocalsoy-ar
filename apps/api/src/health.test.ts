@@ -35,8 +35,12 @@ afterAll(() => {
 // escenario sin base (toda query rechaza → dbConnected false → degraded;
 // rutas de datos → 500), con rechazo instantáneo y determinista (R5).
 const rechaza = () => Promise.reject(new Error('mock: sin base (barrido del contrato R5)'));
-const clienteSinBase = new Proxy({}, {
+const tablaSinBase = new Proxy(() => rechaza(), {
   get: (_t, prop) => (prop === 'then' ? undefined : rechaza),
+  apply: () => rechaza(),
+});
+const clienteSinBase = new Proxy({}, {
+  get: (_t, prop) => (prop === 'then' ? undefined : tablaSinBase),
 });
 vi.mock('@delocalsoy/db', () => ({ prisma: clienteSinBase }));
 vi.mock('./lib/prisma.js', () => ({ default: clienteSinBase }));
@@ -112,17 +116,25 @@ describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => 
       }
     }
     const LOTE = 25;
+    const colgados: string[] = [];
     for (let i = 0; i < pares.length; i += LOTE) {
       const lote = pares.slice(i, i + LOTE);
       const resultados = await Promise.all(
         lote.map(async ({ path, method }) => {
-          const res = await fetch(base + path, {
-            method: method.toUpperCase(),
-            headers: { 'content-type': 'application/json' },
-            body: method === 'get' ? undefined : '{}',
-          });
-          await res.arrayBuffer();
-          return { path, method, status: res.status };
+          let res: Response | null = null;
+          try {
+            res = await fetch(base + path, {
+              method: method.toUpperCase(),
+              headers: { 'content-type': 'application/json' },
+              body: method === 'get' ? undefined : '{}',
+              signal: AbortSignal.timeout(5000), // un request colgado no bloquea el barrido
+            });
+            await res.arrayBuffer();
+          } catch {
+            colgados.push(method.toUpperCase() + ' ' + path);
+            return { path, method, status: 0 };
+          }
+          return { path, method, status: res?.status ?? 0 };
         }),
       );
       for (const r of resultados) {
@@ -132,5 +144,8 @@ describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => 
         ).not.toBe(404);
       }
     }
+    // Un request sin respuesta en 5s es un defecto real (colgado, no 404):
+    // se denuncia con el listado completo para poder diagnosticarlo.
+    expect(colgados, 'paths sin respuesta en 5s: ' + colgados.join(' | ')).toEqual([]);
   }, 60000);
 });
