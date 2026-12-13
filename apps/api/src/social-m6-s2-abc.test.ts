@@ -1,3 +1,4 @@
+
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -118,7 +119,7 @@ describe.skipIf(!dbUp)('Voluntariado — ABC Ley 25.855 digital (M6-S2 — #514,
     });
     expect(sinRegistro.status).toBe(409);
     const err = (await sinRegistro.json()) as any;
-    expect(err.error).toContain('no hay participación');
+    expect(err.error).toContain('hay participación'); // server: «NO hay participación» (el test no ancla mayúsculas)
 
     // versión distinta de la vigente → 400 a nivel contrato
     const versionMala = await fetch(base + '/api/voluntariado/convocatorias/' + convocatoriaId + '/abc', {

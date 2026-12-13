@@ -1,4 +1,5 @@
 
+
 # Matriz de autorización — RFC-006 (#577, épica #531)
 
 > Espejo humano de `apps/api/src/lib/autorizacion.ts`. El diente anti-drift
@@ -133,3 +134,5 @@
 **M8-S4 #526 (ADR-078):** suma el dominio `alertas.ts` con `POST /api/alertas` con `requireJwt` (registrar señal de vacío de la RED — jamás de personas: compuerta anti-PII con rechazo sin eco; sello `alertas.registrada`), `PATCH /alertas/:id/estado` con `requireJwt` (atender o descartar CON ACTA exigida en contrato: resolución numerada + resumen ≥20 visible; SOLO quien registró 403; transición única 409; sello `alertas.estado`) y `GET /alertas` PÚBLICO sin sesión (señales con acta visible, resumen de la RED sin datos de personas, referencia a métricas solo vía agregados k≥5 — C13/ADR-069; gate M9-S4). La IA NUNCA decide sobre personas (ni matching, ni adjudicaciones, ni saldos) y no delibera ni modera (M7): toda transición es HUMANA y deja acta visible.
 
 **M8-S5 #527 (ADR-078/081):** suma el dominio `lecturaFacil.ts` con `POST /api/lectura-facil/adaptaciones` con `requireJwt` (publicar adaptación a lectura fácil — accesibilidad cognitiva, C3 protocolo LIC-02 / WCAG 2.2 AA — con REFERENCIA al contenido autorizado, jamás copia C15; sello `lectura_facil.adaptacion_publicada`), `POST /evaluaciones` con `requireJwt` (evaluación semestral ANTI-ADVERSARIAL POR MÓDULO: anexo OWASP LLM Top 10 visible ECO-10; `alto_riesgo_eu_ai_act: z.literal(false)` en contrato — declarar alto riesgo RECHAZA la evaluación, evitado por construcción ADR-080; monitoreo semestral de 5953-D-2026 declarado; una por periodo+módulo 409; sello `lectura_facil.evaluacion_antiadversarial`) y `GET /` PÚBLICO sin sesión (adaptaciones y evaluaciones visibles con cobertura honesta; gate M9-S4).
+
+**ADR-085 (DH 13/12/2026):** el dominio `fuentes.ts` vuelve a ser SOLO el catálogo espacial NODO-CAU R2 + pipeline de procedencia + ficha VIG-010 (6 rutas, `requireRole('admin')` en escrituras). El catálogo RAG de `fuentesAutorizadas.ts` (M8-S2 #524, ADR-080) se separa a su propio archivo de ruta, montado en `/api/asistente`: `POST /api/asistente/fuentes` y `POST /api/asistente/fuentes/:id/versiones` con `requireJwt` (cualquier rol autenticado) y `GET /api/asistente/fuentes` PÚBLICO sin sesión (3 rutas / 3 jwtRefs, sin roles). El diente `obje-rfc006-autorizacion.test.ts` contrasta ambos archivos contra esta matriz.
