@@ -718,7 +718,7 @@ router.get('/participaciones', async (_req: Request, res: Response) => {
       data: {
         por_nodo: datos,
         regla: 'M6-S4 #516: participaciones con doble aceptación (la organización acepta la postulación y la persona confirma) y evaluación BILATERAL (una por rol). ADR-046/071: el trabajo comunitario NO sustituye empleo (Ley 25.855) y no reemplaza responsabilidades del Estado.',
-        cautela: 'k-anonimato ≥5 (ADR-069): con menos de 5 participantes distintos los agregados son null con insuficiente_datos — JAMÁS 0 fabricado. Sin filas por persona (Ley 25.326/ECO-1). Las listas de espera permanecen VISIBLES: el voluntariado no tapa la demanda insatisfecha (C13). Nazaret: personas cuidadas o con discapacidad pueden ser voluntarias CON APOYOS declarados, sin datos de salud (C19/ADR-027).',
+        cautela: 'k-anonimato ≥5 (ADR-069): con menos de 5 participantes distintos los agregados son null con insuficiente_datos — JAMÁS 0 fabricado. Sin filas por persona (Ley 25.326/ECO-1). Las listas de espera permanecen VISIBLES: el voluntariado no tapa la demanda insatisfecha (C13); el trabajo comunitario NO sustituye empleo (Ley 25.855/ADR-046). Nazaret: personas cuidadas o con discapacidad pueden ser voluntarias CON APOYOS declarados, sin datos de salud (C19/ADR-027).',
       },
     });
   } catch (error) {
