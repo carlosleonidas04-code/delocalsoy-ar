@@ -1,3 +1,4 @@
+
 # Matriz de autorización — RFC-006 (#577, épica #531)
 
 > Espejo humano de `apps/api/src/lib/autorizacion.ts`. El diente anti-drift
@@ -20,47 +21,72 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (35 archivos de ruta)
+## Matriz (54 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
 | `activos.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `actoresSociales.ts` | 3 | `requireJwt` | — |
+| `alertas.ts` | 3 | `requireJwt` | — |
 | `amenazas.ts` | 2 | público | — |
 | `apoyoLaboral.ts` | 5 | `requireJwt` | — |
+| `asistente.ts` | 4 | `requireJwt` | — |
 | `atlas.ts` | 1 | público | — |
 | `auth.ts` | 4 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `comision.ts` | 6 | `requireJwt` | — |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
+| `conexiones.ts` | 4 | `requireJwt` | — |
 | `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
 | `corredores.ts` | 2 | público | — |
+| `cuidados.ts` | 13 | `requireJwt` | — |
 | `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `destrezas.ts` | 4 | `requireJwt` | — |
 | `events.ts` | 1 | público | — |
 | `evidencias.ts` | 1 | público | — |
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
+| `fuentesAutorizadas.ts` | 3 | `requireJwt` | — |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
+| `hogares.ts` | 2 | `requireJwt` | — |
+| `indiceAcogida.ts` | 3 | `requireJwt` | — |
+| `lecturaFacil.ts` | 3 | `requireJwt` | — |
 | `me.ts` | 3 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
+| `mercado.ts` | 14 | `requireJwt` | — |
 | `modeloFederado.ts` | 1 | público | — |
 | `nodos.ts` | 12 | público | — |
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `participacion.ts` | 17 | `requireJwt` | — |
 | `patrimonio.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `pedidos.ts` | 4 | `requireJwt` | `requireRole('admin')` |
 | `portafolios.ts` | 4 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `pps.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `practicas.ts` | 1 | `requireJwt` | `requireRole('admin')` |
 | `productos.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `reciprocidad.ts` | 14 | `requireJwt` | — |
+| `referenciasExternas.ts` | 2 | `requireJwt` | — |
+| `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `reportes.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `respuestas.ts` | 3 | `requireJwt` | — |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
+| `scoringSocial.ts` | 1 | público | — |
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorios.ts` | 5 | público | — |
+| `visibilizacion.ts` | 6 | `requireJwt` | — |
+| `voluntariado.ts` | 13 | `requireJwt` | — |
 
 ## Notas por archivo
+
+- `fuentes.ts` / `fuentesAutorizadas.ts` (#1000, ADR-085): el catálogo
+  espacial + pipeline de ingesta vive en `fuentes.ts` (alta admin); el
+  listado RAG de `fuentes_autorizadas` versionadas vive en
+  `fuentesAutorizadas.ts` (ADR-080, M8-S2). Los conteos de la tabla son
+  POR ARCHIVO contra el código real (PR A #949: matriz recalculada).
 
 - `auth.ts`: register / register-visitante / login son públicos (rate
   limit R5a); `GET /api/auth/me` exige `requireJwt` con cualquier rol.
