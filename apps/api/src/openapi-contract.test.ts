@@ -62,10 +62,16 @@ describe.skipIf(!dbUp)('Contrato OpenAPI ↔ rutas reales (riesgo #53 — con ba
           headers: { 'content-type': 'application/json' },
           body: method === 'get' ? undefined : '{}',
         });
-        expect(
-          res.status,
-          method.toUpperCase() + ' ' + path + ' declarado en OpenAPI pero no montado',
-        ).not.toBe(404);
+        if (res.status === 404) {
+          // ADR-036: un 404 honesto de negocio responde JSON y PRUEBA que la
+          // ruta está montada (activo inexistente/restricted -> 404 sin eco).
+          // El 404 de Express sin ruta responde HTML: ese sí es el defecto.
+          const tipo = res.headers.get('content-type') ?? '';
+          expect(
+            tipo,
+            method.toUpperCase() + ' ' + path + ' declarado en OpenAPI pero no montado (404 sin JSON = ruta de Express inexistente)',
+          ).toContain('application/json');
+        }
         await res.arrayBuffer();
       }
     }
