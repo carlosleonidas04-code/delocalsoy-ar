@@ -16,6 +16,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
+import type { ComercioItem } from '../lib/comercios';
 import type { DataSource } from '../lib/dataSource';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { cargarBandejas, ErrorMiComercio, type BandejaComercio } from '../lib/miComercio';
@@ -265,6 +266,11 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   const [activosDisponibles, setActivosDisponibles] = useState<ActivoAprobadoOption[]>([]);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const errorRef = useRef<HTMLParagraphElement | null>(null);
+  const busquedaRef = useRef<HTMLInputElement | null>(null);
+  const eliminarPrevioRef = useRef<string | null>(null);
+  const ajustandoStockRef = useRef<Set<string>>(new Set());
+  const [resultadoAnunciado, setResultadoAnunciado] = useState('');
 
   const refreshManagedData = useCallback(async () => {
     const activeToken = leerToken();
@@ -272,6 +278,8 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     setLoadingComercios(true);
     setLoadingProducts(true);
 
+    // H7/H8: solo se administran comercios con bandeja propia (titularidad
+    // verificada). La lista pública solo aporta el nodo y subnodo reales.
     const optionsMap = new Map<string, ComercioManagedOption>();
 
     if (activeToken) {
@@ -280,11 +288,21 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           token: () => activeToken,
           transporte: (ruta, init) => fetch(ruta, init),
         });
+        const publicos = new Map<string, ComercioItem>();
+        try {
+          const lista = dataSource.listComercios ? await dataSource.listComercios() : [];
+          for (const c of filtrarComerciosRealesMK1(lista)) publicos.set(c.id, c);
+        } catch {
+          // Sin lectura pública: el nodo queda sin dato (no se inventa uno).
+        }
         for (const b of bandejas) {
+          const pub = publicos.get(b.comercioId);
           optionsMap.set(b.comercioId, {
             id: b.comercioId,
             nombre: b.titulo,
-            nodoKey: 'capital',
+            nodoKey: pub?.nodo_key ?? '',
+            subnodoId: pub?.subnodo_key ?? undefined,
+            subnodoNombre: pub?.subnodo_key ?? undefined,
             origen: 'reclamado',
           });
         }
@@ -293,24 +311,6 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           setToken(null);
         }
       }
-    }
-
-    try {
-      const lista = dataSource.listComercios ? await dataSource.listComercios() : [];
-      const verificados = filtrarComerciosRealesMK1(lista);
-      for (const c of verificados) {
-        const existing = optionsMap.get(c.id);
-        optionsMap.set(c.id, {
-          id: c.id,
-          nombre: c.titulo,
-          nodoKey: c.nodo_key,
-          subnodoId: c.subnodo_key ?? undefined,
-          subnodoNombre: c.subnodo_key ?? undefined,
-          origen: existing ? 'reclamado' : 'verificado',
-        });
-      }
-    } catch {
-      // Sin lectura de red se conservan los reclamados o catálogo de borrador
     }
 
     setManagedComercios([...optionsMap.values()]);
@@ -341,6 +341,27 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
       cancelled = true;
     };
   }, []);
+
+  // H14: al fallar la validación el foco va al mensaje de error.
+  useEffect(() => {
+    if (formError) errorRef.current?.focus();
+  }, [formError]);
+
+  // H15: la confirmación de borrado recibe el foco; al cerrarla, vuelve al botón
+  // «Eliminar» (o a la búsqueda si el producto ya no está).
+  useEffect(() => {
+    if (confirmDeleteId) {
+      eliminarPrevioRef.current = confirmDeleteId;
+      document.getElementById(`confirmar-eliminar-${confirmDeleteId}`)?.focus();
+      return;
+    }
+    const previo = eliminarPrevioRef.current;
+    if (previo) {
+      eliminarPrevioRef.current = null;
+      const boton = document.getElementById(`eliminar-${previo}`);
+      (boton ?? busquedaRef.current)?.focus();
+    }
+  }, [confirmDeleteId]);
 
   const subnodosDraft = useMemo(() => getSubnodosParaMercado(draftNodoKey), [draftNodoKey]);
 
@@ -415,6 +436,18 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
       return haystack.includes(q);
     });
   }, [comercioProducts, filterKey, searchQuery]);
+
+  // H15: el resultado de la búsqueda se anuncia tras 600 ms de pausa, no con cada letra.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setResultadoAnunciado(
+        filteredProducts.length === 1
+          ? '1 producto coincide.'
+          : `${filteredProducts.length} productos coinciden.`
+      );
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [filteredProducts.length]);
 
   const openNewProductEditor = () => {
     setForm(buildEmptyForm(activeComercio));
@@ -653,9 +686,16 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   };
 
   const handleAdjustStock = async (prod: MerchantProductDoc, delta: number) => {
-    const updated = await adjustMerchantProductStock(prod, delta, token);
-    setProducts(updated.items);
-    setServerCatalogAvailable(updated.serverCatalogAvailable);
+    // Un ajuste a la vez por producto: así un segundo clic nunca parte de un valor viejo.
+    if (ajustandoStockRef.current.has(prod.id)) return;
+    ajustandoStockRef.current.add(prod.id);
+    try {
+      const updated = await adjustMerchantProductStock(prod, delta, token);
+      setProducts(updated.items);
+      setServerCatalogAvailable(updated.serverCatalogAvailable);
+    } finally {
+      ajustandoStockRef.current.delete(prod.id);
+    }
   };
 
   const handleTogglePub = async (prod: MerchantProductDoc) => {
@@ -831,7 +871,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           >
             {managedComercios.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.nombre} ({c.nodoKey}
+                {c.nombre} ({c.nodoKey || 'zona sin dato'}
                 {c.subnodoNombre ? ` · ${c.subnodoNombre}` : ''})
               </option>
             ))}
@@ -1058,6 +1098,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
               />
               <input
                 id="studio-busqueda"
+                ref={busquedaRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1066,7 +1107,15 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
               />
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+            <p className="sr-only" role="status" aria-live="polite">
+              {resultadoAnunciado}
+            </p>
+
+            <div
+              role="group"
+              aria-label="Filtrar productos por disponibilidad"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}
+            >
               {(
                 [
                   { id: 'todos', label: 'Todos' },
@@ -1255,7 +1304,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       }}
                     >
                       <span style={{ fontSize: '0.875rem' }}>
-                        Stock: <strong>{prod.stockCantidad}</strong>
+                        Stock: <strong aria-live="polite" aria-atomic="true">{prod.stockCantidad}</strong>
                       </span>
                       <div style={{ display: 'flex', gap: '0.375rem' }}>
                         <button
@@ -1315,6 +1364,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                         onClick={() =>
                           setConfirmDeleteId(confirmDeleteId === prod.id ? null : prod.id)
                         }
+                        id={`eliminar-${prod.id}`}
                         aria-label={`Eliminar ${prod.nombre}`}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -1323,6 +1373,8 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
                     {confirmDeleteId === prod.id && (
                       <div
+                        role="group"
+                        aria-label={`Confirmar eliminación de ${prod.nombre}`}
                         style={{
                           padding: '0.5rem',
                           borderRadius: '0.375rem',
@@ -1339,6 +1391,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                         <div style={{ display: 'flex', gap: '0.375rem' }}>
                           <button
                             type="button"
+                            id={`confirmar-eliminar-${prod.id}`}
                             className="vitrina-comercios__boton"
                             onClick={() => void handleConfirmDelete(prod)}
                           >
@@ -1491,7 +1544,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       <button
                         type="button"
                         className="vitrina-comercios__boton"
-                        aria-label="Mover foto a la izquierda"
+                        aria-label={`Mover foto ${idx + 1} de ${form.fotos.length} a la izquierda`}
                         disabled={idx === 0}
                         onClick={() => handleMovePhoto(idx, -1)}
                       >
@@ -1500,7 +1553,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       <button
                         type="button"
                         className="vitrina-comercios__boton"
-                        aria-label="Marcar como foto principal"
+                        aria-label={`Marcar foto ${idx + 1} de ${form.fotos.length} como principal`}
                         aria-pressed={foto.esPrincipal}
                         onClick={() => handleSetMainPhoto(foto.id)}
                       >
@@ -1509,7 +1562,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       <button
                         type="button"
                         className="vitrina-comercios__boton"
-                        aria-label="Mover foto a la derecha"
+                        aria-label={`Mover foto ${idx + 1} de ${form.fotos.length} a la derecha`}
                         disabled={idx === form.fotos.length - 1}
                         onClick={() => handleMovePhoto(idx, 1)}
                       >
@@ -1518,7 +1571,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                       <button
                         type="button"
                         className="vitrina-comercios__boton"
-                        aria-label="Quitar fotografía"
+                        aria-label={`Quitar foto ${idx + 1} de ${form.fotos.length}`}
                         onClick={() => void handleRemovePhoto(foto)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -1907,39 +1960,59 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   gap: '0.5rem',
                 }}
               >
+                <div>
+                  <label htmlFor="var-etiqueta" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                    Etiqueta de variante
+                  </label>
                 <input
+                  id="var-etiqueta"
                   type="text"
-                  aria-label="Etiqueta de variante"
                   value={varEtiqueta}
                   onChange={(e) => setVarEtiqueta(e.target.value)}
                   placeholder="Ej. Talle M / Envase 1L"
                   style={inputStyle}
                 />
+                </div>
+                <div>
+                  <label htmlFor="var-sku" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                    SKU de variante
+                  </label>
                 <input
+                  id="var-sku"
                   type="text"
-                  aria-label="SKU de variante"
                   value={varSku}
                   onChange={(e) => setVarSku(e.target.value)}
                   placeholder="SKU variante (opcional)"
                   style={inputStyle}
                 />
+                </div>
+                <div>
+                  <label htmlFor="var-precio" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                    Precio opcional de variante
+                  </label>
                 <input
+                  id="var-precio"
                   type="text"
-                  aria-label="Precio opcional de variante"
                   value={varPrecioTexto}
                   onChange={(e) => setVarPrecioTexto(e.target.value)}
                   placeholder="Precio opcional ARS"
                   style={inputStyle}
                 />
+                </div>
+                <div>
+                  <label htmlFor="var-stock" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                    Stock de variante
+                  </label>
                 <input
+                  id="var-stock"
                   type="number"
                   min={0}
-                  aria-label="Stock de variante"
                   value={varStock}
                   onChange={(e) => setVarStock(e.target.value)}
                   placeholder="Stock"
                   style={inputStyle}
                 />
+                </div>
                 <button
                   type="button"
                   className="vitrina-comercios__boton"
@@ -2097,22 +2170,32 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                 gap: '0.5rem',
               }}
             >
+              <div>
+                <label htmlFor="spec-clave" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                  Nombre de especificación
+                </label>
               <input
+                id="spec-clave"
                 type="text"
-                aria-label="Nombre de especificación"
                 value={specClave}
                 onChange={(e) => setSpecClave(e.target.value)}
                 placeholder="Característica (ej. Conservación)"
                 style={inputStyle}
               />
+              </div>
+              <div>
+                <label htmlFor="spec-valor" style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600 }}>
+                  Detalle de especificación
+                </label>
               <input
+                id="spec-valor"
                 type="text"
-                aria-label="Detalle de especificación"
                 value={specValor}
                 onChange={(e) => setSpecValor(e.target.value)}
                 placeholder="Detalle (ej. Heladera hasta 10 días)"
                 style={inputStyle}
               />
+              </div>
               <button
                 type="button"
                 className="vitrina-comercios__boton"
@@ -2160,10 +2243,17 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
             </div>
 
             <div>
-              <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.375rem' }}>
+              <span
+                id="meses-disponibilidad-titulo"
+                style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.375rem' }}
+              >
                 Meses habituales de disponibilidad
               </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+              <div
+                role="group"
+                aria-labelledby="meses-disponibilidad-titulo"
+                style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}
+              >
                 {MESES_CORTOS_AR.map((mes, idx) => {
                   const monthNum = idx + 1;
                   const active = form.temporadaMeses.includes(monthNum);
@@ -2191,6 +2281,8 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
 
           {formError && (
             <p
+              ref={errorRef}
+              tabIndex={-1}
               role="alert"
               style={{
                 margin: 0,
