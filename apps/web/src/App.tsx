@@ -6,7 +6,7 @@ import { RelevamientoLecturaPanel } from './components/relevamiento/Relevamiento
 import { ComerciosPanel } from './components/ComerciosPanel';
 import { MasIndice } from './components/MasIndice';
 import { FederatedCompareView } from './components/FederatedCompareView';
-import { FederatedCompareView } from './components/FederatedCompareView';
+import { CuidadosPanel } from './components/CuidadosPanel';
 import { FederatedNodeDetailModal } from './components/FederatedNodeDetailModal';
 import { FederatedNodeExplorer } from './components/FederatedNodeExplorer';
 import { GmpQuotaBanner } from './components/GmpQuotaBanner';
