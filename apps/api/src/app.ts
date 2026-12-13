@@ -1,4 +1,5 @@
 
+
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
 import { levelForStatus, logJson } from './logger.js';
@@ -512,7 +513,7 @@ app.use('/api/lectura-facil', lecturaFacilRouter);
   const envolverRouters = (stack: any[]): void => {
     for (const capa of stack ?? []) {
       if (capa.route) {
-        for (const paso de capa.route.stack ?? []) envolverPaso(paso);
+        for (const paso of capa.route.stack ?? []) envolverPaso(paso);
       } else if (capa.handle && typeof capa.handle.use === 'function') {
         envolverRouters(capa.handle.stack); // sub-router montado con app.use
       }
