@@ -14,6 +14,7 @@ import evidenciasRouter from './routes/evidencias.js';
 import eventsRouter from './routes/events.js';
 import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesRouter from './routes/fuentes.js';
+import fuentesAutorizadasRouter from './routes/fuentesAutorizadas.js';
 import respuestasRouter from './routes/respuestas.js';
 import alertasRouter from './routes/alertas.js';
 import lecturaFacilRouter from './routes/lecturaFacil.js';
@@ -472,7 +473,7 @@ app.use('/api/indice-acogida', indiceAcogidaRouter);
 app.use('/api/visibilizacion', visibilizacionRouter);
 app.use('/api/participacion', participacionRouter);
 app.use('/api/asistente', asistenteRouter);
-app.use('/api/fuentes', fuentesRouter);
+app.use('/api/asistente', fuentesAutorizadasRouter); // M8-S2: catálogo RAG (ADR-080) — antes pisaba /api/fuentes; separación ADR-085 (DH 13/12)
 app.use('/api/asistente', respuestasRouter); // M8-S3: /consultas y /consultas/:id/respuestas (ADR-079)
 app.use('/api/alertas', alertasRouter);
 app.use('/api/lectura-facil', lecturaFacilRouter);

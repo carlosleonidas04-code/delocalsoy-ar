@@ -76,7 +76,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   let fuenteId = '';
 
   it('401 anónimo en escritura', async () => {
-    const res = await fetch(base + '/api/fuentes', {
+    const res = await fetch(base + '/api/asistente/fuentes', {
       method: 'POST',
       headers: jsonHeaders,
       body: JSON.stringify({ nodo_key: 'caucete', dominio: 'documentos_institucionales', titulo: TITULO, descripcion: DESCRIPCION, version: 1 }),
@@ -85,7 +85,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   });
 
   it('alta con sesión: versión inicial vigente; idempotencia → 409', async () => {
-    const res = await fetch(base + '/api/fuentes', {
+    const res = await fetch(base + '/api/asistente/fuentes', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'caucete', dominio: 'documentos_institucionales', titulo: TITULO, descripcion: DESCRIPCION, version: 1 }),
@@ -93,7 +93,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
     expect(res.status).toBe(201);
     fuenteId = ((await res.json()) as any).data.fuente_id;
 
-    const dup = await fetch(base + '/api/fuentes', {
+    const dup = await fetch(base + '/api/asistente/fuentes', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'caucete', dominio: 'documentos_institucionales', titulo: TITULO, descripcion: DESCRIPCION, version: 1 }),
@@ -102,7 +102,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   });
 
   it('anti-PII sin eco en titulo y descripcion', async () => {
-    const res = await fetch(base + '/api/fuentes', {
+    const res = await fetch(base + '/api/asistente/fuentes', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'caucete', dominio: 'normativa_vigente', titulo: 'Informe de juan.perez@mail.com sobre normativa', descripcion: DESCRIPCION, version: 1 }),
@@ -113,7 +113,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   });
 
   it('versión nueva menor o igual → 409 (las superadas quedan stale, jamás se reescriben)', async () => {
-    const res = await fetch(base + '/api/fuentes/' + fuenteId + '/versiones', {
+    const res = await fetch(base + '/api/asistente/fuentes/' + fuenteId + '/versiones', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ version: 1, nota_cambio: 'Intento de reescribir la versión vigente, debe rechazarse.' }),
@@ -122,14 +122,14 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   });
 
   it('versión nueva mayor: la anterior queda stale=true VISIBLE', async () => {
-    const res = await fetch(base + '/api/fuentes/' + fuenteId + '/versiones', {
+    const res = await fetch(base + '/api/asistente/fuentes/' + fuenteId + '/versiones', {
       method: 'POST',
       headers: auth(0),
       body: JSON.stringify({ version: 2, nota_cambio: 'Se corrigen los alcances del reglamento tras la asamblea del nodo.' }),
     });
     expect(res.status).toBe(201);
 
-    const get = await fetch(base + '/api/fuentes');
+    const get = await fetch(base + '/api/asistente/fuentes');
     expect(get.status).toBe(200);
     const gb = (await get.json()) as any;
     const fila = (gb.data.fuentes as any[]).find((f) => f.fuente_id === fuenteId);
@@ -141,7 +141,7 @@ describe.skipIf(!dbUp)('Asistente — fuentes_autorizadas versionadas (M8-S2 —
   });
 
   it('GET público honesto: regla y cautela visibles, sin hashes ni @test.local; gate M9-S4', async () => {
-    const get = await fetch(base + '/api/fuentes');
+    const get = await fetch(base + '/api/asistente/fuentes');
     expect(get.status).toBe(200);
     const gb = (await get.json()) as any;
     const texto = JSON.stringify(gb);
