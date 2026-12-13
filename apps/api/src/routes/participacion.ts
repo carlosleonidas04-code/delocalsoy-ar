@@ -392,18 +392,20 @@ router.get('/procesos/:id/aportes', async (req: Request, res: Response) => {
     }
     const aportes = await prisma.participacion_aportes.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
     const afirmaciones = await prisma.participacion_afirmaciones.findMany({ where: { proceso_id: id }, orderBy: { created_at: 'asc' } });
-    const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { afirmacion_id: true, posicion: true } });
-    const votantes = new Set((await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { votante_hash: true } })).map((v: any) => v.votante_hash));
-    const suficientes = votantes.size >= K_ANON_MINIMO;
+    const votos = await prisma.participacion_votos.findMany({ where: { proceso_id: id }, select: { afirmacion_id: true, posicion: true, votante_hash: true } });
     const consensos = afirmaciones.map((a: any) => {
       const deA = votos.filter((v: any) => v.afirmacion_id === a.id);
       const acuerdo = deA.filter((v: any) => v.posicion === 'acuerdo').length;
-      const pct = deA.length > 0 && suficientes ? Math.round((acuerdo / deA.length) * 100) : null;
+      // Base k≥5 POR AFIRMACIÓN (ADR-069): el % de una afirmación con 1-4
+      // votantes identifica la posición de cada persona. El gate global del
+      // proceso no alcanza: cada afirmación necesita su propia base.
+      const baseA = new Set(deA.map((v: any) => v.votante_hash)).size;
+      const pct = baseA >= K_ANON_MINIMO ? Math.round((acuerdo / deA.length) * 100) : null;
       return {
         afirmacion_id: a.id,
         texto: a.texto,
         acuerdo_pct: pct,
-        insuficiente_datos: !suficientes, // k≥5 (ADR-069): JAMÁS 0 fabricado, R15
+        insuficiente_datos: baseA < K_ANON_MINIMO, // k≥5 (ADR-069): JAMÁS 0 fabricado, R15
         es_consenso_transversal: pct !== null && pct >= 60, // umbral PUBLICADO: 60% con base k≥5
       };
     });

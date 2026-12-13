@@ -1581,7 +1581,7 @@ export const REGLAS_FONDO_VERSION = 'REGLAS-FONDO-v1';
 export const REGLAS_FONDO_TEXTO =
   'Reglas públicas del Fondo Comunitario de Horas — versión REGLAS-FONDO-v1. ' +
   '1) Entradas: horas excedentes donadas libremente (tipo donacion_fondo en el ledger M3). ' +
-  '2) Salidas: horas asignadas a hogares que aún no pueden reciprocar — reciprocidad DIFERIDA, no caridad. ' +
+  '2) Salidas: horas asignadas a hogares que aún no pueden reciprocar — Reciprocidad DIFERIDA, no caridad. ' +
   '3) Toda asignación la decide y declara una persona referente con nombre; JAMÁS un algoritmo (ADR-073). ' +
   '4) Si el saldo no alcanza, el estado del subnodo queda en agotado: la necesidad insatisfecha es señal visible (C13), no un fracaso. ' +
   '5) Sin datos personales: la asignación registra horas y motivo general, jamás identidad (Ley 25.326/ADR-027); la coordinación con el hogar es offline del referente.';
@@ -1893,7 +1893,7 @@ export const MesaRedactoraAltaSchema = z
     titulo: z.string().min(10).max(120),
     descripcion: z.string().min(20).max(2000),
     cupos: z.number().int().min(2).max(12),
-    cupos_por_estrato: z.record(z.enum(ESTRATOS_MESA), z.number().int().min(1)),
+    cupos_por_estrato: z.partialRecord(z.enum(ESTRATOS_MESA), z.number().int().min(1)), // zod v4: record con claves enum es EXHAUSTIVO — un estrato sin sillas debe poder omitirse (el refine sigue exigiendo suma = cupos)
     semilla_publica: z.string().min(16).max(64),
   })
   .strict()
