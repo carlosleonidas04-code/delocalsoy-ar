@@ -9,7 +9,12 @@ const ENV_PREVIA: Record<string, string | undefined> = {
   DATABASE_URL: process.env.DATABASE_URL,
   SYSTEM_MODE: process.env.SYSTEM_MODE,
 };
-process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
+// pool sintonizado para el barrido del contrato: un solo cliente Prisma
+// encola TODAS las queries del sweep en sus slots; con el default (~cores)
+// 246 queries contra un puerto muerto no entran en el timeout. Límite alto +
+// connect_timeout=1: cada query falla rápido y en paralelo (la honestidad
+// del test no cambia: la base sigue inalcanzable, R5).
+process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public&connection_limit=64&connect_timeout=1&pool_timeout=1';
 process.env.SYSTEM_MODE = 'real';
 // Fix #949: restaurar el env al terminar la suite. Con isolate:true vitest
 // reinicia el registro de módulos por archivo pero NO process.env del worker,
