@@ -144,8 +144,27 @@ describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => 
         ).not.toBe(404);
       }
     }
-    // Un request sin respuesta en 5s es un defecto real (colgado, no 404):
-    // se denuncia con el listado completo para poder diagnosticarlo.
-    expect(colgados, 'paths sin respuesta en 5s: ' + colgados.join(' | ')).toEqual([]);
+    // Un request sin respuesta en 5s es un defecto real (colgado, no 404).
+    // Diagnóstico: re-test en SERIE de hasta 5 colgados — distingue "cuelga
+    // siempre" (defecto de ruta) de "cuelga solo bajo concurrencia".
+    const retest: string[] = [];
+    for (const c of colgados.slice(0, 5)) {
+      const [m] = c.split(' ');
+      const p = c.slice(m.length + 1);
+      const t0 = Date.now();
+      try {
+        const res = await fetch(base + p, {
+          method: m,
+          headers: { 'content-type': 'application/json' },
+          body: m === 'GET' ? undefined : '{}',
+          signal: AbortSignal.timeout(5000),
+        });
+        await res.arrayBuffer();
+        retest.push(c + ' → ' + res.status + ' en ' + (Date.now() - t0) + 'ms (serie)');
+      } catch {
+        retest.push(c + ' → COLGADO también en serie (' + (Date.now() - t0) + 'ms)');
+      }
+    }
+    expect(colgados, 'sin respuesta en 5s (' + colgados.length + '/' + pares.length + '): ' + colgados.join(' | ') + ' || retest serie: ' + retest.join(' | ')).toEqual([]);
   }, 60000);
 });
