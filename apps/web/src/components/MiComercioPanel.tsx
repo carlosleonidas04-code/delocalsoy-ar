@@ -5,12 +5,10 @@
  * Lee GET /api/comercios/relay/mios y muestra, por comercio reclamado, los
  * mensajes de los vecinos en orden cronológico (sin ranking). Nunca muestra
  * quién escribió: el normalizador descarta el identificador del autor.
- * Sesión: fuera de SesionProvider (como ComercioRelayForm) → lee el token
- * de CLAVE_TOKEN_SESION; sin token ofrece el ingreso transversal (F1).
- * Reglas: R5 (error con reintento), R15 (vacío y recorte declarados),
- * canal de una sola vía declarado en pantalla (MK-4a; mensajería bidireccional
- * y WhatsApp opt-in quedan sujetos a decisión DH / ADR-027 antes de implementarse).
+ * Regla D-MK-6: los comercios reclamados con titularidad pendiente ven el aviso
+ * de verificación pendiente antes de poder enviar ofertas al catálogo público.
  */
+
 import { useCallback, useEffect, useState } from 'react';
 import { Package } from 'lucide-react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
@@ -105,11 +103,13 @@ export function MiComercioPanel() {
           }}
         >
           <Package size={15} aria-hidden="true" />
-          <span>Preparar productos (borrador local)</span>
+          <span>Gestionar ofertas de mi comercio</span>
         </a>
       </div>
+
       <p className="vitrina-comercios__nota">{INTRO_MI_COMERCIO}</p>
       <p className="vitrina-comercios__nota">{TEXTO_CANAL_UNA_VIA}</p>
+
       {estado.tipo === 'sin_sesion' && !ingresando && (
         <>
           <p role="status" className="vitrina-comercios__nota">
@@ -124,6 +124,7 @@ export function MiComercioPanel() {
           </button>
         </>
       )}
+
       {estado.tipo === 'sin_sesion' && ingresando && (
         <IngresarCuenta
           onListo={() => {
@@ -133,11 +134,13 @@ export function MiComercioPanel() {
           onCancelar={() => setIngresando(false)}
         />
       )}
+
       {estado.tipo === 'cargando' && (
         <p role="status" className="vitrina-comercios__nota">
           {TEXTO_CARGANDO}
         </p>
       )}
+
       {estado.tipo === 'error' && (
         <p role="alert" className="vitrina-comercios__nota">
           {estado.texto}{' '}
@@ -150,14 +153,22 @@ export function MiComercioPanel() {
           </button>
         </p>
       )}
+
       {estado.tipo === 'ok' && estado.bandejas.length === 0 && (
         <p className="vitrina-comercios__nota">{TEXTO_SIN_COMERCIOS}</p>
       )}
+
       {estado.tipo === 'ok' &&
         estado.bandejas.map((b) => (
           <article key={b.comercioId} aria-labelledby={'mi-comercio-' + b.comercioId}>
             <h4 id={'mi-comercio-' + b.comercioId}>{b.titulo}</h4>
             <p className="vitrina-comercios__nota">{textoEstadoTitularidad(b.titularidadEstado)}</p>
+            {b.titularidadEstado !== 'verificada' && (
+              <p className="vitrina-comercios__nota">
+                Hasta completar la acreditación verificada del comercio solo podés guardar
+                borradores locales de ofertas en este dispositivo.
+              </p>
+            )}
             {b.mensajes.length === 0 ? (
               <p className="vitrina-comercios__nota">{TEXTO_SIN_MENSAJES}</p>
             ) : (
