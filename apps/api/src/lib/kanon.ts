@@ -109,7 +109,7 @@ export function aplicarKAnonimato(conteo: number, nota?: string): ResolucionPubl
   if (conteo >= K_ANON_MINIMO) {
     return { estado: 'publicada', valor: conteo, motivo: nota ?? 'k-anonimato ≥ ' + K_ANON_MINIMO + ' cumplido (ADR-069)' };
   }
-  return { estado: 'insuficiente_datos', valor: null, motivo: 'base < ' + K_ANON_MINIMO + ' personas distintas (ADR-069): null honesto, JAMÁS 0 fabricado (R15)' };
+  return { estado: 'insuficiente_datos', valor: null, motivo: 'base < ' + K_ANON_MINIMO + ' personas distintas (ADR-069): null honesto, jamás un valor fabricado (R15)' };
 }
 
 /**

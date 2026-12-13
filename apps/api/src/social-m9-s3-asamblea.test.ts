@@ -102,7 +102,7 @@ describe.skipIf(!dbUp)('Asamblea métrica — gobernanza asamblearia (M9-S3 — 
     const conPii = await fetch(base + '/api/visibilizacion/asambleas', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[0] },
-      body: JSON.stringify({ nodo_key: 'caucete', anio: 2027, sesion_fecha: fechaFutura(40), propuesta: 'Contactar a María González al 2654123456 sobre el índice.' }),
+      body: JSON.stringify({ nodo_key: 'caucete', anio: 2027, sesion_fecha: fechaFutura(40), propuesta: 'Contactar a María González al +54 9 2654 123456 sobre el índice.' }),
     });
     expect(conPii.status).toBe(400);
   });

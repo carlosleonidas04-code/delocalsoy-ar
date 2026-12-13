@@ -17,8 +17,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // - sello indice_acogida.version_registrada en events_raw sin PII
 //
 // Fixture de LECTURA en CAUCETE (no siembra datos de dominio: el índice nace
-// con lo que hay y lo declara). Requiere Postgres real (job test de CI); sin
-// base el suite se salta.
+// con lo que hay y lo declara). Única excepción: la prueba de historia acredita
+// horas de fixtura para que la versión 2 tenga contenido distinto (el recompute
+// del mismo día con el mismo contenido sigue → 409). Requiere Postgres real
+// (job test de CI); sin base el suite se salta.
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 process.env.JWT_SECRET = 'test-jwt-secret-social-m9-s1-508';
@@ -135,6 +137,24 @@ describe.skipIf(!dbUp)('Índice de Acogida v1 — núcleo + panel (M9-S1 — #50
   });
 
   it('historia NUNCA sobrescrita: versión 2 coexiste y el historial muestra ambas', async () => {
+    // El dato de dominio cambió desde la versión 1: el recompute produce
+    // contenido distinto y agrega una versión NUEVA (historia append-only,
+    // ADR-066). El recompute del MISMO día con el MISMO contenido sigue → 409:
+    // se verifica al final de esta misma prueba.
+    await prisma.tiempo_acreditaciones.createMany({
+      data: [0, 1, 2, 3, 4].map((i) => ({
+        nodo_key: 'caucete',
+        actividad: 'trabajo_comunitario',
+        actividad_ref: 'm9s1-fixtura-' + ts + '-' + i,
+        horas: 1,
+        evidencia:
+          'Fixtura de lectura del suite M9-S1: una hora por persona distinta para que el recompute produzca contenido nuevo (sin PII, ADR-027).',
+        titular_hash: 'm9s1fixtura' + ts + i,
+        created_by_hash: 'm9s1fixturaagente',
+        hash: 'm9s1-fixtura-hash-' + ts + '-' + i,
+        hash_propio: 'm9s1-fixtura-propio-' + ts + '-' + i,
+      })),
+    });
     const res = await fetch(base + '/api/indice-acogida/versiones', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
