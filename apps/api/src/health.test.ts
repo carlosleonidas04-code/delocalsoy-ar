@@ -82,21 +82,36 @@ describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => 
     const paths = Object.keys(spec.paths);
     expect(paths.length).toBeGreaterThan(0);
 
+    // Sin base (localhost:9) cada query Prisma tarda segundos en fallar: el
+    // barrido en SERIE de ~246 ops no entra en ningún timeout razonable bajo
+    // la carga paralela de los demás suites. El objetivo del contrato es solo
+    // "está montado" (un 500 NO es 404, R5): se barre en PARALELO por lotes.
+    const pares: Array<{ path: string; method: 'get' | 'post' | 'patch' }> = [];
     for (const path of paths) {
       for (const method of ['get', 'post', 'patch'] as const) {
-        const methods = spec.paths[path] ?? {};
-        if (!(method in methods)) continue;
-        const res = await fetch(base + path, {
-          method: method.toUpperCase(),
-          headers: { 'content-type': 'application/json' },
-          body: method === 'get' ? undefined : '{}',
-        });
-        expect(
-          res.status,
-          method.toUpperCase() + ' ' + path + ' declarado en OpenAPI pero no montado',
-        ).not.toBe(404);
-        await res.arrayBuffer();
+        if (method in (spec.paths[path] ?? {})) pares.push({ path, method });
       }
     }
-  }, 60000); // el barrido son ~246 ops sobre el server sin base: 5s default se queda corto bajo carga paralela
+    const LOTE = 25;
+    for (let i = 0; i < pares.length; i += LOTE) {
+      const lote = pares.slice(i, i + LOTE);
+      const resultados = await Promise.all(
+        lote.map(async ({ path, method }) => {
+          const res = await fetch(base + path, {
+            method: method.toUpperCase(),
+            headers: { 'content-type': 'application/json' },
+            body: method === 'get' ? undefined : '{}',
+          });
+          await res.arrayBuffer();
+          return { path, method, status: res.status };
+        }),
+      );
+      for (const r of resultados) {
+        expect(
+          r.status,
+          r.method.toUpperCase() + ' ' + r.path + ' declarado en OpenAPI pero no montado',
+        ).not.toBe(404);
+      }
+    }
+  }, 60000);
 });
