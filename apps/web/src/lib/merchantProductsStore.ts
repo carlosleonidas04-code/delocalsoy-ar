@@ -1,248 +1,330 @@
 /**
- * Almacén de Productos Ofrecidos del Comerciante — DELocalSoy.AR.
+ * Bandeja local idempotente del comerciante (MP-4) sobre el catálogo único
+ * `productos` (D-MK-1): retira completamente /api/merchant-products.
  *
- * Honestidad R15 estricta:
- * - Si el servidor responde 200 en /api/merchant-products, el producto queda
- *   sincronizado en el servidor (`syncMode: 'api'`).
- * - Si no hay sesión o la ruta no está montada (404 / 501 / red), el registro
- *   queda estrictamente como `syncMode: 'local_device'` y NUNCA se conserva ni
- *   se muestra como `publicado` (`estadoPublicacion` se fuerza a `'borrador'`).
+ * - Segmentada por cuenta activa (`delocalsoy_productos_outbox_v1::<scope>`),
+ *   sin guardar correos ni identificadores personales en la clave.
+ * - Maneja `QuotaExceededError` devolviendo error explícito sin perder lo
+ *   escrito en el formulario (H9).
+ * - Envía altas reales únicamente mediante `POST /api/activos/:id/productos`
+ *   con encabezado `Idempotency-Key` y cuerpo acorde a `ProductoAltaSchema`.
+ *   Nunca marca una oferta como publicada si el servidor no confirmó `200/201`.
  */
 
 import {
-  deriveAvailabilityFromStock,
-  validateMerchantProductInput,
-  type MerchantProductDoc,
-  type ProductEstadoPublicacion,
+  RUBRO_TO_CATEGORIA_SLUG,
+  slugificarNombreProducto,
+  type MerchantOfferOutboxItem,
+  type MerchantOfferOutboxState,
 } from './marketplaceCatalog';
 
-const STORAGE_PRODUCTS_KEY = 'delocalsoy_merchant_products_v1';
+const OUTBOX_STORAGE_PREFIX = 'delocalsoy_productos_outbox_v1::';
 
-export interface LoadMerchantProductsResult {
-  items: MerchantProductDoc[];
-  syncMode: 'api' | 'local_device';
-  serverCatalogAvailable: boolean;
+export interface OutboxWriteResult {
+  ok: boolean;
+  error?: 'quota_exceeded' | 'unavailable';
+  mensaje?: string;
 }
 
-function readLocalProducts(): MerchantProductDoc[] {
-  if (typeof window === 'undefined') return [];
+export interface TransporteCatalogo {
+  (
+    ruta: string,
+    init: { method: string; headers: Record<string, string>; body?: string }
+  ): Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+}
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function defaultStorage(): StorageLike | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_PRODUCTS_KEY);
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function hashFnv1aHex(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function extractJwtSub(token: string): string | null {
+  const parts = token.split('.');
+  if (parts.length < 2) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const jsonStr =
+      typeof atob === 'function'
+        ? atob(padded)
+        : Buffer.from(padded, 'base64').toString('utf8');
+    const payload = JSON.parse(jsonStr) as { sub?: unknown; id?: unknown };
+    if (typeof payload.sub === 'string' && payload.sub.trim() !== '') {
+      return payload.sub.trim();
+    }
+    if (typeof payload.id === 'string' && payload.id.trim() !== '') {
+      return payload.id.trim();
+    }
+  } catch {
+    // JWT malformado o no decodificable
+  }
+  return null;
+}
+
+/**
+ * Construye una clave opaca sin datos personales a partir de la sesión activa.
+ */
+export function buildAccountScopeKey(token: string | null | undefined): string {
+  const clean = (token ?? '').trim();
+  if (!clean) return 'anonimo';
+  const subject = extractJwtSub(clean) ?? clean;
+  return `cta_${hashFnv1aHex(subject)}`;
+}
+
+export function getOutboxStorageKey(token: string | null | undefined): string {
+  return `${OUTBOX_STORAGE_PREFIX}${buildAccountScopeKey(token)}`;
+}
+
+export function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function getOutboxStateLabel(state: MerchantOfferOutboxState): string {
+  switch (state) {
+    case 'local_draft':
+      return 'En este dispositivo, sin publicar';
+    case 'sending':
+      return 'Enviando a revisión…';
+    case 'sent':
+      return 'Enviado · en revisión';
+    case 'retry_error':
+      return 'Error al enviar · reintentar';
+    case 'conflict':
+      return 'Conflicto · ya existe una oferta igual';
+  }
+}
+
+function normalizeLoadedItem(
+  raw: MerchantOfferOutboxItem,
+  accountKey: string
+): MerchantOfferOutboxItem {
+  const safeState: MerchantOfferOutboxState =
+    raw.outboxState === 'sending' ? 'retry_error' : raw.outboxState ?? 'local_draft';
+  const syncMode: 'local_device' | 'api' =
+    safeState === 'sent' && Boolean(raw.serverProductoId) ? 'api' : 'local_device';
+  return {
+    ...raw,
+    accountKey,
+    outboxState: syncMode === 'api' ? 'sent' : safeState === 'sent' ? 'local_draft' : safeState,
+    syncMode,
+  };
+}
+
+export function readAccountOutbox(
+  token: string | null | undefined,
+  storage: StorageLike | null = defaultStorage()
+): MerchantOfferOutboxItem[] {
+  if (!storage) return [];
+  const accountKey = buildAccountScopeKey(token);
+  const key = `${OUTBOX_STORAGE_PREFIX}${accountKey}`;
+  try {
+    const raw = storage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    // R15: ningún registro guardado localmente puede aparecer como publicado al servidor
-    return (parsed as MerchantProductDoc[]).map((item) =>
-      item.syncMode !== 'api'
-        ? {
-            ...item,
-            syncMode: 'local_device',
-            estadoPublicacion:
-              item.estadoPublicacion === 'publicado' ? 'borrador' : item.estadoPublicacion,
-          }
-        : item
-    );
+    return (parsed as MerchantOfferOutboxItem[])
+      .map((item) => normalizeLoadedItem(item, accountKey))
+      .sort((a, b) => b.updatedAtMs - a.updatedAtMs);
   } catch {
     return [];
   }
 }
 
-function writeLocalProducts(items: MerchantProductDoc[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(items.slice(0, 150)));
-  } catch {
-    // Almacenamiento bloqueado o lleno: se conserva solo en memoria de sesión
+export function writeAccountOutbox(
+  token: string | null | undefined,
+  items: readonly MerchantOfferOutboxItem[],
+  storage: StorageLike | null = defaultStorage()
+): OutboxWriteResult {
+  if (!storage) {
+    return {
+      ok: false,
+      error: 'unavailable',
+      mensaje:
+        'El almacenamiento de este navegador no está disponible. Tu texto sigue visible acá hasta que lo guardes en otra ventana.',
+    };
   }
-}
-
-export async function loadMerchantProducts(
-  token: string | null
-): Promise<LoadMerchantProductsResult> {
-  const local = readLocalProducts();
-  if (!token) {
-    return { items: local, syncMode: 'local_device', serverCatalogAvailable: false };
-  }
+  const accountKey = buildAccountScopeKey(token);
+  const key = `${OUTBOX_STORAGE_PREFIX}${accountKey}`;
   try {
-    const res = await fetch('/api/merchant-products', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) {
-      const json = (await res.json().catch(() => null)) as { data?: unknown } | null;
-      if (json && Array.isArray(json.data)) {
-        const items = (json.data as MerchantProductDoc[]).map((item) => ({
-          ...item,
-          syncMode: 'api' as const,
-        }));
-        writeLocalProducts(items);
-        return { items, syncMode: 'api', serverCatalogAvailable: true };
-      }
+    storage.setItem(key, JSON.stringify(items.slice(0, 120)));
+    return { ok: true };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : '';
+    if (name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+      return {
+        ok: false,
+        error: 'quota_exceeded',
+        mensaje:
+          'El almacenamiento del navegador está lleno. Vaciá borradores viejos para poder guardar cambios nuevos; tu formulario sigue intacto.',
+      };
     }
-  } catch {
-    // Fallback declarado al almacenamiento del dispositivo
+    return {
+      ok: false,
+      error: 'unavailable',
+      mensaje: 'No se pudo escribir en el almacenamiento local del dispositivo.',
+    };
   }
-  return { items: local, syncMode: 'local_device', serverCatalogAvailable: false };
 }
 
-export async function saveMerchantProduct(
-  draft: Omit<MerchantProductDoc, 'id' | 'syncMode' | 'createdAtMs' | 'updatedAtMs'> & {
-    id?: string;
-  },
-  token: string | null
-): Promise<{
-  ok: boolean;
+export function clearAccountOutbox(
+  token: string | null | undefined,
+  storage: StorageLike | null = defaultStorage()
+): void {
+  if (!storage) return;
+  try {
+    storage.removeItem(getOutboxStorageKey(token));
+  } catch {
+    // Sin efecto
+  }
+}
+
+export interface EnviarOfertaResult {
+  item: MerchantOfferOutboxItem;
   mensaje: string;
-  item?: MerchantProductDoc;
-  serverCatalogAvailable: boolean;
-}> {
-  const validationError = validateMerchantProductInput({
-    nombre: draft.nombre,
-    precioOpcionalArs: draft.precioOpcionalArs,
-    precioPromocionalArs: draft.precioPromocionalArs,
-    retiroEnLocal: draft.retiroEnLocal,
-    envioBarrial: draft.envioBarrial,
-    descripcion: draft.descripcion,
-    sku: draft.sku,
-    marca: draft.marca,
-    origenLocal: draft.origenLocal,
-    precioNota: draft.precioNota,
-    loteOTemporada: draft.loteOTemporada,
-  });
-  if (validationError) {
-    return { ok: false, mensaje: validationError, serverCatalogAvailable: false };
+}
+
+/**
+ * Envía una oferta al catálogo único del servidor (`POST /api/activos/:id/productos`)
+ * usando `Idempotency-Key`. Si falta sesión, activo vinculado o titularidad
+ * verificada, o si la red falla, jamás marca la oferta como publicada.
+ */
+export async function enviarOfertaAlCatalogo(params: {
+  item: MerchantOfferOutboxItem;
+  activoId: string | undefined;
+  token: string | null | undefined;
+  transporte?: TransporteCatalogo;
+}): Promise<EnviarOfertaResult> {
+  const { item, activoId, token } = params;
+  const cleanToken = (token ?? '').trim();
+  const cleanActivo = (activoId ?? '').trim();
+
+  if (!cleanToken) {
+    return {
+      item: { ...item, outboxState: 'local_draft', syncMode: 'local_device', updatedAtMs: Date.now() },
+      mensaje:
+        'Guardado solo en este dispositivo (sin publicar): iniciá sesión para enviar la propuesta al catálogo.',
+    };
   }
 
-  const now = Date.now();
-  const existing = draft.id
-    ? readLocalProducts().find((p) => p.id === draft.id)
-    : undefined;
-  const stockNum = Math.max(0, Math.floor(Number(draft.stockCantidad || 0)));
-  const umbral = Math.max(0, Math.floor(Number(draft.stockUmbralBajo || 0)));
-  const disponibilidad = deriveAvailabilityFromStock(
-    stockNum,
-    umbral,
-    draft.disponibilidadEstado
-  );
+  if (!cleanActivo) {
+    return {
+      item: { ...item, outboxState: 'local_draft', syncMode: 'local_device', updatedAtMs: Date.now() },
+      mensaje:
+        'Guardado en este dispositivo (sin publicar): elegí un activo territorial aprobado para enviarlo a revisión.',
+    };
+  }
 
-  const record: MerchantProductDoc = {
-    ...draft,
-    id:
-      draft.id ??
-      `prod-${now}-${Math.random().toString(36).slice(2, 6)}`,
-    nombre: draft.nombre.trim(),
-    stockCantidad: stockNum,
-    stockUmbralBajo: umbral,
-    disponibilidadEstado: disponibilidad,
-    syncMode: 'local_device',
-    createdAtMs: existing?.createdAtMs ?? now,
-    updatedAtMs: now,
+  const doFetch: TransporteCatalogo =
+    params.transporte ??
+    ((ruta, init) => fetch(ruta, init));
+
+  const payload = {
+    slug: slugificarNombreProducto(item.nombre),
+    nombre: item.nombre.trim(),
+    categoria: RUBRO_TO_CATEGORIA_SLUG[item.categoria] ?? 'almacen_alimentos',
+    temporada_meses: item.temporadaMeses.length > 0 ? item.temporadaMeses : undefined,
+    procedencia: item.comercioNombre.trim() || undefined,
   };
 
-  let serverAvailable = false;
-  if (token) {
-    try {
-      const endpoint = draft.id
-        ? `/api/merchant-products/${encodeURIComponent(draft.id)}`
-        : '/api/merchant-products';
-      const method = draft.id ? 'PATCH' : 'POST';
-      const res = await fetch(endpoint, {
-        method,
+  try {
+    const res = await doFetch(
+      `/api/activos/${encodeURIComponent(cleanActivo)}/productos`,
+      {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${cleanToken}`,
+          'Idempotency-Key': item.idempotencyKey,
         },
-        body: JSON.stringify(record),
-      });
-      if (res.ok) {
-        record.syncMode = 'api';
-        serverAvailable = true;
+        body: JSON.stringify(payload),
       }
-    } catch {
-      // Permanece como borrador en dispositivo
+    );
+
+    const body = (await res.json().catch(() => null)) as {
+      data?: { id?: string };
+      error?: string;
+    } | null;
+
+    if (res.status === 200 || res.status === 201) {
+      return {
+        item: {
+          ...item,
+          outboxState: 'sent',
+          syncMode: 'api',
+          serverProductoId: body?.data?.id ?? item.serverProductoId ?? `srv-${Date.now()}`,
+          lastError: undefined,
+          updatedAtMs: Date.now(),
+        },
+        mensaje:
+          'Propuesta enviada a revisión del catálogo territorial (aún no visible hasta aprobación).',
+      };
     }
-  }
 
-  if (record.syncMode !== 'api') {
-    // R15: si no impactó en servidor, nunca queda marcado como publicado
-    if (record.estadoPublicacion === 'publicado' || record.estadoPublicacion === 'pausado') {
-      record.estadoPublicacion = 'borrador';
+    if (res.status === 409) {
+      const msg =
+        body?.error ??
+        'Ya existe una oferta con el mismo nombre en ese activo. Cambiale el nombre o revisá el catálogo.';
+      return {
+        item: {
+          ...item,
+          outboxState: 'conflict',
+          syncMode: 'local_device',
+          lastError: msg,
+          updatedAtMs: Date.now(),
+        },
+        mensaje: msg,
+      };
     }
+
+    const errorMsg =
+      body?.error ??
+      (res.status === 401
+        ? 'Tu sesión venció. Volvé a ingresar para reintentar el envío.'
+        : 'El servidor no pudo recibir la propuesta. Podés reintentar sin perder tu borrador.');
+    return {
+      item: {
+        ...item,
+        outboxState: 'retry_error',
+        syncMode: 'local_device',
+        lastError: errorMsg,
+        updatedAtMs: Date.now(),
+      },
+      mensaje: errorMsg,
+    };
+  } catch {
+    const netMsg =
+      'Sin conexión con el servidor. Tu borrador quedó resguardado en este dispositivo para reintentar.';
+    return {
+      item: {
+        ...item,
+        outboxState: 'retry_error',
+        syncMode: 'local_device',
+        lastError: netMsg,
+        updatedAtMs: Date.now(),
+      },
+      mensaje: netMsg,
+    };
   }
-
-  const all = [record, ...readLocalProducts().filter((p) => p.id !== record.id)].sort(
-    (a, b) => b.updatedAtMs - a.updatedAtMs
-  );
-  writeLocalProducts(all);
-
-  return {
-    ok: true,
-    item: record,
-    serverCatalogAvailable: serverAvailable,
-    mensaje:
-      record.syncMode === 'api'
-        ? 'Producto guardado y sincronizado en el catálogo del servidor.'
-        : 'Guardado en este dispositivo, no publicado: el servidor de catálogo todavía no está conectado en esta instancia.',
-  };
-}
-
-export async function adjustMerchantProductStock(
-  product: MerchantProductDoc,
-  delta: number,
-  token: string | null
-): Promise<LoadMerchantProductsResult> {
-  const nextStock = Math.max(0, product.stockCantidad + delta);
-  const nextDisp = deriveAvailabilityFromStock(
-    nextStock,
-    product.stockUmbralBajo,
-    product.disponibilidadEstado
-  );
-  const updated: MerchantProductDoc = {
-    ...product,
-    stockCantidad: nextStock,
-    disponibilidadEstado: nextDisp,
-    updatedAtMs: Date.now(),
-  };
-  const saved = await saveMerchantProduct(updated, token);
-  return {
-    items: readLocalProducts(),
-    syncMode: saved.serverCatalogAvailable ? 'api' : 'local_device',
-    serverCatalogAvailable: saved.serverCatalogAvailable,
-  };
-}
-
-export async function toggleMerchantProductPubState(
-  product: MerchantProductDoc,
-  nextState: ProductEstadoPublicacion,
-  token: string | null
-): Promise<LoadMerchantProductsResult> {
-  const updated: MerchantProductDoc = {
-    ...product,
-    estadoPublicacion: nextState,
-    updatedAtMs: Date.now(),
-  };
-  const saved = await saveMerchantProduct(updated, token);
-  return {
-    items: readLocalProducts(),
-    syncMode: saved.serverCatalogAvailable ? 'api' : 'local_device',
-    serverCatalogAvailable: saved.serverCatalogAvailable,
-  };
-}
-
-export async function removeMerchantProduct(
-  productId: string,
-  token: string | null
-): Promise<MerchantProductDoc[]> {
-  if (token) {
-    try {
-      await fetch(`/api/merchant-products/${encodeURIComponent(productId)}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-    } catch {
-      // Limpieza local continúa
-    }
-  }
-  const next = readLocalProducts().filter((p) => p.id !== productId);
-  writeLocalProducts(next);
-  return next;
 }

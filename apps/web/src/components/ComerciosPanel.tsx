@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Package, RotateCcw, Search } from 'lucide-react';
+import { Flag, Package, RotateCcw, Search } from 'lucide-react';
+import { CLAVE_TOKEN_SESION } from '../lib/sesion';
+import { buildAccountScopeKey } from '../lib/merchantProductsStore';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
 import { ReclamarTitularidad } from './ReclamarTitularidad';
@@ -36,11 +38,17 @@ import {
 import {
   MARKETPLACE_CATEGORIAS,
   NODOS_MERCADO_SELECTOR,
+  REPORT_THRESHOLD_MODERACION,
+  REPORTE_OFERTA_MOTIVOS,
   TEXTOS_MERCADO_PROXIMIDAD,
+  detectarDatoPersonalTexto,
+  evaluarUmbralReportes,
   filtrarComerciosMarketplace,
   filtrarComerciosRealesMK1,
   getSubnodosParaMercado,
   type MarketplaceCategoria,
+  type ReporteOfertaMotivo,
+  type ReporteOfertaRegistro,
 } from '../lib/marketplaceCatalog';
 import { OfertasPanel } from './OfertasPanel';
 
@@ -107,6 +115,82 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
   const [categoriaActiva, setCategoriaActiva] = useState<MarketplaceCategoria>('Todos');
   const [mostrarTodasCategorias, setMostrarTodasCategorias] = useState(false);
   const [busqueda, setBusqueda] = useState('');
+
+  // MP-1: Reportes ciudadanos con umbral >= 3 (sin auto-ocultamiento por un reporte)
+  const reportScopeKey = useMemo(() => {
+    try {
+      return buildAccountScopeKey(window.localStorage.getItem(CLAVE_TOKEN_SESION));
+    } catch {
+      return 'anonimo';
+    }
+  }, []);
+  const reportStorageKey = `delocalsoy_reportes_comercios_v1::${reportScopeKey}`;
+  const [reportesLocales, setReportesLocales] = useState<ReporteOfertaRegistro[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = window.localStorage.getItem(reportStorageKey);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as ReporteOfertaRegistro[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [reporteAbiertoId, setReporteAbiertoId] = useState<string | null>(null);
+  const [reporteMotivo, setReporteMotivo] = useState<ReporteOfertaMotivo>('informacion_incorrecta');
+  const [reporteDetalle, setReporteDetalle] = useState('');
+  const [reporteFeedbackById, setReporteFeedbackById] = useState<
+    Record<string, { tipo: 'ok' | 'error'; texto: string }>
+  >({});
+
+  const handleSubmitReporteComercio = (e: React.FormEvent, comercioId: string) => {
+    e.preventDefault();
+    const cleanDetalle = reporteDetalle.trim();
+    if (cleanDetalle) {
+      const pii = detectarDatoPersonalTexto(cleanDetalle);
+      if (pii) {
+        setReporteFeedbackById((prev) => ({
+          ...prev,
+          [comercioId]: { tipo: 'error', texto: pii },
+        }));
+        return;
+      }
+    }
+    const nuevo: ReporteOfertaRegistro = {
+      objetivoId: comercioId,
+      tipo: 'comercio',
+      reporterKey: reportScopeKey,
+      motivo: reporteMotivo,
+      detalle: cleanDetalle || undefined,
+      createdAtIso: new Date().toISOString().slice(0, 10),
+    };
+    const next = [
+      ...reportesLocales.filter((r) => !(r.objetivoId === comercioId && r.reporterKey === reportScopeKey)),
+      nuevo,
+    ];
+    try {
+      window.localStorage.setItem(reportStorageKey, JSON.stringify(next));
+      setReportesLocales(next);
+      setReporteDetalle('');
+      setReporteAbiertoId(null);
+      const resumen = evaluarUmbralReportes(next, comercioId, reportScopeKey);
+      setReporteFeedbackById((prev) => ({
+        ...prev,
+        [comercioId]: {
+          tipo: 'ok',
+          texto: `Reporte guardado en este dispositivo (${resumen.totalReportes}/${REPORT_THRESHOLD_MODERACION} para revisión prioritaria). Ninguna ficha se oculta automáticamente por un solo reporte.`,
+        },
+      }));
+    } catch {
+      setReporteFeedbackById((prev) => ({
+        ...prev,
+        [comercioId]: {
+          tipo: 'error',
+          texto: 'No se pudo guardar el reporte porque el almacenamiento del navegador está lleno.',
+        },
+      }));
+    }
+  };
 
   useEffect(() => {
     let cancelado = false;
@@ -263,6 +347,106 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
         )}
         {!esOrigenSintetico(c) && !puedeEnviarRelay(c.titularidad_estado) && (
           <ReclamarTitularidad comercioId={c.id} nombre={c.titulo} />
+        )}
+        {!esOrigenSintetico(c) && (
+          <>
+            <button
+              type="button"
+              className="vitrina-comercios__boton"
+              aria-expanded={reporteAbiertoId === c.id}
+              onClick={() => setReporteAbiertoId(reporteAbiertoId === c.id ? null : c.id)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+            >
+              <Flag size={14} aria-hidden="true" />
+              <span>
+                {evaluarUmbralReportes(reportesLocales, c.id, reportScopeKey).yaReportadoPorCuenta
+                  ? 'Actualizar mi reporte'
+                  : 'Reportar ficha'}
+              </span>
+            </button>
+            {reporteFeedbackById[c.id] && (
+              <p
+                role={reporteFeedbackById[c.id].tipo === 'ok' ? 'status' : 'alert'}
+                aria-live="polite"
+                className="vitrina-comercios__nota"
+              >
+                {reporteFeedbackById[c.id].texto}
+              </p>
+            )}
+            {reporteAbiertoId === c.id && (
+              <form
+                onSubmit={(e) => handleSubmitReporteComercio(e, c.id)}
+                style={{
+                  marginTop: '0.5rem',
+                  padding: '0.75rem',
+                  borderRadius: '0.5rem',
+                  border: '1px solid var(--color-border-default)',
+                  background: 'var(--color-bg-inset)',
+                  display: 'grid',
+                  gap: '0.5rem',
+                }}
+              >
+                <p className="vitrina-comercios__nota" style={{ margin: 0 }}>
+                  Ninguna ficha se oculta automáticamente por un solo reporte. Recién a partir de{' '}
+                  {REPORT_THRESHOLD_MODERACION} reportes independientes ingresa a revisión
+                  prioritaria (guardado en este dispositivo hasta conectar el buzón de moderación
+                  en servidor).
+                </p>
+                <label style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                  Motivo
+                  <select
+                    value={reporteMotivo}
+                    onChange={(e) => setReporteMotivo(e.target.value as ReporteOfertaMotivo)}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      minHeight: '44px',
+                      marginTop: '0.25rem',
+                      padding: '0.5rem',
+                      fontSize: '0.875rem',
+                    }}
+                  >
+                    {REPORTE_OFERTA_MOTIVOS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                  Detalle sin teléfonos ni datos personales (opcional)
+                  <input
+                    type="text"
+                    maxLength={160}
+                    value={reporteDetalle}
+                    onChange={(e) => setReporteDetalle(e.target.value)}
+                    placeholder="Ej. Domicilio desactualizado"
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      minHeight: '44px',
+                      marginTop: '0.25rem',
+                      padding: '0.5rem',
+                      fontSize: '0.875rem',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <button type="submit" className="vitrina-comercios__boton">
+                    Guardar reporte local
+                  </button>
+                  <button
+                    type="button"
+                    className="vitrina-comercios__boton"
+                    onClick={() => setReporteAbiertoId(null)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            )}
+          </>
         )}
       </li>
     );

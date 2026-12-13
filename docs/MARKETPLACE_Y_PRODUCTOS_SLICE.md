@@ -1,31 +1,32 @@
-# Corrección PR #994 — Mercado de Proximidad MK-1, Honestidad R15 y Decisiones DH
+# Mercado de Proximidad v2 — Iteración 1 (Slice 0 y Slices 1 a 4)
 
-## 1. Restauración de la vitrina MK-1 (#243) y ADR-036
-- `apps/web/src/components/ComerciosPanel.tsx` preserva íntegramente el docblock MK-1/ADR-036 y muestra **todos los estados epistémicos reales** (`verified`, `community_validated`, `pending`) con sus chips honestos visibles, además de separar `synthetic_demo` bajo `SYNTHETIC_MODE_WARNING_TEXT`.
-- Se mantienen intactos `<ComercioRelayForm />` (canal MK-4a acreditado), `<ReclamarTitularidad />`, `<OfertasPanel />` y `<MiComercioPanel />` (`GET /api/comercios/relay/mios` con `TEXTO_CANAL_UNA_VIA`).
-- Sobre la vitrina MK-1 se suma la barra desplegable en cascada **Nodo › Subnodo** exclusiva del Mercado de Proximidad, los 15 rubros de proximidad y búsqueda alfabética sin ranking.
+> Contrato funcional, decisiones de alcance y honestidad territorial (R15) para el catálogo unificado del Mercado de Proximidad sobre `main`.
 
-## 2. Honestidad R15 sobre lo que vive solo en el dispositivo
-- **Productos ofrecidos (`ProductosOfrecidosPanel.tsx`, `merchantProductsStore.ts`, `merchantProductImageUpload.ts`):** mientras el servidor no responda `200 OK` en `/api/merchant-products`, la interfaz declara de forma prominente y permanente **`En este dispositivo, no publicado`**.
-- Ningún borrador local puede quedar marcado ni mostrarse como `publicado` (`getEstadoPublicacionVisible` fuerza `'En este dispositivo, no publicado'`, el botón de publicar se oculta y la opción `'publicado'` del formulario queda deshabilitada cuando no hay servidor conectado).
-- **Mensajería:** se eliminó el almacenamiento local que simulaba respuestas bidireccionales; el canal activo vuelve a ser estrictamente MK-4a (`POST /api/comercios/:id/relay` + `GET /api/comercios/relay/mios`).
+## 1. Slice 0 — Decisiones consolidadas (D-MK-1, D-MK-2, D-MK-6, D-MK-7 / MP-5)
 
-## 3. Propuesta para veredicto DH — WhatsApp comercial opt-in (`wa.me`) frente a ADR-027
-Con el fin de someterlo a decisión expresa de la DH **antes** de implementarlo en producción, este slice retira cualquier enlace `wa.me` o teléfono comercial del código y deja documentado el contrato propuesto:
-1. **Consentimiento expreso (opt-in):** el titular verificado (`titularidad_estado === 'verificada'`) elige de forma no pre-marcada publicar un número comercial en `PATCH /api/comercios/:id/canal-whatsapp`.
-2. **Normalización y resguardo:** el servidor valida formato E.164 argentino (`549...`) sin mezclar el teléfono con el identificador personal del titular (Ley 25.326 / ADR-027).
-3. **Revocación del consentimiento:** cuando el titular desmarca la opción o revoca su consentimiento:
-   - La ficha pública **deja de mostrar inmediatamente** el enlace `wa.me` en el mismo ciclo de lectura.
-   - El servidor elimina/desvincula el número comercial activo en el registro operativo, emite un sello append-only de evento (`comercio.canal_whatsapp_revocado`, sin almacenar el número saliente en el log) y la comunicación con vecinos continúa por el buzón MK-4a de la plataforma.
+- **Catálogo único (`productos`, D-MK-1 / ADR-085):** todas las ofertas del comerciante viven en el dominio único `productos` (1:N con `activos`). Quedan retirados `/api/merchant-products` y `/api/merchant-products/photos` sin fuentes paralelas de verdad.
+- **Esquema simplificado v1 (D-MK-2):** el panel del comerciante gestiona exclusivamente nombre de la oferta (3–120 caracteres), rubro de proximidad, precio opcional en ARS (`parsePrecioArs` en centavos enteros exactos o «Sin cargo» / «Sin precio cargado»), descripción breve sin datos personales, vigencia declarada (`desde` / `hasta`), meses de temporada y vínculo opcional a un activo territorial aprobado.
+  - Quedan explícitamente **fuera de alcance en v1** (diferidos a v1.1+ previa validación de esquema y moderación): stock numérico, códigos internos de inventario, variantes, precios promocionales tachados y logística/envíos por producto.
+- **Privacidad de fotografías en v1 (D-MK-7 / MP-5):** la carga directa de fotos desde cámara o galería queda oculta/pausada en v1 hasta contar con limpieza automática de ubicación GPS y metadatos en el servidor antes de publicar (v1.1).
+- **Titularidad verificada (D-MK-6):**
+  - El envío de propuestas al catálogo del servidor (`POST /api/activos/:id/productos`) solo se habilita cuando el comercio reclamado posee titularidad **verificada** (`titularidad_estado === 'verificada'`) y activo vinculado.
+  - Comercios reclamados en verificación pendiente pueden preparar borradores únicamente en su dispositivo (`En este dispositivo, sin publicar`) sin simular publicación ni respuestas bidireccionales.
 
-## 4. Alcance del montaje en `apps/web/src/App.tsx` (mandato DH expreso)
-- Se agregan únicamente **2 bloques** sobre `main`:
-  1. Un `React.lazy` para `ProductosOfrecidosPanel` (0 bytes agregados al chunk inicial ciudadano).
-  2. Un único montaje `<ProductosOfrecidosPanel dataSource={defaultDataSource} />` debajo de `<ComerciosPanel />` bajo la vista `destinoIA === 'mas'`.
-- No se modifican `NavDestinos`, `navegacionIA.ts`, `styles.css`, `design/*`, `packages/contracts`, `apps/api/**`, `firestore.rules` ni archivos raíz.
+## 2. Slices 1 a 4 — Cliente robusto (MP-1, MP-3, MP-4, MP-6, MP-7)
 
-## 5. Endpoints complementarios — DEROGADA (ADR-085, DH 2026-12-13)
+- **MP-3 — Entrada tolerante de precio en ARS (`parsePrecioArs`):**
+  - Campo de texto decimal (`inputMode="decimal"`) tolerante a formato argentino (`1500`, `1.500`, `1.500,50`, `1500,5`, `1500.50`), almacenado siempre en centavos enteros exactos o `null`.
+  - Vista previa en vivo debounced a 600 ms con `role="status"` y `aria-live="polite"`; `0` sugiere marcar «Sin cargo»; entradas ambiguas (como `1,500`) piden corregir sin adivinar; montos muy altos piden confirmación explícita.
+- **MP-4 — Bandeja local idempotente y segmentada por cuenta:**
+  - Almacenamiento aislado por cuenta activa (`delocalsoy_productos_outbox_v1::<clave_cuenta>`), sin mezclar borradores entre cuentas ni almacenar correo o identificadores personales en la clave.
+  - Cada borrador conserva su `idempotencyKey` enviada en `Idempotency-Key` y marca de versión base (`baseVersionStamp`), con transiciones declaradas: `En este dispositivo, sin publicar` → `Enviando a revisión…` → `Enviado · en revisión` / `Error al enviar · reintentar` / `Conflicto`.
+  - Si el almacenamiento del navegador se llena (`QuotaExceededError`), se informa el error de forma visible preservando lo escrito en pantalla sin pérdida silenciosa.
+- **MP-6 — Formularios accesibles:** resumen superior de errores con foco automático al fallar el envío, enlaces directos a cada campo con error, `aria-invalid` y `aria-describedby`.
+- **MP-1 y MP-7 — Vitrina MK-1 A–Z y reporte ciudadano con umbral:**
+  - La vitrina conserva íntegramente los 4 estados epistémicos reales de MK-1/ADR-036, la cascada **Nodo › Subnodo**, los 15 rubros de proximidad y el orden alfabético fijo A–Z sin ranking por distancia ni pago.
+  - Vecinos pueden registrar reportes sobre ofertas o fichas con validación de datos personales y umbral explícito de moderación (**`>= 3` reportes independientes**): **ningún registro se oculta automáticamente por un único reporte**. Mientras el buzón de moderación de Iteración 2 no esté conectado en el servidor, los reportes locales se declaran explícitamente en este dispositivo.
 
-> **Esta sección quedó sin efecto por ADR-085:** las ofertas del comerciante viven en el dominio `productos` (1:N con `activos`, MK-3b). No se construye `/api/merchant-products` ni rutas de fotos paralelas: un solo catálogo, una sola moderación, un solo historial (MK-0 §1.3, lección #161; auditoría MERCADO-DISENO-ROBUSTO v1 H1-H3).
->
-> En cola de servidor para las ofertas (iteración 2 del plan robustecido): `GET /api/comercios/:id/ofertas` para el titular (todos los estados con motivo, H26), `?comercio=` en `GET /api/productos`, disponibilidad declarada con `PATCH /productos/:id/disponibilidad` (D-MK-4, sello por cambio de estado) e idempotencia del POST de alta. La mensajería bidireccional (`/api/comercios/:id/mensajes`) y el canal WhatsApp opt-in (`PATCH /api/comercios/:id/canal-whatsapp`, ADR-027) siguen sujetos a veredicto DH de la cola S1-S8.
+## 3. Alcance de archivos y decisiones diferidas
+
+- Sin modificaciones a `apps/web/src/App.tsx`, `styles.css`, `design/*`, `packages/contracts`, `apps/api/**` ni `firestore.rules`.
+- WhatsApp comercial opt-in (`PATCH /api/comercios/:id/canal-whatsapp`, ADR-027), mensajería bidireccional (`/api/comercios/:id/mensajes`), vista del titular con motivo de rechazo (`GET /api/comercios/:id/ofertas`) y cola de moderación por reportes quedan en cola de servidor para Iteración 2.
