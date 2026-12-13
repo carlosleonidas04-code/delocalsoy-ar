@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // R5 (riesgo #59): este archivo prueba el comportamiento SIN base de datos.
 // Puerto cerrado (localhost:9): PrismaClient se construye, pero toda query
@@ -26,6 +26,20 @@ afterAll(() => {
     else process.env[k] = v;
   }
 });
+
+// El barrido del contrato no necesita una base real: solo que CADA query
+// falle (modo degraded). El cliente real contra localhost:9 tarda segundos
+// POR QUERY en darse por vencido dentro del motor y el sweep de ~246 ops no
+// entra en ningún timeout honesto (ni serial ni en paralelo: el pool del
+// engine sigue siendo uno). El mock conserva la SEMÁNTICA exacta del
+// escenario sin base (toda query rechaza → dbConnected false → degraded;
+// rutas de datos → 500), con rechazo instantáneo y determinista (R5).
+const rechaza = () => Promise.reject(new Error('mock: sin base (barrido del contrato R5)'));
+const clienteSinBase = new Proxy({}, {
+  get: (_t, prop) => (prop === 'then' ? undefined : rechaza),
+});
+vi.mock('@delocalsoy/db', () => ({ prisma: clienteSinBase }));
+vi.mock('./lib/prisma.js', () => ({ default: clienteSinBase }));
 
 const { createApp } = await import('./app.js');
 
