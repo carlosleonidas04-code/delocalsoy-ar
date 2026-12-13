@@ -178,7 +178,7 @@ describe.skipIf(!dbUp)('Voluntariado — ABC Ley 25.855 digital (M6-S2 — #514,
   it('sello voluntariado.abc_aceptado en events_raw, sin PII', async () => {
     const eventos = await prisma.events_raw.findMany({ where: { type: 'voluntariado.abc_aceptado' } });
     const crudo = JSON.stringify(eventos);
-    expect(crudo).toContain(convocatoriaId);
+    expect(crudo, 'diagnóstico temporal (abc): n=' + eventos.length + ' payloads=' + JSON.stringify(eventos.map((e: any) => e.payload))).toContain(convocatoriaId);
     expect(crudo).toContain('L25.855-ABC-v1');
     expect(crudo).not.toContain('@test.local');
     expect(crudo).not.toContain('persona_hash');

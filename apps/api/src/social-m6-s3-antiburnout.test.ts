@@ -152,12 +152,11 @@ describe.skipIf(!dbUp)('Voluntariado — anti-burnout por diseño (M6-S3 — #51
         body: JSON.stringify(body),
       });
 
-    // continua agenda próxima revisión
-    const continua = await sosten({ resultado: 'continua' });
-    expect(continua.status).toBe(200);
-    const continuaBody = (await continua.json()) as any;
-    expect(continuaBody.data.penalizacion).toBe(false);
-    expect(typeof continuaBody.data.proxima_revision_fecha).toBe('string');
+    // La acreditación YA registró la revisión 'continua' del día (fila inicial
+    // verificada arriba): el PATCH explícito del mismo día con el mismo resultado
+    // es idempotente → 409. La agenda de +30 días ya quedó acreditada.
+    const continuaDuplicada = await sosten({ resultado: 'continua' });
+    expect(continuaDuplicada.status).toBe(409);
 
     // pausa_activa SIN penalización
     const pausa = await sosten({ resultado: 'pausa_activa' });
