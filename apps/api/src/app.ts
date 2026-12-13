@@ -482,6 +482,44 @@ app.use('/api/lectura-facil', lecturaFacilRouter);
   // legítimos tras #53/#61. Único health: /api/health (honesto, R5).
   // Verificación ejecutable en health.test.ts: GET /health → 404.
 
+  // FIX (barrido OpenAPI R5, CI #1008): Express 4 NO captura promesas
+  // rechazadas de handlers async — un handler con `catch (error) { throw
+  // error; }` (convención de toda la era Plataforma Social) dejaba el
+  // request COLGADO sin respuesta ante cualquier fallo interno (defecto
+  // real expuesto por el barrido de contrato: 22 paths sin respuesta en
+  // 5s, confirmado en serie). Envolver cada handler async de los routers
+  // montados para desviar el rechazo a next() → error handler central
+  // (500 con request_id, AUD-06). R4: jamás un request sin respuesta.
+  const envolverPaso = (paso: any): void => {
+    const original = paso.handle;
+    if (typeof original !== 'function' || original.length >= 4 || paso.__asyncSeguro) return;
+    const envuelto = function (this: unknown, ...args: any[]) {
+      const next = args[args.length - 1];
+      try {
+        const resultado = original.apply(this, args);
+        if (resultado && typeof (resultado as Promise<unknown>).catch === 'function') {
+          (resultado as Promise<unknown>).catch((e: unknown) => next(e));
+        }
+        return resultado;
+      } catch (e) {
+        next(e);
+      }
+    };
+    (envuelto as any).__asyncSeguro = true;
+    paso.handle = envuelto;
+  };
+  const envolverRouters = (stack: any[]): void => {
+    for (const capa of stack ?? []) {
+      if (capa.route) {
+        for (const paso of capa.route.stack ?? []) envolverPaso(paso);
+      } else if (capa.handle && typeof capa.handle.use === 'function') {
+        envolverRouters(capa.handle.stack); // sub-router montado con app.use
+      }
+    }
+  };
+  const raiz = (app as any)._router;
+  if (raiz?.stack) envolverRouters(raiz.stack);
+
   // Manejo de errores centralizado
   // AUD-06 (#100): los mensajes internos (Prisma/driver) nunca salen al
   // cliente — quedan server-side con un request_id correlacionable.
