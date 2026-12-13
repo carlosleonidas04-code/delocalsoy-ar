@@ -32,7 +32,7 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 <!-- dominios:ci:inicio -->
 ### Totales de contrato por dominio (regenerado por CI)
 
-Fuente: `docs/api/openapi.json` 7.103.0 — 202 paths / 245 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
+Fuente: `docs/api/openapi.json` 7.104.0 — 203 paths / 246 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
 
 | Dominio | Paths | Operaciones |
 |---|---|---|
@@ -41,7 +41,7 @@ Fuente: `docs/api/openapi.json` 7.103.0 — 202 paths / 245 operaciones. Dominio
 | `alertas` | 2 | 3 |
 | `amenazas` | 2 | 2 |
 | `apoyo-laboral` | 5 | 5 |
-| `asistente` | 5 | 7 |
+| `asistente` | 7 | 10 |
 | `atlas` | 1 | 1 |
 | `auth` | 4 | 4 |
 | `capacidades` | 4 | 5 |
@@ -57,7 +57,7 @@ Fuente: `docs/api/openapi.json` 7.103.0 — 202 paths / 245 operaciones. Dominio
 | `events` | 1 | 1 |
 | `evidencias` | 1 | 1 |
 | `fichas-valoracion` | 2 | 3 |
-| `fuentes` | 3 | 4 |
+| `fuentes` | 2 | 2 |
 | `health` | 3 | 3 |
 | `hogares` | 2 | 2 |
 | `indice-acogida` | 3 | 3 |
@@ -88,7 +88,7 @@ Fuente: `docs/api/openapi.json` 7.103.0 — 202 paths / 245 operaciones. Dominio
 | `territorios` | 1 | 1 |
 | `visibilizacion` | 4 | 5 |
 | `voluntariado` | 12 | 13 |
-| **TOTAL** | **202** | **245** |
+| **TOTAL** | **203** | **246** |
 <!-- dominios:ci:fin -->
 
 ## Reglas de la matriz

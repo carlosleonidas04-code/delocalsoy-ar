@@ -168,7 +168,7 @@ router.get('/consultas', async (req: Request, res: Response) => {
             ? {
                 tipo: salida.tipo,
                 texto: salida.texto,
-                citas: salida.citas, // citas visibles y abribles al catálogo /api/fuentes
+                citas: salida.citas, // citas visibles y abribles al catálogo /api/asistente/fuentes
                 responsable_humano: salida.responsable_humano, // humano responsable VISIBLE (ADR-079)
                 derivacion_referente: salida.derivacion_referente,
               }
