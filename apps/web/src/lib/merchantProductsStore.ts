@@ -16,7 +16,10 @@ import {
   type ProductEstadoPublicacion,
 } from './marketplaceCatalog';
 
-const STORAGE_PRODUCTS_KEY = 'delocalsoy_merchant_products_v1';
+const STORAGE_PRODUCTS_KEY_LEGACY = 'delocalsoy_merchant_products_v1';
+const STORAGE_PRODUCTS_PREFIX = 'delocalsoy_merchant_products_v2';
+/** Tope explícito por dispositivo: se avisa, nunca se recorta en silencio (H9). */
+export const MAX_PRODUCTOS_LOCALES = 150;
 
 export interface LoadMerchantProductsResult {
   items: MerchantProductDoc[];
@@ -24,42 +27,80 @@ export interface LoadMerchantProductsResult {
   serverCatalogAvailable: boolean;
 }
 
-function readLocalProducts(): MerchantProductDoc[] {
+/**
+ * Identifica la cuenta para separar los borradores del dispositivo. Usa solo el
+ * identificador público del token (claim `sub`); el token mismo nunca se guarda
+ * (ADR-027). Sin sesión, los borradores van al espacio «anónimo» del dispositivo.
+ */
+export function scopeDeCuenta(token: string | null): string {
+  if (!token) return 'anon';
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return 'anon';
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const json = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as {
+      sub?: unknown;
+      id?: unknown;
+    };
+    const id = String(json.sub ?? json.id ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+    return id !== '' ? `u-${id}` : 'anon';
+  } catch {
+    return 'anon';
+  }
+}
+
+function claveLocal(scope: string): string {
+  return `${STORAGE_PRODUCTS_PREFIX}:${scope}`;
+}
+
+function normalizarLocales(parsed: unknown): MerchantProductDoc[] {
+  if (!Array.isArray(parsed)) return [];
+  // R15: ningún registro guardado localmente puede aparecer como publicado al servidor
+  return (parsed as MerchantProductDoc[]).map((item) =>
+    item.syncMode !== 'api'
+      ? {
+          ...item,
+          syncMode: 'local_device',
+          estadoPublicacion:
+            item.estadoPublicacion === 'publicado' ? 'borrador' : item.estadoPublicacion,
+        }
+      : item
+  );
+}
+
+function readLocalProducts(scope: string): MerchantProductDoc[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_PRODUCTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    // R15: ningún registro guardado localmente puede aparecer como publicado al servidor
-    return (parsed as MerchantProductDoc[]).map((item) =>
-      item.syncMode !== 'api'
-        ? {
-            ...item,
-            syncMode: 'local_device',
-            estadoPublicacion:
-              item.estadoPublicacion === 'publicado' ? 'borrador' : item.estadoPublicacion,
-          }
-        : item
-    );
+    const raw = window.localStorage.getItem(claveLocal(scope));
+    if (raw) return normalizarLocales(JSON.parse(raw));
+    // Borradores anteriores a la separación por cuenta: solo se ofrecen en el
+    // espacio anónimo, nunca a una cuenta con sesión.
+    if (scope === 'anon') {
+      const legacy = window.localStorage.getItem(STORAGE_PRODUCTS_KEY_LEGACY);
+      if (legacy) return normalizarLocales(JSON.parse(legacy));
+    }
+    return [];
   } catch {
     return [];
   }
 }
 
-function writeLocalProducts(items: MerchantProductDoc[]): void {
-  if (typeof window === 'undefined') return;
+/** Devuelve false si el navegador no pudo guardar (bloqueado o lleno). */
+function writeLocalProducts(scope: string, items: MerchantProductDoc[]): boolean {
+  if (typeof window === 'undefined') return false;
   try {
-    window.localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(items.slice(0, 150)));
+    window.localStorage.setItem(claveLocal(scope), JSON.stringify(items));
+    return true;
   } catch {
-    // Almacenamiento bloqueado o lleno: se conserva solo en memoria de sesión
+    return false;
   }
 }
 
 export async function loadMerchantProducts(
   token: string | null
 ): Promise<LoadMerchantProductsResult> {
-  const local = readLocalProducts();
+  const scope = scopeDeCuenta(token);
+  const local = readLocalProducts(scope);
   if (!token) {
     return { items: local, syncMode: 'local_device', serverCatalogAvailable: false };
   }
@@ -74,7 +115,7 @@ export async function loadMerchantProducts(
           ...item,
           syncMode: 'api' as const,
         }));
-        writeLocalProducts(items);
+        writeLocalProducts(scope, items);
         return { items, syncMode: 'api', serverCatalogAvailable: true };
       }
     }
@@ -112,9 +153,10 @@ export async function saveMerchantProduct(
     return { ok: false, mensaje: validationError, serverCatalogAvailable: false };
   }
 
+  const scope = scopeDeCuenta(token);
   const now = Date.now();
   const existing = draft.id
-    ? readLocalProducts().find((p) => p.id === draft.id)
+    ? readLocalProducts(scope).find((p) => p.id === draft.id)
     : undefined;
   const stockNum = Math.max(0, Math.floor(Number(draft.stockCantidad || 0)));
   const umbral = Math.max(0, Math.floor(Number(draft.stockUmbralBajo || 0)));
@@ -169,10 +211,25 @@ export async function saveMerchantProduct(
     }
   }
 
-  const all = [record, ...readLocalProducts().filter((p) => p.id !== record.id)].sort(
+  const all = [record, ...readLocalProducts(scope).filter((p) => p.id !== record.id)].sort(
     (a, b) => b.updatedAtMs - a.updatedAtMs
   );
-  writeLocalProducts(all);
+  if (all.length > MAX_PRODUCTOS_LOCALES && record.syncMode !== 'api') {
+    return {
+      ok: false,
+      serverCatalogAvailable: false,
+      mensaje: `Llegaste al máximo de ${MAX_PRODUCTOS_LOCALES} productos en este dispositivo. Borrá alguno para poder guardar otro.`,
+    };
+  }
+  const guardado = writeLocalProducts(scope, all);
+  if (!guardado && record.syncMode !== 'api') {
+    return {
+      ok: false,
+      serverCatalogAvailable: false,
+      mensaje:
+        'No se pudo guardar en este dispositivo (el navegador bloqueó o llenó el almacenamiento). El producto no quedó guardado.',
+    };
+  }
 
   return {
     ok: true,
@@ -180,7 +237,9 @@ export async function saveMerchantProduct(
     serverCatalogAvailable: serverAvailable,
     mensaje:
       record.syncMode === 'api'
-        ? 'Producto guardado y sincronizado en el catálogo del servidor.'
+        ? !guardado
+          ? 'Producto guardado y sincronizado en el servidor. No se pudo copiar en este dispositivo.'
+          : 'Producto guardado y sincronizado en el catálogo del servidor.'
         : 'Guardado en este dispositivo, no publicado: el servidor de catálogo todavía no está conectado en esta instancia.',
   };
 }
@@ -204,7 +263,7 @@ export async function adjustMerchantProductStock(
   };
   const saved = await saveMerchantProduct(updated, token);
   return {
-    items: readLocalProducts(),
+    items: readLocalProducts(scopeDeCuenta(token)),
     syncMode: saved.serverCatalogAvailable ? 'api' : 'local_device',
     serverCatalogAvailable: saved.serverCatalogAvailable,
   };
@@ -222,7 +281,7 @@ export async function toggleMerchantProductPubState(
   };
   const saved = await saveMerchantProduct(updated, token);
   return {
-    items: readLocalProducts(),
+    items: readLocalProducts(scopeDeCuenta(token)),
     syncMode: saved.serverCatalogAvailable ? 'api' : 'local_device',
     serverCatalogAvailable: saved.serverCatalogAvailable,
   };
@@ -242,7 +301,8 @@ export async function removeMerchantProduct(
       // Limpieza local continúa
     }
   }
-  const next = readLocalProducts().filter((p) => p.id !== productId);
-  writeLocalProducts(next);
+  const scope = scopeDeCuenta(token);
+  const next = readLocalProducts(scope).filter((p) => p.id !== productId);
+  writeLocalProducts(scope, next);
   return next;
 }
