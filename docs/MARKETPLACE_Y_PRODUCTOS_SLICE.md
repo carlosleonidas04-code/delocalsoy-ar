@@ -24,7 +24,8 @@ Con el fin de someterlo a decisión expresa de la DH **antes** de implementarlo 
   2. Un único montaje `<ProductosOfrecidosPanel dataSource={defaultDataSource} />` debajo de `<ComerciosPanel />` bajo la vista `destinoIA === 'mas'`.
 - No se modifican `NavDestinos`, `navegacionIA.ts`, `styles.css`, `design/*`, `packages/contracts`, `apps/api/**`, `firestore.rules` ni archivos raíz.
 
-## 5. Endpoints complementarios pendientes de slice backend
-- `GET/POST/PATCH/DELETE /api/merchant-products`
-- `POST /api/merchant-products/photos` y `DELETE /api/merchant-products/photos/:filename`
-- `GET/POST /api/comercios/:id/mensajes` (mensajería bidireccional por plataforma) y `PATCH /api/comercios/:id/canal-whatsapp` (sujeto a veredicto DH).
+## 5. Endpoints complementarios — DEROGADA (ADR-085, DH 2026-12-13)
+
+> **Esta sección quedó sin efecto por ADR-085:** las ofertas del comerciante viven en el dominio `productos` (1:N con `activos`, MK-3b). No se construye `/api/merchant-products` ni rutas de fotos paralelas: un solo catálogo, una sola moderación, un solo historial (MK-0 §1.3, lección #161; auditoría MERCADO-DISENO-ROBUSTO v1 H1-H3).
+>
+> En cola de servidor para las ofertas (iteración 2 del plan robustecido): `GET /api/comercios/:id/ofertas` para el titular (todos los estados con motivo, H26), `?comercio=` en `GET /api/productos`, disponibilidad declarada con `PATCH /productos/:id/disponibilidad` (D-MK-4, sello por cambio de estado) e idempotencia del POST de alta. La mensajería bidireccional (`/api/comercios/:id/mensajes`) y el canal WhatsApp opt-in (`PATCH /api/comercios/:id/canal-whatsapp`, ADR-027) siguen sujetos a veredicto DH de la cola S1-S8.
