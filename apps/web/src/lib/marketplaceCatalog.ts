@@ -424,6 +424,26 @@ export function parseOptionalPriceArs(raw: string): { valid: boolean; value: num
   return { valid: false, value: null };
 }
 
+/**
+ * Lo que la pantalla puede guardar. El cero y el monto enorme no pasan
+ * en silencio: hace falta «Sin cargo» o la confirmación explícita.
+ */
+export function precioOpcionalDesdeTexto(
+  raw: string,
+  opciones: { sinCargo?: boolean; montoConfirmado?: boolean } = {},
+): { valid: boolean; value: number | null; mensaje: string } {
+  const r = parsePrecioArs(raw);
+  if (r.estado === 'vacio') return { valid: true, value: null, mensaje: '' };
+  if (r.estado === 'ok') return { valid: true, value: r.centavos / 100, mensaje: r.mensaje };
+  if (r.estado === 'cero' && opciones.sinCargo) {
+    return { valid: true, value: 0, mensaje: r.mensaje };
+  }
+  if (r.estado === 'confirmar' && opciones.montoConfirmado) {
+    return { valid: true, value: r.centavos / 100, mensaje: r.mensaje };
+  }
+  return { valid: false, value: null, mensaje: r.mensaje };
+}
+
 export function deriveAvailabilityFromStock(
   stockCantidad: number,
   stockUmbralBajo: number,

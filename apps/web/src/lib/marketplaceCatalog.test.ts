@@ -16,6 +16,7 @@ import {
   formatCentavosArs,
   parseOptionalPriceArs,
   parsePrecioArs,
+  precioOpcionalDesdeTexto,
   validateMerchantProductInput,
 } from './marketplaceCatalog';
 
@@ -255,6 +256,26 @@ describe('Precio tolerante (diseño §4.6) — entrada como la escribe un vecino
     expect(parseOptionalPriceArs('1,500')).toEqual({ valid: false, value: null });
   });
 
+
+  it('no guarda cero ni un monto enorme sin la confirmación de la persona', () => {
+    expect(precioOpcionalDesdeTexto('1.500')).toEqual({
+      valid: true,
+      value: 1500,
+      mensaje: 'Se mostrará: $ 1.500',
+    });
+    expect(precioOpcionalDesdeTexto('')).toEqual({ valid: true, value: null, mensaje: '' });
+    const ambiguo = precioOpcionalDesdeTexto('1,500');
+    expect(ambiguo.valid).toBe(false);
+    expect(ambiguo.mensaje).toBe('Escribilo así: 1500 o 1.500,50');
+    expect(precioOpcionalDesdeTexto('0').valid).toBe(false);
+    expect(precioOpcionalDesdeTexto('0', { sinCargo: true })).toEqual({
+      valid: true,
+      value: 0,
+      mensaje: '¿Es gratis? Marcá «Sin cargo».',
+    });
+    expect(precioOpcionalDesdeTexto('100.000.001').valid).toBe(false);
+    expect(precioOpcionalDesdeTexto('100.000.001', { montoConfirmado: true }).valid).toBe(true);
+  });
   it('round-trip centavos → texto → centavos', () => {
     for (const c of [100, 150, 99, 150000, 150050, 12345678]) {
       const texto = formatCentavosArs(c).replace('$ ', '');

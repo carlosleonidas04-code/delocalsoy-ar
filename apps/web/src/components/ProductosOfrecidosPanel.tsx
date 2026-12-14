@@ -37,7 +37,8 @@ import {
   getEstadoPublicacionVisible,
   getSubnodosParaMercado,
   getUnidadLabel,
-  parseOptionalPriceArs,
+  parsePrecioArs,
+  precioOpcionalDesdeTexto,
   type MarketplaceRubro,
   type MerchantProductDoc,
   type ProductCondicion,
@@ -224,6 +225,69 @@ function buildFormFromProduct(product: MerchantProductDoc): EditorFormState {
   };
 }
 
+
+function LecturaPrecio({
+  raw,
+  id,
+  sinCargo,
+  onSinCargo,
+  montoConfirmado,
+  onMontoConfirmado,
+}: {
+  raw: string;
+  id: string;
+  sinCargo: boolean;
+  onSinCargo: (valor: boolean) => void;
+  montoConfirmado: boolean;
+  onMontoConfirmado: (valor: boolean) => void;
+}) {
+  if (raw.trim() === '') return null;
+  const leido = parsePrecioArs(raw);
+  return (
+    <div>
+      <p id={id} role="status" style={{ margin: '0.25rem 0 0', fontSize: '0.875rem' }}>
+        {leido.mensaje}
+      </p>
+      {leido.estado === 'cero' && (
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.875rem',
+            minHeight: '44px',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={sinCargo}
+            onChange={(e) => onSinCargo(e.target.checked)}
+          />
+          Sin cargo
+        </label>
+      )}
+      {leido.estado === 'confirmar' && (
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.875rem',
+            minHeight: '44px',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={montoConfirmado}
+            onChange={(e) => onMontoConfirmado(e.target.checked)}
+          />
+          Confirmo este monto
+        </label>
+      )}
+    </div>
+  );
+}
+
 export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource }) {
   const [token, setToken] = useState<string | null>(() => leerToken());
   const [ingresando, setIngresando] = useState(false);
@@ -259,6 +323,14 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   const [varEtiqueta, setVarEtiqueta] = useState('');
   const [varSku, setVarSku] = useState('');
   const [varPrecioTexto, setVarPrecioTexto] = useState('');
+  const [varSinCargo, setVarSinCargo] = useState(false);
+  const [varMontoConfirmado, setVarMontoConfirmado] = useState(false);
+  const [precioSinCargo, setPrecioSinCargo] = useState(false);
+  const [precioConfirmado, setPrecioConfirmado] = useState(false);
+  const [promoSinCargo, setPromoSinCargo] = useState(false);
+  const [promoConfirmado, setPromoConfirmado] = useState(false);
+  const [envioSinCargo, setEnvioSinCargo] = useState(false);
+  const [envioConfirmado, setEnvioConfirmado] = useState(false);
   const [varStock, setVarStock] = useState('1');
   const [specClave, setSpecClave] = useState('');
   const [specValor, setSpecValor] = useState('');
@@ -449,11 +521,24 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     return () => window.clearTimeout(t);
   }, [filteredProducts.length]);
 
+
+  const limpiarConfirmacionesPrecio = () => {
+    setPrecioSinCargo(false);
+    setPrecioConfirmado(false);
+    setPromoSinCargo(false);
+    setPromoConfirmado(false);
+    setEnvioSinCargo(false);
+    setEnvioConfirmado(false);
+    setVarSinCargo(false);
+    setVarMontoConfirmado(false);
+  };
+
   const openNewProductEditor = () => {
     setForm(buildEmptyForm(activeComercio));
     setFormError(null);
     setPhotoFeedback(null);
     setBannerFeedback(null);
+    limpiarConfirmacionesPrecio();
     setMode('editor');
   };
 
@@ -462,6 +547,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     setFormError(null);
     setPhotoFeedback(null);
     setBannerFeedback(null);
+    limpiarConfirmacionesPrecio();
     setMode('editor');
   };
 
@@ -550,9 +636,12 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
   const handleAddVariant = () => {
     const etiqueta = varEtiqueta.trim();
     if (!etiqueta || form.variantes.length >= 12) return;
-    const parsedPrice = parseOptionalPriceArs(varPrecioTexto);
+    const parsedPrice = precioOpcionalDesdeTexto(varPrecioTexto, {
+      sinCargo: varSinCargo,
+      montoConfirmado: varMontoConfirmado,
+    });
     if (!parsedPrice.valid) {
-      setFormError('El precio opcional de la variante debe ser un número positivo.');
+      setFormError(parsedPrice.mensaje);
       return;
     }
     const stock = Math.max(0, Math.floor(Number(varStock || 0)));
@@ -572,6 +661,8 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     setVarEtiqueta('');
     setVarSku('');
     setVarPrecioTexto('');
+    setVarSinCargo(false);
+    setVarMontoConfirmado(false);
     setVarStock('1');
     setFormError(null);
   };
@@ -610,19 +701,28 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     }
     setFormError(null);
 
-    const parsedPrecio = parseOptionalPriceArs(form.precioTexto);
+    const parsedPrecio = precioOpcionalDesdeTexto(form.precioTexto, {
+      sinCargo: precioSinCargo,
+      montoConfirmado: precioConfirmado,
+    });
     if (!parsedPrecio.valid) {
-      setFormError('El precio unitario debe ser un número positivo o quedar vacío.');
+      setFormError(parsedPrecio.mensaje);
       return;
     }
-    const parsedPromo = parseOptionalPriceArs(form.precioPromoTexto);
+    const parsedPromo = precioOpcionalDesdeTexto(form.precioPromoTexto, {
+      sinCargo: promoSinCargo,
+      montoConfirmado: promoConfirmado,
+    });
     if (!parsedPromo.valid) {
-      setFormError('El precio promocional debe ser un número positivo o quedar vacío.');
+      setFormError(parsedPromo.mensaje);
       return;
     }
-    const parsedEnvio = parseOptionalPriceArs(form.costoEnvioTexto);
+    const parsedEnvio = precioOpcionalDesdeTexto(form.costoEnvioTexto, {
+      sinCargo: envioSinCargo,
+      montoConfirmado: envioConfirmado,
+    });
     if (!parsedEnvio.valid) {
-      setFormError('El costo de envío debe ser un número positivo o quedar vacío.');
+      setFormError(parsedEnvio.mensaje);
       return;
     }
 
@@ -1794,9 +1894,29 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   type="text"
                   inputMode="decimal"
                   value={form.precioTexto}
-                  onChange={(e) => setForm((p) => ({ ...p, precioTexto: e.target.value }))}
-                  placeholder="Dejar vacío para consultar"
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, precioTexto: e.target.value }));
+                    setPrecioSinCargo(false);
+                    setPrecioConfirmado(false);
+                  }}
+                  placeholder="Dejar vacío para consultar. Ej.: 1500 o 1.500,50"
+                  aria-invalid={
+                    form.precioTexto.trim() !== '' &&
+                    !precioOpcionalDesdeTexto(form.precioTexto, {
+                      sinCargo: precioSinCargo,
+                      montoConfirmado: precioConfirmado,
+                    }).valid
+                  }
+                  aria-describedby="prod-precio-lectura"
                   style={inputStyle}
+                />
+                <LecturaPrecio
+                  raw={form.precioTexto}
+                  id="prod-precio-lectura"
+                  sinCargo={precioSinCargo}
+                  onSinCargo={setPrecioSinCargo}
+                  montoConfirmado={precioConfirmado}
+                  onMontoConfirmado={setPrecioConfirmado}
                 />
               </div>
 
@@ -1809,9 +1929,29 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   type="text"
                   inputMode="decimal"
                   value={form.precioPromoTexto}
-                  onChange={(e) => setForm((p) => ({ ...p, precioPromoTexto: e.target.value }))}
-                  placeholder="Opcional"
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, precioPromoTexto: e.target.value }));
+                    setPromoSinCargo(false);
+                    setPromoConfirmado(false);
+                  }}
+                  placeholder="Opcional. Ej.: 1500 o 1.500,50"
+                  aria-invalid={
+                    form.precioPromoTexto.trim() !== '' &&
+                    !precioOpcionalDesdeTexto(form.precioPromoTexto, {
+                      sinCargo: promoSinCargo,
+                      montoConfirmado: promoConfirmado,
+                    }).valid
+                  }
+                  aria-describedby="prod-promo-lectura"
                   style={inputStyle}
+                />
+                <LecturaPrecio
+                  raw={form.precioPromoTexto}
+                  id="prod-promo-lectura"
+                  sinCargo={promoSinCargo}
+                  onSinCargo={setPromoSinCargo}
+                  montoConfirmado={promoConfirmado}
+                  onMontoConfirmado={setPromoConfirmado}
                 />
               </div>
 
@@ -1994,9 +2134,29 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   id="var-precio"
                   type="text"
                   value={varPrecioTexto}
-                  onChange={(e) => setVarPrecioTexto(e.target.value)}
-                  placeholder="Precio opcional ARS"
+                  onChange={(e) => {
+                    setVarPrecioTexto(e.target.value);
+                    setVarSinCargo(false);
+                    setVarMontoConfirmado(false);
+                  }}
+                  placeholder="1500 o 1.500,50"
+                  aria-invalid={
+                    varPrecioTexto.trim() !== '' &&
+                    !precioOpcionalDesdeTexto(varPrecioTexto, {
+                      sinCargo: varSinCargo,
+                      montoConfirmado: varMontoConfirmado,
+                    }).valid
+                  }
+                  aria-describedby="var-precio-lectura"
                   style={inputStyle}
+                />
+                <LecturaPrecio
+                  raw={varPrecioTexto}
+                  id="var-precio-lectura"
+                  sinCargo={varSinCargo}
+                  onSinCargo={setVarSinCargo}
+                  montoConfirmado={varMontoConfirmado}
+                  onMontoConfirmado={setVarMontoConfirmado}
                 />
                 </div>
                 <div>
@@ -2099,9 +2259,29 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                   type="text"
                   inputMode="decimal"
                   value={form.costoEnvioTexto}
-                  onChange={(e) => setForm((p) => ({ ...p, costoEnvioTexto: e.target.value }))}
-                  placeholder="Ej. 0 o vacío a convenir"
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, costoEnvioTexto: e.target.value }));
+                    setEnvioSinCargo(false);
+                    setEnvioConfirmado(false);
+                  }}
+                  placeholder="Vacío si se conviene. Ej.: 1500 o 1.500,50"
+                  aria-invalid={
+                    form.costoEnvioTexto.trim() !== '' &&
+                    !precioOpcionalDesdeTexto(form.costoEnvioTexto, {
+                      sinCargo: envioSinCargo,
+                      montoConfirmado: envioConfirmado,
+                    }).valid
+                  }
+                  aria-describedby="prod-costo-envio-lectura"
                   style={inputStyle}
+                />
+                <LecturaPrecio
+                  raw={form.costoEnvioTexto}
+                  id="prod-costo-envio-lectura"
+                  sinCargo={envioSinCargo}
+                  onSinCargo={setEnvioSinCargo}
+                  montoConfirmado={envioConfirmado}
+                  onMontoConfirmado={setEnvioConfirmado}
                 />
               </div>
               <div>
