@@ -20,6 +20,7 @@ import {
   TAXONOMIA_DIRECTORIO_CANONICA,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
+import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 /**
  * MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — ruta del
@@ -564,6 +565,73 @@ interface HistorialEntrada {
   occurred_at: string;
   [campo: string]: unknown;
 }
+
+
+// GET /api/comercios/:id/ofertas — bandeja del titular (H26). El catálogo
+// público sigue ocultando rechazado y archivado. Acá el titular verificado
+// (o moderación) ve todos los estados y el motivo del sello, con las
+// palabras del vecino. Sin hashes. Un motivo con dato personal no se eco.
+router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const usuario = res.locals.usuario as { id: string; rol: string };
+  try {
+    const activo = await prisma.activos.findUnique({ where: { id }, include: { comercio_ficha: true } });
+    if (!activo || !activo.comercio_ficha) {
+      res.status(404).json({ success: false, error: 'comercio no encontrado' });
+      return;
+    }
+    const titularidad = (activo.comercio_ficha.titularidad ?? {}) as { estado?: string; reclamado_por_hash?: string };
+    const esTitular = titularidad.estado === 'verificada' && titularidad.reclamado_por_hash === seudonimo(usuario.id);
+    const esModeracion = usuario.rol === 'moderador' || usuario.rol === 'admin';
+    if (!esTitular && !esModeracion) {
+      res.status(403).json({ success: false, error: 'solo el titular verificado o moderación puede ver las ofertas de este comercio' });
+      return;
+    }
+
+    const productos = await prisma.productos.findMany({
+      where: { activo_id: id },
+      orderBy: { created_at: 'desc' },
+    });
+    const ids = productos.map((producto: { id: string }) => producto.id);
+    const sellos = ids.length === 0
+      ? []
+      : ((await prisma.events_raw.findMany({
+          where: {
+            type: 'producto.estado_cambiado',
+            OR: ids.map((productoId: string) => ({ payload: { path: ['producto_id'], equals: productoId } })),
+          },
+          orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
+        })) as SelloRow[]);
+
+    const ofertas = armarOfertasPropias(
+      productos.map((producto: {
+        id: string;
+        nombre: string;
+        slug: string;
+        estado: string;
+        precio_centavos: number | null;
+        vigencia_desde: Date | null;
+        vigencia_hasta: Date | null;
+      }) => ({
+        id: producto.id,
+        nombre: producto.nombre,
+        slug: producto.slug,
+        estado: producto.estado,
+        precio_centavos: producto.precio_centavos ?? null,
+        vigencia_desde: producto.vigencia_desde ?? null,
+        vigencia_hasta: producto.vigencia_hasta ?? null,
+      })),
+      sellos.map((sello) => ({
+        occurred_at: sello.occurred_at.toISOString(),
+        payload: sello.payload,
+      })),
+    );
+    res.json({ success: true, data: ofertas, count: ofertas.length });
+  } catch (err) {
+    console.error('[comercios] ofertas propias:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener las ofertas del comercio' });
+  }
+});
 
 // GET /api/comercios/:id/historial — F-3: derivado 1:1 de los sellos en
 // events_raw (ADR-032, append-only); guard idéntico al de GET /:id (H3).
