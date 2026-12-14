@@ -13,7 +13,9 @@ import {
   formatPriceArs,
   getEstadoPublicacionVisible,
   getSubnodosParaMercado,
+  formatCentavosArs,
   parseOptionalPriceArs,
+  parsePrecioArs,
   validateMerchantProductInput,
 } from './marketplaceCatalog';
 
@@ -208,6 +210,55 @@ describe('Productos ofrecidos del comerciante — precios opcionales, stock y va
       for (const sig of prohibidas) {
         expect(t.includes(sig)).toBe(false);
       }
+    }
+  });
+});
+
+describe('Precio tolerante (diseño §4.6) — entrada como la escribe un vecino, centavos exactos', () => {
+  it.each([
+    ['1500', 150000, '$ 1.500'],
+    ['1.500', 150000, '$ 1.500'],
+    ['1.500,50', 150050, '$ 1.500,50'],
+    ['1500,5', 150050, '$ 1.500,50'],
+    ['1500.50', 150050, '$ 1.500,50'],
+    ['$ 1.500', 150000, '$ 1.500'],
+    ['  2.800  ', 280000, '$ 2.800'],
+    ['1.234.567', 123456700, '$ 1.234.567'],
+  ])('«%s» se entiende como %i centavos', (entrada, centavos, texto) => {
+    const r = parsePrecioArs(entrada);
+    expect(r.estado).toBe('ok');
+    expect(r.centavos).toBe(centavos);
+    expect(r.mensaje).toBe(`Se mostrará: ${texto}`);
+  });
+
+  it('no adivina lo ambiguo ni acepta basura', () => {
+    for (const entrada of ['1,500', '-5', 'abc', '1.500.50', '1,5,0', '12a']) {
+      const r = parsePrecioArs(entrada);
+      expect(r.estado).toBe('error');
+      expect(r.mensaje).toBe('Escribilo así: 1500 o 1.500,50');
+    }
+  });
+
+  it('vacío es «precio a consultar», cero pide «Sin cargo» y lo enorme pide confirmar', () => {
+    expect(parsePrecioArs('').estado).toBe('vacio');
+    expect(parsePrecioArs('   ').estado).toBe('vacio');
+    expect(parsePrecioArs('0').estado).toBe('cero');
+    expect(parsePrecioArs('0,00').estado).toBe('cero');
+    expect(parsePrecioArs('100.000.001').estado).toBe('confirmar');
+    expect(parsePrecioArs('100.000.000').estado).toBe('ok');
+  });
+
+  it('corrige el error H6: «1.500» ya no se guarda como $ 1,5', () => {
+    expect(parseOptionalPriceArs('1.500')).toEqual({ valid: true, value: 1500 });
+    expect(parseOptionalPriceArs('1.500,00')).toEqual({ valid: true, value: 1500 });
+    expect(parseOptionalPriceArs('$ 1500')).toEqual({ valid: true, value: 1500 });
+    expect(parseOptionalPriceArs('1,500')).toEqual({ valid: false, value: null });
+  });
+
+  it('round-trip centavos → texto → centavos', () => {
+    for (const c of [100, 150, 99, 150000, 150050, 12345678]) {
+      const texto = formatCentavosArs(c).replace('$ ', '');
+      expect(parsePrecioArs(texto).centavos).toBe(c);
     }
   });
 });

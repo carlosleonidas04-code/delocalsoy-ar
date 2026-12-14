@@ -80,7 +80,7 @@ export function getSubnodosParaMercado(nodoKeyOrId: string): readonly SubnodoNav
 function normalizarTextoPlano(valor: string): string {
   return valor
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .trim();
 }
@@ -355,14 +355,73 @@ export function formatPriceArs(value: number | null | undefined): string {
   }).format(value);
 }
 
-export function parseOptionalPriceArs(raw: string): { valid: boolean; value: number | null } {
-  const cleaned = raw.trim().replace(',', '.');
-  if (!cleaned) return { valid: true, value: null };
-  const num = Number(cleaned);
-  if (!Number.isFinite(num) || num < 0) {
-    return { valid: false, value: null };
+export type PrecioArsResultado =
+  | { estado: 'vacio'; centavos: null; mensaje: string }
+  | { estado: 'ok'; centavos: number; mensaje: string }
+  | { estado: 'cero'; centavos: 0; mensaje: string }
+  | { estado: 'confirmar'; centavos: number; mensaje: string }
+  | { estado: 'error'; centavos: null; mensaje: string };
+
+const PRECIO_MAXIMO_SIN_CONFIRMAR_ARS = 100_000_000;
+const PRECIO_MENSAJE_FORMATO = 'Escribilo así: 1500 o 1.500,50';
+
+/** Formatea centavos enteros como los escribe un vecino: «$ 1.500» o «$ 1.500,50». */
+export function formatCentavosArs(centavos: number): string {
+  const enteros = Math.floor(centavos / 100);
+  const resto = centavos % 100;
+  const miles = String(enteros).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `$ ${miles}${resto > 0 ? `,${String(resto).padStart(2, '0')}` : ''}`;
+}
+
+/**
+ * Entrada tolerante, almacenamiento exacto (diseño §4.6): interpreta como lo
+ * escribe una persona en Argentina y devuelve centavos enteros. Lo ambiguo
+ * («1,500») no se adivina: se pide corregir (R15).
+ */
+export function parsePrecioArs(raw: string): PrecioArsResultado {
+  const s = raw.trim().replace(/^\$\s*/, '').replace(/\s+/g, '');
+  if (s === '') {
+    return { estado: 'vacio', centavos: null, mensaje: 'Vacío: se muestra «Precio a consultar».' };
   }
-  return { valid: true, value: Math.round(num * 100) / 100 };
+  if (!/^[0-9.,]+$/.test(s)) {
+    return { estado: 'error', centavos: null, mensaje: PRECIO_MENSAJE_FORMATO };
+  }
+  const tienePunto = s.includes('.');
+  const tieneComa = s.includes(',');
+  let pesos: number | null = null;
+  if (tienePunto && tieneComa) {
+    if (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(s)) pesos = Number(s.replace(/\./g, '').replace(',', '.'));
+  } else if (tieneComa) {
+    if (/^\d+,\d{1,2}$/.test(s)) pesos = Number(s.replace(',', '.'));
+  } else if (tienePunto) {
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) pesos = Number(s.replace(/\./g, ''));
+    else if (/^\d+\.\d{1,2}$/.test(s)) pesos = Number(s);
+  } else {
+    pesos = Number(s);
+  }
+  if (pesos === null || !Number.isFinite(pesos)) {
+    return { estado: 'error', centavos: null, mensaje: PRECIO_MENSAJE_FORMATO };
+  }
+  const centavos = Math.round(pesos * 100);
+  if (centavos === 0) {
+    return { estado: 'cero', centavos: 0, mensaje: '¿Es gratis? Marcá «Sin cargo».' };
+  }
+  if (pesos > PRECIO_MAXIMO_SIN_CONFIRMAR_ARS) {
+    return { estado: 'confirmar', centavos, mensaje: '¿Seguro? Parece un monto muy alto.' };
+  }
+  return { estado: 'ok', centavos, mensaje: `Se mostrará: ${formatCentavosArs(centavos)}` };
+}
+
+/**
+ * Compatibilidad: devuelve pesos. Solo los precios claros son válidos; «0»,
+ * montos muy altos y entradas ambiguas se rechazan para que no se guarde
+ * en silencio algo distinto de lo que la persona quiso escribir.
+ */
+export function parseOptionalPriceArs(raw: string): { valid: boolean; value: number | null } {
+  const r = parsePrecioArs(raw);
+  if (r.estado === 'vacio') return { valid: true, value: null };
+  if (r.estado === 'ok') return { valid: true, value: r.centavos / 100 };
+  return { valid: false, value: null };
 }
 
 export function deriveAvailabilityFromStock(
