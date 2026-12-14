@@ -1,10 +1,13 @@
-import { readFileSync } from 'node:fs';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // R5 (riesgo #59): este archivo prueba el comportamiento SIN base de datos.
 // Puerto cerrado (localhost:9): PrismaClient se construye, pero toda query
 // falla → dbConnected() false → el modo efectivo reportado es 'degraded'.
 // La honestidad es la invariant: nunca 200 'ok' silencioso sin base.
+// PR A #949: el barrido OpenAPI ↔ rutas vive ahora en openapi-contract.test.ts
+// (con base real; contra localhost:9 las rutas con Prisma colgaban el run —
+// evidencia #1008, 13/12).
 const ENV_PREVIA: Record<string, string | undefined> = {
   DATABASE_URL: process.env.DATABASE_URL,
   SYSTEM_MODE: process.env.SYSTEM_MODE,
@@ -71,32 +74,5 @@ describe('GET /health legado — retirado (riesgo #57, ADR-028)', () => {
     const honest = await fetch(base + '/api/health');
     expect(honest.status).toBe(200);
     await honest.arrayBuffer();
-  });
-});
-
-describe('Contrato OpenAPI ↔ rutas reales (riesgo #53, prueba de #59)', () => {
-  it('ningún path declarado en docs/api/openapi.json responde 404', async () => {
-    const spec = JSON.parse(
-      readFileSync(new URL('../../../docs/api/openapi.json', import.meta.url), 'utf-8'),
-    ) as { paths: Record<string, Record<string, unknown>> };
-    const paths = Object.keys(spec.paths);
-    expect(paths.length).toBeGreaterThan(0);
-
-    for (const path of paths) {
-      for (const method of ['get', 'post', 'patch'] as const) {
-        const methods = spec.paths[path] ?? {};
-        if (!(method in methods)) continue;
-        const res = await fetch(base + path, {
-          method: method.toUpperCase(),
-          headers: { 'content-type': 'application/json' },
-          body: method === 'get' ? undefined : '{}',
-        });
-        expect(
-          res.status,
-          method.toUpperCase() + ' ' + path + ' declarado en OpenAPI pero no montado',
-        ).not.toBe(404);
-        await res.arrayBuffer();
-      }
-    }
   });
 });

@@ -1,3 +1,4 @@
+
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -208,8 +209,9 @@ describe.skipIf(!dbUp)('Mesas redactoras — E2E (M7-S3 — #520, épica #459)',
       headers: auth(0),
       body: JSON.stringify({ nodo_key: 'capital', titulo: 'Mesa cerrada de prueba de convocatoria', descripcion: 'Mesa alternativa para verificar el cierre de convocatoria tras el sorteo verificado.', cupos: 2, cupos_por_estrato: { vecino: 2 }, semilla_publica: SEMILLA + '-cerrada' }),
     });
+    const rawMesa2 = await res.text();
     expect(res.status).toBe(201);
-    const mesa2 = ((await res.json()) as any).data.mesa_id;
+    const mesa2 = (JSON.parse(rawMesa2) as any).data.mesa_id;
     await fetch(base + '/api/participacion/mesas/' + mesa2 + '/postulaciones', {
       method: 'POST',
       headers: auth(1),

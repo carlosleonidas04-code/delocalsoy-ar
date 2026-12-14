@@ -1,3 +1,4 @@
+
 /**
  * M8-S2 (#524, épica #459): fuentes_autorizadas del RAG único (C7),
  * versionadas con stale VISIBLE (ADR-080, ADR-043).
@@ -188,7 +189,7 @@ router.get('/fuentes', async (req: Request, res: Response) => {
         auditoria_privacidad: auditoria,
         fuentes: datos,
         regla: 'M8-S2 #524 (ADR-080): fuentes_autorizadas del RAG único (C7) versionadas con stale VISIBLE — solo contenido autorizado + agregados k-anónimos (Ley 25.326); ni datos individuales ni sensibles. RAG único ecosistémico (ECO-8): fuentes por dominio. El corpus DLUI-IT es contenido/currículo, NUNCA actor (ECO-5).',
-        cautela: 'C15: la federación es por referencia externa, jamás se copia contenido ajeno. Catálogo de metadatos, sin contenido sensible; versiones superadas marcadas stale y visibles (jamás se borran ni se reescriben). Vacío honesto sin fuentes (R15); orden cronológico anti-ranking (R5/ADR-036).',
+        cautela: 'C15: la federación es por referencia externa, jamás se copia contenido ajeno; el corpus DLUI-IT es contenido/currículo, NUNCA actor (ECO-5). Catálogo de metadatos, sin contenido sensible; versiones superadas marcadas stale y visibles (jamás se borran ni se reescriben). Vacío honesto sin fuentes (R15); orden cronológico anti-ranking (R5/ADR-036).',
       },
     });
   } catch (error) {

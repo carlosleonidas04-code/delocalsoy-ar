@@ -1,3 +1,4 @@
+
 // Plataforma Social León XIV — M9-S4 (#511, épica #459): gate transversal
 // de publicación agregada (ADR-069, conexión C11 compuertas CI · C13 Índice
 // de Acogida). Un único lugar para las DOS reglas de toda publicación
@@ -109,7 +110,7 @@ export function aplicarKAnonimato(conteo: number, nota?: string): ResolucionPubl
   if (conteo >= K_ANON_MINIMO) {
     return { estado: 'publicada', valor: conteo, motivo: nota ?? 'k-anonimato ≥ ' + K_ANON_MINIMO + ' cumplido (ADR-069)' };
   }
-  return { estado: 'insuficiente_datos', valor: null, motivo: 'base < ' + K_ANON_MINIMO + ' personas distintas (ADR-069): null honesto, JAMÁS 0 fabricado (R15)' };
+  return { estado: 'insuficiente_datos', valor: null, motivo: 'base < ' + K_ANON_MINIMO + ' personas distintas (ADR-069): null honesto, jamás un valor fabricado (R15)' };
 }
 
 /**
