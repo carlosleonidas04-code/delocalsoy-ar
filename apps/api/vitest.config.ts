@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 
@@ -17,5 +18,12 @@ export default defineConfig({
     // Aislamiento por archivo: cada suite setea su propio DATABASE_URL
     // ANTES de importar la app (registro de módulos separado por archivo).
     isolate: true,
+    // PR A #949: corrida SERIAL — determinismo antes que velocidad.
+    // Con paralelismo, las suites E2E comparten la MISMA Postgres del job y
+    // se contaminan entre sí (duplicados activos_hash_key, eventos
+    // voluntariado.abc_aceptado de otras convocatorias mezclados, conteos de
+    // sellos que varían por corrida — auto-reports de #1008, 13/12). En serie,
+    // cada suite parte del mismo estado y un fallo es reproducible.
+    fileParallelism: false,
   },
 });

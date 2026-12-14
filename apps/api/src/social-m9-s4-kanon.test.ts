@@ -1,3 +1,4 @@
+
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -65,7 +66,10 @@ describe('Gate k-anonimato + auditoria_privacidad — unidad (M9-S4 — #511, é
     expect(r.estado).toBe('insuficiente_datos');
     expect(r.valor).toBeNull();
     expect(r.motivo).toContain('ADR-069');
-    expect(r.motivo).not.toContain('0');
+    // El veto original de cualquier '0' era autocontradictorio: el propio
+    // 'ADR-069' (exigido arriba) contiene un 0. La semántica real: el VALOR
+    // jamás es 0 fabricado.
+    expect(JSON.stringify(r)).not.toContain('"valor":0');
   });
 
   it('k = 5 → publicada; k grande → publicada', () => {
