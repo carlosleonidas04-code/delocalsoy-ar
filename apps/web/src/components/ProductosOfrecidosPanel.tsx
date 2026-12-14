@@ -16,6 +16,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
+import type { ComercioItem } from '../lib/comercios';
 import type { DataSource } from '../lib/dataSource';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { cargarBandejas, ErrorMiComercio, type BandejaComercio } from '../lib/miComercio';
@@ -272,6 +273,8 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     setLoadingComercios(true);
     setLoadingProducts(true);
 
+    // H7/H8: solo se administran comercios con bandeja propia (titularidad
+    // verificada). La lista pública solo aporta el nodo y subnodo reales.
     const optionsMap = new Map<string, ComercioManagedOption>();
 
     if (activeToken) {
@@ -280,11 +283,21 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           token: () => activeToken,
           transporte: (ruta, init) => fetch(ruta, init),
         });
+        const publicos = new Map<string, ComercioItem>();
+        try {
+          const lista = dataSource.listComercios ? await dataSource.listComercios() : [];
+          for (const c of filtrarComerciosRealesMK1(lista)) publicos.set(c.id, c);
+        } catch {
+          // Sin lectura pública: el nodo queda sin dato (no se inventa uno).
+        }
         for (const b of bandejas) {
+          const pub = publicos.get(b.comercioId);
           optionsMap.set(b.comercioId, {
             id: b.comercioId,
             nombre: b.titulo,
-            nodoKey: 'capital',
+            nodoKey: pub?.nodo_key ?? '',
+            subnodoId: pub?.subnodo_key ?? undefined,
+            subnodoNombre: pub?.subnodo_key ?? undefined,
             origen: 'reclamado',
           });
         }
@@ -293,24 +306,6 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           setToken(null);
         }
       }
-    }
-
-    try {
-      const lista = dataSource.listComercios ? await dataSource.listComercios() : [];
-      const verificados = filtrarComerciosRealesMK1(lista);
-      for (const c of verificados) {
-        const existing = optionsMap.get(c.id);
-        optionsMap.set(c.id, {
-          id: c.id,
-          nombre: c.titulo,
-          nodoKey: c.nodo_key,
-          subnodoId: c.subnodo_key ?? undefined,
-          subnodoNombre: c.subnodo_key ?? undefined,
-          origen: existing ? 'reclamado' : 'verificado',
-        });
-      }
-    } catch {
-      // Sin lectura de red se conservan los reclamados o catálogo de borrador
     }
 
     setManagedComercios([...optionsMap.values()]);
@@ -831,7 +826,7 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
           >
             {managedComercios.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.nombre} ({c.nodoKey}
+                {c.nombre} ({c.nodoKey || 'zona sin dato'}
                 {c.subnodoNombre ? ` · ${c.subnodoNombre}` : ''})
               </option>
             ))}
