@@ -17,6 +17,7 @@ import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 import { xaddEventReference } from '@delocalsoy/redis';
+import { acreditarORevertir } from '../lib/acreditar.js';
 
 /**
  * Plataforma Social León XIV — M2-S1 (#503, épica #459): dominio mercado —
@@ -148,7 +149,14 @@ router.post('/ciclos', requireJwt, async (req: Request, res: Response) => {
       },
     });
 
-    await sellar('mercado.ciclo_declarado', { ciclo_id: ciclo.id, nodo_key: ciclo.nodo_key, subnodo_key: ciclo.subnodo_key, estado: ciclo.estado });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.ciclo_declarado', { ciclo_id: ciclo.id, nodo_key: ciclo.nodo_key, subnodo_key: ciclo.subnodo_key, estado: ciclo.estado }),
+      () => prisma.ciclos_pedidos.delete({ where: { id: ciclo.id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el ciclo' });
+      return;
+    }
 
     res.status(201).json({ success: true, data: filaPublica(ciclo as unknown as CicloRow) });
   } catch (error: any) {
@@ -207,7 +215,14 @@ router.patch('/ciclos/:id/estado', requireJwt, async (req: Request, res: Respons
       },
     });
 
-    await sellar('mercado.ciclo_estado', { ciclo_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.ciclo_estado', { ciclo_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null }),
+      () => prisma.ciclos_pedidos.update({ where: { id: ciclo.id }, data: { estado: ciclo.estado, motivo_cancelacion: ciclo.motivo_cancelacion } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del ciclo' });
+      return;
+    }
 
     res.status(200).json({ success: true, data: filaPublica(actualizado as unknown as CicloRow) });
   } catch (error) {
@@ -362,7 +377,14 @@ router.post('/pedidos', requireJwt, async (req: Request, res: Response) => {
       },
     });
 
-    await sellar('mercado.pedido_declarado', { pedido_id: pedido.id, ciclo_id: ciclo.id, nodo_key: pedido.nodo_key, subnodo_key: pedido.subnodo_key, modo: pedido.modo, estado: pedido.estado });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.pedido_declarado', { pedido_id: pedido.id, ciclo_id: ciclo.id, nodo_key: pedido.nodo_key, subnodo_key: pedido.subnodo_key, modo: pedido.modo, estado: pedido.estado }),
+      () => prisma.mercado_pedidos.delete({ where: { id: pedido.id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el pedido' });
+      return;
+    }
 
     res.status(201).json({ success: true, data: filaPublicaPedido(pedido as unknown as PedidoRow) });
   } catch (error: any) {
@@ -423,7 +445,14 @@ router.patch('/pedidos/:id/estado', requireJwt, async (req: Request, res: Respon
       },
     });
 
-    await sellar('mercado.pedido_estado', { pedido_id: actualizado.id, ciclo_id: actualizado.ciclo_id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.pedido_estado', { pedido_id: actualizado.id, ciclo_id: actualizado.ciclo_id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null }),
+      () => prisma.mercado_pedidos.update({ where: { id: pedido.id }, data: { estado: pedido.estado, motivo_cancelacion: pedido.motivo_cancelacion, evidencia_liquidacion: pedido.evidencia_liquidacion } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del pedido' });
+      return;
+    }
 
     res.status(200).json({ success: true, data: filaPublicaPedido(actualizado as unknown as PedidoRow) });
   } catch (error) {
@@ -568,7 +597,14 @@ router.post('/anclas', requireJwt, async (req: Request, res: Response) => {
       },
     });
 
-    await sellar('mercado.ancla_publicada', { ancla_id: ancla.id, nodo_key: ancla.nodo_key, subnodo_key: ancla.subnodo_key, estado: ancla.estado });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.ancla_publicada', { ancla_id: ancla.id, nodo_key: ancla.nodo_key, subnodo_key: ancla.subnodo_key, estado: ancla.estado }),
+      () => prisma.mercado_anclas.delete({ where: { id: ancla.id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar la ancla' });
+      return;
+    }
 
     res.status(201).json({ success: true, data: filaPublicaAncla(ancla as unknown as AnclaRow, 0, 'sin_ofertas') });
   } catch (error: any) {
@@ -626,7 +662,14 @@ router.post('/anclas/:id/respuestas', requireJwt, async (req: Request, res: Resp
       },
     });
 
-    await sellar('mercado.ancla_respuesta', { ancla_id: ancla.id, respuesta_id: respuesta.id, nodo_key: ancla.nodo_key });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.ancla_respuesta', { ancla_id: ancla.id, respuesta_id: respuesta.id, nodo_key: ancla.nodo_key }),
+      () => prisma.mercado_anclas_respuestas.delete({ where: { id: respuesta.id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar la respuesta' });
+      return;
+    }
 
     res.status(201).json({ success: true, data: { id: respuesta.id, ancla_id: ancla.id, propuesta: respuesta.propuesta, created_at: respuesta.created_at.toISOString() } });
   } catch (error: any) {
@@ -694,7 +737,14 @@ router.patch('/anclas/:id/estado', requireJwt, async (req: Request, res: Respons
       },
     });
 
-    await sellar('mercado.ancla_estado', { ancla_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelada' ? actualizado.motivo_cancelacion : null, respuesta_id: parsed.estado === 'adjudicada' ? actualizado.respuesta_adjudicada_id : null });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.ancla_estado', { ancla_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelada' ? actualizado.motivo_cancelacion : null, respuesta_id: parsed.estado === 'adjudicada' ? actualizado.respuesta_adjudicada_id : null }),
+      () => prisma.mercado_anclas.update({ where: { id: ancla.id }, data: { estado: ancla.estado, motivo_cancelacion: ancla.motivo_cancelacion, respuesta_adjudicada_id: ancla.respuesta_adjudicada_id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado de la ancla' });
+      return;
+    }
 
     const nRespuestas = await prisma.mercado_anclas_respuestas.count({ where: { ancla_id: ancla.id } });
     res.status(200).json({ success: true, data: filaPublicaAncla(actualizado as unknown as AnclaRow, nRespuestas, deudaDe(actualizado.estado, nRespuestas)) });
@@ -923,7 +973,14 @@ router.post('/sellos-ess', requireJwt, async (req: Request, res: Response) => {
       },
     });
 
-    await sellar('mercado.sello_ess_solicitado', { sello_id: sello.id, nodo_key: sello.nodo_key, subnodo_key: sello.subnodo_key, estado: sello.estado });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.sello_ess_solicitado', { sello_id: sello.id, nodo_key: sello.nodo_key, subnodo_key: sello.subnodo_key, estado: sello.estado }),
+      () => prisma.sellos_ess.delete({ where: { id: sello.id } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el sello' });
+      return;
+    }
 
     res.status(201).json({ success: true, data: filaPublicaSelloEss(sello as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
   } catch (error: any) {
@@ -987,7 +1044,14 @@ router.patch('/sellos-ess/:id/estado', requireJwt, async (req: Request, res: Res
       },
     });
 
-    await sellar('mercado.sello_ess_estado', { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null });
+    const acreditado = await acreditarORevertir(
+      () => sellar('mercado.sello_ess_estado', { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null }),
+      () => prisma.sellos_ess.update({ where: { id: sello.id }, data: { estado: sello.estado, revalidado_hasta: sello.revalidado_hasta, resolucion: sello.resolucion } }),
+    );
+    if (!acreditado) {
+      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del sello' });
+      return;
+    }
 
     res.status(200).json({ success: true, data: filaPublicaSelloEss(actualizado as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
   } catch (error) {
