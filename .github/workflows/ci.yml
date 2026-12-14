@@ -1,3 +1,4 @@
+
 name: CI
 
 # v18 (AUD-09, #104/#235/#354): pnpm install --frozen-lockfile en los 3 jobs
@@ -126,7 +127,9 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # PR A #949: la corrida serial (fileParallelism: false) es más lenta que la
+    # paralela; el margen sube de 25 a 40 min a cambio de determinismo.
+    timeout-minutes: 40
     services:
       postgis:
         image: postgis/postgis:16-3.4
