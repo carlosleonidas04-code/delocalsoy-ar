@@ -65,6 +65,7 @@ const SEED_FILES = [
   'seed-accesibilidad-capital.sql',
   'seed-vocabulario-vial-iglesia.sql',
   'seed-lic-r4-amenaza-sismica.sql',
+  'seed-nodos-codase-alto-sierra.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
