@@ -79,8 +79,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
         expect(s.coordsProtected, s.id).toBe(true);
       }
     }
-    // 14 previos (Capital + Caucete base) + 209 sincronizadas desde las seeds.
-    expect(conPunto).toBe(223);
+    // 14 previos (Capital + Caucete base) + 209 sincronizadas (Tanda 1)
+    // + Alto de Sierra Este (fuente alternativa ratificada, veredicto DH 15/12).
+    expect(conPunto).toBe(224);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -102,6 +103,16 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(liebres!.lat).not.toBeNull();
     expect(liebres!.coordsProtected).toBe(false);
     expect(liebres!.notaR15).toContain('veredicto D2');
+    // Veredicto DH 15/12: Alto de Sierra Este publica punto de fuente
+    // alternativa ratificada; el de Santa Lucía sigue null honesto.
+    const altoEste = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_nueve_de_julio_alto_de_sierra_este');
+    expect(altoEste!.lat).toBeCloseTo(-31.5383, 4);
+    expect(altoEste!.lng).toBeCloseTo(-68.4136, 4);
+    expect(altoEste!.coordsProtected).toBe(false);
+    const altoSL = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_santa_lucia_alto_de_sierra');
+    expect(altoSL!.lat).toBeNull();
+    expect(altoSL!.lng).toBeNull();
+    expect(altoSL!.coordsProtected).toBe(true);
   });
 
   it('veredictos DH reflejados en el catálogo: Tierra Adentro y Alto de Sierra Este en 9 de Julio', () => {

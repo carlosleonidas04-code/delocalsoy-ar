@@ -76,6 +76,7 @@ model nodos {
   centro_lat Float   @map("centro_lat")
   centro_lng Float   @map("centro_lng")
   poblacion  Int     @map("poblacion") // INDEC 2022, redondeado
+  cod_ase    String? @map("cod_ase") // cod_ase de departamento BAHRA/INDEC (ej. 70035 = Caucete); NULL = sin fuente ratificada (Capital, R15)
   activo     Boolean @default(true) @map("activo")
 
   capas       capas[]
