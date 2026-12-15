@@ -22,8 +22,7 @@ const PER_NODE: Record<string, number> = {
   "ullum": 11,
   "veinticinco_de_mayo": 15,
   "valle_fertil": 21,
-  "zonda": 8,
-  "capital": null
+  "zonda": 8
 };
 
 describe('nodosSubnodosCatalog — expansión 19 nodos', () => {

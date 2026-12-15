@@ -4,9 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): los 16 departamentos nuevos de
 // San Juan activan su base territorial: lote 1 = 77 distritos, lote 2 = 129
-// parajes, lote 3 = 32 barrios GSN (type='barrio' RATIFICADO). Honestidad
-// R15/R5: Georef/BAHRA inaccesible durante el aterrizaje → TODAS las
-// entidades nuevas con lat/lng NULL (los centroides van a un PR posterior).
+// parajes, lote 3 = 32 barrios GSN (type='barrio' RATIFICADO; los 8 barrios
+// de Capital cuentan en el nodo capital, no en PER_NODE). Honestidad R15/R5:
+// Georef/BAHRA inaccesible durante el aterrizaje → TODAS las entidades
+// nuevas con lat/lng NULL (los centroides van a un PR posterior).
 // Veredictos DH clave: Tierra Adentro es distrito de 9 de Julio (asiento
 // cruzado BAHRA 70007A05); Alto de Sierra Este es de 9 de Julio (INDEC
 // 12.498 hab), APARTE de Santa Lucía. Requiere Postgres/PostGIS real; sin
@@ -61,8 +62,7 @@ const PER_NODE: Record<string, number> = {
   "ullum": 11,
   "veinticinco_de_mayo": 15,
   "valle_fertil": 21,
-  "zonda": 8,
-  "capital": null
+  "zonda": 8
 };
 
 describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos nuevos', () => {
