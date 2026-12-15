@@ -52,12 +52,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territorial (#145, épica #137)', () => {
-  it('GET /api/nodos/caucete/subnodos — estructura v0.1 ratificada: 10 entidades Georef', async () => {
+  it('GET /api/nodos/caucete/subnodos — estructura ratificada: 19 entidades (10 Georef v0.1 + 9 altas Tanda 1)', async () => {
     const res = await fetch(base + '/api/nodos/caucete/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(10);
+    expect(body.count).toBe(19);
     const keys: string[] = body.data.map((s: any) => s.key);
     for (const k of [
       'sj_caucete_ciudad',
@@ -70,6 +70,15 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
       'sj_caucete_marayes',
       'sj_caucete_las_talas',
       'sj_caucete_los_medanos',
+      'sj_caucete_p_pozo_de_los_algarrobos',
+      'sj_caucete_p_la_puntilla',
+      'sj_caucete_p_divisoria',
+      'sj_caucete_p_guayamas',
+      'sj_caucete_p_laguna_seca',
+      'sj_caucete_p_nikizanga',
+      'sj_caucete_p_las_chacras',
+      'sj_caucete_p_las_liebres',
+      'sj_caucete_b_barrio_justo_p_castro_iv',
     ]) {
       expect(keys, 'falta la entidad ' + k).toContain(k);
     }
@@ -121,22 +130,26 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const res = await fetch(base + '/api/nodos/caucete/subnodos?parent=sj_caucete_las_talas_los_medanos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(2);
+    expect(body.count).toBe(3); // Las Talas + Los Médanos (locality) + La Puntilla (paraje Tanda 1)
     for (const h of body.data) {
       expect(h.parent_key).toBe('sj_caucete_las_talas_los_medanos');
-      expect(h.type).toBe('locality');
+      expect(['locality', 'paraje']).toContain(h.type);
     }
+    const puntilla = body.data.find((s: any) => s.key === 'sj_caucete_p_la_puntilla');
+    expect(puntilla, 'falta La Puntilla (altas Tanda 1)').toBeDefined();
+    expect(puntilla.type).toBe('paraje');
+    expect(puntilla.external_id).toBe('70035A02');
     const talas = body.data.find((s: any) => s.key === 'sj_caucete_las_talas');
     expect(talas.external_id).toBe('7003504001');
     const medanos = body.data.find((s: any) => s.key === 'sj_caucete_los_medanos');
     expect(medanos.external_id).toBe('7003504002');
   });
 
-  it('filtros honestos: 8 hijos directos (parent=none), parajes → 0, nodo inexistente → 404, type=pueblo → 400', async () => {
+  it('filtros honestos: 9 hijos directos (parent=none), parajes → 8, nodo inexistente → 404, type=pueblo → 400', async () => {
     const directos = await fetch(base + '/api/nodos/caucete/subnodos?parent=none');
     expect(directos.status).toBe(200);
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(8); // ciudad + 7 localidades; talas/medanos cuelgan de la LC compuesta
+    expect(bodyDirectos.count).toBe(9); // ciudad + 7 localidades (talas/medanos cuelgan de la LC compuesta) + Las Liebres (parent NULL, veredicto D2)
     for (const s of bodyDirectos.data) {
       expect(s.parent_key).toBeNull(); // hijos directos del nodo
     }
@@ -144,7 +157,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const parajes = await fetch(base + '/api/nodos/caucete/subnodos?type=paraje');
     expect(parajes.status).toBe(200);
     const bodyParajes: any = await parajes.json();
-    expect(bodyParajes.count).toBe(0); // estructura v0.1 sin parajes: 0 honesto
+    expect(bodyParajes.count).toBe(8); // Tanda 1: 8 parajes del tramo travesía/sierras (veredicto D1)
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -162,6 +175,32 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(bodyCapital.count).toBe(10); // NCAP-R2 (2 distritos) + 8 barrios del AMSJ (expansión 19 nodos)
   });
 
+  it('Tanda 1 (veredictos D1-D3): parajes con id/centroide oficiales georef; Las Liebres hijo directo travesía; barrio Castro IV tipo barrio', async () => {
+    const res = await fetch(base + '/api/nodos/caucete/subnodos');
+    const body: any = await res.json();
+    const guayamas: any = body.data.find((s: any) => s.key === 'sj_caucete_p_guayamas');
+    expect(guayamas.type).toBe('paraje');
+    expect(guayamas.external_id).toBe('70035A01');
+    expect(guayamas.external_source).toBe('georef');
+    expect(guayamas.parent_key).toBe('sj_caucete_pie_de_palo');
+    expect(guayamas.assignment_status).toBe('nearest_district_provisional');
+    expect(guayamas.lat).toBeCloseTo(-31.719413, 5);
+    expect(guayamas.lng).toBeCloseTo(-68.133696, 5);
+    const liebres: any = body.data.find((s: any) => s.key === 'sj_caucete_p_las_liebres');
+    expect(liebres.parent_key).toBeNull(); // veredicto D2: >55 km → hijo directo
+    expect(liebres.zone).toBe('travesia');
+    expect(liebres.assignment_status).toBe('unverified');
+    const castro: any = body.data.find((s: any) => s.key === 'sj_caucete_b_barrio_justo_p_castro_iv');
+    expect(castro.type).toBe('barrio'); // veredicto D3: hiperlocalidad recursiva
+    expect(castro.parent_key).toBe('sj_caucete_ciudad');
+    expect(castro.lat).toBeNull(); // ADR-036: barrios sin punto
+    const sellosT1: any[] = await prisma.events_raw.findMany({
+      where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_caucete_' } },
+    });
+    const nuevasT1: any[] = sellosT1.filter((e: any) => e.payload.source === 'seed-asentamientos-t1');
+    expect(nuevasT1.length).toBe(9);
+  });
+
   it('db:seed re-ejecutado no duplica subnodos ni sellos (idempotencia total)', async () => {
     const antes = await Promise.all([
       prisma.subnodos.count(),
@@ -175,11 +214,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(despues).toEqual(antes);
   }, 60000);
 
-  it('sellos subnodo.creado de Caucete: 10, hash idempotente, sin PII, source seed-nc-r6', async () => {
+  it('sellos subnodo.creado de Caucete: 19 (10 v0.1 seed-nc-r6 + 9 Tanda 1 seed-asentamientos-t1), hash idempotente, sin PII', async () => {
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_caucete_' } },
     });
-    expect(sellos.length).toBe(10);
+    expect(sellos.length).toBe(19);
     const ciudad: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_caucete_ciudad');
     expect(ciudad, 'falta el sello de la ciudad Caucete').toBeDefined();
     expect(ciudad.payload.nodo_key).toBe('caucete');

@@ -144,11 +144,11 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
 
   it('recompute de caucete (base territorial activada, NODO-CAU R6 #145) → 9 KPIs honestos', async () => {
     // caucete ya no está sin subnodos: NODO-CAU R6 (#145) sembró 10 entidades
-    // Georef/INDEC (1 district + 9 locality) — las aserciones se derivan del
+    // Georef/INDEC + 9 altas Tanda 1 (asentamientos) — las aserciones se derivan del
     // dominio vivo con el MISMO predicado del test de iglesia (R15).
     const subnodosRes = await getJson('/api/nodos/caucete/subnodos');
     const subnodos: any[] = subnodosRes.body.data ?? [];
-    expect(subnodos.length).toBe(10);
+    expect(subnodos.length).toBe(19);
 
     const map = await kpisDe('caucete');
     expect(map.get('subnodos_total')?.valor).toBe(subnodos.length);

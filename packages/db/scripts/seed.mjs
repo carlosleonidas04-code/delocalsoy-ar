@@ -58,6 +58,7 @@ const SEED_FILES = [
   'seed-fuentes-market-cap.sql',
   'seed-subnodos-caucete.sql',
   'seed-subnodos-expansion.sql',
+  'seed-subnodos-asentamientos-t1.sql',
   'seed-corredores-capital.sql',
   'seed-fuentes-capital.sql',
   'seed-vocabulario-capital.sql',
