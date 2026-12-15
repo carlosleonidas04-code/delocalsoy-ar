@@ -50,12 +50,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territorial (#154, épica #152)', () => {
-  it('GET /api/nodos/capital/subnodos — estructura v0.1 ratificada: 2 distritos provisionales', async () => {
+  it('GET /api/nodos/capital/subnodos — estructura v0.1 ampliada: 2 distritos + 8 barrios del AMSJ = 10', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(2);
+    expect(body.count).toBe(10); // 2 distritos (NCAP-R2) + 8 barrios del área metropolitana (expansión 19 nodos)
     const keys: string[] = body.data.map((s: any) => s.key);
     expect(keys).toContain('sj_capital_centro');
     expect(keys).toContain('sj_capital_desamparados');
@@ -87,7 +87,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
   it('regla de modelado #154: áreas funcionales y centralidades NO son subnodos', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(2); // solo los 2 distritos del PEC 2025
+    expect(body.count).toBe(10); // 2 distritos del PEC 2025 + 8 barrios del AMSJ (los barrios son subnodos, no áreas funcionales)
     const keys: string[] = body.data.map((s: any) => s.key);
     // microcentro/macrocentro/centro_cívico son áreas ANALÍTICAS del distrito
     // Centro (PEC 2025); las centralidades participan por relaciones
@@ -112,7 +112,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(2);
+    expect(bodyDirectos.count).toBe(10); // distritos y barrios, todos hijos directos del nodo
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -141,7 +141,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_' } },
     });
-    expect(sellos.length).toBe(2); // 52 iglesia (VIG-001) + 2 capital (NCAP-R2) = 54 en total
+    expect(sellos.length).toBe(10); // 2 distritos (NCAP-R2) + 8 barrios del AMSJ con el mismo patrón de sello
     const centro: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_centro');
     expect(centro, 'falta el sello del distrito Centro').toBeDefined();
     expect(centro.payload.nodo_key).toBe('capital');

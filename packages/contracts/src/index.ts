@@ -3,7 +3,10 @@ import { z } from "zod";
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
 
-export const SanJuanNodeSlugSchema = z.enum(["capital", "caucete", "iglesia"]);
+// EXPANSIÓN 19 NODOS (Tanda 5, mandato DH 15/12/2026): los 19 departamentos de
+// San Juan. Grafías key: nueve_de_julio / veinticinco_de_mayo (regex ^[a-z0-9_]+$
+// prohíbe dígito inicial — lección e2b9f8a).
+export const SanJuanNodeSlugSchema = z.enum(["capital", "caucete", "iglesia", "albardon", "angaco", "calingasta", "chimbas", "nueve_de_julio", "san_martin", "veinticinco_de_mayo", "sarmiento", "valle_fertil", "jachal", "zonda", "rivadavia", "rawson", "santa_lucia", "ullum", "pocito"]);
 
 export const RuntimeHealthModeSchema = z.enum(["real", "synthetic", "degraded"]);
 
@@ -145,6 +148,7 @@ export const VERSION_CONTRACTS = '0.6.0-ncap.r2';
 
 /**
  * Constantes de Paleta de Estados Honestos (WCAG AA & 4 Señales Canónicas)
+
  */
 export const HONEST_EPISTEMIC_STATES_PALETTE = {
   validado: {
@@ -296,6 +300,7 @@ export const ActivoProcedenciaSchema = z.object({
   url: z.string().trim().url("URL de referencia inválida").max(500).optional(),
 });
 
+
 // Consentimiento granular (patrimonio vivo, Ley 25.326/ADR-027): si un activo
 // nombra a una persona, cada uso de su identidad es opt-in explícito.
 export const ActivoConsentimientoSchema = z.object({
@@ -445,6 +450,7 @@ export const FichaValoracionEstadoCambioSchema = z
 // recursos, demandas, vacíos y vínculos del desarrollo local.
 export const OportunidadTipoSchema = z.enum([
   "human_capacity",
+
   "productive_capacity",
   "physical_asset",
   "institutional_asset",
@@ -595,6 +601,7 @@ export const OportunidadTerritorialContextSchema = z.object({
     .max(60),
   landmark_id: z.string().trim().min(1).max(80).optional(),
   service_area_name: z.string().trim().min(1).max(120).optional(),
+
 });
 
 // Alta de oportunidad (NCAP-R6): contexto territorial por nodo + subnodo —
@@ -745,6 +752,7 @@ export const CorredorDetalleSchema = z.object({
     z.object({
       despues_de_secuencia: z.number().int(),
       esperaba: CorredorEndpointSchema,
+
       encontro: CorredorEndpointSchema,
     })
   ),
@@ -756,7 +764,9 @@ export const CorredorDetalleSchema = z.object({
 // ratificada R9 2026-10-13 en #167): distrito → paraje → subparaje, más la
 // localidad INDEC como subnodo de distrito. Los parajes que no dependen de un
 // distrito (alta cordillera) cuelgan directamente del nodo (parent null).
-export const SubnodoTipoSchema = z.enum(["district", "paraje", "subparaje", "locality"]);
+// barrio RATIFICADO por la DH (14/12, tercera capa del Gran San Juan):
+// barrios/villas con fuente municipal/INDEC, keys sj_<nodo>_b_<slug>.
+export const SubnodoTipoSchema = z.enum(["district", "paraje", "subparaje", "locality", "barrio"]);
 
 // Procedencia de la asignación a distrito (estados honestos del nodo):
 // dh_directive = decisión ratificada por la Dirección Humana;
@@ -770,7 +780,8 @@ export const SubnodoAssignmentStatusSchema = z.enum([
 ]);
 
 // Zona territorial del subnodo (franja del valle, no una capa del vocabulario).
-export const SubnodoZoneSchema = z.enum(["valle", "travesia", "alta_cordillera"]);
+// gran_san_juan ya se usaba en el seed de Capital (NCAP-R2); se ratifica en contrato.
+export const SubnodoZoneSchema = z.enum(["valle", "travesia", "alta_cordillera", "gran_san_juan"]);
 
 // Geometría honesta: provisional hasta contraste oficial; unverified = sin fuente.
 export const SubnodoBoundaryStatusSchema = z.enum(["provisional", "unverified"]);
@@ -892,6 +903,7 @@ export const LIC01_KPI_KEYS = [
   // #710 (épica #685): compuerta de drenajes (#697) — set v5. Cuenta
   // drenajes (features hydrology), no personas: sin k≥5 (ADR-069 no
   // aplica). Sin relevamientos → null honesto (R15).
+
   "drenajes_con_relevamiento",
 ] as const;
 
@@ -1042,6 +1054,7 @@ export const FAMILIAS_SIN_FUENTE_INGESTADA = [
     familia: "salud urbana",
     estado: "sin_fuente_ingestada",
     valor: null,
+
     cautela: "solo agregados oficiales federados; salud individual es dato sensible prohibido (Ley 25.326, LIC-R6 #449)",
   },
   {
@@ -1192,6 +1205,7 @@ export const PatrimonioFichaSchema = z.object({
 export const ProductoEstadoSchema = z.enum(["propuesto", "aprobado", "rechazado", "archivado"]);
 
 // Alta de producto (VIG-005): el slug es único por activo; la temporada se
+
 // declara en meses 1-12 (array vacío = sin_dato honesto, R15); la procedencia
 // es opcional para el ciudadano y obligatoria en la ingesta curada (ADR-035).
 // El anti-PII de la API se aplica sobre el nombre ANTES de persistir.
@@ -1343,6 +1357,7 @@ export const HabilitacionSchema = z.object({
 // custodia (VIG-004), consentimiento, PII ni huérfanas (Ley 25.326, R15).
 export const RagSourceTypeSchema = z.enum(["subnodo", "activo", "kpi", "comercio"]); // MK-3a (#426): F-9 — la ficha pública del mercado es prosa autorizada
 
+
 // Dominio interpretativo de la respuesta (plantillas autorizadas v1 sin LLM —
 // decisión DH ratificada 2026-10-14: nada generado, sin plantilla → null
 // honesto). territorial = fragmentos de estructura territorial o KPIs.
@@ -1492,6 +1507,7 @@ export const IngestaEstadoSchema = z.enum([
 // (NC-EV-09: sin fuente/fecha de corte/precisión no hay ingesta).
 export const IngestaAltaSchema = z.object({
   source_id: z.string().trim().min(3, "source_id requerido").max(80),
+
   fuente_key: z
     .string()
     .trim()
@@ -1642,6 +1658,7 @@ export const PracticaReferenteSchema = z
   .object({
     rol: z.literal("REFERENTE_COMUNITARIO"),
     nombre: z.string().trim().min(3).max(120).optional(),
+
     consentimiento_confirmado: z.boolean(),
   })
   .refine((r) => r.nombre === undefined || r.consentimiento_confirmado === true, {
@@ -1792,6 +1809,7 @@ export const ConsentimientoOrganizacionRevocacionSchema = z.object({
     "representante_apoderado",
   ]),
   motivo: z.string().trim().min(10, "La revocación exige motivo (mínimo 10 caracteres)").max(500),
+
 });
 
 // Operativa institucional (VIG-008 R2, columna `institucional` de
@@ -1942,6 +1960,7 @@ export const PatrimonioVivoConsentimientoSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_hasta: YYYY-MM-DD")
     .nullable(),
+
   declaracion: z.literal(true),
 });
 
@@ -2092,6 +2111,7 @@ export const AmcPrecisionSchema = z.enum(["gps", "referencial", "aproximado"]);
 // el nombre de la planilla — solo el alias elegido.
 export const ReporteAmcConsentimientoSchema = z.object({
   acepta_devolucion_contacto: z.boolean(),
+
   guarda_alias: z.boolean(),
 });
 
@@ -2242,6 +2262,7 @@ export const PedidoAltaSchema = z.object({
     .array(
       z.string().regex(/^pc-/, "evidencia_cluster_keys: cluster keys pc-* del AMC (VIG-011)")
     )
+
     .max(10)
     .optional(),
 });
@@ -2392,6 +2413,7 @@ export const SaludCatalogoResponseSchema = z.object({
       key: SaludIndicadorKeySchema,
       nombre: z.string(),
       unidad: z.string(),
+
       organismo: z.string(),
     })
   ),
@@ -2423,3 +2445,5 @@ export type SaludAgregadoRow = z.infer<typeof SaludAgregadoRowSchema>;
 
 // Plataforma Social León XIV — dominio social (ECO-1, épica #459, Fase 1)
 export * from './social.js';
+
+

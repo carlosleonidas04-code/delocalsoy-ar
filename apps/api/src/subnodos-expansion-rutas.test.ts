@@ -1,0 +1,199 @@
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+// EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): los 16 departamentos nuevos de
+// San Juan activan su base territorial: lote 1 = 77 distritos, lote 2 = 129
+// parajes, lote 3 = 32 barrios GSN (type='barrio' RATIFICADO; los 8 barrios
+// de Capital cuentan en el nodo capital, no en PER_NODE). Honestidad R15/R5:
+// Georef/BAHRA inaccesible durante el aterrizaje → TODAS las entidades
+// nuevas con lat/lng NULL (los centroides van a un PR posterior).
+// Veredictos DH clave: Tierra Adentro es distrito de 9 de Julio (asiento
+// cruzado BAHRA 70007A05); Alto de Sierra Este es de 9 de Julio (INDEC
+// 12.498 hab), APARTE de Santa Lucía. Requiere Postgres/PostGIS real; sin
+// base → skip honesto (patrón subnodos-rutas).
+
+process.env.DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
+
+const { createApp } = await import('./app.js');
+const { prisma } = await import('@delocalsoy/db');
+
+const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+
+const dbUp = await prisma
+  .$queryRaw`SELECT 1`
+  .then(() => true)
+  .catch(() => false);
+
+let server: any;
+let base = '';
+
+beforeAll(async () => {
+  execSync('pnpm --filter @delocalsoy/db db:seed', { cwd: repoRoot, stdio: 'pipe' });
+  server = createApp().listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  base = 'http://127.0.0.1:' + server.address().port;
+}, 60000);
+
+afterAll(async () => {
+  await new Promise((resolve, reject) => {
+    server.close((err: any) => {
+      if (err) reject(err);
+      else resolve(null);
+    });
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+  });
+});
+
+const PER_NODE: Record<string, number> = {
+  "albardon": 8,
+  "angaco": 8,
+  "calingasta": 35,
+  "chimbas": 1,
+  "jachal": 36,
+  "nueve_de_julio": 8,
+  "pocito": 13,
+  "rawson": 15,
+  "rivadavia": 12,
+  "san_martin": 10,
+  "santa_lucia": 10,
+  "sarmiento": 19,
+  "ullum": 11,
+  "veinticinco_de_mayo": 15,
+  "valle_fertil": 21,
+  "zonda": 8
+};
+
+describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos nuevos', () => {
+  it('cada nodo nuevo expone su base territorial con el count ratificado', async () => {
+    for (const [key, expected] of Object.entries(PER_NODE)) {
+      const res = await fetch(base + '/api/nodos/' + key + '/subnodos');
+      expect(res.status, 'nodo ' + key).toBe(200);
+      const body: any = await res.json();
+      expect(body.success, 'nodo ' + key).toBe(true);
+      expect(body.count, 'nodo ' + key).toBe(expected);
+    }
+  });
+
+  it('TODAS las entidades nuevas tienen lat/lng NULL (R15: sin centroide re-verificado, no se inventa)', async () => {
+    for (const key of Object.keys(PER_NODE)) {
+      const res = await fetch(base + '/api/nodos/' + key + '/subnodos');
+      const body: any = await res.json();
+      for (const s of body.data) {
+        expect(s.lat, s.key).toBeNull();
+        expect(s.lng, s.key).toBeNull();
+      }
+    }
+  });
+
+  it('veredicto DH: Tierra Adentro es distrito de 9 de Julio con asiento cruzado BAHRA 70007A05', async () => {
+    const res = await fetch(base + '/api/nodos/nueve_de_julio/subnodos');
+    const body: any = await res.json();
+    const ta: any = body.data.find((s: any) => s.key === 'sj_nueve_de_julio_tierra_adentro');
+    expect(ta, 'falta Tierra Adentro').toBeDefined();
+    expect(ta.type).toBe('district');
+    expect(ta.assignment_status).toBe('dh_directive');
+    expect(ta.zone).toBe('gran_san_juan');
+    expect(ta.external_id).toBe('70007A05');
+    expect(ta.external_source).toBe('bahra');
+    expect(ta.parent_key).toBeNull();
+  });
+
+  it('veredicto DH: Alto de Sierra Este es de 9 de Julio, APARTE de Santa Lucía (INDEC 12.498 hab)', async () => {
+    const nj = await (await fetch(base + '/api/nodos/nueve_de_julio/subnodos')).json();
+    expect(nj.data.some((s: any) => s.key === 'sj_nueve_de_julio_alto_de_sierra_este')).toBe(true);
+    const sl = await (await fetch(base + '/api/nodos/santa_lucia/subnodos')).json();
+    const slKeys = sl.data.map((s: any) => s.key);
+    expect(slKeys).toContain('sj_santa_lucia_alto_de_sierra');
+    expect(slKeys).not.toContain('sj_nueve_de_julio_alto_de_sierra_este');
+  });
+
+  it('lote 1: los distritos son hijos directos del nodo con dh_directive', async () => {
+    const res = await fetch(base + '/api/nodos/jachal/subnodos?type=district');
+    const body: any = await res.json();
+    expect(body.count).toBe(11);
+    for (const d of body.data) {
+      expect(d.parent_key).toBeNull();
+      expect(d.assignment_status).toBe('dh_directive');
+      expect(d.boundary_status).toBe('provisional');
+    }
+    const keys: string[] = body.data.map((s: any) => s.key);
+    expect(keys).toContain('sj_jachal_san_jose_de_jachal');
+    expect(keys).toContain('sj_jachal_huaco');
+  });
+
+  it('lote 2: parajes con parent cuelgan de su distrito por cercanía (provisional); sin parent, hijos directos unverified', async () => {
+    const res = await fetch(base + '/api/nodos/calingasta/subnodos');
+    const body: any = await res.json();
+    expect(body.count).toBe(35);
+    const parr = body.data.filter((s: any) => s.type === 'paraje');
+    expect(parr.length).toBe(32);
+    const cercania = parr.filter((s: any) => s.assignment_status === 'nearest_district_provisional');
+    expect(cercania.length).toBe(22);
+    const sorocayense: any = parr.find((s: any) => s.key === 'sj_calingasta_p_sorocayense');
+    expect(sorocayense.parent_key).toBe('sj_calingasta_barreal');
+    const pachon: any = parr.find((s: any) => s.key === 'sj_calingasta_p_mina_el_pachon');
+    expect(pachon.parent_key).toBeNull();
+    expect(pachon.zone).toBe('alta_cordillera');
+  });
+
+  it('lote 3: barrios GSN con type=barrio (Capital 8, Rivadavia 6, Rawson 9, Santa Lucía 6, Pocito 3)', async () => {
+    const esperado: Record<string, number> = { capital: 8, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 3 };
+    for (const [nodo, n] of Object.entries(esperado)) {
+      const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
+      expect(res.status, 'nodo ' + nodo).toBe(200);
+      const body: any = await res.json();
+      expect(body.count, 'barrios de ' + nodo).toBe(n);
+      for (const b of body.data) {
+        expect(b.key.startsWith('sj_' + nodo + '_b_'), b.key).toBe(true);
+      }
+    }
+    const rawson = await (await fetch(base + '/api/nodos/rawson/subnodos?type=barrio')).json();
+    const hualilan: any = rawson.data.find((s: any) => s.key === 'sj_rawson_b_hualilan');
+    expect(hualilan).toBeDefined(); // homónimo con paraje Hualilán de Ullum: keys por nodo evitan colisión
+    const pocito = await (await fetch(base + '/api/nodos/pocito/subnodos?type=barrio')).json();
+    const nacusi: any = pocito.data.find((s: any) => s.key === 'sj_pocito_b_villa_nacusi');
+    expect(nacusi.parent_key).toBe('sj_pocito_villa_barboza_villa_nacusi');
+  });
+
+  it('nodos activados en la tabla nodos con población CPV2022', async () => {
+    const rawson: any = await prisma.nodos.findUnique({ where: { key: 'rawson' } });
+    expect(rawson).toBeDefined();
+    expect(rawson.poblacion).toBe(136617);
+    const zonda: any = await prisma.nodos.findUnique({ where: { key: 'zonda' } });
+    expect(zonda.poblacion).toBe(6683);
+  });
+
+  it('sellos subnodo.creado: 238 entidades nuevas con source seed-expansion-19, idempotentes', async () => {
+    const nodos = Object.keys(PER_NODE);
+    let total = 0;
+    for (const n of nodos) {
+      const sellos: any[] = await prisma.events_raw.findMany({
+        where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_' + n + '_' } },
+      });
+      total += sellos.length;
+      for (const s of sellos) expect(s.payload.source).toBe('seed-expansion-19');
+    }
+    const capitalB: any[] = await prisma.events_raw.findMany({
+      where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
+    });
+    total += capitalB.length;
+    expect(total).toBe(238);
+    expect(capitalB.length).toBe(8);
+  });
+
+  it('404 honesto para nodo inexistente; 400 para filtros inválidos', async () => {
+    const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
+    expect(missing.status).toBe(404);
+    const badType = await fetch(base + '/api/nodos/albardon/subnodos?type=pueblo');
+    expect(badType.status).toBe(400);
+  });
+
+  it('los 3 nodos previos NO cambian: iglesia 52, caucete 10 (la expansión no toca sus prefijos)', async () => {
+    const iglesia = await (await fetch(base + '/api/nodos/iglesia/subnodos')).json();
+    expect(iglesia.count).toBe(52);
+    const caucete = await (await fetch(base + '/api/nodos/caucete/subnodos')).json();
+    expect(caucete.count).toBe(10);
+  });
+});

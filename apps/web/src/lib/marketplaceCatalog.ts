@@ -16,6 +16,7 @@ import {
   NODOS_NAV_ITEMS,
   SUBNODOS_NAV_CATALOG,
   type NodoCanonicoId,
+  type NodoNavItem,
   type SubnodoNavItem,
 } from './nodosSubnodosCatalog';
 
@@ -42,7 +43,7 @@ export const MARKETPLACE_CATEGORIAS = ['Todos', ...MARKETPLACE_RUBROS_15] as con
 export type MarketplaceCategoria = (typeof MARKETPLACE_CATEGORIAS)[number];
 
 export interface NodoMercadoOption {
-  slug: 'capital' | 'caucete' | 'iglesia';
+  slug: NodoNavItem['slug'];
   canonicoId: NodoCanonicoId;
   label: string;
   region: string;
@@ -57,18 +58,13 @@ export const NODOS_MERCADO_SELECTOR: readonly NodoMercadoOption[] = NODOS_NAV_IT
 
 export function toNodoCanonicoId(nodoKeyOrId: string): NodoCanonicoId | null {
   const clean = nodoKeyOrId.trim().toLowerCase();
-  if (clean === 'capital' || clean === 'nodo-capital-san-juan') return 'nodo-capital-san-juan';
-  if (clean === 'caucete' || clean === 'nodo-caucete-este') return 'nodo-caucete-este';
-  if (clean === 'iglesia' || clean === 'nodo-valle-de-iglesia') return 'nodo-valle-de-iglesia';
-  return null;
+  return NODOS_NAV_ITEMS.find((n) => n.slug === clean || n.id === clean)?.id ?? null;
 }
 
-export function toNodoShortKey(nodoKeyOrId: string): 'capital' | 'caucete' | 'iglesia' | null {
+export function toNodoShortKey(nodoKeyOrId: string): NodoNavItem['slug'] | null {
   const canonico = toNodoCanonicoId(nodoKeyOrId);
-  if (canonico === 'nodo-capital-san-juan') return 'capital';
-  if (canonico === 'nodo-caucete-este') return 'caucete';
-  if (canonico === 'nodo-valle-de-iglesia') return 'iglesia';
-  return null;
+  if (!canonico) return null;
+  return NODOS_NAV_ITEMS.find((n) => n.id === canonico)?.slug ?? null;
 }
 
 export function getSubnodosParaMercado(nodoKeyOrId: string): readonly SubnodoNavItem[] {
