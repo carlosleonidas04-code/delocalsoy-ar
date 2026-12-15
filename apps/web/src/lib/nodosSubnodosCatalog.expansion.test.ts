@@ -9,9 +9,9 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
   "angaco": 8,
-  "calingasta": 35,
+  "calingasta": 36,
   "chimbas": 1,
-  "jachal": 36,
+  "jachal": 37,
   "nueve_de_julio": 8,
   "pocito": 13,
   "rawson": 15,
@@ -34,8 +34,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 238 entradas (7 existentes + lote 1/2/3 de la expansión)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 238);
+  it('catálogo: 19 + 249 entradas (7 existentes + lotes expansión + tanda 1 asentamientos)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 249);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -46,9 +46,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     }
   });
 
-  it('los 3 nodos previos conservan sus entradas (capital 4+8 barrios, caucete 8, iglesia 7)', () => {
+  it('los 3 nodos previos conservan sus entradas (capital 4+8 barrios, caucete 8+9 tanda 1, iglesia 7)', () => {
     expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(12); // 4 existentes + 8 barrios
-    expect(getSubnodosByNode('nodo-caucete-este').length).toBe(8);
+    expect(getSubnodosByNode('nodo-caucete-este').length).toBe(17);
     expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(7);
   });
 

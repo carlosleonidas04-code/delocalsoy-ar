@@ -49,9 +49,9 @@ afterAll(async () => {
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
   "angaco": 8,
-  "calingasta": 35,
+  "calingasta": 36,
   "chimbas": 1,
-  "jachal": 36,
+  "jachal": 37,
   "nueve_de_julio": 8,
   "pocito": 13,
   "rawson": 15,
@@ -135,11 +135,11 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
   it('lote 2: parajes con parent cuelgan de su distrito por cercanía (provisional); sin parent, hijos directos unverified', async () => {
     const res = await fetch(base + '/api/nodos/calingasta/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(35);
+    expect(body.count).toBe(36);
     const parr = body.data.filter((s: any) => s.type === 'paraje');
-    expect(parr.length).toBe(32);
+    expect(parr.length).toBe(33);
     const cercania = parr.filter((s: any) => s.assignment_status === 'nearest_district_provisional');
-    expect(cercania.length).toBe(22);
+    expect(cercania.length).toBe(23);
     const sorocayense: any = parr.find((s: any) => s.key === 'sj_calingasta_p_sorocayense');
     expect(sorocayense.parent_key).toBe('sj_calingasta_barreal');
     const pachon: any = parr.find((s: any) => s.key === 'sj_calingasta_p_mina_el_pachon');
@@ -148,7 +148,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
   });
 
   it('lote 3: barrios GSN con type=barrio (Capital 8, Rivadavia 6, Rawson 9, Santa Lucía 6, Pocito 3)', async () => {
-    const esperado: Record<string, number> = { capital: 8, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 3 };
+    const esperado: Record<string, number> = { capital: 8, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 3, caucete: 1 };
     for (const [nodo, n] of Object.entries(esperado)) {
       const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
       expect(res.status, 'nodo ' + nodo).toBe(200);
@@ -174,7 +174,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(zonda.poblacion).toBe(6683);
   });
 
-  it('sellos subnodo.creado: 238 entidades nuevas con source seed-expansion-19, idempotentes', async () => {
+  it('sellos subnodo.creado: 240 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
     const nodos = Object.keys(PER_NODE);
     let total = 0;
     for (const n of nodos) {
@@ -182,13 +182,13 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
         where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_' + n + '_' } },
       });
       total += sellos.length;
-      for (const s of sellos) expect(s.payload.source).toBe('seed-expansion-19');
+      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1']).toContain(s.payload.source);
     }
     const capitalB: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
     });
     total += capitalB.length;
-    expect(total).toBe(238);
+    expect(total).toBe(240);
     expect(capitalB.length).toBe(8);
   });
 
@@ -199,10 +199,10 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(badType.status).toBe(400);
   });
 
-  it('los 3 nodos previos NO cambian: iglesia 52, caucete 10 (la expansión no toca sus prefijos)', async () => {
+  it('los 3 nodos previos NO cambian de prefijo: iglesia 52, caucete crece solo por su propia tanda', async () => {
     const iglesia = await (await fetch(base + '/api/nodos/iglesia/subnodos')).json();
     expect(iglesia.count).toBe(52);
     const caucete = await (await fetch(base + '/api/nodos/caucete/subnodos')).json();
-    expect(caucete.count).toBe(10);
+    expect(caucete.count).toBe(19);
   });
 });
