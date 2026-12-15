@@ -140,7 +140,11 @@ describe('Ofertas — textos de vecino (R15, OP-R1)', () => {
 });
 
 describe('Ofertas — lista de nodos', () => {
-  it('el filtro usa la lista canónica del contrato, igual a la del dominio patrimonio', () => {
-    expect([...SanJuanNodeSlugSchema.options]).toEqual([...NODOS_PATRIMONIO]);
+  it('el filtro usa la lista canónica del contrato (19 nodos); patrimonio conserva sus 3 pantallas publicadas', () => {
+    expect(SanJuanNodeSlugSchema.options).toHaveLength(19); // expansión 19 nodos (mandato DH)
+    // Los nodos con pantalla de patrimonio son un subconjunto del contrato.
+    for (const n of NODOS_PATRIMONIO) {
+      expect((SanJuanNodeSlugSchema.options as readonly string[]).includes(n), 'falta ' + n).toBe(true);
+    }
   });
 });

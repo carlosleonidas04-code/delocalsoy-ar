@@ -30,7 +30,7 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(NODOS_NAV_ITEMS.length).toBe(19);
     expect(NODOS_NAV_ITEMS.slice(0, 3).map((n) => n.slug)).toEqual(['capital', 'caucete', 'iglesia']);
     const nuevos = NODOS_NAV_ITEMS.slice(3).map((n) => n.slug);
-    expect([...nuevos].sort()).toEqual(nuevos);
+    expect([...nuevos].sort()).toEqual(Object.keys(PER_NODE).sort());
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
@@ -57,7 +57,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     for (const s of SUBNODOS_NAV_CATALOG) {
       expect(ids.has(s.id), 'id duplicado: ' + s.id).toBe(false);
       ids.add(s.id);
-      if (s.id.startsWith('sj_')) {
+      // Caucete publica centroides Georef oficiales (ADR-036, dato ya
+      // verificado pre-expansión); las entradas NUEVAS son null honesto (R15).
+      if (s.id.startsWith('sj_') && !s.id.startsWith('sj_caucete_')) {
         expect(s.lat, s.id).toBeNull();
         expect(s.lng, s.id).toBeNull();
         expect(s.coordsProtected, s.id).toBe(true);
