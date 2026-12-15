@@ -57,6 +57,7 @@ const SEED_FILES = [
   'seed-oportunidades-vig009-achango.sql',
   'seed-fuentes-market-cap.sql',
   'seed-subnodos-caucete.sql',
+  'seed-subnodos-expansion.sql',
   'seed-corredores-capital.sql',
   'seed-fuentes-capital.sql',
   'seed-vocabulario-capital.sql',
@@ -122,4 +123,3 @@ for (const f of SEED_FILES) {
 }
 console.error('db:seed: el lote fallo pero los 18 archivos pasan secuencialmente — la siembra quedo completa (idempotente). Causa probable: carrera resuelta por el lock.');
 process.exit(0);
-
