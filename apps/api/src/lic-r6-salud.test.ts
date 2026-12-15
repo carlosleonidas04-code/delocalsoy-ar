@@ -124,7 +124,7 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
     };
   }
 
-  it('nace honesto: catálogo público con todos los pares sin_fuente_ingestada, valor null y cobertura «0 de 12» (R15, DL-11)', async () => {
+  it('nace honesto: catálogo público con todos los pares sin_fuente_ingestada, valor null y cobertura «0 de 76» (R15, DL-11)', async () => {
     const res = await fetch(base + '/api/salud');
     expect(res.status).toBe(200);
     const body: any = await res.json();
@@ -132,8 +132,8 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
     expect(body.data.regla).toContain('Ley 25.326'); // DL-11 visible en la superficie
     expect(body.data.cautela).toContain('ranking'); // anti-ranking R5/ADR-036
     expect(body.data.indicadores).toHaveLength(4); // catálogo declarado DL-11
-    expect(body.data.nodos).toHaveLength(3); // capital, caucete, iglesia
-    // R15: null ≠ 0 — sin fuente ingestado el par NO se computa (12 pares).
+    expect(body.data.nodos).toHaveLength(19); // expansión 19 nodos: los 19 departamentos de San Juan
+    // R15: null ≠ 0 — sin fuente ingestado el par NO se computa (76 pares).
     for (const nodo of body.data.nodos) {
       expect(nodo.pares).toHaveLength(4);
       for (const par of nodo.pares) {
@@ -143,7 +143,7 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
         expect(par.procedencia).toBeNull();
       }
     }
-    expect(body.data.cobertura).toBe('0 de 12'); // conteo CON cobertura, jamás ranking
+    expect(body.data.cobertura).toBe('0 de 76'); // 19 nodos × 4 indicadores = 76 pares — conteo CON cobertura, jamás ranking
     // La tabla nace VACÍA (DL-11): declarar la estructura NO es simular datos.
     expect(await prisma.salud_agregados.count()).toBe(0);
   });
@@ -229,7 +229,7 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
     expect(par.valor).toBe(12);
     expect(par.periodo).toBe('2025');
     expect(par.procedencia).toEqual({ fuente_key: 'refes', source_id: 'licr6-refes-caucete-' + ts, fecha_corte: '2025' });
-    expect(catBody.data.cobertura).toBe('1 de 12');
+    expect(catBody.data.cobertura).toBe('1 de 76'); // 19 nodos × 4 = 76 pares desde la expansión territorial;
     // Los demás pares siguen honestos en null (null ≠ 0, R15).
     for (const otro of caucete.pares.filter((p: any) => p.indicador !== 'efectores_salud')) {
       expect(otro.estado).toBe('sin_fuente_ingestada');
@@ -268,7 +268,7 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
     expect(par.estado).toBe('en_custodia');
     expect(par.valor).toBeNull(); // NC-EV-09: el pipeline en curso no se lee
     expect(par.procedencia).toBeNull();
-    expect(catBody.data.cobertura).toBe('1 de 12'); // sin cambios en lo público
+    expect(catBody.data.cobertura).toBe('1 de 76'); // 19 nodos × 4 = 76 pares desde la expansión territorial; // sin cambios en lo público
   });
 
   it('idempotencia: mismo agregado (misma ingesta) → idempotente true sin segunda fila', async () => {
@@ -358,8 +358,8 @@ describe.skipIf(!dbUp)('Salud urbana federada (LIC-DLUI LIC-R6 — #449, épica 
     const catBody: any = await cat.json();
     expect(JSON.stringify(catBody)).not.toContain('@');
     expect(JSON.stringify(catBody)).not.toContain('example.test');
-    // Cobertura honesta final: 1 publicado de 12 (el de REFES publicado).
-    expect(catBody.data.cobertura).toBe('1 de 12');
+    // Cobertura honesta final: 1 publicado de 76 (el de REFES publicado).
+    expect(catBody.data.cobertura).toBe('1 de 76'); // 19 nodos × 4 = 76 pares desde la expansión territorial;
     // Ningún registro individual: solo agregados, jamás personas (DL-11).
     expect(await prisma.salud_agregados.count()).toBe(2); // efectores + camas del fixture
   });

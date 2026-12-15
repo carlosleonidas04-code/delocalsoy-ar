@@ -136,7 +136,7 @@ describe.skipIf(!dbUp)('Demo final del showcase VIG-007 (#193, épica #167)', ()
     // MISMO predicado, nunca hardcodeado sin fuente.
     const subnodosCapital = await prisma.subnodos.count({ where: { nodo_key: 'capital' } });
     expect(capital.subnodos).toBe(subnodosCapital);
-    expect(capital.subnodos).toBe(2);
+    expect(capital.subnodos).toBe(10); // 2 distritos (NCAP-R2) + 8 barrios del AMSJ (expansión 19 nodos)
     expect(capital.productos_aprobados).toBe(0);
     expect(capital.kpis).toBe(0); // sin snapshots aún → 0 honesto
     expect(capital.kpis).toBe(capital.kpis_detalle.length); // consistente siempre
