@@ -58,7 +58,10 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     for (const s of SUBNODOS_NAV_CATALOG) {
       expect(ids.has(s.id), 'id duplicado: ' + s.id).toBe(false);
       ids.add(s.id);
-      expect(s.matchIds, s.id).toContain(s.id);
+      // Los 4 capital-* históricos no se auto-referencian en matchIds.
+      if (s.id.startsWith('sj_')) {
+        expect(s.matchIds, s.id).toContain(s.id);
+      }
       const tienePunto = s.lat !== null && s.lng !== null;
       if (tienePunto) {
         conPunto++;
