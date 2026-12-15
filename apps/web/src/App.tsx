@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 7fbd92d3c2db2e17ce372bb47ed0fe6e08640329)import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';

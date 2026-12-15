@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 0cf2ea5950839d9bd6d7a8d60df4fc8f647f030e)/**
+/**
  * Mercado de Proximidad y Catálogo de Productos Ofrecidos — DELocalSoy.AR
  *
  * Capa pura (sin DOM ni red):
