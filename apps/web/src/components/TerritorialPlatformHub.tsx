@@ -1221,7 +1221,7 @@ export const TerritorialPlatformHub: React.FC<TerritorialPlatformHubProps> = ({
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              Todos los Territorios (3 Nodos)
+              Todos los Territorios ({overview?.territories.length ?? '…'} Nodos)
             </button>
             {(overview?.territories ?? []).map((t) => (
               <button
