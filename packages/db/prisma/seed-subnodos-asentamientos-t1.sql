@@ -16,10 +16,12 @@
 --     70007020=sj_albardon_villa_albardon (patrón #1017); Rawson 70077010=sj_rawson_rawson;
 --     Tierra Adentro paraje de Albardón 70007A05 = MISMO id que el distrito de 9 de Julio
 --     (cruz dh_directive CONFIRMADO por el dump: NO se enriquece para preservar external_source='bahra').
---  D6 RATIFICADO: enriquecimiento de 245 entidades matcheadas con external_id + centroide
+--  D6 RATIFICADO: enriquecimiento de 198 entidades matcheadas con external_id + centroide
 --     oficial external_source='georef' (upgrade wikipedia_es→georef, patrón #1017). Excluidas:
 --     Tierra Adentro (cruz bahra), las 7 filas solo-Entidad censal (ids de 10 dígitos; los
---     barrios conservan su NULL de ADR-036) y toda clave _b_.
+--     barrios conservan su NULL de ADR-036), toda clave _b_, los 42 puntos BAHRA ya oficiales
+--     del lote Iglesia (se preserva external_source='bahra', principio D5) y los 6 distritos
+--     de Iglesia sin punto publicado (invariante R15 v0.1, test subnodos-rutas).
 -- Idempotencia: ON CONFLICT DO NOTHING (patrón VIG-001 / NODO-CAU R6 / expansión 19 nodos).
 
 INSERT INTO subnodos (id, nodo_key, key, label, type, parent_key, boundary_status, assignment_status, zone, lat, lng, external_id, external_source, created_at, updated_at)
@@ -58,8 +60,9 @@ WHERE s.key IN (
 )
 ON CONFLICT (hash) DO NOTHING;
 
--- D6: enriquecimiento external_id + centroide OFICIAL georef (dump 15/12/2026), 245 entidades.
--- Idempotente por naturaleza (UPDATE por key con valores de la fuente de verdad oficial).
+-- D6: enriquecimiento external_id + centroide OFICIAL georef (dump 15/12/2026), 198 entidades
+-- (245 matcheadas del cruce menos 47 preservadas por invariante: 'bahra' del lote Iglesia y
+-- distritos de Iglesia sin punto). Idempotente por naturaleza (UPDATE por key, fuente oficial).
 UPDATE subnodos SET lat = -31.448212, lng = -68.541203, external_id = '70007010', external_source = 'georef' WHERE key = 'sj_albardon_el_rincon';
 UPDATE subnodos SET lat = -30.953629, lng = -68.425559, external_id = '70007A00', external_source = 'georef' WHERE key = 'sj_albardon_p_agua_amarga';
 UPDATE subnodos SET lat = -31.309967, lng = -68.442389, external_id = '70007A01', external_source = 'georef' WHERE key = 'sj_albardon_p_banos_del_salado';
@@ -118,54 +121,7 @@ UPDATE subnodos SET lat = -31.661265, lng = -68.2197, external_id = '70035060', 
 UPDATE subnodos SET lat = -31.734641, lng = -67.982871, external_id = '70035070', external_source = 'georef' WHERE key = 'sj_caucete_vallecito';
 UPDATE subnodos SET lat = -31.624583, lng = -68.313925, external_id = '70035080', external_source = 'georef' WHERE key = 'sj_caucete_villa_independencia';
 UPDATE subnodos SET lat = -31.493266, lng = -68.532565, external_id = '70042010', external_source = 'georef' WHERE key = 'sj_chimbas_chimbas';
-UPDATE subnodos SET lat = -30.057247, lng = -69.174125, external_id = '70049010', external_source = 'georef' WHERE key = 'sj_iglesia_angualasto';
-UPDATE subnodos SET lat = -30.431907, lng = -69.246555, external_id = '70049020', external_source = 'georef' WHERE key = 'sj_iglesia_bella_vista';
-UPDATE subnodos SET lat = -30.322485, lng = -69.204301, external_id = '70049040', external_source = 'georef' WHERE key = 'sj_iglesia_las_flores';
-UPDATE subnodos SET lat = -30.289139, lng = -69.19788, external_id = '70049A00', external_source = 'georef' WHERE key = 'sj_iglesia_p_achango';
-UPDATE subnodos SET lat = -29.243046, lng = -69.353825, external_id = '70049A01', external_source = 'georef' WHERE key = 'sj_iglesia_p_agua_del_godo';
-UPDATE subnodos SET lat = -30.389704, lng = -69.589014, external_id = '70049A02', external_source = 'georef' WHERE key = 'sj_iglesia_p_arrequintin';
-UPDATE subnodos SET lat = -29.197461, lng = -69.693961, external_id = '70049A03', external_source = 'georef' WHERE key = 'sj_iglesia_p_banitos_de_chollay';
-UPDATE subnodos SET lat = -30.573767, lng = -69.107008, external_id = '70049A04', external_source = 'georef' WHERE key = 'sj_iglesia_p_barreal_blanco';
-UPDATE subnodos SET lat = -30.510814, lng = -69.460209, external_id = '70049A05', external_source = 'georef' WHERE key = 'sj_iglesia_p_bauchaceta';
-UPDATE subnodos SET lat = -30.050221, lng = -69.162522, external_id = '70049A06', external_source = 'georef' WHERE key = 'sj_iglesia_p_buena_esperanza';
-UPDATE subnodos SET lat = -28.685662, lng = -69.3142, external_id = '70049A07', external_source = 'georef' WHERE key = 'sj_iglesia_p_campamento_la_brea';
-UPDATE subnodos SET lat = -28.507386, lng = -69.485152, external_id = '70049A08', external_source = 'georef' WHERE key = 'sj_iglesia_p_campamento_pircas';
-UPDATE subnodos SET lat = -29.192086, lng = -69.87273, external_id = '70049A09', external_source = 'georef' WHERE key = 'sj_iglesia_p_campamento_soberado';
-UPDATE subnodos SET lat = -29.408789, lng = -69.895021, external_id = '70049A10', external_source = 'georef' WHERE key = 'sj_iglesia_p_campamento_veladero';
-UPDATE subnodos SET lat = -30.373192, lng = -69.201039, external_id = '70049A11', external_source = 'georef' WHERE key = 'sj_iglesia_p_campanario';
-UPDATE subnodos SET lat = -30.548847, lng = -69.504479, external_id = '70049A12', external_source = 'georef' WHERE key = 'sj_iglesia_p_campo_de_chita';
-UPDATE subnodos SET lat = -30.43679, lng = -69.449764, external_id = '70049A13', external_source = 'georef' WHERE key = 'sj_iglesia_p_campo_pismanta';
-UPDATE subnodos SET lat = -29.804638, lng = -69.158759, external_id = '70049A14', external_source = 'georef' WHERE key = 'sj_iglesia_p_carrizalito';
-UPDATE subnodos SET lat = -30.590342, lng = -69.062815, external_id = '70049A15', external_source = 'georef' WHERE key = 'sj_iglesia_p_cerro_coronel';
-UPDATE subnodos SET lat = -29.711928, lng = -69.160275, external_id = '70049A16', external_source = 'georef' WHERE key = 'sj_iglesia_p_chinguillos';
-UPDATE subnodos SET lat = -30.034352, lng = -69.287106, external_id = '70049A17', external_source = 'georef' WHERE key = 'sj_iglesia_p_colanguil';
-UPDATE subnodos SET lat = -30.661879, lng = -69.526857, external_id = '70049A18', external_source = 'georef' WHERE key = 'sj_iglesia_p_colo_colo';
-UPDATE subnodos SET lat = -30.193388, lng = -69.063441, external_id = '70049A19', external_source = 'georef' WHERE key = 'sj_iglesia_p_dique_cuesta_del_viento';
-UPDATE subnodos SET lat = -30.347623, lng = -69.714796, external_id = '70049A20', external_source = 'georef' WHERE key = 'sj_iglesia_p_el_arenal';
-UPDATE subnodos SET lat = -30.011486, lng = -69.06445, external_id = '70049A21', external_source = 'georef' WHERE key = 'sj_iglesia_p_el_carrizal';
-UPDATE subnodos SET lat = -29.579158, lng = -69.29334, external_id = '70049A22', external_source = 'georef' WHERE key = 'sj_iglesia_p_el_lavadero';
-UPDATE subnodos SET lat = -30.308361, lng = -69.218975, external_id = '70049A23', external_source = 'georef' WHERE key = 'sj_iglesia_p_el_llano';
-UPDATE subnodos SET lat = -29.45018, lng = -69.473938, external_id = '70049A24', external_source = 'georef' WHERE key = 'sj_iglesia_p_fierro_nuevo';
-UPDATE subnodos SET lat = -29.446738, lng = -69.41517, external_id = '70049A25', external_source = 'georef' WHERE key = 'sj_iglesia_p_fierro_viejo';
-UPDATE subnodos SET lat = -30.392486, lng = -69.571263, external_id = '70049A26', external_source = 'georef' WHERE key = 'sj_iglesia_p_guardia_vieja';
-UPDATE subnodos SET lat = -29.341755, lng = -69.595166, external_id = '70049A27', external_source = 'georef' WHERE key = 'sj_iglesia_p_junta_de_las_taguas';
-UPDATE subnodos SET lat = -29.80916, lng = -69.67716, external_id = '70049A28', external_source = 'georef' WHERE key = 'sj_iglesia_p_junta_de_los_champones';
-UPDATE subnodos SET lat = -29.867582, lng = -69.148817, external_id = '70049A29', external_source = 'georef' WHERE key = 'sj_iglesia_p_la_chigua';
-UPDATE subnodos SET lat = -29.401522, lng = -69.261015, external_id = '70049A30', external_source = 'georef' WHERE key = 'sj_iglesia_p_llanos_de_san_guillermo';
-UPDATE subnodos SET lat = -30.271554, lng = -69.793532, external_id = '70049A31', external_source = 'georef' WHERE key = 'sj_iglesia_p_los_corrales';
-UPDATE subnodos SET lat = -29.958562, lng = -69.178966, external_id = '70049A32', external_source = 'georef' WHERE key = 'sj_iglesia_p_maliman';
-UPDATE subnodos SET lat = -29.934388, lng = -69.169799, external_id = '70049A33', external_source = 'georef' WHERE key = 'sj_iglesia_p_maliman_de_arriba';
-UPDATE subnodos SET lat = -28.804168, lng = -69.436761, external_id = '70049A34', external_source = 'georef' WHERE key = 'sj_iglesia_p_mina_las_carachas';
-UPDATE subnodos SET lat = -29.353641, lng = -69.942003, external_id = '70049A35', external_source = 'georef' WHERE key = 'sj_iglesia_p_mina_veladero';
-UPDATE subnodos SET lat = -30.488978, lng = -69.700176, external_id = '70049A36', external_source = 'georef' WHERE key = 'sj_iglesia_p_minas_de_pinto';
-UPDATE subnodos SET lat = -30.195579, lng = -69.821783, external_id = '70049A37', external_source = 'georef' WHERE key = 'sj_iglesia_p_paso_del_agua_negra';
-UPDATE subnodos SET lat = -29.328435, lng = -69.998358, external_id = '70049A38', external_source = 'georef' WHERE key = 'sj_iglesia_p_paso_pascua_lama';
 UPDATE subnodos SET lat = -30.280225, lng = -69.227947, external_id = '70049050', external_source = 'georef' WHERE key = 'sj_iglesia_p_pismanta';
-UPDATE subnodos SET lat = -29.492355, lng = -69.199622, external_id = '70049A39', external_source = 'georef' WHERE key = 'sj_iglesia_p_quebrada_de_alcaparrosa';
-UPDATE subnodos SET lat = -30.665342, lng = -69.43853, external_id = '70049A40', external_source = 'georef' WHERE key = 'sj_iglesia_p_tocota';
-UPDATE subnodos SET lat = -30.392581, lng = -69.210163, external_id = '70049A41', external_source = 'georef' WHERE key = 'sj_iglesia_p_zonda';
-UPDATE subnodos SET lat = -30.210159, lng = -69.131594, external_id = '70049060', external_source = 'georef' WHERE key = 'sj_iglesia_rodeo';
-UPDATE subnodos SET lat = -30.188156, lng = -69.270739, external_id = '70049070', external_source = 'georef' WHERE key = 'sj_iglesia_tudcum';
 UPDATE subnodos SET lat = -30.127014, lng = -68.68144, external_id = '70056010', external_source = 'georef' WHERE key = 'sj_jachal_el_medano';
 UPDATE subnodos SET lat = -30.120358, lng = -68.728188, external_id = '70056020', external_source = 'georef' WHERE key = 'sj_jachal_gran_china';
 UPDATE subnodos SET lat = -30.157755, lng = -68.482428, external_id = '70056030', external_source = 'georef' WHERE key = 'sj_jachal_huaco';

@@ -130,11 +130,15 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const res = await fetch(base + '/api/nodos/caucete/subnodos?parent=sj_caucete_las_talas_los_medanos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(2);
+    expect(body.count).toBe(3); // Las Talas + Los Médanos (locality) + La Puntilla (paraje Tanda 1)
     for (const h of body.data) {
       expect(h.parent_key).toBe('sj_caucete_las_talas_los_medanos');
-      expect(h.type).toBe('locality');
+      expect(['locality', 'paraje']).toContain(h.type);
     }
+    const puntilla = body.data.find((s: any) => s.key === 'sj_caucete_p_la_puntilla');
+    expect(puntilla, 'falta La Puntilla (altas Tanda 1)').toBeDefined();
+    expect(puntilla.type).toBe('paraje');
+    expect(puntilla.external_id).toBe('70035A02');
     const talas = body.data.find((s: any) => s.key === 'sj_caucete_las_talas');
     expect(talas.external_id).toBe('7003504001');
     const medanos = body.data.find((s: any) => s.key === 'sj_caucete_los_medanos');

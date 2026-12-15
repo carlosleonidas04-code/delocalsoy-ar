@@ -228,14 +228,14 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(badParent.status).toBe(400);
   });
 
-  it('caucete con su base territorial activada: 10 entidades (NODO-CAU R6, #145)', async () => {
-    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137):
-    // 1 district + 9 locality Georef — detalle en subnodos-caucete-rutas.test.ts
+  it('caucete con su base territorial activada: 19 entidades (NODO-CAU R6 + Tanda 1, #145)', async () => {
+    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137) + Tanda 1:
+    // 10 Georef v0.1 + 9 altas asentamientos — detalle en subnodos-caucete-rutas.test.ts
     const res = await fetch(base + '/api/nodos/caucete/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(10);
+    expect(body.count).toBe(19);
   });
 
   it('db:seed re-ejecutado no duplica subnodos ni sellos (idempotencia total)', async () => {
