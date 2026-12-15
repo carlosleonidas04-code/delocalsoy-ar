@@ -76,15 +76,24 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     }
   });
 
-  it('TODAS las entidades nuevas tienen lat/lng NULL (R15: sin centroide re-verificado, no se inventa)', async () => {
+  it('integridad de centroides (R15): lat/lng vienen SIEMPRE en pareja y con fuente declarada; sin punto verificado = NULL', async () => {
+    let conPunto = 0;
     for (const key of Object.keys(PER_NODE)) {
       const res = await fetch(base + '/api/nodos/' + key + '/subnodos');
       const body: any = await res.json();
       for (const s of body.data) {
-        expect(s.lat, s.key).toBeNull();
-        expect(s.lng, s.key).toBeNull();
+        expect(s.lat !== null, s.key).toBe(s.lng !== null);
+        if (s.lat !== null) {
+          conPunto++;
+          expect(s.external_source, s.key + ' sin provenancia').not.toBeNull();
+          expect(s.lat, s.key + ' fuera de San Juan (lat)').toBeGreaterThanOrEqual(-33.6);
+          expect(s.lat, s.key + ' fuera de San Juan (lat)').toBeLessThanOrEqual(-28.5);
+          expect(s.lng, s.key + ' fuera de San Juan (lng)').toBeGreaterThanOrEqual(-71);
+          expect(s.lng, s.key + ' fuera de San Juan (lng)').toBeLessThanOrEqual(-66);
+        }
       }
     }
+    expect(conPunto, 'los centroides del PR #1016 deben estar cargados').toBeGreaterThanOrEqual(40);
   });
 
   it('veredicto DH: Tierra Adentro es distrito de 9 de Julio con asiento cruzado BAHRA 70007A05', async () => {
