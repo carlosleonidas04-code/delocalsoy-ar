@@ -3,8 +3,10 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): catálogo de 3 → 19 nodos con
 // 238 entidades nuevas (77 distritos + 129 parajes + 32 barrios GSN).
-// Honestidad R15: sin centroides re-verificados → lat/lng null en todas
-// las entradas nuevas, sin pines inventados.
+// Honestidad R15: los puntos publicados citan fuente (seeds oficiales
+// sincronizadas en #1020, Alto de Sierra Este en #1021, barrios GSN vía
+// directorio GEOSanJuan ratificado por la DH); sin fuente → lat/lng null,
+// sin pines inventados.
 
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
@@ -80,8 +82,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
       }
     }
     // 14 previos (Capital + Caucete base) + 209 sincronizadas (Tanda 1)
-    // + Alto de Sierra Este (fuente alternativa ratificada, veredicto DH 15/12).
-    expect(conPunto).toBe(224);
+    // + Alto de Sierra Este (#1021) + 30 barrios GSN (GEOSanJuan ratificado).
+    expect(conPunto).toBe(254);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -93,11 +95,19 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(guayamas!.notaR15).toContain('Georef');
     expect(guayamas!.notaR15).toContain('70035A01');
     expect(guayamas!.notaR15).toContain('Alta Tanda 1');
-    // ADR-036: los barrios siguen sin punto público.
+    // ADR-036: Castro IV sin ficha exacta en GEOSanJuan (solo Castro I y
+    // IV Sector Sur): null honesto, a arbitrar por la DH.
     const castro = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_b_barrio_justo_p_castro_iv');
     expect(castro!.lat).toBeNull();
     expect(castro!.lng).toBeNull();
     expect(castro!.coordsProtected).toBe(true);
+    // GEOSanJuan ratificado (DH 15/12): los barrios GSN publican el punto
+    // medio del directorio, con fuente citada en la nota.
+    const carril = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_villa_del_carril');
+    expect(carril!.lat).toBeCloseTo(-31.546550, 5);
+    expect(carril!.lng).toBeCloseTo(-68.540732, 5);
+    expect(carril!.coordsProtected).toBe(false);
+    expect(carril!.notaR15).toContain('GEOSanJuan');
     // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
     const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
     expect(liebres!.lat).not.toBeNull();
