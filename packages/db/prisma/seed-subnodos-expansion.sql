@@ -10,10 +10,12 @@
 -- 47 distritos con centroide provisional 'wikipedia_es'. ESTE PR (dump OFICIAL
 -- /localidades de Georef pegado por la DH el 15/12/2026): 64/77 distritos del
 -- lote 1 con centroide OFICIAL + external_id (id Georef/BAHRA) + external_source
--- ='georef', match por nombre compuesto exacto contra la seed; los 46 centroides
--- Wikipedia se reemplazan por el dato oficial y La Cañada mantiene Wikipedia (sin
--- registro Georef). Siguen sin coordenada: 12 distritos, 129 parajes (requieren
--- dump de /asentamientos) y 32 barrios AMSJ (sin punto oficial — ADR-036).
+-- ='georef', match por nombre compuesto exacto contra la seed; 42 centroides
+-- Wikipedia se reemplazan por el dato oficial y 5 mantienen Wikipedia por no
+-- tener registro en /localidades (La Cañada, Colonia Fiorito, Guanacache,
+-- Las Tumanas, Quebrada de Zonda). Siguen sin coordenada: 12 distritos, 129
+-- parajes (requieren dump de /asentamientos) y 32 barrios AMSJ (sin punto
+-- oficial — ADR-036).
 -- Divergencia declarada: «Alto de Sierra» figura bajo 9 de Julio en Georef; NO se
 -- matchea automáticamente con sj_nueve_de_julio_alto_de_sierra_este ni
 -- sj_santa_lucia_alto_de_sierra (a arbitrar por la DH). NADA se inventa. Brechas
