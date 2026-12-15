@@ -1,4 +1,4 @@
-import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+successfully downloaded text file (SHA: 7fbd92d3c2db2e17ce372bb47ed0fe6e08640329)import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
@@ -94,12 +94,44 @@ const NODO_CANONICO_SLUG: Record<string, NodoCanonicoId> = {
   capital: 'nodo-capital-san-juan',
   caucete: 'nodo-caucete-este',
   iglesia: 'nodo-valle-de-iglesia',
+  albardon: 'nodo-albardon-san-juan',
+  angaco: 'nodo-angaco-san-juan',
+  calingasta: 'nodo-calingasta-san-juan',
+  chimbas: 'nodo-chimbas-san-juan',
+  jachal: 'nodo-jachal-san-juan',
+  nueve_de_julio: 'nodo-nueve_de_julio-san-juan',
+  pocito: 'nodo-pocito-san-juan',
+  rawson: 'nodo-rawson-san-juan',
+  rivadavia: 'nodo-rivadavia-san-juan',
+  san_martin: 'nodo-san_martin-san-juan',
+  santa_lucia: 'nodo-santa_lucia-san-juan',
+  sarmiento: 'nodo-sarmiento-san-juan',
+  ullum: 'nodo-ullum-san-juan',
+  veinticinco_de_mayo: 'nodo-veinticinco_de_mayo-san-juan',
+  valle_fertil: 'nodo-valle_fertil-san-juan',
+  zonda: 'nodo-zonda-san-juan',
 };
 
 const SLUG_DE_NODO_CANONICO: Record<NodoCanonicoId, string> = {
   'nodo-capital-san-juan': 'capital',
   'nodo-caucete-este': 'caucete',
   'nodo-valle-de-iglesia': 'iglesia',
+  'nodo-albardon-san-juan': 'albardon',
+  'nodo-angaco-san-juan': 'angaco',
+  'nodo-calingasta-san-juan': 'calingasta',
+  'nodo-chimbas-san-juan': 'chimbas',
+  'nodo-jachal-san-juan': 'jachal',
+  'nodo-nueve_de_julio-san-juan': 'nueve_de_julio',
+  'nodo-pocito-san-juan': 'pocito',
+  'nodo-rawson-san-juan': 'rawson',
+  'nodo-rivadavia-san-juan': 'rivadavia',
+  'nodo-san_martin-san-juan': 'san_martin',
+  'nodo-santa_lucia-san-juan': 'santa_lucia',
+  'nodo-sarmiento-san-juan': 'sarmiento',
+  'nodo-ullum-san-juan': 'ullum',
+  'nodo-veinticinco_de_mayo-san-juan': 'veinticinco_de_mayo',
+  'nodo-valle_fertil-san-juan': 'valle_fertil',
+  'nodo-zonda-san-juan': 'zonda',
 };
 
 // Ruta territorial con subnodo opcional: «#nodo/:key» o «#nodo/:key/:sub».
