@@ -3826,7 +3826,7 @@ function normalizeText(value: string): string {
     .trim();
 }
 
-export function getNodoNavItem(nodoId: NodoCanonicoId): NodoNavItem {
+export function getNodoNavItem(nodoId: NodoCanonicoId | string): NodoNavItem {
   return NODOS_NAV_ITEMS.find((n) => n.id === nodoId) || NODOS_NAV_ITEMS[0];
 }
 
