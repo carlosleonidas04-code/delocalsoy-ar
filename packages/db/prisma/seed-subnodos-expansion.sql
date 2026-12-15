@@ -13,9 +13,11 @@
 -- ='georef', match por nombre compuesto exacto contra la seed; 42 centroides
 -- Wikipedia se reemplazan por el dato oficial y 5 mantienen Wikipedia por no
 -- tener registro en /localidades (La Cañada, Colonia Fiorito, Guanacache,
--- Las Tumanas, Quebrada de Zonda). Siguen sin coordenada: 12 distritos, 129
--- parajes (requieren dump de /asentamientos) y 32 barrios AMSJ (sin punto
--- oficial — ADR-036).
+-- Las Tumanas, Quebrada de Zonda). Sin coordenada: 8 distritos (Tierra
+-- Adentro con asiento BAHRA 70007A05, Alto de Sierra Este, Alto de Sierra de
+-- Santa Lucía, Colonia Richet-Zapata, La Bebida, Marquesado, Sierras Azules,
+-- Las Piedritas), 129 parajes (requieren dump de /asentamientos) y 32 barrios
+-- AMSJ (sin punto oficial — ADR-036).
 -- Divergencia declarada: «Alto de Sierra» figura bajo 9 de Julio en Georef; NO se
 -- matchea automáticamente con sj_nueve_de_julio_alto_de_sierra_este ni
 -- sj_santa_lucia_alto_de_sierra (a arbitrar por la DH). NADA se inventa. Brechas
