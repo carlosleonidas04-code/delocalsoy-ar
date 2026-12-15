@@ -52,20 +52,53 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(7);
   });
 
-  it('TODAS las entradas nuevas: lat/lng null, coordsProtected, sin ids duplicados (R15)', () => {
+  it('invariante de coordenadas: con punto oficial o null honesto, sin duplicados (R15)', () => {
     const ids = new Set<string>();
+    let conPunto = 0;
     for (const s of SUBNODOS_NAV_CATALOG) {
       expect(ids.has(s.id), 'id duplicado: ' + s.id).toBe(false);
       ids.add(s.id);
-      // Caucete publica centroides Georef oficiales (ADR-036, dato ya
-      // verificado pre-expansión); las entradas NUEVAS son null honesto (R15).
-      if (s.id.startsWith('sj_') && !s.id.startsWith('sj_caucete_')) {
+      expect(s.matchIds, s.id).toContain(s.id);
+      const tienePunto = s.lat !== null && s.lng !== null;
+      if (tienePunto) {
+        conPunto++;
+        // Punto oficial publicado: sin resguardo y dentro de San Juan.
+        expect(s.coordsProtected, s.id).toBe(false);
+        expect(s.lat as number, s.id).toBeGreaterThan(-33.6);
+        expect(s.lat as number, s.id).toBeLessThan(-28.3);
+        expect(s.lng as number, s.id).toBeGreaterThan(-71.0);
+        expect(s.lng as number, s.id).toBeLessThan(-66.5);
+        expect(s.notaR15, s.id).not.toBe('');
+      } else {
+        // Sin punto verificado: null honesto bajo resguardo (R15).
         expect(s.lat, s.id).toBeNull();
         expect(s.lng, s.id).toBeNull();
         expect(s.coordsProtected, s.id).toBe(true);
-        expect(s.matchIds).toContain(s.id);
       }
     }
+    // 14 previos (Capital + Caucete base) + 209 sincronizadas desde las seeds.
+    expect(conPunto).toBe(223);
+  });
+
+  it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
+    const guayamas = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_guayamas');
+    expect(guayamas).toBeDefined();
+    expect(guayamas!.lat).toBeCloseTo(-31.719413, 5);
+    expect(guayamas!.lng).toBeCloseTo(-68.133696, 5);
+    expect(guayamas!.coordsProtected).toBe(false);
+    expect(guayamas!.notaR15).toContain('Georef');
+    expect(guayamas!.notaR15).toContain('70035A01');
+    expect(guayamas!.notaR15).toContain('Alta Tanda 1');
+    // ADR-036: los barrios siguen sin punto público.
+    const castro = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_b_barrio_justo_p_castro_iv');
+    expect(castro!.lat).toBeNull();
+    expect(castro!.lng).toBeNull();
+    expect(castro!.coordsProtected).toBe(true);
+    // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
+    const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
+    expect(liebres!.lat).not.toBeNull();
+    expect(liebres!.coordsProtected).toBe(false);
+    expect(liebres!.notaR15).toContain('veredicto D2');
   });
 
   it('veredictos DH reflejados en el catálogo: Tierra Adentro y Alto de Sierra Este en 9 de Julio', () => {
