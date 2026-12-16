@@ -37,19 +37,19 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // (Villa Santa Rosa→Ullum, Malvinas Argentinas→Jáchal, San Expedito→Albardón):
 // NULL honesto. Homónimos cross-depto con 2 altas: Barrio Turf y Barrio
 // Jardín 2 de Agosto (key por nodo).
-// TANDA 4 ALTAS (mandato DH 15/12/2026): 187 altas nuevas de barrios de
-// Albardón (43) + Santa Lucía (122) + Angaco (11) + 9 de Julio (11) desde
+// TANDA 4 ALTAS (mandato DH 15/12/2026): 179 altas nuevas de barrios de
+// Albardón (42) + Santa Lucía (115) + Angaco (11) + 9 de Julio (11) desde
 // GEOSanJuan (seed-subnodos-barrios-gsn-t4.sql), cosecha 16/12/2026 de punta
-// a punta (paginado limit=20 + ficha individual por título). Con punto
-// GEOSanJuan citado por ficha: 179. NULL honesto (ADR-036): 8 (6 sin ficha:
-// Libertador I, Los Troncos, Santa Lucía Conjunto V, Villa San Martín,
-// Campo La Legua, Villa 20 de Junio; 1 ficha sin coordenada: Eduardo
-// Bustelo; 1 homónimo externo: Villa Aberastain — las fichas Aberastain
-// I/II son de Pocito, a arbitrar por la DH en el PR). Homónimos cross-depto
-// dentro de la tanda: Barrio AOMA (Albardón + Santa Lucía), 2 altas.
+// a punta (paginado limit=20 + ficha individual por título). Todas con punto
+// GEOSanJuan citado por ficha (veredicto DH 16/12/2026). EXCLUIDOS por la DH
+// (8): las 6 sin ficha en el directorio (Libertador I, Los Troncos, Santa
+// Lucía Conjunto V, Villa San Martín, Campo La Legua, Villa 20 de Junio), la
+// ficha sin coordenada (Eduardo Bustelo) y el homónimo externo Villa
+// Aberastain (sus fichas Aberastain I/II son de Pocito). Homónimos
+// cross-depto dentro de la tanda: Barrio AOMA (Albardón + Santa Lucía).
 
 const PER_NODE: Record<string, number> = {
-  "albardon": 51,
+  "albardon": 50,
   "angaco": 19,
   "calingasta": 36,
   "chimbas": 129,
@@ -59,7 +59,7 @@ const PER_NODE: Record<string, number> = {
   "rawson": 222,
   "rivadavia": 152,
   "san_martin": 10,
-  "santa_lucia": 132,
+  "santa_lucia": 125,
   "sarmiento": 19,
   "ullum": 11,
   "veinticinco_de_mayo": 15,
@@ -76,8 +76,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 1144 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 187 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1144);
+  it('catálogo: 19 + 1136 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1136);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -131,8 +131,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // con coordenada + el homónimo Barrio Jardín 2 de Agosto, presente en
     // ambos nodos; 13 NULL honestos: 6 sin ficha, 3 fichas sin coordenada, el
     // Marquesado unificado por la DH 16/12 y 3 fichas que resultaron homónimos de otro departamento).
-    // + 179 altas Tanda 4 con punto GEOSanJuan; 8 NULL honestos (6 sin ficha,
-    // 1 ficha sin coordenada y el homónimo externo Villa Aberastain).
+    // + 179 altas Tanda 4 con punto GEOSanJuan (veredicto DH 16/12/2026:
+    // excluidos los 8 NULL honestos de la cosecha). Ningún null nuevo.
     expect(conPunto).toBe(1129);
   });
 
@@ -205,10 +205,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(aoma!.notaR15).toContain('GEOSanJuan');
     const aomaSL = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_santa_lucia_b_barrio_aoma_asociacion_obrera_minera_argentina');
     expect(aomaSL!.lat).not.toBeNull();
-    // Homónimo externo (la única ficha es de otro departamento): null honesto.
-    const aberastain = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_santa_lucia_b_villa_aberastain');
-    expect(aberastain!.lat).toBeNull();
-    expect(aberastain!.coordsProtected).toBe(true);
+    // Veredicto DH 16/12/2026: «Villa Aberastain» y los NULL honestos de la
+    // cosecha quedan FUERA de la tanda (sin alta).
     // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
     const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
     expect(liebres!.lat).not.toBeNull();

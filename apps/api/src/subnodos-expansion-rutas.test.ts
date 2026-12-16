@@ -25,13 +25,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // Marquesado I-III unificados en «Barrio Marquesado» (sin punto).
 // homónimos cross-depto (Barrio Turf, Barrio Jardín 2 de Agosto) con 2
 // altas por nodo.
-// TANDA 4 ALTAS (mandato DH 15/12/2026): 187 altas nuevas de barrios de
-// Albardón (43) + Santa Lucía (122) + Angaco (11) + 9 de Julio (11) desde
+// TANDA 4 ALTAS (mandato DH 15/12/2026): 179 altas nuevas de barrios de
+// Albardón (42) + Santa Lucía (115) + Angaco (11) + 9 de Julio (11) desde
 // GEOSanJuan (seed-subnodos-barrios-gsn-t4.sql), lat/lng NULL en DB
 // (ADR-036), punto publicado solo en el catálogo web con ficha citada.
-// Cosecha 16/12/2026: 180 fichas OK, 6 sin ficha y 1 ficha sin coordenada
-// (NULL honesto); «Villa Aberastain» con fichas solo de Pocito → NULL
-// honesto, a arbitrar por la DH en el PR.
+// Veredicto DH 16/12/2026: excluidos los 8 NULL honestos de la cosecha
+// (6 sin ficha, Bustelo sin coordenada y el homónimo externo Villa
+// Aberastain); las 179 altas restantes tienen ficha con coordenada.
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
@@ -67,7 +67,7 @@ afterAll(async () => {
 });
 
 const PER_NODE: Record<string, number> = {
-  "albardon": 51,
+  "albardon": 50,
   "angaco": 19,
   "calingasta": 36,
   "chimbas": 129,
@@ -77,7 +77,7 @@ const PER_NODE: Record<string, number> = {
   "rawson": 222,
   "rivadavia": 152,
   "san_martin": 10,
-  "santa_lucia": 132,
+  "santa_lucia": 125,
   "sarmiento": 19,
   "ullum": 11,
   "veinticinco_de_mayo": 15,
@@ -167,8 +167,8 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(pachon.zone).toBe('alta_cordillera');
   });
 
-  it('lote 3 + altas Tanda 1 a Tanda 4: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 146 = 6 + 140 altas T3, Rawson 216 = 9 + 207 altas T3, Pocito 100 = 3 + 97 altas Tanda 2, Santa Lucía 128 = 6 + 122 altas T4, Albardón 43 + Angaco 11 + 9 de Julio 11 altas T4)', async () => {
-    const esperado: Record<string, number> = { capital: 144, rivadavia: 146, rawson: 216, pocito: 100, santa_lucia: 128, albardon: 43, angaco: 11, nueve_de_julio: 11, caucete: 1 };
+  it('lote 3 + altas Tanda 1 a Tanda 4: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 146 = 6 + 140 altas T3, Rawson 216 = 9 + 207 altas T3, Pocito 100 = 3 + 97 altas Tanda 2, Santa Lucía 121 = 6 + 115 altas T4, Albardón 42 + Angaco 11 + 9 de Julio 11 altas T4)', async () => {
+    const esperado: Record<string, number> = { capital: 144, rivadavia: 146, rawson: 216, pocito: 100, santa_lucia: 121, albardon: 42, angaco: 11, nueve_de_julio: 11, caucete: 1 };
     for (const [nodo, n] of Object.entries(esperado)) {
       const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
       expect(res.status, 'nodo ' + nodo).toBe(200);
@@ -194,7 +194,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(zonda.poblacion).toBe(6683);
   });
 
-  it('sellos subnodo.creado: 1135 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas Tanda 2 + 347 altas Tanda 3 + 187 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
+  it('sellos subnodo.creado: 1127 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas Tanda 2 + 347 altas Tanda 3 + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
     const nodos = Object.keys(PER_NODE);
     let total = 0;
     for (const n of nodos) {
@@ -208,7 +208,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
     });
     total += capitalB.length;
-    expect(total).toBe(1135);
+    expect(total).toBe(1127);
     expect(capitalB.length).toBe(144);
   });
 

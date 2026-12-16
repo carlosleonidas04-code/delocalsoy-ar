@@ -1,8 +1,8 @@
 -- Mandato DH 15/12/2026: altas nuevas de barrios, parajes y asentamientos de los
 -- 19 departamentos desde el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente
 -- alternativa ratificada 15/12/2026), excluyendo complejos habitacionales privados
--- y consorcios. Tanda 4: Albardón (43) + Santa Lucía (122) + Angaco (11) +
--- 9 de Julio (11) = 187 altas, cosecha 16/12/2026 (187 únicos tras dedupe).
+-- y consorcios. Tanda 4: Albardón (42) + Santa Lucía (115) + Angaco (11) +
+-- 9 de Julio (11) = 179 altas, cosecha 16/12/2026, veredicto DH 16/12/2026.
 --
 -- Criterios aplicados (mismos de Tandas 1-3):
 --  * Identidad en DB (type barrio, parent NULL, provisional/unverified, zona
@@ -10,13 +10,12 @@
 --    barrio; el punto medio GEOSanJuan se publica SOLO en el catalogo web, con
 --    ficha citada en notaR15 — patron #1022/#1023/#1024/#1025).
 --  * Cosecha determinista (paginado limit=20 del directorio; ficha individual
---    por título): 180 fichas OK, 6 sin ficha en el directorio (NULL honesto:
---    Barrio Libertador I, Barrio Los Troncos, Barrio Santa Lucía Conjunto V,
---    Barrio Villa San Martín, Campo La Legua, Villa 20 de Junio), 1 ficha sin
---    coordenada (Barrio Eduardo Bustelo).
---  * Pendiente de arbitraje DH en el PR #1036: «Villa Aberastain» (Santa Lucía
---    en el directorio) solo tiene fichas de Pocito (Aberastain I/II) → alta con
---    NULL honesto, marcada HOMONIMO_POCITO en la cosecha.
+--    por título): 180 fichas OK con coordenada.
+--  * EXCLUIDOS por veredicto DH 16/12/2026 (8): las 6 fichas sin ficha en el
+--    directorio (Barrio Libertador I, Barrio Los Troncos, Barrio Santa Lucía
+--    Conjunto V, Barrio Villa San Martín, Campo La Legua, Villa 20 de Junio),
+--    la ficha sin coordenada (Barrio Eduardo Bustelo) y el homónimo externo
+--    «Villa Aberastain» (sus fichas Aberastain I/II son de Pocito).
 --  * Homónimos cross-depto dentro de la tanda (Barrio AOMA en Albardón y Santa
 --    Lucía): 2 altas, una por nodo (keys por nodo evitan colisión).
 -- Idempotencia: ON CONFLICT (key) DO NOTHING + sellos por hash único
@@ -50,11 +49,9 @@ VALUES
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_las_moreras', 'Barrio Las Moreras', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_las_nubes_barrio_lote_hogar_las_nubes', 'Barrio Las Nubes (Barrio Lote Hogar Las Nubes)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_las_vinas', 'Barrio Las Viñas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_libertador_i', 'Barrio Libertador I', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_libertador_iv', 'Barrio Libertador IV', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_los_nogales', 'Barrio Los Nogales', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_los_solares', 'Barrio Los Solares', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_los_troncos', 'Barrio Los Troncos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_los_troperos', 'Barrio Los Troperos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_lozano_i', 'Barrio Lozano I', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_lozano_ii', 'Barrio Lozano II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -107,7 +104,6 @@ VALUES
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_ex_lote_hogar_n_26', 'Barrio Santa Lucía (ex Lote Hogar Nº 26)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_conjunto_4', 'Barrio Santa Lucía Conjunto 4', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_conjunto_ii_la_colonia_conjunto_2', 'Barrio Santa Lucía Conjunto II La Colonia (Conjunto 2)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_conjunto_v_conjunto_5', 'Barrio Santa Lucía Conjunto V (Conjunto 5)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_conjunto_vi_conjunto_6', 'Barrio Santa Lucía Conjunto VI (Conjunto 6)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_santa_lucia_norte', 'Barrio Santa Lucía Norte', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'nueve_de_julio', 'sj_nueve_de_julio_b_barrio_santa_rita', 'Barrio Santa Rita', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -126,13 +122,11 @@ VALUES
   (gen_random_uuid()::text, 'nueve_de_julio', 'sj_nueve_de_julio_b_barrio_villa_9_de_julio', 'Barrio Villa 9 de Julio', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_villa_del_parque', 'Barrio Villa del Parque', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'angaco', 'sj_angaco_b_barrio_villa_el_salvador', 'Barrio Villa El Salvador', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_villa_san_martin', 'Barrio Villa San Martín', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'angaco', 'sj_angaco_b_barrio_villa_sefair', 'Barrio Villa Sefair', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_villicum', 'Barrio Villicum', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_virgen_del_rocio', 'Barrio Virgen del Rocío', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_virgen_del_socorro', 'Barrio Virgen del Socorro', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_vistas_del_este_loteo_asociacion_civil_crecer_santaluceno', 'Barrio Vistas del Este (Loteo Asociación Civil Crecer Santaluceño)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_campo_la_legua', 'Campo La Legua', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_complejo_enriqueta', 'Complejo Enriqueta', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_lote_hogar_n_21', 'Lote Hogar Nº 21', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_lote_hogar_n_6', 'Lote Hogar Nº 6', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -150,8 +144,6 @@ VALUES
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_loteo_publico_altamira_alta_mira', 'Loteo Público Altamira (Alta Mira)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_loteo_sauzales_de_rizzo', 'Loteo Sauzales de Rizzo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_loteo_villa_sol', 'Loteo Villa Sol', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_20_de_junio', 'Villa 20 de Junio', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_aberastain', 'Villa Aberastain', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_alba', 'Villa Alba', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_balcarce', 'Villa Balcarce', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_villa_campo_afuera', 'Villa Campo Afuera', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -162,7 +154,6 @@ VALUES
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_ford_barrio_independencia', 'Villa Ford (Barrio Independencia)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_larrain', 'Villa Larrain', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_villa_libertador', 'Villa Libertador', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_eduardo_bustelo', 'Barrio Eduardo Bustelo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'angaco', 'sj_angaco_b_barrio_el_bosque', 'Barrio El Bosque', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'santa_lucia', 'sj_santa_lucia_b_barrio_el_ceibo', 'Barrio El Ceibo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'albardon', 'sj_albardon_b_barrio_el_cerro', 'Barrio El Cerro', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
