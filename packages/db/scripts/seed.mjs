@@ -1,3 +1,4 @@
+// db:seed serializado y atómico — MARKET-CAP MK-3a (#426, PR #428).
 //
 // CAUSA RAÍZ (corridas de CI 42389665300 / 42390270760): vitest corre
 // los archivos de test en paralelo y varias suites ejecutan

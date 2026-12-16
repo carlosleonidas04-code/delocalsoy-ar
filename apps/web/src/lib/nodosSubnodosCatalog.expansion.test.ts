@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNode } from './nodosSubnodosCatalog';
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): catálogo de 3 → 19 nodos con
