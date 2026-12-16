@@ -89,8 +89,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     }
     // 14 previos (Capital + Caucete base) + 209 sincronizadas (Tanda 1)
     // + Alto de Sierra Este (#1021) + 30 barrios GSN (#1022) + 136 altas
-    // barrios Capital con punto GEOSanJuan (Tanda 1, esta PR).
-    expect(conPunto).toBe(390);
+    // barrios Capital con punto GEOSanJuan (Tanda 1, esta PR) + 1 por el
+    // fix de San Martín (flag #1022 resuelto con ficha Capital/Concepción).
+    expect(conPunto).toBe(391);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {

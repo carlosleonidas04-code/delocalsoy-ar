@@ -168,7 +168,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
       expect(b.lng, b.key + ' ADR-036').toBeNull();
       expect(b.external_source, b.key).toBeNull();
     }
-    const doce: any = body.data.find((s: any) => s.key === 'sj_capital_b_12_de_octubre');
+    const doce: any = body.data.find((s: any) => s.key === 'sj_capital_b_barrio_12_de_octubre');
     expect(doce, 'falta alta Tanda 1: 12 de Octubre').toBeDefined();
     expect(doce.label).toBe('Barrio 12 de Octubre');
     expect(doce.boundary_status).toBe('provisional');
