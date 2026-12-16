@@ -164,7 +164,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
   it('lote 2: parajes con parent cuelgan de su distrito por cercanía (provisional); sin parent, hijos directos unverified', async () => {
     const res = await fetch(base + '/api/nodos/calingasta/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(36);
+    expect(body.count).toBe(61); // 36 lote 1+2 (parajes + distritos) + 25 barrios GSN Tanda 5
     const parr = body.data.filter((s: any) => s.type === 'paraje');
     expect(parr.length).toBe(33);
     const cercania = parr.filter((s: any) => s.assignment_status === 'nearest_district_provisional');
