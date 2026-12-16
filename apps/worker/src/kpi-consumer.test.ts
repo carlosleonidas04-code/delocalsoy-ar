@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+successfully downloaded text file (SHA: f0ac8ec0175a1f236bf1eef0b6eabe40c25f0dbc)import { beforeAll, describe, expect, it } from 'vitest';
 
 // NODO-VIG VIG-003 (NVIG-R3 #182, épica #167): consumidor de KPIs
 // `vig003-kpi` contra PostGIS + Redis REALES. En CI el job test levanta ambos
@@ -107,10 +107,16 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
     // consumirKpisTodo (reconciliador.test): una sola pasada NO garantiza
     // drenar. El evento propio es válido → al drenar queda procesado.
     let result = await consumeKpisOnce('k-test-1');
+    let procesadas = result.processed;
     for (let vuelta = 0; vuelta < 120 && result.acked > 0; vuelta += 1) {
       result = await consumeKpisOnce('k-test-1');
+      procesadas += result.processed;
     }
-    expect(result.processed).toBeGreaterThanOrEqual(1);
+    // procesadas se ACUMULA: la última ronda (ya drenada) siempre acusa 0 —
+    // todo processed implica ack, así que una ronda que sale con acked 0
+    // no puede tener processed > 0. El evento propio quedó procesado en
+    // ALGUNA ronda del drenaje, no necesariamente en la última.
+    expect(procesadas).toBeGreaterThanOrEqual(1);
 
     const subnodosTotal = await prisma.subnodos.count({ where: { nodo_key: 'iglesia' } });
     const total = await snapshot('iglesia', 'subnodos_total');

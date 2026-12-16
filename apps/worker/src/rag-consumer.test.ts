@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+successfully downloaded text file (SHA: 1d05b9b318543e5977bfc9f6d13130684a8544da)import { beforeAll, describe, expect, it } from 'vitest';
 
 // NODO-VIG VIG-006 (NVIG-R8 #188, épica #167): consumidor de indexación
 // 'vig006-rag-index' contra PostGIS + Redis REALES. En CI el job test
@@ -74,10 +74,16 @@ describe.skipIf(!dbUp || !redisUp)('VIG-006 (#188) — consumidor de indexación
     // consumirRagTodo (reconciliador.test): una sola pasada NO garantiza
     // drenar. El evento propio es válido → al drenar queda procesado.
     let result = await consumeRagOnce('r-test-1');
+    let procesadas = result.processed;
     for (let vuelta = 0; vuelta < 120 && result.acked > 0; vuelta += 1) {
       result = await consumeRagOnce('r-test-1');
+      procesadas += result.processed;
     }
-    expect(result.processed).toBeGreaterThanOrEqual(1);
+    // procesadas se ACUMULA: la última ronda (ya drenada) siempre acusa 0 —
+    // todo processed implica ack, así que una ronda que sale con acked 0
+    // no puede tener processed > 0. El evento propio quedó procesado en
+    // ALGUNA ronda del drenaje, no necesariamente en la última.
+    expect(procesadas).toBeGreaterThanOrEqual(1);
 
     // El índice cubre al menos la estructura territorial y los activos
     // aprobados no restricted (los KPIs se suman cuando existen snapshots).
