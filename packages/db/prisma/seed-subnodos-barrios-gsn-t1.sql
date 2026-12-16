@@ -1,0 +1,173 @@
+-- Seed Tanda 1 hiperlocalidad — ALTAS NUEVAS de barrios GSN de Capital (136).
+-- Mandato DH 15/12/2026: altas de barrios del directorio GEOSanJuan
+-- (sanjuan.geodestinos.ar, fuente alternativa ratificada 15/12/2026), con el
+-- alcance «alta completa: seed DB + catálogo con punto + test» (veredicto DH).
+--
+-- Veredictos DH de esta tanda:
+--  * 136 altas nuevas con identidad en DB (type='barrio', parent NULL,
+--    provisional/unverified, zona gran_san_juan) y lat/lng NULL honestos
+--    (ADR-036: sin centroide oficial de barrio; el punto medio GEOSanJuan se
+--    publica SOLO en el catálogo web, con ficha citada en notaR15 — patrón #1022).
+--  * EXCLUIDOS: «Conjunto Loft 7» (edificio de departamentos, no barrio);
+--    «Barrio 7 de Septiembre» (homónimo: la ficha existe solo en Chimbas,
+--    exclusión definitiva); «Barrio CGT (Villa Urquiza)» y «Villa J. F. de
+--    Mallea» (el directorio marca «necesita confirmación» en el título: fuera
+--    de esta tanda, a re-evaluar con confirmación externa).
+--  * CORRECCIÓN ASOCIADA en catálogo (no DB): sj_capital_b_san_martin publica
+--    el punto de la ficha «Barrio San Martín» (Capital, Concepción), que
+--    resuelve el homónimo pendiente de #1022.
+-- Idempotencia: ON CONFLICT (key) DO NOTHING + sellos por hash único
+-- (patrón VIG-001 / expansión 19 nodos / asentamientos Tanda 1).
+
+INSERT INTO subnodos (id, nodo_key, key, label, type, parent_key, boundary_status, assignment_status, zone, lat, lng, external_id, external_source, created_at, updated_at)
+VALUES
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_12_de_octubre', 'Barrio 12 de Octubre', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_15_de_diciembre', 'Barrio 15 de Diciembre', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_15_de_mayo', 'Barrio 15 de Mayo (Natania)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_25_de_mayo', 'Barrio 25 de Mayo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_5_de_diciembre', 'Barrio 5 de Diciembre', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_agros', 'Barrio Agros', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_alto_verde', 'Barrio Alto Verde (Loteo Alto Verde)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_aromas_de_la_vid', 'Barrio Aromas de la Vid', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_aromas_de_la_vid_ii', 'Barrio Aromas de la Vid II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_asociacion_bancaria', 'Barrio Asociación Bancaria (Barrio Bancario)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_asuncion', 'Barrio Asunción', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_bandera_argentina', 'Barrio Bandera Argentina', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_bardiani', 'Barrio Bardiani', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_canada', 'Barrio Cañada', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_carolina_ii', 'Barrio Carolina II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_chacabuco', 'Barrio Chacabuco', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_colon', 'Barrio Colón', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_comandante_cabot', 'Barrio Comandante Cabot', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_convieco', 'Barrio Convieco', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_cooperarq_i', 'Barrio Cooperarq I (El Portal)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_cooperarq_iii', 'Barrio Cooperarq III (Solares de Graffigna)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_corrientes', 'Barrio Corrientes', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_costa_canal', 'Barrio Costa Canal', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_costa_canal_iii', 'Barrio Costa Canal III (Costa Canal 3)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_cras', 'Barrio CRAS (Centro Regional de Aguas Subterráneas)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_del_carmen', 'Barrio del Carmen', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_dorrego', 'Barrio Dorrego', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_echeverria', 'Barrio Echeverría', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_energia_san_juan', 'Barrio Energía San Juan', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_enfermera_medina', 'Barrio Enfermera Medina', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_estacion_wilkinson', 'Barrio Estación Wilkinson', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_federacion_de_vinateros', 'Barrio Federación de Viñateros', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_fermin_rodriguez', 'Barrio Fermín Rodríguez', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_ferrocarril_norte', 'Barrio Ferrocarril Norte', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_ferrocarril_sur', 'Barrio Ferrocarril Sur', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_fray_mamerto_esquiu', 'Barrio Fray Mamerto Esquiú', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_fray_santa_maria_de_oro', 'Barrio Fray Santa María de Oro', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_fuva', 'Barrio FUVA', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_general_acha_ii', 'Barrio General Acha II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_general_acha', 'Barrio General Acha', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_general_guemes', 'Barrio General Güemes', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_general_las_heras', 'Barrio General Las Heras', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_general_paz', 'Barrio General Paz', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_hidrauilica', 'Barrio Hidráuilica', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_inta', 'Barrio INTA', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_jardin_municipal', 'Barrio Jardín Municipal', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_jardin_puertas_del_sol', 'Barrio Jardín Puertas del Sol', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_jardin_santa_cecilia', 'Barrio Jardín Santa Cecilia', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_juan_xxiii', 'Barrio Juan XXIII', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_la_fraternidad', 'Barrio La Fraternidad', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_las_lilas', 'Barrio Las Lilas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_alamos', 'Barrio Los Álamos (Natania XIII)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_las_rosas', 'Barrio Las Rosas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_alamos_ii', 'Barrio Los Álamos II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_aromos', 'Barrio Los Aromos (ProCreAr)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_paraisos', 'Barrio Los Paraísos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_tilos', 'Barrio Los Tilos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_los_troncos', 'Barrio Los Troncos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_luis_cattani', 'Barrio Luis Cattani', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_luz_y_fuerza', 'Barrio Luz y Fuerza', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_maipu', 'Barrio Maipú (Conjunto Habitacional)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_maipu_ii', 'Barrio Maipú II (Barrio Maipú - Segunda Etapa)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_misiones', 'Barrio Misiones', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_mitre', 'Barrio Mitre', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_mutual_banco_san_juan', 'Barrio Mutual Banco San Juan', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_n_porres', 'Barrio N. Porres', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_natania_iii', 'Barrio Natania III', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_natania_residencial', 'Barrio Natania Residencial (Natania XIV)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_necochea', 'Barrio Necochea', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_norte', 'Barrio Norte', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_nuevo_del_bono', 'Barrio Nuevo del Bono', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_parque_de_mayo', 'Barrio Parque de Mayo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_parque_universitario', 'Barrio Parque Universitario', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_patricias_sanjuaninas', 'Barrio Patricias Sanjuaninas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_ponce', 'Barrio Ponce', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_provincia_de_tucuman', 'Barrio Provincia de Tucumán', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_residencial', 'Barrio Residencial', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_residencial_el_remanso', 'Barrio Residencial El Remanso', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_residencial_tulum', 'Barrio Residencial Tulum', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_rim_22', 'Barrio RIM 22', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_robledal', 'Barrio Robledal', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_san_antonio', 'Barrio San Antonio', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_san_martin', 'Barrio San Martín', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_santa_jacinta', 'Barrio Santa Jacinta', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_santa_rosa', 'Barrio Santa Rosa', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_santa_teresita', 'Barrio Santa Teresita', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_saturnino_sarassa', 'Barrio Saturnino Sarassa', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_smata', 'Barrio SMATA', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_smata_ii', 'Barrio SMATA II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_solares_de_otono', 'Barrio Solares de Otoño', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_solares_de_san_juan', 'Barrio Solares de San Juan', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_solares_de_san_juan_ii', 'Barrio Solares de San Juan II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_solares_de_san_juan_iii', 'Barrio Solares de San Juan III', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_solares_de_san_juan_iv', 'Barrio Solares de San Juan IV', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_sur', 'Barrio Sur', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_universitario', 'Barrio Universitario', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_urquiza', 'Barrio Urquiza', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_uruguay', 'Barrio Uruguay', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_vesta', 'Barrio Vesta', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_walter_melcher', 'Barrio Walter Melcher', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_barrio_walter_melcher_i', 'Barrio Walter Melcher I (Natania X)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_conjunto_habitacional_neco_i', 'Conjunto Habitacional NECO I (NECO 1)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_loteo_graffigna', 'Loteo Graffigna', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_loteo_guarneri', 'Loteo Guarneri', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_loteo_nuche', 'Loteo Nuche', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_alfonsina_storni', 'Villa Alfonsina Storni', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_carolina', 'Villa Carolina', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_del_parque', 'Villa del Parque', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_don_manuel', 'Villa Don Manuel', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_don_pedro', 'Villa Don Pedro', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_dorrego', 'Villa Dorrego', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_dubos', 'Villa Dubos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_el_pino', 'Villa El Pino', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_ferrocarril_belgrano', 'Villa Ferrocarril Belgrano', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_garbini', 'Villa Garbini', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_general_paz', 'Villa General Paz', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_gremoliche', 'Villa Gremoliche', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_izoriaga', 'Villa Izoriaga', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_juan_jufre', 'Villa Juan Jufré', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_licciardi', 'Villa Licciardi', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_mallea', 'Villa Mallea', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_margarita', 'Villa Margarita', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_maturano', 'Villa Maturano', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_nueva', 'Villa Nueva', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_nuevo_palermo', 'Villa Nuevo Palermo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_pontoriero', 'Villa Pontoriero', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_safe', 'Villa Safe', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_san_andres', 'Villa San Andrés', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_san_martin_sur', 'Villa San Martín Sur', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_santa_cruz', 'Villa Santa Cruz', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_santa_filomena', 'Villa Santa Filomena', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_santo_tomas', 'Villa Santo Tomás', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_timoteo_maradona', 'Villa Timoteo Maradona', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_union', 'Villa Unión', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_vargas', 'Villa Vargas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z'),
+  (gen_random_uuid()::text, 'capital', 'sj_capital_b_villa_victoria', 'Villa Victoria', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-15T12:00:00Z', '2026-12-15T12:00:00Z')
+ON CONFLICT (key) DO NOTHING;
+
+-- Sellos subnodo.creado (patrón VIG-001: events_raw única fuente de
+-- verdad; hash fijo 'seed-subnodo-<key>' → idempotencia). Solo las claves
+-- de esta tanda: las 8 filas AMSJ previas ya tienen su sello
+-- (source='seed-expansion-19') y el hash existente no se reescribe.
+INSERT INTO events_raw (id, type, payload, hash, occurred_at, ingested_at)
+SELECT gen_random_uuid()::text, 'subnodo.creado',
+       jsonb_build_object('nodo_key', s.nodo_key, 'key', s.key, 'type', s.type,
+                          'parent_key', s.parent_key, 'source', 'seed-barrios-gsn-t1'),
+       'seed-subnodo-' || s.key, s.created_at, s.created_at
+FROM subnodos s
+WHERE s.nodo_key = 'capital' AND s.key LIKE 'sj_capital_b_%'
+ON CONFLICT (hash) DO NOTHING;

@@ -55,7 +55,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(10); // 2 distritos (NCAP-R2) + 8 barrios del área metropolitana (expansión 19 nodos)
+    expect(body.count).toBe(146); // 2 distritos (NCAP-R2) + 8 barrios AMSJ + 136 altas Tanda 1 (mandato DH 15/12/2026)
     const keys: string[] = body.data.map((s: any) => s.key);
     expect(keys).toContain('sj_capital_centro');
     expect(keys).toContain('sj_capital_desamparados');
@@ -87,7 +87,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
   it('regla de modelado #154: áreas funcionales y centralidades NO son subnodos', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(10); // 2 distritos del PEC 2025 + 8 barrios del AMSJ (los barrios son subnodos, no áreas funcionales)
+    expect(body.count).toBe(146); // 2 distritos del PEC 2025 + 8 barrios del AMSJ + 136 altas Tanda 1 (los barrios son subnodos, no áreas funcionales)
     const keys: string[] = body.data.map((s: any) => s.key);
     // microcentro/macrocentro/centro_cívico son áreas ANALÍTICAS del distrito
     // Centro (PEC 2025); las centralidades participan por relaciones
@@ -112,7 +112,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(10); // distritos y barrios, todos hijos directos del nodo
+    expect(bodyDirectos.count).toBe(146); // distritos y barrios, todos hijos directos del nodo
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -137,11 +137,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(despues).toEqual(antes);
   }, 60000);
 
-  it('sellos subnodo.creado de Capital: 2, hash idempotente, sin PII', async () => {
+  it('sellos subnodo.creado de Capital: 146, hash idempotente, sin PII', async () => {
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_' } },
     });
-    expect(sellos.length).toBe(10); // 2 distritos (NCAP-R2) + 8 barrios del AMSJ con el mismo patrón de sello
+    expect(sellos.length).toBe(146); // 2 distritos (NCAP-R2) + 8 barrios AMSJ + 136 altas Tanda 1 con el mismo patrón de sello
     const centro: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_centro');
     expect(centro, 'falta el sello del distrito Centro').toBeDefined();
     expect(centro.payload.nodo_key).toBe('capital');
@@ -154,5 +154,24 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const desamparados: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_desamparados');
     expect(desamparados, 'falta el sello del distrito Desamparados').toBeDefined();
     expect(desamparados.payload.parent_key).toBeNull();
+  });
+
+  it('altas Tanda 1 (barrios GSN): identidad en DB con lat/lng NULL honestos (ADR-036); el punto se publica solo en el catálogo web con ficha citada', async () => {
+    const res = await fetch(base + '/api/nodos/capital/subnodos?type=barrio');
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.count).toBe(144); // 8 barrios del AMSJ + 136 altas Tanda 1
+    for (const b of body.data) {
+      expect(b.key.startsWith('sj_capital_b_'), b.key).toBe(true);
+      expect(b.type, b.key).toBe('barrio');
+      expect(b.lat, b.key + ' ADR-036').toBeNull(); // sin centroide oficial de barrio: punto GEOSanJuan solo en catálogo
+      expect(b.lng, b.key + ' ADR-036').toBeNull();
+      expect(b.external_source, b.key).toBeNull();
+    }
+    const doce: any = body.data.find((s: any) => s.key === 'sj_capital_b_barrio_12_de_octubre');
+    expect(doce, 'falta alta Tanda 1: 12 de Octubre').toBeDefined();
+    expect(doce.label).toBe('Barrio 12 de Octubre');
+    expect(doce.boundary_status).toBe('provisional');
+    expect(doce.assignment_status).toBe('unverified');
   });
 });

@@ -147,8 +147,8 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(pachon.zone).toBe('alta_cordillera');
   });
 
-  it('lote 3: barrios GSN con type=barrio (Capital 8, Rivadavia 6, Rawson 9, Santa Lucía 6, Pocito 3)', async () => {
-    const esperado: Record<string, number> = { capital: 8, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 3, caucete: 1 };
+  it('lote 3 + altas Tanda 1: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 6, Rawson 9, Santa Lucía 6, Pocito 3)', async () => {
+    const esperado: Record<string, number> = { capital: 144, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 3, caucete: 1 };
     for (const [nodo, n] of Object.entries(esperado)) {
       const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
       expect(res.status, 'nodo ' + nodo).toBe(200);
@@ -174,7 +174,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(zonda.poblacion).toBe(6683);
   });
 
-  it('sellos subnodo.creado: 240 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
+  it('sellos subnodo.creado: 376 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
     const nodos = Object.keys(PER_NODE);
     let total = 0;
     for (const n of nodos) {
@@ -182,14 +182,14 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
         where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_' + n + '_' } },
       });
       total += sellos.length;
-      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1']).toContain(s.payload.source);
+      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1', 'seed-barrios-gsn-t1']).toContain(s.payload.source);
     }
     const capitalB: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
     });
     total += capitalB.length;
-    expect(total).toBe(240);
-    expect(capitalB.length).toBe(8);
+    expect(total).toBe(376);
+    expect(capitalB.length).toBe(144);
   });
 
   it('404 honesto para nodo inexistente; 400 para filtros inválidos', async () => {
