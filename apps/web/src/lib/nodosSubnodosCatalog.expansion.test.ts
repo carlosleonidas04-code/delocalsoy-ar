@@ -7,6 +7,12 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // sincronizadas en #1020, Alto de Sierra Este en #1021, barrios GSN vía
 // directorio GEOSanJuan ratificado por la DH); sin fuente → lat/lng null,
 // sin pines inventados.
+// TANDA 1 ALTAS (mandato DH 15/12/2026): 136 barrios nuevos de Capital con
+// identidad en DB (seed-subnodos-barrios-gsn-t1.sql) y punto GEOSanJuan
+// publicado en catálogo con ficha citada (ADR-036). Veredictos DH: excluidos
+// Conjunto Loft 7 (edificio) y Barrio 7 de Septiembre (homónimo de Chimbas);
+// CGT (Villa Urquiza) y Villa J. F. de Mallea («necesita confirmación») fuera
+// de esta tanda.
 
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
@@ -36,8 +42,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 249 entradas (7 existentes + lotes expansión + tanda 1 asentamientos)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 249);
+  it('catálogo: 19 + 385 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 385);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -48,8 +54,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     }
   });
 
-  it('los 3 nodos previos conservan sus entradas (capital 4+8 barrios, caucete 8+9 tanda 1, iglesia 7)', () => {
-    expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(12); // 4 existentes + 8 barrios
+  it('los 3 nodos previos conservan sus entradas (capital 4+8+136 barrios Tanda 1, caucete 8+9 tanda 1, iglesia 7)', () => {
+    expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(148); // 4 existentes + 8 barrios + 136 altas Tanda 1
     expect(getSubnodosByNode('nodo-caucete-este').length).toBe(17);
     expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(7);
   });
@@ -82,8 +88,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
       }
     }
     // 14 previos (Capital + Caucete base) + 209 sincronizadas (Tanda 1)
-    // + Alto de Sierra Este (#1021) + 30 barrios GSN (GEOSanJuan ratificado).
-    expect(conPunto).toBe(254);
+    // + Alto de Sierra Este (#1021) + 30 barrios GSN (#1022) + 136 altas
+    // barrios Capital con punto GEOSanJuan (Tanda 1, esta PR).
+    expect(conPunto).toBe(390);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -108,6 +115,17 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(carril!.lng).toBeCloseTo(-68.540732, 5);
     expect(carril!.coordsProtected).toBe(false);
     expect(carril!.notaR15).toContain('GEOSanJuan');
+    // Tanda 1 altas (DH 15/12): San Martín resuelto con ficha Capital/Concepción;
+    // alta nueva 12 de Octubre con punto GEOSanJuan citado por ficha.
+    const sanmartin = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_san_martin');
+    expect(sanmartin!.lat).toBeCloseTo(-31.521271, 5);
+    expect(sanmartin!.lng).toBeCloseTo(-68.529558, 5);
+    expect(sanmartin!.coordsProtected).toBe(false);
+    const doce = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_12_de_octubre');
+    expect(doce!.lat).toBeCloseTo(-31.558464, 5);
+    expect(doce!.lng).toBeCloseTo(-68.520665, 5);
+    expect(doce!.coordsProtected).toBe(false);
+    expect(doce!.notaR15).toContain('GEOSanJuan');
     // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
     const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
     expect(liebres!.lat).not.toBeNull();

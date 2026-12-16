@@ -166,13 +166,13 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(badType.status).toBe(400);
   });
 
-  it('las estructuras de Iglesia (52) y Capital (10) quedan intactas (VIG-001, NCAP-R2 + barrios AMSJ)', async () => {
+  it('las estructuras de Iglesia (52) y Capital (146) quedan intactas (VIG-001, NCAP-R2 + barrios AMSJ + altas Tanda 1)', async () => {
     const iglesia = await fetch(base + '/api/nodos/iglesia/subnodos');
     const bodyIglesia: any = await iglesia.json();
     expect(bodyIglesia.count).toBe(52); // semilla VIG-001 intocada
     const capital = await fetch(base + '/api/nodos/capital/subnodos');
     const bodyCapital: any = await capital.json();
-    expect(bodyCapital.count).toBe(10); // NCAP-R2 (2 distritos) + 8 barrios del AMSJ (expansión 19 nodos)
+    expect(bodyCapital.count).toBe(146); // NCAP-R2 (2 distritos) + 8 barrios AMSJ + 136 altas Tanda 1
   });
 
   it('Tanda 1 (veredictos D1-D3): parajes con id/centroide oficiales georef; Las Liebres hijo directo travesía; barrio Castro IV tipo barrio', async () => {
