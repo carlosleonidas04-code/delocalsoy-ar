@@ -56,6 +56,16 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // y los 2 homónimos externos (Los Nogales II → Chimbas, San José I →
 // Rawson). Homónimo cross-depto dentro de la tanda: Barrio San Martín
 // (Caucete + Jáchal).
+// TANDA 6 ALTAS (mandato DH 15/12/2026): 114 altas nuevas de barrios de
+// 25 de Mayo (23) + Zonda (24) + Ullum (22) + San Martín (21) + Sarmiento
+// (21) + Valle Fértil (3) desde GEOSanJuan (seed-subnodos-barrios-gsn-t6.sql),
+// cosecha 16/12/2026 de punta a punta. Todas con punto GEOSanJuan citado por
+// ficha (veredicto DH 16/12/2026). EXCLUIDOS por la DH (6): los 3 homónimos
+// de Capital (25 de Mayo Conjuntos 5, I y IV: sus fichas están en el dpto
+// Capital), la ficha compartida (La Chimbera III apunta a la ficha de La
+// Chimbera I) y las 2 sin ficha en el directorio (Padre Federico Maggio,
+// Tehul). Recupero verificado: San Isidro Labrador - Sector Sur (ficha 5531,
+// San Martín).
 
 const PER_NODE: Record<string, number> = {
   "albardon": 50,
@@ -67,13 +77,13 @@ const PER_NODE: Record<string, number> = {
   "pocito": 110,
   "rawson": 222,
   "rivadavia": 152,
-  "san_martin": 10,
+  "san_martin": 31,
   "santa_lucia": 125,
-  "sarmiento": 19,
-  "ullum": 11,
-  "veinticinco_de_mayo": 15,
-  "valle_fertil": 21,
-  "zonda": 8
+  "sarmiento": 40,
+  "ullum": 33,
+  "veinticinco_de_mayo": 38,
+  "valle_fertil": 24,
+  "zonda": 32
 };
 
 describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
@@ -85,8 +95,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 1263 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1263);
+  it('catálogo: 19 + 1377 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta + 114 altas Tanda 6 25 de Mayo/Zonda/Ullum/San Martín/Sarmiento/Valle Fértil)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1377);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -146,7 +156,11 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // GEOSanJuan (veredicto DH 16/12/2026: excluidos los 5 NULL honestos de
     // la cosecha: 2 sin ficha, 1 ficha sin coordenada y 2 homónimos externos
     // de otro departamento). Ningún null nuevo.
-    expect(conPunto).toBe(1256);
+    // + 114 altas Tanda 6 25 de Mayo/Zonda/Ullum/San Martín/Sarmiento/Valle
+    // Fértil con punto GEOSanJuan (veredicto DH 16/12/2026: excluidos los 6
+    // NULL honestos de la cosecha: 3 homónimos de Capital, 1 ficha compartida
+    // y 2 sin ficha). Ningún null nuevo.
+    expect(conPunto).toBe(1370);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {

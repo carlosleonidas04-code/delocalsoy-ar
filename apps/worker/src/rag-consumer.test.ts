@@ -64,6 +64,10 @@ describe.skipIf(!dbUp || !redisUp)('VIG-006 (#188) — consumidor de indexación
     await ensureRagGroup();
   });
 
+  // Timeout explícito (60 s, margen del beforeAll): el drenaje del backlog RAG
+  // crece con cada tanda de barrios GSN (ya documentado con Tanda 2) y el
+  // default de 5 s deja el drain corriendo en background, que le gana las
+  // referencias a los tests siguientes (pending/processed raza).
   it('un evento del nodo dispara la indexación: rag_index consistente con el dominio', async () => {
     const event = await publicarEvento('iglesia');
     // Tanda 2 (225 altas, seed-barrios-gsn-t2): los grupos nacen en '0'
@@ -107,7 +111,7 @@ describe.skipIf(!dbUp || !redisUp)('VIG-006 (#188) — consumidor de indexación
     }
 
     expect(await pendingCount()).toBe(0);
-  });
+  }, 60000);
 
   it('la re-entrega de la misma referencia re-indexa SIN duplicar (upsert idempotente)', async () => {
     const event = await publicarEvento('iglesia');

@@ -41,6 +41,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // coordenada; y los 2 homónimos externos Los Nogales II → Chimbas y
 // San José I → Rawson). Homónimo cross-depto dentro de la tanda: Barrio
 // San Martín (Caucete + Jáchal).
+// TANDA 6 ALTAS (mandato DH 15/12/2026): 114 altas nuevas de barrios de
+// 25 de Mayo (23) + Zonda (24) + Ullum (22) + San Martín (21) + Sarmiento
+// (21) + Valle Fértil (3) desde GEOSanJuan (seed-subnodos-barrios-gsn-t6.sql),
+// lat/lng NULL en DB (ADR-036), punto publicado solo en el catálogo web con
+// ficha citada. Veredicto DH 16/12/2026: excluidos los 6 NULL honestos de la
+// cosecha (3 homónimos de Capital: 25 de Mayo Conjuntos 5/I/IV; la ficha
+// compartida de La Chimbera III; y 2 sin ficha: Padre Federico Maggio y
+// Tehul). Recupero verificado: San Isidro Labrador - Sector Sur (ficha 5531,
+// San Martín). Los 6 nodos no tenían barrios previos.
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
@@ -85,13 +94,13 @@ const PER_NODE: Record<string, number> = {
   "pocito": 110,
   "rawson": 222,
   "rivadavia": 152,
-  "san_martin": 10,
+  "san_martin": 31,
   "santa_lucia": 125,
-  "sarmiento": 19,
-  "ullum": 11,
-  "veinticinco_de_mayo": 15,
-  "valle_fertil": 21,
-  "zonda": 8
+  "sarmiento": 40,
+  "ullum": 33,
+  "veinticinco_de_mayo": 38,
+  "valle_fertil": 24,
+  "zonda": 32
 };
 
 describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos nuevos', () => {
@@ -176,8 +185,8 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(pachon.zone).toBe('alta_cordillera');
   });
 
-  it('lote 3 + altas Tanda 1 a Tanda 5: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 146 = 6 + 140 altas T3, Rawson 216 = 9 + 207 altas T3, Pocito 100 = 3 + 97 altas Tanda 2, Santa Lucía 121 = 6 + 115 altas T4, Albardón 42 + Angaco 11 + 9 de Julio 11 altas T4, Caucete 58 = 1 + 57 altas T5, Iglesia 13 + Jáchal 32 + Calingasta 25 altas T5)', async () => {
-    const esperado: Record<string, number> = { capital: 144, rivadavia: 146, rawson: 216, pocito: 100, santa_lucia: 121, albardon: 42, angaco: 11, nueve_de_julio: 11, caucete: 58, iglesia: 13, jachal: 32, calingasta: 25 };
+  it('lote 3 + altas Tanda 1 a Tanda 6: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 146 = 6 + 140 altas T3, Rawson 216 = 9 + 207 altas T3, Pocito 100 = 3 + 97 altas Tanda 2, Santa Lucía 121 = 6 + 115 altas T4, Albardón 42 + Angaco 11 + 9 de Julio 11 altas T4, Caucete 58 = 1 + 57 altas T5, Iglesia 13 + Jáchal 32 + Calingasta 25 altas T5, 25 de Mayo 23 + Zonda 24 + Ullum 22 + San Martín 21 + Sarmiento 21 + Valle Fértil 3 altas T6)', async () => {
+    const esperado: Record<string, number> = { capital: 144, rivadavia: 146, rawson: 216, pocito: 100, santa_lucia: 121, albardon: 42, angaco: 11, nueve_de_julio: 11, caucete: 58, iglesia: 13, jachal: 32, calingasta: 25, veinticinco_de_mayo: 23, zonda: 24, ullum: 22, san_martin: 21, sarmiento: 21, valle_fertil: 3 };
     for (const [nodo, n] of Object.entries(esperado)) {
       const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
       expect(res.status, 'nodo ' + nodo).toBe(200);
@@ -203,7 +212,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(zonda.poblacion).toBe(6683);
   });
 
-  it('sellos subnodo.creado: 1184 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas Tanda 2 + 347 altas Tanda 3 + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 57 altas Tanda 5 Jáchal/Calingasta; los sellos nuevos de Caucete (57) e Iglesia (13) cuentan en su propio test), idempotentes', async () => {
+  it('sellos subnodo.creado: 1298 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas Tanda 2 + 347 altas Tanda 3 + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 57 altas Tanda 5 Jáchal/Calingasta + 114 altas Tanda 6 25 de Mayo/Zonda/Ullum/San Martín/Sarmiento/Valle Fértil; los sellos nuevos de Caucete (57) e Iglesia (13) cuentan en su propio test), idempotentes', async () => {
     const nodos = Object.keys(PER_NODE);
     let total = 0;
     for (const n of nodos) {
@@ -211,13 +220,13 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
         where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_' + n + '_' } },
       });
       total += sellos.length;
-      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1', 'seed-barrios-gsn-t1', 'seed-barrios-gsn-t2', 'seed-barrios-gsn-t3', 'seed-barrios-gsn-t4', 'seed-barrios-gsn-t5']).toContain(s.payload.source);
+      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1', 'seed-barrios-gsn-t1', 'seed-barrios-gsn-t2', 'seed-barrios-gsn-t3', 'seed-barrios-gsn-t4', 'seed-barrios-gsn-t5', 'seed-barrios-gsn-t6']).toContain(s.payload.source);
     }
     const capitalB: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
     });
     total += capitalB.length;
-    expect(total).toBe(1184);
+    expect(total).toBe(1298);
     expect(capitalB.length).toBe(144);
   });
 

@@ -71,6 +71,7 @@ const SEED_FILES = [
   'seed-subnodos-barrios-gsn-t3.sql',
   'seed-subnodos-barrios-gsn-t4.sql',
   'seed-subnodos-barrios-gsn-t5.sql',
+  'seed-subnodos-barrios-gsn-t6.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin

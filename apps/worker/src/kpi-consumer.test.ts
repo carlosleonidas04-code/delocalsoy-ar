@@ -97,6 +97,10 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
     }
   });
 
+  // Timeout explícito (60 s): el drenaje del backlog KPI crece con cada tanda
+  // de barrios GSN (ya documentado con Tanda 2) y el default de 5 s deja el
+  // drain corriendo en background, que le gana las referencias a los tests
+  // siguientes (pending/processed raza) — mismo fix que rag-consumer.test.
   it('un evento del nodo dispara el recompute: snapshot consistente con el dominio', async () => {
     const event = await publicarEvento('iglesia');
     // Tanda 2 (225 altas, seed-barrios-gsn-t2): los grupos nacen en '0'
@@ -129,7 +133,7 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
     expect(detalles[event.type]).toBeGreaterThanOrEqual(1);
 
     expect(await pendingCount()).toBe(0);
-  });
+  }, 60000);
 
   it('la re-entrega de la misma referencia re-computa SIN duplicar (upsert idempotente)', async () => {
     const event = await publicarEvento('iglesia');

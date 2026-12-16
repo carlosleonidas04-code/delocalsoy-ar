@@ -19,6 +19,7 @@
 
 import { ALTAS_GSN_TANDA_4 } from './nodosSubnodosCatalog-t4-altas';
 import { ALTAS_GSN_TANDA_5 } from './nodosSubnodosCatalog-t5';
+import { ALTAS_GSN_TANDA_6 } from './nodosSubnodosCatalog-t6-altas';
 export type NodoCanonicoId =
   | 'nodo-capital-san-juan'
   | 'nodo-caucete-este'
@@ -13909,6 +13910,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
   },
   ...ALTAS_GSN_TANDA_4,
   ...ALTAS_GSN_TANDA_5,
+  ...ALTAS_GSN_TANDA_6,
 ];
 
 function normalizeText(value: string): string {
