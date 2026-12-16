@@ -122,7 +122,7 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(sanmartin!.lat).toBeCloseTo(-31.521271, 5);
     expect(sanmartin!.lng).toBeCloseTo(-68.529558, 5);
     expect(sanmartin!.coordsProtected).toBe(false);
-    const doce = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_12_de_octubre');
+    const doce = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_barrio_12_de_octubre');
     expect(doce!.lat).toBeCloseTo(-31.558464, 5);
     expect(doce!.lng).toBeCloseTo(-68.520665, 5);
     expect(doce!.coordsProtected).toBe(false);
