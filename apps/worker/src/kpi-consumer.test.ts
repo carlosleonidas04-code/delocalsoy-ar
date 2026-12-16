@@ -99,8 +99,24 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
 
   it('un evento del nodo dispara el recompute: snapshot consistente con el dominio', async () => {
     const event = await publicarEvento('iglesia');
-    const result = await consumeKpisOnce('k-test-1');
-    expect(result.processed).toBeGreaterThanOrEqual(1);
+    // Tanda 2 (225 altas, seed-barrios-gsn-t2): los grupos nacen en '0'
+    // (AUD-08 D2) y comparten la historia del stream que dejan las suites
+    // previas del job; el backlog puede agotar la primera tanda de COUNT 20
+    // en descartes legítimos (eventos sin nodo_key de suites de API) antes
+    // de entregar el evento propio. Rondas hasta ack 0 — mismo patrón que
+    // consumirKpisTodo (reconciliador.test): una sola pasada NO garantiza
+    // drenar. El evento propio es válido → al drenar queda procesado.
+    let result = await consumeKpisOnce('k-test-1');
+    let procesadas = result.processed;
+    for (let vuelta = 0; vuelta < 120 && result.acked > 0; vuelta += 1) {
+      result = await consumeKpisOnce('k-test-1');
+      procesadas += result.processed;
+    }
+    // procesadas se ACUMULA: la última ronda (ya drenada) siempre acusa 0 —
+    // todo processed implica ack, así que una ronda que sale con acked 0
+    // no puede tener processed > 0. El evento propio quedó procesado en
+    // ALGUNA ronda del drenaje, no necesariamente en la última.
+    expect(procesadas).toBeGreaterThanOrEqual(1);
 
     const subnodosTotal = await prisma.subnodos.count({ where: { nodo_key: 'iglesia' } });
     const total = await snapshot('iglesia', 'subnodos_total');
