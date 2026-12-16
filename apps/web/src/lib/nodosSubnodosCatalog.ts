@@ -13929,6 +13929,32 @@ export function getSubnodosByNode(nodoId: NodoCanonicoId): SubnodoNavItem[] {
   return SUBNODOS_NAV_CATALOG.filter((s) => s.nodoId === nodoId);
 }
 
+/** Capa del contrato (SubnodoTipoSchema). Sale de tipoLabel: el catálogo
+ *  estático no tiene parent de distrito, y no se inventa uno. */
+export type SubnodoCapaNav = 'district' | 'paraje' | 'subparaje' | 'locality' | 'barrio';
+
+export function tipoDeSubnodo(item: Pick<SubnodoNavItem, 'tipoLabel'>): SubnodoCapaNav {
+  const t = item.tipoLabel;
+  if (t.startsWith('Barrio') || t.startsWith('Villa')) return 'barrio';
+  if (t.startsWith('Subparaje')) return 'subparaje';
+  if (t.startsWith('Paraje')) return 'paraje';
+  if (t.startsWith('Distrito')) return 'district';
+  if (t.startsWith('Localidad') || t.startsWith('Cabecera')) return 'locality';
+  throw new Error('tipoLabel sin capa de navegación: ' + t);
+}
+
+/** Árbol del nodo: sin barrios. Con consulta, cualquier capa cuyo nombre coincida.
+ *  No borra fichas y no ordena por importancia. */
+export function subnodosEnArbol(nodoId: NodoCanonicoId, consulta: string): SubnodoNavItem[] {
+  const todos = getSubnodosByNode(nodoId);
+  const q = normalizeText(consulta);
+  if (!q) return todos.filter((s) => tipoDeSubnodo(s) !== 'barrio');
+  return todos.filter((s) => {
+    const bolsa = [s.nombreCorto, s.slug, ...s.matchKeywords].map(normalizeText).join(' ');
+    return bolsa.includes(q);
+  });
+}
+
 export function findSubnodoById(id: string | null | undefined): SubnodoNavItem | null {
   if (!id) return null;
   return SUBNODOS_NAV_CATALOG.find((s) => s.id === id || s.matchIds.includes(id)) || null;

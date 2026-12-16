@@ -3,7 +3,8 @@
  *
  * Características:
  * - Una sola fila fija (San Juan ▾ › Nodo › Subnodo) para no desplazar ni desfasar el contenido inferior.
- * - Menú flotante en árbol vertical desde San Juan: reúne Capital, Caucete y Valle de Iglesia y despliega subnodos debajo del nodo elegido.
+ * - Menú flotante: distritos, localidades y parajes. Los barrios no se listan
+ *   (abrumarían el nodo); se encuentran por nombre y la ficha no se borra.
  * - WCAG 2.2 AA: objetivos táctiles mínimos de 44 px, Escape/clic fuera y cero dependencias de UI externas.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -11,6 +12,8 @@ import {
   NODOS_NAV_ITEMS,
   getNodoNavItem,
   getSubnodosByNode,
+  subnodosEnArbol,
+  tipoDeSubnodo,
   type NodoCanonicoId,
   type SubnodoNavItem,
 } from '../lib/nodosSubnodosCatalog';
@@ -47,6 +50,7 @@ export function TerritorialNavStrip({
 }: TerritorialNavStripProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedNodeId, setExpandedNodeId] = useState<NodoCanonicoId | null>(activeNodeId);
+  const [consulta, setConsulta] = useState('');
   const containerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -290,7 +294,7 @@ export function TerritorialNavStrip({
                   San Juan · Red territorial
                 </div>
                 <div style={{ fontSize: '13px', color: COLORS.textoSuave }}>
-                  Elegí un nodo y desplegá sus subnodos
+                  Distritos, localidades y parajes. Los barrios, por nombre.
                 </div>
               </div>
               <button
@@ -313,16 +317,59 @@ export function TerritorialNavStrip({
               </button>
             </div>
 
+            <div style={{ padding: '8px 14px 0' }}>
+              <label htmlFor="apps-web-buscar-lugar" style={{ display: 'block', fontSize: '13px', color: COLORS.textoSuave, marginBottom: '4px' }}>
+                Buscar barrio, paraje o distrito
+              </label>
+              <input
+                id="apps-web-buscar-lugar"
+                type="search"
+                value={consulta}
+                onChange={(event) => setConsulta(event.target.value)}
+                autoComplete="off"
+                style={{
+                  width: '100%',
+                  minHeight: '44px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: `1px solid ${COLORS.border}`,
+                  backgroundColor: '#120F0B',
+                  color: COLORS.texto,
+                  fontSize: '16px',
+                }}
+              />
+            </div>
+
             <div style={{ maxHeight: '60vh', overflowY: 'auto', padding: '8px' }}>
+              {consulta.trim() && NODOS_NAV_ITEMS.every((nodo) => subnodosEnArbol(nodo.id, consulta).length === 0) && (
+                <p style={{ margin: '8px 12px', fontSize: '14px', color: COLORS.texto }}>
+                  Ningún lugar con ese nombre.
+                </p>
+              )}
               {NODOS_NAV_ITEMS.map((nodo) => {
                 const isActiveNode = activeNodeId === nodo.id;
                 const isExpanded = expandedNodeId === nodo.id;
+                const consultaActiva = consulta.trim().length > 0;
                 const nodoSubs = getSubnodosByNode(nodo.id);
+                const lugares = nodoSubs.filter((s) => tipoDeSubnodo(s) !== 'barrio');
+                const hayBarrios = lugares.length !== nodoSubs.length;
+                let enArbol = subnodosEnArbol(nodo.id, consultaActiva ? consulta : '');
+                if (
+                  !consultaActiva &&
+                  isExpanded &&
+                  isActiveNode &&
+                  activeSubnodo &&
+                  tipoDeSubnodo(activeSubnodo) === 'barrio' &&
+                  !enArbol.some((s) => s.id === activeSubnodo.id)
+                ) {
+                  enArbol = [activeSubnodo, ...enArbol];
+                }
+                const abierto = consultaActiva ? enArbol.length > 0 : isExpanded;
                 return (
                   <div
                     key={nodo.id}
                     role="treeitem"
-                    aria-expanded={isExpanded}
+                    aria-expanded={abierto}
                     aria-selected={isActiveNode}
                     style={{ marginBottom: '4px' }}
                   >
@@ -347,7 +394,7 @@ export function TerritorialNavStrip({
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span aria-hidden="true" style={{ fontSize: '12px', color: COLORS.textoSuave }}>
-                          {isExpanded ? '▾' : '▸'}
+                          {abierto ? '▾' : '▸'}
                         </span>
                         <span>
                           <span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
@@ -359,11 +406,11 @@ export function TerritorialNavStrip({
                         </span>
                       </span>
                       <span style={{ fontSize: '13px', color: COLORS.textoSuave }}>
-                        {nodoSubs.length} zonas
+                        {lugares.length} lugares
                       </span>
                     </button>
 
-                    {isExpanded && (
+                    {abierto && (
                       <div
                         role="group"
                         aria-label={`Subnodos de ${nodo.label}`}
@@ -407,8 +454,13 @@ export function TerritorialNavStrip({
                         >
                           Todo {nodo.label}
                         </button>
+                        {hayBarrios && !consultaActiva && (
+                          <p style={{ margin: '0 12px', fontSize: '13px', color: COLORS.textoSuave }}>
+                            Los barrios no se listan acá. Buscalos por nombre: la ficha sigue en el catálogo.
+                          </p>
+                        )}
 
-                        {nodoSubs.map((sub) => {
+                        {enArbol.map((sub) => {
                           const selected = isActiveNode && activeSubnodoId === sub.id;
                           return (
                             <button

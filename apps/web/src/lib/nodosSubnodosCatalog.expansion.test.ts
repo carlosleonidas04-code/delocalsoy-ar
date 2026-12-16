@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNode } from './nodosSubnodosCatalog';
+import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNode, subnodosEnArbol, tipoDeSubnodo } from './nodosSubnodosCatalog';
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): catálogo de 3 → 19 nodos con
 // 238 entidades nuevas (77 distritos + 129 parajes + 32 barrios GSN).
@@ -260,5 +260,24 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(sl).not.toContain('sj_nueve_de_julio_alto_de_sierra_este');
     const rawson = getSubnodosByNode('nodo-rawson-san-juan');
     expect(rawson.find((s) => s.id === 'sj_rawson_medano_de_oro')?.nombreCorto).toBe('Médano de Oro');
+  });
+
+  it('el árbol no lista barrios; la búsqueda por nombre sí los encuentra', () => {
+    for (const s of SUBNODOS_NAV_CATALOG) {
+      const capa = tipoDeSubnodo(s);
+      if (s.tipoLabel.startsWith('Barrio')) expect(capa).toBe('barrio');
+      if (s.tipoLabel.startsWith('Paraje')) expect(capa).toBe('paraje');
+      if (s.tipoLabel.startsWith('Distrito')) expect(capa).toBe('district');
+    }
+    const rawson = subnodosEnArbol('nodo-rawson-san-juan', '');
+    expect(rawson.some((s) => tipoDeSubnodo(s) === 'barrio')).toBe(false);
+    expect(rawson.some((s) => tipoDeSubnodo(s) === 'paraje' || tipoDeSubnodo(s) === 'district' || tipoDeSubnodo(s) === 'locality')).toBe(true);
+    expect(rawson.length).toBeLessThan(getSubnodosByNode('nodo-rawson-san-juan').length);
+    const guemes = subnodosEnArbol('nodo-rawson-san-juan', 'güemes');
+    expect(guemes.length).toBeGreaterThan(0);
+    expect(guemes.every((s) => tipoDeSubnodo(s) === 'barrio')).toBe(true);
+    const rodeo = subnodosEnArbol('nodo-valle-de-iglesia', '');
+    expect(rodeo.some((s) => s.nombreCorto.toLowerCase().includes('rodeo') || tipoDeSubnodo(s) === 'paraje' || tipoDeSubnodo(s) === 'district')).toBe(true);
+    expect(rodeo.some((s) => tipoDeSubnodo(s) === 'barrio')).toBe(false);
   });
 });
