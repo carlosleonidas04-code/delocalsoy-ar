@@ -68,6 +68,7 @@ const SEED_FILES = [
   'seed-nodos-codase-alto-sierra.sql',
   'seed-subnodos-barrios-gsn-t1.sql',
   'seed-subnodos-barrios-gsn-t2.sql',
+  'seed-subnodos-barrios-gsn-t3.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
