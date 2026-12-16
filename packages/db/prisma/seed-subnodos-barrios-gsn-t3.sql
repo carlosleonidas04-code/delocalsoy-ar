@@ -1,8 +1,8 @@
--- Seed Tanda 3 hiperlocalidad — ALTAS NUEVAS de barrios/asentamientos/loteos GSN de Rawson + Rivadavia (355).
+-- Seed Tanda 3 hiperlocalidad — ALTAS NUEVAS de barrios/asentamientos/loteos GSN de Rawson + Rivadavia (347).
 -- Mandato DH 15/12/2026: altas nuevas de barrios, parajes y asentamientos de los
 -- 19 departamentos desde el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente
 -- alternativa ratificada 15/12/2026), excluyendo complejos habitacionales privados
--- y consorcios. Tanda 3: Rawson (211) + Rivadavia (144).
+-- y consorcios. Tanda 3: Rawson (207) + Rivadavia (140), tras veredicto DH 16/12/2026.
 --
 -- Criterios aplicados (mismos de Tandas 1-2):
 --  * Identidad en DB (type barrio, parent NULL, provisional/unverified, zona
@@ -14,7 +14,11 @@
 --    privados (loteos cerrados/countries), «necesita confirmación», proyectados.
 --  * Dedupe contra existentes en main: Aramburu→aramburo, Huazihul→huaziul,
 --    CGT Rawson, San Ricardo→villa_san_ricardo, Médano de Oro→distrito,
---    Hualilán I y II→hualilan.
+--    Hualilán I y II→hualilan. Veredicto DH 16/12/2026: excluidos Barrio
+--    Hualilán Sur II, Barrio El Cóndor y Barrio El Cóndor (Barrio SUTIAGA)
+--    (ficha compartida URL 5598), Barrio San Cayetano, Barrio San José y
+--    Loteo San José (Rawson, cruces entre sí); Marquesado I-III unificados
+--    en una sola alta «Barrio Marquesado» (sin punto, ADR-036).
 --  * Homónimos cross-depto (Barrio Turf, Barrio Jardín 2 de Agosto): 2 altas,
 --    una por nodo (keys por nodo evitan colisión).
 --  * 3 fichas GEOSanJuan resultaron homónimos de OTRO departamento (Villa Santa
@@ -67,7 +71,6 @@ VALUES
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_loteo_orlando_bustelo', 'Loteo Orlando Bustelo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_loteo_perez_font', 'Loteo Pérez Font', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_loteo_publico_aires_de_florida_barrio_aires_de_florida', 'Loteo Público Aires de Florida (Barrio Aires de Florida)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_loteo_san_jose', 'Loteo San José', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_valles_de_arica_i', 'Valles de Arica I', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_villa_12_de_octubre', 'Villa 12 de Octubre', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_villa_17_de_agosto', 'Villa 17 de Agosto', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -149,7 +152,6 @@ VALUES
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_guillermo', 'Barrio Guillermo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_heroes_de_malvinas', 'Barrio Héroes de Malvinas', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_horizonte_andino', 'Barrio Horizonte Andino', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_hualilan_sur_ii', 'Barrio Hualilán Sur II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_j_licciardi', 'Barrio J. Licciardi', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_jardin_2_de_agosto', 'Barrio Jardín 2 de Agosto', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_jorge_guardia', 'Barrio Jorge Guardia', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -212,11 +214,9 @@ VALUES
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_residencial_doctor_guillermo_rawson', 'Barrio Residencial Doctor Guillermo Rawson', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_rio_blanco', 'Barrio Río Blanco', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_salvador_maria_del_carril', 'Barrio Salvador María del Carril', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_cayetano', 'Barrio San Cayetano', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_expedito', 'Barrio San Expedito', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_guillermo_loteo_san_guillermo', 'Barrio San Guillermo (Loteo San Guillermo)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_ignacio', 'Barrio San Ignacio', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_jose', 'Barrio San José', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_juan_de_los_olivos', 'Barrio San Juan de los Olivos', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_san_luis', 'Barrio San Luis', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rawson', 'sj_rawson_b_barrio_senda', 'Barrio Senda', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -309,8 +309,6 @@ VALUES
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_docentes_sanjuaninos_udap_iii', 'Barrio Docentes Sanjuaninos (UDAP III)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_el_arriero_barrio_los_arrieros', 'Barrio El Arriero (Barrio Los Arrieros)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_el_ceibo', 'Barrio El Ceibo', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_el_condor', 'Barrio El Cóndor', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_el_condor_barrio_sutiaga_sindicato_unico_de_trabajadores_de_la_industria_de_aguas_gaseosas_y_afines', 'Barrio El Cóndor (Barrio SUTIAGA - Sindicato Único de Trabajadores de la Industria de Aguas Gaseosas y Afines)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_el_jilguero', 'Barrio El Jilguero', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_elena_frondizi_ex_lote_hogar_n_19', 'Barrio Elena Frondizi (ex Lote Hogar Nº 19)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_foeva', 'Barrio FOEVA', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -336,9 +334,6 @@ VALUES
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_los_arrayanes_ii', 'Barrio Los Arrayanes II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_los_penitentes', 'Barrio Los Penitentes', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_los_zorzales', 'Barrio Los Zorzales', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_marquesado_i_marquesado_1', 'Barrio Marquesado I (Marquesado 1)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_marquesado_ii_marquesado_2', 'Barrio Marquesado II (Marquesado 2)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
-  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_marquesado_iii_marquesado_3', 'Barrio Marquesado III (Marquesado 3)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_meglioli', 'Barrio Meglioli', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_natania_iv', 'Barrio Natania IV', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_natania_residencial_ii_natania_xxix', 'Barrio Natania Residencial II (Natania XXIX)', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
@@ -379,6 +374,7 @@ VALUES
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_turf', 'Barrio Turf', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_udap_ii', 'Barrio UDAP II', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_universidad_catolica', 'Barrio Universidad Católica', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
+  (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_marquesado', 'Barrio Marquesado', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z'),
   (gen_random_uuid()::text, 'rivadavia', 'sj_rivadavia_b_barrio_jardin_2_de_agosto', 'Barrio Jardín 2 de Agosto', 'barrio', NULL, 'provisional', 'unverified', 'gran_san_juan', NULL, NULL, NULL, NULL, '2026-12-16T12:00:00Z', '2026-12-16T12:00:00Z')
 ON CONFLICT (key) DO NOTHING;
 
