@@ -16,6 +16,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // asentamientos/loteos de Chimbas (128) + Pocito (97) desde GEOSanJuan
 // (seed-subnodos-barrios-gsn-t2.sql), lat/lng NULL en DB (ADR-036), punto
 // publicado solo en el catálogo web con ficha citada.
+// TANDA 3 ALTAS (mandato DH 15/12/2026): 355 altas nuevas de Rawson (211)
+// + Rivadavia (144) desde GEOSanJuan (seed-subnodos-barrios-gsn-t3.sql),
+// lat/lng NULL en DB (ADR-036), punto publicado solo en el catálogo web.
+// 3 fichas resultaron homónimos de otro departamento (NULL honesto);
+// homónimos cross-depto (Barrio Turf, Barrio Jardín 2 de Agosto) con 2
+// altas por nodo.
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
@@ -58,8 +64,8 @@ const PER_NODE: Record<string, number> = {
   "jachal": 37,
   "nueve_de_julio": 8,
   "pocito": 110,
-  "rawson": 15,
-  "rivadavia": 12,
+  "rawson": 226,
+  "rivadavia": 156,
   "san_martin": 10,
   "santa_lucia": 10,
   "sarmiento": 19,
@@ -151,8 +157,8 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(pachon.zone).toBe('alta_cordillera');
   });
 
-  it('lote 3 + altas Tanda 1/Tanda 2: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 6, Rawson 9, Santa Lucía 6, Pocito 100 = 3 + 97 altas Tanda 2)', async () => {
-    const esperado: Record<string, number> = { capital: 144, rivadavia: 6, rawson: 9, santa_lucia: 6, pocito: 100, caucete: 1 };
+  it('lote 3 + altas Tanda 1/Tanda 2/Tanda 3: barrios GSN con type=barrio (Capital 144 = 8 AMSJ + 136 altas, Rivadavia 150 = 6 + 144 altas T3, Rawson 220 = 9 + 211 altas T3, Santa Lucía 6, Pocito 100 = 3 + 97 altas Tanda 2)', async () => {
+    const esperado: Record<string, number> = { capital: 144, rivadavia: 150, rawson: 220, santa_lucia: 6, pocito: 100, caucete: 1 };
     for (const [nodo, n] of Object.entries(esperado)) {
       const res = await fetch(base + '/api/nodos/' + nodo + '/subnodos?type=barrio');
       expect(res.status, 'nodo ' + nodo).toBe(200);
@@ -178,7 +184,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(zonda.poblacion).toBe(6683);
   });
 
-  it('sellos subnodo.creado: 601 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas barrios Tanda 2 Chimbas/Pocito; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
+  it('sellos subnodo.creado: 956 entidades en los 16 nodos nuevos + capitalB (238 expansión + 2 tanda 1 + 136 altas barrios Capital + 225 altas Tanda 2 + 355 altas Tanda 3 Rawson/Rivadavia; los 9 sellos nuevos de Caucete cuentan en su propio test), idempotentes', async () => {
     const nodos = Object.keys(PER_NODE);
     let total = 0;
     for (const n of nodos) {
@@ -186,13 +192,13 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
         where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_' + n + '_' } },
       });
       total += sellos.length;
-      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1', 'seed-barrios-gsn-t1', 'seed-barrios-gsn-t2']).toContain(s.payload.source);
+      for (const s of sellos) expect(['seed-expansion-19', 'seed-asentamientos-t1', 'seed-barrios-gsn-t1', 'seed-barrios-gsn-t2', 'seed-barrios-gsn-t3']).toContain(s.payload.source);
     }
     const capitalB: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_b_' } },
     });
     total += capitalB.length;
-    expect(total).toBe(601);
+    expect(total).toBe(956);
     expect(capitalB.length).toBe(144);
   });
 

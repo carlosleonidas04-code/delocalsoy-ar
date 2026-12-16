@@ -25,6 +25,16 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // «Barrio Chimbas» publica el punto de la única ficha del directorio,
 // «Barrio Chimbas II» (misma URL 3196; homónimo resuelto por veredicto DH
 // 16/12/2026).
+// TANDA 3 ALTAS (mandato DH 15/12/2026): 355 altas nuevas de barrios,
+// asentamientos y loteos de Rawson (211) + Rivadavia (144) desde GEOSanJuan
+// (seed-subnodos-barrios-gsn-t3.sql), punto GEOSanJuan citado por ficha
+// (ADR-036). Excluidos: dossier §6 (Lote Hogar literales, ex-asentamientos,
+// conjuntos ambiguos, rurales, privados, «necesita confirmación»), dedupe
+// contra existentes (Aramburu, Huazihul, CGT Rawson, San Ricardo, Médano de
+// Oro, Hualilán I/II); 3 fichas resultaron homónimos de otro departamento
+// (Villa Santa Rosa→Ullum, Malvinas Argentinas→Jáchal, San Expedito→Albardón):
+// NULL honesto. Homónimos cross-depto con 2 altas: Barrio Turf y Barrio
+// Jardín 2 de Agosto (key por nodo).
 
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
@@ -34,8 +44,8 @@ const PER_NODE: Record<string, number> = {
   "jachal": 37,
   "nueve_de_julio": 8,
   "pocito": 110,
-  "rawson": 15,
-  "rivadavia": 12,
+  "rawson": 226,
+  "rivadavia": 156,
   "san_martin": 10,
   "santa_lucia": 10,
   "sarmiento": 19,
@@ -54,8 +64,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 610 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 610);
+  it('catálogo: 19 + 965 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 355 altas Tanda 3 Rawson/Rivadavia)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 965);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -104,8 +114,12 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // barrios Capital con punto GEOSanJuan (Tanda 1) + 1 por el fix de San
     // Martín (flag #1022 resuelto con ficha Capital/Concepción) + 225 altas
     // Tanda 2 Chimbas/Pocito con punto GEOSanJuan (Barrio Chimbas incluido:
-    // punto de su única ficha «Barrio Chimbas II», veredicto DH 16/12).
-    expect(conPunto).toBe(616);
+    // punto de su única ficha «Barrio Chimbas II», veredicto DH 16/12)
+    // + 343 altas Tanda 3 Rawson/Rivadavia con punto GEOSanJuan (342 fichas
+    // con coordenada + el homónimo Barrio Jardín 2 de Agosto, presente en
+    // ambos nodos; 12 NULL honestos: 6 sin ficha, 3 fichas sin coordenada y
+    // 3 fichas que resultaron homónimos de otro departamento).
+    expect(conPunto).toBe(959);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -153,6 +167,21 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(chimbasB!.lat).toBeCloseTo(-31.501240, 5);
     expect(chimbasB!.lng).toBeCloseTo(-68.523938, 5);
     expect(chimbasB!.coordsProtected).toBe(false);
+    // Tanda 3 altas (Rawson + Rivadavia): punto GEOSanJuan citado por ficha.
+    const rim22 = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_asentamiento_rim_22');
+    expect(rim22!.lat).toBeCloseTo(-31.514622, 5);
+    expect(rim22!.lng).toBeCloseTo(-68.619898, 5);
+    expect(rim22!.coordsProtected).toBe(false);
+    expect(rim22!.notaR15).toContain('GEOSanJuan');
+    // Homónimo externo (la única ficha es de otro departamento): null honesto.
+    const santaRosa = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_villa_santa_rosa');
+    expect(santaRosa!.lat).toBeNull();
+    expect(santaRosa!.coordsProtected).toBe(true);
+    // Homónimo cross-depto con 2 altas: mismo punto de la ficha 750 en ambos nodos.
+    const jardinRawson = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rawson_b_barrio_jardin_2_de_agosto');
+    const jardinRiv = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_barrio_jardin_2_de_agosto');
+    expect(jardinRawson!.lat).toBeCloseTo(-31.524217, 5);
+    expect(jardinRiv!.lat).toBeCloseTo(-31.524217, 5);
     // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
     const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
     expect(liebres!.lat).not.toBeNull();
