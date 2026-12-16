@@ -17,6 +17,7 @@
  *   y punto GEOSanJuan publicado solo en catálogo con ficha citada (ADR-036).
  */
 
+import { ALTAS_GSN_TANDA_4 } from './nodosSubnodosCatalog-t4-altas';
 import { ALTAS_GSN_TANDA_5 } from './nodosSubnodosCatalog-t5';
 export type NodoCanonicoId =
   | 'nodo-capital-san-juan'
