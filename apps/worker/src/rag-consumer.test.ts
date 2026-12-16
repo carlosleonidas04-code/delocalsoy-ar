@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 1d05b9b318543e5977bfc9f6d13130684a8544da)import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 // NODO-VIG VIG-006 (NVIG-R8 #188, épica #167): consumidor de indexación
 // 'vig006-rag-index' contra PostGIS + Redis REALES. En CI el job test

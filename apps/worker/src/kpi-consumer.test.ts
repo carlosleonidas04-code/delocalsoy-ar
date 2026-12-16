@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: f0ac8ec0175a1f236bf1eef0b6eabe40c25f0dbc)import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 // NODO-VIG VIG-003 (NVIG-R3 #182, épica #167): consumidor de KPIs
 // `vig003-kpi` contra PostGIS + Redis REALES. En CI el job test levanta ambos
