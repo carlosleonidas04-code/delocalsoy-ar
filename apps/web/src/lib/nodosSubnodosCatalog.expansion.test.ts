@@ -22,8 +22,9 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // Barrio Parque Industrial (no residencial) y 2 Loteos «Casas de Campo»
 // (privados, a arbitrar DH); ya existentes: Villa Nacusi, Villa Barboza y
 // Teresa de Calcuta (asentamientos Tanda 1, con punto desde #1022).
-// «Barrio Chimbas» queda sin punto: la única ficha del directorio es «Barrio
-// Chimbas II» (homónimo a arbitrar por la DH).
+// «Barrio Chimbas» publica el punto de la única ficha del directorio,
+// «Barrio Chimbas II» (misma URL 3196; homónimo resuelto por veredicto DH
+// 16/12/2026).
 
 const PER_NODE: Record<string, number> = {
   "albardon": 8,
@@ -101,10 +102,10 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // 14 previos (Capital + Caucete base) + 209 sincronizadas (Tanda 1)
     // + Alto de Sierra Este (#1021) + 30 barrios GSN (#1022) + 136 altas
     // barrios Capital con punto GEOSanJuan (Tanda 1) + 1 por el fix de San
-    // Martín (flag #1022 resuelto con ficha Capital/Concepción) + 224 altas
-    // Tanda 2 Chimbas/Pocito con punto GEOSanJuan (Barrio Chimbas sin punto:
-    // homónimo a arbitrar).
-    expect(conPunto).toBe(615);
+    // Martín (flag #1022 resuelto con ficha Capital/Concepción) + 225 altas
+    // Tanda 2 Chimbas/Pocito con punto GEOSanJuan (Barrio Chimbas incluido:
+    // punto de su única ficha «Barrio Chimbas II», veredicto DH 16/12).
+    expect(conPunto).toBe(616);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -146,11 +147,12 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(chimbasII!.lng).toBeCloseTo(-68.523938, 5);
     expect(chimbasII!.coordsProtected).toBe(false);
     expect(chimbasII!.notaR15).toContain('GEOSanJuan');
-    // Homónimo a arbitrar: «Barrio Chimbas» sin punto honesto (R15/ADR-036).
+    // Homónimo resuelto (veredicto DH 16/12): punto de la única ficha
+    // «Barrio Chimbas II» (misma URL 3196).
     const chimbasB = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_chimbas_b_barrio_chimbas');
-    expect(chimbasB!.lat).toBeNull();
-    expect(chimbasB!.lng).toBeNull();
-    expect(chimbasB!.coordsProtected).toBe(true);
+    expect(chimbasB!.lat).toBeCloseTo(-31.501240, 5);
+    expect(chimbasB!.lng).toBeCloseTo(-68.523938, 5);
+    expect(chimbasB!.coordsProtected).toBe(false);
     // D2: Las Liebres mantiene parent null (zona travesia) pero SÍ publica punto.
     const liebres = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_caucete_p_las_liebres');
     expect(liebres!.lat).not.toBeNull();
