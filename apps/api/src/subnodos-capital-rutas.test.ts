@@ -118,10 +118,10 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(missing.status).toBe(404);
   });
 
-  it('la estructura del Valle de Iglesia queda intacta: 52 entidades (VIG-001)', async () => {
+  it('la estructura del Valle de Iglesia: 65 entidades (52 VIG-001 + 13 barrios GSN Tanda 5)', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(52); // semilla VIG-001 intocada
+    expect(body.count).toBe(65); // 52 semilla VIG-001 intocada + 13 barrios GSN Tanda 5
   });
 
   it('db:seed re-ejecutado no duplica subnodos ni sellos (idempotencia total)', async () => {

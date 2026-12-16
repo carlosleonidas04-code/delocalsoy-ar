@@ -45,12 +45,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () => {
-  it('GET /api/nodos/iglesia/subnodos — lotes 1+2 ratificados: 52 entidades', async () => {
+  it('GET /api/nodos/iglesia/subnodos — lotes 1+2 ratificados + Tanda 5: 65 entidades', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(52);
+    expect(body.count).toBe(65); // 52 lotes 1+2 (VIG-001) + 13 barrios GSN Tanda 5
     // el segundo lote (travesía + alta cordillera no-paso) fue ratificado
     // por la DH y ya vive en el seed
     const keys: string[] = body.data.map((s: any) => s.key);
@@ -159,11 +159,12 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(pinto.assignment_status).toBe('nearest_district_provisional');
   });
 
-  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera', async () => {
+  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera + 13 barrios GSN T5', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?parent=none');
     const body: any = await res.json();
     // 6 distritos + Paso Pascua Lama + 15 parajes de alta cordillera (lote 2)
-    expect(body.count).toBe(22);
+    // + 13 barrios GSN Tanda 5 (hijos directos, unverified)
+    expect(body.count).toBe(35);
     const pascua = body.data.find((s: any) => s.key === 'sj_iglesia_p_paso_pascua_lama');
     expect(pascua, 'falta Paso Pascua Lama').toBeDefined();
     expect(pascua.parent_key).toBeNull();
@@ -228,14 +229,15 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(badParent.status).toBe(400);
   });
 
-  it('caucete con su base territorial activada: 19 entidades (NODO-CAU R6 + Tanda 1, #145)', async () => {
-    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137) + Tanda 1:
-    // 10 Georef v0.1 + 9 altas asentamientos — detalle en subnodos-caucete-rutas.test.ts
+  it('caucete con su base territorial activada: 76 entidades (NODO-CAU R6 + Tanda 1 + Tanda 5, #145)', async () => {
+    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137) + Tanda 1
+    // + Tanda 5: 10 Georef v0.1 + 9 altas asentamientos + 57 barrios GSN T5 —
+    // detalle en subnodos-caucete-rutas.test.ts
     const res = await fetch(base + '/api/nodos/caucete/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(19);
+    expect(body.count).toBe(76);
   });
 
   it('db:seed re-ejecutado no duplica subnodos ni sellos (idempotencia total)', async () => {
@@ -257,7 +259,7 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_iglesia_' } },
     });
-    expect(sellos.length).toBe(52);
+    expect(sellos.length).toBe(65); // 52 semilla VIG-001/lote 2 + 13 barrios GSN Tanda 5 (mismo prefijo de hash)
     const rodeo: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_iglesia_rodeo');
     expect(rodeo, 'falta el sello del distrito rodeo').toBeDefined();
     expect(rodeo.payload.nodo_key).toBe('iglesia');

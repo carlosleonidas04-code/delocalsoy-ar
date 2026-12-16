@@ -141,13 +141,14 @@ describe.skipIf(!dbUp)('Demo final del showcase VIG-007 (#193, épica #167)', ()
     expect(capital.kpis).toBe(0); // sin snapshots aún → 0 honesto
     expect(capital.kpis).toBe(capital.kpis_detalle.length); // consistente siempre
     expect(capital.rag_fragmentos).toBe(0); // sin prosa indexada del nodo
-    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137) + Tanda 1:
-    // 19 subnodos (10 Georef v0.1 + 9 altas asentamientos) — count comparado con el
+    // caucete activó su base territorial (NODO-CAU R6, #145, épica #137) + Tanda 1
+    // + Tanda 5: 76 subnodos (10 Georef v0.1 + 9 altas asentamientos + 57 barrios
+    // GSN T5) — count comparado con el
     // dominio vivo con el MISMO predicado (patrón vig003-kpis); snapshots y
     // productos siguen en 0 honesto (R15).
     const subnodosCaucete = await prisma.subnodos.count({ where: { nodo_key: 'caucete' } });
     expect(caucete.subnodos).toBe(subnodosCaucete);
-    expect(caucete.subnodos).toBe(19);
+    expect(caucete.subnodos).toBe(76);
     expect(caucete.productos_aprobados).toBe(0);
     expect(caucete.kpis).toBe(caucete.kpis_detalle.length);
     expect(caucete.rag_fragmentos).toBe(0);

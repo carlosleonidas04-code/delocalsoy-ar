@@ -47,13 +47,22 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 // ficha sin coordenada (Eduardo Bustelo) y el homónimo externo Villa
 // Aberastain (sus fichas Aberastain I/II son de Pocito). Homónimos
 // cross-depto dentro de la tanda: Barrio AOMA (Albardón + Santa Lucía).
+// TANDA 5 ALTAS (mandato DH 15/12/2026): 127 altas nuevas de barrios de
+// Caucete (57) + Iglesia (13) + Jáchal (32) + Calingasta (25) desde
+// GEOSanJuan (seed-subnodos-barrios-gsn-t5.sql), cosecha 16/12/2026 de punta
+// a punta. Todas con punto GEOSanJuan citado por ficha (veredicto DH
+// 16/12/2026). EXCLUIDOS por la DH (5): las 2 sin ficha en el directorio
+// (Villa Mercedes, El Mercedario), la ficha sin coordenada (Angualasto II)
+// y los 2 homónimos externos (Los Nogales II → Chimbas, San José I →
+// Rawson). Homónimo cross-depto dentro de la tanda: Barrio San Martín
+// (Caucete + Jáchal).
 
 const PER_NODE: Record<string, number> = {
   "albardon": 50,
   "angaco": 19,
-  "calingasta": 36,
+  "calingasta": 61,
   "chimbas": 129,
-  "jachal": 37,
+  "jachal": 69,
   "nueve_de_julio": 19,
   "pocito": 110,
   "rawson": 222,
@@ -76,8 +85,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 1136 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1136);
+  it('catálogo: 19 + 1263 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1263);
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -88,10 +97,10 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     }
   });
 
-  it('los 3 nodos previos conservan sus entradas (capital 4+8+136 barrios Tanda 1, caucete 8+9 tanda 1, iglesia 7)', () => {
+  it('los 3 nodos previos conservan sus entradas (capital 4+8+136 barrios Tanda 1, caucete 8+9 tanda 1 + 57 altas Tanda 5, iglesia 7 + 13 altas Tanda 5)', () => {
     expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(148); // 4 existentes + 8 barrios + 136 altas Tanda 1
-    expect(getSubnodosByNode('nodo-caucete-este').length).toBe(17);
-    expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(7);
+    expect(getSubnodosByNode('nodo-caucete-este').length).toBe(74); // 17 previos + 57 altas Tanda 5
+    expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(20); // 7 previos + 13 altas Tanda 5
   });
 
   it('invariante de coordenadas: con punto oficial o null honesto, sin duplicados (R15)', () => {
@@ -133,7 +142,11 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // Marquesado unificado por la DH 16/12 y 3 fichas que resultaron homónimos de otro departamento).
     // + 179 altas Tanda 4 con punto GEOSanJuan (veredicto DH 16/12/2026:
     // excluidos los 8 NULL honestos de la cosecha). Ningún null nuevo.
-    expect(conPunto).toBe(1129);
+    // + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta con punto
+    // GEOSanJuan (veredicto DH 16/12/2026: excluidos los 5 NULL honestos de
+    // la cosecha: 2 sin ficha, 1 ficha sin coordenada y 2 homónimos externos
+    // de otro departamento). Ningún null nuevo.
+    expect(conPunto).toBe(1256);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {

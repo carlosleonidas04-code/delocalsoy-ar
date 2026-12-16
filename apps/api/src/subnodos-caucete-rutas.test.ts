@@ -52,12 +52,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territorial (#145, épica #137)', () => {
-  it('GET /api/nodos/caucete/subnodos — estructura ratificada: 19 entidades (10 Georef v0.1 + 9 altas Tanda 1)', async () => {
+  it('GET /api/nodos/caucete/subnodos — estructura ratificada: 76 entidades (10 Georef v0.1 + 9 altas Tanda 1 + 57 altas Tanda 5 barrios GSN)', async () => {
     const res = await fetch(base + '/api/nodos/caucete/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(19);
+    expect(body.count).toBe(76);
     const keys: string[] = body.data.map((s: any) => s.key);
     for (const k of [
       'sj_caucete_ciudad',
@@ -145,11 +145,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(medanos.external_id).toBe('7003504002');
   });
 
-  it('filtros honestos: 9 hijos directos (parent=none), parajes → 8, nodo inexistente → 404, type=pueblo → 400', async () => {
+  it('filtros honestos: 66 hijos directos (parent=none), parajes → 8, nodo inexistente → 404, type=pueblo → 400', async () => {
     const directos = await fetch(base + '/api/nodos/caucete/subnodos?parent=none');
     expect(directos.status).toBe(200);
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(9); // ciudad + 7 localidades (talas/medanos cuelgan de la LC compuesta) + Las Liebres (parent NULL, veredicto D2)
+    expect(bodyDirectos.count).toBe(66); // 9 previos (ciudad + 7 localidades + Las Liebres) + 57 barrios GSN Tanda 5 (parent NULL)
     for (const s of bodyDirectos.data) {
       expect(s.parent_key).toBeNull(); // hijos directos del nodo
     }
@@ -166,10 +166,10 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(badType.status).toBe(400);
   });
 
-  it('las estructuras de Iglesia (52) y Capital (146) quedan intactas (VIG-001, NCAP-R2 + barrios AMSJ + altas Tanda 1)', async () => {
+  it('las estructuras de Iglesia (65 = 52 + 13 altas Tanda 5) y Capital (146) quedan intactas (VIG-001, NCAP-R2 + barrios AMSJ + altas Tanda 1)', async () => {
     const iglesia = await fetch(base + '/api/nodos/iglesia/subnodos');
     const bodyIglesia: any = await iglesia.json();
-    expect(bodyIglesia.count).toBe(52); // semilla VIG-001 intocada
+    expect(bodyIglesia.count).toBe(65); // semilla VIG-001 + 13 barrios GSN Tanda 5
     const capital = await fetch(base + '/api/nodos/capital/subnodos');
     const bodyCapital: any = await capital.json();
     expect(bodyCapital.count).toBe(146); // NCAP-R2 (2 distritos) + 8 barrios AMSJ + 136 altas Tanda 1
@@ -214,11 +214,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(despues).toEqual(antes);
   }, 60000);
 
-  it('sellos subnodo.creado de Caucete: 19 (10 v0.1 seed-nc-r6 + 9 Tanda 1 seed-asentamientos-t1), hash idempotente, sin PII', async () => {
+  it('sellos subnodo.creado de Caucete: 76 (10 v0.1 seed-nc-r6 + 9 Tanda 1 seed-asentamientos-t1 + 57 Tanda 5 seed-barrios-gsn-t5), hash idempotente, sin PII', async () => {
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_caucete_' } },
     });
-    expect(sellos.length).toBe(19);
+    expect(sellos.length).toBe(76);
     const ciudad: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_caucete_ciudad');
     expect(ciudad, 'falta el sello de la ciudad Caucete').toBeDefined();
     expect(ciudad.payload.nodo_key).toBe('caucete');
