@@ -55,6 +55,26 @@ describe('normalizarComercioHistorial (MK-2 #254 — lista blanca espejo)', () =
     expect(entradas.every((e) => e.sintetico === false)).toBe(true);
   });
 
+  it('M-A: proyecta comercio.titularidad_rechazada con motivo público (hash del moderador sí, del reclamante jamás)', () => {
+    const entradas = normalizarComercioHistorial({
+      data: [
+        {
+          type: 'comercio.titularidad_rechazada',
+          metodo: 'expediente',
+          motivo: 'el expediente citado no corresponde a este comercio',
+          rechazado_por_hash: 'mod-abc123',
+          occurred_at: '2026-10-05T10:00:00.000Z',
+        },
+      ],
+    });
+    expect(entradas).toHaveLength(1);
+    const e = entradas[0];
+    if (e.type !== 'comercio.titularidad_rechazada') throw new Error('tipo');
+    expect(e.motivo).toContain('expediente');
+    expect(e.rechazado_por_hash).toBe('mod-abc123'); // pseudónimo público (patrón F-3)
+    expect(JSON.stringify(entradas).includes('reclamado_por_hash')).toBe(false); // H1
+  });
+
   it('JAMÁS expone PII del reclamante (Ley 25.326, DH §7.2, H1)', () => {
     const json = JSON.stringify(normalizarComercioHistorial({ data: ENTRADAS_7 }));
     expect(json.includes('identificador_hash')).toBe(false);

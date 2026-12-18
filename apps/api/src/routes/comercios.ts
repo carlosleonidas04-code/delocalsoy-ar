@@ -15,6 +15,7 @@ import {
   ComercioHistorialSchema,
   ComercioReclamoTitularSchema,
   ComercioTitularidadDesistimientoSchema,
+  ComercioTitularidadRechazoSchema,
   RelayMensajeSchema,
   TAXONOMIA_CANONICA_DELOCALSOY,
   TAXONOMIA_DIRECTORIO_CANONICA,
@@ -668,6 +669,8 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
           return [{ type: s.type, metodo: p.metodo, occurred_at }];
         case 'comercio.titularidad_verificada':
           return [{ type: s.type, metodo: p.metodo, verificado_por_hash: p.verificado_por_hash, occurred_at }];
+        case 'comercio.titularidad_rechazada':
+          return [{ type: s.type, metodo: p.metodo, motivo: p.motivo, rechazado_por_hash: p.rechazado_por_hash, occurred_at }];
         case 'comercio.titularidad_desistida':
           // SIN desistido_por_hash en la salida pública.
           return [{ type: s.type, metodo: p.metodo ?? null, occurred_at }];
@@ -778,6 +781,59 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
     };
 
     if (usuario.rol === 'moderador' || usuario.rol === 'admin') {
+      // M-A (Hilo B): rechazo del reclamo con motivo público (ADR-038, min 10,
+      // anti-PII ADR-020 cond. 1). Con accion:'rechazar' el cuerpo se valida
+      // estricto (motivo corto → 400, jamás cae a verificar); sin accion =>
+      // flujo de verificar de abajo (retrocompatible con el ratificado §7.4).
+      const cuerpo = (req.body ?? {}) as { accion?: unknown };
+      if (cuerpo.accion === 'rechazar') {
+        const rechazo = ComercioTitularidadRechazoSchema.safeParse(req.body);
+        if (!rechazo.success) {
+          res.status(400).json({ success: false, error: 'datos inválidos', details: rechazo.error.issues });
+          return;
+        }
+        if (titularidad.estado !== 'reclamada') {
+          res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
+          return;
+        }
+        const piiRechazo = detectaPII(rechazo.data.motivo);
+        if (piiRechazo) {
+          res.status(400).json({
+            error: 'payload rechazado: contiene datos personales identificables (' + piiRechazo + ') — ADR-020 cond. 1, Ley 25.326',
+          });
+          return;
+        }
+        const rechazadaAt = new Date().toISOString().slice(0, 10);
+        const titularidadRechazada = {
+          ...titularidad,
+          estado: 'rechazada',
+          motivo_rechazo: rechazo.data.motivo,
+          rechazada_at: rechazadaAt,
+        };
+        await prisma.comercio_ficha.update({
+          where: { activo_id: id },
+          data: { titularidad: titularidadRechazada as object },
+        });
+        try {
+          await sellarEvento('comercio.titularidad_rechazada', {
+            comercio_id: id,
+            metodo: titularidad.metodo ?? null,
+            motivo: rechazo.data.motivo,
+            rechazado_por_hash: seudonimo(usuario.id),
+          });
+        } catch (err) {
+          // Rollback (R4/R15): sin sello no hay transición acreditada.
+          await prisma.comercio_ficha
+            .update({ where: { activo_id: id }, data: { titularidad: titularidad as object } })
+            .catch(() => undefined);
+          console.error('[comercios] sellar rechazo de titularidad:', err instanceof Error ? err.message : String(err));
+          res.status(500).json({ success: false, error: 'fallo al sellar el rechazo de titularidad' });
+          return;
+        }
+        res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'rechazada' } } }); // respuesta saneada (H1)
+        return;
+      }
+
       // Verificación de moderación (R5b): la titularidad verificada habilita
       // la edición del titular (PATCH /:id abajo).
       if (titularidad.estado !== 'reclamada') {
@@ -937,7 +993,7 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
 // Canal ÚNICO de contacto (decisión DH MK-0, Ley 25.326): jamás PII de
 // contacto; el mensaje ya es texto anti-PII de punta a punta. El sello
 // comercio.relay_recibido vive SOLO en el libro contable (decisión DH
-// 2026-11-07): NO entra a COMERCIO_SELLOS_HISTORIAL (F-3 queda en 7 sellos).
+// 2026-11-07): NO entra a COMERCIO_SELLOS_HISTORIAL (F-3 queda en 8 sellos).
 
 // GET /api/comercios/relay/mios — bandeja UNIFICADA del titular (decisión DH:
 // ambas formas): todos los comercios donde el usuario tiene titularidad

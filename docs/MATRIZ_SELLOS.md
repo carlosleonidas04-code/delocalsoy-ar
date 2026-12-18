@@ -42,6 +42,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `comercio.estado_cambiado` | comercios | #248 → #300 | main |
 | `comercio.titularidad_reclamada` | comercios | #248 → #300 | main |
 | `comercio.titularidad_verificada` | comercios | #248 → #300 | main |
+| `comercio.titularidad_rechazada` | comercios (M-A) | #1037 | main |
 | `comercio.atributos_editados` | comercios | #248 → #300 | main |
 | `comercio.habilitacion_actualizada` | comercios (MK-2) | #254 → #302 (EV-073) | main |
 | `comercio.titularidad_desistida` | comercios (MK-2) | #254 → #302 | main |
