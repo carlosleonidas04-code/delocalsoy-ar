@@ -34,7 +34,7 @@ const PROHIBIDAS = [
 ];
 
 const TODAS_LAS_CLAVES_HABILITACION = ['verificada', 'en_tramite', 'silencio_positivo', 'unknown', 'sin_dato', 'algo_nuevo'];
-const TODAS_LAS_CLAVES_TITULAR = ['sin_reclamo', 'reclamada', 'verificada', 'desistida', 'algo_nuevo'];
+const TODAS_LAS_CLAVES_TITULAR = ['sin_reclamo', 'reclamada', 'verificada', 'desistida', 'rechazada', 'algo_nuevo'];
 const TODOS_LOS_ESTADOS_FICHA = ['verified', 'community_validated', 'pending', 'synthetic_demo', 'algo_nuevo'];
 
 const T = '2026-12-01T10:00:00Z';
@@ -80,7 +80,11 @@ describe('Vitrina de comercios — lenguaje de vecino (OP-R1)', () => {
     }
   });
 
-  it('un valor desconocido nunca muestra su código crudo (R15: se declara sin clasificar)', () => {
+  it('el reclamo rechazado por moderación tiene su texto (estado «rechazada», M-A #1037)', () => {
+    expect(etiquetaTitularVecino('rechazada')).toBe('Reclamo de titular rechazado por moderación');
+  });
+
+it('un valor desconocido nunca muestra su código crudo (R15: se declara sin clasificar)', () => {
     expect(etiquetaHabilitacionVecino('algo_nuevo')).toBe('Habilitación sin dato');
     expect(etiquetaTitularVecino('algo_nuevo')).toBe('Titular sin dato');
     expect(etiquetaEstadoFichaVecino('algo_nuevo')).toBe('Estado sin clasificar');
