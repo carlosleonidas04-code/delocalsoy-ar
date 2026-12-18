@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. I-1 (D-SU-1 a 3) e I-2 (D-SU-4 a 6, §3 bis) ratificadas por la DH el 18-dic, con lo anotado «a confirmar» todavía abierto. I-3 (D-SU-7 a 9, §3 ter y Anexo D) redactada, sin ratificar (R9: la ratifica la Dirección Humana) |
+| Estado | PROPUESTO. I-1 a I-3 (D-SU-1 a 9, §3 a §3 ter y Anexo D) ratificadas por la DH el 18-dic, con lo anotado «a confirmar» todavía abierto (R9: ratifica la Dirección Humana) |
 | Fecha | 18-dic-2026 |
 | Autor | Claude (diseño y auditoría). Conformidad técnica R12 pendiente de agent-vibe |
 | Número | A confirmar por agent-vibe, junto con el ADR-092 (ver su encabezado) |
@@ -185,6 +185,8 @@ D-SU-2 trató las referencias internacionales. En la I-2 pasé por un resumen au
 
 **Un límite de esta iteración.** La lectura completa de las fuentes sigue sin hacerse: la DH no la decidió, y necesita copias legibles de las fuentes o una persona revisora. En la I-3 no sumé lecturas de fuentes externas; lo nuevo sale de leer, en solo lectura, `UCI-DIMENSIONES-EJES.md` y `ciudadInteligente.ts`.
 
+**Ratificación (18-dic, 13:17).** Respuesta «Si ratificado» a la tabla «Para la DH» de esta iteración. La leí así: **D-SU-7**, la DH acepta el orden propuesto; **D-SU-8** y **D-SU-9**, ratificadas tal como las recomendé. **No decidió** qué lecturas completas se hacen y con quién, ni la persona revisora técnica, ni el nodo del piloto, ni lo demás «a confirmar». Si no es lo que quisiste decir, se corrige.
+
 ### D-SU-7. Orden propuesto de la agenda (la ordena la DH)
 
 El Anexo B no se numera ni se ratifica. El Anexo D, parte 2, propone un orden con su razón. **Es una propuesta de orden y no una priorización hecha por la DH:** ella la acepta, la cambia o la tacha. El criterio es poner primero lo que destraba la lista de espacios y los campos obligatorios de las fichas, después lo que necesita a la persona revisora y al final lo que espera a la alfa. La pregunta 6 queda hecha en esta iteración (Anexo D, parte 1).
@@ -217,7 +219,7 @@ El Anexo B no se numera ni se ratifica. El Anexo D, parte 2, propone un orden co
 | Iteración | Contenido |
 |---|---|
 | **I-2** (ratificada por la DH el 18-dic, §3 bis) | Instrumento corto de observación con formulación propia (Anexo C), diseño de un piloto de concordancia (Anexo B, pregunta 5) y regla para las referencias locales. **La lectura completa de las fuentes «parcial» que esta fila prometía no se logró:** solo hubo lecturas dirigidas por resumen automático (Anexo A) |
-| **I-3** (redactada, §3 ter y Anexo D, sin ratificar) | Orden propuesto de la agenda (la ordena la DH); enlace de las preguntas con los indicadores candidatos de UCI y sus datos necesarios, sin calcular nada; cierre del ADR. **La lectura completa de las fuentes no se hizo:** la DH no la decidió y necesita copias legibles o una persona revisora (D-SU-9) |
+| **I-3** (ratificada por la DH el 18-dic, §3 ter y Anexo D) | Orden propuesto de la agenda (la ordena la DH); enlace de las preguntas con los indicadores candidatos de UCI y sus datos necesarios, sin calcular nada; cierre del ADR. **La lectura completa de las fuentes no se hizo:** la DH no la decidió y necesita copias legibles o una persona revisora (D-SU-9) |
 
 ## 5. Supuestos a contrastar
 
@@ -264,7 +266,7 @@ El contraste de S-SU-1 a 15 con el repo está en `INVENTARIO_SUPUESTOS_ESPACIOS_
 
 ## 7. Fila para `docs/DECISIONES.md`
 
-| ADR-093 | Sustentabilidad territorial, marco de investigación: lente de lectura por dimensión sin etiqueta de lugar ni índice; las referencias internacionales se citan y no se adoptan; registro de fuentes F-SU-n con estado de lectura (D-SU-1 a 3, iteración I-1). Iteración I-2 (D-SU-4 a 6): instrumento corto de observación v0.1 sin puntaje, diseño de un piloto de concordancia sin umbrales, referencias locales tratadas como las internacionales. Iteración I-3 (D-SU-7 a 9): orden propuesto de la agenda, mapa de datos de los indicadores candidatos de UCI sin cálculo y cierre | Continuación de ADR-092 y de M-SOST (épica #890). Reglas transversales: ADR-036, D-PI-7, D-PL-8, R15. Detalle en `ADR-093_SUSTENTABILIDAD_TERRITORIAL.md` | PROPUESTA — I-1 e I-2 ratificadas por la DH el 18-dic (lectura de «Ratifico vamos por I-2» y «Ratifico vamos a i - 3»); I-3 sin ratificar; solo diseño y registro de fuentes; pendiente de conformidad R12 y de rótulo R9 |
+| ADR-093 | Sustentabilidad territorial, marco de investigación: lente de lectura por dimensión sin etiqueta de lugar ni índice; las referencias internacionales se citan y no se adoptan; registro de fuentes F-SU-n con estado de lectura (D-SU-1 a 3, iteración I-1). Iteración I-2 (D-SU-4 a 6): instrumento corto de observación v0.1 sin puntaje, diseño de un piloto de concordancia sin umbrales, referencias locales tratadas como las internacionales. Iteración I-3 (D-SU-7 a 9): orden propuesto de la agenda, mapa de datos de los indicadores candidatos de UCI sin cálculo y cierre | Continuación de ADR-092 y de M-SOST (épica #890). Reglas transversales: ADR-036, D-PI-7, D-PL-8, R15. Detalle en `ADR-093_SUSTENTABILIDAD_TERRITORIAL.md` | PROPUESTA — I-1 a I-3 ratificadas por la DH el 18-dic (lectura de «Ratifico vamos por I-2», «Ratifico vamos a i - 3» y «Si ratificado»); solo diseño y registro de fuentes; pendiente de conformidad R12 y de rótulo R9 |
 
 ---
 

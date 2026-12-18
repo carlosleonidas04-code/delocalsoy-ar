@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. I-1 (D-EV-1 a 6) e I-2 (D-EV-7 a 11, §4 bis) ratificadas por la DH el 18-dic, con la fuente del listado de espacios todavía abierta. I-3 (D-EV-12 a 16, §4 ter) redactada, sin ratificar (R9: la ratifica la Dirección Humana) |
+| Estado | PROPUESTO. I-1 a I-3 (D-EV-1 a 16, §4 a §4 ter) ratificadas por la DH el 18-dic, con la fuente del listado de espacios todavía abierta (R9: ratifica la Dirección Humana) |
 | Fecha | 18-dic-2026 |
 | Autor | Claude (diseño y auditoría). Conformidad técnica R12 pendiente de agent-vibe |
 | Número | A confirmar por agent-vibe. En `main @ bb885ef` el último ADR de `docs/DECISIONES.md` es el 085 y el de `REGISTRO_ADRS_RATIFICADOS.md` es el 087. Los ADR-089 a 091 viajan en los PR #1030 y #1031 y el 088 no figura en ninguno de los dos: este queda como «siguiente libre», sujeto a que Vibe confirme la secuencia |
@@ -402,6 +402,8 @@ La asignación de fichas a etapas es mía y la valida una persona revisora técn
 
 El texto ratificado no se reescribe. La I-3 no suma problemáticas (P-5) y no cambia ninguna decisión: dice cómo se ve en pantalla lo ya decidido y qué pasa cuando falta un dato. El detalle de los tableros está en `ESPECIFICACION_PANTALLAS_ESPACIOS_VERDES.md`; acá van las decisiones.
 
+**Ratificación (18-dic, 13:17).** Respuesta «Si ratificado» a la tabla «Para la DH» de esta iteración. La leí como ratificación de **D-EV-12 a 16** tal como las recomendé (en D-EV-13, con las palabras ajustables por la DH). **No decide** la fuente del listado de espacios, el canal de derivación de E9 (A1) ni lo demás anotado «a confirmar». Si no es lo que quisiste decir, se corrige.
+
 ### D-EV-12. Diez tableros hechos con piezas que ya existen
 
 | Tablero | Qué es |
@@ -489,7 +491,7 @@ No se diseña ninguna ruta acá.
 | Iteración | Contenido |
 |---|---|
 | **I-2** (ratificada por la DH el 18-dic, §4 bis) | Luz y ruido en plazas y parques (D-EV-7 y 8); límites de baño, espacio deportivo y señalización (D-EV-9); primer lote de 12 fichas de solución, con acceso y efectos cruzados como hipótesis (D-EV-10); etapas y conflictos del paquete (D-EV-11) |
-| **I-3** (redactada, §4 ter, sin ratificar) | Diez pantallas y su especificación (`ESPECIFICACION_PANTALLAS_ESPACIOS_VERDES.md`); inventario de supuestos contrastado con el repo (`INVENTARIO_SUPUESTOS_ESPACIOS_VERDES.md`); cierre del ADR (D-EV-12 a 16) |
+| **I-3** (ratificada por la DH el 18-dic, §4 ter) | Diez pantallas y su especificación (`ESPECIFICACION_PANTALLAS_ESPACIOS_VERDES.md`); inventario de supuestos contrastado con el repo (`INVENTARIO_SUPUESTOS_ESPACIOS_VERDES.md`); cierre del ADR (D-EV-12 a 16) |
 
 Investigación: ADR-093, iteraciones I-1 a I-3 en documento aparte.
 
@@ -544,4 +546,4 @@ El contraste de S-EV-1 a 20 con `main @ bb885ef` está en `INVENTARIO_SUPUESTOS_
 
 ## 9. Fila para `docs/DECISIONES.md`
 
-| ADR-092 | Fichas de reporte, problema y solución para espacios verdes, plazas y parques: cadena de tres fichas; reporte anclado en espacio, sector y componente con lista cerrada de 17 opciones; problema derivado sin estados nuevos; perfil en ocho dimensiones sin índice ni puntaje; ficha de solución con efectos cruzados; sin personas ni grupos como problema (D-EV-1 a 6, iteración I-1). Iteración I-2 (D-EV-7 a 11): luz y ruido en plazas y parques (enmienda D-PL-54 y D-PL-68, precisa D-EV-3), límites de baño, espacio deportivo y señalización, primer lote de 12 fichas de solución con efectos sobre el acceso como hipótesis, etapas y conflictos del paquete. Iteración I-3 (D-EV-12 a 16): diez pantallas, perfil con fuente rotulada, «X de Y con observaciones» y frases fijas, primer corte sin lista de espacios, reporte en dos niveles y cierre | Continuación de ADR-089 a 091: plazas y parques quedaron como componentes y sectores pero sin cadena de fichas. Reglas transversales: ADR-036, ADR-069, R15. Detalle en `ADR-092_FICHAS_ESPACIOS_VERDES.md` | PROPUESTA — I-1 e I-2 ratificadas por la DH el 18-dic (lectura de «Ratifico vamos por I-2» y «Ratifico vamos a i - 3»), con la fuente del listado de espacios abierta; I-3 sin ratificar; solo diseño, nada implementado; pendiente de conformidad R12 y de rótulo R9 |
+| ADR-092 | Fichas de reporte, problema y solución para espacios verdes, plazas y parques: cadena de tres fichas; reporte anclado en espacio, sector y componente con lista cerrada de 17 opciones; problema derivado sin estados nuevos; perfil en ocho dimensiones sin índice ni puntaje; ficha de solución con efectos cruzados; sin personas ni grupos como problema (D-EV-1 a 6, iteración I-1). Iteración I-2 (D-EV-7 a 11): luz y ruido en plazas y parques (enmienda D-PL-54 y D-PL-68, precisa D-EV-3), límites de baño, espacio deportivo y señalización, primer lote de 12 fichas de solución con efectos sobre el acceso como hipótesis, etapas y conflictos del paquete. Iteración I-3 (D-EV-12 a 16): diez pantallas, perfil con fuente rotulada, «X de Y con observaciones» y frases fijas, primer corte sin lista de espacios, reporte en dos niveles y cierre | Continuación de ADR-089 a 091: plazas y parques quedaron como componentes y sectores pero sin cadena de fichas. Reglas transversales: ADR-036, ADR-069, R15. Detalle en `ADR-092_FICHAS_ESPACIOS_VERDES.md` | PROPUESTA — I-1 a I-3 ratificadas por la DH el 18-dic (lectura de «Ratifico vamos por I-2», «Ratifico vamos a i - 3» y «Si ratificado»), con la fuente del listado de espacios abierta; solo diseño, nada implementado; pendiente de conformidad R12 y de rótulo R9 |
