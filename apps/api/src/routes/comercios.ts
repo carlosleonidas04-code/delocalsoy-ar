@@ -782,10 +782,16 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
 
     if (usuario.rol === 'moderador' || usuario.rol === 'admin') {
       // M-A (Hilo B): rechazo del reclamo con motivo público (ADR-038, min 10,
-      // anti-PII ADR-020 cond. 1). Cuerpo sin accion:'rechazar' => cae al flujo
-      // de verificar de abajo (retrocompatible con el ratificado §7.4).
-      const rechazo = ComercioTitularidadRechazoSchema.safeParse(req.body);
-      if (rechazo.success) {
+      // anti-PII ADR-020 cond. 1). Con accion:'rechazar' el cuerpo se valida
+      // estricto (motivo corto → 400, jamás cae a verificar); sin accion =>
+      // flujo de verificar de abajo (retrocompatible con el ratificado §7.4).
+      const cuerpo = (req.body ?? {}) as { accion?: unknown };
+      if (cuerpo.accion === 'rechazar') {
+        const rechazo = ComercioTitularidadRechazoSchema.safeParse(req.body);
+        if (!rechazo.success) {
+          res.status(400).json({ success: false, error: 'datos inválidos', details: rechazo.error.issues });
+          return;
+        }
         if (titularidad.estado !== 'reclamada') {
           res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
           return;

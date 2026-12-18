@@ -420,9 +420,9 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
   });
 
   it('7b. titularidad M-A: rechazo de moderador con motivo público (ADR-038) → rechazada + sello; PII o corto → 400; re-reclamo posible; historial expone el motivo', async () => {
-    const emailTitular = 'mk1-' + ts + '-j@example.test';
+    const emailTitular = 'mk1-' + ts + '-j9@example.test';
     const tokenTitular = await registrarYLoguear(emailTitular);
-    const { res, body } = await altaComercio(tokenTitular, 'Comercio test MK-1 J ' + ts);
+    const { res, body } = await altaComercio(tokenTitular, 'Comercio test MK-1 J9 ' + ts);
     expect(res.status).toBe(201);
     const id = body.data.activo.id as string;
 

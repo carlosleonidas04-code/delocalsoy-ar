@@ -749,6 +749,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'comercio.estado_cambiado', dominio: 'comercios', origen: '#248 → #300' },
   { sello: 'comercio.titularidad_reclamada', dominio: 'comercios', origen: '#248 → #300' },
   { sello: 'comercio.titularidad_verificada', dominio: 'comercios', origen: '#248 → #300' },
+      { sello: 'comercio.titularidad_rechazada', dominio: 'comercios (M-A)', origen: '#1037' },
   { sello: 'comercio.atributos_editados', dominio: 'comercios', origen: '#248 → #300' },
   { sello: 'comercio.habilitacion_actualizada', dominio: 'comercios (MK-2)', origen: '#254 → #302 (EV-073)' },
   { sello: 'comercio.titularidad_desistida', dominio: 'comercios (MK-2)', origen: '#254 → #302' },
