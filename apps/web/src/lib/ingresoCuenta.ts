@@ -13,11 +13,12 @@
  */
 import type { CodigoErrorSesion } from './sesion';
 
-export type ModoIngreso = 'entrar' | 'crear';
+export type ModoIngreso = 'entrar' | 'crear' | 'visitante';
 
 export const TITULO_INGRESO: Record<ModoIngreso, string> = {
   entrar: 'Entrar con tu cuenta',
   crear: 'Crear tu cuenta',
+  visitante: 'Entrar como visitante',
 };
 
 export const TEXTO_BOTON_INGRESAR = 'Ingresar o crear cuenta';
@@ -26,6 +27,19 @@ export const TEXTO_NOTA_CORREO =
   'Tu correo solo se usa para tu cuenta: nunca se muestra en pantallas públicas.';
 export const TEXTO_CONSENTIMIENTO =
   'Acepto que la plataforma guarde y use mi correo para gestionar mi cuenta (ley de datos personales 25.326).';
+
+// Modo visitante (S3/D4 ratificado por la DH 14/12: el visitante SÍ puede
+// escribir al comercio y dejar consultas): cuenta ligera AR1 con alias
+// público y subnodo de tránsito DECLARADO (jamás geolocalizado, Ley 25.326).
+export const TEXTO_CONSENTIMIENTO_VISITANTE =
+  'Acepto que la plataforma guarde y use mi correo para gestionar mi cuenta de visitante (ley de datos personales 25.326).';
+export const TEXTO_NOTA_VISITANTE =
+  'La cuenta de visitante es liviana: un alias público y el lugar donde te movés, sin más datos personales. Con ella podés escribir a los comercios y dejar consultas.';
+export const ETIQUETA_ALIAS = 'Tu alias público (lo que se ve; jamás tu correo)';
+export const ETIQUETA_NODO_TRANSITO = '¿En qué departamento te movés?';
+export const ETIQUETA_SUBNODO_TRANSITO =
+  '¿En qué lugar te movés? Lo declarás vos: la plataforma jamás te geolocaliza (ley de datos personales 25.326).';
+export const AVISO_SUBNODOS = 'Primero elegí el departamento para ver sus lugares.';
 export const TEXTO_LISTO = 'Listo: ya ingresaste con tu cuenta.';
 
 export interface DatosIngreso {
@@ -33,11 +47,35 @@ export interface DatosIngreso {
   correo: string;
   clave: string;
   consentimiento: boolean;
+  /** Modo visitante (AR1): alias público y subnodo de tránsito declarado. */
+  alias?: string;
+  subnodoTransito?: string;
 }
 
 /** null = válido. Mensajes sin eco de lo escrito. */
 export function validarIngreso(d: DatosIngreso): string | null {
   const correo = d.correo.trim();
+  // Modo visitante: alias público + tránsito declarado + consentimiento,
+  // con los mismos errores sin eco (OP-R2) que los demás modos.
+  if (d.modo === 'visitante') {
+    const alias = (d.alias ?? '').trim();
+    if (alias.length < 3) {
+      return 'Escribí un alias público de al menos 3 letras: es lo que se ve, jamás tu correo.';
+    }
+    if (correo === '' || d.clave === '') {
+      return 'Escribí tu correo y elegí una contraseña para continuar.';
+    }
+    if (!correo.includes('@') || correo.startsWith('@') || correo.endsWith('@')) {
+      return 'Revisá el correo: parece que le falta algo.';
+    }
+    if ((d.subnodoTransito ?? '') === '') {
+      return 'Elegí el lugar donde te movés para continuar.';
+    }
+    if (!d.consentimiento) {
+      return 'Falta aceptar el uso de tu correo: marcá la casilla para continuar.';
+    }
+    return null;
+  }
   if (correo === '' || d.clave === '') {
     return d.modo === 'crear'
       ? 'Escribí tu correo y elegí una contraseña para continuar.'
