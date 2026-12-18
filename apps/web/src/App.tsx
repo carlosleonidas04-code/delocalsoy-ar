@@ -2,6 +2,7 @@ import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
+import { SesionProvider } from './components/artefactos/SesionProvider';
 import { RelevamientoLecturaPanel } from './components/relevamiento/RelevamientoLecturaPanel';
 import { ComerciosPanel } from './components/ComerciosPanel';
 import { MasIndice } from './components/MasIndice';
@@ -1964,20 +1965,27 @@ export function App() {
         {/* 9-bis. REF-R8 (#641, épica REF #633): destino Reportar — wizard de 3 pasos que
             reencuadra el flujo PIZ-R6/EV-120 (misma ruta acreditada POST /api/reportes vía
             ClienteA1, 0 rutas nuevas). El A1 completo sigue accesible desde el destino Más. */}
-        {destinoIA === 'reportar' && (
-          <ReportarDestino nodoKey={selectedNodeKey ?? 'capital'} />
-        )}
-        {destinoIA === 'preguntar' && (
-          <PreguntarDestino nodoKey={selectedNodeKey ?? 'capital'} />
-        )}
-        {destinoIA === 'mas' && (
-          <ArtefactosRoot />
-        )}
+        {/* Revisión Claude 18-dic (hallazgo 1): el proveedor de sesión sube por encima de los
+            destinos — #reportar y #mas montan consumidores de useSesion (ReportarDestino,
+            RelevamientoFormularioPanel) y el proveedor vivía solo dentro de ArtefactosRoot.
+            Montaje único de la sesión en App.tsx: ArtefactosRoot dejó de envolver (sin
+            provider duplicado que bifurque el estado). */}
+        {(destinoIA === 'reportar' || destinoIA === 'preguntar' || destinoIA === 'mas') && (
+          <SesionProvider>
+            {destinoIA === 'reportar' && (
+              <ReportarDestino nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+            {destinoIA === 'preguntar' && (
+              <PreguntarDestino nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+            {destinoIA === 'mas' && <ArtefactosRoot />}
         {/* REF-R10a (#670, épica REF #633): capa Relevamiento en modo lectura para TODAS las
             sesiones (decisión DH 2026-11-29, opción C — separación de #643 en R10a lectura /
             R10b #669 formulario). M0 declarada: 1 import + 1 mount bajo el destino Más. */}
-        {destinoIA === 'mas' && (
-          <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
+            {destinoIA === 'mas' && (
+              <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+          </SesionProvider>
         )}
         {/* CARCASA-2 CA-R1 (#799, decisión DH 2026-12-06 2/4): Más › Apariencia —
             selector de tema en lenguaje de vecino con persistencia y «Automático»
