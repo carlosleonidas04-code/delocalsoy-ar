@@ -6,7 +6,7 @@ import {
   PERFILES_CUENTA,
   NODOS,
   type TransporteMiCuenta,
-} from './miCuenta';
+  ETIQUETAS_NODO_CUENTA,} from './miCuenta';
 import type { UsuarioSesion } from './sesion';
 
 /**
@@ -69,8 +69,36 @@ describe('miCuenta AR1 — PERFILES_CUENTA y NODOS como microcopy', () => {
     }
   });
 
-  it('NODOS espeja el vocabulario real del repo', () => {
-    expect(NODOS).toEqual(['capital', 'caucete', 'iglesia']);
+  it('NODOS espeja el vocabulario real del repo: los 19 departamentos (expansión #1014)', () => {
+    expect(NODOS).toEqual([
+      'capital',
+      'caucete',
+      'iglesia',
+      'albardon',
+      'angaco',
+      'calingasta',
+      'chimbas',
+      'jachal',
+      'nueve_de_julio',
+      'pocito',
+      'rawson',
+      'rivadavia',
+      'san_martin',
+      'santa_lucia',
+      'sarmiento',
+      'ullum',
+      'veinticinco_de_mayo',
+      'valle_fertil',
+      'zonda',
+    ]);
+  });
+
+  it('ETIQUETAS_NODO_CUENTA cubre los 19 nodos con etiqueta «Nodo …» no vacía (OP-R1)', () => {
+    expect(Object.keys(ETIQUETAS_NODO_CUENTA).length).toBe(19);
+    for (const n of NODOS) {
+      expect(ETIQUETAS_NODO_CUENTA[n].length).toBeGreaterThan(0);
+      expect(ETIQUETAS_NODO_CUENTA[n].startsWith('Nodo ')).toBe(true);
+    }
   });
 });
 

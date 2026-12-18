@@ -29,6 +29,7 @@ import {
   type NodoCuenta,
   type SubnodoPublico,
   type TableroPedidos,
+  ETIQUETAS_NODO_CUENTA,
 } from '../../lib/miCuenta';
 
 function mensajeDe(e: unknown, porDefecto: string): string {
@@ -374,7 +375,7 @@ export function MiCuenta() {
               >
                 {NODOS.map((n) => (
                   <option key={n} value={n}>
-                    {n}
+                    {ETIQUETAS_NODO_CUENTA[n]}
                   </option>
                 ))}
               </select>
@@ -423,7 +424,7 @@ export function MiCuenta() {
             >
               {NODOS.map((n) => (
                 <option key={n} value={n}>
-                  {n}
+                  {ETIQUETAS_NODO_CUENTA[n]}
                 </option>
               ))}
             </select>{' '}
@@ -482,7 +483,7 @@ export function MiCuenta() {
               >
                 {NODOS.map((n) => (
                   <option key={n} value={n}>
-                    {n}
+                    {ETIQUETAS_NODO_CUENTA[n]}
                   </option>
                 ))}
               </select>
