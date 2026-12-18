@@ -2449,6 +2449,19 @@ code {
   }
 }
 
+/* Hallazgo 7 (WP-0.1, rediseño ADR-094): la cabecera (.top-bar, montada en
+   todos los destinos) desbordaba el documento a 390 px — padding de 2 rem
+   por lado + gap de 2 rem + lockup fijo + CTA «Reportar» nowrap, sin
+   flex-wrap ni media query que lo aliviara. En pantallas angostas el
+   padding y el gap bajan (tokens existentes); el wordmark compacto baja
+   por clamp() en lib/DelocalSoyBrand.tsx. El CTA conserva sus 44 px. */
+@media (max-width: 560px) {
+  .top-bar {
+    gap: var(--space-4, 1rem);
+    padding: 0.75rem var(--space-4, 1rem);
+  }
+}
+
 
 /* REF-R5 (#638, épica REF #633): componentes base — DatoConFuente,
    PieDeFuente y Galería de estados. Solo tokens (REF-R2); el color nunca
