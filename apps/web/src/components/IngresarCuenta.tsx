@@ -1,26 +1,40 @@
 /**
  * DELocalSoy.AR — Ingreso transversal (F1 de la especificación de pantallas
- * faltantes). Un solo formulario «Entrar / Crear cuenta» que se abre desde
- * cualquier aviso «necesitás ingresar» y vuelve a la pantalla de origen sin
- * perder lo escrito (el componente de origen conserva su estado).
+ * faltantes). Un solo formulario «Entrar / Crear cuenta / Entrar como
+ * visitante» que se abre desde cualquier aviso «necesitás ingresar» y vuelve
+ * a la pantalla de origen sin perder lo escrito (el componente de origen
+ * conserva su estado).
  *
  * Sesión: se monta FUERA de SesionProvider (como ComercioRelayForm y
  * ConsultaAsistente), por eso NO usa useSesion(): crea su propia sesión sobre
  * lib/sesion (el token queda en CLAVE_TOKEN_SESION y el origen lo lee).
  * Reglas: ver lib/ingresoCuenta.ts (ADR-027, OP-R2, R5, OP-R1).
  * No toca App.tsx ni el alta con residencia de Reportar (CrearCuentaVecino).
+ *
+ * Modo visitante (S3/D4 ratificado por la DH 14/12: el visitante SÍ puede
+ * escribir al comercio y dejar consultas): cuenta ligera AR1 con alias
+ * público y subnodo de tránsito DECLARADO contra el vocabulario de 19 nodos
+ * (GET /api/nodos/:key/subnodos, mostrado POR NOMBRE, jamás por clave) y
+ * consentimiento granular exigido ANTES de llamar a la API (ADR-027).
  */
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { crearSesion, SesionError } from '../lib/sesion';
 import {
+  AVISO_SUBNODOS,
+  ETIQUETA_ALIAS,
+  ETIQUETA_NODO_TRANSITO,
+  ETIQUETA_SUBNODO_TRANSITO,
   mensajeErrorIngreso,
   TEXTO_BOTON_VOLVER,
   TEXTO_CONSENTIMIENTO,
+  TEXTO_CONSENTIMIENTO_VISITANTE,
   TEXTO_NOTA_CORREO,
+  TEXTO_NOTA_VISITANTE,
   TITULO_INGRESO,
   validarIngreso,
   type ModoIngreso,
 } from '../lib/ingresoCuenta';
+import { NODOS_NAV_ITEMS } from '../lib/nodosSubnodosCatalog';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -41,6 +55,13 @@ export interface PropsIngresarCuenta {
   motivo?: string;
 }
 
+/** Lugar público del vocabulario (por nombre, jamás por clave — OP-R1). */
+interface SubnodoOpcion {
+  key: string;
+  label: string;
+  type: string;
+}
+
 export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCuenta) {
   const sesion = useMemo(
     () =>
@@ -57,15 +78,50 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
   const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Modo visitante (AR1): alias público + tránsito DECLARADO (no geolocalizado).
+  const [alias, setAlias] = useState('');
+  const [nodoTransito, setNodoTransito] = useState('');
+  const [subnodos, setSubnodos] = useState<SubnodoOpcion[] | null>(null);
+  const [cargandoSubnodos, setCargandoSubnodos] = useState(false);
+  const [subnodoTransito, setSubnodoTransito] = useState('');
 
   const cambiarModo = (m: ModoIngreso) => {
     setModo(m);
     setError(null);
   };
 
+  // Vocabulario de 19 nodos: los lugares de tránsito se eligen POR NOMBRE
+  // desde la API pública; el visitante lo DECLARA (Ley 25.326 / ADR-027).
+  useEffect(() => {
+    if (modo !== 'visitante' || nodoTransito === '') {
+      setSubnodos(null);
+      setSubnodoTransito('');
+      return;
+    }
+    let vigente = true;
+    setCargandoSubnodos(true);
+    fetch('/api/nodos/' + encodeURIComponent(nodoTransito) + '/subnodos')
+      .then((res) => res.json())
+      .then((cuerpo: unknown) => {
+        if (!vigente) return;
+        const data = (cuerpo as { success?: boolean; data?: unknown }).data;
+        setSubnodos(Array.isArray(data) ? (data as SubnodoOpcion[]) : []);
+        setSubnodoTransito('');
+      })
+      .catch(() => {
+        if (vigente) setSubnodos([]);
+      })
+      .finally(() => {
+        if (vigente) setCargandoSubnodos(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [modo, nodoTransito]);
+
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    const invalido = validarIngreso({ modo, correo, clave, consentimiento });
+    const invalido = validarIngreso({ modo, correo, clave, consentimiento, alias, subnodoTransito });
     if (invalido !== null) {
       setError(invalido);
       return;
@@ -73,8 +129,14 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
     setError(null);
     setCargando(true);
     try {
-      if (modo === 'crear') await sesion.registrar(correo.trim(), clave);
-      await sesion.iniciar(correo.trim(), clave);
+      if (modo === 'visitante') {
+        // AR1: alta de la cuenta ligera y sesión inmediata con lo escrito.
+        await sesion.registrarVisitante(correo.trim(), clave, alias.trim(), subnodoTransito, consentimiento);
+        await sesion.iniciar(correo.trim(), clave);
+      } else {
+        if (modo === 'crear') await sesion.registrar(correo.trim(), clave);
+        await sesion.iniciar(correo.trim(), clave);
+      }
       onListo();
     } catch (err) {
       setError(mensajeErrorIngreso(err instanceof SesionError ? err.codigo : 'desconocido', modo));
@@ -95,8 +157,23 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
         <button type="button" aria-pressed={modo === 'crear'} onClick={() => cambiarModo('crear')}>
           Quiero crearla
         </button>
+        <button type="button" aria-pressed={modo === 'visitante'} onClick={() => cambiarModo('visitante')}>
+          Entrar como visitante
+        </button>
       </div>
       <form onSubmit={(ev) => void enviar(ev)}>
+        {modo === 'visitante' && (
+          <>
+            <label htmlFor="ingreso-alias">{ETIQUETA_ALIAS}</label>
+            <input
+              id="ingreso-alias"
+              type="text"
+              autoComplete="nickname"
+              value={alias}
+              onChange={(ev) => setAlias(ev.target.value)}
+            />
+          </>
+        )}
         <label htmlFor="ingreso-correo">Tu correo</label>
         <input
           id="ingreso-correo"
@@ -105,15 +182,54 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
           value={correo}
           onChange={(ev) => setCorreo(ev.target.value)}
         />
-        <label htmlFor="ingreso-clave">{modo === 'crear' ? 'Elegí una contraseña' : 'Tu contraseña'}</label>
+        <label htmlFor="ingreso-clave">{modo === 'entrar' ? 'Tu contraseña' : 'Elegí una contraseña'}</label>
         <input
           id="ingreso-clave"
           type="password"
-          autoComplete={modo === 'crear' ? 'new-password' : 'current-password'}
+          autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
           value={clave}
           onChange={(ev) => setClave(ev.target.value)}
         />
-        {modo === 'crear' && (
+        {modo === 'visitante' && (
+          <>
+            <label htmlFor="ingreso-nodo-transito">{ETIQUETA_NODO_TRANSITO}</label>
+            <select
+              id="ingreso-nodo-transito"
+              value={nodoTransito}
+              onChange={(ev) => setNodoTransito(ev.target.value)}
+            >
+              <option value="">Elegí un departamento</option>
+              {NODOS_NAV_ITEMS.map((n) => (
+                <option key={n.id} value={n.slug}>
+                  {n.label}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="ingreso-subnodo-transito">{ETIQUETA_SUBNODO_TRANSITO}</label>
+            <select
+              id="ingreso-subnodo-transito"
+              value={subnodoTransito}
+              onChange={(ev) => setSubnodoTransito(ev.target.value)}
+              disabled={nodoTransito === '' || cargandoSubnodos}
+            >
+              <option value="">
+                {cargandoSubnodos
+                  ? 'Un momento…'
+                  : subnodos === null
+                    ? AVISO_SUBNODOS
+                    : subnodos.length === 0
+                      ? 'No pudimos cargar los lugares: elegí el departamento otra vez'
+                      : 'Elegí un lugar'}
+              </option>
+              {(subnodos ?? []).map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+        {(modo === 'crear' || modo === 'visitante') && (
           <label className="crear-cuenta-vecino__consentimiento" htmlFor="ingreso-consentimiento">
             <input
               id="ingreso-consentimiento"
@@ -121,7 +237,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
               checked={consentimiento}
               onChange={(ev) => setConsentimiento(ev.target.checked)}
             />
-            {TEXTO_CONSENTIMIENTO}
+            {modo === 'visitante' ? TEXTO_CONSENTIMIENTO_VISITANTE : TEXTO_CONSENTIMIENTO}
           </label>
         )}
         {error && <p role="alert">{error}</p>}
@@ -130,10 +246,18 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
           className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"
           disabled={cargando}
         >
-          {cargando ? 'Un momento…' : modo === 'crear' ? 'Crear cuenta y continuar' : 'Entrar y continuar'}
+          {cargando
+            ? 'Un momento…'
+            : modo === 'crear'
+              ? 'Crear cuenta y continuar'
+              : modo === 'visitante'
+                ? 'Entrar como visitante y continuar'
+                : 'Entrar y continuar'}
         </button>
       </form>
-      <p className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CORREO}</p>
+      <p className="crear-cuenta-vecino__nota">
+        {modo === 'visitante' ? TEXTO_NOTA_VISITANTE : TEXTO_NOTA_CORREO}
+      </p>
       <button type="button" className="crear-cuenta-vecino__boton" onClick={onCancelar} disabled={cargando}>
         {TEXTO_BOTON_VOLVER}
       </button>

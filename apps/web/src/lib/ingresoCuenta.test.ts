@@ -73,3 +73,46 @@ describe('textos visibles', () => {
     }
   });
 });
+
+
+// Modo visitante (S3/D4 ratificado por la DH: el visitante SÍ puede escribir
+// al comercio y dejar consultas; cuenta ligera AR1 con alias público y
+// subnodo de tránsito declarado contra el vocabulario).
+describe('ingresoCuenta — modo visitante (F1 + S3/D4 + AR1)', () => {
+  const BASE_VIS: DatosIngreso = {
+    modo: 'visitante',
+    correo: 'visita@ejemplo.com',
+    clave: 'una-clave-larga',
+    consentimiento: true,
+    alias: 'vecinoDePaso',
+    subnodoTransito: 'sj_rawson_rawson',
+  };
+
+  it('tiene título propio', () => {
+    expect(TITULO_INGRESO.visitante).toBe('Entrar como visitante');
+  });
+
+  it('datos completos pasan (null)', () => {
+    expect(validarIngreso(BASE_VIS)).toBeNull();
+  });
+
+  it('alias corto no pasa', () => {
+    expect(validarIngreso({ ...BASE_VIS, alias: 'ab' })).toContain('alias');
+  });
+
+  it('sin subnodo de tránsito no pasa', () => {
+    expect(validarIngreso({ ...BASE_VIS, subnodoTransito: '' })).toContain('lugar');
+  });
+
+  it('sin consentimiento no pasa (ADR-027: jamás pre-marcado)', () => {
+    expect(validarIngreso({ ...BASE_VIS, consentimiento: false })).toContain('casilla');
+  });
+
+  it('correo malformado no pasa', () => {
+    expect(validarIngreso({ ...BASE_VIS, correo: 'visita@' })).toContain('correo');
+  });
+
+  it('correo vacío no pasa', () => {
+    expect(validarIngreso({ ...BASE_VIS, correo: '' })).toContain('correo y elegí');
+  });
+});
