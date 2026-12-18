@@ -118,7 +118,13 @@ export function DelocalSoyBrandLockup({
         width: isHero ? '100%' : 'auto',
       }}
     >
-      <DelocalSoyWordmark fontSize={isHero ? '1.75rem' : '1.38rem'} />
+      {/* Hallazgo 7 (WP-0.1, rediseño ADR-094): a 390 px el lockup fijo a
+          1.38rem + el padding de la cabecera desbordaban el documento. El
+          wordmark compacto ahora respira con clamp() entre 1rem y 1.38rem;
+          el hero no cambia. */}
+      <DelocalSoyWordmark
+        fontSize={isHero ? '1.75rem' : 'clamp(1rem, 4.5vw, 1.38rem)'}
+      />
       <span
         aria-hidden="true"
         style={{

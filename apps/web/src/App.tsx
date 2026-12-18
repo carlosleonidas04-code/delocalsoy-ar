@@ -1,4 +1,4 @@
-import { type FormEvent, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
@@ -722,9 +722,15 @@ export function App() {
     }
   }, []);
 
-  const activeDataSource: DataSource = useSyntheticInDemo
-    ? new SyntheticDataSource()
-    : defaultDataSource;
+  // Hallazgo 3 (WP-0.1, rediseño ADR-094): el SyntheticDataSource se creaba en
+  // cada render; la nueva identidad cambiaba las dependencias de los
+  // useCallback/useEffect que lo consumen y entraban en el bucle
+  // «Maximum update depth exceeded» con VITE_MOCK_API=1. Se memoriza por
+  // modo: una sola instancia mientras el modo sintético no cambie (regla M0).
+  const activeDataSource: DataSource = useMemo(
+    () => (useSyntheticInDemo ? new SyntheticDataSource() : defaultDataSource),
+    [useSyntheticInDemo],
+  );
 
   const cargarTerritorios = useCallback(
     async (filtroActual: FiltroActivo) => {
