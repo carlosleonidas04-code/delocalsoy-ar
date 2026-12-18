@@ -8,6 +8,7 @@ import {
   type TransporteMiCuenta,
   ETIQUETAS_NODO_CUENTA,} from './miCuenta';
 import type { UsuarioSesion } from './sesion';
+import { NODOS_NAV_ITEMS } from './nodosSubnodosCatalog';
 
 /**
  * ARTEFACTOS-ROLES AR1 (#400, épica #399): suite node SIN jsdom con
@@ -99,6 +100,21 @@ describe('miCuenta AR1 — PERFILES_CUENTA y NODOS como microcopy', () => {
       expect(ETIQUETAS_NODO_CUENTA[n].length).toBeGreaterThan(0);
       expect(ETIQUETAS_NODO_CUENTA[n].startsWith('Nodo ')).toBe(true);
     }
+  });
+
+  it('ETIQUETAS_NODO_CUENTA se deriva del catálogo de navegación, con la excepción ratificada por la DH (hallazgo 10)', () => {
+    expect(NODOS_NAV_ITEMS.length).toBe(19);
+    // Excepción ratificada por la DH (18-dic-2026): la etiqueta de cuenta de
+    // Calingasta NO toma el label del catálogo («Valle de Calingasta»).
+    const excepciones: Partial<Record<(typeof NODOS)[number], string>> = { calingasta: 'Nodo Calingasta' };
+    for (const item of NODOS_NAV_ITEMS) {
+      expect(NODOS).toContain(item.slug);
+      expect(ETIQUETAS_NODO_CUENTA[item.slug]).toBe(excepciones[item.slug] ?? `Nodo ${item.label}`);
+    }
+  });
+
+  it('excepción DH: Calingasta mantiene «Nodo Calingasta» aunque el catálogo diga «Valle de Calingasta»', () => {
+    expect(ETIQUETAS_NODO_CUENTA.calingasta).toBe('Nodo Calingasta');
   });
 });
 
