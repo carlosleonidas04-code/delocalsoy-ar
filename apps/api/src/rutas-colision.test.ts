@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import express, { Router, type Request, type Response } from 'express';
 
 // WP-0.3 del rediseño (Ola 0 — Suelo firme, ADR-094 propuesto): prueba
 // guardián de colisiones de rutas. Antecedentes REALES, ambos documentados en
@@ -8,15 +9,29 @@ import { afterAll, describe, expect, it } from 'vitest';
 //      Express entregaba solo el primero — sin error de build ni de test.
 //   2. alertasRouter montado en /api/alertas declaraba rutas con su propio
 //      prefijo /alertas: quedaban en /api/alertas/alertas (404 en producción).
-// Este test recorre TODOS los routers montados por createApp() (mismo
-// recorrido del stack que envolverRouters) y falla si:
-//   (a) dos capas declaran el mismo método + camino (una pisaría a la otra);
-//   (b) un camino final repite un segmento consecutivo (/alertas/alertas);
-//   (c) un camino final contiene '/api' más de una vez (router que declara
-//       el prefijo completo y además se monta bajo él).
-// No toca base de datos: solo inspecciona el enrutador armado (patrón
-// health.test.ts, puerto cerrado localhost:9). R15: nada se simula — las
-// rutas se leen del stack real de Express.
+//
+// MECANISMO (iteración 2, tras el hallazgo del propio CI, run #1950 del PR
+// de este paquete): intercepción del REGISTRO de rutas. Se envuelven
+// Router.prototype.use y Router.prototype.route ANTES de importar app.js —
+// la misma API pública con la que app.ts monta y declara. El primer
+// intento recorría el stack interno de Express y la introspección resultó
+// frágil en Express 4: layer.path solo se completa al despachar un request
+// (los prefijos de montaje se perdían y todo quedaba «en /») y route.stack
+// tiene UNA CAPA POR HANDLER, así que router.put('/x', validar, grabar)
+// contaba como DOS declaraciones de PUT /x y el enjambre entero aparecía
+// «duplicado». La intercepción no simula nada (R15): cada entrada del
+// registro es una llamada real de createApp(), y además es la única forma
+// de ver el ORDEN de registro, que es exactamente lo que decide quién
+// pisa a quién (Express entrega la primera capa que matchea).
+// Los prototipos y el env se restauran en afterAll (lección #949).
+//
+// El guardián falla si:
+//   (a) dos capas declaran el mismo método + camino (una pisaría a la otra;
+//       una capa .all registrada antes pisa a todas las que sigan);
+//   (b) un mismo router se monta dos veces con el mismo prefijo;
+//   (c) un camino final repite un segmento consecutivo (/alertas/alertas);
+//   (d) un camino final contiene '/api' más de una vez.
+// No toca base de datos (patrón health.test.ts: puerto cerrado localhost:9).
 
 const ENV_PREVIA: Record<string, string | undefined> = {
   DATABASE_URL: process.env.DATABASE_URL,
@@ -24,131 +39,246 @@ const ENV_PREVIA: Record<string, string | undefined> = {
 };
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 process.env.SYSTEM_MODE = 'real';
-// Restaurar el env al terminar (lección #949: sin restauración, la suite
-// siguiente construye un PrismaClient muerto).
+
+const USE_ORIGINAL = Router.prototype.use;
+const ROUTE_ORIGINAL = Router.prototype.route;
+
 afterAll(() => {
   for (const [k, v] of Object.entries(ENV_PREVIA)) {
     if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
     else process.env[k] = v;
   }
+  (Router.prototype as unknown as Record<string, unknown>).use = USE_ORIGINAL;
+  (Router.prototype as unknown as Record<string, unknown>).route = ROUTE_ORIGINAL;
 });
 
+// ---- Registro de montajes y declaraciones (antes de importar app.js) ----
+
+interface Montaje {
+  padre: object;
+  camino: string;
+  hijo: object;
+}
+interface Declaracion {
+  router: object;
+  camino: string;
+  orden: number;
+  ruta: { stack?: Array<{ method?: string }> };
+}
+
+const montajes: Montaje[] = [];
+const declaraciones: Declaracion[] = [];
+let ordenSiguiente = 0;
+
+// Identidad estable de cada router para las claves de deduplicación.
+const ids = new Map<object, number>();
+const idDe = (o: object): number => {
+  if (!ids.has(o)) ids.set(o, ids.size);
+  return ids.get(o) as number;
+};
+
+const esRouter = (x: unknown): x is { use: unknown; stack: unknown[] } =>
+  !!x &&
+  typeof (x as { use?: unknown }).use === 'function' &&
+  Array.isArray((x as { stack?: unknown[] }).stack);
+
+// app.use(...) baja a Router.prototype.use con this = app._router: los
+// montajes de la raíz quedan registrados igual que los anidados.
+(Router.prototype as unknown as Record<string, unknown>).use = function (
+  this: object,
+  ...args: unknown[]
+) {
+  const camino = typeof args[0] === 'string' ? (args[0] as string) : '/';
+  const fns = ((typeof args[0] === 'string' ? args.slice(1) : args) as unknown[]).flat(Infinity);
+  for (const fn of fns) {
+    if (esRouter(fn)) montajes.push({ padre: this, camino, hijo: fn as object });
+  }
+  return (USE_ORIGINAL as (...a: unknown[]) => unknown).apply(this, args);
+};
+
+// Toda declaración de ruta pasa por Router.prototype.route: los verbos de
+// Router y los de application (app.get/post/...) la llaman. Cada llamada
+// crea una Route nueva: dos declaraciones del mismo camino son DOS entradas.
+(Router.prototype as unknown as Record<string, unknown>).route = function (
+  this: object,
+  camino: unknown,
+) {
+  const ruta = (ROUTE_ORIGINAL as (c: unknown) => { stack?: Array<{ method?: string }> }).call(
+    this,
+    camino,
+  );
+  const caminos = Array.isArray(camino) ? (camino as unknown[]).map(String) : [String(camino)];
+  for (const c of caminos) declaraciones.push({ router: this, camino: c, orden: ordenSiguiente++, ruta });
+  return ruta;
+};
+
+// La importación DESPUÉS de la intercepción: createApp() registra todos sus
+// montajes y declaraciones a través de los prototipos envueltos.
 const { createApp } = await import('./app.js');
+
+// ---- Resolución de caminos completos sobre el árbol de montajes ----
 
 interface RutaDeclarada {
   metodo: string;
   camino: string;
+  orden: number;
 }
 
 const joinPath = (prefijo: string, camino: string): string => {
   const izq = prefijo.endsWith('/') && prefijo !== '/' ? prefijo.slice(0, -1) : prefijo;
   const der = camino.startsWith('/') ? camino : '/' + camino;
-  return izq === '/' ? der : izq + der;
+  const completo = izq === '/' ? der : izq + der;
+  // strict: false (default de Express): '/x' y '/x/' son el mismo camino;
+  // se normaliza sin barra final para que dos montajes que resuelven al
+  // mismo camino cuenten como colisión.
+  return completo !== '/' && completo.endsWith('/') ? completo.slice(0, -1) : completo;
 };
 
-/**
- * Recorrido del stack de Express (espejo del envolverRouters de app.ts):
- * capa.route → ruta terminal; capa.handle.stack → sub-router montado, con
- * capa.path como prefijo del montaje.
- */
-const rutasDeStack = (stack: unknown[], prefijo: string, salida: RutaDeclarada[]): void => {
-  for (const capa of stack ?? []) {
-    const c = capa as { route?: { path: unknown; stack?: unknown[] }; handle?: { use?: unknown; stack?: unknown[] }; path?: unknown };
-    if (c.route) {
-      const caminos = Array.isArray(c.route.path) ? c.route.path : [c.route.path];
-      for (const camino of caminos) {
-        const completo = joinPath(prefijo, String(camino));
-        for (const paso of (c.route.stack ?? []) as Array<{ method?: string }>) {
-          if (paso?.method) salida.push({ metodo: paso.method, camino: completo });
-        }
-      }
-    } else if (
-      c.handle &&
-      typeof (c.handle as { use?: unknown }).use === 'function' &&
-      Array.isArray(c.handle.stack)
-    ) {
-      const montado = typeof c.path === 'string' ? c.path : '/';
-      rutasDeStack(c.handle.stack, joinPath(prefijo, montado), salida);
-    }
+// Métodos que una Route atiende: route.stack tiene una capa por HANDLER, no
+// por método (el hallazgo del run #1950); se deduplican. Una capa .all
+// (method undefined) queda como '*': pisa a todos los métodos.
+const metodosDe = (ruta: { stack?: Array<{ method?: string }> }): string[] => {
+  const out = new Set<string>();
+  for (const paso of ruta?.stack ?? []) {
+    out.add(typeof paso?.method === 'string' ? paso.method : '*');
   }
+  return [...out];
 };
 
 const rutasDeApp = (app: unknown): RutaDeclarada[] => {
+  const raiz = (app as { _router?: object })._router;
   const salida: RutaDeclarada[] = [];
-  const raiz = (app as { _router?: { stack?: unknown[] } })._router;
-  rutasDeStack(raiz?.stack ?? [], '/', salida);
+  // router@prefijo: corta ciclos sin perder montajes del mismo router en
+  // prefijos distintos (p. ej. dos montajes legítimos en /api).
+  const visitados = new Set<string>();
+  const resolver = (routerObj: object, prefijo: string): void => {
+    for (const d of declaraciones) {
+      if (d.router === routerObj) {
+        const completo = joinPath(prefijo, d.camino);
+        for (const metodo of metodosDe(d.ruta)) {
+          salida.push({ metodo, camino: completo, orden: d.orden });
+        }
+      }
+    }
+    for (const m of montajes) {
+      if (m.padre === routerObj) {
+        const prefijoHijo = joinPath(prefijo, m.camino);
+        const clave = `${idDe(m.hijo)}@${prefijoHijo}`;
+        if (!visitados.has(clave)) {
+          visitados.add(clave);
+          resolver(m.hijo, prefijoHijo);
+        }
+      }
+    }
+  };
+  if (raiz) resolver(raiz, '/');
   return salida;
 };
+
+/** Declaraciones que pisan a otra: mismo camino, registrada ANTES, con el
+ * mismo método (o .all). Express entrega la primera; el resto queda muerto. */
+const pisadasDe = (rutas: RutaDeclarada[]): string[] => {
+  const porCamino = new Map<string, RutaDeclarada[]>();
+  for (const r of rutas) porCamino.set(r.camino, [...(porCamino.get(r.camino) ?? []), r]);
+  const pisadas = new Set<string>();
+  for (const [camino, capas] of porCamino) {
+    capas.sort((a, b) => a.orden - b.orden);
+    for (let i = 0; i < capas.length; i++) {
+      for (let j = i + 1; j < capas.length; j++) {
+        if (capas[i].metodo === '*' || capas[i].metodo === capas[j].metodo) {
+          pisadas.add(`${capas[i].metodo.toUpperCase()} ${camino}`);
+        }
+      }
+    }
+  }
+  return [...pisadas];
+};
+
+const caminosConSegmentoRepetido = (rutas: RutaDeclarada[]): string[] =>
+  [...new Set(rutas.map((r) => r.camino))].filter((camino) => {
+    const segmentos = camino.split('/').filter((s) => s.length > 0);
+    return segmentos.some((s, i) => i > 0 && s === segmentos[i - 1]);
+  });
 
 describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
   const app = createApp();
   const rutas = rutasDeApp(app);
 
-  it('el recorrido encuentra el enjambre completo de rutas (sanidad del propio guardián)', () => {
-    // Radiografía al 18-dic: 246 operaciones en 52 dominios. El conteo por
-    // método+camino debe ser del mismo orden; si esto bajara a decenas, el
-    // recorrido se rompió (y con él, la guarda).
+  it('el registro captura el enjambre completo de rutas (sanidad del propio guardián)', () => {
+    // Radiografía al 18-dic: 246 operaciones en 52 dominios. Si esto bajara
+    // a decenas, la intercepción se rompió (y con ella, la guarda).
     expect(rutas.length).toBeGreaterThan(150);
-    const caminos = new Set(rutas.map((r) => r.camino));
-    expect(caminos.size).toBeGreaterThan(150);
-    expect(rutas).toContainEqual({ metodo: 'get', camino: '/api/health' });
+    const claves = new Set(rutas.map((r) => `${r.metodo.toUpperCase()} ${r.camino}`));
+    expect(claves.size, 'pares método+camino distintos').toBeGreaterThan(150);
+    expect(
+      rutas.some((r) => r.metodo === 'get' && r.camino === '/api/health'),
+      'GET /api/health (routes/health.ts montado en /api/health)',
+    ).toBe(true);
   });
 
-  it('ninguna ruta declara el mismo método y camino dos veces (pisarse, arreglo #1000)', () => {
-    const porClave = new Map<string, string[]>();
-    for (const r of rutas) {
-      const clave = `${r.metodo.toUpperCase()} ${r.camino}`;
-      porClave.set(clave, [...(porClave.get(clave) ?? []), r.camino]);
-    }
-    const duplicadas = [...porClave.entries()].filter(([, v]) => v.length > 1);
+  it('ninguna capa pisa a otra: rutas duplicadas ni routers montados dos veces', () => {
     expect(
-      duplicadas.map(([clave]) => clave),
+      pisadasDe(rutas),
       'rutas declaradas más de una vez (Express entrega solo la primera; las demás quedan pisadas)',
+    ).toEqual([]);
+    const claveMontaje = new Map<string, number>();
+    for (const m of montajes) {
+      const clave = `${idDe(m.padre)}@${m.camino}@${idDe(m.hijo)}`;
+      claveMontaje.set(clave, (claveMontaje.get(clave) ?? 0) + 1);
+    }
+    const montadosDosVeces = [...claveMontaje.entries()]
+      .filter(([, n]) => n > 1)
+      .map(([clave]) => clave);
+    expect(
+      montadosDosVeces,
+      'routers montados dos veces con el mismo prefijo (la segunda capa queda muerta)',
     ).toEqual([]);
   });
 
   it('ningún camino final repite un segmento consecutivo (doble prefijo /api/alertas/alertas)', () => {
-    const caminos = [...new Set(rutas.map((r) => r.camino))];
-    const repetidos = caminos.filter((camino) => {
-      const segmentos = camino.split('/').filter((s) => s.length > 0);
-      return segmentos.some((s, i) => i > 0 && s === segmentos[i - 1]);
-    });
-    expect(repetidos, 'caminos con segmento repetido consecutivo (síntoma de doble prefijo)').toEqual([]);
+    expect(
+      caminosConSegmentoRepetido(rutas),
+      'caminos con segmento repetido consecutivo (síntoma de doble prefijo)',
+    ).toEqual([]);
   });
 
-  it('ningún camino final contiene "/api" más de una vez (prefijo declarado dentro de un montaje /api)', () => {
-    const caminos = [...new Set(rutas.map((r) => r.camino))];
-    const dobles = caminos.filter((camino) => camino.indexOf('/api', 1) !== -1);
-    expect(dobles, 'caminos con "/api" repetido (router que declara el prefijo completo)').toEqual([]);
+  it('ningún camino final contiene "/api" más de una vez', () => {
+    const dobles = [...new Set(rutas.map((r) => r.camino))].filter(
+      (camino) => camino.indexOf('/api', 1) !== -1,
+    );
+    expect(
+      dobles,
+      'caminos con "/api" repetido (router que declara el prefijo completo dentro de un montaje /api)',
+    ).toEqual([]);
   });
 
-  it('el detector de colisiones atrapa un caso armado a propósito (eficacia de la guarda)', async () => {
+  it('el detector atrapa un caso armado a propósito (eficacia de la guarda)', () => {
     // Acreditación de aceptación del WP-0.3: con un Express nuevo que declara
-    // DOS veces el mismo método+camino y un doble prefijo, el MISMO recorrido
-    // del guardián los encuentra. Así la guarda no puede quedar en verde por
-    // estar rota.
-    const { default: express } = await import('express');
+    // DOS veces el mismo método+camino y un doble prefijo, el MISMO
+    // mecanismo del guardián los encuentra (la guarda no puede quedar
+    // verde por rota).
     const mal = express();
-    mal.get('/demo/colision', (_req, res) => {
+    mal.get('/demo/colision', (_req: Request, res: Response) => {
       res.json({});
     });
-    mal.get('/demo/colision', (_req, res) => {
+    mal.get('/demo/colision', (_req: Request, res: Response) => {
       res.json({});
     });
-    const sub = express.Router();
-    sub.get('/alertas', (_req, res) => {
+    const sub = Router();
+    sub.get('/alertas', (_req: Request, res: Response) => {
       res.json({});
     });
     mal.use('/alertas', sub);
 
     const detectadas = rutasDeApp(mal);
-    const duplicadas = detectadas.filter((r) => r.camino === '/demo/colision');
-    expect(duplicadas.length).toBe(2); // misma declaración dos veces
-    expect(detectadas).toContainEqual({ metodo: 'get', camino: '/alertas/alertas' }); // doble prefijo
-    const repes = ['/demo/colision', '/alertas/alertas'].filter((camino) => {
-      const seg = camino.split('/').filter((s) => s.length > 0);
-      return seg.some((s, i) => i > 0 && s === seg[i - 1]);
-    });
-    expect(repes).toContain('/alertas/alertas'); // el detector de segmentos repetidos la marca
+    expect(
+      pisadasDe(detectadas),
+      'la colisión armada (GET /demo/colision declarado dos veces) queda detectada',
+    ).toContain('GET /demo/colision');
+    expect(
+      detectadas.some((r) => r.metodo === 'get' && r.camino === '/alertas/alertas'),
+      'el doble prefijo resuelve a /alertas/alertas',
+    ).toBe(true);
+    expect(caminosConSegmentoRepetido(detectadas)).toContain('/alertas/alertas');
   });
 });
