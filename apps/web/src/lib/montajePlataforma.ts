@@ -2,17 +2,37 @@
  * apps/web/src/lib/montajePlataforma.ts
  * -----------------------------------------------------------------------------
  * DELocalSoy.AR — MONTAR-2 (#445): catálogo declarativo del MONTAJE COMPLETO del
- * artefacto de la plataforma. La vista consolidadora (sección 10 de App.tsx,
- * componente MontajePlataforma) APILA todo lo acreditado en main: la superficie
- * real, los nodos federados con su montaje ratificado, los artefactos A1–A4,
- * los stages armonizados y la acreditación de compilación.
+ * artefacto de la plataforma. La vista consolidadora (componente
+ * MontajePlataforma, montado hoy solo bajo #lab en App.tsx) APILA todo lo
+ * acreditado en main: la superficie real, los nodos federados con su montaje
+ * ratificado, los artefactos A1–A4, los stages armonizados y la acreditación de
+ * compilación.
+ *
+ * Actualización al corte main @ bb885ef (2026-12-18): el catálogo había quedado
+ * en el 8-nov (hasta EV-101). Suma la franja territorial, el Atlas y la
+ * expansión a los 19 departamentos; pasa la acreditación full-stack a verified
+ * (EV-102, sellada sobre main @ da9a4f84) y declara PENDING la re-acreditación
+ * sobre el main vigente. Los conteos que cambian con cada tanda (nodos,
+ * subnodos, sellos) se LEEN del catálogo web y de la matriz reales en vez de
+ * copiarse a mano (R15: un número copiado envejece; uno leído, no).
  *
  * R15 (nada se declara sin ancla): cada bloque declara su estado epistémico y
  * su FUENTE de acreditación (EV / issue / PR). Los stages quedan marcados
- * synthetic_demo (material ilustrativo de diseño, jamás acreditado) y la
- * acreditación full-stack nace pending hasta la corrida real de la DH en
- * Codespaces (EV-102 al pegar la salida en #445).
+ * synthetic_demo (material ilustrativo de diseño, jamás acreditado) y toda
+ * re-acreditación full-stack nace pending hasta la corrida real de la DH
+ * (workflow manual acreditar-fullstack.yml, que publica su salida en #445).
  */
+
+import { MATRIZ_SELLOS_V0_2 } from './artefactoA4';
+import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
+
+/** Miles con punto (es-AR), sin depender del ICU del entorno. */
+export const miles = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Conteos LEÍDOS del catálogo web real (no copiados a mano). */
+const SUBNODOS_CON_PUNTO = SUBNODOS_NAV_CATALOG.filter((s) => s.lat != null && s.lng != null).length;
+const SUBNODOS_SIN_PUNTO = SUBNODOS_NAV_CATALOG.length - SUBNODOS_CON_PUNTO;
+const BARRIOS_GSN = SUBNODOS_NAV_CATALOG.filter((s) => s.tipoLabel.startsWith('Barrio GSN')).length;
 
 export type EstadoEpistemico =
   | 'verified'
@@ -78,7 +98,7 @@ export const CAPAS_MONTAJE: CapaInfo[] = [
   {
     capa: 'nodos',
     titulo: 'Capa 2 · Nodos federados con su montaje ratificado',
-    descripcion: 'Capital, Caucete y Valle de Iglesia: los bloques que cada nodo ensambló, con su acreditación (H1–H4: el montaje cambia de nodo, las reglas no).',
+    descripcion: 'Capital, Caucete y Valle de Iglesia en profundidad, más la expansión a los 19 departamentos: los bloques que cada nodo ensambló, con su acreditación (H1–H4: el montaje cambia de nodo, las reglas no).',
   },
   {
     capa: 'artefactos',
@@ -182,6 +202,25 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     fuente: 'main',
     ancla: 'tendencias-trimestrales',
   },
+  {
+    id: 'plataforma-franja-territorial',
+    capa: 'plataforma',
+    titulo: 'Franja territorial «San Juan ▾ › Nodo › Subnodo»',
+    detalle:
+      'Selector compacto con árbol flotante (PR #961) montado en App.tsx por orden M0 de la DH (#962, PR #977): fuera de #lab, con el nodo activo real y sincronizado con el hash #nodo/:key[/:sub] (parseo estricto, hash desconocido → null, R15). Sin ranking ni geometría puntual de personas.',
+    estado: 'verified',
+    fuente: 'EV-214 (#961 → a6e19c22) · EV-218 (#977 → e2529b2a)',
+    ancla: 'top',
+  },
+  {
+    id: 'plataforma-atlas',
+    capa: 'plataforma',
+    titulo: 'Atlas Territorial por nodo (MVP-1 #532)',
+    detalle:
+      'GET /api/atlas/:nodo compone en SOLO LECTURA superficies públicas ya acreditadas (ADR-084, ratificada por la DH el 15-nov) y AtlasTerritorialPanel (sección 6i) lo muestra con estados honestos textuales (R15) y WCAG 2.2 AA (ADR-061).',
+    estado: 'verified',
+    fuente: 'EV-113 (#532 → PR #538, fa6c7df7)',
+  },
 
   // ── Capa 2 · Nodos federados con su montaje ratificado ──────────────────────
   {
@@ -236,15 +275,15 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     id: 'caucete-subnodos',
     capa: 'nodos',
     titulo: 'Caucete — activación territorial',
-    detalle: '10 subnodos Georef/INDEC provisionales del departamento.',
+    detalle: '10 subnodos Georef/INDEC provisionales del departamento al aterrizar NC-R6 (20-oct): cifra del aterrizaje, no del vigente (ver «Catálogo web vigente»).',
     estado: 'verified',
     fuente: 'NC-R6 #145 (2026-10-20)',
   },
   {
     id: 'iglesia-subnodos',
     capa: 'nodos',
-    titulo: 'Iglesia — 52 subnodos territoriales',
-    detalle: '6 distritos + localidad + parajes/pasos con punto público BAHRA/Georef; lat/lng null (R15).',
+    titulo: 'Iglesia — subnodos territoriales (52 al aterrizar EV-040/041)',
+    detalle: 'Al aterrizar: 6 distritos + localidad + parajes/pasos con punto público BAHRA/Georef; lat/lng null (R15). Cifra del aterrizaje, no del vigente (ver «Catálogo web vigente»).',
     estado: 'verified',
     fuente: 'EV-040 (#171) · EV-041 (#177)',
   },
@@ -279,6 +318,23 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     detalle: 'VIG-005 productos/operativa, VIG-008 cooperativas y módulo vial VIG-010..014.',
     estado: 'verified',
     fuente: 'EV-045 (#174) · #240 · #377',
+  },
+  {
+    id: 'nodos-expansion-19',
+    capa: 'nodos',
+    titulo: `Expansión territorial — ${NODOS_NAV_ITEMS.length} nodos canónicos`,
+    detalle:
+      'Contratos de 3 a 19 nodos, seed idempotente de 238 entidades (77 distritos + 129 parajes + 32 barrios AMSJ) y centroides del lote 1: 64 distritos con punto oficial Georef, 5 con Wikipedia y 8 sin punto (R15: nada se inventa).',
+    estado: 'verified',
+    fuente: 'EV-219 (#1014 → 4fc2768f) · EV-220 (#1016) · EV-221 (#1017) · EV-222 (#1018)',
+  },
+  {
+    id: 'nodos-catalogo-vigente',
+    capa: 'nodos',
+    titulo: `Catálogo web vigente — ${NODOS_NAV_ITEMS.length} nodos · ${miles(SUBNODOS_NAV_CATALOG.length)} subnodos`,
+    detalle: `Conteo leído del catálogo del selector, no copiado: ${miles(SUBNODOS_CON_PUNTO)} subnodos con punto público y ${miles(SUBNODOS_SIN_PUNTO)} sin coordenada (lat/lng null, R15). ${miles(BARRIOS_GSN)} son barrios con el punto medio del directorio GEOSanJuan (fuente alternativa ratificada por la DH el 15/12/2026; provisional, ADR-036), llegados con las tandas 1–6 (PRs #1019–#1028). Están en main con la procedencia de cada punto declarada en la entrada (nota R15), pero sin fila en docs/EVIDENCIA.md (el último registro es EV-222): pending hasta que la DH las registre.`,
+    estado: 'pending',
+    fuente: 'PRs #1019–#1028 (sin fila EV) · fuente ratificada por la DH 15/12/2026',
   },
 
   // ── Capa 3 · Artefactos por rol (A1–A4) ────────────────────────────────────
@@ -331,7 +387,7 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     id: 'artefacto-a4',
     capa: 'artefactos',
     titulo: 'A4 Auditor — libro contable de sellos',
-    detalle: 'GET /api/sellos con cobertura contra la matriz (40 filas, regla 5).',
+    detalle: `GET /api/sellos con cobertura contra la matriz (regla 5): ${MATRIZ_SELLOS_V0_2.length} filas hoy, 40 al aterrizar EV-092.`,
     estado: 'verified',
     fuente: 'EV-092 (#403)',
     ancla: 'artefactos',
@@ -370,33 +426,41 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     id: 'acreditacion-evidencia',
     capa: 'acreditacion',
     titulo: 'Matriz de evidencia',
-    detalle: 'docs/EVIDENCIA.md: EV-001..EV-101 ancladas a SHA de main.',
+    detalle: 'docs/EVIDENCIA.md: registro hasta EV-222 al corte main @ bb885ef (18-dic-2026). Las tandas de barrios GSN (#1019–#1028) aún no tienen fila.',
     estado: 'verified',
     fuente: 'R4/R15 · patrón C5',
   },
   {
     id: 'acreditacion-sellos',
     capa: 'acreditacion',
-    titulo: 'Matriz de sellos (40 filas)',
-    detalle: 'docs/MATRIZ_SELLOS.md con diente en CI (regla 5, C5 #412).',
+    titulo: `Matriz de sellos (${MATRIZ_SELLOS_V0_2.length} filas)`,
+    detalle: 'docs/MATRIZ_SELLOS.md con diente en CI (regla 5, C5 #412). El conteo se lee de la matriz espejada en el front (artefactoA4), no se copia: eran 40 filas al aterrizar C5 y 46 en EV-102.',
     estado: 'verified',
     fuente: 'C5 #412 · AR4 #403',
   },
   {
     id: 'acreditacion-openapi',
     capa: 'acreditacion',
-    titulo: 'Contrato vivo OpenAPI v7.43.0 (67 paths)',
-    detalle: 'docs/api/openapi.json valida 1:1 contra las rutas montadas.',
+    titulo: 'Contrato vivo OpenAPI (v7.104.0 · 203 paths al corte)',
+    detalle: 'docs/api/openapi.json valida 1:1 contra las rutas montadas. Cifra del corte main @ bb885ef (eran v7.43.0 / 67 paths al aterrizar este bloque y v7.54.0 / 83 en EV-102): el contrato crece con cada PR de API, por eso ningún test la fija.',
     estado: 'verified',
     fuente: 'regla documental R9',
   },
   {
     id: 'acreditacion-fullstack',
     capa: 'acreditacion',
-    titulo: 'Montaje full-stack compilado (Codespaces)',
-    detalle: 'docker compose + seed (18 SQL en 1 lote con advisory lock) + api :3001 + worker (3 consumer groups) + web VITE_REAL_API=1. Corre la DH con el checklist del README; EV-102 al pegar la salida en #445.',
+    titulo: 'Montaje full-stack compilado — acreditado en EV-102',
+    detalle: 'Workflow manual acreditar-fullstack.yml (workflow_dispatch, lo dispara la DH): docker compose con PostGIS 16 + Redis 7, seed de 18 SQL en 1 lote con advisory lock, api :3001, worker (3 consumer groups) y web VITE_REAL_API=1. Run #7 (23-nov, main @ 3672da5) y runs #8/#9 (30-nov, main @ da9a4f84): SUCCESS. Vale para esos SHA; no se hereda al main vigente.',
+    estado: 'verified',
+    fuente: 'EV-102 (runs #8/#9 · main @ da9a4f84) · MONTAR-2 #445',
+  },
+  {
+    id: 'acreditacion-fullstack-vigente',
+    capa: 'acreditacion',
+    titulo: 'Re-acreditación full-stack sobre el main vigente',
+    detalle: `EV-102 selló main @ da9a4f84 (30-nov), con OpenAPI v7.54.0 / 83 paths y 46 sellos. El main vigente trae ${NODOS_NAV_ITEMS.length} nodos federados, ${MATRIZ_SELLOS_V0_2.length} sellos y un contrato mayor: la acreditación no se hereda de un SHA a otro (R15). Falta una corrida nueva del workflow manual «Acreditación full-stack (MONTAR-2 #445)», que dispara la DH desde la pestaña Actions; su salida queda en #445 y el registro EV lo hace la DH.`,
     estado: 'pending',
-    fuente: 'MONTAR-2 #445',
+    fuente: 'MONTAR-2 #445 · workflow acreditar-fullstack.yml (workflow_dispatch)',
   },
 ];
 

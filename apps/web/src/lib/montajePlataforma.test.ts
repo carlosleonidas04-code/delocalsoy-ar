@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MATRIZ_SELLOS_V0_2 } from './artefactoA4';
 import {
   ANCLAS_REALES,
   CAPAS_MONTAJE,
@@ -7,7 +8,9 @@ import {
   SUBNODOS_CAPITAL_RATIFICADOS,
   SUBNODOS_IGLESIA_DISTRITOS_RATIFICADOS,
   agruparPorCapa,
+  miles,
 } from './montajePlataforma';
+import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
 
 const VOCABULARIO_RATIFICADO = new Set<string>([
   ...SUBNODOS_CAPITAL_RATIFICADOS,
@@ -15,9 +18,11 @@ const VOCABULARIO_RATIFICADO = new Set<string>([
   'sj_iglesia_p_pismanta',
 ]);
 
+const porId = (id: string) => MONTAJE_PLATAFORMA.find((b) => b.id === id);
+
 describe('MONTAR-2 (#445): catálogo del montaje de la plataforma', () => {
-  it('declara 35 bloques con ids únicos y campos completos', () => {
-    expect(MONTAJE_PLATAFORMA).toHaveLength(35);
+  it('declara 40 bloques con ids únicos y campos completos', () => {
+    expect(MONTAJE_PLATAFORMA).toHaveLength(40);
     const ids = MONTAJE_PLATAFORMA.map((b) => b.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const b of MONTAJE_PLATAFORMA) {
@@ -81,10 +86,61 @@ describe('MONTAR-2 (#445): catálogo del montaje de la plataforma', () => {
     }
   });
 
-  it('la acreditación full-stack nace pending (R15: no se simula)', () => {
-    const fullstack = MONTAJE_PLATAFORMA.find((b) => b.id === 'acreditacion-fullstack');
-    expect(fullstack).toBeDefined();
-    expect(fullstack?.estado).toBe('pending');
+  it('el full-stack acreditado en EV-102 es verified y ancla su SHA; la re-acreditación sobre el main vigente nace pending (R15: no se hereda de un SHA a otro)', () => {
+    const acreditado = porId('acreditacion-fullstack');
+    expect(acreditado?.estado).toBe('verified');
+    expect(acreditado?.fuente).toContain('EV-102');
+    expect(acreditado?.fuente).toContain('da9a4f84');
+
+    const vigente = porId('acreditacion-fullstack-vigente');
+    expect(vigente?.estado).toBe('pending');
+    expect(vigente?.detalle).toContain('da9a4f84');
+    expect(vigente?.fuente).toContain('#445');
+  });
+
+  it('las altas de barrios GSN sin fila EV están pending, no verified (R15)', () => {
+    const catalogo = porId('nodos-catalogo-vigente');
+    expect(catalogo?.estado).toBe('pending');
+    expect(catalogo?.detalle).toContain('sin fila en docs/EVIDENCIA.md');
+    // Lo que SÍ tiene EV (EV-219..EV-222) va en su propio bloque verified.
+    const expansion = porId('nodos-expansion-19');
+    expect(expansion?.estado).toBe('verified');
+    for (const ev of ['EV-219', 'EV-220', 'EV-221', 'EV-222']) {
+      expect(expansion?.fuente).toContain(ev);
+    }
+  });
+
+  it('todo bloque verified declara un ancla de acreditación en su fuente (R15)', () => {
+    const ancla = /EV-\d{2,3}|#\d+|ADR-\d+|\bmain\b|ci\.yml|R4\/R15|\bR9\b/;
+    for (const b of MONTAJE_PLATAFORMA.filter((x) => x.estado === 'verified')) {
+      expect(b.fuente, b.id).toMatch(ancla);
+    }
+  });
+
+  it('los conteos que cambian con cada tanda se LEEN del código, no se copian', () => {
+    const conPunto = SUBNODOS_NAV_CATALOG.filter((s) => s.lat != null && s.lng != null).length;
+    const sinPunto = SUBNODOS_NAV_CATALOG.length - conPunto;
+
+    expect(porId('nodos-expansion-19')?.titulo).toContain(`${NODOS_NAV_ITEMS.length} nodos`);
+    const vigente = porId('nodos-catalogo-vigente');
+    expect(vigente?.titulo).toContain(`${NODOS_NAV_ITEMS.length} nodos`);
+    expect(vigente?.titulo).toContain(`${miles(SUBNODOS_NAV_CATALOG.length)} subnodos`);
+    expect(vigente?.detalle).toContain(`${miles(conPunto)} subnodos con punto público`);
+    expect(vigente?.detalle).toContain(`${miles(sinPunto)} sin coordenada`);
+
+    expect(porId('acreditacion-sellos')?.titulo).toContain(`${MATRIZ_SELLOS_V0_2.length} filas`);
+    expect(porId('artefacto-a4')?.detalle).toContain(`${MATRIZ_SELLOS_V0_2.length} filas`);
+    expect(porId('acreditacion-fullstack-vigente')?.detalle).toContain(
+      `${MATRIZ_SELLOS_V0_2.length} sellos`,
+    );
+  });
+
+  it('miles() separa con punto (es-AR) sin depender del ICU del entorno', () => {
+    expect(miles(0)).toBe('0');
+    expect(miles(131)).toBe('131');
+    expect(miles(1000)).toBe('1.000');
+    expect(miles(1396)).toBe('1.396');
+    expect(miles(1234567)).toBe('1.234.567');
   });
 
   it('solo cita claves o familias sj_* del vocabulario ratificado', () => {
@@ -115,7 +171,7 @@ describe('MONTAR-2 (#445): catálogo del montaje de la plataforma', () => {
     }
   });
 
-  it('agruparPorCapa reparte los 35 bloques en 5 capas no vacías', () => {
+  it('agruparPorCapa reparte los 40 bloques en 5 capas no vacías', () => {
     const grupos = agruparPorCapa(MONTAJE_PLATAFORMA);
     expect(grupos).toHaveLength(5);
     expect(grupos.map((g) => g.capa)).toEqual(CAPAS_MONTAJE.map((c) => c.capa));
