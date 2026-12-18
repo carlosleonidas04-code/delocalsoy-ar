@@ -62,8 +62,20 @@ export type NodoCuenta = (typeof NODOS)[number];
  * «Valle de Calingasta»). NODOS sigue siendo el vocabulario pinneado del
  * dominio; solo las etiquetas se derivan.
  */
+/**
+ * Excepción ratificada por la DH (18-dic-2026): Calingasta conserva
+ * «Nodo Calingasta» como etiqueta de cuenta aunque el label del catálogo
+ * sea «Valle de Calingasta».
+ */
+const EXCEPCIONES_ETIQUETA_NODO: Partial<Record<NodoCuenta, string>> = {
+  calingasta: 'Nodo Calingasta',
+};
+
 export const ETIQUETAS_NODO_CUENTA = Object.fromEntries(
-  NODOS_NAV_ITEMS.map((item): [NodoCuenta, string] => [item.slug, `Nodo ${item.label}`]),
+  NODOS_NAV_ITEMS.map((item): [NodoCuenta, string] => [
+    item.slug,
+    EXCEPCIONES_ETIQUETA_NODO[item.slug] ?? `Nodo ${item.label}`,
+  ]),
 ) as Record<NodoCuenta, string>;
 
 export type CodigoErrorMiCuenta = 'datos' | 'credenciales' | 'rol' | 'no_disponible';
