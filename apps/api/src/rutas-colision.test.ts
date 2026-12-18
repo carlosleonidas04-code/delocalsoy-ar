@@ -10,20 +10,24 @@ import express, { Router, type Request, type Response } from 'express';
 //   2. alertasRouter montado en /api/alertas declaraba rutas con su propio
 //      prefijo /alertas: quedaban en /api/alertas/alertas (404 en producción).
 //
-// MECANISMO (iteración 2, tras el hallazgo del propio CI, run #1950 del PR
-// de este paquete): intercepción del REGISTRO de rutas. Se envuelven
-// Router.prototype.use y Router.prototype.route ANTES de importar app.js —
-// la misma API pública con la que app.ts monta y declara. El primer
-// intento recorría el stack interno de Express y la introspección resultó
-// frágil en Express 4: layer.path solo se completa al despachar un request
-// (los prefijos de montaje se perdían y todo quedaba «en /») y route.stack
-// tiene UNA CAPA POR HANDLER, así que router.put('/x', validar, grabar)
-// contaba como DOS declaraciones de PUT /x y el enjambre entero aparecía
-// «duplicado». La intercepción no simula nada (R15): cada entrada del
-// registro es una llamada real de createApp(), y además es la única forma
-// de ver el ORDEN de registro, que es exactamente lo que decide quién
-// pisa a quién (Express entrega la primera capa que matchea).
-// Los prototipos y el env se restauran en afterAll (lección #949).
+// MECANISMO (iteración 3, tras dos hallazgos del propio CI de este PR,
+// runs #1950 y #1952): intercepción del REGISTRO de rutas. Se envuelven los
+// métodos use y route del Router de Express ANTES de importar app.js — la
+// misma API pública con la que app.ts monta y declara. Iteración 1: el
+// recorrido del stack interno de Express resultó frágil en Express 4:
+// layer.path solo se completa al despachar un request (los prefijos de
+// montaje se perdían) y route.stack tiene UNA CAPA POR HANDLER, así que
+// router.put('/x', validar, grabar) contaba como DOS declaraciones de
+// PUT /x y el enjambre entero aparecía «duplicado» (run #1950).
+// Iteración 2: el parche sobre Router.prototype no interceptaba nada — en
+// Express 4 las instancias heredan de la FÁBRICA, no del prototype — y la
+// sanidad dio 0 rutas (run #1952). Iteración 3: se parchea el objeto que
+// corresponda según el layout (fábrica o prototype, ver OBJETIVO).
+// La intercepción no simula nada (R15): cada entrada del registro es una
+// llamada real de createApp(), y además es la única forma de ver el ORDEN
+// de registro, que es exactamente lo que decide quién pisa a quién
+// (Express entrega la primera capa que matchea). Los métodos y el env se
+// restauran en afterAll (lección #949).
 //
 // El guardián falla si:
 //   (a) dos capas declaran el mismo método + camino (una pisaría a la otra;
@@ -40,16 +44,29 @@ const ENV_PREVIA: Record<string, string | undefined> = {
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 process.env.SYSTEM_MODE = 'real';
 
-const USE_ORIGINAL = Router.prototype.use;
-const ROUTE_ORIGINAL = Router.prototype.route;
+// Objetivo del parche (hallazgo del run #1952): en Express 4 las instancias
+// de Router heredan de la FÁBRICA (setPrototypeOf(router, proto): use y
+// route viven como propiedades del propio express.Router), NO de
+// Router.prototype — parchear Router.prototype no interceptaba nada y la
+// sanidad dio 0 rutas. En Express 5 / router 2 la fábrica es una clase y
+// los métodos viven en Router.prototype: se detecta cuál layout aplica y
+// se parchea ese, para no amarrar la guarda a una versión de Express.
+const OBJETIVO = (
+  typeof (Router as { prototype?: { use?: unknown } }).prototype?.use === 'function'
+    ? (Router as unknown as { prototype: Record<string, unknown> }).prototype
+    : (Router as unknown as Record<string, unknown>)
+) as Record<string, unknown>;
+
+const USE_ORIGINAL = OBJETIVO.use as (...a: unknown[]) => unknown;
+const ROUTE_ORIGINAL = OBJETIVO.route as (c: unknown) => { stack?: Array<{ method?: string }> };
 
 afterAll(() => {
   for (const [k, v] of Object.entries(ENV_PREVIA)) {
     if (v === undefined) delete (process.env as Record<string, string | undefined>)[k];
     else process.env[k] = v;
   }
-  (Router.prototype as unknown as Record<string, unknown>).use = USE_ORIGINAL;
-  (Router.prototype as unknown as Record<string, unknown>).route = ROUTE_ORIGINAL;
+  OBJETIVO.use = USE_ORIGINAL;
+  OBJETIVO.route = ROUTE_ORIGINAL;
 });
 
 // ---- Registro de montajes y declaraciones (antes de importar app.js) ----
@@ -82,27 +99,21 @@ const esRouter = (x: unknown): x is { use: unknown; stack: unknown[] } =>
   typeof (x as { use?: unknown }).use === 'function' &&
   Array.isArray((x as { stack?: unknown[] }).stack);
 
-// app.use(...) baja a Router.prototype.use con this = app._router: los
+// app.use(...) baja al use del router raíz con this = app._router: los
 // montajes de la raíz quedan registrados igual que los anidados.
-(Router.prototype as unknown as Record<string, unknown>).use = function (
-  this: object,
-  ...args: unknown[]
-) {
+OBJETIVO.use = function (this: object, ...args: unknown[]) {
   const camino = typeof args[0] === 'string' ? (args[0] as string) : '/';
   const fns = ((typeof args[0] === 'string' ? args.slice(1) : args) as unknown[]).flat(Infinity);
   for (const fn of fns) {
     if (esRouter(fn)) montajes.push({ padre: this, camino, hijo: fn as object });
   }
-  return (USE_ORIGINAL as (...a: unknown[]) => unknown).apply(this, args);
+  return USE_ORIGINAL.apply(this, args);
 };
 
-// Toda declaración de ruta pasa por Router.prototype.route: los verbos de
-// Router y los de application (app.get/post/...) la llaman. Cada llamada
-// crea una Route nueva: dos declaraciones del mismo camino son DOS entradas.
-(Router.prototype as unknown as Record<string, unknown>).route = function (
-  this: object,
-  camino: unknown,
-) {
+// Toda declaración de ruta pasa por route: los verbos de Router y los de
+// application (app.get/post/...) la llaman. Cada llamada crea una Route
+// nueva: dos declaraciones del mismo camino son DOS entradas.
+OBJETIVO.route = function (this: object, camino: unknown) {
   const ruta = (ROUTE_ORIGINAL as (c: unknown) => { stack?: Array<{ method?: string }> }).call(
     this,
     camino,
