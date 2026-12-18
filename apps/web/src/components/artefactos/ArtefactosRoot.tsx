@@ -58,6 +58,7 @@ import A1VecinoCiudadano from './A1VecinoCiudadano';
 import A2Comerciante from './A2Comerciante';
 import A3GestorAdmin from './A3GestorAdmin';
 import A4AuditorDatosAbiertos from './A4AuditorDatosAbiertos';
+import { useSesion } from './SesionProvider';
 import MiCuenta from './MiCuenta';
 import InstitucionPanel from './InstitucionPanel';
 
