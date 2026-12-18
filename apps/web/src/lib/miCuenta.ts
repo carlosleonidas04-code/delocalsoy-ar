@@ -23,9 +23,57 @@
 
 import type { UsuarioSesion } from './sesion';
 
-/** Vocabulario real de nodos del repo (SanJuanNodeSlugSchema). */
-export const NODOS = ['capital', 'caucete', 'iglesia'] as const;
+/**
+ * Vocabulario real de nodos del repo (SanJuanNodeSlugSchema): los 19
+ * departamentos de San Juan desde la expansión territorial #1014.
+ * Antes 3 nodos del piloto; deuda observada al mergear F1 (#1034) y
+ * saldada acá para residencia y tránsito AR1.
+ */
+export const NODOS = [
+  'capital',
+  'caucete',
+  'iglesia',
+  'albardon',
+  'angaco',
+  'calingasta',
+  'chimbas',
+  'jachal',
+  'nueve_de_julio',
+  'pocito',
+  'rawson',
+  'rivadavia',
+  'san_martin',
+  'santa_lucia',
+  'sarmiento',
+  'ullum',
+  'veinticinco_de_mayo',
+  'valle_fertil',
+  'zonda',
+] as const;
 export type NodoCuenta = (typeof NODOS)[number];
+
+/** Etiqueta pública por nodo: por nombre, jamás por clave (OP-R1). */
+export const ETIQUETAS_NODO_CUENTA: Record<NodoCuenta, string> = {
+  capital: 'Nodo Capital',
+  caucete: 'Nodo Caucete',
+  iglesia: 'Nodo Valle de Iglesia',
+  albardon: 'Nodo Albardón',
+  angaco: 'Nodo Angaco',
+  calingasta: 'Nodo Calingasta',
+  chimbas: 'Nodo Chimbas',
+  jachal: 'Nodo Jáchal',
+  nueve_de_julio: 'Nodo 9 de Julio',
+  pocito: 'Nodo Pocito',
+  rawson: 'Nodo Rawson',
+  rivadavia: 'Nodo Rivadavia',
+  san_martin: 'Nodo San Martín',
+  santa_lucia: 'Nodo Santa Lucía',
+  sarmiento: 'Nodo Sarmiento',
+  ullum: 'Nodo Ullum',
+  veinticinco_de_mayo: 'Nodo 25 de Mayo',
+  valle_fertil: 'Nodo Valle Fértil',
+  zonda: 'Nodo Zonda',
+};
 
 export type CodigoErrorMiCuenta = 'datos' | 'credenciales' | 'rol' | 'no_disponible';
 

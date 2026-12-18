@@ -31,16 +31,11 @@ import {
 } from '../../lib/sesion';
 import {
   crearClienteMiCuenta,
+  ETIQUETAS_NODO_CUENTA as ETIQUETAS_NODO,
   NODOS,
   type NodoCuenta,
   type SubnodoPublico,
 } from '../../lib/miCuenta';
-
-const ETIQUETAS_NODO: Record<NodoCuenta, string> = {
-  capital: 'Nodo Capital',
-  caucete: 'Nodo Caucete',
-  iglesia: 'Nodo Valle de Iglesia',
-};
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
