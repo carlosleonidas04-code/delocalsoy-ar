@@ -8,6 +8,7 @@ import {
   type TransporteMiCuenta,
   ETIQUETAS_NODO_CUENTA,} from './miCuenta';
 import type { UsuarioSesion } from './sesion';
+import { NODOS_NAV_ITEMS } from './nodosSubnodosCatalog';
 
 /**
  * ARTEFACTOS-ROLES AR1 (#400, épica #399): suite node SIN jsdom con
@@ -98,6 +99,14 @@ describe('miCuenta AR1 — PERFILES_CUENTA y NODOS como microcopy', () => {
     for (const n of NODOS) {
       expect(ETIQUETAS_NODO_CUENTA[n].length).toBeGreaterThan(0);
       expect(ETIQUETAS_NODO_CUENTA[n].startsWith('Nodo ')).toBe(true);
+    }
+  });
+
+  it('ETIQUETAS_NODO_CUENTA se deriva del catálogo de navegación: paridad total con NODOS_NAV_ITEMS (hallazgo 10)', () => {
+    expect(NODOS_NAV_ITEMS.length).toBe(19);
+    for (const item of NODOS_NAV_ITEMS) {
+      expect(NODOS).toContain(item.slug);
+      expect(ETIQUETAS_NODO_CUENTA[item.slug]).toBe(`Nodo ${item.label}`);
     }
   });
 });
