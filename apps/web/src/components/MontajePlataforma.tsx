@@ -64,9 +64,10 @@ export function MontajePlataforma() {
       ))}
       <p>
         <small>
-          R15: los stages son material ilustrativo de diseño (jamás acreditado) y la
-          acreditación full-stack queda pending hasta la corrida real en Codespaces con el
-          checklist del README — EV-102 al pegar la salida en #445.
+          R15: los stages son material ilustrativo de diseño (jamás acreditado). La acreditación
+          full-stack quedó registrada en EV-102 sobre el SHA de esa corrida y no se hereda al main
+          vigente: la re-acreditación está pending hasta una corrida nueva del workflow manual
+          «Acreditación full-stack (MONTAR-2 #445)», que dispara la DH.
         </small>
       </p>
     </section>
