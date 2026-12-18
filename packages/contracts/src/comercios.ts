@@ -69,11 +69,13 @@ export type ComercioAtributos = z.infer<typeof ComercioAtributosSchema>;
 
 // ─── Titularidad (reclamo verificado - sin PII en claro) ───
 
-// sin_reclamo -> reclamada -> verificada (+ desistida). El identificador
-// (expediente/cuit) se persiste SOLO como hash en el sello (Ley 25.326).
-// Solo titularidad 'verificada' habilita la edicion por el titular.
+// sin_reclamo -> reclamada -> verificada (+ desistida, + rechazada M-A:
+// la moderación rechaza el reclamo con motivo público y el ciudadano puede
+// volver a reclamar). El identificador (expediente/cuit) se persiste SOLO
+// como hash en el sello (Ley 25.326). Solo titularidad 'verificada' habilita
+// la edicion por el titular.
 export const ComercioTitularidadSchema = z.object({
-  estado: z.enum(['sin_reclamo', 'reclamada', 'verificada', 'desistida']).default('sin_reclamo'),
+  estado: z.enum(['sin_reclamo', 'reclamada', 'verificada', 'desistida', 'rechazada']).default('sin_reclamo'),
   metodo: z.enum(['expediente', 'cuit']).optional(),
   verificado_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
@@ -164,6 +166,16 @@ export const ComercioTitularidadDesistimientoSchema = z.object({
 }).strict();
 export type ComercioTitularidadDesistimiento = z.infer<typeof ComercioTitularidadDesistimientoSchema>;
 
+// M-A (Hilo B): rechazo de moderación del reclamo de titularidad (ADR-038) —
+// motivo público obligatorio (mínimo 10), anti-PII en la ruta (ADR-020 cond. 1).
+// El reclamo queda 'rechazada': el ciudadano puede volver a reclamar con otro
+// método (el guard del reclamo solo bloquea reclamada|verificada).
+export const ComercioTitularidadRechazoSchema = z.object({
+  accion: z.literal('rechazar'),
+  motivo: z.string().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)'),
+}).strict();
+export type ComercioTitularidadRechazo = z.infer<typeof ComercioTitularidadRechazoSchema>;
+
 // MK-2: titularidad pública (sin hash del reclamante, DH §7.2)
 export const ComercioTitularidadPublicaSchema = z.object({
   estado: ComercioTitularidadSchema.shape.estado,
@@ -176,6 +188,7 @@ export const COMERCIO_SELLOS_HISTORIAL = [
   'comercio.estado_cambiado',
   'comercio.titularidad_reclamada',
   'comercio.titularidad_verificada',
+  'comercio.titularidad_rechazada',
   'comercio.titularidad_desistida',
   'comercio.habilitacion_actualizada',
   'comercio.atributos_editados',
@@ -200,6 +213,13 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     type: z.literal('comercio.titularidad_verificada'),
     metodo: z.string(),
     verificado_por_hash: z.string(),
+    occurred_at: z.string(),
+  }).strict(),
+  z.object({
+    type: z.literal('comercio.titularidad_rechazada'),
+    metodo: z.string().nullable(),
+    motivo: z.string(),
+    rechazado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
   z.object({

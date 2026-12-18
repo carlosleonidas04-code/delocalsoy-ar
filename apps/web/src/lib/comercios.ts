@@ -96,6 +96,7 @@ export const ETIQUETAS_TITULARIDAD: Record<string, string> = {
   reclamada: 'Titularidad reclamada',
   verificada: 'Titularidad verificada',
   desistida: 'Reclamo desistido',
+  rechazada: 'Reclamo rechazado por moderación',
 };
 
 export function etiquetaEstadoEpistemico(estado: string): string {
@@ -286,6 +287,14 @@ export type ComercioHistorialEntrada =
     }
   | { type: 'comercio.titularidad_desistida'; metodo: string | null; occurred_at: string; sintetico: boolean }
   | {
+      type: 'comercio.titularidad_rechazada';
+      metodo: string | null;
+      motivo: string;
+      rechazado_por_hash: string;
+      occurred_at: string;
+      sintetico: boolean;
+    }
+  | {
       type: 'comercio.habilitacion_actualizada';
       estado_anterior: string;
       estado_nuevo: string;
@@ -302,6 +311,7 @@ export const ETIQUETAS_SELLO_HISTORIAL: Record<string, string> = {
   'comercio.estado_cambiado': 'Cambio de estado de la ficha',
   'comercio.titularidad_reclamada': 'Titularidad reclamada',
   'comercio.titularidad_verificada': 'Titularidad verificada',
+  'comercio.titularidad_rechazada': 'Reclamo de titularidad rechazado',
   'comercio.titularidad_desistida': 'Reclamo de titularidad desistido',
   'comercio.habilitacion_actualizada': 'Habilitación actualizada',
   'comercio.atributos_editados': 'Atributos editados por el titular',
@@ -354,6 +364,16 @@ export function normalizarComercioHistorial(payload: unknown): ComercioHistorial
           type: 'comercio.titularidad_verificada',
           metodo: comoTexto(r.metodo),
           verificado_por_hash: comoTexto(r.verificado_por_hash),
+          occurred_at,
+          sintetico: false,
+        });
+        break;
+      case 'comercio.titularidad_rechazada':
+        entradas.push({
+          type: 'comercio.titularidad_rechazada',
+          metodo: comoTextoNulo(r.metodo),
+          motivo: comoTexto(r.motivo),
+          rechazado_por_hash: comoTexto(r.rechazado_por_hash),
           occurred_at,
           sintetico: false,
         });
