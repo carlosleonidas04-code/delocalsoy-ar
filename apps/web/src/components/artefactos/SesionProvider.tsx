@@ -1,8 +1,9 @@
 /**
  * DELocalSoy.AR — Contexto de sesion de plataforma para los artefactos A1–A4
  * (ART-R0, #269, epica #268). Adaptador delgado sobre lib/sesion.ts: los
- * paneles R1+ consumen useSesion(). El montaje llega recien en ART-R5
- * (ArtefactosRoot) — este archivo NO toca App.tsx ni main.tsx.
+ * paneles R1+ consumen useSesion(). Montaje: App.tsx, por encima de los destinos
+ * #reportar/#preguntar/#mas (revisión 18-dic-2026, hallazgo 1) — antes vivía
+ * dentro de ArtefactosRoot (ART-R5). Este archivo NO se toca desde main.tsx.
  *
  * Decision DH 2026-10-29: login JWT real + degradacion honesta a synthetic.
  * ADR-040 (FE-DEUDA-01, #292): selector canonico unico VITE_MOCK_API ('1'
@@ -149,7 +150,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
 export function useSesion(): ValorSesion {
   const valor = useContext(SesionContexto);
   if (valor === null) {
-    throw new Error('useSesion requiere <SesionProvider> (montaje en ART-R5)');
+    throw new Error('useSesion requiere <SesionProvider> (montaje en App.tsx sobre los destinos)');
   }
   return valor;
 }

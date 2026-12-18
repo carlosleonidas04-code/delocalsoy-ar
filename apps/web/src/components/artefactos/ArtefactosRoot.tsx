@@ -9,6 +9,8 @@
  *
  * Composición (serie docs/artefactos/ v0.1, PR #267):
  *   <SesionProvider>              ART-R0 (#269): JWT real + degradación honesta a synthetic
+ *                                 (montado por App.tsx sobre los destinos desde la revisión
+ *                                 del 18-dic-2026, hallazgo 1 — antes vivía acá)
  *     BarraSesion                  identidad del actor: el gate por rol del contexto R0 —
  *                                 sin esta pieza nadie puede asumir el rol que la API exige
  *     <MiCuenta />                ARTEFACTOS-ROLES AR1 (#400, épica #399): perfiles de
@@ -51,12 +53,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { GestionPedidosDPV } from './GestionPedidosDPV';
 import { ETIQUETA_HERRAMIENTAS_POR_ROL, TITULO_HERRAMIENTAS_POR_ROL } from '../../lib/masIndice';
-import { SesionProvider, useSesion } from './SesionProvider';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from '../../lib/sesion';
 import A1VecinoCiudadano from './A1VecinoCiudadano';
 import A2Comerciante from './A2Comerciante';
 import A3GestorAdmin from './A3GestorAdmin';
 import A4AuditorDatosAbiertos from './A4AuditorDatosAbiertos';
+import { useSesion } from './SesionProvider';
 import MiCuenta from './MiCuenta';
 import InstitucionPanel from './InstitucionPanel';
 
@@ -186,30 +188,32 @@ function BarraSesion() {
 /* Montaje único (regla M0: App.tsx agrega 1 import + 1 mount)          */
 /* ------------------------------------------------------------------ */
 
+// Revisión Claude 18-dic (hallazgo 1): el <SesionProvider> vive ahora en App.tsx,
+// por encima de TODOS los destinos (#reportar, #preguntar, #mas) — este
+// archivo ya no envuelve: montaje único de la sesión, una sola instancia
+// por app (R15: sin provider duplicado que bifurque el estado de sesión).
 export function ArtefactosRoot() {
-  return (
-    <SesionProvider>
-      <section id="artefactos" aria-label={ETIQUETA_HERRAMIENTAS_POR_ROL}>
-        <h2>{TITULO_HERRAMIENTAS_POR_ROL}</h2>
-        <p>
-          Paneles por rol sobre las superficies reales de la API: A1 vecino/ciudadano/visitante
-          (escritura ciudadana y lectura pública), A2 comerciante y titular verificado (mercado
-          de proximidad: alta, reclamo de titularidad solo-hash, habilitación SIIC con estados
-          epistémicos e historial F-3), A3 gestor y admin (moderación con justificación pública,
-          ADR-038) y A4 auditoría y datos abiertos (el auditor no muta). La titularidad comercial
-          es estado de ficha, no rol: la plataforma es la compuerta — nada se simula.
-        </p>
-        <InstitucionPanel />
-        <BarraSesion />
-        <MiCuenta />
-        <A1VecinoCiudadano />
-        <A2Comerciante />
-        <A3GestorAdmin />
-        <GestionPedidosDPV />
-        <A4AuditorDatosAbiertos />
-      </section>
-    </SesionProvider>
-  );
+return (
+    <section id="artefactos" aria-label={ETIQUETA_HERRAMIENTAS_POR_ROL}>
+      <h2>{TITULO_HERRAMIENTAS_POR_ROL}</h2>
+      <p>
+        Paneles por rol sobre las superficies reales de la API: A1 vecino/ciudadano/visitante
+        (escritura ciudadana y lectura pública), A2 comerciante y titular verificado (mercado
+        de proximidad: alta, reclamo de titularidad solo-hash, habilitación SIIC con estados
+        epistémicos e historial F-3), A3 gestor y admin (moderación con justificación pública,
+        ADR-038) y A4 auditoría y datos abiertos (el auditor no muta). La titularidad comercial
+        es estado de ficha, no rol: la plataforma es la compuerta — nada se simula.
+      </p>
+      <InstitucionPanel />
+      <BarraSesion />
+      <MiCuenta />
+      <A1VecinoCiudadano />
+      <A2Comerciante />
+      <A3GestorAdmin />
+      <GestionPedidosDPV />
+      <A4AuditorDatosAbiertos />
+    </section>
+);
 }
 
 export default ArtefactosRoot;
