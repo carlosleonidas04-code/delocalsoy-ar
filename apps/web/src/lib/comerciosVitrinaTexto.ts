@@ -87,6 +87,7 @@ const TITULARIDAD: Record<string, string> = {
   reclamada: 'Titular reclamado, todavía sin verificar',
   verificada: 'Titular verificado',
   desistida: 'Reclamo de titular retirado',
+  rechazada: 'Reclamo de titular rechazado por moderación',
 };
 
 export function etiquetaTitularVecino(estado: string): string {

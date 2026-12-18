@@ -127,6 +127,7 @@ export const ETIQUETA_METODO: Record<MetodoReclamo, string> = {
 export function textoEstadoTitularidad(estado: string): string {
   if (estado === 'verificada') return 'Titularidad verificada';
   if (estado === 'reclamada') return 'Titularidad reclamada, todavía sin verificar';
+  if (estado === 'rechazada') return 'Titularidad rechazada por moderación';
   return 'Titularidad sin definir';
 }
 

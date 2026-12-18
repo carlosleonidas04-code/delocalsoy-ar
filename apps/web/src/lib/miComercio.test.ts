@@ -165,6 +165,7 @@ describe('formatearFecha / estado', () => {
   it('estados de titularidad en palabras', () => {
     expect(textoEstadoTitularidad('verificada')).toMatch(/verificada/i);
     expect(textoEstadoTitularidad('reclamada')).toMatch(/sin verificar/);
+    expect(textoEstadoTitularidad('rechazada')).toMatch(/rechazada por moderación/i);
     expect(textoEstadoTitularidad('')).toMatch(/sin definir/);
   });
 });
