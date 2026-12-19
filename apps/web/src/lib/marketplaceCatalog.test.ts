@@ -13,6 +13,7 @@ import {
   formatPriceArs,
   getEstadoPublicacionVisible,
   getSubnodosParaMercado,
+  matchComercioConSubnodo,
   formatCentavosArs,
   parseOptionalPriceArs,
   parsePrecioArs,
@@ -281,5 +282,44 @@ describe('Precio tolerante (diseño §4.6) — entrada como la escribe un vecino
       const texto = formatCentavosArs(c).replace('$ ', '');
       expect(parsePrecioArs(texto).centavos).toBe(c);
     }
+  });
+});
+
+describe('Conciliación catálogo ↔ base (#1044, #1051): el filtro por lugar del mercado consume matchIds', () => {
+  // Cuarta ronda del veedor (§7 ter): matchComercioConSubnodo sí se usa en runtime
+  // (filtrarComerciosMarketplace, línea 174 -> ComerciosPanel.tsx:275). El #1051 sumó las
+  // claves reales de la base a matchIds: hasta entonces, un comercio guardado con la clave real
+  // de Bella Vista, Las Flores o Villa Iglesia desaparecía al filtrar por su lugar (sus
+  // matchKeywords llevan espacios; las claves de la base usan guion bajo).
+  it.each([
+    ['Bella Vista', 'sj_iglesia_bella_vista', 'vig-distrito-bella-vista'],
+    ['Las Flores', 'sj_iglesia_las_flores', 'vig-distrito-las-flores'],
+    ['Villa Iglesia', 'sj_iglesia_villa_iglesia', 'vig-distrito-villa-iglesia'],
+  ])('un comercio guardado con la clave real de %s aparece al filtrar por su lugar', (_nombre, claveReal, filtroId) => {
+    const entrada = getSubnodosParaMercado('iglesia').find((s) => s.id === filtroId);
+    expect(entrada).toBeDefined();
+    expect(entrada!.matchIds).toContain(claveReal);
+
+    const comercio = mockComercio({ nodo_key: 'iglesia', subnodo_key: claveReal });
+    expect(matchComercioConSubnodo(comercio, filtroId)).toBe(true);
+
+    const res = filtrarComerciosMarketplace([comercio], {
+      nodoKey: 'iglesia',
+      subnodoId: filtroId,
+      categoria: 'Todos',
+      busqueda: '',
+    });
+    expect(res.map((c) => c.id)).toEqual(['com-1']);
+  });
+
+  it('sigue siendo preciso: un comercio de Las Flores no aparece al filtrar por Tudcum', () => {
+    const comercio = mockComercio({ nodo_key: 'iglesia', subnodo_key: 'sj_iglesia_las_flores' });
+    const res = filtrarComerciosMarketplace([comercio], {
+      nodoKey: 'iglesia',
+      subnodoId: 'vig-distrito-tudcum',
+      categoria: 'Todos',
+      busqueda: '',
+    });
+    expect(res).toEqual([]);
   });
 });
