@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // ADR-088 §5: CONTEOS_ESPERADOS es la fuente única de los conteos; este test
 // pinea la consistencia INTERNA del módulo para que ningún PR la rompa

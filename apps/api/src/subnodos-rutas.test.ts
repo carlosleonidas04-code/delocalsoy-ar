@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // NODO-VIG VIG-001 (NVIG-R4 #171, épica #167): subnodos territoriales del
 // Valle de Iglesia — jerarquía distrito → paraje → subparaje + localidad

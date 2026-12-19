@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // NODO-CAU R6 (activación territorial, #145, épica #137): subnodos del
 // nodo Caucete — estructura v0.1 ratificada por la DH (2026-10-20): 10

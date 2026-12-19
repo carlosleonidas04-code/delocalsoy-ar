@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): los 16 departamentos nuevos de
 // San Juan activan su base territorial: lote 1 = 77 distritos, lote 2 = 129

@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // NODO-VIG VIG-007 (NVIG-R9 #193, épica #167): demo final del showcase —
 // guion ejecutable de 13 pasos, 4 escenarios y 10 criterios con estado

@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // NODO-CAPITAL NCAP-R2 (activación territorial, #154, épica #152): subnodos
 // del nodo Capital — estructura v0.1 ratificada por la DH («RATIFICADO» en

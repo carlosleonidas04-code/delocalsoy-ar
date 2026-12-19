@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CONTEOS_ESPERADOS } from './conteos-esperados';
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 
 // NODO-VIG VIG-003 (NVIG-R3 #182, épica #167): KPIs del nodo — snapshots
 // materializados idempotentes (tabla kpi_snapshots, upsert por
