@@ -5,8 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // NODO-CAPITAL NCAP-R2 (activación territorial, #154, épica #152): subnodos
 // del nodo Capital — estructura v0.1 ratificada por la DH («RATIFICADO» en
 // #154, 2026-10-13): los 2 distritos documentados en el PEC 2025 (Centro y
-// Desamparados) como hijos directos del nodo; Ola 1 (#1044, decisión DH
-// 19-dic-2026): las 2 áreas funcionales del lote 4 NCAP-R2 con anclaje
+// Desamparados) como hijos directos del nodo; datos de la Ola 0 (#1044,
+// decisión DH 19-dic-2026; sin cambio de contrato, ronda 3 del veedor):
+// las 2 áreas funcionales del lote 4 NCAP-R2 con anclaje
 // territorial propio (Concepción y Trinidad, contrato nodoCapital.ts,
 // ratificado 2026-10-17) se siembran como distritos provisionales más
 // (seed-subnodos-capital-lote4.sql). centro_historico y
@@ -90,14 +91,16 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(centro.label).toBe('Centro');
     const desamparados = body.data.find((s: any) => s.key === 'sj_capital_desamparados');
     expect(desamparados.label).toBe('Desamparados');
-    // Ola 1 (#1044): las 2 áreas funcionales del lote 4 con el vocabulario
-    // EXACTO del contrato (SUBNODOS_CAPITAL_REGISTRO, nodoCapital.ts).
+    // Ola 0 (#1044): nombre público «Concepción»/«Trinidad» (ronda 3 del
+    // veedor: igual que «Centro»/«Desamparados» y que el catálogo web); el
+    // nombre del área funcional vive SOLO en el contrato
+    // (SUBNODOS_CAPITAL_REGISTRO, nodoCapital.ts).
     const concepcion = body.data.find((s: any) => s.key === 'sj_capital_concepcion');
     expect(concepcion, 'falta el distrito Concepción (lote 4, decisión DH 19-dic-2026)').toBeDefined();
-    expect(concepcion.label).toBe('Concepción & Pueblo Viejo');
+    expect(concepcion.label).toBe('Concepción');
     const trinidad = body.data.find((s: any) => s.key === 'sj_capital_trinidad');
     expect(trinidad, 'falta el distrito Trinidad (lote 4, decisión DH 19-dic-2026)').toBeDefined();
-    expect(trinidad.label).toBe('Trinidad & Eje Sur Ferroviario');
+    expect(trinidad.label).toBe('Trinidad');
   });
 
   it('regla de modelado #154: áreas funcionales y centralidades NO son subnodos', async () => {
