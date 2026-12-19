@@ -261,4 +261,28 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     const rawson = getSubnodosByNode('nodo-rawson-san-juan');
     expect(rawson.find((s) => s.id === 'sj_rawson_medano_de_oro')?.nombreCorto).toBe('Médano de Oro');
   });
+
+  it('conciliación catálogo-base #1044 (ronda 3 del veedor): las 9 entradas del piloto referencian la clave real de la base', () => {
+    // Ronda 3 del veedor (claude/REVISION_OLA0_PR1041_1042_1043.md §5): 11
+    // entradas del catálogo no apuntaban a ninguna clave de la base; tras el
+    // #1049 (Concepción y Trinidad sembradas) quedaban 9, que este cambio
+    // concilia agregando la clave real a matchIds. Los ids web históricos
+    // (capital-*, vig-*) y las claves *_provisional se conservan.
+    const esperados: Record<string, string> = {
+      'capital-centro-historico': 'sj_capital_centro',
+      'capital-desamparados': 'sj_capital_desamparados',
+      'vig-distrito-angualasto': 'sj_iglesia_angualasto',
+      'vig-distrito-bella-vista': 'sj_iglesia_bella_vista',
+      'vig-distrito-las-flores': 'sj_iglesia_las_flores',
+      'vig-localidad-pismanta': 'sj_iglesia_p_pismanta',
+      'vig-distrito-rodeo': 'sj_iglesia_rodeo',
+      'vig-distrito-tudcum': 'sj_iglesia_tudcum',
+      'vig-distrito-villa-iglesia': 'sj_iglesia_villa_iglesia',
+    };
+    for (const [idEntrada, claveBase] of Object.entries(esperados)) {
+      const e = SUBNODOS_NAV_CATALOG.find((s) => s.id === idEntrada);
+      expect(e, idEntrada).toBeDefined();
+      expect(e!.matchIds, idEntrada).toContain(claveBase);
+    }
+  });
 });

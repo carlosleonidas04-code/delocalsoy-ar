@@ -15,6 +15,11 @@
  * - Altas nuevas Tanda 2 (Chimbas + Pocito, 225 barrios/asentamientos/loteos,
  *   mandato DH 15/12/2026): identidad en DB (seed-subnodos-barrios-gsn-t2.sql)
  *   y punto GEOSanJuan publicado solo en catálogo con ficha citada (ADR-036).
+ * - Conciliación catálogo-base (#1044, ronda 3 del veedor): las entradas de
+ *   los lugares del piloto (Capital: Centro y Desamparados; Iglesia: 6
+ *   distritos + Pismanta) referencian TAMBIÉN la clave real de la base en
+ *   matchIds; los ids web históricos (capital-*, vig-*) y las claves
+ *   *_provisional se conservan por compatibilidad.
  */
 
 import { ALTAS_GSN_TANDA_4 } from './nodosSubnodosCatalog-t4-altas';
@@ -194,7 +199,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 15,
     coordsProtected: false,
     notaR15: 'Límite distrital provisional (ordenanza en trámite parlamentario).',
-    matchIds: ['capital-centro-historico', 'sj_capital_centro_provisional'],
+    matchIds: ['capital-centro-historico', 'sj_capital_centro_provisional', 'sj_capital_centro'],
     matchKeywords: ['centro', 'centro historico', 'eje civico'],
   },
   {
@@ -222,7 +227,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 14,
     coordsProtected: false,
     notaR15: 'Incluye doble pertenencia simbólica Capital/Rivadavia en Basílica de Desamparados.',
-    matchIds: ['capital-desamparados', 'sj_capital_desamparados_provisional'],
+    matchIds: ['capital-desamparados', 'sj_capital_desamparados_provisional', 'sj_capital_desamparados'],
     matchKeywords: ['desamparados', 'parque de mayo', 'cantoni'],
   },
   {
@@ -370,7 +375,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 11,
     coordsProtected: true,
     notaR15: 'Sitio arqueológico Pucará de Angualasto y Qhapaq Ñan resguardados (ADR-036 / Ley 25.743). Sin pin puntual público.',
-    matchIds: ['vig-distrito-angualasto'],
+    matchIds: ['vig-distrito-angualasto', 'sj_iglesia_angualasto'],
     matchKeywords: ['angualasto', 'pucara'],
   },
   {
@@ -384,7 +389,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 11,
     coordsProtected: true,
     notaR15: 'Conforme R15, este distrito mantiene georreferencia puntual en NULL hasta carga oficial verificada.',
-    matchIds: ['vig-distrito-bella-vista'],
+    matchIds: ['vig-distrito-bella-vista', 'sj_iglesia_bella_vista'],
     matchKeywords: ['bella vista'],
   },
   {
@@ -398,7 +403,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Foco sobre eje público RN 150. La Capilla de Achango mantiene su coordenada exacta resguardada (Ley 24.790).',
-    matchIds: ['vig-distrito-las-flores'],
+    matchIds: ['vig-distrito-las-flores', 'sj_iglesia_las_flores'],
     matchKeywords: ['las flores', 'achango', 'rn 150', 'jarillal'],
   },
   {
@@ -412,7 +417,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 11,
     coordsProtected: true,
     notaR15: 'Localidad termal dependiente de Iglesia; sin polígono oficial cargado todavía (R15).',
-    matchIds: ['vig-localidad-pismanta'],
+    matchIds: ['vig-localidad-pismanta', 'sj_iglesia_p_pismanta'],
     matchKeywords: ['pismanta'],
   },
   {
@@ -426,7 +431,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Foco sobre el eje público perilago Cuesta del Viento. Colola integra este distrito (no es subnodo aislado).',
-    matchIds: ['vig-distrito-rodeo'],
+    matchIds: ['vig-distrito-rodeo', 'sj_iglesia_rodeo'],
     matchKeywords: ['rodeo', 'colola', 'cuesta del viento'],
   },
   {
@@ -440,7 +445,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 11,
     coordsProtected: true,
     notaR15: 'Conforme R15, este distrito mantiene georreferencia puntual en NULL hasta carga oficial verificada.',
-    matchIds: ['vig-distrito-tudcum'],
+    matchIds: ['vig-distrito-tudcum', 'sj_iglesia_tudcum'],
     matchKeywords: ['tudcum'],
   },
   {
@@ -454,7 +459,7 @@ export const SUBNODOS_NAV_CATALOG: readonly SubnodoNavItem[] = [
     zoom: 11,
     coordsProtected: true,
     notaR15: 'Cabecera histórica con registro distrital sin pin puntual cargado todavía (R15).',
-    matchIds: ['vig-distrito-villa-iglesia'],
+    matchIds: ['vig-distrito-villa-iglesia', 'sj_iglesia_villa_iglesia'],
     matchKeywords: ['villa iglesia'],
   },
 
