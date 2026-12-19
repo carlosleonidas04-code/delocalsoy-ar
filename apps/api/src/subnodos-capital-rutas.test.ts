@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
+
 // NODO-CAPITAL NCAP-R2 (activación territorial, #154, épica #152): subnodos
 // del nodo Capital — estructura v0.1 ratificada por la DH («RATIFICADO» en
 // #154, 2026-10-13): los 2 distritos documentados en el PEC 2025 (Centro y
@@ -57,12 +59,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territorial (#154, épica #152)', () => {
-  it('GET /api/nodos/capital/subnodos — estructura ampliada: 4 distritos + 8 barrios del AMSJ + 136 altas Tanda 1 = 148', async () => {
+  it('GET /api/nodos/capital/subnodos — estructura ampliada: 4 distritos + 8 barrios del AMSJ + 136 altas Tanda 1 (total desde CONTEOS_ESPERADOS)', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(148); // 2 distritos PEC 2025 + 2 áreas funcionales lote 4 (Concepción/Trinidad, decisión DH 19-dic-2026, #1044) + 8 barrios AMSJ + 136 altas Tanda 1 (mandato DH 15/12/2026)
+    expect(body.count).toBe(CONTEOS_ESPERADOS.capital.total); // fuente única: conteos-esperados.ts (ADR-088 §5)
     const keys: string[] = body.data.map((s: any) => s.key);
     expect(keys).toContain('sj_capital_centro');
     expect(keys).toContain('sj_capital_desamparados');
@@ -74,7 +76,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=district');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(4); // 2 distritos PEC 2025 + 2 áreas funcionales del lote 4 sembradas por decisión DH (Concepción, Trinidad)
+    expect(body.count).toBe(CONTEOS_ESPERADOS.capital.distritos); // Centro/Desamparados (PEC 2025) + Concepción/Trinidad (lote 4, decisión DH)
     for (const d of body.data) {
       expect(d.nodo_key).toBe('capital');
       expect(d.type).toBe('district');
@@ -156,11 +158,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(despues).toEqual(antes);
   }, 60000);
 
-  it('sellos subnodo.creado de Capital: 148, hash idempotente, sin PII', async () => {
+  it('sellos subnodo.creado de Capital: hash idempotente, sin PII (total desde CONTEOS_ESPERADOS)', async () => {
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_' } },
     });
-    expect(sellos.length).toBe(148); // 2 distritos (NCAP-R2) + 2 áreas funcionales lote 4 (Concepción/Trinidad, DH 19-dic-2026) + 8 barrios AMSJ + 136 altas Tanda 1 con el mismo patrón de sello
+    expect(sellos.length).toBe(CONTEOS_ESPERADOS.capital.sellos); // un sello por subnodo sembrado (fuente única: conteos-esperados.ts)
     const centro: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_centro');
     expect(centro, 'falta el sello del distrito Centro').toBeDefined();
     expect(centro.payload.nodo_key).toBe('capital');
@@ -173,7 +175,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const desamparados: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_desamparados');
     expect(desamparados, 'falta el sello del distrito Desamparados').toBeDefined();
     expect(desamparados.payload.parent_key).toBeNull();
-    // Ola 1 (#1044): sellos del lote 4 con source propio para trazabilidad
+    // Datos de la Ola 0 (#1044): sellos del lote 4 con source propio para trazabilidad
     // de la decisión DH (mismas 5 claves de payload, sin PII).
     const concepcionSello: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_concepcion');
     expect(concepcionSello, 'falta el sello de Concepción (lote 4, decisión DH 19-dic-2026)').toBeDefined();
@@ -187,7 +189,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=barrio');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(144); // 8 barrios del AMSJ + 136 altas Tanda 1
+    expect(body.count).toBe(CONTEOS_ESPERADOS.capital.barrios); // 8 barrios AMSJ + 136 altas Tanda 1 (fuente única)
     for (const b of body.data) {
       expect(b.key.startsWith('sj_capital_b_'), b.key).toBe(true);
       expect(b.type, b.key).toBe('barrio');
