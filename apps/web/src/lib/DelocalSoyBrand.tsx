@@ -113,7 +113,14 @@ export function DelocalSoyBrandLockup({
         gap: isHero ? '14px' : '12px',
         padding: isHero ? '12px 16px' : '7px 12px',
         borderRadius: '12px',
-        backgroundColor: 'var(--color-bg-canvas)',
+        // WP-0.1b (rediseño, cabecera clara): placa propia del lockup. Los
+        // colores oficiales (celeste #75AADB · marfil #F5F1E8 · dorado
+        // #FFC72C) están pensados sobre fondo oscuro; sobre el canvas claro
+        // (#f4f8fc) quedaban a 1,06-2,31:1 (WCAG 1.4.3 exige 4,5:1). El
+        // token --color-bg-placa-marca se define SOLO en el tema claro
+        // (#0d3b66: 4,65 / 10,15 / 7,34); en oscuro no existe y el fallback
+        // mantiene el canvas (#0d0b08: 7,98 / 17,44 / 12,60) intacto.
+        backgroundColor: 'var(--color-bg-placa-marca, var(--color-bg-canvas))',
         border: '1.5px solid var(--color-border-strong)',
         width: isHero ? '100%' : 'auto',
       }}

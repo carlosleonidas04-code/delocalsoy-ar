@@ -177,7 +177,15 @@ export function TerritorialNavStrip({
                   cursor: 'pointer',
                   fontSize: '14px',
                   fontWeight: activeSubnodo ? 500 : 600,
-                  color: activeSubnodo ? COLORS.celeste : COLORS.texto,
+                  // WP-0.1b (rediseño, cabecera clara): la miga llevaba los
+                  // colores fijos del tema oscuro (marfil #F5F1E8 sobre el
+                  // panel claro #e6f0fa = 1,02:1). Tokens del tema: en claro
+                  // tinta #0e1b2a (15,06:1) o azul #2b6cb0 (4,70:1); en
+                  // oscuro los tokens valen exactamente los colores de la
+                  // marca (marfil / celeste), así que no cambia nada.
+                  color: activeSubnodo
+                    ? `var(--color-accent-secondary, ${COLORS.celeste})`
+                    : `var(--color-text-primary, ${COLORS.texto})`,
                 }}
               >
                 {activeNodo.label}
@@ -200,7 +208,11 @@ export function TerritorialNavStrip({
                       cursor: 'pointer',
                       fontSize: '14px',
                       fontWeight: 600,
-                      color: COLORS.dorado,
+                      // WP-0.1b: dorado fijo = 1,35:1 sobre el panel claro.
+                      // En claro el acento primario es el azul #1a5490
+                      // (6,71:1); en oscuro --color-accent-primary vale
+                      // exactamente el dorado de la marca.
+                      color: `var(--color-accent-primary, ${COLORS.dorado})`,
                     }}
                   >
                     {activeSubnodo.nombreCorto}
