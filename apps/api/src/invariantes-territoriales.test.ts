@@ -43,9 +43,12 @@ import { afterAll, describe, expect, it } from 'vitest';
 // El describe «en CI la guarda corre o el CI queda rojo» implementa
 // exactamente eso.
 //
-// NOTA de alcance: los invariantes I-1 a I-5 de la especificación del
-// slice «una sola fuente» (ADR-088) aún no están en el repo; cuando
-// aterricen, este archivo es el lugar natural para sumarlos.
+// WP-0.3b (cierre): los invariantes I-1 a I-5 de la especificación del
+// slice «una sola fuente» (ADR-088) aterrizaron en docs/rediseno/
+// ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md y corren acá abajo, verbatim
+// de su §5, contra la misma base efímera con semilla. I-6 es prueba de
+// contrato (tipos contra SubnodoTipoSchema), no SQL: le toca al slice
+// S1 en la web.
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
@@ -261,5 +264,56 @@ describe.skipIf(!dbUp || sinPrivilegioCrearBase)(
         expect(despues).not.toContain(`${tablaGuarda}.nodo_key`);
       },
     );
+
+    // ---- I-1 a I-5: slice «una sola fuente» (ADR-088, docs/rediseno/
+    // ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md §5). El SQL es verbatim de
+    // la especificación; cada consulta debe devolver 0 filas contra la
+    // base con semilla (verificación del veedor 18-dic sobre main @
+    // 295c074: las cinco dan 0 y 166 subnodos tienen parent_key, no es
+    // cero por vacío).
+    it.skipIf(!!errorMontaje)('I-1: ningún subnodo apunta a un padre inexistente', async () => {
+      const filas = (await prisma.$queryRawUnsafe(
+        `SELECT s.key FROM subnodos s
+          LEFT JOIN subnodos p ON p.key = s.parent_key
+          WHERE s.parent_key IS NOT NULL AND p.key IS NULL`,
+      )) as Array<{ key: string }>;
+      expect(filas.map((f) => f.key), 'I-1: parent_key roto').toEqual([]);
+    });
+
+    it.skipIf(!!errorMontaje)('I-2: ningún subnodo tiene al padre en otro nodo', async () => {
+      const filas = (await prisma.$queryRawUnsafe(
+        `SELECT s.key FROM subnodos s JOIN subnodos p ON p.key = s.parent_key
+          WHERE p.nodo_key <> s.nodo_key`,
+      )) as Array<{ key: string }>;
+      expect(filas.map((f) => f.key), 'I-2: padre en otro nodo').toEqual([]);
+    });
+
+    it.skipIf(!!errorMontaje)('I-3: la jerarquía de subnodos no tiene ciclos', async () => {
+      const filas = (await prisma.$queryRawUnsafe(
+        `WITH RECURSIVE up(origen, actual, path, ciclo) AS (
+           SELECT key, parent_key, ARRAY[key], false FROM subnodos WHERE parent_key IS NOT NULL
+           UNION ALL
+           SELECT up.origen, s.parent_key, up.path || s.key, s.key = ANY(up.path)
+           FROM up JOIN subnodos s ON s.key = up.actual
+           WHERE s.parent_key IS NOT NULL AND NOT up.ciclo
+         )
+         SELECT DISTINCT origen FROM up WHERE ciclo`,
+      )) as Array<{ origen: string }>;
+      expect(filas.map((f) => f.origen), 'I-3: ciclos').toEqual([]);
+    });
+
+    it.skipIf(!!errorMontaje)('I-4: ningún subnodo tiene punto incompleto', async () => {
+      const filas = (await prisma.$queryRawUnsafe(
+        `SELECT key FROM subnodos WHERE (lat IS NULL) <> (lng IS NULL)`,
+      )) as Array<{ key: string }>;
+      expect(filas.map((f) => f.key), 'I-4: punto incompleto').toEqual([]);
+    });
+
+    it.skipIf(!!errorMontaje)('I-5: ningún subnodo con punto carece de procedencia', async () => {
+      const filas = (await prisma.$queryRawUnsafe(
+        `SELECT key FROM subnodos WHERE lat IS NOT NULL AND external_source IS NULL`,
+      )) as Array<{ key: string }>;
+      expect(filas.map((f) => f.key), 'I-5: punto sin procedencia').toEqual([]);
+    });
   },
 );
