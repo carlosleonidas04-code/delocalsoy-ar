@@ -19,13 +19,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir: '../../',
-    // WP-2.4 (Ola 2, D-AR-8): dos entradas — el producto (index.html) y el
-    // laboratorio aparte (lab.html). El chunk de entrada del producto queda
-    // sin código de src/lab/ y #lab redirige a lab.html desde App.tsx.
+    // WP-2.4 (Ola 2, D-AR-8): dos entradas — el producto (index.html, con
+    // clave "index" para que el chunk de entrada se llame index-*.js, el
+    // nombre que OP-R1 (épica #724) y el presupuesto de peso del WP-2.6
+    // esperan) y el laboratorio aparte (lab.html). El chunk de entrada del
+    // producto queda sin código de src/lab/ y #lab redirige a lab.html desde
+    // App.tsx.
     build: {
       rollupOptions: {
         input: {
-          main: path.resolve(__dirname, 'index.html'),
+          index: path.resolve(__dirname, 'index.html'),
           lab: path.resolve(__dirname, 'lab.html'),
         },
       },
