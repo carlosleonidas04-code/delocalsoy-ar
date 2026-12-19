@@ -21,12 +21,13 @@
       property="og:description"
       content="DELocalSoy.AR: lo que pasa en tu lugar de San Juan, con fuente y sin rankings."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- WP-2.8 (Ola 2, arreglo de hallazgo, D-AR-6): tipografías servidas
+         desde el propio sitio (@fontsource, importadas en src/main.tsx con
+         font-display: swap). Sin preconnect ni hoja de estilos externa de
+         Google: el primer dibujo no espera a un tercero y no le manda la
+         IP de quien entra. La aceptación del paquete verifica en el build
+         que no quede ninguna referencia a los dominios de fuentes de
+         Google. -->
   </head>
   <body>
     <div id="root"></div>
