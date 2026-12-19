@@ -1,5 +1,5 @@
 // FUENTE ÚNICA de los conteos territoriales esperados de la base sembrada.
-// ADR-088 §5 («invariantes que reemplazan a los conteos fijos»,
+// ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md §5 («invariantes que reemplazan a los conteos fijos»,
 // docs/rediseno/ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md) + ronda 3 del
 // veedor (claude/REVISION_OLA0_PR1041_1042_1043.md §7 bis, 19-dic-2026): el
 // conteo de Capital 148 vivía pineado en 3 suites y la del medio
