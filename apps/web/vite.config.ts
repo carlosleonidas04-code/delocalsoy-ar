@@ -1,22 +1,3 @@
-/**
- * DELocalSoy.AR — Config del dev server web — FE-DEUDA-03 #294 + MONTAR-1 #442.
- *
- * Refactor puro (FE-DEUDA-03): la config pesada (seeds del staging, middleware de la API de
- * horizonte 3, voz en tiempo real live-ws y sus puertas) se extrajo 1:1 a
- * apps/web/dev/ — stagingSeeds.ts, stagingMiddleware.ts, geminiLiveClient.ts,
- * liveWsServer.ts, liveWsGate.ts (este último con su suite liveWsGate.test.ts).
- *
- * MONTAR-1 (#442) — modo API REAL explícito: con VITE_REAL_API=1 en el .env de la
- * raíz (envDir "../../"), el middleware de staging NO se monta y /api/* se proxya
- * a API_URL (la API Express real, p. ej. http://127.0.0.1:3001 — el web ya ocupa
- * el 3000). SIN el flag el comportamiento queda byte-idéntico al anterior:
- * staging sintético declarado (R15: explícito, jamás por defecto; ADR-028: nada
- * se abre solo porque la opción exista).
- *
- * MISMO ORDEN de montaje que el original: live-ws primero, staging después.
- * Todas las puertas #236/M29 (origin, token fail-closed, límites por IP)
- * se conservan — ver dev/liveWsGate.ts y dev/liveWsGate.test.ts.
- */
 import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -38,6 +19,20 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir: '../../',
+    // WP-2.4 (Ola 2, D-AR-8): dos entradas — el producto (index.html, con
+    // clave "index" para que el chunk de entrada se llame index-*.js, el
+    // nombre que OP-R1 (épica #724) y el presupuesto de peso del WP-2.6
+    // esperan) y el laboratorio aparte (lab.html). El chunk de entrada del
+    // producto queda sin código de src/lab/ y #lab redirige a lab.html desde
+    // App.tsx.
+    build: {
+      rollupOptions: {
+        input: {
+          index: path.resolve(__dirname, 'index.html'),
+          lab: path.resolve(__dirname, 'lab.html'),
+        },
+      },
+    },
     plugins: [
       react(),
       {
