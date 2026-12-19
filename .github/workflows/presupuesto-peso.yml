@@ -1,14 +1,17 @@
 name: presupuesto-peso
 
-# WP-2.6 (Ola 2, D-AR-9 ratificada): el chunk de entrada no pasa del tope.
-# Topes escalonados medidos con gzip -9: 380 KB ya, 300 KB sin el catálogo,
-# 220 KB con la carga diferida por pantalla y 170 KB como meta.
+# WP-2.6 (Ola 2, D-AR-9 ratificada por la DH 2026-12-19): la primera carga del
+# producto no pasa del tope. Topes escalonados medidos con gzip -9: 380 KB ya,
+# 300 KB sin el catálogo, 220 KB con la carga diferida por pantalla y 170 KB
+# como meta. La medición (el cierre estático de index.html: entrada + imports
+# estáticos) se publica como comentario del PR: el resultado queda a la vista.
 on:
   pull_request:
     branches: [main]
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   presupuesto-peso:
@@ -28,17 +31,37 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build de producción (web)
         run: pnpm --filter @delocalsoy/web build
-      - name: Presupuesto del chunk de entrada (WP-2.6)
+      - name: Presupuesto de la primera carga (WP-2.6)
         run: |
-          dist=apps/web/dist
-          chunk="$(bash .github/scripts/presupuesto-peso.sh entrada "$dist")"
-          echo "chunk de entrada: $chunk"
-          bash .github/scripts/presupuesto-peso.sh medir "$chunk" "$TOPE_KB"
+          medir() {
+            echo "=== chunks del build (30 más grandes) ==="
+            ls -S apps/web/dist/assets | head -n 30 || true
+            echo "=== presupuesto (cierre estático, gzip -9) ==="
+            bash .github/scripts/presupuesto-peso.sh presupuesto apps/web/dist "$TOPE_KB"
+          }
+          medir 2>&1 | tee presupuesto.log
+          exit "${PIPESTATUS[0]}"
+      - name: Publicar medición en el PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('presupuesto.log', 'utf8'); } catch (e) { log = '(sin presupuesto.log: ' + e.message + ')'; }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '**Medición del presupuesto de peso (WP-2.6, D-AR-9; run ' + context.runId + ', head ' + context.sha.slice(0, 7) + ')**\n\n```\n' + log + '\n```',
+            });
 
   presupuesto-peso-eficacia:
     # Aceptación del WP-2.6: el control pasa con un chunk chico y FALLA con
     # uno inflado a propósito, con el borde exacto probado (1 byte arriba del
-    # tope cae, el tope justo pasa). Casos armados, sin build.
+    # tope cae, el tope justo pasa) y con el cierre estático verificado (los
+    # import() dinámicos no cuentan, los imports estáticos en cadena sí).
+    # Casos armados, sin build.
     name: presupuesto-peso-eficacia
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -46,45 +69,61 @@ jobs:
       - uses: actions/checkout@v4
       - name: Casos armados
         run: |
-          set -u
-          s() { bash .github/scripts/presupuesto-peso.sh "$@"; }
-          tmp="$(mktemp -d)"
-          pasar=0; fallar=0
-
-          # 1) archivo chico (ceros: comprime a nada) pasa el tope.
-          head -c 5000000 /dev/zero > "$tmp/chico.js"
-          if s medir "$tmp/chico.js" 380 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 1 FALLÓ: chico debía pasar"; fallar=$((fallar+1)); fi
-
-          # 2) archivo inflado (aleatorio en base64: casi incompresible) supera 380 KB.
-          head -c 600000 /dev/urandom | base64 > "$tmp/inflado.js"
-          if s medir "$tmp/inflado.js" 380 >/dev/null 2>&1; then echo "CASO 2 FALLÓ: inflado debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-
-          # 3) el mismo inflado pasa con un tope holgado.
-          if s medir "$tmp/inflado.js" 1000 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 3 FALLÓ: inflado con tope 1000 debía pasar"; fallar=$((fallar+1)); fi
-
-          # 4) borde exacto: el tope en KB que apenas lo contiene pasa; uno menos cae.
-          bytes="$(gzip -9 -c "$tmp/inflado.js" | wc -c | tr -d ' ')"
-          tope_ok="$(( (bytes + 1023) / 1024 ))"
-          tope_mal="$(( tope_ok - 1 ))"
-          if s medir "$tmp/inflado.js" "$tope_ok" >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 4a FALLÓ: borde $tope_ok debía pasar"; fallar=$((fallar+1)); fi
-          if s medir "$tmp/inflado.js" "$tope_mal" >/dev/null 2>&1; then echo "CASO 4b FALLÓ: borde $tope_mal debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-
-          # 5) archivo inexistente: uso mal, exit 2 (no un falso ok).
-          if s medir "$tmp/no-existe.js" 380 >/dev/null 2>&1; then echo "CASO 5 FALLÓ: archivo inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-
-          # 6) entrada(): encuentra el chunk que index.html referencia.
-          mkdir -p "$tmp/dist/assets"
-          printf '<!doctype html><script type="module" crossorigin src="/assets/index-ABC123.js"></script>' > "$tmp/dist/index.html"
-          echo "// x" > "$tmp/dist/assets/index-ABC123.js"
-          ruta="$(s entrada "$tmp/dist")"
-          if [ "$ruta" = "$tmp/dist/assets/index-ABC123.js" ]; then pasar=$((pasar+1)); else echo "CASO 6 FALLÓ: entrada devolvió $ruta"; fallar=$((fallar+1)); fi
-
-          # 7) entrada() sin script de módulo: exit 2.
-          printf '<!doctype html><p>sin script</p>' > "$tmp/dist/index.html"
-          if s entrada "$tmp/dist" >/dev/null 2>&1; then echo "CASO 7 FALLÓ: sin script debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-
-          # 8) entrada() con index.html inexistente: exit 2.
-          if s entrada "$tmp/no-dist" >/dev/null 2>&1; then echo "CASO 8 FALLÓ: dist inexistente debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-
-          echo "eficacia: $pasar casos pasan, $fallar fallan (esperados: 9 pasan, 0 fallan)"
-          [ "$pasar" -eq 9 ] && [ "$fallar" -eq 0 ]
+          casos() {
+            set -u
+            s() { bash .github/scripts/presupuesto-peso.sh "$@"; }
+            tmp="$(mktemp -d)"
+            pasar=0; fallar=0
+            head -c 5000000 /dev/zero > "$tmp/chico.js"
+            if s medir "$tmp/chico.js" 380 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 1 FALLÓ: chico debía pasar"; fallar=$((fallar+1)); fi
+            head -c 600000 /dev/urandom | base64 > "$tmp/inflado.js"
+            if s medir "$tmp/inflado.js" 380 >/dev/null 2>&1; then echo "CASO 2 FALLÓ: inflado debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            if s medir "$tmp/inflado.js" 1000 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 3 FALLÓ: inflado con tope 1000 debía pasar"; fallar=$((fallar+1)); fi
+            bytes="$(gzip -9 -c "$tmp/inflado.js" | wc -c | tr -d ' ')"
+            tope_ok="$(( (bytes + 1023) / 1024 ))"
+            tope_mal="$(( tope_ok - 1 ))"
+            if s medir "$tmp/inflado.js" "$tope_ok" >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 4a FALLÓ: borde $tope_ok debía pasar"; fallar=$((fallar+1)); fi
+            if s medir "$tmp/inflado.js" "$tope_mal" >/dev/null 2>&1; then echo "CASO 4b FALLÓ: borde $tope_mal debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            if s medir "$tmp/no-existe.js" 380 >/dev/null 2>&1; then echo "CASO 5 FALLÓ: archivo inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            mkdir -p "$tmp/dist/assets"
+            printf '<!doctype html><script type="module" crossorigin src="/assets/index-ABC123.js"></script>' > "$tmp/dist/index.html"
+            echo "// x" > "$tmp/dist/assets/index-ABC123.js"
+            ruta="$(s entrada "$tmp/dist")"
+            if [ "$ruta" = "$tmp/dist/assets/index-ABC123.js" ]; then pasar=$((pasar+1)); else echo "CASO 6 FALLÓ: entrada devolvió $ruta"; fallar=$((fallar+1)); fi
+            printf '<!doctype html><p>sin script</p>' > "$tmp/dist/index.html"
+            if s entrada "$tmp/dist" >/dev/null 2>&1; then echo "CASO 7 FALLÓ: sin script debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            if s entrada "$tmp/no-dist" >/dev/null 2>&1; then echo "CASO 8 FALLÓ: dist inexistente debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            mkdir -p "$tmp/pdist/assets"
+            printf '<!doctype html><script type="module" crossorigin src="/assets/entrada-XYZ.js"></script>' > "$tmp/pdist/index.html"
+            head -c 200000 /dev/urandom | base64 > "$tmp/pdist/assets/entrada-XYZ.js"
+            if s presupuesto "$tmp/pdist" 300 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 9 FALLÓ: sin import, solo la entrada debía pasar 300"; fallar=$((fallar+1)); fi
+            head -c 200000 /dev/urandom | base64 > "$tmp/pdist/assets/compartido-XYZ.js"
+            head -c 50000 /dev/urandom | base64 > "$tmp/pdist/assets/sub-XYZ.js"
+            printf 'import{a}from"./compartido-XYZ.js";' | cat - "$tmp/pdist/assets/entrada-XYZ.js" > "$tmp/e2" && mv "$tmp/e2" "$tmp/pdist/assets/entrada-XYZ.js"
+            printf 'import*as s from"./sub-XYZ.js";' | cat - "$tmp/pdist/assets/compartido-XYZ.js" > "$tmp/c2" && mv "$tmp/c2" "$tmp/pdist/assets/compartido-XYZ.js"
+            if s presupuesto "$tmp/pdist" 300 >/dev/null 2>&1; then echo "CASO 10 FALLÓ: con la cadena de imports la suma debía superar 300"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            if s presupuesto "$tmp/pdist" 500 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 11 FALLÓ: con tope 500 la suma debía pasar"; fallar=$((fallar+1)); fi
+            if s presupuesto "$tmp/no-pdist" 380 >/dev/null 2>&1; then echo "CASO 12 FALLÓ: dist inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            mkdir -p "$tmp/rdist/assets"
+            printf '<!doctype html><script type="module" crossorigin src="/assets/e.js"></script>' > "$tmp/rdist/index.html"
+            printf 'import"./roto.js";' > "$tmp/rdist/assets/e.js"
+            if s presupuesto "$tmp/rdist" 380 >/dev/null 2>&1; then echo "CASO 13 FALLÓ: cierre roto no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            echo "eficacia: $pasar casos pasan, $fallar fallan (esperados: 14 pasan, 0 fallan)"
+            [ "$pasar" -eq 14 ] && [ "$fallar" -eq 0 ]
+          }
+          casos 2>&1 | tee eficacia.log
+          exit "${PIPESTATUS[0]}"
+      - name: Publicar eficacia en el PR
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('eficacia.log', 'utf8'); } catch (e) { log = '(sin eficacia.log: ' + e.message + ')'; }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '**🔴 Eficacia del presupuesto (WP-2.6) — algún caso cayó (run ' + context.runId + ')**\n\n```\n' + log + '\n```',
+            });
