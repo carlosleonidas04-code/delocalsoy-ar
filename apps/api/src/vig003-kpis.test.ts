@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
+
 // NODO-VIG VIG-003 (NVIG-R3 #182, épica #167): KPIs del nodo — snapshots
 // materializados idempotentes (tabla kpi_snapshots, upsert por
 // nodo_key+kpi_key) + lectura pública GET /api/nodos/:key/kpis. Set honesto
@@ -149,7 +151,7 @@ describe.skipIf(!dbUp)('KPIs del nodo VIG-003 (#182, épica #167)', () => {
     // test de iglesia (R15).
     const subnodosRes = await getJson('/api/nodos/caucete/subnodos');
     const subnodos: any[] = subnodosRes.body.data ?? [];
-    expect(subnodos.length).toBe(76);
+    expect(subnodos.length).toBe(CONTEOS_ESPERADOS.caucete.total); // fuente única: conteos-esperados.ts
 
     const map = await kpisDe('caucete');
     expect(map.get('subnodos_total')?.valor).toBe(subnodos.length);
