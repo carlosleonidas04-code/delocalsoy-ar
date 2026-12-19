@@ -5,6 +5,10 @@
 # lo que el navegador pide junto con la entrada antes de cualquier import()
 # dinámico) y falla si la suma supera el tope.
 #
+# WP-2.6b: el CSS de la primera carga (las hojas que index.html referencia
+# en <link rel="stylesheet">, que bloquean el primer dibujo) tiene su propio
+# tope medido con gzip -9.
+#
 # Con una sola entrada de Vite el cierre es solo el chunk index-*.js (la
 # medición del veedor, EV-248). Cuando el laboratorio pasa a ser una segunda
 # entrada (WP-2.4, lab.html), Rollup saca el código compartido a chunks
@@ -14,19 +18,25 @@
 # Topes escalonados (D-AR-9): 380 KB ya (que no crezca), 300 KB cuando el
 # catálogo salga del chunk, 220 KB con la carga diferida por pantalla y
 # 170 KB como meta. El tope vigente se fija con TOPE_KB (abajo) o por
-# parámetro en `presupuesto` y `medir`.
+# parámetro en `presupuesto` y `medir`. El tope del CSS (WP-2.6b) se fija
+# con TOPE_CSS_KB (abajo) o por parámetro en `presupuesto-css`.
 #
 # Uso:
 #   presupuesto-peso.sh medir <archivo> <tope_kb>        mide UN archivo y compara
 #   presupuesto-peso.sh entrada <dir_dist>               imprime la ruta del chunk de entrada
 #   presupuesto-peso.sh cierre <dir_dist>               imprime el cierre estático (una ruta por línea)
 #   presupuesto-peso.sh presupuesto <dir_dist> <tope_kb> mide la suma del cierre y compara
+#   presupuesto-peso.sh presupuesto-css <dir_dist> <tope_css_kb> mide el CSS de la primera carga
 #
 # Salidas: 0 = dentro del tope; 1 = supera el tope; 2 = uso mal o archivo faltante.
 set -euo pipefail
 
 # Tope vigente del escalonado D-AR-9 (KB, 1 KB = 1024 bytes, medido con gzip -9).
 TOPE_KB="${TOPE_KB:-380}"
+
+# Tope del CSS de la primera carga, WP-2.6b (KB, gzip -9): lo que index.html
+# referencia en <link rel="stylesheet"> bloquea el primer dibujo.
+TOPE_CSS_KB="${TOPE_CSS_KB:-20}"
 
 medir() {
   local archivo="$1" tope_kb="$2"
@@ -121,13 +131,61 @@ presupuesto() {
   comparar "$total" "$tope_bytes" "$tope_kb"
 }
 
+# Hojas de estilo de la primera carga: los <link rel="stylesheet"> de index.html.
+hojas() {
+  local dist="$1"
+  local lista href ruta
+  local html="$dist/index.html"
+  if [ ! -f "$html" ]; then
+    echo "presupuesto-peso: no existe $html (¿falló el build?)" >&2
+    exit 2
+  fi
+  lista=$(grep -oE '<link[^>]*rel="stylesheet"[^>]*href="[^"]+"' "$html" \
+    | grep -oE 'href="[^"]+"' | sed -e 's/^href="//' -e 's/"$//')
+  if [ -z "$lista" ]; then
+    echo "presupuesto-peso: index.html no referencia ninguna hoja de estilos" >&2
+    exit 2
+  fi
+  while IFS= read -r href; do
+    [ -n "$href" ] || continue
+    case "$href" in
+      /*) ruta="$dist$href" ;;
+      *) ruta="$dist/$href" ;;
+    esac
+    if [ ! -f "$ruta" ]; then
+      echo "presupuesto-peso: la hoja referenciada no existe: $ruta" >&2
+      exit 2
+    fi
+    printf '%s\n' "$ruta"
+  done <<< "$lista"
+}
+
+# Presupuesto del CSS de la primera carga (WP-2.6b): la suma con gzip -9 de
+# las hojas que index.html referencia en <link rel="stylesheet">.
+presupuesto_css() {
+  local dist="$1" tope_kb="$2"
+  local total=0 bytes f tope_bytes
+  echo "presupuesto-peso: CSS de la primera carga (hojas de index.html, gzip -9 por archivo):"
+  local lista
+  lista="$(hojas "$dist")" || exit $?
+  while IFS= read -r f; do
+    bytes=$(gzip -9 -c "$f" | wc -c | tr -d ' ')
+    total=$(( total + bytes ))
+    echo "  $(basename "$f"): ${bytes} bytes gzip -9"
+  done <<< "$lista"
+  tope_bytes=$(( tope_kb * 1024 ))
+  echo "presupuesto-peso: CSS de la primera carga = ${total} bytes con gzip -9 (tope ${tope_kb} KB = ${tope_bytes} bytes)"
+  comparar "$total" "$tope_bytes" "$tope_kb"
+}
+
 case "${1:-}" in
   medir) medir "$2" "$3" ;;
   entrada) entrada "$2" ;;
   cierre) cierre "$2" ;;
   presupuesto) presupuesto "$2" "$3" ;;
+  presupuesto-css) presupuesto_css "$2" "$3" ;;
   *)
-    echo "uso: $0 medir <archivo> <tope_kb> | entrada <dir_dist> | cierre <dir_dist> | presupuesto <dir_dist> <tope_kb>  (TOPE_KB=${TOPE_KB} por defecto)" >&2
+    echo "uso: $0 medir <archivo> <tope_kb> | entrada <dir_dist> | cierre <dir_dist> | presupuesto <dir_dist> <tope_kb> | presupuesto-css <dir_dist> <tope_css_kb>  (TOPE_KB=${TOPE_KB}, TOPE_CSS_KB=${TOPE_CSS_KB} por defecto)" >&2
     exit 2
     ;;
 esac

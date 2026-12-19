@@ -5,6 +5,8 @@ name: presupuesto-peso
 # 300 KB sin el catálogo, 220 KB con la carga diferida por pantalla y 170 KB
 # como meta. La medición (el cierre estático de index.html: entrada + imports
 # estáticos) se publica como comentario del PR: el resultado queda a la vista.
+# WP-2.6b: el CSS de la primera carga (las hojas que bloquean el primer
+# dibujo) tiene su propio tope de 20 KB con gzip -9.
 on:
   pull_request:
     branches: [main]
@@ -20,6 +22,7 @@ jobs:
     timeout-minutes: 15
     env:
       TOPE_KB: "380"
+      TOPE_CSS_KB: "20"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -38,6 +41,8 @@ jobs:
             ls -S apps/web/dist/assets | head -n 30 || true
             echo "=== presupuesto (cierre estático, gzip -9) ==="
             bash .github/scripts/presupuesto-peso.sh presupuesto apps/web/dist "$TOPE_KB"
+            echo "=== presupuesto del CSS de la primera carga (WP-2.6b, gzip -9) ==="
+            bash .github/scripts/presupuesto-peso.sh presupuesto-css apps/web/dist "$TOPE_CSS_KB"
           }
           medir 2>&1 | tee presupuesto.log
           exit "${PIPESTATUS[0]}"
@@ -61,6 +66,9 @@ jobs:
     # uno inflado a propósito, con el borde exacto probado (1 byte arriba del
     # tope cae, el tope justo pasa) y con el cierre estático verificado (los
     # import() dinámicos no cuentan, los imports estáticos en cadena sí).
+    # WP-2.6b: el tope del CSS de la primera carga se prueba igual (chico
+    # pasa, inflado cae, borde exacto, hoja inexistente, sin hojas, dist
+    # inexistente).
     # Casos armados, sin build.
     name: presupuesto-peso-eficacia
     runs-on: ubuntu-latest
@@ -108,8 +116,24 @@ jobs:
             printf '<!doctype html><script type="module" crossorigin src="/assets/e.js"></script>' > "$tmp/rdist/index.html"
             printf 'import"./roto.js";' > "$tmp/rdist/assets/e.js"
             if s presupuesto "$tmp/rdist" 380 >/dev/null 2>&1; then echo "CASO 13 FALLÓ: cierre roto no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
-            echo "eficacia: $pasar casos pasan, $fallar fallan (esperados: 14 pasan, 0 fallan)"
-            [ "$pasar" -eq 14 ] && [ "$fallar" -eq 0 ]
+            mkdir -p "$tmp/cssdist/assets"
+            echo "/* css chico */" > "$tmp/cssdist/assets/index-CSS123.css"
+            printf '<!doctype html><link rel="stylesheet" crossorigin href="/assets/index-CSS123.css">' > "$tmp/cssdist/index.html"
+            if s presupuesto-css "$tmp/cssdist" 20 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 14 FALLÓ: css chico debía pasar"; fallar=$((fallar+1)); fi
+            head -c 60000 /dev/urandom | base64 > "$tmp/cssdist/assets/index-CSS123.css"
+            if s presupuesto-css "$tmp/cssdist" 20 >/dev/null 2>&1; then echo "CASO 15 FALLÓ: css inflado debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            css_bytes="$(gzip -9 -c "$tmp/cssdist/assets/index-CSS123.css" | wc -c | tr -d ' ')"
+            css_tope_ok="$(( (css_bytes + 1023) / 1024 ))"
+            css_tope_mal="$(( css_tope_ok - 1 ))"
+            if s presupuesto-css "$tmp/cssdist" "$css_tope_ok" >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 16a FALLÓ: borde $css_tope_ok debía pasar"; fallar=$((fallar+1)); fi
+            if s presupuesto-css "$tmp/cssdist" "$css_tope_mal" >/dev/null 2>&1; then echo "CASO 16b FALLÓ: borde $css_tope_mal debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            printf '<!doctype html><link rel="stylesheet" crossorigin href="/assets/no-existe.css">' > "$tmp/cssdist/index.html"
+            if s presupuesto-css "$tmp/cssdist" 20 >/dev/null 2>&1; then echo "CASO 17 FALLÓ: hoja inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            printf '<!doctype html><p>sin hojas</p>' > "$tmp/cssdist/index.html"
+            if s presupuesto-css "$tmp/cssdist" 20 >/dev/null 2>&1; then echo "CASO 18 FALLÓ: sin hojas no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            if s presupuesto-css "$tmp/no-cssdist" 20 >/dev/null 2>&1; then echo "CASO 19 FALLÓ: dist inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+            echo "eficacia: $pasar casos pasan, $fallar fallan (esperados: 21 pasan, 0 fallan)"
+            [ "$pasar" -eq 21 ] && [ "$fallar" -eq 0 ]
           }
           casos 2>&1 | tee eficacia.log
           exit "${PIPESTATUS[0]}"
