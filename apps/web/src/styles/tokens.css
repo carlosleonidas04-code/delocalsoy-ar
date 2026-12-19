@@ -186,7 +186,10 @@
      5. TIPOGRAFÍA (Fraunces para títulos + Inter para el cuerpo + JetBrains Mono)
      ========================================================================== */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
+  /* WP-2.8 (Ola 2, arreglo de hallazgo, D-AR-6): el paquete variable de
+     @fontsource declara la familia como 'Fraunces Variable' (con el eje
+     óptico opsz 9..144 y pesos 100..900); 'Fraunces' queda de respaldo. */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-xs: 0.875rem;
