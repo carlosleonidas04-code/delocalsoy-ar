@@ -1,0 +1,107 @@
+name: guardia-docs
+
+# Guardia de documentos (Ola 0): EVIDENCIA.md es de solo agregar y la primera
+# línea de EVIDENCIA.md y de DECISIONES.md no cambia; las filas de
+# DECISIONES.md se editan al ratificar, pero no se borran. Corre en cada PR y
+# cuando cambian los labels (el bypass correccion-r9 lo aplica la DH).
+# Antecedentes: incidente del #1054 (se borró la primera línea de
+# EVIDENCIA.md en un push) y lecciones #1019 y #1024.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  guardia-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Comparar EVIDENCIA.md y DECISIONES.md contra ${{ github.base_ref }}
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          LABEL_CORRECCION: correccion-r9
+        run: |
+          set -u
+          fail=0
+          if jq -re --arg l "$LABEL_CORRECCION" '[.pull_request.labels[]?.name] | index($l) != null' "$GITHUB_EVENT_PATH" >/dev/null 2>&1; then
+            LBL=1
+          else
+            LBL=0
+          fi
+          for f in docs/EVIDENCIA.md docs/DECISIONES.md; do
+            if ! git cat-file -e "$BASE_REF:$f" 2>/dev/null; then
+              if [ -f "$f" ]; then
+                echo "ok: $f no existe en la base; nada que cuidar todavía"
+              else
+                echo "ok: $f no está ni en la base ni en el PR"
+              fi
+              continue
+            fi
+            if [ ! -f "$f" ]; then
+              echo "::error file=$f::El PR borra $f"
+              fail=1
+              continue
+            fi
+            git show "$BASE_REF:$f" > /tmp/guardia-docs-base.md
+            case "$f" in
+              *EVIDENCIA.md) modo=evidencia ;;
+              *) modo=decisiones ;;
+            esac
+            if bash .github/scripts/guardia-docs.sh /tmp/guardia-docs-base.md "$f" "$modo" "$LBL"; then
+              echo "ok: $f cumple la guardia (label de corrección: $LBL)"
+            else
+              fail=1
+            fi
+          done
+          exit $fail
+
+  guardia-docs-eficacia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Casos armados (el guardián debe atrapar las violaciones)
+        run: |
+          set -euo pipefail
+          S=".github/scripts/guardia-docs.sh"
+          T=$(mktemp -d)
+          cd "$T"
+          printf '%s\n' "# Registro de evidencia ejecutable" "" "| **EV-1** | algo | ok |" "| **EV-2** | algo | ok |" > base.md
+          # c1: solo agregar
+          { cat base.md; printf '%s\n' "| **EV-3** | nueva | ok |"; } > c1.md
+          # c2: se toca una fila existente
+          printf '%s\n' "# Registro de evidencia ejecutable" "" "| **EV-1** | CAMBIADO | ok |" "| **EV-2** | algo | ok |" > c2.md
+          # c3: cambia la primera línea
+          { printf '%s\n' "# Otro título"; tail -n +2 base.md; } > c3.md
+          # c4: se borra una fila
+          printf '%s\n' "# Registro de evidencia ejecutable" "" "| **EV-1** | algo | ok |" > c4.md
+          # c5: DECISIONES edita una fila (mismo conteo)
+          printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-001 | algo | motivo | PROPUESTA |" "| ADR-002 | algo | motivo | vigente |" > c5base.md
+          printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-001 | algo | motivo | RATIFICADA |" "| ADR-002 | algo | motivo | vigente |" > c5.md
+          # c6: DECISIONES borra una fila
+          printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-001 | algo | motivo | PROPUESTA |" > c6.md
+
+          check() {
+            desc="$1"; esperado="$2"; archivo="$3"; modo="$4"; lbl="$5"; base="${6:-base.md}"
+            if bash "$OLDPWD/$S" "$base" "$archivo" "$modo" "$lbl" > /dev/null 2>&1; then got=0; else got=1; fi
+            if [ "$got" -ne "$esperado" ]; then
+              echo "::error::Fallo de eficacia: $desc (esperaba exit $esperado, obtuve $got)"
+              exit 1
+            fi
+            echo "ok: $desc"
+          }
+          check "solo agregar pasa" 0 c1.md evidencia 0
+          check "fila existente tocada sin label falla" 1 c2.md evidencia 0
+          check "fila existente tocada con label pasa" 0 c2.md evidencia 1
+          check "primera línea cambiada falla" 1 c3.md evidencia 0
+          check "primera línea con label pasa" 0 c3.md evidencia 1
+          check "fila borrada falla siempre" 1 c4.md evidencia 0
+          check "fila borrada con label también falla" 1 c4.md evidencia 1
+          check "DECISIONES edita una fila pasa" 0 c5.md decisiones 0 c5base.md
+          check "DECISIONES borra una fila falla" 1 c6.md decisiones 0 c5base.md
+          check "DECISIONES borra una fila con label también falla" 1 c6.md decisiones 1 c5base.md
