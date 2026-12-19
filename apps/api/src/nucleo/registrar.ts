@@ -51,8 +51,12 @@ export async function registrar<T>(o: {
     evento: { id: string; type: string; hash: string; occurred_at: Date };
   };
   try {
+    // El `prisma` exportado por @delocalsoy/db es un proxy (fix #949) tipado
+    // `any`: sin la anotación, `tx` queda implícitamente `any` y el tsc
+    // estricto del build lo rechaza. La anotación también activa el chequeo
+    // real del sello contra el esquema generado (payload: InputJsonObject).
     resultado = await prisma.$transaction(
-      async (tx) => {
+      async (tx: Tx) => {
         const fila = await o.escribir(tx);
         const sello = o.sello(fila);
         avisoPII(sello);
@@ -60,7 +64,7 @@ export async function registrar<T>(o: {
         const evento = await tx.events_raw.create({
           data: {
             type: sello.tipo,
-            payload: sello.payload as object,
+            payload: sello.payload as Prisma.InputJsonObject,
             hash: sello.hash ?? hashSello(sello.tipo, ocurrido, sello.payload),
             occurred_at: ocurrido,
           },

@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Prisma } from '@delocalsoy/db';
 
 // WP-1.1 (Ola 1 — núcleo). Aceptación §2.6: pruebas contra una base efímera
 // con el patrón de invariantes-territoriales.test.ts: CREATE DATABASE →
@@ -247,12 +248,12 @@ describe.skipIf(!debeCorrer)('registrar/corregir/transicionar (WP-1.1) contra ba
 
   it('transacción interactiva: commit y rollback verificados en el entorno del CI', async () => {
     const t0 = Date.now();
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.evidencias.create({ data: { code: 'WP11-PROBE', title: 'commit' } });
     }, { timeout: 10_000 });
     const msCommit = Date.now() - t0;
     await expect(
-      prisma.$transaction(async (tx) => {
+      prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.evidencias.create({ data: { code: 'WP11-PROBE-RB', title: 'rollback' } });
         throw new Error('deshacer a propósito');
       }, { timeout: 10_000 }),

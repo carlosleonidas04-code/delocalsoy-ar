@@ -6,6 +6,7 @@
 // cualquier DATABASE_URL (p. ej., la de producción, para confirmar el pooler):
 //   pnpm --filter @delocalsoy/api exec tsx scripts/probe-transaccion.ts
 import { prisma } from '@delocalsoy/db';
+import type { Prisma } from '@delocalsoy/db';
 
 async function main(): Promise<void> {
   const dbOk = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -15,21 +16,21 @@ async function main(): Promise<void> {
   }
   const marca = Date.now();
   const t0 = Date.now();
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     await tx.evidencias.create({ data: { code: 'WP11-PROBE-' + marca, title: 'commit' } });
   }, { timeout: 10_000 });
   const msCommit = Date.now() - t0;
   const t1 = Date.now();
   let rollbackLanzo = false;
   try {
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.evidencias.create({ data: { code: 'WP11-PROBE-RB-' + marca, title: 'rollback' } });
       throw new Error('deshacer a propósito');
     }, { timeout: 10_000 });
   } catch {
     rollbackLanzo = true;
   }
-  const rbQuedo = await prisma.evidencias.count({ where: { code: 'WP11-PROBE-RB-' + marca } });
+  const rbQuedo = await prisma.evidencias.count({ where: { code: { startsWith: 'WP11-PROBE-' } } });
   const rollbackOk = rollbackLanzo && rbQuedo === 0;
   const msRollback = Date.now() - t1;
   await prisma.evidencias.deleteMany({ where: { code: { startsWith: 'WP11-PROBE-' } } });

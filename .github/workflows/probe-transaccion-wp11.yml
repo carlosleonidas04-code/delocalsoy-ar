@@ -9,6 +9,12 @@ on:
   pull_request:
     branches: [main]
 
+# Como ci.yml: sin esto el paso que comenta el PR falla con 403 (el token
+# por defecto no trae pull-requests: write).
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   probe:
     if: github.head_ref == 'vibe/ola1-wp1-1-nucleo'
