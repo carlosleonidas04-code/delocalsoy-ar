@@ -64,7 +64,7 @@ jobs:
           set -o pipefail
           pnpm --filter @delocalsoy/api exec tsx scripts/probe-transaccion.ts 2>&1 | tee probe.log
       - name: Publicar resultado en el PR
-        if: always() && github.event_name == 'pull_request'
+        if: always()
         uses: actions/github-script@v7
         with:
           script: |

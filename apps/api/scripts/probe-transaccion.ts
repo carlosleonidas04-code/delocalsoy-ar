@@ -30,7 +30,8 @@ async function main(): Promise<void> {
   } catch {
     rollbackLanzo = true;
   }
-  const rbQuedo = await prisma.evidencias.count({ where: { code: { startsWith: 'WP11-PROBE-' } } });
+  // Solo la fila del rollback: la commiteada sigue (y se limpia después).
+  const rbQuedo = await prisma.evidencias.count({ where: { code: 'WP11-PROBE-RB-' + marca } });
   const rollbackOk = rollbackLanzo && rbQuedo === 0;
   const msRollback = Date.now() - t1;
   await prisma.evidencias.deleteMany({ where: { code: { startsWith: 'WP11-PROBE-' } } });
