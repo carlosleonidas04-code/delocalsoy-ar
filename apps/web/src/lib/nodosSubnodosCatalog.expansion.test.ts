@@ -269,7 +269,7 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // concilia agregando la clave real a matchIds. Los ids web históricos
     // (capital-*, vig-*) y las claves *_provisional se conservan.
     const esperados: Record<string, string> = {
-      'capital-centro-historico': 'sj_capital_centro',
+      'capital-centro': 'sj_capital_centro',
       'capital-desamparados': 'sj_capital_desamparados',
       'vig-distrito-angualasto': 'sj_iglesia_angualasto',
       'vig-distrito-bella-vista': 'sj_iglesia_bella_vista',
