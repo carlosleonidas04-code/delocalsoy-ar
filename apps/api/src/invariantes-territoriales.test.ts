@@ -23,7 +23,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 // efímera creada por este propio test: CREATE DATABASE → CREATE EXTENSION
 // postgis (idempotente; la migración 0_init también la crea) → db:deploy
 // (las mismas migraciones versionadas que el job `test`) → db:seed (las
-// 29 semillas canónicas, mismo lote atómico de seed.mjs (28 + lote 4 Capital)) → invariantes →
+// 30 semillas canónicas, mismo lote atómico de seed.mjs (28 + lote 4 Capital +
+// corrección de labels) → invariantes →
 // DROP DATABASE. Es la «base con semilla» que exige la aceptación del
 // paquete, sin la contaminación de fixtures de otras suites (R15: nada se
 // simula; el dato contra el que se reclama es el real de las semillas).
