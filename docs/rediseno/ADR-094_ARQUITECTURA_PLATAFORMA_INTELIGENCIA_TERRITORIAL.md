@@ -1,4 +1,4 @@
-# ADR-094 (propuesto) — Arquitectura objetivo: plataforma de inteligencia territorial cívica
+# ADR-094 (A-1 ratificada; A-2 y A-3 propuestas) — Arquitectura objetivo: plataforma de inteligencia territorial cívica
 
 | | |
 |---|---|
@@ -179,7 +179,7 @@ Ratificar por iteración, empezando por la A-1. Cada decisión dice qué ratific
 
 ## 14. Fila para `docs/DECISIONES.md`
 
-| ADR-094 | Arquitectura objetivo: el lugar como expediente (qué hay, qué pasa, qué se hace, qué circula, quién lo cuida) sobre un núcleo común (unidad territorial, registro con sello, procedencia, identidad, capacidades por lugar, compuertas) y cuatro planos, con capa de inteligencia sin ranking; sin reescritura ni cambio de stack | Pedido DH 2026-12-18 + radiografía de `main @ 0ac7fd5` | PROPUESTA — sin ratificar |
+| ADR-094 | Arquitectura objetivo: el lugar como expediente (qué hay, qué pasa, qué se hace, qué circula, quién lo cuida) sobre un núcleo común (unidad territorial, registro con sello, procedencia, identidad, capacidades por lugar, compuertas) y cuatro planos, con capa de inteligencia sin ranking; sin reescritura ni cambio de stack | Pedido DH 2026-12-18 + radiografía de `main @ 0ac7fd5`; diseño completo en `docs/rediseno/` (radiografía, ADR, mapa de rutas y plan de olas) | RATIFICADA por la DH 2026-12-19 (iteración A-1: D-AR-1 a D-AR-6; A-2 y A-3 siguen PROPUESTA); conformidad técnica R12 de agent-vibe registrada en el PR de aterrizaje (#1043) |
 
 ## 15. Fuentes externas consultadas
 

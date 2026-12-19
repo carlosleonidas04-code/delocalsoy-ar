@@ -139,7 +139,7 @@ describe.skipIf(!dbUp)('Demo final del showcase VIG-007 (#193, épica #167)', ()
     // MISMO predicado, nunca hardcodeado sin fuente.
     const subnodosCapital = await prisma.subnodos.count({ where: { nodo_key: 'capital' } });
     expect(capital.subnodos).toBe(subnodosCapital);
-    expect(capital.subnodos).toBe(CONTEOS_ESPERADOS.capital.total); // fuente única: conteos-esperados.ts (ADR-088 §5)
+    expect(capital.subnodos).toBe(CONTEOS_ESPERADOS.capital.total); // fuente única: conteos-esperados.ts (ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md §5)
     expect(capital.productos_aprobados).toBe(0);
     expect(capital.kpis).toBe(0); // sin snapshots aún → 0 honesto
     expect(capital.kpis).toBe(capital.kpis_detalle.length); // consistente siempre

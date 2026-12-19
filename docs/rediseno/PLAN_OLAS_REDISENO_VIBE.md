@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. La Ola 0 puede arrancar con la ratificación de D-AR-6; de la Ola 1 en adelante hace falta la iteración A-1 del ADR-094 |
+| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054): la Ola 0 sigue hasta el 31-ene y la Ola 1 arranca después del go/no-go, salvo adelanto de la DH. Cada paquete pide su veredicto |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`. Volver a mirar `main` antes de cada paquete |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe en `agent-vibe/*`; la DH ratifica y aplica `r9-ratificado` |
@@ -42,7 +42,7 @@ Ola 2  Carcasa y mapa liviano               rutas, carga diferida, catálogo fue
 Ola 3  El lugar como expediente             expediente, señales por lugar, cierre del ciclo, feed GeoReport
   │
   ├── Ola 4  Planificación (ADR-089 a 092)   relevamiento, propuestas, respaldo, elevación
-  └── Ola 5  Economía de proximidad          19 nodos, valores locales, vitrina por lugar, recursividad
+  └── Ola 5  Economía de proximidad         19 nodos, valores locales, vitrina por lugar, recursividad
         │
 Ola 6  Inteligencia                         indicadores por escalón, asistente sobre expedientes, datos abiertos
 ```
@@ -105,12 +105,13 @@ Pide la iteración A-1 ratificada (D-AR-1 a D-AR-5).
 |---|---|
 | `registrar()` | Dentro de `prisma.$transaction`: valida anti-PII del sello, escribe la fila del dominio y el sello en `events_raw`; si el hash de idempotencia ya existe, devuelve «duplicado» (para el 409). Publica en Redis después del commit; si falla, sigue (el reconciliador repone, AUD-08) |
 | `transicionar()` | Valida la matriz de estados del dominio y la justificación pública (ADR-038, con `trim`), actualiza y sella en la misma transacción |
+| `corregir()` | Cambia un dato que ya existe (por ejemplo, el nombre público de un lugar) y sella el valor anterior, el nuevo y el motivo en la misma transacción. Hoy las semillas de corrección cambian datos sin sello (#1050; `seed-nodos-codase-alto-sierra.sql`, 19 cambios): la traza queda en git, no en la plataforma. El tipo de sello nuevo pasa por contrato (R9) |
 | `seudonimo()` y `hashIdempotencia()` | Reproducen **exactamente** los formatos que ya usa cada dominio (hay variantes, completas y truncadas); las pruebas existentes lo verifican |
 | `agregadoK()` | Devuelve la cifra o `insuficiente_datos` por debajo del mínimo de 5 (ADR-069) |
 | `cobertura()` | Arma «N de M» con el escalón |
 
 - **Mandato:** servidor, sin rutas nuevas.
-- **Aceptación:** pruebas unitarias de cada función, incluidos el duplicado, el fallo del sello (no queda fila) y el fallo de Redis (la respuesta igual sale).
+- **Aceptación:** pruebas unitarias de cada función, incluidos el duplicado, el fallo del sello (no queda fila), el fallo de Redis (la respuesta igual sale) y la corrección con el valor anterior sellado.
 
 ### WP-1.2 Migración piloto al núcleo
 - **Toca:** `routes/reportes.ts`, `routes/comercios.ts`, `routes/activos.ts`.
@@ -180,7 +181,7 @@ Pide la iteración A-1 ratificada (D-AR-1 a D-AR-5).
 | **Ola 5 — Economía de proximidad** | | | |
 | WP-5.1 | Alta de comercios en los 19 nodos, si D-AR-12 lo decide | Contrato | Alta en cualquier nodo |
 | WP-5.2 | Atributos de valor local declarados | Contrato, migración y frontend | Estado «declarado» visible |
-| WP-5.3 | Vitrina por lugar y `#/mercado` | Frontend | Sin orden por métrica |
+| WP-5.3 | Vitrina por lugar y `#/mercado`: el filtro por lugar usa la clave y la jerarquía de la unidad territorial (WP-3.1), no palabras sueltas, y la tarjeta muestra el nombre público que da la API | Frontend | Sin orden por métrica. Línea de base del 19-dic (revisión, §7 ter): 344 pares lugar-entrada que dependen de una palabra suelta, 43 lugares que ningún filtro alcanza y tarjetas con «Zona Sj …» |
 | WP-5.4 | Oferta local declarada en señales y propuestas, y registro de oportunidad cuando no hay | Contrato y frontend | Orden alfabético, sin recomendación |
 | WP-5.5 | Lecturas de circuito corto por lugar | Servidor y frontend | Siempre «N de M» |
 | WP-5.6 | Capacidades sociales por lugar (M2 a M6) con mandato, y primeras pantallas de solo lectura (plan #964) | Contrato y frontend | Inactivo por defecto, declarado en pantalla |
@@ -213,8 +214,8 @@ Pide la iteración A-1 ratificada (D-AR-1 a D-AR-5).
 
 ## 7. Cómo sigue el proceso iterativo
 
-1. **Iteración A-1:** la DH ratifica D-AR-1 a D-AR-6 (o las ajusta).
-2. **Ola 0:** Vibe toma WP-0.1 a WP-0.4 desde el domingo 20-dic.
+1. **Iteración A-1:** ratificada el 19-dic-2026 (#1054), con un agregado en la D-AR-6: la Ola 0 también admite cargas de datos con directiva de la DH y sin contrato nuevo.
+2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.2 está parcial (#1045: falta la medición con Lighthouse); el WP-0.5, opcional, sin hacer.
 3. **Iteración A-2:** Claude detalla las olas 1 y 2 (firmas exactas del núcleo, tabla de rutas en código, presupuesto con la medición de WP-0.2) y la DH ratifica D-AR-7 a D-AR-11.
 4. **Iteración A-3:** economía, entorno y documentación (D-AR-12 a D-AR-15).
 5. **Después del go/no-go:** Ola 1 y siguientes, un paquete por PR.
