@@ -64,7 +64,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(CONTEOS_ESPERADOS.capital.total); // fuente única: conteos-esperados.ts (ADR-088 §5)
+    expect(body.count).toBe(CONTEOS_ESPERADOS.capital.total); // fuente única: conteos-esperados.ts (ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md §5)
     const keys: string[] = body.data.map((s: any) => s.key);
     expect(keys).toContain('sj_capital_centro');
     expect(keys).toContain('sj_capital_desamparados');

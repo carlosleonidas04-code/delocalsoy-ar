@@ -168,7 +168,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(badType.status).toBe(400);
   });
 
-  it('las estructuras de Iglesia y Capital quedan intactas (conteos desde la fuente única, ADR-088 §5)', async () => {
+  it('las estructuras de Iglesia y Capital quedan intactas (conteos desde la fuente única, ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md §5)', async () => {
     const iglesia = await fetch(base + '/api/nodos/iglesia/subnodos');
     const bodyIglesia: any = await iglesia.json();
     expect(bodyIglesia.count).toBe(CONTEOS_ESPERADOS.iglesia.total); // fuente única: conteos-esperados.ts
