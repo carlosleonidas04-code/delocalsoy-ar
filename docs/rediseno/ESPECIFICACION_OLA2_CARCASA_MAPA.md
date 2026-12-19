@@ -7,6 +7,7 @@
 | Base | `main @ 255f10b`: lectura del código, build de producción y Lighthouse en el entorno del veedor |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
 | Regla de ventana | Hasta el go/no-go del 31-ene no se montan pantallas nuevas (plan #964). La Ola 2 se parte en dos: lo que no cambia lo que ve la persona puede ir antes; lo que toca pantallas, rutas o el mapa de la alfa va después |
+| Pantallas (regla del 19-dic) | Cada paquete con cambio visible trae su ficha de pantalla antes de montarse. Las de esta ola están pendientes: lista en `INVENTARIO_PANTALLAS_PRE_OLA3.md` §7 B |
 
 ## 1. Qué hay hoy
 
@@ -84,11 +85,11 @@ export function resolverRuta(hash: string): { ruta: Ruta; parametros: Record<str
 | `#demo` | demo | ninguno |
 
 - Una sola escucha de `hashchange`; `ComerciosPanel` y `PatrimonioPublicoPanel` reciben el id por parámetro en lugar de leer el hash.
-- Aceptación: una prueba recorre la tabla y comprueba que cada hash de hoy abre la misma pantalla; el recorrido de las tareas de la alfa sale igual.
+- Aceptación: una prueba recorre la tabla y comprueba que cada hash de hoy abre la misma pantalla, y que `#nodo/:clave/:sub` abre siempre el Mapa (hoy, desde un enlace, abre Inicio: H-2 del inventario de pantallas, que corrige el WP-0.6); el recorrido de las tareas de la alfa sale igual.
 
 **WP-2.2 Carga diferida por pantalla.**
 - Primero `ArtefactosRoot` (con A1 a A4) y la exportación a Drive; después el resto de las pantallas, por plano.
-- Mientras carga, un texto llano («Cargando…»), nunca una pantalla vacía.
+- Mientras carga, un texto llano («Cargando…»), nunca una pantalla vacía. El límite de espera va dentro del área de contenido: la cabecera y la barra quedan a la vista. Hoy el único límite está en la raíz y no muestra nada (H-1 del inventario).
 - Aceptación: `App.tsx` por debajo de 300 líneas; el chunk de entrada dentro del tope del WP-2.6.
 
 **WP-2.3a Catálogo en un chunk diferido.**
@@ -98,7 +99,7 @@ export function resolverRuta(hash: string): { ruta: Ruta; parametros: Record<str
 **WP-2.5 Mapa con Argenmap por defecto.**
 - Teselas del IGN sin clave; Google Maps queda como opción; la biblioteca (Leaflet o MapLibre) se elige con medición en una EV.
 - Va después del 31-ene porque Reportar usa el mapa (tarea 2 de la alfa).
-- Aceptación: el mapa anda sin clave; la alternativa textual sigue paginada; elegir un punto público al reportar funciona igual.
+- Aceptación: el mapa anda sin clave; la alternativa textual queda paginada por lugar (corrección del 19-dic: hoy no está paginada, `TerritoriosMap.tsx` lista todo; paginarla es un cambio visible y lleva ficha); elegir un punto público al reportar funciona igual.
 
 ### Bloqueados
 

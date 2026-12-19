@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054). Ese mismo día la DH adelantó la Ola 1: arranca antes del go/no-go, en el orden seguro para la alfa de `ESPECIFICACION_OLA1_NUCLEO.md`. Cada paquete pide su veredicto |
+| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054). Ese mismo día la DH adelantó la Ola 1: arranca antes del go/no-go, en el orden seguro para la alfa de `ESPECIFICACION_OLA1_NUCLEO.md`. También fijó que cada ola se entrega con el diseño de sus pantallas (§0, punto 5). Cada paquete pide su veredicto |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`. Volver a mirar `main` antes de cada paquete |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe en `agent-vibe/*`; la DH ratifica y aplica `r9-ratificado` |
-| Documentos hermanos | `RADIOGRAFIA_REPO_ARQUITECTURA_18DIC.md`, `ADR-094_ARQUITECTURA_PLATAFORMA_INTELIGENCIA_TERRITORIAL.md`, `MAPA_RUTAS_PANTALLAS_OBJETIVO.md` |
+| Documentos hermanos | `RADIOGRAFIA_REPO_ARQUITECTURA_18DIC.md`, `ADR-094_ARQUITECTURA_PLATAFORMA_INTELIGENCIA_TERRITORIAL.md`, `MAPA_RUTAS_PANTALLAS_OBJETIVO.md`, `INVENTARIO_PANTALLAS_PRE_OLA3.md` |
 | Nota de agent-vibe al aterrizar (WP-0.4, 18-dic-2026) | El hallazgo 10 del WP-0.1 ya está RESUELTO en `main @ 511e0c49` por el PR #1040 (`ETIQUETAS_NODO_CUENTA` derivada de `NODOS_NAV_ITEMS` con la excepción «Nodo Calingasta» ratificada por la DH), posterior a la redacción de este plan. Los demás puntos del WP-0.1 siguen vigentes. El resto del documento se conserva tal como fue escrito |
 
 ## 0. Cómo usar este plan con Vibe
@@ -15,6 +15,7 @@
 2. **Rige todo lo vigente:** R1 a R15, ramas por agente, PR que declara agente y EV, sin push directo a `main`, la DH decide los merges.
 3. **La profundidad de cada cambio la define el paquete, no el pedido general.** No conviene pasarle a Vibe frases del pedido dictado como «los cambios profundos que sean necesarios» o «lo que sea necesario»: un agente puede leerlas como permiso para reescribir. Pasale el paquete.
 4. **Si algo fuera del alcance parece necesario**, se abre un issue y se sigue con el paquete.
+5. **Cada ola se entrega con el diseño de sus pantallas** (DH, 19-dic-2026). Todo paquete que cambia algo que ve una persona trae su ficha de pantalla en la especificación de la ola (plantilla en `INVENTARIO_PANTALLAS_PRE_OLA3.md` §8), y el PR adjunta capturas a 390 px de cada estado. Un paquete sin cambio visible lo declara. El veedor audita la pantalla contra su ficha, como audita el código. Diseñar no abre la ventana: hasta el 31-ene-2027 no se monta ninguna pantalla nueva, salvo lo que la DH adelantó.
 
 ### Texto de arranque para pegar en Vibe
 
@@ -28,6 +29,8 @@ Trabajás SOLO sobre el paquete <WP-x.y> de docs/rediseno/PLAN_OLAS_REDISENO_VIB
 5. Si algo fuera del alcance parece necesario, abrís un issue y seguís.
 6. Antes de empezar, verificás main con git ls-remote y leés el paquete completo.
 7. El PR declara agente, paquete, mandato y EV (R2, R7), y espera el veredicto de la DH.
+8. Si el paquete cambia algo visible, implementás su ficha de pantalla y adjuntás capturas
+   a 390 px de cada estado. Si no cambia nada visible, lo declarás en el PR.
 ```
 
 ## 1. Mapa de olas
@@ -91,6 +94,20 @@ Puede empezar el domingo 20-dic. Respeta la regla del plan #964.
 - **Toca:** `packages/contracts/src/comercios.ts` (líneas 122, 158 y 175) y los demás esquemas de justificación del ADR-038 que encuentre la búsqueda `min(10` en `packages/contracts/src`.
 - **Cambio:** `.trim()` antes de `.min(10)`.
 - **Aceptación:** test nuevo que rechaza 10 espacios; suite verde.
+
+### WP-0.6 Correcciones de pantalla para la alfa (propuesto el 19-dic-2026; la DH decide)
+- **Objetivo:** corregir defectos de pantallas que ya existen, encontrados en `INVENTARIO_PANTALLAS_PRE_OLA3.md` (H-1, H-2, H-5, H-6, H-10 y H-12). No suma pantallas ni contratos. Como la precisión de la DH a la D-AR-7 deja la barra y las pantallas de la alfa como están hasta el go/no-go, la DH decide si entra antes del go, como entró el WP-0.1 (pregunta P-0 del inventario).
+- **Toca:** `apps/web/src/App.tsx` (límite de espera, regla M0), `apps/web/src/lib/navegacionIA.ts`, los componentes con siglas a la vista que liste la prueba nueva, los mensajes de falla que muestran Reportar, Preguntar y `components/TerritoriosMap.tsx`, el aviso del modo de prueba, la hoja de estilos base y una prueba nueva de la suite web (sin tocar workflows).
+- **Cambios** (un PR por número):
+  1. Un límite de espera por destino, dentro del área de contenido, con un texto llano. La cabecera y la barra no se van.
+  2. `#nodo/:clave/:sub` abre el Mapa con ese subnodo: una sola función de parseo para `navegacionIA.ts` y `App.tsx`.
+  3. Una prueba recorre los destinos del producto con los datos de prueba y falla si el texto visible tiene siglas de ingeniería; el patrón y la lista de excepciones viven en la prueba. Se corrigen los textos que encuentre.
+  4. El vecino nunca lee el mensaje técnico de una falla: la pantalla dice qué pasó, qué quedó guardado y qué puede hacer.
+  5. `button { font: inherit; }` en la base.
+  6. El aviso del modo de prueba, en palabras.
+- **No toca:** rutas nuevas, contratos, servidor, el orden de los destinos, ni el botón «Comparar» (espera la decisión P-1 del inventario).
+- **Mandato:** frontend puro, con M0 sobre `App.tsx`. Las pruebas existentes que afirmen un texto corregido se nombran en el PR.
+- **Aceptación:** con la carga del panel diferido de Más retrasada 2,5 s, la cabecera y la barra siguen a la vista y se lee el texto de espera; `#nodo/capital/centro` abierto en una pestaña nueva lleva al Mapa con ese subnodo; la prueba de siglas pasa en los siete destinos; ningún texto visible contiene `malformada`, `VITE_` ni `DataSource`; el selector «San Juan ▼» usa la tipografía del sitio; el recorrido OP-R3 sale igual; suite web verde.
 
 ## 3. Ola 1 — Núcleo (sin cambios visibles para el vecino)
 
@@ -202,6 +219,7 @@ Detalle, firmas y orden vigente (adelanto de la DH del 19-dic-2026): `ESPECIFICA
 **Toca:** <archivos o carpetas>
 **No toca:** <lo explícitamente fuera>
 **Aceptación:** <comandos y resultado esperado>
+**Pantalla:** <ficha de pantalla de la especificación, o «sin cambio visible» y por qué>
 **EV:** EV-xxx (se asigna al registrar)
 **Riesgos:** <qué podría romperse y cómo se verifica que no>
 ```
