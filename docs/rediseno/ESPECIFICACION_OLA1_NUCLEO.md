@@ -73,7 +73,7 @@ export type Registro<T> =
 export async function registrar<T>(o: {
   escribir: (tx: Tx) => Promise<T>;
   sello: (fila: T) => Sello;
-}): Promise<Registro<T>;
+}): Promise<Registro<T>>;
 ```
 
 Qué hace, en orden:
@@ -95,7 +95,7 @@ export async function transicionar<E extends string, T>(o: {
   hacia: E;
   actualizar: (tx: Tx) => Promise<T>;
   sello: (fila: T) => Sello;
-}) Promise<{ estado: 'hecho'; fila: T; eventoId: string } | { estado: 'transicion_invalida' }>
+}): Promise<{ estado: 'hecho'; fila: T; eventoId: string } | { estado: 'transicion_invalida' }>;
 ```
 
 - Usa la misma transacción y el mismo sello que `registrar()`.
@@ -112,7 +112,7 @@ export async function corregir<T>(o: {
   valorNuevo: unknown;
   motivo: string;       // público (ADR-038)
   actualizar: (tx: Tx) => Promise<T>;
-}) Promise<{ estado: 'hecho'; fila: T; eventoId: string }>
+}): Promise<{ estado: 'hecho'; fila: T; eventoId: string }>;
 // sello: tipo `${entidad}.corregido`, payload { id, campo, valor_anterior, valor_nuevo, motivo }
 ```
 

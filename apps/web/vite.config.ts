@@ -26,6 +26,16 @@ export default defineConfig(({ mode }) => {
     // producto queda sin código de src/lab/ y #lab redirige a lab.html desde
     // App.tsx.
     build: {
+      // WP-2.8b (Ola 2, corrección 3 de la séptima ronda): las tipografías
+      // (.woff/.woff2) nunca se incrustan en base64 dentro del CSS de la
+      // primera carga — Vite llegó a meter 20 subconjuntos (cirílico y
+      // vietnamita, que San Juan no usa) y el CSS pasó de 12,6 a 49,7 KB con
+      // gzip (hallazgo 3 de la séptima ronda). false = siempre como archivo
+      // aparte; undefined = umbral por defecto (4096 bytes) para lo demás.
+      assetsInlineLimit(filePath) {
+        if (/\.(woff|woff2)$/.test(filePath)) return false;
+        return undefined;
+      },
       rollupOptions: {
         input: {
           index: path.resolve(__dirname, 'index.html'),
