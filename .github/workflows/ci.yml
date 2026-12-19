@@ -292,13 +292,25 @@ jobs:
                   owner: context.repo.owner, repo: context.repo.repo, job_id: j.id
                 });
                 const t = typeof res.data === 'string' ? res.data : Buffer.from(res.data).toString('utf8');
-                logText += '===== job ' + j.name + ' (ultimas lineas) =====' + '\n' + t.slice(-60000) + '\n\n';
+                // DIAGNOSTICO TEMPORAL (gemelo del PR #1073, se cierra sin
+                // merge): la ventana de 60000 chars queda inundada por el log
+                // del contenedor de postgres que el runner agrega al final del
+                // log del job y el fallo real de vitest queda fuera. Se extrae
+                // una ventana alrededor del PRIMER indicio de fallo de prueba
+                // y se recorta la cola para que el comentario siga bajo 65536.
+                const marcas = [/FAIL /, /Failed Tests/, /Failed Suites/, /Unhandled Error/, /Unhandled Rejection/, /Vitest caught/, /AssertionError/, /##\[error\]/];
+                let idx = -1;
+                for (const re of marcas) { const m = re.exec(t); if (m) { idx = m.index; break; } }
+                if (idx >= 0) {
+                  logText += '===== job ' + j.name + ' (CONTEXTO DEL PRIMER FALLO — diagnostico temporal) =====' + '\n' + t.slice(Math.max(0, idx - 6000), idx + 20000) + '\n\n';
+                }
+                logText += '===== job ' + j.name + ' (ultimas lineas, recortadas para dejar lugar al contexto) =====' + '\n' + t.slice(-28000) + '\n\n';
               } catch (e) {
                 logText += 'log del job ' + j.name + ' no disponible: ' + e.message + '\n\n';
               }
             }
             if (!logText) logText = '(sin logs)';
-            const tail = logText.slice(-60000);
+            const tail = logText.slice(-58000);
             const body = '## \u{1F534} Auto-report (R4, workflow ' + context.workflow + ') — pasos en fallo: ' + failedInfo + '\n\nLog del job:\n\n```\n' + tail + '\n```\n\n*La salida real acredita (R4): nada se cierra sin ella.*';
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo,
