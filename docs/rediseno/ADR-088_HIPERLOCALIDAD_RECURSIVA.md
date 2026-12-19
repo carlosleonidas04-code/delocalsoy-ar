@@ -1,8 +1,8 @@
-# ADR-088 (propuesto) — Hiperlocalidad recursiva: un solo contrato territorial a toda escala
+# ADR-088 — Hiperlocalidad recursiva: un solo contrato territorial a toda escala
 
 | | |
 |---|---|
-| Estado | PROPUESTO — sin ratificar (R9: la ratifica la Dirección Humana) |
+| Estado | RATIFICADO por la DH 2026-12-19 (D-LR-1 a D-LR-4; D-LR-5 y D-LR-6 para más adelante) |
 | Fecha | 16-dic-2026 |
 | Autor | Claude (diseño y auditoría). Conformidad técnica R12 de agent-vibe dada el 19-dic-2026 en el PR #1055 |
 | Base | Lectura de `main @ bb885ef` (PR #1028, Tanda 6). No ejecuté nada |
@@ -99,6 +99,8 @@ S2 es independiente y puede ir primero. S1c y S5 tocan la navegación: conviene 
 | D-LR-5 | Exclusiones como dato | Archivo versionado en `docs/` que lea el script de tandas (sin migración) | S4 |
 | D-LR-6 | Sello por tanda | Nuevo tipo de sello con hash del manifiesto; actualiza la matriz de sellos | S4 |
 
+**Ratificación (19-dic-2026, DH).** «Ratifico el ADR-088: D-LR-1 (el ADR y sus invariantes I1 a I9), D-LR-2 (puntos y fichas de GEOSanJuan en subnodos, enmendando VIG-001), D-LR-3 (umbral de «activo»: 8 semanas seguidas con actividad orgánica y al menos un referente con aval) y D-LR-4 (renombrar «barrios-gsn» a «barrios y asentamientos (GEOSanJuan)»). D-LR-5 y D-LR-6 quedan para más adelante.» Registrada también en la fila del ADR-088 de `docs/DECISIONES.md`. Los WP-1.5, WP-1.6 y WP-1.7 entran en la cola de la Ola 1 después del piloto; el orden fino lo fija la especificación de la Ola 3.
+
 ## 9. Qué leí y qué no
 
 Leí: `apps/api/src/routes/nodos.ts`; los mensajes de los commits #1014 a #1028; las definiciones de los enums de nodo en `comercios.ts`, `social.ts`, `curricular.ts` y `plataformaTerritorial.ts`; el schema Prisma (`nodos`, `subnodos`); los importadores del catálogo web.
@@ -107,4 +109,4 @@ No verifiqué: totales en la base, valores vigentes de `external_source` y `zone
 
 ## 10. Fila para `docs/DECISIONES.md`
 
-| ADR-088 | Hiperlocalidad recursiva: un solo contrato territorial a toda escala (unidad territorial = nodos ∪ subnodos; activación derivada; una sola fuente por dato; escala y cobertura en toda cifra) | Petición DH 2026-12-15 + ampliación a 19 departamentos (PR #1014–#1028) | PROPUESTA — sin ratificar |
+| ADR-088 | Hiperlocalidad recursiva: un solo contrato territorial a toda escala (unidad territorial = nodos ∪ subnodos; activación derivada; una sola fuente por dato; escala y cobertura en toda cifra) | Petición DH 2026-12-15 + ampliación a 19 departamentos (PR #1014–#1028) | RATIFICADA por la DH 2026-12-19 (D-LR-1 a D-LR-4: el ADR y sus invariantes I1 a I9; puntos y fichas de GEOSanJuan en subnodos, enmendando la regla de VIG-001; umbral de «activo»: 8 semanas seguidas con actividad orgánica y al menos un referente con aval; renombrar «barrios-gsn» a «barrios y asentamientos (GEOSanJuan)». D-LR-5 y D-LR-6 quedan para más adelante. Conformidad técnica R12 de agent-vibe registrada en el PR #1055. WP-1.5, WP-1.6 y WP-1.7 entran en la cola de la Ola 1 después del piloto; el orden fino lo fija la especificación de la Ola 3) |
