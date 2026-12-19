@@ -35,6 +35,10 @@ import express, { Router, type Request, type Response } from 'express';
 //   (b) un mismo router se monta dos veces con el mismo prefijo;
 //   (c) un camino final repite un segmento consecutivo (/alertas/alertas);
 //   (d) un camino final contiene '/api' más de una vez.
+//   (e) WP-0.3b: una ruta con parámetro (:id) declarada ANTES tapa a una
+//       literal posterior del mismo largo (GET /:id antes que GET /mios).
+//       Hoy no pasa en el enjambre; el WP-3.5 agregará GET /api/reportes/:id
+//       junto a /mios y esta es la trampa que lo vigila.
 // No toca base de datos (patrón health.test.ts: puerto cerrado localhost:9).
 
 const ENV_PREVIA: Record<string, string | undefined> = {
@@ -205,6 +209,36 @@ const pisadasDe = (rutas: RutaDeclarada[]): string[] => {
   return [...pisadas];
 };
 
+/** Declaración con segmentos parámetro (:id, *) que TAPA a una declarada
+ * DESPUÉS en el mismo camino: Express entrega la primera capa que matchea,
+ * así que GET /:id registrado antes que GET /mios captura las requests de
+ * /mios y la capa literal queda muerta — sin error de build ni de test,
+ * el mismo síntoma silencioso del antecedente (a). También atrapa dos
+ * parámetros con distinto nombre en la misma posición (/:id antes que
+ * /:key): patrones equivalentes, el segundo es injugable. Límite declarado:
+ * el comodín * de path-to-regexp puede abarcar varios segmentos y NO se
+ * modela (solo se comparan caminos con la misma cantidad de segmentos). */
+const pisadasParametricasDe = (rutas: RutaDeclarada[]): string[] => {
+  const segmentos = (camino: string) => camino.split('/').filter((s) => s.length > 0);
+  const esParam = (s: string) => s.startsWith(':') || s === '*';
+  const tapa = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((s, i) => s === b[i] || esParam(s));
+  const ordenadas = [...rutas].sort((x, y) => x.orden - y.orden);
+  const avisos = new Set<string>();
+  for (let i = 0; i < ordenadas.length; i++) {
+    for (let j = i + 1; j < ordenadas.length; j++) {
+      const a = ordenadas[i];
+      const b = ordenadas[j];
+      if (a.metodo !== '*' && a.metodo !== b.metodo) continue;
+      if (a.camino === b.camino) continue; // colisión exacta: ya la cubre pisadasDe
+      if (tapa(segmentos(a.camino), segmentos(b.camino))) {
+        avisos.add(`${a.metodo.toUpperCase()} ${a.camino} tapa a ${b.camino}`);
+      }
+    }
+  }
+  return [...avisos];
+};
+
 const caminosConSegmentoRepetido = (rutas: RutaDeclarada[]): string[] =>
   [...new Set(rutas.map((r) => r.camino))].filter((camino) => {
     const segmentos = camino.split('/').filter((s) => s.length > 0);
@@ -261,6 +295,40 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
       dobles,
       'caminos con "/api" repetido (router que declara el prefijo completo dentro de un montaje /api)',
     ).toEqual([]);
+  });
+
+  it('WP-0.3b: ninguna ruta con parámetro tapa a una literal posterior', () => {
+    expect(
+      pisadasParametricasDe(rutas),
+      'rutas paramétricas que dejan muerta una capa posterior (GET /:id antes que GET /mios)',
+    ).toEqual([]);
+  });
+
+  it('WP-0.3b: el detector de tapado paramétrico atrapa un caso armado (eficacia)', () => {
+    // Acreditación: con un Express nuevo que declara GET /demo2/:id ANTES
+    // que GET /demo2/mios, el MISMO mecanismo encuentra el tapado (la
+    // guarda no puede quedar verde por rota). El par con dos parámetros de
+    // distinto nombre (:id/:otro) también queda detectado: patrones
+    // equivalentes, el segundo es injugable.
+    const mal = express();
+    mal.get('/demo2/:id', (_req: Request, res: Response) => {
+      res.json({});
+    });
+    mal.get('/demo2/mios', (_req: Request, res: Response) => {
+      res.json({});
+    });
+    mal.get('/demo3/:id/:otro', (_req: Request, res: Response) => {
+      res.json({});
+    });
+    mal.get('/demo3/:id/:extra', (_req: Request, res: Response) => {
+      res.json({});
+    });
+
+    const detectadas = rutasDeApp(mal);
+    expect(pisadasParametricasDe(detectadas)).toContain('GET /demo2/:id tapa a /demo2/mios');
+    expect(pisadasParametricasDe(detectadas)).toContain(
+      'GET /demo3/:id/:otro tapa a /demo3/:id/:extra',
+    );
   });
 
   it('el detector atrapa un caso armado a propósito (eficacia de la guarda)', () => {
