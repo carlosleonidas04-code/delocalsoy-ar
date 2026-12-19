@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054): la Ola 0 sigue hasta el 31-ene y la Ola 1 arranca después del go/no-go, salvo adelanto de la DH. Cada paquete pide su veredicto |
+| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054). Ese mismo día la DH adelantó la Ola 1: arranca antes del go/no-go, en el orden seguro para la alfa de `ESPECIFICACION_OLA1_NUCLEO.md`. Cada paquete pide su veredicto |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`. Volver a mirar `main` antes de cada paquete |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe en `agent-vibe/*`; la DH ratifica y aplica `r9-ratificado` |
@@ -42,7 +42,7 @@ Ola 2  Carcasa y mapa liviano               rutas, carga diferida, catálogo fue
 Ola 3  El lugar como expediente             expediente, señales por lugar, cierre del ciclo, feed GeoReport
   │
   ├── Ola 4  Planificación (ADR-089 a 092)   relevamiento, propuestas, respaldo, elevación
-  └── Ola 5  Economía de proximidad         19 nodos, valores locales, vitrina por lugar, recursividad
+  └── Ola 5  Economía de proximidad          19 nodos, valores locales, vitrina por lugar, recursividad
         │
 Ola 6  Inteligencia                         indicadores por escalón, asistente sobre expedientes, datos abiertos
 ```
@@ -95,6 +95,8 @@ Puede empezar el domingo 20-dic. Respeta la regla del plan #964.
 ## 3. Ola 1 — Núcleo (sin cambios visibles para el vecino)
 
 Pide la iteración A-1 ratificada (D-AR-1 a D-AR-5).
+
+Detalle, firmas y orden vigente (adelanto de la DH del 19-dic-2026): `ESPECIFICACION_OLA1_NUCLEO.md`. Si algo de esta sección difiere, vale la especificación.
 
 ### WP-1.1 Módulo núcleo
 - **Objetivo:** que lo transversal viva una sola vez (P1).
@@ -218,7 +220,7 @@ Pide la iteración A-1 ratificada (D-AR-1 a D-AR-5).
 2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.2 está parcial (#1045: falta la medición con Lighthouse); el WP-0.5, opcional, sin hacer.
 3. **Iteración A-2:** Claude detalla las olas 1 y 2 (firmas exactas del núcleo, tabla de rutas en código, presupuesto con la medición de WP-0.2) y la DH ratifica D-AR-7 a D-AR-11.
 4. **Iteración A-3:** economía, entorno y documentación (D-AR-12 a D-AR-15).
-5. **Después del go/no-go:** Ola 1 y siguientes, un paquete por PR.
+5. **Ola 1:** adelantada por la DH el 19-dic-2026, en el orden de `ESPECIFICACION_OLA1_NUCLEO.md` (autenticación, residencia y reportes, después del 31-ene). La Ola 2 y las siguientes, después de su iteración, un paquete por PR.
 
 ## 8. Riesgos del plan
 
