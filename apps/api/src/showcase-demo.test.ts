@@ -131,12 +131,13 @@ describe.skipIf(!dbUp)('Demo final del showcase VIG-007 (#193, épica #167)', ()
     const caucete: any = res.body.data.nodos.find((n: any) => n.key === 'caucete');
     expect(capital).toBeDefined();
     expect(caucete).toBeDefined();
-    // capital activó su base territorial (NCAP-R2 #154, épica #152): 2
-    // distritos provisionales — count comparado con el dominio vivo con el
+    // capital activó su base territorial (NCAP-R2 #154, épica #152) y sumó
+    // las 2 áreas funcionales del lote 4 (Ola 1 #1044, decisión DH
+    // 19-dic-2026): 4 distritos provisionales — count comparado con el dominio vivo con el
     // MISMO predicado, nunca hardcodeado sin fuente.
     const subnodosCapital = await prisma.subnodos.count({ where: { nodo_key: 'capital' } });
     expect(capital.subnodos).toBe(subnodosCapital);
-    expect(capital.subnodos).toBe(146); // 2 distritos (NCAP-R2) + 8 barrios del AMSJ + 136 altas Tanda 1 barrios GSN
+    expect(capital.subnodos).toBe(148); // 2 distritos PEC 2025 + 2 áreas funcionales lote 4 (Concepción/Trinidad, DH 19-dic-2026, #1044) + 8 barrios del AMSJ + 136 altas Tanda 1 barrios GSN
     expect(capital.productos_aprobados).toBe(0);
     expect(capital.kpis).toBe(0); // sin snapshots aún → 0 honesto
     expect(capital.kpis).toBe(capital.kpis_detalle.length); // consistente siempre

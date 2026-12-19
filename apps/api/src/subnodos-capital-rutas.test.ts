@@ -5,7 +5,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // NODO-CAPITAL NCAP-R2 (activación territorial, #154, épica #152): subnodos
 // del nodo Capital — estructura v0.1 ratificada por la DH («RATIFICADO» en
 // #154, 2026-10-13): los 2 distritos documentados en el PEC 2025 (Centro y
-// Desamparados) como hijos directos del nodo. Regla de modelado central
+// Desamparados) como hijos directos del nodo; Ola 1 (#1044, decisión DH
+// 19-dic-2026): las 2 áreas funcionales del lote 4 NCAP-R2 con anclaje
+// territorial propio (Concepción y Trinidad, contrato nodoCapital.ts,
+// ratificado 2026-10-17) se siembran como distritos provisionales más
+// (seed-subnodos-capital-lote4.sql). centro_historico y
+// eje_universitario siguen SOLO en contratos (siembra futura a decisión
+// DH). Regla de modelado central
 // (#154): distrito oficial ≠ área funcional ≠ relación por corredor — las
 // áreas analíticas (microcentro/macrocentro/centro cívico) y las
 // centralidades (Plaza de Desamparados, Facultad de Ingeniería UNSJ,
@@ -50,22 +56,24 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territorial (#154, épica #152)', () => {
-  it('GET /api/nodos/capital/subnodos — estructura v0.1 ampliada: 2 distritos + 8 barrios del AMSJ = 10', async () => {
+  it('GET /api/nodos/capital/subnodos — estructura ampliada: 4 distritos + 8 barrios del AMSJ + 136 altas Tanda 1 = 148', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(146); // 2 distritos (NCAP-R2) + 8 barrios AMSJ + 136 altas Tanda 1 (mandato DH 15/12/2026)
+    expect(body.count).toBe(148); // 2 distritos PEC 2025 + 2 áreas funcionales lote 4 (Concepción/Trinidad, decisión DH 19-dic-2026, #1044) + 8 barrios AMSJ + 136 altas Tanda 1 (mandato DH 15/12/2026)
     const keys: string[] = body.data.map((s: any) => s.key);
     expect(keys).toContain('sj_capital_centro');
     expect(keys).toContain('sj_capital_desamparados');
+    expect(keys).toContain('sj_capital_concepcion'); // lote 4, decisión DH 19-dic-2026
+    expect(keys).toContain('sj_capital_trinidad'); // lote 4, decisión DH 19-dic-2026
   });
 
-  it('los 2 distritos son hijos directos del nodo, provisionales y sin punto inventado', async () => {
+  it('los 4 distritos (2 PEC 2025 + 2 lote 4) son hijos directos del nodo, provisionales y sin punto inventado', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=district');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(2);
+    expect(body.count).toBe(4); // 2 distritos PEC 2025 + 2 áreas funcionales del lote 4 sembradas por decisión DH (Concepción, Trinidad)
     for (const d of body.data) {
       expect(d.nodo_key).toBe('capital');
       expect(d.type).toBe('district');
@@ -82,12 +90,20 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(centro.label).toBe('Centro');
     const desamparados = body.data.find((s: any) => s.key === 'sj_capital_desamparados');
     expect(desamparados.label).toBe('Desamparados');
+    // Ola 1 (#1044): las 2 áreas funcionales del lote 4 con el vocabulario
+    // EXACTO del contrato (SUBNODOS_CAPITAL_REGISTRO, nodoCapital.ts).
+    const concepcion = body.data.find((s: any) => s.key === 'sj_capital_concepcion');
+    expect(concepcion, 'falta el distrito Concepción (lote 4, decisión DH 19-dic-2026)').toBeDefined();
+    expect(concepcion.label).toBe('Concepción & Pueblo Viejo');
+    const trinidad = body.data.find((s: any) => s.key === 'sj_capital_trinidad');
+    expect(trinidad, 'falta el distrito Trinidad (lote 4, decisión DH 19-dic-2026)').toBeDefined();
+    expect(trinidad.label).toBe('Trinidad & Eje Sur Ferroviario');
   });
 
   it('regla de modelado #154: áreas funcionales y centralidades NO son subnodos', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos');
     const body: any = await res.json();
-    expect(body.count).toBe(146); // 2 distritos del PEC 2025 + 8 barrios del AMSJ + 136 altas Tanda 1 (los barrios son subnodos, no áreas funcionales)
+    expect(body.count).toBe(148); // 2 distritos PEC 2025 + 2 áreas funcionales del lote 4 sembradas por decisión DH 19-dic-2026 (#1044) + 8 barrios del AMSJ + 136 altas Tanda 1; las áreas ANALÍTICAS y centralidades siguen fuera (regla #154)
     const keys: string[] = body.data.map((s: any) => s.key);
     // microcentro/macrocentro/centro_cívico son áreas ANALÍTICAS del distrito
     // Centro (PEC 2025); las centralidades participan por relaciones
@@ -112,7 +128,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(146); // distritos y barrios, todos hijos directos del nodo
+    expect(bodyDirectos.count).toBe(148); // distritos y barrios, todos hijos directos del nodo
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -137,11 +153,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(despues).toEqual(antes);
   }, 60000);
 
-  it('sellos subnodo.creado de Capital: 146, hash idempotente, sin PII', async () => {
+  it('sellos subnodo.creado de Capital: 148, hash idempotente, sin PII', async () => {
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_capital_' } },
     });
-    expect(sellos.length).toBe(146); // 2 distritos (NCAP-R2) + 8 barrios AMSJ + 136 altas Tanda 1 con el mismo patrón de sello
+    expect(sellos.length).toBe(148); // 2 distritos (NCAP-R2) + 2 áreas funcionales lote 4 (Concepción/Trinidad, DH 19-dic-2026) + 8 barrios AMSJ + 136 altas Tanda 1 con el mismo patrón de sello
     const centro: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_centro');
     expect(centro, 'falta el sello del distrito Centro').toBeDefined();
     expect(centro.payload.nodo_key).toBe('capital');
@@ -154,6 +170,14 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     const desamparados: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_desamparados');
     expect(desamparados, 'falta el sello del distrito Desamparados').toBeDefined();
     expect(desamparados.payload.parent_key).toBeNull();
+    // Ola 1 (#1044): sellos del lote 4 con source propio para trazabilidad
+    // de la decisión DH (mismas 5 claves de payload, sin PII).
+    const concepcionSello: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_concepcion');
+    expect(concepcionSello, 'falta el sello de Concepción (lote 4, decisión DH 19-dic-2026)').toBeDefined();
+    expect(concepcionSello.payload.source).toBe('seed-capital-lote4-dh');
+    const trinidadSello: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_capital_trinidad');
+    expect(trinidadSello, 'falta el sello de Trinidad (lote 4, decisión DH 19-dic-2026)').toBeDefined();
+    expect(trinidadSello.payload.source).toBe('seed-capital-lote4-dh');
   });
 
   it('altas Tanda 1 (barrios GSN): identidad en DB con lat/lng NULL honestos (ADR-036); el punto se publica solo en el catálogo web con ficha citada', async () => {
