@@ -1340,6 +1340,17 @@ code {
   border-color: var(--color-accent-primary-hover, #ffd45e);
 }
 
+/* WP-0.1b (rediseño, cabecera clara): en el tema claro el acento primario
+   es el azul #1a5490 (REF-R2) y .btn-confirm llevaba la tinta oscura fija
+   del tema oscuro (#0d0b08): 2,54:1 (WCAG 1.4.3 exige 4,5:1). En claro el
+   acento y sus estados hover/active son SIEMPRE azules oscuros, así que la
+   tinta pasa a blanca: base 7,74:1 · hover 10,41:1 · active 12,85:1. El
+   tema oscuro no entra en esta regla y queda intacto (#0d0b08 sobre
+   dorado: 12,60:1). */
+:root[data-theme='light'] .btn-confirm {
+  color: #ffffff;
+}
+
 .btn-danger-solid {
   border-color: #dc2626;
   background: #dc2626;

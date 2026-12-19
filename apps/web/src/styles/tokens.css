@@ -252,6 +252,13 @@
      del tema claro quedaba a ≈2:1 (activo ≈1,1:1; exige 4,5:1, WCAG 1.4.3). */
   --color-bg-topbar: rgba(244, 248, 252, 0.97);
   --color-bg-scrim: rgba(13, 11, 8, 0.72);
+  /* WP-0.1b (rediseño, cabecera clara): placa propia del lockup de marca
+     (DelocalSoyBrand). El isologo/wordmark oficial (celeste #75AADB ·
+     marfil #F5F1E8 · dorado #FFC72C) está pensado sobre fondo oscuro;
+     heredando el canvas claro (#f4f8fc) quedaba a 1,06-2,31:1 (WCAG 1.4.3
+     exige 4,5:1). La placa no modifica la marca: le da fondo propio.
+     Contrastes sobre #0d3b66: 4,65 / 10,15 / 7,34. */
+  --color-bg-placa-marca: #0d3b66;
 
   --color-text-primary: #0e1b2a;
   --color-text-secondary: #33465a;
