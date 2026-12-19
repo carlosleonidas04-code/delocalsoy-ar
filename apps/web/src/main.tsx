@@ -1,8 +1,8 @@
 // WP-2.8 (Ola 2, arreglo de hallazgo amparado por la D-AR-6 ratificada por
 // la DH 2026-12-19): tipografías servidas desde el propio sitio (@fontsource,
-// con font-display: swap) en lugar de la hoja de estilos de
-// fonts.googleapis.com, que frenaba el primer dibujo y le mandaba la IP de
-// quien entra a Google. Fraunces variable con eje óptico (opsz 9..144, pesos
+// con font-display: swap) en lugar de la hoja de estilos externa de
+// Google, que frenaba el primer dibujo y le mandaba la IP de quien entra.
+// Fraunces variable con eje óptico (opsz 9..144, pesos
 // 600/700/800 e itálica 600); Inter, JetBrains Mono y Plus Jakarta Sans en
 // 400/500/600/700.
 import '@fontsource-variable/fraunces/opsz.css';
