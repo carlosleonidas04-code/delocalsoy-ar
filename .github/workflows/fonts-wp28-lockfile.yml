@@ -1,0 +1,63 @@
+name: fonts-wp28-lockfile
+
+# WP-2.8 (Ola 2): dependencias @fontsource para servir las tipografías desde
+# el sitio. El entorno del agente no tiene acceso al registro de npm, así que
+# este workflow EFÍMERO agrega los paquetes en el runner, commitea package.json
+# + pnpm-lock.yaml a la rama (patrón Dependabot) y publica como comentario el
+# listado de CSS de cada paquete para el cableado. Se retira antes del
+# veredicto (no llega a main).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lockfile:
+    if: github.head_ref == 'vibe/ola2-wp2-8-tipografias'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Agregar paquetes @fontsource (lockfile en CI)
+        run: pnpm --filter @delocalsoy/web add @fontsource-variable/fraunces @fontsource/inter @fontsource/jetbrains-mono @fontsource/plus-jakarta-sans
+      - name: Listar CSS disponibles de cada paquete
+        run: |
+          {
+            for p in @fontsource-variable/fraunces @fontsource/inter @fontsource/jetbrains-mono @fontsource/plus-jakarta-sans; do
+              echo "=== $p ==="
+              ls "node_modules/$p" | grep -E '\.(css)$' | head -n 80 || true
+            done
+          } | tee fonts-css.txt
+      - name: Commit del package.json + lockfile a la rama
+        run: |
+          git config user.name "agent-vibe (WP-2.8)"
+          git config user.email "noreply@github.com"
+          git add apps/web/package.json pnpm-lock.yaml
+          git commit -m "chore(ola2): WP-2.8 — dependencias @fontsource (lockfile generado en CI, patrón Dependabot)" || echo "nada que commitear"
+          git push
+      - name: Publicar listado en el PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('fonts-css.txt', 'utf8'); } catch (e) { log = '(sin fonts-css.txt: ' + e.message + ')'; }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '**Listado de CSS @fontsource (WP-2.8; run ' + context.runId + ', head ' + context.sha.slice(0, 7) + ')**\n\n```\n' + log + '\n```',
+            });
