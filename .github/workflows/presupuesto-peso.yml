@@ -31,9 +31,9 @@ jobs:
       - name: Presupuesto del chunk de entrada (WP-2.6)
         run: |
           dist=apps/web/dist
-          chunk="$(.github/scripts/presupuesto-peso.sh entrada "$dist")"
+          chunk="$(bash .github/scripts/presupuesto-peso.sh entrada "$dist")"
           echo "chunk de entrada: $chunk"
-          .github/scripts/presupuesto-peso.sh medir "$chunk" "$TOPE_KB"
+          bash .github/scripts/presupuesto-peso.sh medir "$chunk" "$TOPE_KB"
 
   presupuesto-peso-eficacia:
     # Aceptación del WP-2.6: el control pasa con un chunk chico y FALLA con
@@ -47,44 +47,44 @@ jobs:
       - name: Casos armados
         run: |
           set -u
-          S=.github/scripts/presupuesto-peso.sh
+          s() { bash .github/scripts/presupuesto-peso.sh "$@"; }
           tmp="$(mktemp -d)"
           pasar=0; fallar=0
 
           # 1) archivo chico (ceros: comprime a nada) pasa el tope.
           head -c 5000000 /dev/zero > "$tmp/chico.js"
-          if "$S" medir "$tmp/chico.js" 380 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 1 FALLÓ: chico debía pasar"; fallar=$((fallar+1)); fi
+          if s medir "$tmp/chico.js" 380 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 1 FALLÓ: chico debía pasar"; fallar=$((fallar+1)); fi
 
           # 2) archivo inflado (aleatorio en base64: casi incompresible) supera 380 KB.
           head -c 600000 /dev/urandom | base64 > "$tmp/inflado.js"
-          if "$S" medir "$tmp/inflado.js" 380 >/dev/null 2>&1; then echo "CASO 2 FALLÓ: inflado debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+          if s medir "$tmp/inflado.js" 380 >/dev/null 2>&1; then echo "CASO 2 FALLÓ: inflado debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
 
           # 3) el mismo inflado pasa con un tope holgado.
-          if "$S" medir "$tmp/inflado.js" 1000 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 3 FALLÓ: inflado con tope 1000 debía pasar"; fallar=$((fallar+1)); fi
+          if s medir "$tmp/inflado.js" 1000 >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 3 FALLÓ: inflado con tope 1000 debía pasar"; fallar=$((fallar+1)); fi
 
           # 4) borde exacto: el tope en KB que apenas lo contiene pasa; uno menos cae.
           bytes="$(gzip -9 -c "$tmp/inflado.js" | wc -c | tr -d ' ')"
           tope_ok="$(( (bytes + 1023) / 1024 ))"
           tope_mal="$(( tope_ok - 1 ))"
-          if "$S" medir "$tmp/inflado.js" "$tope_ok" >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 4a FALLÓ: borde $tope_ok debía pasar"; fallar=$((fallar+1)); fi
-          if "$S" medir "$tmp/inflado.js" "$tope_mal" >/dev/null 2>&1; then echo "CASO 4b FALLÓ: borde $tope_mal debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+          if s medir "$tmp/inflado.js" "$tope_ok" >/dev/null 2>&1; then pasar=$((pasar+1)); else echo "CASO 4a FALLÓ: borde $tope_ok debía pasar"; fallar=$((fallar+1)); fi
+          if s medir "$tmp/inflado.js" "$tope_mal" >/dev/null 2>&1; then echo "CASO 4b FALLÓ: borde $tope_mal debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
 
           # 5) archivo inexistente: uso mal, exit 2 (no un falso ok).
-          if "$S" medir "$tmp/no-existe.js" 380 >/dev/null 2>&1; then echo "CASO 5 FALLÓ: archivo inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+          if s medir "$tmp/no-existe.js" 380 >/dev/null 2>&1; then echo "CASO 5 FALLÓ: archivo inexistente no debía pasar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
 
           # 6) entrada(): encuentra el chunk que index.html referencia.
           mkdir -p "$tmp/dist/assets"
           printf '<!doctype html><script type="module" crossorigin src="/assets/index-ABC123.js"></script>' > "$tmp/dist/index.html"
           echo "// x" > "$tmp/dist/assets/index-ABC123.js"
-          ruta="$("$S" entrada "$tmp/dist")"
+          ruta="$(s entrada "$tmp/dist")"
           if [ "$ruta" = "$tmp/dist/assets/index-ABC123.js" ]; then pasar=$((pasar+1)); else echo "CASO 6 FALLÓ: entrada devolvió $ruta"; fallar=$((fallar+1)); fi
 
           # 7) entrada() sin script de módulo: exit 2.
           printf '<!doctype html><p>sin script</p>' > "$tmp/dist/index.html"
-          if "$S" entrada "$tmp/dist" >/dev/null 2>&1; then echo "CASO 7 FALLÓ: sin script debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+          if s entrada "$tmp/dist" >/dev/null 2>&1; then echo "CASO 7 FALLÓ: sin script debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
 
           # 8) entrada() con index.html inexistente: exit 2.
-          if "$S" entrada "$tmp/no-dist" >/dev/null 2>&1; then echo "CASO 8 FALLÓ: dist inexistente debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
+          if s entrada "$tmp/no-dist" >/dev/null 2>&1; then echo "CASO 8 FALLÓ: dist inexistente debía fallar"; fallar=$((fallar+1)); else pasar=$((pasar+1)); fi
 
           echo "eficacia: $pasar casos pasan, $fallar fallan (esperados: 9 pasan, 0 fallan)"
           [ "$pasar" -eq 9 ] && [ "$fallar" -eq 0 ]
