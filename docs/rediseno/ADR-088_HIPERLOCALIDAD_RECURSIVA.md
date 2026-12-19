@@ -4,9 +4,9 @@
 |---|---|
 | Estado | PROPUESTO — sin ratificar (R9: la ratifica la Dirección Humana) |
 | Fecha | 16-dic-2026 |
-| Autor | Claude (diseño y auditoría). Conformidad técnica R12 pendiente de agent-vibe |
+| Autor | Claude (diseño y auditoría). Conformidad técnica R12 de agent-vibe dada el 19-dic-2026 en el PR #1055 |
 | Base | Lectura de `main @ bb885ef` (PR #1028, Tanda 6). No ejecuté nada |
-| Número | A confirmar por agent-vibe. El último ADR ratificado que encontré es el 087 (29-nov-2026); el 086 figura solo como propuesta en `docs/INTER_TERR_DISENO_v0.1.md` |
+| Número | Confirmado al aterrizarlo en el repo: ADR-088 (PR #1054, 19-dic-2026). El último ADR ratificado que encontré es el 087 (29-nov-2026); el 086 figura solo como propuesta en `docs/INTER_TERR_DISENO_v0.1.md` |
 | Alcance del PR | Solo docs: 0 rutas, 0 contratos, 0 migraciones |
 
 > **Nota de verificación (19-dic-2026, `main @ 7ae3427`).** Este ADR todavía no está en el repo, pero el número 088 ya está en uso: lo citan seis archivos de `apps/api/src` (entre ellos `invariantes-territoriales.test.ts` y `conteos-esperados.ts`), `docs/EVIDENCIA.md`, la fila del ADR-090 en `docs/DECISIONES.md` y los ADR-089 a 092. Datos de hoy, sobre una base propia con las semillas de `seed.mjs`: 19 nodos y 1.443 subnodos, 166 de ellos con `parent_key`. El catálogo web tiene 1.396 entradas y todas apuntan a una clave que existe en la base (#1051). La especificación del slice S1 está en `docs/rediseno/`, I-1 a I-5 corren en CI desde el #1046 y los conteos de las pruebas viven en una sola fuente (`CONTEOS_ESPERADOS`, #1052). El estado no cambió: PROPUESTO, sin ratificar (D-LR-1).
