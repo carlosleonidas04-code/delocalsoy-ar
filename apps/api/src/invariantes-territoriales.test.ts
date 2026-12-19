@@ -35,6 +35,14 @@ import { afterAll, describe, expect, it } from 'vitest';
 // prueba queda ROJA con el error: una guarda que no puede correr no
 // puede quedar verde.
 //
+// WP-0.3b (R6): el skip honesto vale FUERA del runner — en una máquina
+// sin Postgres el desarrollador no debe ver rojo. Pero DENTRO del job
+// `test` de CI (CI=true, que GitHub Actions define siempre) un skip
+// esconde la guarda: el job provee Postgres y el privilegio, así que si
+// no puede correr, el CI tiene que quedar ROJO, no verde por ausencia.
+// El describe «en CI la guarda corre o el CI queda rojo» implementa
+// exactamente eso.
+//
 // NOTA de alcance: los invariantes I-1 a I-5 de la especificación del
 // slice «una sola fuente» (ADR-088) aún no están en el repo; cuando
 // aterricen, este archivo es el lugar natural para sumarlos.
@@ -113,6 +121,25 @@ afterAll(async () => {
   }
   await Promise.resolve(prisma.$disconnect?.()).catch(() => undefined);
 });
+
+// WP-0.3b (R6): en CI la guarda corre, o el CI queda rojo. GitHub Actions
+// define CI=true en todos sus runners; fuera de CI este describe se salta
+// (skip honesto en la máquina del desarrollador sin base).
+const EN_CI = process.env.CI === 'true';
+const guardaNoCorre = !dbUp || sinPrivilegioCrearBase;
+
+describe.skipIf(!(EN_CI && guardaNoCorre))(
+  'Guardián WP-0.3b: en CI la guarda corre o el CI queda rojo (R6)',
+  () => {
+    it('sin base o sin privilegio CREATE DATABASE, el job test no puede saltarse la guarda', () => {
+      throw new Error(
+        dbUp
+          ? '[wp03] CI sin privilegio CREATE DATABASE: la guarda se saltó y el CI quedaría verde por ausencia (R6). El job test debe correr con un rol con ese privilegio.'
+          : '[wp03] CI sin base alcanzable: la guarda se saltó y el CI quedaría verde por ausencia (R6). El job test debe proveer Postgres (servicio postgres del workflow).',
+      );
+    });
+  },
+);
 
 interface ColumnaTerritorial {
   tabla: string;
