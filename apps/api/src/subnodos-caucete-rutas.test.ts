@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { CONTEOS_ESPERADOS } from './conteos-esperados';
+
 // NODO-CAU R6 (activación territorial, #145, épica #137): subnodos del
 // nodo Caucete — estructura v0.1 ratificada por la DH (2026-10-20): 10
 // entidades Georef/INDEC del departamento como referencia estadística —
@@ -166,13 +168,13 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(badType.status).toBe(400);
   });
 
-  it('las estructuras de Iglesia (65 = 52 + 13 altas Tanda 5) y Capital (148) quedan intactas (VIG-001, NCAP-R2 + lote 4 Ola 1 #1044 + barrios AMSJ + altas Tanda 1)', async () => {
+  it('las estructuras de Iglesia y Capital quedan intactas (conteos desde la fuente única, ADR-088 §5)', async () => {
     const iglesia = await fetch(base + '/api/nodos/iglesia/subnodos');
     const bodyIglesia: any = await iglesia.json();
-    expect(bodyIglesia.count).toBe(65); // semilla VIG-001 + 13 barrios GSN Tanda 5
+    expect(bodyIglesia.count).toBe(CONTEOS_ESPERADOS.iglesia.total); // fuente única: conteos-esperados.ts
     const capital = await fetch(base + '/api/nodos/capital/subnodos');
     const bodyCapital: any = await capital.json();
-    expect(bodyCapital.count).toBe(148); // 2 distritos PEC 2025 + 2 áreas funcionales lote 4 (Concepción/Trinidad, decisión DH 19-dic-2026, #1044) + 8 barrios AMSJ + 136 altas Tanda 1
+    expect(bodyCapital.count).toBe(CONTEOS_ESPERADOS.capital.total); // pin cruzado desde la fuente única (aquí falló el #1049: lección #1014)
   });
 
   it('Tanda 1 (veredictos D1-D3): parajes con id/centroide oficiales georef; Las Liebres hijo directo travesía; barrio Castro IV tipo barrio', async () => {

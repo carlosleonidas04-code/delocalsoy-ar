@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { CONTEOS_ESPERADOS } from './conteos-esperados';
+
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): los 16 departamentos nuevos de
 // San Juan activan su base territorial: lote 1 = 77 distritos, lote 2 = 129
 // parajes, lote 3 = 32 barrios GSN (type='barrio' RATIFICADO; los 8 barrios
@@ -227,7 +229,7 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     });
     total += capitalB.length;
     expect(total).toBe(1298);
-    expect(capitalB.length).toBe(144);
+    expect(capitalB.length).toBe(CONTEOS_ESPERADOS.capital.barrios); // fuente única: conteos-esperados.ts
   });
 
   it('404 honesto para nodo inexistente; 400 para filtros inválidos', async () => {
@@ -237,10 +239,10 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(badType.status).toBe(400);
   });
 
-  it('los 3 nodos previos NO cambian de prefijo: iglesia 65 (52 + 13 altas Tanda 5), caucete 76 (19 + 57 altas Tanda 5, crece solo por su propia tanda)', async () => {
+  it('los 3 nodos previos NO cambian de prefijo: iglesia y caucete con sus totales de la fuente única (crecen solo por su propia tanda)', async () => {
     const iglesia = await (await fetch(base + '/api/nodos/iglesia/subnodos')).json();
-    expect(iglesia.count).toBe(65);
+    expect(iglesia.count).toBe(CONTEOS_ESPERADOS.iglesia.total); // fuente única: conteos-esperados.ts
     const caucete = await (await fetch(base + '/api/nodos/caucete/subnodos')).json();
-    expect(caucete.count).toBe(76);
+    expect(caucete.count).toBe(CONTEOS_ESPERADOS.caucete.total); // fuente única: conteos-esperados.ts
   });
 });

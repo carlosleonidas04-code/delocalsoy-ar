@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { CONTEOS_ESPERADOS } from './conteos-esperados';
+
 // NODO-VIG VIG-001 (NVIG-R4 #171, épica #167): subnodos territoriales del
 // Valle de Iglesia — jerarquía distrito → paraje → subparaje + localidad
 // INDEC. LOTE 2 ratificado por la DH (2026-10-13, traza #168 comment
@@ -45,12 +47,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () => {
-  it('GET /api/nodos/iglesia/subnodos — lotes 1+2 ratificados + Tanda 5: 65 entidades', async () => {
+  it('GET /api/nodos/iglesia/subnodos — lotes 1+2 ratificados + Tanda 5 (total desde CONTEOS_ESPERADOS)', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(65); // 52 lotes 1+2 (VIG-001) + 13 barrios GSN Tanda 5
+    expect(body.count).toBe(CONTEOS_ESPERADOS.iglesia.total); // 52 lotes 1+2 (VIG-001) + 13 barrios GSN Tanda 5 (fuente única)
     // el segundo lote (travesía + alta cordillera no-paso) fue ratificado
     // por la DH y ya vive en el seed
     const keys: string[] = body.data.map((s: any) => s.key);
@@ -237,7 +239,7 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.count).toBe(76);
+    expect(body.count).toBe(CONTEOS_ESPERADOS.caucete.total); // fuente única: conteos-esperados.ts
   });
 
   it('db:seed re-ejecutado no duplica subnodos ni sellos (idempotencia total)', async () => {
@@ -259,7 +261,7 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     const sellos: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_iglesia_' } },
     });
-    expect(sellos.length).toBe(65); // 52 semilla VIG-001/lote 2 + 13 barrios GSN Tanda 5 (mismo prefijo de hash)
+    expect(sellos.length).toBe(CONTEOS_ESPERADOS.iglesia.total); // un sello por entidad del valle (fuente única)
     const rodeo: any = sellos.find((e: any) => e.hash === 'seed-subnodo-sj_iglesia_rodeo');
     expect(rodeo, 'falta el sello del distrito rodeo').toBeDefined();
     expect(rodeo.payload.nodo_key).toBe('iglesia');
