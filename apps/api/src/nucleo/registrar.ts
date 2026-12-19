@@ -1,0 +1,95 @@
+// WP-1.1 (Ola 1 — núcleo). Especificación: docs/rediseno/ESPECIFICACION_OLA1_NUCLEO.md §2.2.
+// Ninguna ruta importa nucleo/ en este paquete (regla 1): el módulo se
+// acredita con sus pruebas; la migración llega por WP-1.2/WP-1.3.
+import { prisma, Prisma } from '@delocalsoy/db';
+import { xaddEventReference } from '@delocalsoy/redis';
+import { detectaPII } from '../lib/anti-pii.js';
+import { hashSello } from './hash.js';
+
+export type Tx = Prisma.TransactionClient;
+
+export interface Sello {
+  tipo: string;
+  payload: Record<string, unknown>;
+  /** Solo si la ruta ya usa un hash propio (de contenido, sin fecha); por defecto, hashSello(). */
+  hash?: string;
+  /** Por defecto, new Date(). */
+  ocurrido?: Date;
+}
+
+export type Registro<T> =
+  | { estado: 'creado'; fila: T; eventoId: string }
+  | { estado: 'duplicado' };
+
+function esP2002(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: unknown }).code === 'P2002'
+  );
+}
+
+// PII en modo aviso (regla 3 del paquete): no bloquea y NUNCA escribe el
+// payload en la salida — solo el tipo de sello y la categoría detectada
+// (patrón de lib/acreditar.ts y del contrato de lib/anti-pii.ts: el valor
+// sospechoso no se repite en stdout ni en la respuesta). El paso al modo
+// bloqueo es una decisión aparte de la DH (§2.2).
+function avisoPII(sello: Sello): void {
+  const categoria = detectaPII(JSON.stringify(sello.payload));
+  if (categoria !== null) {
+    console.warn(`[nucleo] aviso PII (${categoria}) en el sello ${sello.tipo}; el payload no se registra`);
+  }
+}
+
+export async function registrar<T>(o: {
+  escribir: (tx: Tx) => Promise<T>;
+  sello: (fila: T) => Sello;
+}): Promise<Registro<T>> {
+  let resultado: {
+    fila: T;
+    evento: { id: string; type: string; hash: string; occurred_at: Date };
+  };
+  try {
+    resultado = await prisma.$transaction(
+      async (tx) => {
+        const fila = await o.escribir(tx);
+        const sello = o.sello(fila);
+        avisoPII(sello);
+        const ocurrido = sello.ocurrido ?? new Date();
+        const evento = await tx.events_raw.create({
+          data: {
+            type: sello.tipo,
+            payload: sello.payload as object,
+            hash: sello.hash ?? hashSello(sello.tipo, ocurrido, sello.payload),
+            occurred_at: ocurrido,
+          },
+        });
+        return { fila, evento };
+      },
+      { timeout: 10_000 },
+    );
+  } catch (err) {
+    // P2002 (único violado) en la tabla del dominio o en events_raw.hash:
+    // duplicado, sin nada escrito (la transacción se deshace sola; hoy esa
+    // limpieza la hace cada ruta a mano con acreditarORevertir y variantes).
+    if (esP2002(err)) return { estado: 'duplicado' };
+    throw err;
+  }
+  // Después del commit, fuera de la transacción (§2.2.4): publicación al
+  // stream, fail-open (ADR-032) — si Redis no está, la respuesta sale igual.
+  try {
+    await xaddEventReference('events:raw', {
+      event_id: resultado.evento.id,
+      type: resultado.evento.type,
+      hash: resultado.evento.hash,
+      occurred_at: resultado.evento.occurred_at.toISOString(),
+    });
+  } catch (err) {
+    console.error(
+      '[nucleo] publicación al stream falló (fail-open, el reconciliador repone — AUD-08):',
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+  return { estado: 'creado', fila: resultado.fila, eventoId: resultado.evento.id };
+}
