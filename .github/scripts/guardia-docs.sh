@@ -3,9 +3,11 @@
 #
 # Reglas que cuida:
 #   1. La primera línea de docs/EVIDENCIA.md y docs/DECISIONES.md no cambia.
-#   2. No se borran filas (líneas que empiezan con '|') de ninguno de los dos:
-#      DECISIONES.md edita filas al ratificar, pero no las borra;
-#      EVIDENCIA.md es de solo agregar.
+#   2. No se borran filas de ninguno de los dos: ni por conteo (líneas que
+#      empiezan con '|') ni por identificadores (cada EV-### y ADR-### de la
+#      base tiene que seguir en el PR; borrar una fila y agregar otra
+#      mantiene el conteo, pero no los identificadores). DECISIONES.md edita
+#      filas al ratificar, pero no las borra; EVIDENCIA.md es de solo agregar.
 #   3. EVIDENCIA.md no toca líneas existentes: el contenido de la base queda
 #      como prefijo byte a byte del archivo nuevo.
 #
@@ -39,10 +41,21 @@ if [ "$bypass" = "0" ]; then
 fi
 
 # Regla 2: filas (sin bypass: las filas no se borran nunca)
+#   2a. Conteo: el PR no tiene menos filas que la base.
+#   2b. Identificadores: cada EV-### y ADR-### de la base sigue en el PR
+#       (borrar una fila y agregar otra mantiene el conteo y pasa 2a;
+#       los identificadores lo atrapan igual).
 base_filas=$(grep -c '^|' "$BASE")
 pr_filas=$(grep -c '^|' "$PR")
 if [ "$pr_filas" -lt "$base_filas" ]; then
   echo "::error::Se borraron filas: ${base_filas} → ${pr_filas}. DECISIONES.md edita filas al ratificar, pero no las borra; EVIDENCIA.md es de solo agregar. El label de corrección NO habilita borrar filas."
+  fail=1
+fi
+grep -oE '(EV|ADR)-[0-9]+' "$BASE" | sort -u > /tmp/guardia-docs-ids-base.txt
+grep -oE '(EV|ADR)-[0-9]+' "$PR" | sort -u > /tmp/guardia-docs-ids-pr.txt
+borrados=$(comm -23 /tmp/guardia-docs-ids-base.txt /tmp/guardia-docs-ids-pr.txt)
+if [ -n "$borrados" ]; then
+  echo "::error::Faltan identificadores de la base: $(echo "$borrados" | tr '\n' ' '). Borrar una fila y agregar otra mantiene el conteo, pero cada EV-### y ADR-### de la base tiene que seguir en el PR. DECISIONES.md edita filas al ratificar, pero no las borra; EVIDENCIA.md es de solo agregar. El label de corrección NO habilita borrar filas."
   fail=1
 fi
 

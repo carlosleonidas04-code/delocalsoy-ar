@@ -2,7 +2,8 @@ name: guardia-docs
 
 # Guardia de documentos (Ola 0): EVIDENCIA.md es de solo agregar y la primera
 # línea de EVIDENCIA.md y de DECISIONES.md no cambia; las filas de
-# DECISIONES.md se editan al ratificar, pero no se borran. Corre en cada PR y
+# DECISIONES.md se editan al ratificar, pero no se borran, y ningún
+# identificador (EV-### o ADR-###) de la base desaparece. Corre en cada PR y
 # cuando cambian los labels (el bypass correccion-r9 lo aplica la DH).
 # Antecedentes: incidente del #1054 (se borró la primera línea de
 # EVIDENCIA.md en un push) y lecciones #1019 y #1024.
@@ -85,6 +86,10 @@ jobs:
           printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-001 | algo | motivo | RATIFICADA |" "| ADR-002 | algo | motivo | vigente |" > c5.md
           # c6: DECISIONES borra una fila
           printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-001 | algo | motivo | PROPUESTA |" > c6.md
+          # c7: EVIDENCIA borra una fila y agrega otra (mismo conteo)
+          printf '%s\n' "# Registro de evidencia ejecutable" "" "| **EV-2** | algo | ok |" "| **EV-9** | nueva | ok |" > c7.md
+          # c8: DECISIONES borra una fila y agrega otra (mismo conteo)
+          printf '%s\n' "# Registro de decisiones (ADR ligero)" "" "| ADR-002 | algo | motivo | vigente |" "| ADR-003 | algo | motivo | PROPUESTA |" > c8.md
 
           check() {
             desc="$1"; esperado="$2"; archivo="$3"; modo="$4"; lbl="$5"; base="${6:-base.md}"
@@ -105,3 +110,7 @@ jobs:
           check "DECISIONES edita una fila pasa" 0 c5.md decisiones 0 c5base.md
           check "DECISIONES borra una fila falla" 1 c6.md decisiones 0 c5base.md
           check "DECISIONES borra una fila con label también falla" 1 c6.md decisiones 1 c5base.md
+          check "EVIDENCIA borra una fila y agrega otra (mismo conteo) falla" 1 c7.md evidencia 0
+          check "EVIDENCIA borra y agrega con label también falla" 1 c7.md evidencia 1
+          check "DECISIONES borra una fila y agrega otra (mismo conteo) falla" 1 c8.md decisiones 0 c5base.md
+          check "DECISIONES borra y agrega con label también falla" 1 c8.md decisiones 1 c5base.md
