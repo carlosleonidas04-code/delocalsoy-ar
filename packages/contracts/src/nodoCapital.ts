@@ -193,9 +193,13 @@ export const SUBNODOS_CAPITAL_CANONICOS: Record<SubnodoCapitalId, {
  *    ids capital-* con guiones — NO pasan el regex subnodo_key del repo; su clave
  *    de integración territorial es subnodoKey (sj_capital_*).
  *
- * R15: las 4 áreas funcionales viven SOLO en contratos (vocabulario ratificado);
- * NO están sembradas en la tabla subnodos de main — siembra futura a decisión DH
- * (patrón VIG-001, boundary_status provisional). El área "Desamparados & Eje
+ * R15 (actualizado Ola 1, #1044, decisión DH 19-dic-2026): de las 4 áreas
+ * funcionales, Concepción (sj_capital_concepcion) y Trinidad
+ * (sj_capital_trinidad) están sembradas en la tabla subnodos de main
+ * (seed-subnodos-capital-lote4.sql, patrón VIG-001, boundary_status
+ * provisional); centro_historico y eje_universitario siguen SOLO en
+ * contratos (vocabulario ratificado) — siembra futura a decisión DH.
+ * El área "Desamparados & Eje
  * Universitario" toma subnodoKey sj_capital_eje_universitario para no colisionar
  * con el distrito oficial homónimo sj_capital_desamparados (entidades distintas).
  */

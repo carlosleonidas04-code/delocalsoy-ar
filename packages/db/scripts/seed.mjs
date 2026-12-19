@@ -14,7 +14,7 @@
 // visible del log de CI no alcanza al statement exacto; se declara lo
 // verificado y lo no observable.
 //
-// FIX ESTRUCTURAL: los 18 SQL canónicos (mismo orden que la cadena
+// FIX ESTRUCTURAL: los 29 SQL canónicos (mismo orden que la cadena
 // histórica) se componen en UN lote
 // `BEGIN; SELECT pg_advisory_xact_lock(<key>); ...; COMMIT;`
 // ejecutado con UNA sola invocación de `prisma db execute --stdin`.
@@ -42,7 +42,7 @@ const pkgDir = fileURLToPath(new URL('..', import.meta.url));
 const prismaDir = path.join(pkgDir, 'prisma');
 const schema = path.join(prismaDir, 'schema.prisma');
 
-// Orden canónico EXACTO de la cadena histórica de db:seed (18 archivos).
+// Orden canónico: cadena histórica de db:seed + anexos por lote (29 archivos).
 const SEED_FILES = [
   'seed.sql',
   'seed-subnodos.sql',
@@ -72,6 +72,7 @@ const SEED_FILES = [
   'seed-subnodos-barrios-gsn-t4.sql',
   'seed-subnodos-barrios-gsn-t5.sql',
   'seed-subnodos-barrios-gsn-t6.sql',
+  'seed-subnodos-capital-lote4.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
