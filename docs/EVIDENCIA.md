@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 0ee1d9427572701c4b7ca41c41da831bdca47d61)# Registro de evidencia ejecutable
+# Registro de evidencia ejecutable
 
 > **Re-base epistémico** (Aterrizaje PR 4 — issue #23). Estado en `main` vs estado en staging.
 > **R4:** una evidencia pasa a `ok` solo con salida de comando o run verificable, anclado por SHA.
