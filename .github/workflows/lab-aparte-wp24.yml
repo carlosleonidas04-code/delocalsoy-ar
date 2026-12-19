@@ -1,0 +1,74 @@
+name: lab-aparte-wp24
+
+# WP-2.4, aceptación del paquete: verificar con el build de producción que el
+# chunk de entrada del producto NO contiene código de src/lab/ y publicar el
+# resultado como comentario del PR. Workflow EFÍMERO de la rama del paquete:
+# se retira antes del veredicto (no llega a main).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  lab-aparte:
+    if: github.head_ref == 'vibe/ola2-wp2-4-lab-aparte'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build de producción (web)
+        run: pnpm --filter @delocalsoy/web build
+      - name: Verificación del chunk de entrada (aceptación WP-2.4)
+        run: |
+          set -o pipefail
+          dist=apps/web/dist
+          chunk="$(grep -oE '<script[^>]*type="module"[^>]*src="[^"]+"' "$dist/index.html" | grep -oE 'src="[^"]+"' | head -n 1 | sed -e 's/^src="//' -e 's/"$//')"
+          case "$chunk" in /*) archivo="$dist$chunk" ;; *) archivo="$dist/$chunk" ;; esac
+          {
+            echo "chunk de entrada del producto: $archivo"
+            echo "tamaño: $(wc -c < "$archivo") bytes sin comprimir; $(gzip -9 -c "$archivo" | wc -c | tr -d ' ') bytes con gzip -9"
+            if grep -q 'Prompt para Agente Vibe' "$archivo" || grep -q 'Inactivo / En vinculación' "$archivo"; then
+              echo "VERIFICACION WP-2.4: FALLO — el chunk de entrada contiene marcadores de src/lab/"
+            else
+              echo "VERIFICACION WP-2.4: ok — los marcadores de src/lab/ están ausentes del chunk de entrada"
+            fi
+            if grep -rlq 'Prompt para Agente Vibe' "$dist/assets/" 2>/dev/null; then
+              echo "sanity ok — el marcador sí existe en algún chunk diferido del build (el marcador es válido)"
+            else
+              echo "sanity FALLO — el marcador no existe en ningún chunk del build (marcador inválido)"
+            fi
+          } | tee verificacion-lab.txt
+          echo "=== chunk de lab de la entrada aparte ===" | tee -a verificacion-lab.txt
+          chunk_lab="$(grep -oE '<script[^>]*type="module"[^>]*src="[^"]+"' "$dist/lab.html" | grep -oE 'src="[^"]+"' | head -n 1 | sed -e 's/^src="//' -e 's/"$//')"
+          case "$chunk_lab" in /*) archivo_lab="$dist$chunk_lab" ;; *) archivo_lab="$dist/$chunk_lab" ;; esac
+          echo "chunk de entrada del laboratorio (lab.html): $archivo_lab" | tee -a verificacion-lab.txt
+          echo "tamaño: $(wc -c < "$archivo_lab") bytes sin comprimir" | tee -a verificacion-lab.txt
+          if grep -q 'Prompt para Agente Vibe' "$archivo_lab"; then
+            echo "laboratorio: el marcador SÍ viaja en la entrada aparte (ok, el lab se sirve por lab.html)" | tee -a verificacion-lab.txt
+          else
+            echo "laboratorio: el marcador viaja diferido dentro de lab.html (ok también)" | tee -a verificacion-lab.txt
+          fi
+      - name: Publicar verificación en el PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('verificacion-lab.txt', 'utf8'); } catch (e) { log = '(sin verificacion-lab.txt: ' + e.message + ')'; }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '**Verificación de la aceptación del WP-2.4 (build de producción; run ' + context.runId + ', head ' + context.sha.slice(0, 7) + ')**\n\n```\n' + log + '\n```',
+            });
