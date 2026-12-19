@@ -1,0 +1,114 @@
+# Especificación de la Ola 2 — Carcasa y mapa
+
+| | |
+|---|---|
+| Estado | PROPUESTO (iteración A-2). Pide D-AR-7 a D-AR-10 ratificadas |
+| Fecha | 19-dic-2026 |
+| Base | `main @ 255f10b`: lectura del código, build de producción y Lighthouse en el entorno del veedor |
+| Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
+| Regla de ventana | Hasta el go/no-go del 31-ene no se montan pantallas nuevas (plan #964). La Ola 2 se parte en dos: lo que no cambia lo que ve la persona puede ir antes; lo que toca pantallas, rutas o el mapa de la alfa va después |
+
+## 1. Qué hay hoy
+
+| Pieza | Estado en `main @ 255f10b` |
+|---|---|
+| Rutas | El hash se interpreta en cuatro lugares: `lib/navegacionIA.ts` (destinos de la barra y fichas, con parseo estricto), `App.tsx` (`rutaTerritorialDesdeHash` para `#nodo/:clave/:sub`, y `#lab` y `#demo` aparte), `ComerciosPanel.tsx` (`#comercio/:id`) y `PatrimonioPublicoPanel.tsx` (`#lugar/:id`). `App.tsx` tiene 2.050 líneas y cuatro escuchas de `hashchange` |
+| Carga diferida | `App.tsx` ya tiene 56 `import()`: los 22 módulos del laboratorio y varios paneles. Quedan 27 componentes importados de forma fija, y 61 componentes viajan en el chunk principal |
+| Chunk principal | 1.829 KB minificado y 372 KB con gzip -9 (Vite informa unos 383 KB con su nivel por defecto). Reparto: catálogo de lugares 748 KB (41 %), componentes 442 KB (24 %), resto de `lib/` 259 KB (14 %), react-dom 130 KB y zod 98 KB |
+| Lo que puede salir del chunk principal | El catálogo (748 KB; unos 80 KB con gzip); los componentes A1 a A4 y la lógica del comerciante (unos 135 KB), que solo importa `ArtefactosRoot`, montado en Más (la lógica de A1, A3 y A4 se queda: la usan Inicio, Reportar, Preguntar y `montajePlataforma`); la exportación a Google Drive (unos 17 KB) |
+| Gráficos | recharts ya va en un chunk aparte (391 KB; 107 KB con gzip) |
+| Laboratorio | 28 archivos (840 KB de fuente) en `src/lab/`, con carga diferida pero adentro del producto (`#lab`) |
+| Sesión | Un solo `SesionProvider`, en `App.tsx` (arreglado el 18-dic) |
+| Mapa | `@vis.gl/react-google-maps` con `VITE_GOOGLE_MAPS_API_KEY`, en `TerritoriosMap.tsx` y `ReportarDestino.tsx`. **La tarea 2 de la alfa (reportar con ubicación) usa este mapa** |
+| Catálogo y alfa | Lo importan, entre otros, `IngresarCuenta.tsx` y `lib/miCuenta.ts`: la tarea 1 de la alfa (crear cuenta y residencia) depende de él |
+| Tipografías | `index.html` carga una hoja de estilos de `fonts.googleapis.com` (Fraunces, Inter y otras) que frena el primer dibujo: cada visita espera a Google antes de mostrar texto y le manda la IP de quien entra |
+
+### Medición (cierra la parte pendiente del WP-0.2)
+
+| Pantalla | Puntaje | Primer contenido (FCP) | Contenido principal (LCP) | Bloqueo total (TBT) | Saltos (CLS) |
+|---|---|---|---|---|---|
+| Inicio | 79 | 3,1 s | 3,6 s | 262 ms | 0 |
+| Mapa | 85 | 3,1 s | 3,6 s | 63 ms | 0,006 |
+| Reportar | 80 | 3,1 s | 3,5 s | 246 ms | 0,038 |
+
+Condiciones: Lighthouse 12.2.1 en modo celular con limitación simulada (4G lenta, CPU ×4), mediana de tres corridas, sobre `vite preview` del build de producción, sin API y con las tipografías de Google bloqueadas en mi entorno. En un celular real esas tipografías suman un viaje más a Google, así que el tiempo real probablemente sea peor. Las tres pantallas transfieren 374 KB de JavaScript: el mismo chunk.
+
+## 2. Paquetes
+
+### Antes del 31-ene (no cambian lo que ve la persona)
+
+**WP-2.6 Presupuesto de peso en CI.**
+- Un control de CI que mide con gzip -9 el chunk de entrada y falla si supera el tope.
+- Topes escalonados: 380 KB ya (que no crezca), 300 KB cuando el catálogo salga del chunk, 220 KB con la carga diferida por pantalla y 170 KB como meta.
+- Toca un workflow: lleva `r9-ratificado`. Aceptación: el control pasa en `main` y falla con un chunk inflado a propósito.
+
+**WP-2.8 (nuevo) Tipografías servidas desde el propio sitio.**
+- Las mismas familias y pesos, como archivos del sitio (por ejemplo, paquetes `@fontsource`), con `font-display: swap`.
+- Es un arreglo de hallazgo (rendimiento y privacidad), compatible con la Ola 0. La dependencia nueva va con medición en una EV.
+- Aceptación: ninguna petición a `fonts.googleapis.com` ni `fonts.gstatic.com`; capturas iguales en modo claro y oscuro en Inicio, Mapa y Reportar.
+
+**WP-2.4 Laboratorio aparte.**
+- `lab.html` como segunda entrada de Vite; `#lab` lleva a `lab.html`.
+- La alfa no usa el laboratorio.
+- Aceptación: el chunk principal no contiene código de `src/lab/`.
+
+### Después del 31-ene (tocan pantallas de la alfa)
+
+**WP-2.1 Router por tabla sobre hash.** Refactor puro: los hashes de hoy llevan a las mismas pantallas.
+
+```ts
+// apps/web/src/rutas.ts
+export interface Ruta {
+  id: 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal'
+    | 'nodo' | 'subnodo' | 'comercio' | 'lugar' | 'lab' | 'demo';
+  patron: RegExp;                                   // estricto, como hoy
+  destino: DestinoIA;                               // qué destino de la barra queda marcado
+  parametros?: (m: RegExpMatchArray) => Record<string, string>;
+  pantalla: () => Promise<{ default: React.ComponentType<Record<string, string>> }>;
+}
+export const RUTAS: readonly Ruta[];
+export function resolverRuta(hash: string): { ruta: Ruta; parametros: Record<string, string> } | null;
+// null = hash no reconocido: la pantalla no cambia (R15)
+```
+
+| Hash de hoy | Ruta | Destino marcado |
+|---|---|---|
+| `''`, `#`, `#inicio` | inicio | Inicio |
+| `#mapa`, `#preguntar`, `#mas`, `#portal` | el mismo nombre | el mismo |
+| `#reportar` | reportar | ninguno (acción primaria) |
+| `#nodo/:clave` | nodo | Mapa |
+| `#nodo/:clave/:sub` | subnodo | Mapa |
+| `#comercio/:id` | comercio | Más |
+| `#lugar/:id` | lugar | Portal |
+| `#lab` | lab (o `lab.html` después del WP-2.4) | ninguno |
+| `#demo` | demo | ninguno |
+
+- Una sola escucha de `hashchange`; `ComerciosPanel` y `PatrimonioPublicoPanel` reciben el id por parámetro en lugar de leer el hash.
+- Aceptación: una prueba recorre la tabla y comprueba que cada hash de hoy abre la misma pantalla; el recorrido de las tareas de la alfa sale igual.
+
+**WP-2.2 Carga diferida por pantalla.**
+- Primero `ArtefactosRoot` (con A1 a A4) y la exportación a Drive; después el resto de las pantallas, por plano.
+- Mientras carga, un texto llano («Cargando…»), nunca una pantalla vacía.
+- Aceptación: `App.tsx` por debajo de 300 líneas; el chunk de entrada dentro del tope del WP-2.6.
+
+**WP-2.3a Catálogo en un chunk diferido.**
+- Mismo contenido, cargado con `import()` solo por las pantallas que lo usan.
+- Aceptación: el tope de 300 KB del WP-2.6 se cumple; crear cuenta y elegir residencia funcionan igual con 4G lenta.
+
+**WP-2.5 Mapa con Argenmap por defecto.**
+- Teselas del IGN sin clave; Google Maps queda como opción; la biblioteca (Leaflet o MapLibre) se elige con medición en una EV.
+- Va después del 31-ene porque Reportar usa el mapa (tarea 2 de la alfa).
+- Aceptación: el mapa anda sin clave; la alternativa textual sigue paginada; elegir un punto público al reportar funciona igual.
+
+### Bloqueados
+
+| Paquete | Espera |
+|---|---|
+| WP-2.3b Catálogo leído de la API (S1c y S1d del ADR-088) | D-LR-1 y D-LR-2 |
+| WP-2.7 Entorno de desarrollo | D-AR-14 (iteración A-3) |
+
+## 3. Orden
+
+1. Antes del 31-ene, en paralelo: WP-2.6, WP-2.8 y WP-2.4.
+2. Después del go/no-go: WP-2.1, WP-2.2, WP-2.3a y WP-2.5, en ese orden.
+3. Cuando la DH ratifique D-LR-1, D-LR-2 y D-AR-14: WP-2.3b y WP-2.7.
