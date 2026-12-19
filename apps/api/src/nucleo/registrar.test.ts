@@ -246,6 +246,58 @@ describe.skipIf(!debeCorrer)('registrar/corregir/transicionar (WP-1.1) contra ba
     expect(await prisma.events_raw.count({ where: { type: 'wp11.transicion' } })).toBe(1);
   });
 
+  it('WP-1.1b: la fila ya no está en el estado de origen → conflicto, sin sello', async () => {
+    await prisma.evidencias.create({ data: { code: 'WP11-I', title: 'conflicto', status: 'ok' } });
+    const MATRIZ: Readonly<Record<string, readonly string[]>> = { pendiente: ['ok'], ok: [] };
+    const r = await transicionar({
+      matriz: MATRIZ,
+      desde: 'pendiente',
+      hacia: 'ok',
+      actualizar: async (tx) => {
+        // Patrón WP-1.1b: actualización condicional. updateMany con el
+        // estado de origen en el where; count 0 → null → conflicto.
+        const res = await tx.evidencias.updateMany({
+          where: { code: 'WP11-I', status: 'pendiente' },
+          data: { status: 'ok' },
+        });
+        if (res.count === 0) return null;
+        return tx.evidencias.findUnique({ where: { code: 'WP11-I' } });
+      },
+      sello: (fila) => ({ tipo: 'wp11.conflicto', payload: { code: fila.code, status: fila.status } }),
+    });
+    expect(r).toEqual({ estado: 'conflicto' });
+    expect(await prisma.evidencias.findUnique({ where: { code: 'WP11-I' } })).toMatchObject({
+      status: 'ok',
+    });
+    expect(await prisma.events_raw.count({ where: { type: 'wp11.conflicto' } })).toBe(0);
+  });
+
+  it('WP-1.1b: carrera real, dos transiciones simultáneas de la misma fila → una gana y la otra conflicto', async () => {
+    await prisma.evidencias.create({ data: { code: 'WP11-J', title: 'carrera', status: 'pendiente' } });
+    const MATRIZ: Readonly<Record<string, readonly string[]>> = { pendiente: ['ok'], ok: [] };
+    const una = () =>
+      transicionar({
+        matriz: MATRIZ,
+        desde: 'pendiente',
+        hacia: 'ok',
+        actualizar: async (tx) => {
+          const res = await tx.evidencias.updateMany({
+            where: { code: 'WP11-J', status: 'pendiente' },
+            data: { status: 'ok' },
+          });
+          if (res.count === 0) return null;
+          return tx.evidencias.findUnique({ where: { code: 'WP11-J' } });
+        },
+        sello: (fila) => ({ tipo: 'wp11.carrera', payload: { code: fila.code, status: fila.status } }),
+      });
+    const [r1, r2] = await Promise.all([una(), una()]);
+    expect([r1.estado, r2.estado].sort()).toEqual(['conflicto', 'hecho']);
+    expect(await prisma.evidencias.findUnique({ where: { code: 'WP11-J' } })).toMatchObject({
+      status: 'ok',
+    });
+    expect(await prisma.events_raw.count({ where: { type: 'wp11.carrera' } })).toBe(1);
+  });
+
   it('transacción interactiva: commit y rollback verificados en el entorno del CI', async () => {
     const t0 = Date.now();
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
