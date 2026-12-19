@@ -1,8 +1,8 @@
-# ADR-094 (A-1 ratificada; A-2 y A-3 propuestas) — Arquitectura objetivo: plataforma de inteligencia territorial cívica
+# ADR-094 (A-1 y A-2 ratificadas; A-3 propuesta) — Arquitectura objetivo: plataforma de inteligencia territorial cívica
 
 | | |
 |---|---|
-| Estado | RATIFICADO en su iteración A-1 (D-AR-1 a D-AR-6) por la Dirección Humana el 19-dic-2026; A-2 y A-3 siguen PROPUESTO |
+| Estado | RATIFICADO en sus iteraciones A-1 (D-AR-1 a D-AR-6) y A-2 (D-AR-7 a D-AR-11, con las precisiones de la DH registradas en §13) por la Dirección Humana el 19-dic-2026; A-3 sigue PROPUESTO |
 | Fecha | 18-dic-2026 |
 | Autor | Claude (diseño y auditoría). Conformidad técnica R12 de agent-vibe dada en el PR #1043 (18-dic-2026) |
 | Número | ADR-094 — confirmado por agent-vibe al aterrizar (WP-0.4, 18-dic-2026): el último propuesto en el repo es el ADR-093 (`docs/planificacion/`); `DECISIONES.md` llega al ADR-091; no existe ningún ADR-094 previo |
@@ -157,7 +157,7 @@ Las cinco preguntas extienden las cuatro del invariante I1 del ADR-088 (qué hay
 
 ## 13. Para la DH
 
-Ratificar por iteración, empezando por la A-1. Cada decisión dice qué ratifica; lo que deja abierto sigue abierto.
+Ratificar por iteración, empezando por la A-1. Cada decisión dice qué ratifica; lo que deja abierto sigue abierto. Ratificadas por la DH el 19-dic-2026: la A-1 (D-AR-1 a D-AR-6) y la A-2 (D-AR-7 a D-AR-11, precisiones anotadas en cada fila). La A-3 sigue pendiente.
 
 | ID | Iter. | Decisión | Recomendación |
 |---|---|---|---|
@@ -167,11 +167,11 @@ Ratificar por iteración, empezando por la A-1. Cada decisión dice qué ratific
 | D-AR-4 | A-1 | Señal territorial como modelo de lectura común, proyectado por el worker desde `events_raw`, sin migrar las tablas de escritura | Ratificar |
 | D-AR-5 | A-1 | Capacidades por lugar: cada módulo nace inactivo en cada lugar y se activa con mandato; la navegación muestra lo activo y declara lo inactivo | Ratificar |
 | D-AR-6 | A-1 | Ola 0 hasta el 31-ene: solo arreglos de hallazgos, medición de base, pruebas guardianas y documentos; sin pantallas ni contratos nuevos. Agregado al ratificar (DH 19-dic-2026): la Ola 0 también admite cargas de datos con directiva de la DH y sin contrato nuevo, como Concepción y Trinidad (#1049). Adelanto DH 19-dic-2026: la Ola 1 arranca antes del go/no-go, en el orden de `ESPECIFICACION_OLA1_NUCLEO.md`; autenticación, residencia y reportes, después del 31-ene | Ratificar |
-| D-AR-7 | A-2 | Navegación: opción A (barra actual, Inicio como «Mi lugar», Más ordenado por planos) hasta el go; opción B (Mi lugar · Mapa · Mejorar · Mercado · Preguntar) a probar con personas en la ronda de densidad | A ahora; B como hipótesis |
-| D-AR-8 | A-2 | Router por tabla sobre hash, sin dependencia nueva; carga diferida por pantalla; proveedores en la raíz; laboratorio como entrada separada | Ratificar |
-| D-AR-9 | A-2 | Presupuesto de peso medido en CI; el número se fija con la medición de la Ola 0 (propuesta inicial: 170 KB con gzip para Inicio) | Ratificar el principio |
-| D-AR-10 | A-2 | Mapa base Argenmap sin clave por defecto; Google Maps opcional; biblioteca elegida por medición | Ratificar el principio |
-| D-AR-11 | A-2 | Feed GeoReport v2 de solo lectura para organismos, primero Capital; quién lo recibe sigue abierto | Ratificar para la Ola 3 |
+| D-AR-7 | A-2 | Navegación: opción A (barra actual, Inicio como «Mi lugar», Más ordenado por planos) hasta el go; opción B (Mi lugar · Mapa · Mejorar · Mercado · Preguntar) a probar con personas en la ronda de densidad | A ahora; B como hipótesis. Ratificada por la DH 2026-12-19 con la precisión de que, hasta el go/no-go, la barra y las pantallas de la alfa quedan como están; «Mi lugar» y el Más por planos entran después del go; la opción B se prueba con personas después del go |
+| D-AR-8 | A-2 | Router por tabla sobre hash, sin dependencia nueva; carga diferida por pantalla; proveedores en la raíz; laboratorio como entrada separada. Ratificada por la DH 2026-12-19: el laboratorio como entrada aparte va antes del 31-ene; el router y la carga diferida por pantalla, después del go/no-go | Ratificar |
+| D-AR-9 | A-2 | Presupuesto de peso medido en CI; el número se fija con la medición de la Ola 0 (propuesta inicial: 170 KB con gzip para Inicio). Ratificada por la DH 2026-12-19 con topes escalonados del chunk de entrada medidos con gzip -9: 380 KB ya, 300 KB sin el catálogo, 220 KB con la carga diferida por pantalla y 170 KB como meta | Ratificar el principio |
+| D-AR-10 | A-2 | Mapa base Argenmap sin clave por defecto; Google Maps opcional; biblioteca elegida por medición. Ratificada por la DH 2026-12-19 en el principio; el cambio va después del 31-ene porque Reportar usa el mapa de Google (tarea 2 de la alfa) | Ratificar el principio |
+| D-AR-11 | A-2 | Feed GeoReport v2 de solo lectura para organismos, primero Capital; quién lo recibe sigue abierto. Ratificada por la DH 2026-12-19 para la Ola 3; quién recibe el feed sigue abierto | Ratificar para la Ola 3 |
 | D-AR-12 | A-3 | Alta de comercios en los 19 nodos (quitar `NODOS_VALIDOS`) y atributos de valor local declarados | Decide la DH |
 | D-AR-13 | A-3 | Recursividad: la señal o la propuesta muestra la oferta local declarada del mismo lugar, en orden alfabético y sin recomendar; sin oferta, se registra una oportunidad | Ratificar o ajustar |
 | D-AR-14 | A-3 | Entorno de desarrollo: API real con semilla demo marcada `is_synthetic` por defecto; el staging simulado queda solo para demos rotuladas o se retira | Decide la DH |
