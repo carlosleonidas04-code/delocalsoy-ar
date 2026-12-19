@@ -500,7 +500,7 @@ export type {
 /**
  * Plataforma DELocalSoy.AR — Horizontes 1, 2 y 3 Consolidados + Ciclo Post-CORE-002 (main @ e3616b5).
  */
-export function App() {
+export function App({ modoLab = false }: { modoLab?: boolean }) {
   const [isDemoNamespace, setIsDemoNamespace] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -941,14 +941,22 @@ export function App() {
   // el hash el laboratorio no se renderiza y la lente efectiva es 'all', de
   // modo que el ciudadano ve el producto completo; con #lab el estudio
   // gobierna la lente cognitiva activa como hasta hoy.
-  const [isLabRoute, setIsLabRoute] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.location.hash === '#lab' : false,
+  const [isLabRoute] = useState<boolean>(() =>
+    modoLab || (typeof window !== 'undefined' ? window.location.hash === '#lab' : false),
   );
   useEffect(() => {
-    const onHashChange = () => setIsLabRoute(window.location.hash === '#lab');
+    // WP-2.4 (Ola 2, D-AR-8 ratificada): el laboratorio es una entrada
+    // aparte (lab.html). En el producto, #lab redirige a lab.html y el
+    // laboratorio nunca se monta acá; en la entrada del laboratorio
+    // (modoLab) el estado ya nace true y el hash no se escucha.
+    if (modoLab) return;
+    const onHashChange = () => {
+      if (window.location.hash === '#lab') window.location.replace('lab.html');
+    };
+    if (window.location.hash === '#lab') window.location.replace('lab.html');
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [modoLab]);
 
   // INTER-TERR IT-R5 (#614, épica #607): hash «#nodo/:key» — itinerario por
   // nodo (navegación, no comparación, R5/ADR-036); patrón «#lab» parseado con
