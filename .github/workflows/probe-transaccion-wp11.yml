@@ -1,0 +1,75 @@
+name: probe-transaccion-wp11
+
+# WP-1.1, regla 4 (ESPECIFICACION_OLA1_NUCLEO.md §2.6): probar una
+# transacción interactiva en el entorno donde corre la API antes del
+# piloto. Workflow EFÍMERO de la rama del paquete: publica el resultado
+# como comentario del PR y se retira antes del veredicto (no llega a main).
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  probe:
+    if: github.head_ref == 'vibe/ola1-wp1-1-nucleo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: delocalsoy
+          POSTGRES_PASSWORD: delocalsoy
+          POSTGRES_DB: delocalsoy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U delocalsoy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prisma generate (EV-003)
+        run: pnpm --filter @delocalsoy/db db:generate
+      - name: Migraciones versionadas (db:deploy)
+        run: pnpm --filter @delocalsoy/db db:deploy
+      - name: Prueba de transacción interactiva (regla 4)
+        run: |
+          set -o pipefail
+          pnpm --filter @delocalsoy/api exec tsx scripts/probe-transaccion.ts 2>&1 | tee probe.log
+      - name: Publicar resultado en el PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('probe.log', 'utf8'); } catch (e) { log = '(sin probe.log: ' + e.message + ')'; }
+            const linea = log.split('\n').find((l) => l.includes('PROBE_RESULTADO')) || '(sin línea PROBE_RESULTADO)';
+            const tail = log.slice(-500);
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '**Sonda de transacción interactiva (regla 4 del WP-1.1; run ' + context.runId + ', head ' + context.sha.slice(0, 7) + ')**\n\n```\n' + linea + '\n```\n\nCola del log:\n\n```\n' + tail + '\n```',
+            });
