@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO, iteración A-1 (bases). R9: lo ratifica la Dirección Humana |
+| Estado | RATIFICADO en su iteración A-1 (D-AR-1 a D-AR-6) por la Dirección Humana el 19-dic-2026; A-2 y A-3 siguen PROPUESTO |
 | Fecha | 18-dic-2026 |
-| Autor | Claude (diseño y auditoría). Conformidad técnica R12 pendiente de agent-vibe |
+| Autor | Claude (diseño y auditoría). Conformidad técnica R12 de agent-vibe dada en el PR #1043 (18-dic-2026) |
 | Número | ADR-094 — confirmado por agent-vibe al aterrizar (WP-0.4, 18-dic-2026): el último propuesto en el repo es el ADR-093 (`docs/planificacion/`); `DECISIONES.md` llega al ADR-091; no existe ningún ADR-094 previo |
 | Base | `RADIOGRAFIA_REPO_ARQUITECTURA_18DIC.md` (`main @ 0ac7fd5`), ADR-084, 085, 087 y 088 a 093, tesis de inteligencia territorial v2, diseño del cierre del ciclo |
 | Alcance de esta iteración | Solo diseño: 0 rutas, 0 contratos, 0 migraciones |
@@ -166,7 +166,7 @@ Ratificar por iteración, empezando por la A-1. Cada decisión dice qué ratific
 | D-AR-3 | A-1 | Núcleo de registro compartido, con el sello dentro de una transacción en lugar del rollback a mano; migración por lotes sin cambio de comportamiento | Ratificar |
 | D-AR-4 | A-1 | Señal territorial como modelo de lectura común, proyectado por el worker desde `events_raw`, sin migrar las tablas de escritura | Ratificar |
 | D-AR-5 | A-1 | Capacidades por lugar: cada módulo nace inactivo en cada lugar y se activa con mandato; la navegación muestra lo activo y declara lo inactivo | Ratificar |
-| D-AR-6 | A-1 | Ola 0 hasta el 31-ene: solo arreglos de hallazgos, medición de base, pruebas guardianas y documentos; sin pantallas ni contratos nuevos | Ratificar |
+| D-AR-6 | A-1 | Ola 0 hasta el 31-ene: solo arreglos de hallazgos, medición de base, pruebas guardianas y documentos; sin pantallas ni contratos nuevos. Agregado al ratificar (DH 19-dic-2026): la Ola 0 también admite cargas de datos con directiva de la DH y sin contrato nuevo, como Concepción y Trinidad (#1049) | Ratificar |
 | D-AR-7 | A-2 | Navegación: opción A (barra actual, Inicio como «Mi lugar», Más ordenado por planos) hasta el go; opción B (Mi lugar · Mapa · Mejorar · Mercado · Preguntar) a probar con personas en la ronda de densidad | A ahora; B como hipótesis |
 | D-AR-8 | A-2 | Router por tabla sobre hash, sin dependencia nueva; carga diferida por pantalla; proveedores en la raíz; laboratorio como entrada separada | Ratificar |
 | D-AR-9 | A-2 | Presupuesto de peso medido en CI; el número se fija con la medición de la Ola 0 (propuesta inicial: 170 KB con gzip para Inicio) | Ratificar el principio |
