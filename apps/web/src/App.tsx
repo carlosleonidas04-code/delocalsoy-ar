@@ -1498,3 +1498,581 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
                   ? 'Conectada'
                   : health.status === 'checking'
                     ? 'Verificando…'
+                    : 'Degradada'
+              }
+              onToggleNodeSovereignty={handleToggleNodeSovereignty}
+              onToggleTerritorioActivo={handleToggleActivo}
+              onAuditLineage={handleAuditLineage}
+              onExecuteBatchSync={handleExecuteBatchSync}
+              onInspectNode={(nodeKey) => {
+                setSelectedNodeKey(nodeKey);
+                setInspectedNodeKey(nodeKey);
+              }}
+              onFocusOnGoogleMap={handleFocusOnGoogleMap}
+              externalSovereigntyFilter={externalSovereigntyFilter}
+              externalNodeAuditFilter={externalNodeAuditFilter}
+            />
+          )}
+
+        {/* Tendencia Trimestral Recharts (2026-Q1 a 2026-Q4): Registros Territoriales y Verificación de Evidencias — CARCASA-2 CA-R2 (#801): tendencias a solo-#lab (decisión DH 2/12 «Pasan a transparencia», confirmada como orden M0 el 6/12) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_vertical_r5ui') && (
+          <div id="tendencias-trimestrales">
+            <QuarterlyTrendsSection
+              territorios={territoriosItems}
+              temporalSnapshots={temporalSnapshots}
+              features={features}
+              reports={reports}
+              spatialGeometries={spatialGeometries}
+              evidencias={evidencias}
+            />
+          </div>
+        )}
+
+        {isLabRoute && (
+          <>
+
+        {/* 1. Matriz del Modelo Territorial (Iterativo, Recursivo y Proyectivo) */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_epistemic_contracts') && (
+          <HorizonOneArchitecturePanel />
+        )}
+
+        {/* 1B. Análisis Recursivo (H1–H3), Paridad Backend ↔ Frontend ↔ Prisma y Hoja de Ruta Prospectiva (Horizonte 4) */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_epistemic_contracts') && (
+          <RecursiveProspectiveContractPanel
+            onParityVerified={async () => {
+              await cargarModeloFederado();
+            }}
+            externalActiveTab={externalRecursiveTab}
+          />
+        )}
+
+        {/* 1C. Copiloto IA Ético Tripartito (ADR-004), Search & Maps Grounding, Voz en Campo y Tablero SECI en Firestore */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_epistemic_contracts') && (
+          <EthicalAiCopilotPanel
+            territorios={territoriosItems}
+            selectedNodeKey={selectedNodeKey}
+            onSelectNodeKey={setSelectedNodeKey}
+            onFocusOnGoogleMap={handleFocusOnGoogleMap}
+            onRefreshCore={sincronizarTodo}
+            externalActiveTab={externalCopilotTab}
+            externalRolePersona={externalCopilotRole}
+          />
+        )}
+          </>
+        )}
+
+
+        {/* 2. Horizonte 1: Explorador Exhaustivo de Nodos Federados (Cockpit Integrado Demo Base + Ecosistema General) — CARCASA-2 CA-R2 (#801): explorador y comparador de nodos a solo-#lab (decisión DH 2/12 «Pasan a transparencia», confirmada como orden M0 el 6/12); el vecino lee el territorio con el Atlas + itinerario #nodo/:key */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') &&
+          territoriosItems.length > 0 && (
+            <FederatedNodeExplorer
+              territorios={territoriosItems}
+              selectedNodeKey={selectedNodeKey}
+              onSelectNodeKey={setSelectedNodeKey}
+              layersByNode={layersByNode}
+              categoriesByNode={categoriesByNode}
+              features={features}
+              reports={reports}
+              eventsRaw={eventsRaw}
+              spatialGeometries={spatialGeometries}
+              federalSovereignty={federalSovereignty}
+              evidencias={evidencias}
+              runtimeMode={runtimeMode}
+              onCreateReport={handleCreateReport}
+              onAdvanceReport={handleAdvanceReport}
+              onRecordHumanReview={handleRecordHumanReview}
+              onToggleNodeSovereignty={handleToggleNodeSovereignty}
+              onFocusOnGoogleMap={handleFocusOnGoogleMap}
+              onOpenNodeDetailModal={(nodeKey) => setInspectedNodeKey(nodeKey)}
+              onVisualValidateAsset={handleVisualValidateAsset}
+              onExportVerified={handleWorkspaceExportVerified}
+              externalCockpitMacroView={externalCockpitMacroView}
+              externalCustodianFilter={externalCustodianFilter}
+            />
+          )}
+
+        {isLabRoute && (
+          <>
+
+        {/* 3. Horizonte 2: Geometrías PostGIS, Custodia Cruzada Inter-Nodos y Serie Multitemporal */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_sovereignty_fcm') &&
+          territoriosItems.length > 0 && (
+            <HorizonTwoSpatialFederationPanel
+              territorios={territoriosItems}
+              spatialGeometries={spatialGeometries}
+              syncPacks={syncPacks}
+              temporalSnapshots={temporalSnapshots}
+              onCreateGeometry={handleCreateGeometry}
+              onCreateSyncPack={handleCreateSyncPack}
+              onAckSyncPack={handleAckSyncPack}
+              onFocusGeometryOnGoogleMap={handleFocusGeometryOnGoogleMap}
+            />
+          )}
+
+        {/* 4. Horizonte 3: Síntesis Multi-Escala Bajo Contrato Ético, Linaje Criptográfico y Observatorio Federal */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_sovereignty_fcm') &&
+          territoriosItems.length > 0 && (
+            <HorizonThreeObservatoryPanel
+              territorios={territoriosItems}
+              multiScaleSyntheses={multiScaleSyntheses}
+              lineageChain={lineageChain}
+              federalSovereignty={federalSovereignty}
+              onCreateSynthesis={handleCreateSynthesis}
+              onRatifySynthesis={handleRatifySynthesis}
+              onAuditLineage={handleAuditLineage}
+              onToggleNodeSovereignty={handleToggleNodeSovereignty}
+            />
+          )}
+
+        {/* 5. Horizonte 4: Consultas Espaciales PostGIS ST_Intersects, Cola Offline-First, Firmas Ed25519 y Webhooks Hídricos */}
+        {(effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_sovereignty_fcm') &&
+          territoriosItems.length > 0 && (
+            <HorizonFourFieldAndTelemetryPanel
+              territorios={territoriosItems}
+              spatialGeometries={spatialGeometries}
+              syncPacks={syncPacks}
+              multiScaleSyntheses={multiScaleSyntheses}
+              spatialIntersections={spatialIntersections}
+              offlineFieldQueue={offlineFieldQueue}
+              accreditedCustodians={accreditedCustodians}
+              telemetryWebhooks={telemetryWebhooks}
+              onExecuteSpatialIntersection={handleExecuteSpatialIntersection}
+              onEnqueueOfflineFieldItem={handleEnqueueOfflineFieldItem}
+              onExecuteBatchSync={handleExecuteBatchSync}
+              onIssueEd25519Signature={handleIssueEd25519Signature}
+              onIngestTelemetryWebhook={handleIngestTelemetryWebhook}
+              onFocusGeometryOnGoogleMap={handleFocusGeometryOnGoogleMap}
+            />
+          )}
+          </>
+        )}
+
+
+        {/* 5. Comparación Transversal Federada sin Homogeneización */}
+        {destinoIA === 'mapa' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') &&
+          territoriosItems.length >= 2 && (
+            <FederatedCompareView
+              territorios={territoriosItems}
+              layersByNode={layersByNode}
+              features={features}
+              spatialGeometries={spatialGeometries}
+              onInspectNode={(nodeKey) => {
+                setSelectedNodeKey(nodeKey);
+                setInspectedNodeKey(nodeKey);
+              }}
+            />
+          )}
+
+        {/* 6. Trazabilidad Append-Only (events_raw) y Evidencias Ejecutables (EV-001 a EV-014) */}
+        {isLabRoute && (
+          <TraceabilityAndEvidenciasPanel
+            eventsRaw={eventsRaw}
+            evidencias={evidencias}
+            onTestDuplicateHashIdempotency={handleTestDuplicateHashIdempotency}
+            onVerifyEvidencia={handleVerifyEvidencia}
+          />
+        )}
+
+        {/* 6. bis — REF-R5 (#638): demo de componentes base bajo #lab (los códigos
+            se quedan bajo #lab según REF-R4): galería de estados honestos y
+            DatoConFuente con datos de ejemplo, nada medido. */}
+        {isLabRoute && (
+          /* REF-R11 (#644, épica REF #633): panel organizador de Transparencia.
+          M0 declarada: 1 import + 1 mount; la galería de estados de REF-R5
+          (y sus demos DatoConFuente) viven dentro del panel, mismo id. */
+          <TransparenciaPanel />
+        )}
+
+        {/* OBJE-RFC-005 (#576, épica OBJE-CAMPUS #531): Laboratorio GIS v0.1 —
+        banco de trabajo de procedencia bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <LaboratorioGisPanel />
+        )}
+        {/* OBJE-RFC-017 (#585, épica OBJE-CAMPUS #531): Ciclo IV v0.1 — mapa de
+        anclajes de resiliencia, IA, plataformas y TFC bajo #lab. M0 declarada:
+        1 import + 1 mount; sin rutas nuevas (openapi intacta). FIX del PR #679:
+        el mount vuelve al interior del componente (regresión del rebase de
+        #675: había quedado a nivel de módulo, partiendo un comentario). */}
+        {isLabRoute && (
+          <CicloIVPanel />
+        )}
+
+        {/* OBJE-RFC-028 (#595, épica OBJE-CAMPUS #531): Cuaderno analítico del
+        observatorio (BI v0.1) bajo #lab. M0 declarada: 1 import + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <AnaliticaBiPanel />
+        )}
+
+        {/* OBJE-RFC-029 (#596, épica OBJE-CAMPUS #531): Banco de exportación e
+        interoperabilidad v0.1 bajo #lab. M0 declarada: 1 import + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <InteroperabilidadPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-CLIMA v0.1 — módulo climático
+        del organismo bajo #lab. M0 declarada: 1 import + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <ClimaPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ALUVIÓN v0.1 — módulo del
+        riesgo aluvional bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <AluvionPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-CUENCA v0.1 — módulo cuenca
+        del organismo bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <CuencasPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-METRO v0.1 — módulo
+        metropolitano bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MetroPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ZONDA v0.1 — módulo cuenca
+        aérea del viento bajo #lab. M0 declarada: 1 import + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <ZondaPanel />
+        )}
+
+{/* LIC-05 #735: MORF-R1 — análisis morfológico del sistema
+        territorial bajo #lab. M0 declarada: 1 lazy + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MorfologicoPanel />
+        )}
+
+        {/* Épica ÁREA DE INTELIGENCIA TERRITORIAL #757: MIT-R1 — módulo
+        M-IT transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <InteligenciaTerritorialPanel />
+        )}
+
+        {/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: HQSL-R1 — módulo
+        M-HQSL transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <HqslPanel />
+        )}
+
+        {/* Épica ÁREA DE ALTA CALIDAD DE VIDA SOCIAL #809: DONUT-R1 — módulo
+        M-DONUT transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin
+        rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <DonutPanel />
+        )}
+
+        {/* Épica ÁREA DE ECONOMÍA DE PLATAFORMAS DEL TERRITORIO #817:
+        PLAT-R1 — módulo M-PLAT transversal bajo #lab. M0 declarada: 1 lazy
+        + 1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <PlataformasPanel />
+        )}
+
+        {/* Épica ÁREA DE CIUDAD INTELIGENTE #829: UCI-R1 — módulo M-UCI
+        transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <UciPanel />
+        )}
+
+        {/* Épica ÁREA DE MARKETPLACE Y VITRINA DEL TERRITORIO #842: MV-R1 —
+        módulo M-MV transversal bajo #lab. M0 declarada: 1 lazy + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <MarketplaceVitrinaPanel />
+        )}
+
+        {/* Épica ÁREA DE AGUA Y CUENCAS DEL TERRITORIO #854: CUEN-R1 —
+        módulo M-CUEN transversal bajo #lab. Complemento metodológico de
+        M-CUENCA (tramos/monitorio): este módulo aporta zonificación,
+        balance, actores, conflictos y fichas. M0 declarada: 1 lazy + 1
+        mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <CuenPanel />
+        )}
+
+        {/* Épica ÁREA DE SOSTENIBILIDAD URBANA Y LOCAL DEL TERRITORIO #890:
+        SOST-R1 — módulo M-SOST transversal bajo #lab: metabolismo del nodo
+        (flujos, forma, ambientes) complemento de M-CUENCA/M-CUEN. M0
+        declarada: 1 lazy + 1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <SostenibilidadPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-RN150 v0.1 — módulo
+        corredor bioceánico del norte bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <Rn150Panel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ANDES v0.1 — módulo corredor
+        andino bajo #lab. M0 declarada: 1 import + 1 mount; sin rutas
+        nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <AndesPanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-ESTE v0.1 — módulo red de
+        servicios del este bajo #lab. M0 declarada: 1 import + 1 mount;
+        sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <EstePanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-NORTE v0.1 — módulo
+        microrregión norte agrícola bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <NortePanel />
+        )}
+
+        {/* Épica EXTENSIÓN GEOGRÁFICA #685: M-SUR v0.1 — módulo
+        microrregión oasis sur bajo #lab. M0 declarada: 1 import +
+        1 mount; sin rutas nuevas (openapi intacta). */}
+        {isLabRoute && (
+          <SurPanel />
+        )}
+
+        {/* F6 (orden M0 de la DH, 2026-12-12): índice de Más — 1 import + 1 mount. */}
+        {destinoIA === 'mas' && <MasIndice />}
+
+        {/* 6b. Recorrido del Showcase (VIG-007 — Demo final): Caucete → Capital → Valle de Iglesia con estado real (R15) */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <ShowcaseRecorridoPanel />
+        )}
+
+        {/* 6b-portal. Portal público consolidador (RFC-059 #597, épica OBJE-CAMPUS #531):
+            cara institucional honesta en una vista — qué es (reuso OP-R1), estados honestos,
+            vacíos declarados por módulo, servicio informativo/avisos con fuente (LIC-R8/NC-R5)
+            y transparencia por referencia (jamás re-acredita). Reputación jamás puntuable. */}
+        {destinoIA === 'portal' && <PortalPanel dataSource={defaultDataSource} />}
+
+        {/* 6c. Servicio informativo ciudadano del nodo Caucete (NC-R5 #142, NODO-CAU): capas v6,
+            fuentes ADR-035 y ingestas publicadas (NC-EV-09) — acople por contrato DataSource (ADR-029) */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <ServicioInformativoPanel dataSource={defaultDataSource} />
+        )}
+
+        {/* 6d. Mercado de Proximidad (MARKET-CAP MK-1 #243, sub-épica #152): directorio de
+            comercios federado con estados epistémicos honestos — acople por contrato
+            DataSource (ADR-029), multinodo desde día 1 (decisión DH) */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <ComerciosPanel dataSource={defaultDataSource} />
+        )}
+        {/* F6 (orden M0 de la DH, 2026-12-12): Cuidados sale de «Herramientas por rol» y se
+            muestra junto a los comercios — 1 mount (el import se suma arriba). Lectura pública. */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <CuidadosPanel />
+        )}
+
+
+        {/* 6d-bis. Panel independiente de gestión de productos ofrecidos para el comerciante
+            (regla M0: 1 lazy import + 1 montaje bajo Más, 0 bytes en chunk inicial;
+            sujeto a ratificación expresa DH y R15 explícito hasta montar ruta de servidor). */}
+        {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <ProductosOfrecidosPanel dataSource={defaultDataSource} />
+        )}
+
+        {/* 6e. Vista del nodo Capital (NCAP-FE #163, cascada NODO-CAPITAL ratificada DH
+            2026-11-05): Banco de Potencialidades (NCAP-R6), corredores v0.1 (NCAP-R4) y
+            accesibilidad peatonal (NCAP-R5) — acople por contrato DataSource (ADR-029) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <NodoCapitalDashboard dataSource={defaultDataSource} />
+        )}
+
+        {/* 6f. Módulo de infraestructura y movilidad del nodo iglesia (VIG-014 #380,
+            épica #377 — cierra NODO-VIG-3): dashboard VIG-013, mapa de capas, tablero de
+            pedidos a DPV (VIG-012), formulario y seguimiento AMC (VIG-011) y planilla de
+            papel — acople por contrato DataSource (ADR-029), degradación synthetic
+            etiquetada (R15) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <VialidadMovilidadPanel dataSource={defaultDataSource} />
+        )}
+
+        {/* 6i. Atlas Territorial por nodo (MVP-1 RFC-021 #532, épica OBJE-CAMPUS #531):
+            composición de SOLO-LECTURA de superficies ya acreditadas (ADR-084) con
+            estados honestos por bloque — acople por contrato DataSource (ADR-040).
+            Sin nueva escritura territorial, sin geometrías sensibles (patrón Iglesia)
+            y jamás ranking entre nodos (R5/ADR-036); WCAG 2.2 AA (ADR-061). REF-R7 (#640, épica REF #633): el Atlas deja el destino «Más» y se funda en el destino Mapa — reemplaza al «Atlas» como destino suelto del PDF (decisión DH 2026-11-27). */}
+        {destinoIA === 'mapa' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <AtlasTerritorialPanel dataSource={defaultDataSource} />
+        )}
+
+        {/* 6g. STAGE Capital #215 (MONTAR-1 #442, armonizado MONTAR-2 #445): comercios de
+            proximidad × espacios públicos del stage de diseño — material ILUSTRATIVO de
+            stage, no acreditado (R15). Desde MONTAR-2 el stage filtra SOLO por los
+            subnodos ratificados del nodo Capital (#154, PEC 2025: sj_capital_centro +
+            sj_capital_desamparados) y los fixtures anclados a subnodos no ratificados
+            (Concepción, Trinidad) salieron del dataset ilustrativo. Los estados
+            «validado» del fixture NO son acreditación GitHub — la lectura REAL vive en
+            ComerciosPanel (6d) y NodoCapitalDashboard (6e) por contrato DataSource
+            (ADR-029). */}
+        {isLabRoute && (
+          <section className="card" data-state="ok" id="stage-capital-215">
+            <h2>Stage Capital #215 — comercios × espacios públicos [STAGE · ILUSTRATIVO, R15]</h2>
+            <StageCapital215Dashboard />
+          </section>
+        )}
+
+        {/* 6h. STAGE Valle de Iglesia (MONTAR-1 #442, armonizado MONTAR-2 #445): dashboard
+            del stage + navegador de transición federada [STAGE · DEMO R15] — la jerarquía
+            territorial REAL del nodo (52 subnodos VIG-001) y la movilidad real
+            (VialidadMovilidadPanel, 6f) viven por contrato DataSource (ADR-029); desde
+            MONTAR-2 cada distrito del stage expone su clave sj_iglesia_* del seed VIG-001.
+            El monitor de cuencas sigue siendo fixture ilustrativo sin procedencia ADR-035
+            y la «transición federada» es demo local de UX, no un cambio real de sesión. */}
+        {isLabRoute && (
+          <section className="card" data-state="ok" id="stage-valle-de-iglesia">
+            <h2>Stage Valle de Iglesia [STAGE · ILUSTRATIVO, R15]</h2>
+            <NodeTransitionNavigator
+              nodoActualId={stageNodoId}
+              onCambiarNodo={setStageNodoId}
+            />
+            <NodoValleDeIglesiaDashboard />
+          </section>
+        )}
+
+        {/* 7. Estado de Integración API y Registro Maestro de Nodos Territoriales — extraída 1:1 a MasterRegistrySection (FE-DEUDA-02 #293, corte 21) */}
+        {isLabRoute && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
+          <MasterRegistrySection
+            health={health}
+            territorios={territorios}
+            filtro={filtro}
+            onSetFiltro={setFiltro}
+            nombre={nombre}
+            onSetNombre={setNombre}
+            provincia={provincia}
+            onSetProvincia={setProvincia}
+            focoNuevo={focoNuevo}
+            onSetFocoNuevo={setFocoNuevo}
+            submitting={submitting}
+            onCreateTerritorio={handleCrearTerritorio}
+            onToggleActivo={handleToggleActivo}
+            onFocusOnGoogleMap={handleFocusOnGoogleMap}
+            onSelectNodeKey={setSelectedNodeKey}
+            onInspectNode={setInspectedNodeKey}
+            onSincronizarTodo={sincronizarTodo}
+          />
+        )}
+
+        {/* 8. Panel de exportación del workspace (WorkspacePanel): el mapa subió a la entrada del
+            producto como #cartografia-entrada (INTER-TERR IT-R1 #610, épica #607) y el foco de
+            geolocalización lo sigue ahí. */}
+        {isLabRoute && (effectiveDesignLens === 'all' ||
+          effectiveDesignLens === 'lens_atlas_coco_baba' ||
+          effectiveDesignLens === 'lens_sovereignty_fcm') && (
+          <div id="cartografia-workspace">
+            <WorkspacePanel
+              territorios={territoriosItems}
+              features={features}
+              reports={reports}
+              spatialGeometries={spatialGeometries}
+              syncPacks={syncPacks}
+              temporalSnapshots={temporalSnapshots}
+              multiScaleSyntheses={multiScaleSyntheses}
+              lineageChain={lineageChain}
+              evidencias={evidencias}
+              onExportVerified={handleWorkspaceExportVerified}
+            />
+          </div>
+        )}
+
+        {/* 9. Artefactos A1–A4 (épica #268): sesión + paneles por rol — montaje único vía ArtefactosRoot (ART-R5 #274, regla M0).
+            REF-R3 (#636): puente declarado (R15); REF-R8 (#641): el destino Reportar tiene vista
+            propia (ReportarDestino); REF-R9 (#642): el destino Preguntar tiene vista propia
+            (PreguntarDestino) y el A1 completo queda accesible desde Más. */}
+        {/* 9-bis. REF-R8 (#641, épica REF #633): destino Reportar — wizard de 3 pasos que
+            reencuadra el flujo PIZ-R6/EV-120 (misma ruta acreditada POST /api/reportes vía
+            ClienteA1, 0 rutas nuevas). El A1 completo sigue accesible desde el destino Más. */}
+        {/* Revisión Claude 18-dic (hallazgo 1): el proveedor de sesión sube por encima de los
+            destinos — #reportar y #mas montan consumidores de useSesion (ReportarDestino,
+            RelevamientoFormularioPanel) y el proveedor vivía solo dentro de ArtefactosRoot.
+            Montaje único de la sesión en App.tsx: ArtefactosRoot dejó de envolver (sin
+            provider duplicado que bifurque el estado). */}
+        {(destinoIA === 'reportar' || destinoIA === 'preguntar' || destinoIA === 'mas') && (
+          <SesionProvider>
+            {destinoIA === 'reportar' && (
+              <ReportarDestino nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+            {destinoIA === 'preguntar' && (
+              <PreguntarDestino nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+            {destinoIA === 'mas' && <ArtefactosRoot />}
+        {/* REF-R10a (#670, épica REF #633): capa Relevamiento en modo lectura para TODAS las
+            sesiones (decisión DH 2026-11-29, opción C — separación de #643 en R10a lectura /
+            R10b #669 formulario). M0 declarada: 1 import + 1 mount bajo el destino Más. */}
+            {destinoIA === 'mas' && (
+              <RelevamientoLecturaPanel nodoKey={selectedNodeKey ?? 'capital'} />
+            )}
+          </SesionProvider>
+        )}
+        {/* CARCASA-2 CA-R1 (#799, decisión DH 2026-12-06 2/4): Más › Apariencia —
+            selector de tema en lenguaje de vecino con persistencia y «Automático»
+            siguiendo al celular. Presentación pura; el estado vive en App. */}
+        {destinoIA === 'mas' && (
+          <AparienciaPanel temaActivo={themeMode} onElegirTema={setThemeMode} />
+        )}
+        {/* 10. Vista consolidadora del montaje (MONTAR-2 #445): el apilado completo del
+            artefacto de la plataforma — superficie real, nodos federados con su montaje
+            ratificado, artefactos A1–A4, stages armonizados y acreditación de compilación,
+            cada bloque con estado epistémico y fuente (R15). Regla M0: 1 import + 1 mount. */}
+        {isLabRoute && <MontajePlataforma />}
+        <footer>
+          <p>{PIE_PRODUCTO}</p>
+          {/* CARCASA-2 CA-R3 (#802, decisión DH 2026-12-06 1/4): «Transparencia»
+              vive en el pie de toda la interfaz (#lab, guard intacto). */}
+          <p className="pie-transparencia">
+            <a href="#lab">Transparencia</a>
+          </p>
+        </footer>
+
+        <FederatedNodeDetailModal
+          territorio={
+            inspectedNodeKey
+              ? (territoriosItems.find((t) => t.key === inspectedNodeKey) ?? null)
+              : null
+          }
+          onClose={() => setInspectedNodeKey(null)}
+          layers={inspectedNodeKey ? (layersByNode[inspectedNodeKey] ?? []) : []}
+          categories={
+            inspectedNodeKey ? (categoriesByNode[inspectedNodeKey] ?? []) : []
+          }
+          features={features}
+          reports={reports}
+          spatialGeometries={spatialGeometries}
+          sovereigntyRecord={
+            inspectedNodeKey
+              ? (federalSovereignty.find((s) => s.nodeKey === inspectedNodeKey) ??
+                  null)
+              : null
+          }
+          onAdvanceReport={handleAdvanceReport}
+          onToggleNodeSovereignty={handleToggleNodeSovereignty}
+          onNavigateToExplorer={(nodeKey) => {
+            setSelectedNodeKey(nodeKey);
+            const el = document.getElementById('nodos-federados');
+            el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onFocusOnGoogleMap={handleFocusOnGoogleMap}
+          onVisualValidateAsset={handleVisualValidateAsset}
+          onExportVerified={handleWorkspaceExportVerified}
+        />
+      </main>
+    </Suspense>
+  );
+}
