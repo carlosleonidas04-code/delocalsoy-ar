@@ -1,12 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { AlertaRedAltaSchema, AlertaRedEstadoCambioSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
+// sello (sellar), la de seudónimo y el createHash de idempotencia pasan a
+// nucleo/ (§3 de la especificación). registrar() escribe la fila y el sello
+// en la MISMA transacción — hoy el sello de esta ruta podía fallar con la
+// señal ya persistida; eso queda deshecho automático (R4/R15).
+import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M8-S4 (#526, épica #459): alertas_red (ADR-078):
@@ -29,22 +33,10 @@ import { auditarPrivacidad } from '../lib/kanon.js';
 
 const router: Router = Router();
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
+// WP-1.2: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
@@ -69,24 +61,39 @@ router.post('/alertas', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.alerta|' + parsed.nodo_key + '|' + parsed.vacio + '|' + parsed.descripcion).digest('hex');
+    // WP-1.2: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una señal
+    // repetida dejaría de detectarse como duplicada.
+    const hash = hashContenido('social.alerta|' + parsed.nodo_key + '|' + parsed.vacio + '|' + parsed.descripcion);
     const existente = await prisma.alertas_red.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'señal ya registrada en el nodo (idempotencia)' });
       return;
     }
-    const fila = await prisma.alertas_red.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        vacio: parsed.vacio,
-        descripcion: parsed.descripcion,
-        referencia_metrica: parsed.referencia_metrica ?? null,
-        registrada_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.alertas_red.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            vacio: parsed.vacio,
+            descripcion: parsed.descripcion,
+            referencia_metrica: parsed.referencia_metrica ?? null,
+            registrada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'alertas.registrada',
+        payload: { alerta_id: fila.id, nodo_key: fila.nodo_key, vacio: fila.vacio },
+      }),
     });
-    await sellar('alertas.registrada', { alerta_id: fila.id, nodo_key: fila.nodo_key, vacio: fila.vacio });
-    res.status(201).json({ success: true, data: { alerta_id: fila.id, estado: fila.estado } });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (la misma señal entró dos
+      // veces a la vez): mismo 409 de idempotencia, nada escrito dos veces.
+      res.status(409).json({ success: false, error: 'señal ya registrada en el nodo (idempotencia)' });
+      return;
+    }
+    res.status(201).json({ success: true, data: { alerta_id: r.fila.id, estado: r.fila.estado } });
   } catch (error) {
     throw error;
   }
@@ -117,16 +124,42 @@ router.patch('/alertas/:id/estado', requireJwt, async (req: Request, res: Respon
       res.status(409).json({ success: false, error: 'la señal ya fue cerrada con acta (transición no permitida)' });
       return;
     }
-    const fila = await prisma.alertas_red.update({
-      where: { id },
-      data: {
-        estado: parsed.estado,
-        acta_resolucion: parsed.acta.resolucion_numero,
-        acta_resumen: parsed.acta.resumen,
+    // WP-1.2: cierre y sello en la misma transacción (nucleo.transicionar)
+    // con actualización CONDICIONAL (WP-1.1b): solo cierra si la señal sigue
+    // 'abierta' — dos cierres simultáneos no pueden ganar los dos.
+    const t = await transicionar({
+      matriz: { abierta: ['atendida', 'descartada'] } as Readonly<Record<string, readonly string[]>>,
+      desde: 'abierta',
+      hacia: parsed.estado,
+      actualizar: async (tx) => {
+        const upd = await tx.alertas_red.updateMany({
+          where: { id, estado: 'abierta' },
+          data: {
+            estado: parsed.estado,
+            acta_resolucion: parsed.acta.resolucion_numero,
+            acta_resumen: parsed.acta.resumen,
+          },
+        });
+        if (upd.count === 0) return null;
+        return tx.alertas_red.findUniqueOrThrow({ where: { id } });
       },
+      sello: (fila) => ({
+        tipo: 'alertas.estado',
+        payload: { alerta_id: id, estado: fila.estado, acta: fila.acta_resolucion },
+      }),
     });
-    await sellar('alertas.estado', { alerta_id: id, estado: fila.estado, acta: fila.acta_resolucion });
-    res.status(200).json({ success: true, data: { alerta_id: id, estado: fila.estado, acta_visible: true } });
+    if (t.estado === 'transicion_invalida') {
+      // Inalcanzable: el contrato ya acota parsed.estado a atendida |
+      // descartada y el estado de origen se controló arriba. Defensivo (R15).
+      console.error('[alertas] transición no modelada: abierta →', parsed.estado);
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado de la señal' });
+      return;
+    }
+    if (t.estado === 'conflicto') {
+      res.status(409).json({ success: false, error: 'la señal ya fue cerrada con acta (transición no permitida)' });
+      return;
+    }
+    res.status(200).json({ success: true, data: { alerta_id: id, estado: t.fila.estado, acta_visible: true } });
   } catch (error) {
     throw error;
   }

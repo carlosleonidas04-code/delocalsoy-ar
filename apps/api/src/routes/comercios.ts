@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   BboxStringSchema,
   COMERCIO_SELLOS_HISTORIAL,
@@ -23,6 +21,14 @@ import {
 import { detectaPII } from '../lib/anti-pii.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
+// sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
+// alta, hash de relay, hash del identificador de titularidad) pasan a
+// nucleo/ (§3 de la especificación). registrar() escribe la fila y el sello
+// en la MISMA transacción: sin sello no hay escritura acreditada y sin
+// escritura no hay sello huérfano (R4/R15) — los deshacer a mano de este
+// archivo se retiran.
+import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
 /**
  * MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — ruta del
  * dominio comercial. Diseño MK-0 ratificado por la DH (2026-10-17, traza #243).
@@ -51,28 +57,10 @@ const router: Router = Router(); // anotación: TS2742 declaration emit (patrón
 // sin importarlo — el contrato valida la forma; aquí se reconcilia 404/400.
 const NODOS_VALIDOS: string[] = ['capital', 'caucete', 'iglesia'];
 
-// Pseudónimo (Ley 25.326, ADR-027) — mismo patrón que activos.ts.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.2: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 // @delocalsoy/db exporta el cliente sin los tipos generados (lección #151,
 // TS7006): las formas de fila se declaran explícitamente aquí.
@@ -217,65 +205,61 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
 
   // Idempotencia del alta (patrón oportunidades): mismo autor + tipo + título
   // + nodo = un solo comercio; el reintento re-entra por P2002 → 200.
-  const hashAlta = createHash('sha256')
-    .update('comercio|' + usuario.id + '|' + parsed.tipo + '|' + parsed.titulo + '|' + parsed.nodo_key)
-    .digest('hex');
+  // WP-1.2: hash de contenido sin fecha (nucleo.hashContenido) con el mismo
+  // texto que armaba la ruta.
+  const hashAlta = hashContenido(
+    'comercio|' + usuario.id + '|' + parsed.tipo + '|' + parsed.titulo + '|' + parsed.nodo_key,
+  );
 
   try {
-    const activo = await prisma.activos.create({
-      data: {
-        tipo: parsed.tipo,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? undefined,
-        estado: 'propuesto',
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? undefined,
-        lat: parsed.lat,
-        lng: parsed.lng,
-        visibilidad: 'public', // ADR-036: nace público; restricted es custodia (VIG-004)
-        is_synthetic: false,
-        created_by_hash: autor,
-        hash: hashAlta,
-        comercio_ficha: {
-          create: {
-            rubro_id: parsed.rubro_id,
-            rubro_rama: rubro.rama,
-            atributos: parsed.atributos as object,
-            habilitacion: parsed.habilitacion as object,
-            titularidad: { estado: 'sin_reclamo' },
+    // WP-1.2: alta anidada (activo + ficha 1:1) y sello en la misma
+    // transacción (nucleo.registrar). Sello del sistema 'comercio.ingestado'
+    // sin PII (R4/R15) — el texto del ciudadano vive solo en activos; el
+    // sello lleva ids y códigos.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.activos.create({
+          data: {
+            tipo: parsed.tipo,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? undefined,
+            estado: 'propuesto',
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? undefined,
+            lat: parsed.lat,
+            lng: parsed.lng,
+            visibilidad: 'public', // ADR-036: nace público; restricted es custodia (VIG-004)
+            is_synthetic: false,
+            created_by_hash: autor,
+            hash: hashAlta,
+            comercio_ficha: {
+              create: {
+                rubro_id: parsed.rubro_id,
+                rubro_rama: rubro.rama,
+                atributos: parsed.atributos as object,
+                habilitacion: parsed.habilitacion as object,
+                titularidad: { estado: 'sin_reclamo' },
+              },
+            },
           },
+          include: { comercio_ficha: true },
+        }),
+      sello: (activo) => ({
+        tipo: 'comercio.ingestado',
+        payload: {
+          comercio_id: activo.id,
+          nodo_key: activo.nodo_key,
+          subnodo_key: activo.subnodo_key ?? null,
+          rubro_id: parsed.rubro_id,
+          tipo: activo.tipo,
+          created_by_hash: autor,
         },
-      },
-      include: { comercio_ficha: true },
+      }),
     });
-
-    // Sello del sistema: 'comercio.ingestado' sin PII (R4/R15) — el texto del
-    // ciudadano vive solo en activos; el sello lleva ids y códigos.
-    try {
-      await sellarEvento('comercio.ingestado', {
-        comercio_id: activo.id,
-        nodo_key: activo.nodo_key,
-        subnodo_key: activo.subnodo_key ?? null,
-        rubro_id: parsed.rubro_id,
-        tipo: activo.tipo,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.activos.delete({ where: { id: activo.id } }).catch(() => undefined);
-      console.error('[comercios] sellar alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el alta' });
-      return;
-    }
-
-    res.status(201).json({
-      success: true,
-      data: { activo, ficha: fichaPublica(activo as ActivoConFicha) },
-    });
-  } catch (err) {
-    // P2002 en activos.hash = reintento idempotente del mismo alta: 200 con
-    // el registro existente, nunca un duplicado silencioso.
-    if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // P2002 en activos.hash = reintento idempotente del mismo alta: 200 con
+      // el registro existente, nunca un duplicado silencioso (la transacción
+      // se deshizo sola: nada quedó escrito dos veces).
       const existente = await prisma.activos.findUnique({
         where: { hash: hashAlta },
         include: { comercio_ficha: true },
@@ -291,6 +275,11 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
       res.status(409).json({ success: false, error: 'colisión de hash de alta' });
       return;
     }
+    res.status(201).json({
+      success: true,
+      data: { activo: r.fila, ficha: fichaPublica(r.fila as ActivoConFicha) },
+    });
+  } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[comercios] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el comercio' });
@@ -519,26 +508,32 @@ router.patch('/:id/habilitacion', requireJwt, async (req: Request, res: Response
       res.status(409).json({ success: false, error: 'la habilitación ya está en estado ' + anterior });
       return;
     }
-    await prisma.comercio_ficha.update({
-      where: { activo_id: id },
-      data: { habilitacion: parsed.habilitacion as object },
+    // WP-1.2: cambio y sello en la misma transacción (nucleo.registrar);
+    // sin sello no hay cambio acreditado (R4/R15) y el deshacer a mano se
+    // retira: si el sello falla, la transacción se deshace sola.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.comercio_ficha.update({
+          where: { activo_id: id },
+          data: { habilitacion: parsed.habilitacion as object },
+        }),
+      sello: () => ({
+        tipo: 'comercio.habilitacion_actualizada',
+        payload: {
+          comercio_id: id,
+          estado_anterior: anterior,
+          estado_nuevo: parsed.habilitacion.estado,
+          fuente_key: parsed.habilitacion.fuente_key ?? null,
+          justificacion: parsed.justificacion,
+          actualizado_por_hash: seudonimo(usuario.id),
+        },
+      }),
     });
-    try {
-      await sellarEvento('comercio.habilitacion_actualizada', {
-        comercio_id: id,
-        estado_anterior: anterior,
-        estado_nuevo: parsed.habilitacion.estado,
-        fuente_key: parsed.habilitacion.fuente_key ?? null,
-        justificacion: parsed.justificacion,
-        actualizado_por_hash: seudonimo(usuario.id),
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay cambio acreditado.
-      await prisma.comercio_ficha
-        .update({ where: { activo_id: id }, data: { habilitacion: ficha.habilitacion as object } })
-        .catch(() => undefined);
-      console.error('[comercios] sellar cambio de habilitación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de habilitación' });
+    if (r.estado === 'duplicado') {
+      // Esta escritura no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento. Nada quedó escrito (R15).
+      console.error('[comercios] cambio de habilitación rechazado por única violada (P2002 inesperado)');
+      res.status(500).json({ success: false, error: 'fallo al cambiar la habilitación' });
       return;
     }
     res.json({ success: true, data: { activo_id: id, habilitacion: parsed.habilitacion } });
@@ -731,26 +726,48 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
-    const actualizado = await prisma.activos.update({ where: { id }, data: { estado: parsed.estado } });
-
+    // WP-1.2: transición y sello en la misma transacción (nucleo.transicionar)
+    // sobre la MISMA matriz del contrato; suma la actualización CONDICIONAL
+    // (WP-1.1b): dos moderaciones simultáneas no pueden ganar las dos.
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('comercio.estado_cambiado', {
-        comercio_id: id,
-        estado_anterior: activo.estado,
-        estado_nuevo: parsed.estado,
-        justificacion: parsed.justificacion,
-        moderador_hash: moderadorHash,
+    const t = await transicionar({
+      matriz: COMERCIO_TRANSICIONES as Readonly<Record<string, readonly string[]>>,
+      desde: activo.estado,
+      hacia: parsed.estado,
+      actualizar: async (tx) => {
+        const upd = await tx.activos.updateMany({
+          where: { id, estado: activo.estado },
+          data: { estado: parsed.estado },
+        });
+        if (upd.count === 0) return null;
+        return tx.activos.findUniqueOrThrow({ where: { id } });
+      },
+      sello: () => ({
+        tipo: 'comercio.estado_cambiado',
+        payload: {
+          comercio_id: id,
+          estado_anterior: activo.estado,
+          estado_nuevo: parsed.estado,
+          justificacion: parsed.justificacion,
+          moderador_hash: moderadorHash,
+        },
+      }),
+    });
+    if (t.estado === 'transicion_invalida') {
+      // Inalcanzable: la matriz se validó arriba con el mismo contrato.
+      // Defensivo (R15).
+      res.status(400).json({ success: false, error: 'transición inválida (matriz COMERCIO_TRANSICIONES, #243)' });
+      return;
+    }
+    if (t.estado === 'conflicto') {
+      res.status(409).json({
+        success: false,
+        error: "el comercio cambió de estado mientras se actualizaba (revisalo y volvé a intentar)",
       });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay transición acreditada.
-      await prisma.activos.update({ where: { id }, data: { estado: activo.estado } }).catch(() => undefined);
-      console.error('[comercios] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
       return;
     }
 
-    res.json({ success: true, data: actualizado });
+    res.json({ success: true, data: t.fila });
   } catch (err) {
     console.error('[comercios] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
@@ -810,25 +827,29 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
           motivo_rechazo: rechazo.data.motivo,
           rechazada_at: rechazadaAt,
         };
-        await prisma.comercio_ficha.update({
-          where: { activo_id: id },
-          data: { titularidad: titularidadRechazada as object },
+        // WP-1.2: cambio y sello en la misma transacción (nucleo.registrar);
+        // sin sello no hay transición acreditada (R4/R15) y el deshacer a
+        // mano se retira.
+        const rRechazo = await registrar({
+          escribir: (tx) =>
+            tx.comercio_ficha.update({
+              where: { activo_id: id },
+              data: { titularidad: titularidadRechazada as object },
+            }),
+          sello: () => ({
+            tipo: 'comercio.titularidad_rechazada',
+            payload: {
+              comercio_id: id,
+              metodo: titularidad.metodo ?? null,
+              motivo: rechazo.data.motivo,
+              rechazado_por_hash: seudonimo(usuario.id),
+            },
+          }),
         });
-        try {
-          await sellarEvento('comercio.titularidad_rechazada', {
-            comercio_id: id,
-            metodo: titularidad.metodo ?? null,
-            motivo: rechazo.data.motivo,
-            rechazado_por_hash: seudonimo(usuario.id),
-          });
-        } catch (err) {
-          // Rollback (R4/R15): sin sello no hay transición acreditada.
-          await prisma.comercio_ficha
-            .update({ where: { activo_id: id }, data: { titularidad: titularidad as object } })
-            .catch(() => undefined);
-          console.error('[comercios] sellar rechazo de titularidad:', err instanceof Error ? err.message : String(err));
-          res.status(500).json({ success: false, error: 'fallo al sellar el rechazo de titularidad' });
-          return;
+        if (rRechazo.estado === 'duplicado') {
+          // Sin hash propio en esta escritura: un P2002 acá es un error de
+          // base, no un reintento (R15).
+          throw new Error('[comercios] titularidad: rechazo rechazado por única violada (P2002 inesperado)');
         }
         res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'rechazada' } } }); // respuesta saneada (H1)
         return;
@@ -842,23 +863,23 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       }
       const verificadoAt = new Date().toISOString().slice(0, 10);
       const titularidadNueva = { ...titularidad, estado: 'verificada', verificado_at: verificadoAt };
-      await prisma.comercio_ficha.update({
-        where: { activo_id: id },
-        data: { titularidad: titularidadNueva as object },
+      const rVerificacion = await registrar({
+        escribir: (tx) =>
+          tx.comercio_ficha.update({
+            where: { activo_id: id },
+            data: { titularidad: titularidadNueva as object },
+          }),
+        sello: () => ({
+          tipo: 'comercio.titularidad_verificada',
+          payload: {
+            comercio_id: id,
+            metodo: titularidad.metodo ?? null,
+            verificado_por_hash: seudonimo(usuario.id),
+          },
+        }),
       });
-      try {
-        await sellarEvento('comercio.titularidad_verificada', {
-          comercio_id: id,
-          metodo: titularidad.metodo ?? null,
-          verificado_por_hash: seudonimo(usuario.id),
-        });
-      } catch (err) {
-        await prisma.comercio_ficha
-          .update({ where: { activo_id: id }, data: { titularidad: titularidad as object } })
-          .catch(() => undefined);
-        console.error('[comercios] sellar verificación de titularidad:', err instanceof Error ? err.message : String(err));
-        res.status(500).json({ success: false, error: 'fallo al sellar la verificación de titularidad' });
-        return;
+      if (rVerificacion.estado === 'duplicado') {
+        throw new Error('[comercios] titularidad: verificación rechazada por única violada (P2002 inesperado)');
       }
       res.json({ success: true, data: { activo_id: id, titularidad: titularidadNueva } });
       return;
@@ -872,20 +893,20 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
         return;
       }
       const titularidadNueva = { estado: 'desistida', metodo: titularidad.metodo ?? null };
-      await prisma.comercio_ficha.update({ where: { activo_id: id }, data: { titularidad: titularidadNueva as object } });
-      try {
-        await sellarEvento('comercio.titularidad_desistida', {
-          comercio_id: id,
-          metodo: titularidad.metodo ?? null,
-          desistido_por_hash: seudonimo(usuario.id),
-        });
-      } catch (err) {
-        await prisma.comercio_ficha
-          .update({ where: { activo_id: id }, data: { titularidad: titularidad as object } })
-          .catch(() => undefined);
-        console.error('[comercios] sellar desistimiento:', err instanceof Error ? err.message : String(err));
-        res.status(500).json({ success: false, error: 'fallo al sellar el desistimiento' });
-        return;
+      const rDesisto = await registrar({
+        escribir: (tx) =>
+          tx.comercio_ficha.update({ where: { activo_id: id }, data: { titularidad: titularidadNueva as object } }),
+        sello: () => ({
+          tipo: 'comercio.titularidad_desistida',
+          payload: {
+            comercio_id: id,
+            metodo: titularidad.metodo ?? null,
+            desistido_por_hash: seudonimo(usuario.id),
+          },
+        }),
+      });
+      if (rDesisto.estado === 'duplicado') {
+        throw new Error('[comercios] titularidad: desistimiento rechazado por única violada (P2002 inesperado)');
       }
       res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'desistida' } } }); // respuesta saneada (H1)
       return;
@@ -907,31 +928,33 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       return;
     }
     // El identificador NUNCA se persiste en claro — solo su hash en el sello.
-    const identificadorHash = createHash('sha256').update(parsed.identificador).digest('hex').slice(0, 32);
+    // WP-1.2: el createHash suelto pasa al núcleo; seudonimo() es la misma
+    // fórmula (sha256 hex cortado a 32) sobre el identificador.
+    const identificadorHash = seudonimo(parsed.identificador);
     const titularidadNueva = {
       ...titularidad,
       estado: 'reclamada',
       metodo: parsed.metodo,
       reclamado_por_hash: seudonimo(usuario.id),
     };
-    await prisma.comercio_ficha.update({
-      where: { activo_id: id },
-      data: { titularidad: titularidadNueva as object },
+    const rReclamo = await registrar({
+      escribir: (tx) =>
+        tx.comercio_ficha.update({
+          where: { activo_id: id },
+          data: { titularidad: titularidadNueva as object },
+        }),
+      sello: () => ({
+        tipo: 'comercio.titularidad_reclamada',
+        payload: {
+          comercio_id: id,
+          metodo: parsed.metodo,
+          reclamado_por_hash: seudonimo(usuario.id),
+          identificador_hash: identificadorHash,
+        },
+      }),
     });
-    try {
-      await sellarEvento('comercio.titularidad_reclamada', {
-        comercio_id: id,
-        metodo: parsed.metodo,
-        reclamado_por_hash: seudonimo(usuario.id),
-        identificador_hash: identificadorHash,
-      });
-    } catch (err) {
-      await prisma.comercio_ficha
-        .update({ where: { activo_id: id }, data: { titularidad: titularidad as object } })
-        .catch(() => undefined);
-      console.error('[comercios] sellar reclamo de titularidad:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el reclamo de titularidad' });
-      return;
+    if (rReclamo.estado === 'duplicado') {
+      throw new Error('[comercios] titularidad: reclamo rechazado por única violada (P2002 inesperado)');
     }
     res.status(201).json({ success: true, data: { activo_id: id, titularidad: titularidadNueva } });
   } catch (err) {
@@ -967,19 +990,20 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
       return;
     }
     const atributos = parsedBody.data.atributos as object;
-    await prisma.comercio_ficha.update({ where: { activo_id: id }, data: { atributos } });
-    try {
-      await sellarEvento('comercio.atributos_editados', {
-        comercio_id: id,
-        titular_hash: seudonimo(usuario.id),
-      });
-    } catch (err) {
-      await prisma.comercio_ficha
-        .update({ where: { activo_id: id }, data: { atributos: ficha.atributos as object } })
-        .catch(() => undefined);
-      console.error('[comercios] sellar edición de atributos:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la edición' });
-      return;
+    // WP-1.2: edición y sello en la misma transacción (nucleo.registrar);
+    // el deshacer a mano se retira (R4/R15).
+    const rEdicion = await registrar({
+      escribir: (tx) => tx.comercio_ficha.update({ where: { activo_id: id }, data: { atributos } }),
+      sello: () => ({
+        tipo: 'comercio.atributos_editados',
+        payload: {
+          comercio_id: id,
+          titular_hash: seudonimo(usuario.id),
+        },
+      }),
+    });
+    if (rEdicion.estado === 'duplicado') {
+      throw new Error('[comercios] edición de atributos rechazada por única violada (P2002 inesperado)');
     }
     res.json({ success: true, data: { activo_id: id, atributos } });
   } catch (err) {
@@ -1092,41 +1116,36 @@ router.post('/:id/relay', requireJwt, async (req: Request, res: Response) => {
     }
 
     const autor = seudonimo(usuario.id);
-    const hashRelay = createHash('sha256')
-      .update('relay|' + usuario.id + '|' + id + '|' + parsed.mensaje)
-      .digest('hex');
+    // WP-1.2: hash de contenido sin fecha (nucleo.hashContenido) con el mismo
+    // texto que armaba la ruta.
+    const hashRelay = hashContenido('relay|' + usuario.id + '|' + id + '|' + parsed.mensaje);
 
-    try {
-      const relay = await prisma.comercio_relay.create({
-        data: { comercio_id: id, mensaje: parsed.mensaje, creado_por_hash: autor, hash: hashRelay },
-      });
-      try {
-        // Sello del sistema sin PII (R4/R15): el texto vive en comercio_relay;
-        // el sello lleva ids y códigos. Solo libro contable (decisión DH).
-        await sellarEvento('comercio.relay_recibido', {
+    // Relay y sello en la misma transacción (nucleo.registrar). Sello del
+    // sistema sin PII (R4/R15): el texto vive en comercio_relay; el sello
+    // lleva ids y códigos. Solo libro contable (decisión DH).
+    const rRelay = await registrar({
+      escribir: (tx) =>
+        tx.comercio_relay.create({
+          data: { comercio_id: id, mensaje: parsed.mensaje, creado_por_hash: autor, hash: hashRelay },
+        }),
+      sello: (relay) => ({
+        tipo: 'comercio.relay_recibido',
+        payload: {
           comercio_id: id,
           nodo_key: activo.nodo_key,
           subnodo_key: activo.subnodo_key ?? null,
           relay_id: relay.id,
           creado_por_hash: autor,
-        });
-      } catch (err) {
-        // Rollback (R4/R15): sin sello no hay relay acreditado.
-        await prisma.comercio_relay.delete({ where: { id: relay.id } }).catch(() => undefined);
-        console.error('[comercios] sellar relay:', err instanceof Error ? err.message : String(err));
-        res.status(500).json({ success: false, error: 'fallo al sellar el relay' });
-        return;
-      }
-      res.status(202).json({ success: true, data: { relay_id: relay.id, estado: 'aceptado' } });
+        },
+      }),
+    });
+    if (rRelay.estado === 'duplicado') {
+      // P2002 en comercio_relay.hash = reintento idempotente: 200, nunca
+      // duplicado (la transacción se deshizo sola).
+      res.status(200).json({ success: true, idempotente: true, data: { estado: 'aceptado' } });
       return;
-    } catch (err) {
-      // P2002 en comercio_relay.hash = reintento idempotente: 200, nunca duplicado.
-      if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
-        res.status(200).json({ success: true, idempotente: true, data: { estado: 'aceptado' } });
-        return;
-      }
-      throw err;
     }
+    res.status(202).json({ success: true, data: { relay_id: rRelay.fila.id, estado: 'aceptado' } });
   } catch (err) {
     console.error('[comercios] relay:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al enviar el relay' });

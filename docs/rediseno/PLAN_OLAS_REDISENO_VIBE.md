@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054). Ese mismo día la DH adelantó la Ola 1: arranca antes del go/no-go, en el orden seguro para la alfa de `ESPECIFICACION_OLA1_NUCLEO.md`. También fijó que cada ola se entrega con el diseño de sus pantallas (§0, punto 5). Cada paquete pide su veredicto |
+| Estado | Plan PROPUESTO. La iteración A-1 del ADR-094 (D-AR-1 a D-AR-6) quedó RATIFICADA por la DH el 19-dic-2026 (#1054). Ese mismo día la DH adelantó la Ola 1: arranca antes del go/no-go, en el orden seguro para la alfa de `ESPECIFICACION_OLA1_NUCLEO.md`. También fijó que cada ola se entrega con el diseño de sus pantallas (§0, punto 5), y respondió las preguntas P-0 a P-5 del inventario de pantallas (WP-0.6, §4 y `ESPECIFICACION_OLA3_EXPEDIENTE.md`). Cada paquete pide su veredicto |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`. Volver a mirar `main` antes de cada paquete |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe en `agent-vibe/*`; la DH ratifica y aplica `r9-ratificado` |
-| Documentos hermanos | `RADIOGRAFIA_REPO_ARQUITECTURA_18DIC.md`, `ADR-094_ARQUITECTURA_PLATAFORMA_INTELIGENCIA_TERRITORIAL.md`, `MAPA_RUTAS_PANTALLAS_OBJETIVO.md`, `INVENTARIO_PANTALLAS_PRE_OLA3.md` |
+| Documentos hermanos | `RADIOGRAFIA_REPO_ARQUITECTURA_18DIC.md`, `ADR-094_ARQUITECTURA_PLATAFORMA_INTELIGENCIA_TERRITORIAL.md`, `MAPA_RUTAS_PANTALLAS_OBJETIVO.md`, `INVENTARIO_PANTALLAS_PRE_OLA3.md`, `ESPECIFICACION_OLA3_EXPEDIENTE.md` |
 | Nota de agent-vibe al aterrizar (WP-0.4, 18-dic-2026) | El hallazgo 10 del WP-0.1 ya está RESUELTO en `main @ 511e0c49` por el PR #1040 (`ETIQUETAS_NODO_CUENTA` derivada de `NODOS_NAV_ITEMS` con la excepción «Nodo Calingasta» ratificada por la DH), posterior a la redacción de este plan. Los demás puntos del WP-0.1 siguen vigentes. El resto del documento se conserva tal como fue escrito |
 
 ## 0. Cómo usar este plan con Vibe
@@ -95,8 +95,8 @@ Puede empezar el domingo 20-dic. Respeta la regla del plan #964.
 - **Cambio:** `.trim()` antes de `.min(10)`.
 - **Aceptación:** test nuevo que rechaza 10 espacios; suite verde.
 
-### WP-0.6 Correcciones de pantalla para la alfa (propuesto el 19-dic-2026; la DH decide)
-- **Objetivo:** corregir defectos de pantallas que ya existen, encontrados en `INVENTARIO_PANTALLAS_PRE_OLA3.md` (H-1, H-2, H-5, H-6, H-10 y H-12). No suma pantallas ni contratos. Como la precisión de la DH a la D-AR-7 deja la barra y las pantallas de la alfa como están hasta el go/no-go, la DH decide si entra antes del go, como entró el WP-0.1 (pregunta P-0 del inventario).
+### WP-0.6 Correcciones de pantalla (después del go/no-go: P-0, DH 19-dic-2026)
+- **Objetivo:** corregir defectos de pantallas que ya existen, encontrados en `INVENTARIO_PANTALLAS_PRE_OLA3.md` (H-1, H-2, H-3, H-5, H-6, H-10 y H-12). No suma pantallas ni contratos. Por decisión de la DH (P-0), va después del go/no-go del 31-ene: hasta entonces, la barra y las pantallas de la alfa quedan como están.
 - **Toca:** `apps/web/src/App.tsx` (límite de espera, regla M0), `apps/web/src/lib/navegacionIA.ts`, los componentes con siglas a la vista que liste la prueba nueva, los mensajes de falla que muestran Reportar, Preguntar y `components/TerritoriosMap.tsx`, el aviso del modo de prueba, la hoja de estilos base y una prueba nueva de la suite web (sin tocar workflows).
 - **Cambios** (un PR por número):
   1. Un límite de espera por destino, dentro del área de contenido, con un texto llano. La cabecera y la barra no se van.
@@ -105,9 +105,10 @@ Puede empezar el domingo 20-dic. Respeta la regla del plan #964.
   4. El vecino nunca lee el mensaje técnico de una falla: la pantalla dice qué pasó, qué quedó guardado y qué puede hacer.
   5. `button { font: inherit; }` en la base.
   6. El aviso del modo de prueba, en palabras.
-- **No toca:** rutas nuevas, contratos, servidor, el orden de los destinos, ni el botón «Comparar» (espera la decisión P-1 del inventario).
+  7. «Comparar» lleva a la comparación federada, que queda en el producto (P-1). Hoy navega a `#comparar`, que ningún parseo reconoce.
+- **No toca:** rutas nuevas, contratos, servidor ni el orden de los destinos.
 - **Mandato:** frontend puro, con M0 sobre `App.tsx`. Las pruebas existentes que afirmen un texto corregido se nombran en el PR.
-- **Aceptación:** con la carga del panel diferido de Más retrasada 2,5 s, la cabecera y la barra siguen a la vista y se lee el texto de espera; `#nodo/capital/centro` abierto en una pestaña nueva lleva al Mapa con ese subnodo; la prueba de siglas pasa en los siete destinos; ningún texto visible contiene `malformada`, `VITE_` ni `DataSource`; el selector «San Juan ▼» usa la tipografía del sitio; el recorrido OP-R3 sale igual; suite web verde.
+- **Aceptación:** con la carga del panel diferido de Más retrasada 2,5 s, la cabecera y la barra siguen a la vista y se lee el texto de espera; `#nodo/capital/centro` abierto en una pestaña nueva lleva al Mapa con ese subnodo; la prueba de siglas pasa en los siete destinos; ningún texto visible contiene `malformada`, `VITE_` ni `DataSource`; el selector «San Juan ▼» usa la tipografía del sitio; «Comparar» lleva a la comparación federada desde cualquier destino; el recorrido OP-R3 sale igual; suite web verde.
 
 ## 3. Ola 1 — Núcleo (sin cambios visibles para el vecino)
 
@@ -147,19 +148,21 @@ Detalle, firmas y orden vigente (adelanto de la DH del 19-dic-2026): `ESPECIFICA
 - **Opcional, con mandato de contrato:** `GET /api/plataforma/modulos`, de solo lectura, para que la web sepa qué módulos existen. Si se agrega, actualiza la openapi.
 - **Aceptación:** mismas rutas montadas antes y después (snapshot de la lista de rutas en un test).
 
+Con el ADR-088 ratificado (D-LR-1 a D-LR-4, 19-dic-2026), WP-1.5, WP-1.6 y WP-1.7 van después del piloto WP-1.2, en ese orden (`ESPECIFICACION_OLA3_EXPEDIENTE.md`, §2).
+
 ### WP-1.5 Vocabulario único de nodos (ADR-088, S2)
 - **Toca:** `packages/contracts/src/` (archivo hoja nuevo con `SanJuanNodeSlugSchema`, importado por `comercios.ts`, `social.ts` y `curricular.ts`), y `NODOS_VALIDOS` (`routes/comercios.ts:52`) y `NODOS_SOCIALES` (`routes/cuidados.ts:771`) según lo que decida la DH en D-AR-12. Si D-AR-12 todavía no está decidida, esas dos listas quedan como están y solo se unifica el vocabulario.
 - **Mandato:** contratos.
 - **Aceptación:** no queda ningún `z.enum` de 3 nodos; los tests que afirmaban el comportamiento de 3 nodos se nombran en el PR.
 
 ### WP-1.6 Puntos de los lugares a la base (ADR-088, S1a)
-- **Precondición:** D-LR-2 ratificada.
-- **Especificación:** `ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md`, sub-slice S1a.
+- **Precondición:** D-LR-2, ratificada el 19-dic-2026.
+- **Especificación:** `ESPECIFICACION_SLICE_UNA_SOLA_FUENTE.md`, sub-slice S1a. Incluye el renombre de la D-LR-4 («barrios-gsn» → «barrios y asentamientos (GEOSanJuan)»).
 
 ### WP-1.7 Vista de unidades territoriales (ADR-088, S3)
 - **Toca:** migración con la vista `unidades_territoriales` (`nodos` ∪ `subnodos`, padre = `COALESCE(parent_key, nodo_key)`), estado de activación derivado en lectura y «N de M».
-- **Precondición:** D-LR-3 (umbral de «activo»).
-- **Aceptación:** los invariantes de WP-0.3 siguen en 0 filas; pruebas de los casos límite del estado derivado.
+- **Precondición:** D-LR-3, ratificada el 19-dic-2026 (8 semanas seguidas con actividad orgánica y al menos un referente con aval). Definiciones operativas y casos límite: `ESPECIFICACION_OLA3_EXPEDIENTE.md`, §3 (decisiones D-O3-1 a D-O3-3).
+- **Aceptación:** los invariantes de WP-0.3 siguen en 0 filas; pruebas de los casos límite del estado derivado; p95 de la lectura de los hijos de Rawson por debajo de 300 ms.
 
 ### WP-1.8 Capacidades por lugar (D-AR-5)
 - **Objetivo:** que cada módulo sepa si está activo en un lugar, con qué mandato y desde cuándo. Generaliza `capacidades_asistente` (ADR-081) a todos los módulos.
@@ -185,11 +188,18 @@ Detalle, firmas y orden vigente (adelanto de la DH del 19-dic-2026): `ESPECIFICA
 | WP-2.5 | Mapa diferido con Argenmap por defecto y Google opcional | Frontend; dependencia nueva solo con medición | Mapa sin clave; alternativa textual paginada |
 | WP-2.6 | Presupuesto de peso en CI | Workflow (CODEOWNERS) | El CI falla si Inicio supera el número fijado |
 | WP-2.7 | Entorno de desarrollo según D-AR-14 | Frontend y docs | Un solo modo por defecto, declarado |
+| WP-2.9 | Mi cuenta (`#/mi`): mis reportes, residencia, exportar mis datos y apariencia (P-3) | Frontend | Lo de la cuenta que hoy está en Más queda en un solo lugar |
+| WP-2.10 | Datos abiertos y fuentes (`#/datos`) (P-3) | Frontend | Cada fuente con su fecha y cómo se lee cada estado |
+| WP-2.11 | Libro de sellos (`#/datos/auditoria`) (P-3) | Frontend | Integridad del registro y cobertura, sin datos personales |
+| WP-2.12 | Bandeja de gestión (`#/gestion`): moderación con justificación pública, la cola M-B (P-3) | Frontend | Cada cambio con su justificación (ADR-038) |
+| WP-2.13 | Ingestas (`#/gestion/fuentes`) (P-3) | Frontend | Procedencia de cada ingesta a la vista |
+| WP-2.14 | Capacidades por lugar (`#/gestion/capacidades`), después del WP-1.8 (P-3) | Frontend | Activar o pausar con mandato y motivo visible |
+| WP-2.15 | Más ordenado por planos (D-AR-7, opción A) (P-3) | Frontend | Cada plano con su entrada; nada se pierde de lo que hoy está en Más |
 | **Ola 3 — El lugar como expediente** | | | |
-| WP-3.1 | `GET /api/territorio/{clave}`, hijos y búsqueda (composición de solo lectura que evoluciona el Atlas del ADR-084) | Contrato y servidor | Expediente de cualquier lugar de los 19 nodos con cobertura y vacíos honestos |
-| WP-3.2 | Pantallas Mi lugar y Expediente (resumen, qué hay, quién lo cuida) con los componentes de honestidad | Frontend | WCAG 2.2 AA; sin cifras por debajo de 5 |
+| WP-3.1 | `GET /api/territorio`, `GET /api/territorio/{clave}`, hijos y búsqueda (composición de solo lectura que evoluciona el Atlas del ADR-084) | Contrato y servidor | Expediente de cualquier lugar de los 19 nodos con cobertura y vacíos honestos |
+| WP-3.2 | Pantallas Mi lugar y Expediente (resumen, qué hay, quién lo cuida) con los componentes de honestidad, y en el Portal los 19 departamentos con su estado (P-2). Sin «qué se hace» ni «qué circula» hasta las olas 4 y 5 (P-4) | Frontend | WCAG 2.2 AA; sin cifras por debajo de 5 |
 | WP-3.3 | Proyección de señales en el worker, lectura por lugar, pestaña «Qué pasa» y convergencia derivada | Servidor, contrato y frontend | Proyección reconciliable contra `events_raw` |
-| WP-3.4 | Confirmaciones en el lugar: tabla genérica, endpoint, «¿Pasaste por ahí?» y vista del moderador | Contrato, migración y frontend | Reglas del diseño del cierre del ciclo (3 vecinos, «observada», ubicación nunca guardada) |
+| WP-3.4 | Confirmaciones en el lugar: tabla genérica, endpoint, «¿Pasaste por ahí?», vista del moderador y devolución en Mi cuenta a quien reportó, corroboró o confirmó (P-5). Se parte en 3.4a, sin fotos, y 3.4b, fotos (D-O3-7) | Contrato, migración y frontend | Reglas del diseño del cierre del ciclo (3 vecinos, «observado», ubicación nunca guardada) |
 | WP-3.5 | `GET /api/reportes/{id}` y la ruta del detalle de señal | Contrato y frontend | Detalle con historial y corroboraciones |
 | WP-3.6 | Feed GeoReport v2 de solo lectura para Capital | Contrato y servidor | Valida contra la especificación; sin datos personales ni puntos protegidos |
 | **Ola 4 — Planificación** | | | |
@@ -235,10 +245,11 @@ Detalle, firmas y orden vigente (adelanto de la DH del 19-dic-2026): `ESPECIFICA
 ## 7. Cómo sigue el proceso iterativo
 
 1. **Iteración A-1:** ratificada el 19-dic-2026 (#1054), con un agregado en la D-AR-6: la Ola 0 también admite cargas de datos con directiva de la DH y sin contrato nuevo.
-2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.2 está parcial (#1045: falta la medición con Lighthouse); el WP-0.5, opcional, sin hacer.
-3. **Iteración A-2:** Claude detalla las olas 1 y 2 (firmas exactas del núcleo, tabla de rutas en código, presupuesto con la medición de WP-0.2) y la DH ratifica D-AR-7 a D-AR-11.
+2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.2 (#1045 y la medición de la EV-248), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.5, opcional, sin hacer; el WP-0.6, después del go (P-0).
+3. **Iteración A-2:** ratificada el 19-dic-2026 con precisiones (#1060). De la Ola 2 ya están el WP-2.4, el WP-2.6 (con el tope del CSS, #1066) y el WP-2.8 (con el arreglo del #1067).
 4. **Iteración A-3:** economía, entorno y documentación (D-AR-12 a D-AR-15).
 5. **Ola 1:** adelantada por la DH el 19-dic-2026, en el orden de `ESPECIFICACION_OLA1_NUCLEO.md` (autenticación, residencia y reportes, después del 31-ene). La Ola 2 y las siguientes, después de su iteración, un paquete por PR.
+6. **Ola 3:** especificada el 19-dic-2026 en `ESPECIFICACION_OLA3_EXPEDIENTE.md`, con las respuestas P-0 a P-5 de la DH aplicadas y las decisiones D-O3-1 a D-O3-7 pendientes. Va después de la Ola 2.
 
 ## 8. Riesgos del plan
 

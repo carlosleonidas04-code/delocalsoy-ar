@@ -101,6 +101,8 @@ S2 es independiente y puede ir primero. S1c y S5 tocan la navegación: conviene 
 
 **Ratificación (19-dic-2026, DH).** «Ratifico el ADR-088: D-LR-1 (el ADR y sus invariantes I1 a I9), D-LR-2 (puntos y fichas de GEOSanJuan en subnodos, enmendando VIG-001), D-LR-3 (umbral de «activo»: 8 semanas seguidas con actividad orgánica y al menos un referente con aval) y D-LR-4 (renombrar «barrios-gsn» a «barrios y asentamientos (GEOSanJuan)»). D-LR-5 y D-LR-6 quedan para más adelante.» Registrada también en la fila del ADR-088 de `docs/DECISIONES.md`. Los WP-1.5, WP-1.6 y WP-1.7 entran en la cola de la Ola 1 después del piloto; el orden fino lo fija la especificación de la Ola 3.
 
+**Precisión del I1 (19-dic-2026, DH, pregunta P-2 del inventario de pantallas).** En pantalla, la escalera arranca en el departamento: San Juan entero no tiene expediente propio y se presenta en el Portal, con los 19 departamentos y su estado de activación. El I1 sigue valiendo para los datos.
+
 ## 9. Qué leí y qué no
 
 Leí: `apps/api/src/routes/nodos.ts`; los mensajes de los commits #1014 a #1028; las definiciones de los enums de nodo en `comercios.ts`, `social.ts`, `curricular.ts` y `plataformaTerritorial.ts`; el schema Prisma (`nodos`, `subnodos`); los importadores del catálogo web.
