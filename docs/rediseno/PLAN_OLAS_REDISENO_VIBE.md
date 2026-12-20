@@ -95,8 +95,8 @@ Puede empezar el domingo 20-dic. Respeta la regla del plan #964.
 - **Cambio:** `.trim()` antes de `.min(10)`.
 - **Aceptación:** test nuevo que rechaza 10 espacios; suite verde.
 
-### WP-0.6 Correcciones de pantalla (después del go/no-go: P-0, DH 19-dic-2026)
-- **Objetivo:** corregir defectos de pantallas que ya existen, encontrados en `INVENTARIO_PANTALLAS_PRE_OLA3.md` (H-1, H-2, H-3, H-5, H-6, H-10 y H-12). No suma pantallas ni contratos. Por decisión de la DH (P-0), va después del go/no-go del 31-ene: hasta entonces, la barra y las pantallas de la alfa quedan como están.
+### WP-0.6 Correcciones de pantalla (destrabado: mandato DH 19-dic-2026)
+- **Objetivo:** corregir defectos de pantallas que ya existen, encontrados en `INVENTARIO_PANTALLAS_PRE_OLA3.md` (H-1, H-2, H-3, H-5, H-6, H-10 y H-12). No suma pantallas ni contratos. Destrabado por mandato de la DH del 19-dic-2026: se monta desde ahora como Tanda 1 de `FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3, un paquete por PR y contra sus fichas de `FICHAS_PANTALLAS_OLA2_DESTRABADAS.md`. La barra y las pantallas de la alfa siguen saliendo igual: mismos pasos, mismo orden y mismos nombres de acceso.
 - **Toca:** `apps/web/src/App.tsx` (límite de espera, regla M0), `apps/web/src/lib/navegacionIA.ts`, los componentes con siglas a la vista que liste la prueba nueva, los mensajes de falla que muestran Reportar, Preguntar y `components/TerritoriosMap.tsx`, el aviso del modo de prueba, la hoja de estilos base y una prueba nueva de la suite web (sin tocar workflows).
 - **Cambios** (un PR por número):
   1. Un límite de espera por destino, dentro del área de contenido, con un texto llano. La cabecera y la barra no se van.
@@ -245,7 +245,7 @@ Con el ADR-088 ratificado (D-LR-1 a D-LR-4, 19-dic-2026), WP-1.5, WP-1.6 y WP-1.
 ## 7. Cómo sigue el proceso iterativo
 
 1. **Iteración A-1:** ratificada el 19-dic-2026 (#1054), con un agregado en la D-AR-6: la Ola 0 también admite cargas de datos con directiva de la DH y sin contrato nuevo.
-2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.2 (#1045 y la medición de la EV-248), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.5, opcional, sin hacer; el WP-0.6, después del go (P-0).
+2. **Ola 0:** hechos el WP-0.1 (#1041 y #1047), el WP-0.2 (#1045 y la medición de la EV-248), el WP-0.3 (#1042 y #1046) y el WP-0.4 (#1043); el WP-0.5, opcional, sin hacer; el WP-0.6, destrabado (mandato DH 19-dic-2026, Tanda 1 de `FICHA_RATIFICACION_DESTRABE_PANTALLAS.md`).
 3. **Iteración A-2:** ratificada el 19-dic-2026 con precisiones (#1060). De la Ola 2 ya están el WP-2.4, el WP-2.6 (con el tope del CSS, #1066) y el WP-2.8 (con el arreglo del #1067).
 4. **Iteración A-3:** economía, entorno y documentación (D-AR-12 a D-AR-15).
 5. **Ola 1:** adelantada por la DH el 19-dic-2026, en el orden de `ESPECIFICACION_OLA1_NUCLEO.md` (autenticación, residencia y reportes, después del 31-ene). La Ola 2 y las siguientes, después de su iteración, un paquete por PR.

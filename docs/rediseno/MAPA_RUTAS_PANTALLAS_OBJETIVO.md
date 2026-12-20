@@ -5,7 +5,7 @@
 | Estado | PROPUESTO. Depende del ADR-094 (D-AR-7 y D-AR-8). Nada implementado. Con las respuestas de la DH del 19-dic-2026 al inventario de pantallas (P-1 a P-4) aplicadas; el detalle de la Ola 3 está en `ESPECIFICACION_OLA3_EXPEDIENTE.md` |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`; endpoints tomados de `docs/api/openapi.json` 7.104.0 |
-| Regla de ventana | Hasta el go/no-go del 31-ene-2027 no se montan pantallas nuevas (plan #964). Este mapa es diseño |
+| Regla de ventana | Levantada para las pantallas pospuestas por el destrabe DH 19-dic-2026 (D-DST-1): se montan desde ahora contra sus fichas, sin levantar las dependencias técnicas ni el veredicto de la DH por PR (nota del ADR-094 en `docs/DECISIONES.md`). Este mapa sigue siendo diseño |
 
 ## 1. Cómo leer este mapa
 

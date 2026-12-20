@@ -6,7 +6,7 @@
 | Fecha | 19-dic-2026 |
 | Base | `main @ 255f10b`: lectura del código, build de producción y Lighthouse en el entorno del veedor |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
-| Regla de ventana | Hasta el go/no-go del 31-ene no se montan pantallas nuevas (plan #964). La Ola 2 se parte en dos: lo que no cambia lo que ve la persona puede ir antes; lo que toca pantallas, rutas o el mapa de la alfa va después |
+| Regla de ventana | Levantada para las pantallas pospuestas por el destrabe DH 19-dic-2026 (D-DST-1 y D-DST-2): se montan desde ahora, en el orden de tandas de `FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3, un paquete por PR, cada una con su ficha de pantalla y sus capturas a 390 px. No se levantan las dependencias técnicas ni las decisiones abiertas de cada paquete, el tope de peso ni el veredicto de la DH por PR (nota del ADR-094 en `docs/DECISIONES.md`) |
 | Pantallas (regla del 19-dic) | Cada paquete con cambio visible trae su ficha de pantalla antes de montarse. Las de esta ola están pendientes: lista en `INVENTARIO_PANTALLAS_PRE_OLA3.md` §7 B, más las de WP-2.9 a WP-2.15 (P-3) |
 
 ## 1. Qué hay hoy
@@ -53,7 +53,7 @@ Condiciones: Lighthouse 12.2.1 en modo celular con limitación simulada (4G lent
 - La alfa no usa el laboratorio.
 - Aceptación: el chunk principal no contiene código de `src/lab/`.
 
-### Después del 31-ene (tocan pantallas de la alfa)
+### Carcasa y mapa, destrabadas (tocan pantallas de la alfa)
 
 **WP-2.1 Router por tabla sobre hash.** Refactor puro: los hashes de hoy llevan a las mismas pantallas.
 
@@ -98,13 +98,13 @@ export function resolverRuta(hash: string): { ruta: Ruta; parametros: Record<str
 
 **WP-2.5 Mapa con Argenmap por defecto.**
 - Teselas del IGN sin clave; Google Maps queda como opción; la biblioteca (Leaflet o MapLibre) se elige con medición en una EV.
-- Va después del 31-ene porque Reportar usa el mapa (tarea 2 de la alfa).
+- Se monta en la Tanda 2 del destrabe (después del WP-2.2 y del WP-2.16) y se fusiona al pasar revisión, con capturas antes y después y el recorrido de la tarea 2 a la vista (D-DST-3; antes iba después del 31-ene porque Reportar usa el mapa).
 - Aceptación: el mapa anda sin clave; la alternativa textual queda paginada por lugar (corrección del 19-dic: hoy no está paginada, `TerritoriosMap.tsx` lista todo; paginarla es un cambio visible y lleva ficha); elegir un punto público al reportar funciona igual.
 - La comparación federada queda en el Mapa por decisión de la DH (P-1). Su ficha va con este paquete: sin comparar ni ordenar lugares (ADR-036) y sin los textos de ingeniería de hoy («Demo Base + PostGIS + R5-UI»).
 
-### Después del 31-ene: pantallas que faltaban (P-3, DH 19-dic-2026)
+### Pantallas que faltaban, destrabadas (P-3, DH 19-dic-2026)
 
-Las seis rutas que el mapa de rutas ponía en la Ola 2 y el Más por planos. Son pantallas nuevas: van después del go, una por PR, y cada una con su ficha, que escribe el veedor antes de montarla.
+Las seis rutas que el mapa de rutas ponía en la Ola 2 y el Más por planos. Son pantallas nuevas, destrabadas por el mandato DH 19-dic-2026: se montan una por PR en el orden de tandas de `FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3, cada una con su ficha; las que tocan las tareas de la alfa (WP-2.9 y WP-2.15) van al final de la Tanda 3 y se fusionan al pasar revisión (D-DST-2 y D-DST-3).
 
 | Paquete | Pantalla | Lee | Depende de |
 |---|---|---|---|
@@ -126,5 +126,5 @@ Las seis rutas que el mapa de rutas ponía en la Ola 2 y el Más por planos. Son
 ## 3. Orden
 
 1. Antes del 31-ene, en paralelo: WP-2.6, WP-2.8 y WP-2.4. Hechos: #1061 y el tope del CSS (#1066), #1063 con el arreglo del #1067, y #1062.
-2. Después del go/no-go: WP-2.1, WP-2.2, WP-2.3a y WP-2.5, en ese orden; después, WP-2.9 a WP-2.15, cada uno con su ficha.
+2. Destrabadas (mandato DH 19-dic-2026): WP-2.1, WP-2.2, WP-2.3a, WP-2.16 y WP-2.5, en ese orden (Tanda 2); después, WP-2.10, WP-2.11, WP-2.12, WP-2.13, WP-2.9 y WP-2.15 (Tanda 3), cada uno con su ficha.
 3. Cuando esté el WP-1.6: WP-2.3b. Cuando la DH ratifique la D-AR-14: WP-2.7.
