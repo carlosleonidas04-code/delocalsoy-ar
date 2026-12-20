@@ -60,8 +60,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@delocalsoy/contracts': path.resolve(__dirname, '../../packages/contracts/src/index.ts'),
-        '@delocalsoy/domain': path.resolve(__dirname, '../../packages/domain/src/index.ts'),
-        '@delocalsoy/events': path.resolve(__dirname, '../../packages/events/src/index.ts'),
       },
     },
     server: {
