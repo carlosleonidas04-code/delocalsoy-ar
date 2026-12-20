@@ -175,8 +175,11 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
       conservacion_estado: parsed.conservacion_estado ?? base.conservacion_estado,
       acceso_lat: parsed.acceso_lat ?? base.acceso_lat,
       acceso_lng: parsed.acceso_lng ?? base.acceso_lng,
-      reglas_acceso: parsed.reglas_acceso ?? base.reglas_acceso,
-      sensible: parsed.sensible ?? base.sensible,
+      // WP-1.3: el cliente tipado del núcleo (tx) chequea los campos Json del
+      // upsert que el proxy any de prisma dejaba pasar; el cast es de tipos,
+      // no de datos (patrón comercios del WP-1.2).
+      reglas_acceso: (parsed.reglas_acceso ?? base.reglas_acceso) as object,
+      sensible: (parsed.sensible ?? base.sensible) as object,
       sensible_status: parsed.sensible_status ?? base.sensible_status,
       sensible_nota: parsed.sensible_nota ?? base.sensible_nota,
     };
