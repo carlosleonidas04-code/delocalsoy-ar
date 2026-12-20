@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. Depende del ADR-094 (D-AR-7 y D-AR-8). Nada implementado |
+| Estado | PROPUESTO. Depende del ADR-094 (D-AR-7 y D-AR-8). Nada implementado. Con las respuestas de la DH del 19-dic-2026 al inventario de pantallas (P-1 a P-4) aplicadas; el detalle de la Ola 3 está en `ESPECIFICACION_OLA3_EXPEDIENTE.md` |
 | Fecha | 18-dic-2026 |
 | Base | `main @ 0ac7fd5`; endpoints tomados de `docs/api/openapi.json` 7.104.0 |
 | Regla de ventana | Hasta el go/no-go del 31-ene-2027 no se montan pantallas nuevas (plan #964). Este mapa es diseño |
@@ -35,7 +35,7 @@ En la opción B, Portal y Mi cuenta salen de la barra: el Portal es la portada p
 
 | Ruta | Pantalla | Función | API | Ola |
 |---|---|---|---|---|
-| `#/` | Inicio · Mi lugar | Resumen del lugar elegido o declarado y «qué podés hacer hoy». Sin lugar: elegirlo o ver el Portal | Hoy `GET /api/atlas/{nodo}` y `GET /api/nodos/{key}`; falta `GET /api/territorio/{clave}` | 3 |
+| `#/` | Inicio · Mi lugar | Resumen del lugar elegido o declarado y «qué podés hacer hoy». Sin lugar: elegirlo o ver en el Portal los 19 departamentos con su estado (P-2) | Hoy `GET /api/atlas/{nodo}` y `GET /api/nodos/{key}`; falta `GET /api/territorio/{clave}` | 3 |
 | `#/territorio/:clave` | Expediente: resumen | Las cinco preguntas con cobertura, vacíos honestos, migas y convergencia | Falta `GET /api/territorio/{clave}` | 3 |
 | `#/territorio/:clave/hay` | Qué hay | Activos, equipamiento, espacios verdes, patrimonio, servicios, corredores | Existen `GET /api/activos?bbox`, `/api/nodos/{key}/features`, `/api/corredores`, `/api/nodos/{key}/accesibilidad` | 3 |
 | `#/territorio/:clave/pasa` | Qué pasa | Señales del lugar con estado en palabras, corroboraciones y confirmaciones | Existe `GET /api/nodos/{key}/reportes` (por nodo); falta la lectura de señales por unidad | 3 |
@@ -51,7 +51,7 @@ En la opción B, Portal y Mi cuenta salen de la barra: el Portal es la portada p
 | `#/preguntar` | Preguntar | Asistente con cita o abstención, y consulta a una persona responsable | Existen `POST /api/nodos/{key}/ask`, `/api/asistente/consultas` | Hoy |
 | `#/datos` | Datos abiertos y fuentes | Catálogo de fuentes, exportaciones, metodología, cómo se lee cada estado | Existen `/api/fuentes`, `/api/ingestas`, `/api/evidencias` | 2 |
 | `#/datos/auditoria` | Libro de sellos | Integridad del registro y cobertura | Existen `/api/sellos`, `/api/sellos/tipos` | 2 |
-| `#/portal` | Qué es | Qué cubre la plataforma y qué no | Estático | Hoy |
+| `#/portal` | Qué es | Qué cubre la plataforma y qué no, y los 19 departamentos con su estado de activación: San Juan entero no tiene expediente propio (P-2) | Estático; los departamentos, con `GET /api/territorio` (falta) | Hoy; los departamentos, 3 |
 
 ### 3.2 Con cuenta (vecino o visitante)
 
@@ -89,6 +89,7 @@ En la opción B, Portal y Mi cuenta salen de la barra: el Portal es la portada p
 | `#mapa` · `#reportar` · `#preguntar` · `#portal` | `#/mapa` · `#/reportar` · `#/preguntar` · `#/portal` |
 | `#mas` | Opción A: índice de Más por planos. Opción B: `#/mi` |
 | `#nodo/:key` | `#/territorio/:key` |
+| `#nodo/:clave/:sub` | `#/territorio/:sub` (hoy, desde un enlace, abre Inicio: H-2 del inventario) |
 | `#comercio/:id` | `#/comercio/:id` |
 | `#lugar/:id` (ficha patrimonial) | `#/patrimonio/:id`. «Lugar» queda libre como palabra pública; en código el término es `unidad_territorial` (ADR-088, I9) |
 | `#lab` | `/lab.html` |
@@ -97,19 +98,19 @@ En la opción B, Portal y Mi cuenta salen de la barra: el Portal es la portada p
 
 ### 5.1 Mi lugar (`#/`)
 - **Cabecera del lugar:** nombre, migas y «cambiar lugar».
-- **Cinco tarjetas**, una por pregunta, cada una con una cifra «N de M» o «sin dato todavía» y su fuente con fecha: qué hay, qué pasa, qué se hace, qué circula, quién lo cuida.
+- **Una tarjeta por pregunta**, cada una con una cifra «N de M» o «sin dato todavía» y su fuente con fecha. En la Ola 3 son tres: qué hay, qué pasa y quién lo cuida; «qué se hace» y «qué circula» se suman con las olas 4 y 5 (P-4).
 - **Qué podés hacer hoy:** reportar, corroborar una señal cercana, confirmar una resuelta, preguntar.
 - **Avisos del nodo** con caducidad visible.
 - **No hace:** comparar con otros lugares, mostrar puntajes, decir que un lugar «está bien» o «está mal».
 
 ### 5.2 Expediente del lugar (`#/territorio/:clave`)
-- Las cinco preguntas como pestañas; cada una con cobertura del escalón y «dato del nivel superior» rotulado cuando el lugar no alcanza el mínimo de 5.
+- Las preguntas como pestañas (tres en la Ola 3, P-4); cada una con cobertura del escalón y «dato del nivel superior» rotulado cuando el lugar no alcanza el mínimo de 5.
 - **Convergencia** en palabras: «Este lugar tiene problemas reportados en vereda, luz y sombra. Un paquete puede ordenar las obras» (D-PI-26).
 - **Hijos** de la escalera, en orden alfabético con su estado de activación derivado (mapeado, con fuente, en activación, activo).
 - **Sensibilidad:** en lugares chicos se publica menos; los puntos protegidos se muestran como encuadre, sin pin.
 
 ### 5.3 Qué pasa y detalle de una señal (`#/territorio/:clave/pasa`, `#/senal/:id`)
-- Lista con estado en palabras (recibida, en evaluación, en curso, resuelta, descartada, observada), nunca solo con color.
+- Lista con estado en palabras, nunca solo con color: los que ya usa la app (recibido, en evaluación, en gestión, resuelto, no corresponde, de `lib/estadosReporteVecino.ts`) más «observado», que se deriva en lectura. En pantalla la palabra es «reporte»; «señal» queda para el código.
 - Detalle con historial público, justificación de cada cambio, corroboraciones («suma peso, no verifica») y bloque «¿Pasaste por ahí?» con tres respuestas.
 - «Pocas confirmaciones» se presenta como proceso, no como fracaso; «sin confirmaciones» no significa «sin resolver».
 
@@ -165,4 +166,6 @@ En la opción B, Portal y Mi cuenta salen de la barra: el Portal es la portada p
 | `MapaLecturaPanel`, `TerritoriosMap`, `ItinerarioNodoPanel` | Mapa |
 | `PortalPanel`, `InicioQueEs`, `InstitucionPanel` | Portal |
 | `TopBarHeader`, `NavDestinos`, `TerritorialNavStrip`, `SyntheticModeWarningBanner` | Carcasa |
-| `lab/`, `stage-*`, lentes (SOST, CUEN, UCI, HQSL, MORF y otras), `ShowcaseRecorridoPanel`, `WorkspacePanel`, `MontajePlataforma`, `FederatedCompareView` | Laboratorio (`lab.html`) |
+| `FederatedCompareView` | Mapa: queda en el producto por decisión de la DH (P-1), con ficha propia que no compara ni ordena lugares |
+| `ShowcaseRecorridoPanel` | Más: queda en el producto (P-1) |
+| `lab/`, `stage-*`, lentes (SOST, CUEN, UCI, HQSL, MORF y otras), `WorkspacePanel`, `MontajePlataforma` | Laboratorio (`lab.html`) |
