@@ -84,7 +84,7 @@ const PATRON_SIGLAS: RegExp = new RegExp(
 /** Cada excepción declara su razón: el inventario vive en la prueba (§3.2). */
 const EXCEPCIONES: ReadonlyArray<{ archivo: string; patron: RegExp; porque: string }> = [
   {
-    archivo: 'components/App.tsx',
+    archivo: 'App.tsx',
     patron: /Stage Capital #215|Stage Valle de Iglesia/,
     porque:
       'los títulos de los dos stages de diseño solo se montan bajo #lab (Transparencia), declarada superficie de auditoría (§2.3); su limpieza es slice posterior.',
@@ -93,7 +93,7 @@ const EXCEPCIONES: ReadonlyArray<{ archivo: string; patron: RegExp; porque: stri
 
 const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   Inicio: [
-    'components/App.tsx',
+    'App.tsx',
     'components/TopBarHeader.tsx',
     'components/NavDestinos.tsx',
     'components/InicioQueEs.tsx',
@@ -108,9 +108,10 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/ItinerarioNodoPanel.tsx',
     'components/AtlasTerritorialPanel.tsx',
   ],
-  Preguntar: ['components/PreguntarDestino.tsx', 'lib/consultaAsistenteTexto.ts'],
-  Reportar: ['components/ReportarDestino.tsx'],
+  Preguntar: ['components/artefactos/PreguntarDestino.tsx', 'lib/consultaAsistenteTexto.ts'],
+  Reportar: ['components/artefactos/ReportarDestino.tsx'],
   'Más': [
+    'components/MasIndice.tsx',
     'lib/masIndice.ts',
     'components/AparienciaPanel.tsx',
     'lib/miCuenta.ts',
