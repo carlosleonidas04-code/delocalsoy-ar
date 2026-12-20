@@ -15,7 +15,7 @@
 1. Todo paquete que cambia algo que ve una persona trae una **ficha de pantalla** dentro de la especificación de su ola (plantilla en §8). Un paquete sin cambio visible lo declara y dice por qué.
 2. El PR adjunta **capturas a 390 px de cada estado** de la ficha: cargando, vacío, pocos datos, error, sin conexión, sin permiso y lleno.
 3. El veedor audita la pantalla contra su ficha antes del merge, igual que audita el código (R12).
-4. **Diseñar no abre la ventana.** Hasta el go/no-go del 31-ene-2027 se diseña, pero no se monta ninguna pantalla nueva (plan #964, D-AR-6), salvo lo que la DH adelantó. Además, la precisión de la DH a la D-AR-7 deja la barra y las pantallas de la alfa como están hasta el go. Corregir un defecto de una pantalla que ya existe puede entrar antes, como entró el WP-0.1, si la DH lo decide (P-0).
+4. **Diseñar no abre la ventana.** Hasta el go/no-go del 31-ene-2027 se diseña, pero no se monta ninguna pantalla nueva (plan #964, D-AR-6), salvo lo que la DH adelantó. Además, la precisión de la DH a la D-AR-7 deja la barra y las pantallas de la alfa como están hasta el go. Corregir un defecto de una pantalla que ya existe puede entrar antes, como entró el WP-0.1, si la DH lo decide (P-0). Destrabe DH 19-dic-2026: la ventana se levanta por mandato para las pantallas pospuestas, contra sus fichas; lo que abre la ventana es el mandato, no el diseño (nota del ADR-094 en `docs/DECISIONES.md`, `FICHA_RATIFICACION_DESTRABE_PANTALLAS.md`).
 
 Se registra en `docs/DECISIONES.md` y en el §0 del plan por olas. Los textos están en §10.
 
