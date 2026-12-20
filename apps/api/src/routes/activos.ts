@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   ActivoAltaSchema,
   ActivoCapitalN1Schema,
@@ -14,6 +12,12 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
+// sello, la de seudónimo y los createHash sueltos pasan a nucleo/ (§3 de la
+// especificación). registrar() escribe la fila y el sello en la MISMA
+// transacción: sin sello no hay escritura acreditada y sin escritura no hay
+// sello huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
+import { registrar, seudonimo, transicionar } from '../nucleo/index.js';
 
 /**
  * Dominio activos — CORE-004 R5b (#87): escritura ciudadana verificada.
@@ -42,28 +46,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  */
 const router: Router = Router();
 
-// Pseudónimo del autor: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.2: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 // POST /api/activos — propuesta ciudadana (requireJwt): todo usuario con
 // sesión puede proponer; el activo nace 'propuesto', nunca 'aprobado'.
@@ -110,59 +96,64 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   }
 
   try {
-    const activo = await prisma.activos.create({
-      data: {
-        tipo: parsed.tipo,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? undefined,
-        estado: 'propuesto',
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? undefined,
-        lat: parsed.lat,
-        lng: parsed.lng,
-        visibilidad: 'public', // ADR-036: nace público; restricted es decisión de custodia (VIG-004)
-        procedencia: parsed.procedencia ?? undefined, // ADR-035: opcional para el ciudadano
-        consentimiento: parsed.consentimiento ?? undefined, // granular, Ley 25.326
-        is_synthetic: false, // la propuesta ciudadana es registro comunitario real
-        created_by_hash: autor,
-        // Clasificaciones N1→N3 (VIG-002): create anidado = atómico — sin
-        // activo huérfano si una clasificación falla.
-        ...(parsed.clasificaciones !== undefined
-          ? {
-              clasificaciones: {
-                create: parsed.clasificaciones.map((c: any) => ({
-                  n1: c.n1,
-                  n2: c.n2,
-                  n3: c.n3 ?? '',
-                  is_primary: c.is_primary,
-                  source: c.source,
-                })),
-              },
-            }
-          : {}),
-      },
+    // WP-1.2: alta y sello 'activo.propuesto' en la misma transacción
+    // (nucleo.registrar). El payload del sello es NO-PII por construcción:
+    // ids y estados; el texto del ciudadano vive solo en la tabla activos.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.activos.create({
+          data: {
+            tipo: parsed.tipo,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? undefined,
+            estado: 'propuesto',
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? undefined,
+            lat: parsed.lat,
+            lng: parsed.lng,
+            visibilidad: 'public', // ADR-036: nace público; restricted es decisión de custodia (VIG-004)
+            procedencia: parsed.procedencia ?? undefined, // ADR-035: opcional para el ciudadano
+            consentimiento: parsed.consentimiento ?? undefined, // granular, Ley 25.326
+            is_synthetic: false, // la propuesta ciudadana es registro comunitario real
+            created_by_hash: autor,
+            // Clasificaciones N1→N3 (VIG-002): create anidado = atómico — sin
+            // activo huérfano si una clasificación falla.
+            ...(parsed.clasificaciones !== undefined
+              ? {
+                  clasificaciones: {
+                    create: parsed.clasificaciones.map((c: any) => ({
+                      n1: c.n1,
+                      n2: c.n2,
+                      n3: c.n3 ?? '',
+                      is_primary: c.is_primary,
+                      source: c.source,
+                    })),
+                  },
+                }
+              : {}),
+          },
+        }),
+      sello: (activo) => ({
+        tipo: 'activo.propuesto',
+        payload: {
+          activo_id: activo.id,
+          tipo: activo.tipo,
+          nodo_key: activo.nodo_key,
+          subnodo_key: activo.subnodo_key ?? null,
+          estado: activo.estado,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'activo.propuesto' sin PII — el payload lleva ids y
-    // estados; el texto del ciudadano vive solo en la tabla activos.
-    try {
-      await sellarEvento('activo.propuesto', {
-        activo_id: activo.id,
-        tipo: activo.tipo,
-        nodo_key: activo.nodo_key,
-        subnodo_key: activo.subnodo_key ?? null,
-        estado: activo.estado,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.activos.delete({ where: { id: activo.id } }).catch(() => undefined);
-      console.error('[activos] sellar propuesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la propuesta' });
+    if (r.estado === 'duplicado') {
+      // Esta ruta no declara hash de idempotencia (no hay único violable en
+      // el alta de activos): un P2002 acá es un error de base, no un
+      // reintento. Nada quedó escrito (la transacción se deshizo sola).
+      console.error('[activos] alta rechazada por única violada (P2002 inesperado)');
+      res.status(500).json({ success: false, error: 'fallo al crear el activo' });
       return;
     }
-
-    res.status(201).json({ success: true, data: activo });
+    res.status(201).json({ success: true, data: r.fila });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[activos] crear:', err instanceof Error ? err.message : String(err));
@@ -370,28 +361,56 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
-    const actualizado = await prisma.activos.update({
-      where: { id },
-      data: { estado: parsed.estado },
-    });
-
+    // WP-1.2: cambio de estado y sello en la misma transacción
+    // (nucleo.transicionar). La matriz replica la regla de HOY: cualquier
+    // estado a cualquier otro estado distinto (el mismo estado ya se
+    // rechazó arriba con 409); transicionar suma la actualización
+    // CONDICIONAL (WP-1.1b): dos moderaciones simultáneas no pueden ganar
+    // las dos — la que llega segundo recibe conflicto, sin sello.
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('activo.estado_cambiado', {
-        activo_id: id,
-        estado: parsed.estado,
-        motivo: parsed.motivo ?? null,
-        moderador_hash: moderadorHash,
+    const t = await transicionar({
+      matriz: {
+        propuesto: ['aprobado', 'rechazado', 'archivado'],
+        aprobado: ['propuesto', 'rechazado', 'archivado'],
+        rechazado: ['propuesto', 'aprobado', 'archivado'],
+        archivado: ['propuesto', 'aprobado', 'rechazado'],
+      } as Readonly<Record<string, readonly string[]>>,
+      desde: existente.estado,
+      hacia: parsed.estado,
+      actualizar: async (tx) => {
+        const upd = await tx.activos.updateMany({
+          where: { id, estado: existente.estado },
+          data: { estado: parsed.estado },
+        });
+        if (upd.count === 0) return null;
+        return tx.activos.findUniqueOrThrow({ where: { id } });
+      },
+      sello: () => ({
+        tipo: 'activo.estado_cambiado',
+        payload: {
+          activo_id: id,
+          estado: parsed.estado,
+          motivo: parsed.motivo ?? null,
+          moderador_hash: moderadorHash,
+        },
+      }),
+    });
+    if (t.estado === 'transicion_invalida') {
+      // Inalcanzable: la matriz de arriba permite todo cambio entre estados
+      // distintos y el mismo estado se rechazó antes (409). Defensivo (R15).
+      console.error('[activos] transición no modelada:', existente.estado, '→', parsed.estado);
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
+      return;
+    }
+    if (t.estado === 'conflicto') {
+      res.status(409).json({
+        success: false,
+        error: `el activo ya no está en estado '${existente.estado}' (cambio concurrente)`,
       });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay transición acreditada.
-      await prisma.activos.update({ where: { id }, data: { estado: existente.estado } }).catch(() => undefined);
-      console.error('[activos] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
       return;
     }
 
-    res.json({ success: true, data: actualizado });
+    res.json({ success: true, data: t.fila });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[activos] cambiar estado:', err instanceof Error ? err.message : String(err));
