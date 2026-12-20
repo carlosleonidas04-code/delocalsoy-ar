@@ -84,7 +84,7 @@ export const NODOS_NAV_ITEMS: readonly NodoNavItem[] = [
   {
     id: 'nodo-valle-de-iglesia',
     slug: 'iglesia',
-    label: 'Valle de Iglesia',
+    label: 'Iglesia',
     region: 'Cordillera y RN 150',
   },
   // --- 16 nodos nuevos (expansión 19 departamentos, mandato DH 14/12/2026, orden alfabético) ---
