@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ANCLAS_INSTITUCION,
   DECLARACION,
   ESTADO_ACTO,
+  ETIQUETAS_ESTADO_VACIO,
   FASES_SIGUIENTES,
   FUNDAMENTO_EPICAS,
   REGLAS_INNEGOCIABLES,
@@ -12,9 +14,9 @@ import {
 describe('INSTITUCION-1 (#628): contenido declarado del panel de institución', () => {
   it('declara la plataforma instituida (acta + ADR-087) con fecha 2026-12-01', () => {
     expect(ESTADO_ACTO).toContain('instituida');
-    expect(ESTADO_ACTO).toContain('ACTA_INSTITUCION_PLATAFORMA.md');
     expect(ESTADO_ACTO).toContain('1 de diciembre de 2026');
-    expect(ESTADO_ACTO).toContain('R15');
+    expect(ANCLAS_INSTITUCION.join(' ')).toContain('ACTA_INSTITUCION_PLATAFORMA.md');
+    expect(ANCLAS_INSTITUCION.join(' ')).toContain('R15');
     expect(DECLARACION).toContain('desarrollo territorial íntegro');
   });
 
@@ -35,14 +37,19 @@ describe('INSTITUCION-1 (#628): contenido declarado del panel de institución', 
       expect(['sin_fuente_ingestada', 'en_compuerta', 'pendiente_verificacion']).toContain(v.estado);
       expect(v.detalle).not.toMatch(/resuelto|implementado/);
     }
-    expect(VACIOS_HONESTOS.some((v) => v.detalle.includes('0 honesto'))).toBe(true);
+    expect(VACIOS_HONESTOS.some((v) => v.detalle.includes('ausencia declarada'))).toBe(true);
+    for (const v of VACIOS_HONESTOS) {
+      expect(v.traza.length).toBeGreaterThan(10);
+    }
+    for (const estado of ['sin_fuente_ingestada', 'en_compuerta', 'pendiente_verificacion'] as const) {
+      expect(ETIQUETAS_ESTADO_VACIO[estado].length).toBeGreaterThan(5);
+    }
   });
 
   it('reglas innegociables: anti-ranking, R15 y Ley 25.326 presentes', () => {
     expect(REGLAS_INNEGOCIABLES.length).toBeGreaterThanOrEqual(5);
     const texto = REGLAS_INNEGOCIABLES.join(' ').toLowerCase();
-    expect(texto).toContain('anti-ranking');
-    expect(texto).toContain('r15');
+    expect(texto).toContain('ranking');
     expect(texto).toContain('25.326');
     expect(texto).toContain('sirena');
   });

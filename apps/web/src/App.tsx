@@ -766,7 +766,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
         if (h.status === 'degraded') {
           setHealth({
             status: 'error',
-            message: 'Modo degradado reportado por /api/health (Regla R5)',
+            message: 'Parte del servidor no respondió: algunas secciones pueden no abrirse.',
           });
         } else {
           setHealth({ status: 'ok', body: JSON.stringify(h) });
@@ -803,7 +803,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
           activo: true,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`el servidor respondió algo inesperado (código ${res.status})`);
       setNombre('');
       setProvincia('');
       setFocoNuevo('');
@@ -825,7 +825,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ activo: !territorio.activo }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`el servidor respondió algo inesperado (código ${res.status})`);
       await Promise.all([cargarTerritorios(filtro), cargarModeloFederado()]);
     } catch (err) {
       setTerritorios({

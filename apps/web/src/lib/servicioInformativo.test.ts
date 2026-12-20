@@ -141,7 +141,7 @@ describe('normalizarIngestas (NC-EV-09: solo lo publicado es público)', () => {
   });
 
   it('count 0 → nota honesta (R15), nunca maquetado', () => {
-    expect(notaIngestas(0)).toContain('sin materializar aún');
+    expect(notaIngestas(0)).toContain('todavía ninguna llegó a estado publicado');
     expect(notaIngestas(0)).toContain('0');
     expect(notaIngestas(2)).toBe('Ingestas publicadas: 2');
   });
@@ -230,7 +230,7 @@ describe('normalizarCapas / normalizarFeatures (#141 vocabulario v6)', () => {
   });
 
   it('etiqueta de staging R15 disponible para el material no acreditado', () => {
-    expect(ETIQUETA_STAGING_R15).toBe('En Staging — Pendiente de PR/Merge');
+    expect(ETIQUETA_STAGING_R15).toBe('Todavía sin acreditación: espera su revisión');
   });
 });
 

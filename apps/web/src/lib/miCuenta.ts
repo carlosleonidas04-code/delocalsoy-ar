@@ -183,19 +183,19 @@ export const PERFILES_CUENTA: Array<{ perfil: PerfilCuenta; etiqueta: string; de
     perfil: 'vecino',
     etiqueta: 'Vecino',
     detalle:
-      'cuenta ciudadana con residencia declarada en un subnodo real del vocabulario — atributo auto-declarado (R15: sin verificación), sin domicilio jamás (Ley 25.326 / ADR-027)',
+      'cuenta ciudadana con residencia declarada en un lugar real de la plataforma — la residencia la declarás vos y no la verificamos, y jamás guardamos tu domicilio (Ley 25.326)',
   },
   {
     perfil: 'ciudadano',
     etiqueta: 'Ciudadano',
     detalle:
-      'cuenta del alta pública (/api/auth/register, ADR-031) — sin residencia declarada aún; declararla activa el tablero vecino de pedidos del nodo',
+      'cuenta del alta pública de la plataforma — sin residencia declarada aún; declararla activa el tablero vecino de pedidos del nodo',
   },
   {
     perfil: 'visitante',
     etiqueta: 'Visitante',
     detalle:
-      'cuenta ligera de tránsito (POST /api/auth/register-visitante): alias público + subnodo de tránsito declarado + consentimiento granular — SOLO LECTURA en v0.2, la API es la compuerta (403 real)',
+      'cuenta ligera de tránsito: alias público + lugar de tránsito declarado + consentimiento granular — solo lectura por ahora',
   },
 ];
 
@@ -223,7 +223,7 @@ function textoError(status: number, cuerpo: Envelope<unknown>): string {
   if (cuerpo && typeof cuerpo.error === 'string' && cuerpo.error.length > 0) {
     return cuerpo.error;
   }
-  return 'HTTP ' + status;
+  return 'el servidor respondió algo inesperado (código ' + status + ')';
 }
 
 export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
@@ -258,7 +258,7 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
       }));
     }
     if (res.status === 404) {
-      throw new ErrorMiCuenta('no_disponible', 'el nodo no existe en el vocabulario (R15)');
+      throw new ErrorMiCuenta('no_disponible', 'el lugar que buscás todavía no está en la plataforma');
     }
     throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
   };
