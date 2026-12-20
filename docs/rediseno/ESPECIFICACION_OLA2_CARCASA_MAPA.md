@@ -7,7 +7,7 @@
 | Base | `main @ 255f10b`: lectura del código, build de producción y Lighthouse en el entorno del veedor |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
 | Regla de ventana | Hasta el go/no-go del 31-ene no se montan pantallas nuevas (plan #964). La Ola 2 se parte en dos: lo que no cambia lo que ve la persona puede ir antes; lo que toca pantallas, rutas o el mapa de la alfa va después |
-| Pantallas (regla del 19-dic) | Cada paquete con cambio visible trae su ficha de pantalla antes de montarse. Las de esta ola están pendientes: lista en `INVENTARIO_PANTALLAS_PRE_OLA3.md` §7 B |
+| Pantallas (regla del 19-dic) | Cada paquete con cambio visible trae su ficha de pantalla antes de montarse. Las de esta ola están pendientes: lista en `INVENTARIO_PANTALLAS_PRE_OLA3.md` §7 B, más las de WP-2.9 a WP-2.15 (P-3) |
 
 ## 1. Qué hay hoy
 
@@ -100,16 +100,31 @@ export function resolverRuta(hash: string): { ruta: Ruta; parametros: Record<str
 - Teselas del IGN sin clave; Google Maps queda como opción; la biblioteca (Leaflet o MapLibre) se elige con medición en una EV.
 - Va después del 31-ene porque Reportar usa el mapa (tarea 2 de la alfa).
 - Aceptación: el mapa anda sin clave; la alternativa textual queda paginada por lugar (corrección del 19-dic: hoy no está paginada, `TerritoriosMap.tsx` lista todo; paginarla es un cambio visible y lleva ficha); elegir un punto público al reportar funciona igual.
+- La comparación federada queda en el Mapa por decisión de la DH (P-1). Su ficha va con este paquete: sin comparar ni ordenar lugares (ADR-036) y sin los textos de ingeniería de hoy («Demo Base + PostGIS + R5-UI»).
+
+### Después del 31-ene: pantallas que faltaban (P-3, DH 19-dic-2026)
+
+Las seis rutas que el mapa de rutas ponía en la Ola 2 y el Más por planos. Son pantallas nuevas: van después del go, una por PR, y cada una con su ficha, que escribe el veedor antes de montarla.
+
+| Paquete | Pantalla | Lee | Depende de |
+|---|---|---|---|
+| WP-2.9 | Mi cuenta (`#/mi`): mis reportes, residencia, exportar mis datos y apariencia | `GET /api/reportes/mios`, `GET /api/me/export`, `GET /api/auth/me`, `PUT /api/me/residencia` | WP-2.1 |
+| WP-2.10 | Datos abiertos y fuentes (`#/datos`) | `GET /api/fuentes`, `GET /api/ingestas`, `GET /api/evidencias` | WP-2.1 |
+| WP-2.11 | Libro de sellos (`#/datos/auditoria`) | `GET /api/sellos`, `GET /api/sellos/tipos` | WP-2.10 |
+| WP-2.12 | Bandeja de gestión (`#/gestion`): moderación con justificación pública, la cola M-B | Los `PATCH …/estado` que ya existen | WP-2.1 |
+| WP-2.13 | Ingestas (`#/gestion/fuentes`) | `GET /api/ingestas` | WP-2.12 |
+| WP-2.14 | Capacidades por lugar (`#/gestion/capacidades`) | La lectura de capacidades del WP-1.8 (todavía no existe) | WP-1.8 y WP-2.12 |
+| WP-2.15 | Más ordenado por planos (D-AR-7, opción A). El recorrido de la vitrina queda en Más (P-1) | Lo que hoy monta Más | WP-2.9, que se lleva lo de la cuenta |
 
 ### Bloqueados
 
 | Paquete | Espera |
 |---|---|
-| WP-2.3b Catálogo leído de la API (S1c y S1d del ADR-088) | D-LR-1 y D-LR-2 |
+| WP-2.3b Catálogo leído de la API (S1c y S1d del ADR-088) | El WP-1.6 (S1a). La D-LR-1 y la D-LR-2 ya están ratificadas (19-dic-2026) |
 | WP-2.7 Entorno de desarrollo | D-AR-14 (iteración A-3) |
 
 ## 3. Orden
 
-1. Antes del 31-ene, en paralelo: WP-2.6, WP-2.8 y WP-2.4.
-2. Después del go/no-go: WP-2.1, WP-2.2, WP-2.3a y WP-2.5, en ese orden.
-3. Cuando la DH ratifique D-LR-1, D-LR-2 y D-AR-14: WP-2.3b y WP-2.7.
+1. Antes del 31-ene, en paralelo: WP-2.6, WP-2.8 y WP-2.4. Hechos: #1061 y el tope del CSS (#1066), #1063 con el arreglo del #1067, y #1062.
+2. Después del go/no-go: WP-2.1, WP-2.2, WP-2.3a y WP-2.5, en ese orden; después, WP-2.9 a WP-2.15, cada uno con su ficha.
+3. Cuando esté el WP-1.6: WP-2.3b. Cuando la DH ratifique la D-AR-14: WP-2.7.
