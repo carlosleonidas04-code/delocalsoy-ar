@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   CursoAltaSchema,
   CursoVocabularioSchema,
@@ -11,6 +9,13 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio curricular — MVP-1 «Atlas Territorial» (RFC-020/021, #532, épica
@@ -45,28 +50,10 @@ const REGLA =
 const CAUTELA =
   'Cursos, competencias y rutas declarados con fuente + fecha de corte + ingesta del pipeline de procedencia (NC-EV-09); trazabilidad bidireccional declarada, jamás calculada (ADR-083); cobertura «X de N» — jamás ranking de cursos ni de personas (R5/ADR-036)';
 
-// Pseudónimo del admin: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 type CourseRow = {
   id: string;
@@ -238,9 +225,10 @@ router.post('/cursos', requireJwt, requireRole('admin'), async (req: Request, re
   const autor = seudonimo(usuario.id);
   // Idempotencia: mismo curso (key+fuente+fecha de corte) = una sola fila.
   // El hash único es la compuerta → 409.
-  const hash = createHash('sha256')
-    .update(parsed.key + '|' + parsed.fuente.fuente_key + '|' + parsed.fuente.fecha_corte)
-    .digest('hex');
+  // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el mismo
+  // texto que armaba la ruta — cambia la composición y un curso repetido
+  // dejaría de detectarse como duplicado.
+  const hash = hashContenido(parsed.key + '|' + parsed.fuente.fuente_key + '|' + parsed.fuente.fecha_corte);
 
   try {
     const existente = await prisma.courses.findUnique({ where: { hash } });
@@ -249,53 +237,53 @@ router.post('/cursos', requireJwt, requireRole('admin'), async (req: Request, re
       return;
     }
 
-    const curso = await prisma.courses.create({
-      data: {
-        key: parsed.key,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? null,
-        track_key: parsed.track_key,
-        estado: parsed.estado,
-        fuente_key: parsed.fuente.fuente_key,
-        fuente_url: parsed.fuente.fuente_url ?? null,
-        fecha_corte: parsed.fuente.fecha_corte,
-        ingesta_id: parsed.ingesta_id,
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'curricular.curso_declarado' en la misma
+    // transacción (nucleo.registrar). El payload del sello es NO-PII por
+    // construcción: claves de procedencia; el detalle vive en courses.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.courses.create({
+          data: {
+            key: parsed.key,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? null,
+            track_key: parsed.track_key,
+            estado: parsed.estado,
+            fuente_key: parsed.fuente.fuente_key,
+            fuente_url: parsed.fuente.fuente_url ?? null,
+            fecha_corte: parsed.fuente.fecha_corte,
+            ingesta_id: parsed.ingesta_id,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (curso) => ({
+        tipo: 'curricular.curso_declarado',
+        payload: {
+          curso_id: curso.id,
+          curso_key: curso.key,
+          track_key: curso.track_key,
+          estado: curso.estado,
+          fuente_key: curso.fuente_key,
+          fecha_corte: curso.fecha_corte,
+          ingesta_id: curso.ingesta_id,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'curricular.curso_declarado' sin PII — el payload
-    // lleva claves de procedencia; el detalle vive en courses.
-    try {
-      await sellarEvento('curricular.curso_declarado', {
-        curso_id: curso.id,
-        curso_key: curso.key,
-        track_key: curso.track_key,
-        estado: curso.estado,
-        fuente_key: curso.fuente_key,
-        fecha_corte: curso.fecha_corte,
-        ingesta_id: curso.ingesta_id,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.courses.delete({ where: { id: curso.id } }).catch(() => undefined);
-      console.error('[curricular] sellar:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el curso' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash o key): mismo 409
+      // de idempotencia, nada escrito dos veces (la transacción se deshizo
+      // sola: sin sello no hay escritura acreditada).
+      res.status(409).json({ success: false, error: 'curso ya declarado con esa key y fuente (idempotencia por hash — ADR-082)' });
       return;
     }
+    const curso = r.fila;
 
     const fila = aCursoPublico(curso as unknown as CourseRow);
     CursoVocabularioSchema.parse(fila);
     res.status(201).json({ success: true, data: fila });
   } catch (err) {
-    // Carrera de idempotencia (P2002 en hash o key) → 409.
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      res.status(409).json({ success: false, error: 'curso ya declarado con esa key y fuente (idempotencia por hash — ADR-082)' });
-      return;
-    }
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[curricular] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el curso' });

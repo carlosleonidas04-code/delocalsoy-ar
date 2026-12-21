@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   ConvenioAltaSchema,
   ConvenioSchema,
@@ -13,6 +11,13 @@ import {
   ConvenioReferenciaSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Cooperación y convenios — LIC-DLUI LIC-R9 (LIC-09 #456, épica #448).
@@ -50,28 +55,10 @@ const REGLA =
 const CAUTELA =
   'El convenio declara contraparte institucional genérica con fuente y fecha de corte; el estado sin_instrumento_encontrado expone el vacío honesto de la búsqueda (jamás se inventa un instrumento); cobertura «X de N» — jamás ranking entre nodos (R5/ADR-036); UNSJ-fuera: sin contrapartes universitarias nombradas (decisión DH)';
 
-// Pseudónimo del admin: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 type ConvenioRow = {
   id: string;
@@ -207,9 +194,10 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
   const autor = seudonimo(usuario.id);
   // Idempotencia: mismo convenio (contraparte+nodo+objeto+fuente+fecha de
   // corte) = una sola fila. El hash único es la compuerta → 409.
-  const hash = createHash('sha256')
-    .update(parsed.contraparte + '|' + parsed.nodo_key + '|' + parsed.objeto + '|' + parsed.fuente_key + '|' + parsed.fecha_corte)
-    .digest('hex');
+  // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el mismo
+  // texto que armaba la ruta — cambia la composición y un convenio repetido
+  // dejaría de detectarse como duplicado.
+  const hash = hashContenido(parsed.contraparte + '|' + parsed.nodo_key + '|' + parsed.objeto + '|' + parsed.fuente_key + '|' + parsed.fecha_corte);
 
   try {
     const existente = await prisma.convenios.findUnique({ where: { hash } });
@@ -218,51 +206,51 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
       return;
     }
 
-    const convenio = await prisma.convenios.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        contraparte: parsed.contraparte,
-        contraparte_tipo: parsed.contraparte_tipo,
-        objeto: parsed.objeto,
-        estado: parsed.estado,
-        fuente_key: parsed.fuente_key,
-        fuente_url: parsed.fuente_url ?? null,
-        fecha_corte: parsed.fecha_corte,
-        created_by_hash: autor,
-        hash,
-      },
-    });
-
-    // Sello del sistema: 'convenio.declarado' sin PII — el payload lleva
+    // WP-1.3: alta y sello 'convenio.declarado' en la misma transacción
+    // (nucleo.registrar). El payload del sello es NO-PII por construcción:
     // claves de procedencia; el detalle vive en convenios.
-    try {
-      await sellarEvento('convenio.declarado', {
-        convenio_id: convenio.id,
-        nodo_key: convenio.nodo_key,
-        contraparte_tipo: convenio.contraparte_tipo,
-        estado: convenio.estado,
-        fuente_key: convenio.fuente_key,
-        fecha_corte: convenio.fecha_corte,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.convenios.delete({ where: { id: convenio.id } }).catch(() => undefined);
-      console.error('[convenios] sellar:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el convenio' });
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.convenios.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            contraparte: parsed.contraparte,
+            contraparte_tipo: parsed.contraparte_tipo,
+            objeto: parsed.objeto,
+            estado: parsed.estado,
+            fuente_key: parsed.fuente_key,
+            fuente_url: parsed.fuente_url ?? null,
+            fecha_corte: parsed.fecha_corte,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (convenio) => ({
+        tipo: 'convenio.declarado',
+        payload: {
+          convenio_id: convenio.id,
+          nodo_key: convenio.nodo_key,
+          contraparte_tipo: convenio.contraparte_tipo,
+          estado: convenio.estado,
+          fuente_key: convenio.fuente_key,
+          fecha_corte: convenio.fecha_corte,
+          created_by_hash: autor,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash): mismo 409 de
+      // idempotencia, nada escrito dos veces (la transacción se deshizo
+      // sola: sin sello no hay escritura acreditada).
+      res.status(409).json({ success: false, error: 'convenio ya declarado con esa contraparte, objeto y fuente (idempotencia por hash — DL-14)' });
       return;
     }
+    const convenio = r.fila;
 
     const fila = aFilaPublica(convenio as unknown as ConvenioRow);
     ConvenioSchema.parse(fila);
     res.status(201).json({ success: true, data: fila });
   } catch (err) {
-    // Carrera de idempotencia (P2002 en hash) → 409.
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      res.status(409).json({ success: false, error: 'convenio ya declarado con esa contraparte, objeto y fuente (idempotencia por hash — DL-14)' });
-      return;
-    }
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[convenios] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el convenio' });
@@ -374,9 +362,10 @@ router.post('/:id/referencias', requireJwt, requireRole('admin'), async (req: Re
 
     // Idempotencia: misma url+convenio+entidad+fecha = una sola fila (D3:
     // el mismo enlace institucional no se duplica). La URL es UNIQUE global.
-    const hash = createHash('sha256')
-      .update(parsed.url + '|' + req.params.id + '|' + parsed.entidad + '|' + parsed.fecha_verificacion)
-      .digest('hex');
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta (D3: el mismo enlace institucional no
+    // se duplica).
+    const hash = hashContenido(parsed.url + '|' + req.params.id + '|' + parsed.entidad + '|' + parsed.fecha_verificacion);
 
     const existente = await prisma.convenio_referencias.findUnique({ where: { hash } });
     if (existente) {
@@ -384,47 +373,48 @@ router.post('/:id/referencias', requireJwt, requireRole('admin'), async (req: Re
       return;
     }
 
-    const referencia = await prisma.convenio_referencias.create({
-      data: {
-        convenio_id: req.params.id,
-        url: parsed.url,
-        entidad: parsed.entidad,
-        fecha_verificacion: parsed.fecha_verificacion,
-        estado_enlace: parsed.estado_enlace,
-        nota: parsed.nota ?? null,
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'convenio.referencia_enlazada' en la misma
+    // transacción (nucleo.registrar). El payload del sello es NO-PII por
+    // construcción: claves de procedencia; el detalle vive en
+    // convenio_referencias.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.convenio_referencias.create({
+          data: {
+            convenio_id: req.params.id,
+            url: parsed.url,
+            entidad: parsed.entidad,
+            fecha_verificacion: parsed.fecha_verificacion,
+            estado_enlace: parsed.estado_enlace,
+            nota: parsed.nota ?? null,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (referencia) => ({
+        tipo: 'convenio.referencia_enlazada',
+        payload: {
+          referencia_id: referencia.id,
+          convenio_id: req.params.id,
+          entidad: referencia.entidad,
+          estado_enlace: referencia.estado_enlace,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'convenio.referencia_enlazada' sin PII — el payload
-    // lleva claves de procedencia; el detalle vive en convenio_referencias.
-    try {
-      await sellarEvento('convenio.referencia_enlazada', {
-        referencia_id: referencia.id,
-        convenio_id: req.params.id,
-        entidad: referencia.entidad,
-        estado_enlace: referencia.estado_enlace,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.convenio_referencias.delete({ where: { id: referencia.id } }).catch(() => undefined);
-      console.error('[convenios] sellar referencia:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la referencia enlazada' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash o url UNIQUE):
+      // mismo 409 de idempotencia, nada escrito dos veces (la transacción se
+      // deshizo sola: sin sello no hay escritura acreditada).
+      res.status(409).json({ success: false, error: 'referencia ya enlazada (idempotencia — D3: enlazar jamás copiar)' });
       return;
     }
+    const referencia = r.fila;
 
     const fila = aReferenciaPublica(referencia as ReferenciaRow);
     ConvenioReferenciaSchema.parse(fila);
     res.status(201).json({ success: true, data: fila });
   } catch (err) {
-    // Carrera de idempotencia (P2002 en hash o url UNIQUE) → 409.
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      res.status(409).json({ success: false, error: 'referencia ya enlazada (idempotencia — D3: enlazar jamás copiar)' });
-      return;
-    }
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[convenios] crear referencia:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al enlazar la referencia' });

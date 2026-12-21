@@ -378,8 +378,8 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 //       estática de los 54 routers sobre main @ 7b7b032 y confirmada
 //       contra la openapi 7.104.0 (docs/api/): las 246 operaciones
 //       documentadas siguen todas registradas, con un hallazgo de drift
-//       declarado en el PR (la openapi documenta GET /api/fuentes/{key};
-//       el código declara :clave). Las 8 registradas que la openapi no
+//       declarado en su PR y corregido (openapi y código declaran
+//       GET /api/fuentes/{clave}). Las 8 registradas que la openapi no
 //       documenta (escrituras de territorios tras API key R8,
 //       /api/comercios/:id/ofertas, /api/visibilizacion/informes y la
 //       compuerta /api/contracts/validate-prisma-referential-integrity)
