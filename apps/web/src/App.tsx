@@ -1069,7 +1069,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
     <FallaEnPalabrasBoundary
       fallback={(causa) => <CarcasaFalla destinoActivo={destinoIA} causa={causa} />}
     >
-    <Suspense fallback={<CarcasaEsperando destinoActivo={destinoIA} />>
+    <Suspense fallback={<CarcasaEsperando destinoActivo={destinoIA} />}>
       {gmpQuotaExceeded && <GmpQuotaBanner />}
 
       {/* Banner obligatorio Paso 6 cuando opera la fuente sintética (VITE_MOCK_API=1 o modo synthetic) — extraída 1:1 a SyntheticModeWarningBanner (FE-DEUDA-02 #293, corte 3) */}
