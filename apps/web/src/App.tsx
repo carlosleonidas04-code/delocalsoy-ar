@@ -1,5 +1,6 @@
 import { type FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArtefactosRoot } from './components/artefactos/ArtefactosRoot';
+import { FallaEnPalabras, FallaEnPalabrasBoundary, type CausaFalla } from './components/FallaEnPalabras';
 import { ReportarDestino } from './components/artefactos/ReportarDestino';
 import { PreguntarDestino } from './components/artefactos/PreguntarDestino';
 import { SesionProvider } from './components/artefactos/SesionProvider';
@@ -512,6 +513,37 @@ function CarcasaEsperando({ destinoActivo }: { destinoActivo: DestinoIA }) {
       <NavDestinos destinoActivo={destinoActivo} />
       <main id="top" className="container">
         <Esperando />
+      </main>
+    </>
+  );
+}
+
+/* WP-0.6·4 (ficha §2.2 del destrabe de pantallas, ratificada por la DH
+   20-dic-2026): cuando abrir o renderizar una pantalla termina mal, la
+   persona ve la misma carcasa que «Esperando» (cabecera y barra usables,
+   H-1) con el estado de error en palabras (H-6): el límite de la raíz
+   deduce la causa y el mensaje técnico del error nunca se muestra. Las
+   salidas recargan: la barrera no se despeja sola con el hash. */
+function CarcasaFalla({
+  destinoActivo,
+  causa,
+}: {
+  destinoActivo: DestinoIA;
+  causa: CausaFalla;
+}) {
+  return (
+    <>
+      <TopBarHeader destinoActivo={destinoActivo} />
+      <NavDestinos destinoActivo={destinoActivo} />
+      <main id="top" className="container">
+        <FallaEnPalabras
+          causa={causa}
+          onReintentar={() => window.location.reload()}
+          onIrAlInicio={() => {
+            window.location.hash = '#inicio';
+            window.location.reload();
+          }}
+        />
       </main>
     </>
   );
@@ -1034,7 +1066,10 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
     : 'all';
 
   return (
-    <Suspense fallback={<CarcasaEsperando destinoActivo={destinoIA} />}>
+    <FallaEnPalabrasBoundary
+      fallback={(causa) => <CarcasaFalla destinoActivo={destinoIA} causa={causa} />}
+    >
+    <Suspense fallback={<CarcasaEsperando destinoActivo={destinoIA} />>
       {gmpQuotaExceeded && <GmpQuotaBanner />}
 
       {/* Banner obligatorio Paso 6 cuando opera la fuente sintética (VITE_MOCK_API=1 o modo synthetic) — extraída 1:1 a SyntheticModeWarningBanner (FE-DEUDA-02 #293, corte 3) */}
@@ -2074,5 +2109,6 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
         />
       </main>
     </Suspense>
+    </FallaEnPalabrasBoundary>
   );
 }
