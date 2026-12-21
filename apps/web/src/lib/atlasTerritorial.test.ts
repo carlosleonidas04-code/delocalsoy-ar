@@ -123,8 +123,8 @@ describe('normalizarAtlasNodo (MVP-1 S4 — RFC-021, ADR-084)', () => {
 describe('estados y accesibilidad del atlas (WCAG 2.2 AA — ADR-061)', () => {
   it('los 3 estados honestos tienen etiqueta textual — el color nunca es el único portador (1.4.1)', () => {
     expect(ETIQUETAS_ESTADO_BLOQUE.publicado).toBe('Publicado');
-    expect(ETIQUETAS_ESTADO_BLOQUE.sin_fuente_ingestada).toBe('Sin fuente ingerida');
-    expect(ETIQUETAS_ESTADO_BLOQUE.en_custodia).toBe('En custodia del pipeline');
+    expect(ETIQUETAS_ESTADO_BLOQUE.sin_fuente_ingestada).toBe('Sin fuente de datos todavía');
+    expect(ETIQUETAS_ESTADO_BLOQUE.en_custodia).toBe('En custodia: todavía no se publica');
     for (const estado of ['publicado', 'sin_fuente_ingestada', 'en_custodia'] as const) {
       expect(etiquetaEstadoBloque(estado)).toBe(ETIQUETAS_ESTADO_BLOQUE[estado]);
     }
@@ -146,7 +146,7 @@ describe('estados y accesibilidad del atlas (WCAG 2.2 AA — ADR-061)', () => {
     expect(desc).toContain('Publicado');
     expect(desc).toContain('CORE-002');
     const kpis = atlas.bloques[1];
-    expect(descripcionAccesibleBloque(kpis)).toContain('Sin fuente ingerida');
+    expect(descripcionAccesibleBloque(kpis)).toContain('Sin fuente de datos todavía');
   });
 
   it('anti-ranking: los metadatos no declaran puntajes, posiciones ni comparaciones (R5/ADR-036)', () => {
@@ -179,8 +179,8 @@ describe('OBJE-RFC-021-IMPL (#604, épica #531) — detalle con procedencia y en
     expect(textos[0]).toContain('Emitido por');
     expect(textos[0]).toContain(SUPERFICIES_BLOQUE.vocabulario.superficie);
     expect(textos[0]).toContain('Publicado');
-    expect(textos[2]).toContain('LIC-R4');
-    expect(textos[2]).toContain('En custodia del pipeline');
+    expect(textos[2]).toContain('Capa de amenaza sísmica');
+    expect(textos[2]).toContain('En custodia: todavía no se publica');
   });
 
   it('anti-ranking extendido: las superficies no puntúan ni comparan nodos (R5/ADR-036)', () => {

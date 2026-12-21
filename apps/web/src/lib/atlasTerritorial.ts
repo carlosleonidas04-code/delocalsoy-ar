@@ -35,8 +35,8 @@ export type BloqueAtlasId = (typeof ORDEN_BLOQUES_ATLAS)[number];
 
 export const ETIQUETAS_ESTADO_BLOQUE: Record<EstadoBloqueAtlasUI, string> = {
   publicado: 'Publicado',
-  sin_fuente_ingestada: 'Sin fuente ingerida',
-  en_custodia: 'En custodia del pipeline',
+  sin_fuente_ingestada: 'Sin fuente de datos todavía',
+  en_custodia: 'En custodia: todavía no se publica',
 };
 
 // WCAG 2.2 AA (ADR-061): cada bloque lleva título y descripción accesible —
@@ -47,20 +47,20 @@ export const METADATOS_BLOQUE: Record<BloqueAtlasId, { titulo: string; descripci
     descripcion: 'Nodo, capas, categorías y features declaradas en el catálogo federado.',
   },
   kpis: {
-    titulo: 'KPIs del observatorio (LIC-R1)',
+    titulo: 'Indicadores del observatorio',
     descripcion: 'Indicadores materializados del nodo con fórmula, fuente y cobertura declarada.',
   },
   amenazas: {
-    titulo: 'Amenaza sísmica (LIC-R4)',
+    titulo: 'Amenaza sísmica',
     descripcion: 'Capa de referencia INPRES: metadatos y procedencia, jamás evaluación de vulnerabilidad ni alerta operativa.',
   },
   convenios: {
-    titulo: 'Convenios (LIC-R9)',
+    titulo: 'Convenios',
     descripcion: 'Declaraciones con fuente oficial y fecha de corte por nodo.',
   },
   curricular: {
-    titulo: 'Matriz curricular (MVP-1)',
-    descripcion: 'Catálogo con procedencia por ingesta (ADR-082): cursos, competencias y rutas declaradas.',
+    titulo: 'Matriz curricular',
+    descripcion: 'Cursos, competencias y rutas declaradas, cada uno con su procedencia.',
   },
 };
 
@@ -70,26 +70,36 @@ export const METADATOS_BLOQUE: Record<BloqueAtlasId, { titulo: string; descripci
 // fabricado; anti-ranking R5/ADR-036: navegación, jamás comparación.
 export const SUPERFICIES_BLOQUE: Record<BloqueAtlasId, { superficie: string; endpoint: string }> = {
   vocabulario: {
-    superficie: 'Vocabulario público · GET /api/nodos',
+    superficie: 'Vocabulario territorial público',
     endpoint: '/api/nodos',
   },
   kpis: {
-    superficie: 'Observatorio de indicadores (LIC-R1) · GET /api/nodos/{key}/observatorio',
+    superficie: 'Indicadores del observatorio del nodo',
     endpoint: '/api/nodos/{key}/observatorio',
   },
   amenazas: {
-    superficie: 'Capa de amenaza sísmica (LIC-R4) · GET /api/amenazas',
+    superficie: 'Capa de amenaza sísmica',
     endpoint: '/api/amenazas',
   },
   convenios: {
-    superficie: 'Convenios declarados (LIC-R9) · GET /api/convenios',
+    superficie: 'Convenios declarados',
     endpoint: '/api/convenios',
   },
   curricular: {
-    superficie: 'Matriz curricular declarada (MVP-1 S2) · GET /api/curricular/rutas',
+    superficie: 'Matriz curricular declarada',
     endpoint: '/api/curricular/rutas',
   },
 };
+
+/**
+ * Detalle para quien audita (§2.3 del rediseño, WP-0.6·3): traza técnica del
+ * atlas (caminos y decisiones). El panel la renderiza SOLO dentro del
+ * plegable cerrado «Detalle para quien audita».
+ */
+export const DETALLE_AUDITA_ATLAS: readonly string[] = [
+  'Superficies: vocabulario → GET /api/nodos; indicadores → GET /api/nodos/{key}/observatorio (LIC-R1); amenaza sísmica → GET /api/amenazas (LIC-R4); convenios → GET /api/convenios (LIC-R9); matriz curricular → GET /api/curricular/rutas (MVP-1 S2).',
+  'Composición solo-lectura (RFC-021 · ADR-084): catálogo con procedencia por ingesta (ADR-082); capa sísmica viva por ingesta DL-9 (LIC-R4).',
+];
 
 /** URL pública real de la superficie emisora del bloque (openapi v7.54.0, 0 rutas nuevas). */
 export function enlaceSuperficie(bloque: BloqueAtlasId, nodoKey: NodoAtlasKey): string {
@@ -206,7 +216,7 @@ export const ANCLA_TERRITORIAL_BLOQUE: Record<BloqueAtlasId, AnclaTerritorial> =
   },
   amenazas: {
     capa: null,
-    nota: 'la capa sísmica viva por ingesta DL-9 (LIC-R4) no se traza en el mapa: estados y conteos, jamás geometrías sensibles (patrón Iglesia)',
+    nota: 'la capa sísmica viva no se traza en el mapa: estados y conteos, jamás geometrías sensibles (patrón Iglesia)',
   },
   convenios: {
     capa: null,
@@ -214,7 +224,7 @@ export const ANCLA_TERRITORIAL_BLOQUE: Record<BloqueAtlasId, AnclaTerritorial> =
   },
   curricular: {
     capa: null,
-    nota: 'la matriz curricular no emite geometría territorial (ADR-082: procedencia por ingesta)',
+    nota: 'la matriz curricular no marca territorio en el mapa: declara su procedencia, nada más',
   },
 };
 

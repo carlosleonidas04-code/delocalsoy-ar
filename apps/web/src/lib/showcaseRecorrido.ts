@@ -97,6 +97,6 @@ export function normalizarShowcase(payload: unknown): ShowcaseResponse {
 /** Nota honesta de un count (R15): 0 no se esconde — se explica. */
 export function notaCount(valor: number, label: string): string {
   return valor === 0
-    ? label + ': 0 (sin materializar aún — R15)'
+    ? label + ': 0 (todavía no hay datos)'
     : label + ': ' + String(valor);
 }

@@ -14,8 +14,8 @@ type EstadoSuperficie = 'cargando' | 'ok' | 'vacias' | 'noencontrado' | 'sincone
 const MENSAJES_SUPERFICIE: Record<EstadoSuperficie, string> = {
   cargando: 'cargando…',
   ok: '',
-  vacias: 'la superficie no devolvió datos aún (ausencia declarada, null ≠ 0 — R15)',
-  noencontrado: 'el nodo no fue encontrado en esta superficie (HTTP 404)',
+  vacias: 'todavía no hay datos de esta sección; cuando los haya, se van a ver',
+  noencontrado: 'esta sección todavía no está publicada para este nodo',
   sinconexion: 'sin conexión a la plataforma en este momento',
 };
 
@@ -147,18 +147,18 @@ export function ItinerarioNodoPanel(props: ItinerarioNodoPanelProps) {
           >
             Foco en el mapa de {nodo.nombre}
           </button>
-          {" "}— el foco hace scroll a la entrada territorial (#cartografia-entrada, IT-R1).
+          {" "}— el foco te lleva a la entrada territorial del mapa.
         </p>
       )}
 
-      <h3>Observatorio del nodo — valor con cobertura y fecha (LIC-01/LIC-02: null ≠ 0, jamás puntaje)</h3>
+      <h3>Observatorio del nodo — valor con cobertura y fecha (sin dato no es cero, jamás puntaje)</h3>
       {estadoObs === "ok" && observatorio !== null ? (
         <div>
           <p>{observatorio.kpis.nota}</p>
           <ul>
             {observatorio.kpis.snapshots.map((s) => (
               <li key={s.kpi_key}>
-                <code>{s.kpi_key}</code>: {s.valor === null ? "sin dato (null ≠ 0)" : s.valor} · computado {s.computed_at === "" ? "sin fecha declarada" : s.computed_at}
+                <code>{s.kpi_key}</code>: {s.valor === null ? "sin dato" : s.valor} · computado {s.computed_at === "" ? "sin fecha declarada" : s.computed_at}
                 {" "}· detalles: {Object.keys(s.detalles).length === 0 ? "sin detalles" : JSON.stringify(s.detalles)}
               </li>
             ))}
@@ -174,7 +174,7 @@ export function ItinerarioNodoPanel(props: ItinerarioNodoPanelProps) {
         <p role={estadoObs === "cargando" ? "status" : "alert"} aria-live="polite">{MENSAJES_SUPERFICIE[estadoObs]}</p>
       )}
 
-      <h3>Reportes y fichas del nodo (lectura pública; reportar exige sesión y vive en A1 — ADR-084)</h3>
+      <h3>Reportes y fichas del nodo (leer es público; para reportar hace falta entrar con tu cuenta)</h3>
       <ul>
         <li>Reportes públicos: {textoReportes}</li>
         <li>Fichas de valoración: {textoFichas}</li>

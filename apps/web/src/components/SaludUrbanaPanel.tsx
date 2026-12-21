@@ -56,7 +56,7 @@ export function SaludUrbanaPanel() {
       )}
       {estado.status === 'ok' && (
         <>
-          <h3>Indicadores oficiales de salud por nodo (LIC-R6)</h3>
+          <h3>Indicadores oficiales de salud por nodo</h3>
           {estado.catalogo === null ? (
             <p role="status">Catálogo de salud no disponible en este momento.</p>
           ) : (
@@ -89,7 +89,7 @@ export function SaludUrbanaPanel() {
             </>
           )}
 
-          <h3>Cobertura de convenios por nodo (LIC-R9)</h3>
+          <h3>Cobertura de convenios por nodo</h3>
           {estado.convenios === null ? (
             <p role="status">Cobertura de convenios no disponible en este momento.</p>
           ) : (
@@ -108,7 +108,7 @@ export function SaludUrbanaPanel() {
             </>
           )}
 
-          <h3>Cobertura de avisos públicos por nodo (LIC-R8)</h3>
+          <h3>Cobertura de avisos públicos por nodo</h3>
           {estado.avisos === null ? (
             <p role="status">Cobertura de avisos no disponible en este momento.</p>
           ) : (
@@ -132,8 +132,8 @@ export function SaludUrbanaPanel() {
         <small>
           La salud individual es dato sensible prohibido (Ley 25.326): esta
           superficie solo publica agregados oficiales federados por ingesta.
-          Sin valor publicado no hay número (null ≠ 0, R15) y la cobertura es
-          conteo, jamás ranking entre nodos (R5/ADR-036). Las altas curadas
+          Sin valor publicado no hay número, y la cobertura es
+          conteo, jamás ranking entre nodos. Las altas curadas
           son solo admin.
         </small>
       </p>
