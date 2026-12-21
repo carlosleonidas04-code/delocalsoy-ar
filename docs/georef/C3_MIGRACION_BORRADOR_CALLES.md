@@ -3,6 +3,7 @@
 - **Estado: BORRADOR.** Sin aplicar a la base real y sin sellos por alta (regla del carril C, plan 20-24 dic). Los jobs `test` y `vertical` del CI SÍ aplican la migración sobre una base PostGIS vacía en cada PR: eso acredita que es aplicable de punta a punta.
 - **Mandato:** DH, chat del 21-dic-2026 («vamos a trabajar en calles»). La DH ratificó las cuatro decisiones de la matriz C2 en la misma fecha.
 - **EV:** EV-274. PR: 1097.
+- **Ratificación iglesia (21-dic-2026):** la DH ratificó además «corregir el centro estilo NODO-CAU R6 #145»: centro del nodo iglesia al centroide de la lc «Iglesia - Bella Vista» + radio 15 km (§5).
 - **Insumos verificados sha256:** recorte `7e0604fb…9bd7` (manifiesto C0, PR #1087) y respaldo Drive `.gz` `4abd310c…` (regenerado y verificado este turno). Todos los números de este doc salen del script embebido del anexo y de `cargar-calles.mjs --dry` sobre ese recorte.
 
 ## 1. Decisiones ratificadas (matriz C2, opción A en las cuatro)
@@ -39,9 +40,9 @@ entidades con alturas en cero: 7.255 · con datos: 2 (Ullum, se cargan tal cual)
 
 ## 4. Corrección de seed D-C2-3 (declarada)
 
-`territorios.geom` de Caucete pasa de `(-67.5061, -31.3864)` (79 km del centroide lc, sin calles en 25 km, C1 §3.3) a `(-68.282, -31.651)`, el punto validado del nodo NODO-CAU R6 #145 (a 0,556 km del centroide lc). Nodo y territorio quedan alineados. La idempotencia NOT EXISTS del seed se preserva: **bases ya sembradas conservan el punto anterior** (el seed es INSERT-only); la corrección alcanza siembras nuevas (CI, re-siembras). La prueba `seed-territorios.test.ts` del api sigue en verde: el punto corregido cae dentro del bbox que verifica (`-70.0,-32.0,-66.5,-29.0`).
+`territorios.geom` de Caucete pasa de `(-67.5061, -31.3864)` (79 km del centroide lc, sin calles en 25 km, C1 §3.3) a `(-68.282, -31.651)`, el punto validado del nodo NODO-CAU R6 #145 (a 0,556 km del centroide lc). Nodo y territorio quedan alineados. La idempotencia NOT EXISTS del seed se preserva: **bases ya sembradas conservan el punto anterior** (el seed es INSERT-only); la corrección alcanza siembras nuevas (CI, re-siembras). La prueba `seed-territorios.test.ts` del api sigue en verde: el punto corregido cae dentro del bbox que verifica (`-70.0,-32.0,-66.5,-29.0`). El centro del nodo iglesia se corrige igual (§5), con la misma idempotencia NOT EXISTS: bases ya sembradas conservan el centro anterior. El punto `territorios.geom` de Iglesia (`-29.6018, -69.1626`, a 90,8 km del centroide) NO se toca en este paquete: queda como recomendación pendiente para la DH.
 
-## 5. Radios por nodo de `calles_por_nodo` (propuesta con números; los fija la DH)
+## 5. Radios por nodo de `calles_por_nodo` (RATIFICADOS por la DH el 21-dic-2026)
 
 La vista asocia calles al centro sembrado de cada nodo por distancia geográfica exacta (`ST_DWithin`/`ST_Distance` sobre `geography`). El análisis (anexo, aproximación equirectangular; la vista usa geodesia exacta: diferencias de borde esperadas) da:
 
@@ -49,10 +50,11 @@ La vista asocia calles al centro sembrado de cada nodo por distancia geográfica
 |---|---|---|---|---|---|---|---|---|
 | capital (-31.537, -68.522) | 0,0 km | 2.148 | 3.962 | **4.628** | 5.067 | 5.380 | 5.711 | 617, todas a ≤4,6 km |
 | caucete (-31.651, -68.282) | 0,02 km | 335 | 417 | **633** | 954 | 2.098 | 4.221 | 447, entre 0 y 90,6 km |
-| iglesia (-31.206, -68.866) | **29,93 km** | 0 | 0 | 0 | 0 | 0 | 2 | 252, entre 90,9 y 131,1 km |
+| iglesia (-30.4213, -69.2293) | 0,22 km | 36 | 36 | **86** | 103 | 145 | 233 | 252, entre 0,2 y 41,1 km |
 
-- **Propuesta:** capital y caucete con radio **15 km**. Capital cubre sus 617 y el anillo urbano del Gran San Juan (4.628 en total). Caucete cubre 633 (384 de sus 447; el resto del departamento se dispersa hasta 90,6 km hacia el este).
-- **Iglesia sin radio (NULL):** su centro sembrado está a 29,9 km de la calle más cercana de TODO el recorte y a 90,9 km de las 252 de su propio departamento (C1 §3.4 ya lo declaraba: el punto cae fuera del bbox de calles). Ningún radio sirve: uno pequeño devuelve cero, uno grande devuelve calles de otros departamentos (a 40 km hay 283, todas de Ullum/Zonda/Albardón/Rivadavia). La vista devuelve cero filas para iglesia hasta que la DH decida: corrección de centro al estilo NODO-CAU R6 #145 (recomendado) o radio amplio ratificado.
+- **Ratificado (21-dic-2026):** capital y caucete con radio **15 km**. Capital cubre sus 617 y el anillo urbano del Gran San Juan (4.628 en total). Caucete cubre 633 (384 de sus 447; el resto del departamento se dispersa hasta 90,6 km hacia el este).
+- **Iglesia con centro corregido y radio 15 km (ratificado 21-dic-2026):** el centro del nodo pasa al **centroide de la lc «Iglesia - Bella Vista»** del dataset (id 70049030, `-30.4213, -69.2293`, método C1; no existe una lc llamada solo «Iglesia»: el departamento se reparte en Rodeo 107, Las Flores 47, Iglesia - Bella Vista 36, Tudcum 23, Pismanta 20 y Angualasto 19). Desde ahí: calle más cercana a 0,22 km y **86 calles a ≤15 km, todas del propio departamento** (las 252 propias entre 0,2 y 41,1 km). El centro anterior (`-31.206, -68.866`) estaba a 93,5 km del centroide, a 29,93 km de la calle más cercana de TODO el recorte y a 90,9-131,1 km de sus 252 (C1 §3.4).
+- **Alternativa documentada (una línea en el seed y una en la migración):** centroide del DEPARTAMENTO completo (`-30.2414, -69.1899`, media de los 3.234 puntos de las 252 entidades): calle más cercana a 4,1 km y 197/252 propias a ≤15 km. Más cobertura, pero un centro que no es un pueblo sino el promedio del valle. La DH ratificó la opción del centro de la lc.
 - Editar los radios es cambiar UNA línea de la migración (los `VALUES` de la CTE `radios`).
 
 ## 6. Carga idempotente (post-veredicto)
@@ -68,9 +70,9 @@ La vista asocia calles al centro sembrado de cada nodo por distancia geográfica
 
 ## 8. Fuera de alcance (declarado)
 
-Aplicar la migración a la base real y ejecutar la carga (post-veredicto); sellos por alta; «PJE S N» (29, anotadas); corrección del centro de iglesia (decisión de la DH, §5); polígonos departamentales INDEC (post-alfa, D-C2-4); alturas normalizadas (el dataset no las trae: 7.255 en cero, 2 con datos); adopción por pantallas (slices posteriores); capturas (sin UI nueva). El archivo crudo del recorte NO entra al repositorio (respaldo Drive de la DH).
+Aplicar la migración a la base real y ejecutar la carga (post-veredicto); sellos por alta; «PJE S N» (29, anotadas); corrección del `territorios.geom` de iglesia (`-29.6018, -69.1626`, recomendación pendiente de la DH; el centro del NODO ya va corregido, §5); polígonos departamentales INDEC (post-alfa, D-C2-4); alturas normalizadas (el dataset no las trae: 7.255 en cero, 2 con datos); adopción por pantallas (slices posteriores); capturas (sin UI nueva). El archivo crudo del recorte NO entra al repositorio (respaldo Drive de la DH).
 
-## Anexo · Script de análisis (sha256 del script: `597515e6861ca496a53c7c215fbea9606d942fc0d62171333ffbc6b3e7a06d64`)
+## Anexo · Script de análisis (sha256 del script: `b7e015b092d923d07efa3c5db04fe60b708bf4c4439850873de5f86ed952e907`)
 
 Todos los números de §3 y §5 salen de este script re-ejecutable sobre el recorte (corre sobre archivos, no toca la base):
 
@@ -153,9 +155,9 @@ def dist_min_km(lat0, lon0, geom):
             best = min(best, d)
     return best
 
-print('== D-C2-4 / radios por nodo (propuesta C3, los fija la DH) ==')
+print('== D-C2-4 / radios por nodo (ratificados por la DH 21-dic-2026) ==')
 NODOS = {'capital': (-31.537, -68.522), 'caucete': (-31.651, -68.282),
-         'iglesia': (-31.206, -68.866)}  # centros sembrados (seed.sql)
+         'iglesia': (-30.4213, -69.2293)}  # centros sembrados (seed.sql); iglesia = centroide lc «Iglesia - Bella Vista» (ratificado DH 21-dic)
 RADII = [5, 10, 15, 20, 25, 30]
 for key, (lat, lon) in NODOS.items():
     ds = sorted(dist_min_km(lat, lon, e['geometria']) for e in ents)
@@ -169,7 +171,7 @@ for key, (lat, lon) in NODOS.items():
           % (key, len(propias), dpro[0], dpro[-1]))
 ```
 
-Salida real de la corrida de este turno (recorte verificado `7e0604fb…9bd7`):
+Salida real de la corrida de este turno, con el centro de iglesia ya corregido y ratificado (recorte verificado `7e0604fb…9bd7`):
 
 ```
 == recorte ==
@@ -186,11 +188,11 @@ entidades con alturas en cero: 7255 · con datos: 2
 == D-C2-3 (seed) ==
 territorios.geom de caucete pasa de (-67.5061, -31.3864) a (-68.282, -31.651),
 el punto validado del nodo (C1: a 0,556 km del centroide lc; el viejo, a 79 km)
-== D-C2-4 / radios por nodo (propuesta C3, los fija la DH) ==
+== D-C2-4 / radios por nodo (ratificados por la DH 21-dic-2026) ==
 nodo capital: min 0.00 km · <=5 km: 2148 · <=10 km: 3962 · <=15 km: 4628 · <=20 km: 5067 · <=25 km: 5380 · <=30 km: 5711
 nodo caucete: min 0.02 km · <=5 km: 335 · <=10 km: 417 · <=15 km: 633 · <=20 km: 954 · <=25 km: 2098 · <=30 km: 4221
-nodo iglesia: min 29.93 km · <=5 km: 0 · <=10 km: 0 · <=15 km: 0 · <=20 km: 0 · <=25 km: 0 · <=30 km: 2
+nodo iglesia: min 0.22 km · <=5 km: 36 · <=10 km: 36 · <=15 km: 86 · <=20 km: 103 · <=25 km: 145 · <=30 km: 233
 nodo capital: las 617 entidades del departamento estan a 0.0-4.6 km del centro
 nodo caucete: las 447 entidades del departamento estan a 0.0-90.6 km del centro
-nodo iglesia: las 252 entidades del departamento estan a 90.9-131.1 km del centro
+nodo iglesia: las 252 entidades del departamento estan a 0.2-41.1 km del centro
 ```

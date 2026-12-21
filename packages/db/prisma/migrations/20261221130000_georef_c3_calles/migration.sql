@@ -101,19 +101,19 @@ FROM "calles" c;
 
 -- 5 · Vista `calles_por_nodo" (C2 §3.2): calles a distancia del centro
 --     sembrado de cada nodo (nodos.centro_lat/centro_lng; C1 validó los de
---     capital y caucete contra el dataset). Radios PROPUESTOS por C3 con
---     números (docs/georef/C3_MIGRACION_BORRADOR_CALLES.md §5); los fija la
---     DH al ratificar. iglesia SIN radio: su centro sembrado está a 29,9 km
---     de la calle más cercana del recorte y a 90,9 km de las 252 de su propio
---     departamento (C1 §3.4); NULL = la vista no devuelve filas para ese nodo
---     hasta decisión (corrección de centro al estilo NODO-CAU R6 #145, o
---     radio amplio ratificado).
+--     capital y caucete contra el dataset). Radios 15 km en los TRES nodos y
+--     centro corregido de iglesia, RATIFICADOS por la DH el 21-dic-2026
+--     (opción «corregir el centro estilo NODO-CAU R6 #145»): el centro del
+--     nodo iglesia pasa al centroide de la lc «Iglesia - Bella Vista» del
+--     dataset (id 70049030; corrección de seed en este paquete): calle más
+--     cercana a 0,22 km y 86 calles a ≤15 km, todas del propio departamento
+--     (números: docs/georef/C3_MIGRACION_BORRADOR_CALLES.md §5).
 CREATE VIEW "calles_por_nodo" AS
 WITH "radios"("nodo_key", "radio_m") AS (
     VALUES
         ('capital', 15000::double precision),
         ('caucete', 15000::double precision),
-        ('iglesia', NULL::double precision)
+        ('iglesia', 15000::double precision)
 )
 SELECT
     r."nodo_key",

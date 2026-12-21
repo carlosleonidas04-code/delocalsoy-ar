@@ -41,7 +41,11 @@ VALUES
   -- NODO-CAU R6 (#145, épica #137): centro del nodo caucete corregido al centroide de
   -- la localidad censal Caucete (Georef/INDEC -31.6515, -68.2820); antes -31.383, -68.281 (~30 km al sur).
   (gen_random_uuid()::text, 'caucete', 'Caucete', 'Departamento', 'Educación, salud y comunidad', -31.651, -68.282, 44000, true),
-  (gen_random_uuid()::text, 'iglesia', 'Iglesia', 'Departamento', 'Producción y turismo', -31.206, -68.866, 8800, true)
+  -- Centro de iglesia ratificado por la DH el 21-dic-2026 (estilo NODO-CAU R6 #145):
+  -- centroide de la lc «Iglesia - Bella Vista» del dataset (id 70049030,
+  -- -30.421347, -69.229269; método C1, PR #1094). El punto anterior (-31.206, -68.866)
+  -- estaba a 93,5 km del centroide y a 29,93 km de la calle más cercana del recorte.
+  (gen_random_uuid()::text, 'iglesia', 'Iglesia', 'Departamento', 'Producción y turismo', -30.4213, -69.2293, 8800, true)
 ON CONFLICT (key) DO NOTHING;
 
 -- ─── Capas por nodo (catálogo explícito, no inferible en frontend) ───

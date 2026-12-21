@@ -39,17 +39,20 @@ describe('C3 · migración borrador del callejero (D-C2-1..4 ratificadas)', () =
     expect(migration).toContain("'calle sin nombre'");
   });
 
-  it('D-C2-4 y radios: calles_por_nodo expone distancia_m y radios por nodo; iglesia queda sin radio', () => {
+  it('D-C2-4 y radios: calles_por_nodo expone distancia_m; los tres nodos con radio 15 km', () => {
     expect(migration).toContain('CREATE VIEW "calles_por_nodo"');
     expect(migration).toContain('ST_DWithin');
     expect(migration).toContain("('capital', 15000::double precision)");
     expect(migration).toContain("('caucete', 15000::double precision)");
-    expect(migration).toContain("('iglesia', NULL::double precision)");
+    expect(migration).toContain("('iglesia', 15000::double precision)");
   });
 
-  it('D-C2-3: el seed siembra el punto validado del nodo caucete en territorios (no el de 79 km)', () => {
+  it('D-C2-3 (+ iglesia ratificada): el seed siembra los puntos validados de caucete (territorios) e iglesia (nodo)', () => {
     expect(seed).toContain('ST_MakePoint(-68.282, -31.651)');
     expect(seed).not.toContain('ST_MakePoint(-67.5061, -31.3864)');
+    // centro del nodo iglesia corregido al centroide lc «Iglesia - Bella Vista» (ratificado DH 21-dic)
+    expect(seed).toContain("'iglesia', 'Iglesia', 'Departamento', 'Producción y turismo', -30.4213, -69.2293");
+    expect(seed).not.toContain("'Producción y turismo', -31.206, -68.866");
   });
 
   it('el schema tipa el modelo calles con la geometría Unsupported', () => {
