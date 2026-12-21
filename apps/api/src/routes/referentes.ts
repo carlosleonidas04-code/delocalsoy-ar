@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ReferentePropuestaSchema, ReferenteRatificacionSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
+// D-AR-3): la función local de seudónimo, el sello inline y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M0-S2 (#483, épica #459): padrón de
@@ -34,10 +39,10 @@ import { xaddEventReference } from '@delocalsoy/redis';
  */
 const router: Router = Router();
 
-// Pseudónimo del admin (sha256 truncado) — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 type ReferenteRow = {
   id: string;
@@ -111,20 +116,22 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
   try {
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.referente_propuesto|' +
-          JSON.stringify({
-            nodo_key: parsed.nodo_key,
-            subnodo_key: parsed.subnodo_key ?? null,
-            alias: parsed.alias,
-            ambito: parsed.ambito,
-            descripcion: parsed.descripcion ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // propuesta repetida dejaría de detectarse como duplicado. La propuesta
+    // sigue SIN sello: el acto con traza sellada es la RATIFICACIÓN.
+    const hash = hashContenido(
+      'social.referente_propuesto|' +
+        JSON.stringify({
+          nodo_key: parsed.nodo_key,
+          subnodo_key: parsed.subnodo_key ?? null,
+          alias: parsed.alias,
+          ambito: parsed.ambito,
+          descripcion: parsed.descripcion ?? null,
+        }) +
+        '|' +
+        autor,
+    );
 
     const referente = (await prisma.referentes.create({
       data: {
@@ -176,55 +183,49 @@ router.post('/:id/ratificar', requireJwt, requireRole('admin'), async (req: Requ
     }
 
     // El mandato NUNCA se persiste ni se responde — solo su hash (ADR-031).
-    const mandatoHash = createHash('sha256').update(parsed.mandato).digest('hex').slice(0, 32);
+    // WP-1.3: el hash truncado del mandato es nucleo.seudonimo (mismo
+    // formato sha256(32), irreversible, sin PII).
+    const mandatoHash = seudonimo(parsed.mandato);
     const ratificadorHash = seudonimo((res.locals.usuario as { id: string }).id);
 
-    const actualizado = (await prisma.referentes.update({
-      where: { id: referente.id },
-      data: {
-        estado: 'ratificado',
-        mandato_hash: mandatoHash,
-        ratificado_en: new Date(),
-      },
-    })) as ReferenteRow;
-
-    // Sello en events_raw SIN PII (ADR-045): el mandato jamás al evento
-    // (solo su hash); el alias jamás (el padrón ya lo publica — el sello
-    // es traza del acto, no ficha).
-    try {
-      const occurredAt = new Date();
-      const payloadSello = {
-        referente_id: actualizado.id,
-        nodo_key: actualizado.nodo_key,
-        ambito: actualizado.ambito,
-        estado: actualizado.estado,
-        mandato_hash: mandatoHash,
-        ratificado_por_hash: ratificadorHash,
-      };
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'referente.ratificado',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('referente.ratificado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
+    // WP-1.3: ratificación y sello 'referente.ratificado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay ratificación
+    // acreditada y sin ratificación no hay sello huérfano (R4/R15) — el
+    // revert a mano se retira. El payload del sello es NO-PII por
+    // construcción (ADR-045): el mandato jamás al evento (solo su hash);
+    // el alias jamás (el padrón ya lo publica — el sello es traza del
+    // acto, no ficha).
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.referentes.update({
+          where: { id: referente.id },
+          data: {
+            estado: 'ratificado',
+            mandato_hash: mandatoHash,
+            ratificado_en: new Date(),
+          },
+        }),
+      sello: (actualizado) => ({
+        tipo: 'referente.ratificado',
+        payload: {
+          referente_id: actualizado.id,
+          nodo_key: actualizado.nodo_key,
+          ambito: actualizado.ambito,
+          estado: actualizado.estado,
+          mandato_hash: mandatoHash,
+          ratificado_por_hash: ratificadorHash,
         },
-      });
-      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
-      await xaddEventReference('events:raw', {
-        event_id: event.id,
-        type: event.type,
-        hash: event.hash,
-        occurred_at: event.occurred_at.toISOString(),
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay ratificación acreditada.
-      await prisma.referentes
-        .update({ where: { id: referente.id }, data: { estado: referente.estado, mandato_hash: referente.mandato_hash, ratificado_en: referente.ratificado_en } })
-        .catch(() => undefined);
-      console.error('[referentes] sello ratificación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la ratificación' });
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La ratificación no declara hash propio: un P2002 acá es un error
+      // de base, no un reintento idempotente (patrón patrimonio del
+      // WP-1.3) — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[referentes] ratificar: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al ratificar el referente' });
       return;
     }
+    const actualizado = r.fila as ReferenteRow;
 
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
