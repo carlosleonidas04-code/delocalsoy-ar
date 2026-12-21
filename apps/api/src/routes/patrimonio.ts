@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { PatrimonioCustodiaSchema, PatrimonioObservacionAltaSchema, PatrimonioVivoConsentimientoSchema, PatrimonioVivoRetiroSchema } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio patrimonio protegido — NODO-VIG VIG-004 (NVIG-R6 #173, épica #167).
@@ -29,28 +34,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  */
 const router: Router = Router();
 
-// Pseudónimo del custodio: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 // Campos custodiales de una ficha (sin ids ni timestamps) — para upsert y rollback.
 function camposCustodia(f: {
@@ -188,48 +175,55 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
       conservacion_estado: parsed.conservacion_estado ?? base.conservacion_estado,
       acceso_lat: parsed.acceso_lat ?? base.acceso_lat,
       acceso_lng: parsed.acceso_lng ?? base.acceso_lng,
-      reglas_acceso: parsed.reglas_acceso ?? base.reglas_acceso,
-      sensible: parsed.sensible ?? base.sensible,
+      // WP-1.3: el cliente tipado del núcleo (tx) chequea los campos Json del
+      // upsert que el proxy any de prisma dejaba pasar; el cast es de tipos,
+      // no de datos (patrón comercios del WP-1.2).
+      reglas_acceso: (parsed.reglas_acceso ?? base.reglas_acceso) as object,
+      sensible: (parsed.sensible ?? base.sensible) as object,
       sensible_status: parsed.sensible_status ?? base.sensible_status,
       sensible_nota: parsed.sensible_nota ?? base.sensible_nota,
     };
 
-    const ficha = await prisma.activos_patrimonio.upsert({
-      where: { activo_id: id },
-      create: { activo_id: id, ...datos },
-      update: datos,
-    });
-
-    if (parsed.visibilidad !== undefined && parsed.visibilidad !== activo.visibilidad) {
-      await prisma.activos.update({ where: { id }, data: { visibilidad: parsed.visibilidad } });
-    }
-
     const custodioHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('patrimonio.custodiado', {
-        activo_id: id,
-        ficha_id: ficha.id,
-        proteccion_nivel: ficha.proteccion_nivel,
-        sensible_status: ficha.sensible_status,
-        visibilidad: parsed.visibilidad ?? activo.visibilidad,
-        custodio_hash: custodioHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay custodia acreditada.
-      if (previa === null) {
-        await prisma.activos_patrimonio.delete({ where: { activo_id: id } }).catch(() => undefined);
-      } else {
-        await prisma.activos_patrimonio
-          .update({ where: { activo_id: id }, data: camposCustodia(previa as never) })
-          .catch(() => undefined);
-      }
-      if (parsed.visibilidad !== undefined && parsed.visibilidad !== activo.visibilidad) {
-        await prisma.activos.update({ where: { id }, data: { visibilidad: activo.visibilidad } }).catch(() => undefined);
-      }
-      console.error('[patrimonio] sellar custodia:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la custodia' });
+    // WP-1.3: custodia (upsert + visibilidad) y sello 'patrimonio.custodiado'
+    // en la misma transacción (nucleo.registrar): sin sello no hay custodia
+    // acreditada y sin custodia no hay sello huérfano (R4/R15) — el deshacer
+    // a mano (previa/camposCustodia) se retira del rollback; camposCustodia
+    // queda solo para armar la base del upsert. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const ficha = await tx.activos_patrimonio.upsert({
+          where: { activo_id: id },
+          create: { activo_id: id, ...datos },
+          update: datos,
+        });
+        if (parsed.visibilidad !== undefined && parsed.visibilidad !== activo.visibilidad) {
+          await tx.activos.update({ where: { id }, data: { visibilidad: parsed.visibilidad } });
+        }
+        return ficha;
+      },
+      sello: (ficha) => ({
+        tipo: 'patrimonio.custodiado',
+        payload: {
+          activo_id: id,
+          ficha_id: ficha.id,
+          proteccion_nivel: ficha.proteccion_nivel,
+          sensible_status: ficha.sensible_status,
+          visibilidad: parsed.visibilidad ?? activo.visibilidad,
+          custodio_hash: custodioHash,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La custodia no declara hash propio (upsert por activo_id): un P2002
+      // acá es un error de base, no un reintento idempotente (patrón activos
+      // del WP-1.2) — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[patrimonio] custodia: P2002 inesperado en el upsert');
+      res.status(500).json({ success: false, error: 'fallo al aplicar la custodia' });
       return;
     }
+    const ficha = r.fila;
 
     res.json({
       success: true,
@@ -287,9 +281,10 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
     }
 
     const autor = seudonimo((res.locals.usuario as { id: string }).id);
-    const hash = createHash('sha256')
-      .update([autor, id, parsed.fecha_observacion, JSON.stringify(parsed.checklist), parsed.nota ?? ''].join('|'))
-      .digest('hex');
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // observación repetida dejaría de detectarse como duplicada.
+    const hash = hashContenido([autor, id, parsed.fecha_observacion, JSON.stringify(parsed.checklist), parsed.nota ?? ''].join('|'));
 
     const existente = await prisma.patrimonio_observaciones.findUnique({ where: { hash } });
     if (existente !== null) {
@@ -297,33 +292,45 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
       return;
     }
 
-    const observacion = await prisma.patrimonio_observaciones.create({
-      data: {
-        activo_id: id,
-        fecha_observacion: parsed.fecha_observacion,
-        checklist: parsed.checklist,
-        nota: parsed.nota ?? null,
-        evidencia: parsed.evidencia,
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'patrimonio.observado' en la misma transacción
+    // (nucleo.registrar). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.patrimonio_observaciones.create({
+          data: {
+            activo_id: id,
+            fecha_observacion: parsed.fecha_observacion,
+            checklist: parsed.checklist,
+            nota: parsed.nota ?? null,
+            evidencia: parsed.evidencia,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (observacion) => ({
+        tipo: 'patrimonio.observado',
+        payload: {
+          activo_id: id,
+          observacion_id: observacion.id,
+          fecha_observacion: parsed.fecha_observacion,
+          checklist: parsed.checklist,
+          observador_hash: autor,
+        },
+      }),
     });
-
-    try {
-      await sellarEvento('patrimonio.observado', {
-        activo_id: id,
-        observacion_id: observacion.id,
-        fecha_observacion: parsed.fecha_observacion,
-        checklist: parsed.checklist,
-        observador_hash: autor,
-      });
-    } catch (err) {
-      // Sin sello no hay observación acreditada: rollback de la fila (patrón custodia).
-      await prisma.patrimonio_observaciones.delete({ where: { id: observacion.id } }).catch(() => undefined);
-      console.error('[patrimonio] sellar observacion:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la observación' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash): mismo 200 con
+      // duplicada: true de la compuerta de idempotencia, nada escrito dos
+      // veces (la transacción se deshizo sola).
+      const existente = await prisma.patrimonio_observaciones.findUnique({ where: { hash } });
+      if (existente !== null) {
+        res.json({ success: true, data: { observacion_id: existente.id, activo_id: id, duplicada: true } });
+        return;
+      }
+      res.status(409).json({ success: false, error: 'colisión de hash de idempotencia' });
       return;
     }
+    const observacion = r.fila;
 
     res.status(201).json({
       success: true,
@@ -447,9 +454,10 @@ router.post('/:activoId/consentimientos', requireJwt, requireRole('moderador', '
     }
 
     const custodioHash = seudonimo((res.locals.usuario as { id: string }).id);
-    const hash = createHash('sha256')
-      .update([custodioHash, id, parsed.firmante_rol, JSON.stringify(parsed.alcance), parsed.vigencia_desde].join('|'))
-      .digest('hex');
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta (DL-12: el mismo consentimiento no se
+    // otorga dos veces).
+    const hash = hashContenido([custodioHash, id, parsed.firmante_rol, JSON.stringify(parsed.alcance), parsed.vigencia_desde].join('|'));
 
     const existente = await prisma.patrimonio_consentimientos.findUnique({ where: { hash } });
     if (existente !== null) {
@@ -457,36 +465,49 @@ router.post('/:activoId/consentimientos', requireJwt, requireRole('moderador', '
       return;
     }
 
-    const consentimiento = await prisma.patrimonio_consentimientos.create({
-      data: {
-        activo_id: id,
-        firmante_rol: parsed.firmante_rol,
-        alcances: parsed.alcance,
-        vigencia_desde: parsed.vigencia_desde,
-        vigencia_hasta: parsed.vigencia_hasta ?? null,
-        estado: 'vigente',
-        created_by_hash: custodioHash,
-        hash,
-      },
+    // WP-1.3: alta y sello 'patrimonio.consentido' (accion 'otorgado') en
+    // la misma transacción (nucleo.registrar). El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.patrimonio_consentimientos.create({
+          data: {
+            activo_id: id,
+            firmante_rol: parsed.firmante_rol,
+            alcances: parsed.alcance,
+            vigencia_desde: parsed.vigencia_desde,
+            vigencia_hasta: parsed.vigencia_hasta ?? null,
+            estado: 'vigente',
+            created_by_hash: custodioHash,
+            hash,
+          },
+        }),
+      sello: (consentimiento) => ({
+        tipo: 'patrimonio.consentido',
+        payload: {
+          activo_id: id,
+          consentimiento_id: consentimiento.id,
+          accion: 'otorgado',
+          firmante_rol: parsed.firmante_rol,
+          alcances: parsed.alcance,
+          vigencia_desde: parsed.vigencia_desde,
+          custodio_hash: custodioHash,
+        },
+      }),
     });
-
-    try {
-      await sellarEvento('patrimonio.consentido', {
-        activo_id: id,
-        consentimiento_id: consentimiento.id,
-        accion: 'otorgado',
-        firmante_rol: parsed.firmante_rol,
-        alcances: parsed.alcance,
-        vigencia_desde: parsed.vigencia_desde,
-        custodio_hash: custodioHash,
-      });
-    } catch (err) {
-      // Sin sello no hay consentimiento acreditado: rollback de la fila (patrón custodia).
-      await prisma.patrimonio_consentimientos.delete({ where: { id: consentimiento.id } }).catch(() => undefined);
-      console.error('[patrimonio] sellar consentimiento:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el consentimiento' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash): mismo 200 con
+      // duplicada: true de la compuerta de idempotencia, nada escrito dos
+      // veces (la transacción se deshizo sola).
+      const existente = await prisma.patrimonio_consentimientos.findUnique({ where: { hash } });
+      if (existente !== null) {
+        res.json({ success: true, data: { consentimiento_id: existente.id, activo_id: id, duplicada: true } });
+        return;
+      }
+      res.status(409).json({ success: false, error: 'colisión de hash de idempotencia' });
       return;
     }
+    const consentimiento = r.fila;
 
     res.status(201).json({
       success: true,
@@ -539,27 +560,34 @@ router.patch('/:activoId/consentimientos/:consentimientoId', requireJwt, require
       return;
     }
 
-    const revocado = await prisma.patrimonio_consentimientos.update({
-      where: { id: cid },
-      data: { estado: 'revocado', revocado_en: new Date(), motivo: parsed.motivo ?? null },
-    });
-
     const custodioHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('patrimonio.consentido', {
-        activo_id: id,
-        consentimiento_id: cid,
-        accion: 'revocado',
-        firmante_rol: revocado.firmante_rol,
-        custodio_hash: custodioHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay retiro acreditado.
-      await prisma.patrimonio_consentimientos
-        .update({ where: { id: cid }, data: { estado: 'vigente', revocado_en: null, motivo: null } })
-        .catch(() => undefined);
-      console.error('[patrimonio] sellar retiro:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el retiro' });
+    // WP-1.3: retiro y sello 'patrimonio.consentido' (accion 'revocado') en
+    // la misma transacción (nucleo.registrar): sin sello no hay retiro
+    // acreditado y sin retiro no hay sello huérfano (R4/R15) — el revert a
+    // mano se retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.patrimonio_consentimientos.update({
+          where: { id: cid },
+          data: { estado: 'revocado', revocado_en: new Date(), motivo: parsed.motivo ?? null },
+        }),
+      sello: (revocado) => ({
+        tipo: 'patrimonio.consentido',
+        payload: {
+          activo_id: id,
+          consentimiento_id: cid,
+          accion: 'revocado',
+          firmante_rol: revocado.firmante_rol,
+          custodio_hash: custodioHash,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El retiro no declara hash propio: un P2002 acá es un error de base,
+      // no un reintento idempotente (patrón activos del WP-1.2) — mismo 500
+      // del catch externo, con la transacción deshecha.
+      console.error('[patrimonio] retiro: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al revocar el consentimiento' });
       return;
     }
 

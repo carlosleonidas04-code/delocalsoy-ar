@@ -21,24 +21,28 @@ describe('cobertura (WP-1.1 §2.5)', () => {
   });
 });
 
-describe('regla 1 del WP-1.1, actualizada por el WP-1.2: solo las rutas migradas importan nucleo/', () => {
+describe('regla 1 del WP-1.1, actualizada por el WP-1.2 y el WP-1.3 (lotes 1 y 2): solo las rutas migradas importan nucleo/', () => {
   // Regla original del WP-1.1: NINGUNA ruta importaba nucleo/ — el módulo se
   // acreditaba solo con sus pruebas mientras la migración no llegaba. El
   // WP-1.2 (piloto del núcleo, PR #1073) migró activos, comercios y alertas:
-  // esas tres rutas son el piloto del WP-1.2 y deben importar nucleo/. El resto de
-  // routes/ sigue sin poder: cada migración nueva (WP-1.3) es un PR declarado
-  // que suma su ruta a MIGRADAS. La guarda no se relaja: se vuelve más
-  // estricta para las migradas (deben referenciar) y queda igual para el
-  // resto (prohibido adoptar nucleo/ sin PR declarado).
-  const MIGRADAS = ['activos.ts', 'alertas.ts', 'comercios.ts'];
-  it('routes/ referencia nucleo/ solo en las rutas migradas del WP-1.2', () => {
+  // esas tres rutas son el piloto del WP-1.2 y deben importar nucleo/. El
+  // WP-1.3 lote 1 · Territorio (PR #1090) migró convenios, curricular,
+  // fuentes, patrimonio y salud, y el lote 2 · Territorio y Red (PR #1091)
+  // migró actoresSociales, comunicacion, mediadores, referentes y
+  // referenciasExternas: esas diez se suman a MIGRADAS. El resto de routes/
+  // sigue sin poder: cada migración nueva (WP-1.3) es un PR declarado que
+  // suma su ruta a MIGRADAS. La guarda no se relaja: se vuelve más estricta
+  // para las migradas (deben referenciar) y queda igual para el resto
+  // (prohibido adoptar nucleo/ sin PR declarado).
+  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'comercios.ts', 'comunicacion.ts', 'convenios.ts', 'curricular.ts', 'fuentes.ts', 'mediadores.ts', 'patrimonio.ts', 'referentes.ts', 'referenciasExternas.ts', 'salud.ts'];
+  it('routes/ referencia nucleo/ solo en las rutas migradas del WP-1.2/WP-1.3', () => {
     const routesDir = fileURLToPath(new URL('../routes/', import.meta.url));
     const archivos = readdirSync(routesDir).filter((f) => f.endsWith('.ts'));
     expect(archivos.length).toBeGreaterThan(0);
     for (const f of archivos) {
       const contenido = readFileSync(routesDir + f, 'utf8');
       if (MIGRADAS.includes(f)) {
-        expect(contenido.includes('nucleo/'), `${f} (migrada en el WP-1.2) debería importar nucleo/`).toBe(true);
+        expect(contenido.includes('nucleo/'), `${f} (migrada en el WP-1.2/WP-1.3) debería importar nucleo/`).toBe(true);
       } else {
         expect(contenido.includes('nucleo/'), `${f} referencia nucleo/`).toBe(false);
       }
