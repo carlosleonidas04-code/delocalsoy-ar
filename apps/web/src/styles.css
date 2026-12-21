@@ -4695,3 +4695,65 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   color: var(--color-text-primary);
   cursor: pointer;
 }
+
+/* ===== WP-0.6·4 (ficha §2.2 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): «FallaEnPalabras» — estado de error en palabras para
+   todas las pantallas. Espejo de «Esperando»: alto reservado para que nada
+   salte, sin animación, botones con objetivo táctil de 44 px (ADR-061) y
+   solo tokens existentes (R15, sin hex crudos); el foco visible lo da la
+   regla global :focus-visible. ===== */
+.falla {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.falla__linea,
+.falla__guardado,
+.falla__que-hacer {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.falla__guardado {
+  color: var(--color-text-muted);
+}
+
+.falla__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.falla__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.falla__detalle-audita {
+  margin-top: 0.5rem;
+}
+
+.falla__detalle-audita summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.falla__detalle-audita p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
