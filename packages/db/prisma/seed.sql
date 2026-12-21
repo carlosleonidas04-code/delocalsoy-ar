@@ -18,9 +18,14 @@ SELECT gen_random_uuid()::text, 'Capital', 'San Juan', true,
        ST_SetSRID(ST_MakePoint(-68.5365, -31.5375), 4326)
 WHERE NOT EXISTS (SELECT 1 FROM territorios WHERE nombre = 'Capital' AND provincia = 'San Juan');
 
+-- D-C2-3 ratificada (21-dic-2026, opción A): el punto territorial de Caucete
+-- pasa a ser el punto validado del nodo NODO-CAU R6 #145 (C1, PR #1094: a 0,556 km
+-- del centroide lc; el anterior -67.5061, -31.3864 estaba a 79 km, sin calles en
+-- 25 km). Idempotencia NOT EXISTS preservada: bases ya sembradas conservan el
+-- punto anterior (seed INSERT-only); la corrección alcanza siembras nuevas.
 INSERT INTO territorios (id, nombre, provincia, activo, geom)
 SELECT gen_random_uuid()::text, 'Caucete', 'San Juan', true,
-       ST_SetSRID(ST_MakePoint(-67.5061, -31.3864), 4326)
+       ST_SetSRID(ST_MakePoint(-68.282, -31.651), 4326)
 WHERE NOT EXISTS (SELECT 1 FROM territorios WHERE nombre = 'Caucete' AND provincia = 'San Juan');
 
 INSERT INTO territorios (id, nombre, provincia, activo, geom)
