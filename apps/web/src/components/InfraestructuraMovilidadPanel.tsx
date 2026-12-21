@@ -117,7 +117,7 @@ export function InfraestructuraMovilidadPanel() {
               <h4>Puntos críticos del AMC (la comunidad corrobora, no verifica)</h4>
               <p>total: {infra.data.puntos_criticos.total ?? 0}</p>
               <ListaConteos titulo="Por estado de revisión" items={infra.data.puntos_criticos.por_estado} />
-              <p><small>El dashboard cuenta, no dibuja: sin coordenadas publicadas (ADR-036).</small></p>
+              <p><small>Este tablero cuenta, no dibuja: sin coordenadas publicadas.</small></p>
               {infra.data.puntos_criticos.cautela !== null && <p><small>{infra.data.puntos_criticos.cautela}</small></p>}
             </div>
           )}
@@ -143,14 +143,14 @@ export function InfraestructuraMovilidadPanel() {
           )}
           {infra.data.kpis !== null && (
             <div>
-              <h4>Indicadores del nodo (VIG-013)</h4>
+              <h4>Indicadores del nodo</h4>
               {infra.data.kpis.snapshots.length === 0 ? (
-                <p>Sin indicadores materializados todavía (0 honesto, R15).</p>
+                <p>Todavía no hay indicadores cargados.</p>
               ) : (
                 <ul>
                   {infra.data.kpis.snapshots.map((k) => (
                     <li key={k.kpi_key}>
-                      {k.kpi_key + ': ' + (k.valor === null ? 'sin dato (null ≠ 0)' : k.valor)}
+                      {k.kpi_key + ': ' + (k.valor === null ? 'sin dato' : k.valor)}
                     </li>
                   ))}
                 </ul>

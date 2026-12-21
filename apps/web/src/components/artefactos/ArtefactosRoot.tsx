@@ -69,8 +69,8 @@ import InstitucionPanel from './InstitucionPanel';
  * operativos», encabezado + título dinámico). Al desmontar se restaura
  * el título base del documento (index.html).
  */
-const TITULO_PANEL_SESION = 'A1 — Sesión y estados operativos';
-const TITULO_BASE_DOCUMENTO = 'DELocalSoy.AR — Plataforma Territorial Federada & HITUB';
+const TITULO_PANEL_SESION = 'Sesión y estados operativos';
+const TITULO_BASE_DOCUMENTO = 'DELocalSoy.AR — Plataforma Territorial Federada';
 const TITULO_DOCUMENTO = TITULO_PANEL_SESION + ' · DELocalSoy.AR';
 
 /* ------------------------------------------------------------------ */
@@ -109,7 +109,7 @@ function BarraSesion() {
     <section aria-labelledby="sesion-titulo">
       <h1 id="sesion-titulo">{TITULO_PANEL_SESION}</h1>
       <p>
-        modo {modo === 'jwt' ? 'api real (JWT)' : 'synthetic'} ·{' '}
+        {modo === 'jwt' ? 'plataforma conectada' : 'modo de prueba'} ·{' '}
         {estado.tipo === 'sesion'
           ? 'sesión: ' +
             estado.usuario.email +
@@ -119,7 +119,7 @@ function BarraSesion() {
             techo +
             ' req/min' +
             (estado.usuario.practica_acreditada === true
-              ? ', práctica acreditada: sí (acreditación real, LIC-R3)'
+              ? ', práctica acreditada: sí'
               : estado.usuario.practica_acreditada === false
                 ? ', práctica acreditada: no'
                 : ', práctica acreditada: sin dato aún (se lee al refrescar la sesión)')
@@ -137,7 +137,7 @@ function BarraSesion() {
           </button>
         </p>
       ) : estado.tipo === 'demo_sintetico' ? (
-        <p>en modo synthetic no hay sesión JWT: el login no se ofrece (honesto, ADR-029).</p>
+        <p>en modo de prueba no hay sesión con cuenta: por eso no ofrecemos entrar (cuando algo no está, lo decimos).</p>
       ) : (
         <form onSubmit={enviar}>
           <label>
@@ -197,11 +197,11 @@ return (
     <section id="artefactos" aria-label={ETIQUETA_HERRAMIENTAS_POR_ROL}>
       <h2>{TITULO_HERRAMIENTAS_POR_ROL}</h2>
       <p>
-        Paneles por rol sobre las superficies reales de la API: A1 vecino/ciudadano/visitante
-        (escritura ciudadana y lectura pública), A2 comerciante y titular verificado (mercado
-        de proximidad: alta, reclamo de titularidad solo-hash, habilitación SIIC con estados
-        epistémicos e historial F-3), A3 gestor y admin (moderación con justificación pública,
-        ADR-038) y A4 auditoría y datos abiertos (el auditor no muta). La titularidad comercial
+        Paneles por rol sobre los datos reales de la plataforma: vecino, ciudadano y visitante
+        (escritura ciudadana y lectura pública), comerciante y titular verificado (mercado
+        de proximidad: alta, reclamo de titularidad, habilitación con estados declarados
+        e historial), gestor y admin (moderación con justificación pública) y auditoría y
+        datos abiertos (el auditor no muta). La titularidad comercial
         es estado de ficha, no rol: la plataforma es la compuerta — nada se simula.
       </p>
       <InstitucionPanel />

@@ -63,7 +63,7 @@ export function MediadoresPanel() {
       {estado.status === 'ok' && estado.items.length === 0 && (
         <p role="status">
           Todavía no hay mediadores vigentes en este nodo: la asamblea aún no los
-          ratificó. Es un vacío real, no un error (R15).
+          ratificó. Es un vacío real, no un error.
         </p>
       )}
       {estado.status === 'ok' && estado.items.length > 0 && (
@@ -80,7 +80,7 @@ export function MediadoresPanel() {
       <p>
         <small>
           Sin nombres ni contactos: la devolución al vecino va por el canal de
-          origen con el mediador (Ley 25.326, ADR-027). El registro lo realiza
+          origen con el mediador (Ley 25.326). El registro lo realiza
           la asamblea (solo admin).
         </small>
       </p>

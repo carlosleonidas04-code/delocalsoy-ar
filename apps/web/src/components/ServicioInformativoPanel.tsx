@@ -105,7 +105,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
       const cuerpo: unknown = await res.json().catch(() => null);
       if (res.status === 404) {
         setFichaFuente(null);
-        setFichaError('la fuente ' + key + ' no está en el catálogo (R15: sin eco)');
+        setFichaError('la fuente ' + key + ' todavía no está en el catálogo');
         return;
       }
       const ficha = normalizarFuenteDetalle(cuerpo);
@@ -113,7 +113,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
         setFichaFuente(ficha);
       } else {
         setFichaFuente(null);
-        setFichaError('no se pudo obtener la ficha de la fuente (HTTP ' + String(res.status) + ')');
+        setFichaError('no pudimos traer la ficha de la fuente: el servidor respondió algo inesperado');
       }
     } catch {
       setFichaFuente(null);
@@ -132,7 +132,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
       const cuerpo: unknown = await res.json().catch(() => null);
       if (res.status === 404) {
         setFichaIngesta(null);
-        setFichaError('la ingesta no está publicada o no existe (R15: el pipeline en curso no se muestra)');
+        setFichaError('la carga de datos todavía no está publicada o no existe');
         return;
       }
       const detalle = normalizarIngestaDetalle(cuerpo);
@@ -140,7 +140,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
         setFichaIngesta(detalle);
       } else {
         setFichaIngesta(null);
-        setFichaError('no se pudo obtener el detalle de la ingesta (HTTP ' + String(res.status) + ')');
+        setFichaError('no pudimos traer el detalle de la carga de datos: el servidor respondió algo inesperado');
       }
     } catch {
       setFichaIngesta(null);
@@ -177,8 +177,8 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
        . Lenguaje claro: Verificado ≠ Validado por la comunidad ≠ Pendiente.
       </p>
       <p className="territory-meta" style={{ fontSize: '0.7rem' }}>
-        Etiqueta dual R15: el material que aún no acreditó GitHub se rotula
-        «{ETIQUETA_STAGING_R15}». Los datos sintéticos de la demo se declaran siempre —
+        Lo que todavía no acreditó GitHub se rotula
+        «{ETIQUETA_STAGING_R15}». Los datos de prueba de la demo se declaran siempre —
         nunca se mezclan con los reales.
       </p>
       <p>
@@ -201,7 +201,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
           </select>
         </label>{' '}
         <small className="territory-meta" style={{ fontSize: '0.7rem' }}>
-          antes fijo en Caucete — decisión DH 5/12/2026 (D6): selector de nodo
+          antes fijo en Caucete — decisión de la Dirección Humana del 5 de diciembre de 2026: selector de nodo
         </small>
       </p>
       {state.status === 'loading' && (
@@ -238,7 +238,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
           </p>
           {state.ingestas.length > 0 && (
             <ul
-              aria-label="Ingestas publicadas del nodo {nodoElegido}"
+              aria-label={'Ingestas publicadas del nodo ' + nodoElegido}
               style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.1rem', fontSize: '0.78rem' }}
             >
               {state.ingestas.map((i) => (
@@ -276,7 +276,7 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
               {fichaIngesta.fecha_corte ?? 'sin dato'} · licencia:{' '}
               {fichaIngesta.licencia ?? 'no declarada'}
               <br />
-              CRS origen: {fichaIngesta.crs_origen ?? 'sin dato'} · CRS normalizado:{' '}
+              Coordenadas de origen: {fichaIngesta.crs_origen ?? 'sin dato'} · Coordenadas normalizadas:{' '}
               {fichaIngesta.crs_normalizado ?? 'sin dato'} · escala/precisión:{' '}
               {fichaIngesta.escala_precision ?? 'sin dato'}
             </div>
@@ -356,8 +356,8 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
           )}
           {dataSource.mode !== 'real' && (
             <p className="territory-meta" style={{ fontSize: '0.7rem' }}>
-              las fichas de fuente y los detalles de ingesta requieren la API real (R15): en modo
-              sintético no se ofrecen — jamás una ficha maquetada.
+              las fichas de fuente y los detalles de carga requieren la plataforma conectada: en modo
+              de prueba no se ofrecen — jamás una ficha armada a mano.
             </p>
           )}
           {fichaError !== null && (

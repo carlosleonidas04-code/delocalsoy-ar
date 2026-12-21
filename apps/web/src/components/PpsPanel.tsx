@@ -68,7 +68,7 @@ export function PpsPanel() {
       {estado.status === 'ok' && estado.pagina.items.length === 0 && (
         <p role="status">
           Todavía no hay proyectos declarados con este filtro: es un vacío real,
-          no un error (R15).
+          no un error.
         </p>
       )}
       {estado.status === 'ok' && estado.pagina.items.length > 0 && (
@@ -96,8 +96,8 @@ export function PpsPanel() {
         <small>
           Los proyectos los declara la curaduría institucional (solo admin) y
           sus transiciones de estado siguen la matriz declarada: estados,
-          jamás puntajes (R5/ADR-036). Un proyecto sin convenio se declara
-          «sin instrumento», nunca como cero (R15).
+          jamás puntajes. Un proyecto sin convenio se declara
+          «sin instrumento», nunca como cero.
         </small>
       </p>
     </div>
