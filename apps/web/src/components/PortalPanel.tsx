@@ -80,7 +80,7 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
         <p>
           Qué le pide la comunidad al organismo vial y qué respondió: tablero público
           con el estado efectivo de cada pedido y su seguimiento. Piloto en el nodo
-          Iglesia (decisión DH 5/12/2026, D8).
+          Iglesia (decisión de la Dirección Humana del 5 de diciembre de 2026).
         </p>
         <PedidosDPVPanel />
       </section>
@@ -90,7 +90,7 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
         <p>
           La declaratoria y las reglas de acceso de cada activo patrimonial, más el
           testimonio fechado de la comunidad sobre su estado. La plataforma no
-          diagnostica: sin informe técnico oficial no hay estado verificado (R15).
+          diagnostica: sin informe técnico oficial no hay estado verificado.
         </p>
         <PatrimonioPublicoPanel />
       </section>
@@ -148,7 +148,7 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
       <section className="card" data-state="ok">
         <h2>Proyectos de práctica supervisada (PPS)</h2>
         <p>
-          Proyectos de práctica del OBJE-CAMPUS declarados por la curaduría
+          Proyectos de práctica del campus universitario declarados por la curaduría
           institucional sobre la red de convenios real, con su estado y su corpus
           de referencia. Orden cronológico por fecha de alta: estados, jamás
           puntajes (anti-ranking).

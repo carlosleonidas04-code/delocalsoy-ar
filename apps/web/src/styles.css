@@ -4650,3 +4650,48 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
     transition: none;
   }
 }
+
+/* ===== WP-0.6·1 (ficha §2.1 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): «Esperando» — estado de paso honesto mientras un panel
+   diferido (lazy) carga. Alto reservado (mínimo 320 px) para que nada
+   salte; sin animación (quien pidió menos movimiento no recibe movimiento);
+   botones con objetivo táctil de 44 px (ADR-061); solo tokens existentes
+   (R15, sin hex crudos); el foco visible lo da la regla global
+   :focus-visible. ===== */
+.esperando {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.esperando__texto,
+.esperando__detalle {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.esperando__detalle {
+  color: var(--color-text-muted);
+}
+
+.esperando__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.esperando__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}

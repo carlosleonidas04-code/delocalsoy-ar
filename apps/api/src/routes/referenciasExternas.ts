@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ReferenciaExternaAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
+// D-AR-3): la función local de seudónimo, el sello inline y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M0-S3 (#484, épica #459): referencias
@@ -35,10 +40,10 @@ import { xaddEventReference } from '@delocalsoy/redis';
  */
 const router: Router = Router();
 
-// Pseudónimo de quien enlaza (sha256 truncado) — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 const DIAS_STALE = 90;
 
@@ -126,73 +131,60 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.referencia_enlazada|' +
-          JSON.stringify({
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un enlace
+    // repetido dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.referencia_enlazada|' +
+        JSON.stringify({
+          nodo_key: parsed.nodo_key ?? null,
+          fuente: parsed.fuente,
+          referencia_externa: parsed.referencia_externa,
+          descripcion: parsed.descripcion ?? null,
+        }) +
+        '|' +
+        autor,
+    );
+
+    // WP-1.3: alta y sello 'social.referencia_enlazada' en la misma
+    // transacción (nucleo.registrar). El payload del sello es NO-PII por
+    // construcción (ADR-045): el enlace ya se publica en la fila pública —
+    // el sello es traza del acto, no ficha.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.referencias_externas.create({
+          data: {
             nodo_key: parsed.nodo_key ?? null,
             fuente: parsed.fuente,
             referencia_externa: parsed.referencia_externa,
             descripcion: parsed.descripcion ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
-
-    const referencia = (await prisma.referencias_externas.create({
-      data: {
-        nodo_key: parsed.nodo_key ?? null,
-        fuente: parsed.fuente,
-        referencia_externa: parsed.referencia_externa,
-        descripcion: parsed.descripcion ?? null,
-        estado: 'unverified',
-        created_by_hash: autor,
-        hash,
-      },
-    })) as ReferenciaExternaRow;
-
-    // Sello en events_raw SIN PII (ADR-045): el enlace ya se publica en la
-    // fila pública — el sello es traza del acto, no ficha.
-    try {
-      const occurredAt = new Date();
-      const payloadSello = {
-        referencia_id: referencia.id,
-        fuente: referencia.fuente,
-        nodo_key: referencia.nodo_key,
-        estado: referencia.estado,
-        created_by_hash: autor,
-      };
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.referencia_enlazada',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.referencia_enlazada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
+            estado: 'unverified',
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (referencia) => ({
+        tipo: 'social.referencia_enlazada',
+        payload: {
+          referencia_id: referencia.id,
+          fuente: referencia.fuente,
+          nodo_key: referencia.nodo_key,
+          estado: referencia.estado,
+          created_by_hash: autor,
         },
-      });
-      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
-      await xaddEventReference('events:raw', {
-        event_id: event.id,
-        type: event.type,
-        hash: event.hash,
-        occurred_at: event.occurred_at.toISOString(),
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay enlace acreditado — la
-      // fila nació en este request, se retira entera.
-      await prisma.referencias_externas.delete({ where: { id: referencia.id } }).catch(() => undefined);
-      console.error('[referencias-externas] sello alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar el enlace de la referencia externa' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(referencia) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en hash): mismo 409 honesto, nada
+      // escrito dos veces (la transacción se deshizo sola: sin sello no hay
+      // enlace acreditado).
       res.status(409).json({ success: false, error: 'la referencia externa ya fue enlazada (idempotencia sha256)' });
       return;
     }
+    const referencia = r.fila as ReferenciaExternaRow;
+
+    res.status(201).json({ success: true, data: filaPublica(referencia) });
+  } catch (err) {
     console.error('[referencias-externas] alta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al enlazar la referencia externa' });
   }

@@ -56,8 +56,8 @@ import {
 import { ETIQUETA_DOMINIO, ETIQUETA_N1, etiquetaN1 } from '../../lib/rotulosPIZR3';
 
 const ETIQUETA_ESTADO: Record<string, string> = {
-  en_main: 'en main',
-  en_rama: 'en rama (PR en cola)',
+  en_main: 'acreditado y disponible',
+  en_rama: 'en revisión, espera su turno',
   propuesto: 'propuesto',
 };
 
@@ -733,14 +733,14 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
   return (
     <section aria-labelledby="a1-titulo" className="artefacto-a1">
       <header>
-        <h2 id="a1-titulo">Artefacto A1 — Vecino, ciudadano y visitante · nodo «{nodoKey}»</h2>
+        <h2 id="a1-titulo">Vecino, ciudadano y visitante · nodo «{nodoKey}»</h2>
         <p>
           {caps.esVisitante ? 'Visitante' : 'Con sesión'} · techo {caps.techoReqsMin} req/min ·{' '}
           {caps.esDemo
             ? 'modo demo: los cambios no se acreditan'
             : modo === 'jwt'
-              ? 'origen: API real'
-              : 'origen: API sintética'}
+              ? 'origen: datos reales'
+              : 'origen: datos de muestra'}
           {caps.rol !== null ? ' · rol: ' + caps.rol : ''}
         </p>
         {aviso !== null && <p>{aviso}</p>}
@@ -749,7 +749,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
       {/* PROT-A1 R3 (#420, épica #418): navegación por vistas — la vista ES el estado.
           WCAG 2.2: botones >=24px (SC 2.5.8), aria-current en la activa (SC 2.4.8),
           indicador role=status (SC 4.1.3) y foco a la región al navegar (patrón MK-3c). */}
-      <nav aria-label="vistas del artefacto A1">
+      <nav aria-label="vistas del panel">
         <ul>
           {VISTAS_A1.map((v) => (
             <li key={v.id}>
@@ -834,7 +834,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
       {!caps.puedeEscribir && (
         <p role="note">
           {caps.esDemo
-            ? 'demo SINTÉTICO: en este modo el reporte no se acredita — iniciá la plataforma con la API real para escribir.'
+            ? 'modo de prueba: en este modo el reporte no queda acreditado — abrí la plataforma con datos reales para escribir.'
             : 'la escritura ciudadana exige sesión iniciada: todo reporte nace «received» con pseudónimo (sin PII).'}
         </p>
       )}
@@ -923,7 +923,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
         </p>
       )}
       {exitoReporte !== null && exitoReporte.duplicados_verificados && exitoReporte.duplicados_sugeridos.length === 0 && (
-        <p>búsqueda de duplicados verificada por la API: sin reportes abiertos públicos cercanos al punto declarado</p>
+        <p>revisamos si ya había un reporte abierto cerca del punto que declaraste: no encontramos ninguno</p>
       )}
       {exitoReporte !== null && exitoReporte.duplicados_verificados && exitoReporte.duplicados_sugeridos.length > 0 && (
         <div>
@@ -1390,7 +1390,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
             </p>
           ) : (
             <p>
-              {observatorio.kpis.total} KPIs con snapshot · fecha de corte:{' '}
+              {observatorio.kpis.total} indicadores con fecha de corte:{' '}
               {observatorio.kpis.fecha_corte ?? 'sin fecha aún'}
             </p>
           )}
@@ -1420,7 +1420,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
               <ul>
                 {observatorio.familias_sin_fuente_ingestada.map((f) => (
                   <li key={f.familia}>
-                    <strong>{f.familia}</strong> · {f.estado} · valor: {f.valor === null ? 'null honesto' : String(f.valor)} · {f.cautela}
+                    <strong>{f.familia}</strong> · {f.estado} · valor: {f.valor === null ? 'sin dato' : String(f.valor)} · {f.cautela}
                   </li>
                 ))}
               </ul>
@@ -1482,10 +1482,10 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
               </ul>
               <p>
                 <strong>Interpretación (plantilla autorizada):</strong>{' '}
-                {respuestaAsk.interpretacion ?? 'null honesto'}
+                {respuestaAsk.interpretacion ?? 'sin dato por ahora'}
               </p>
               <p>
-                <strong>Sugerencia (plantilla autorizada):</strong> {respuestaAsk.sugerencia ?? 'null honesto'}
+                <strong>Sugerencia (plantilla autorizada):</strong> {respuestaAsk.sugerencia ?? 'sin dato por ahora'}
               </p>
             </>
           )}

@@ -152,10 +152,10 @@ export function PreguntarDestino({ nodoKey = 'capital' }: PropsPreguntarDestino)
                 ))}
               </ul>
               <p>
-                <strong>Interpretación (plantilla autorizada):</strong> {respuesta.interpretacion ?? 'null honesto'}
+                <strong>Interpretación (plantilla autorizada):</strong> {respuesta.interpretacion ?? 'sin dato por ahora'}
               </p>
               <p>
-                <strong>Sugerencia (plantilla autorizada):</strong> {respuesta.sugerencia ?? 'null honesto'}
+                <strong>Sugerencia (plantilla autorizada):</strong> {respuesta.sugerencia ?? 'sin dato por ahora'}
               </p>
             </>
           )}

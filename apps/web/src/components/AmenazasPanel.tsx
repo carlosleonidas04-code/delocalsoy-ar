@@ -70,7 +70,7 @@ export function AmenazasPanel() {
                     <>
                       {' · fuente ' + (n.ingesta.fuente_key || 'sin dato')}
                       {' · corte ' + (n.ingesta.fecha_corte || 'sin dato')}
-                      {' · CRS ' + (n.ingesta.crs_normalizado || 'sin dato')}
+                      {' · coordenadas ' + (n.ingesta.crs_normalizado || 'sin dato')}
                       {' · escala ' + (n.ingesta.escala_precision || 'sin dato')}
                       {n.ingesta.licencia !== null && ' · licencia ' + n.ingesta.licencia}
                     </>

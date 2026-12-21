@@ -71,7 +71,7 @@ describe('normalizarShowcase (VIG-007, #193)', () => {
 
 describe('notaCount (VIG-007, #193)', () => {
   it('explica el 0 como dato honesto (R15)', () => {
-    expect(notaCount(0, 'KPIs')).toBe('KPIs: 0 (sin materializar aún — R15)');
+    expect(notaCount(0, 'KPIs')).toBe('KPIs: 0 (todavía no hay datos)');
     expect(notaCount(9, 'KPIs')).toBe('KPIs: 9');
   });
 });

@@ -105,7 +105,7 @@ export const CAPAS_V6_CAUCETE: readonly string[] = [
 ];
 
 /** Etiqueta dual R15 (#142): el material aún no acreditado por merge se rotula así. */
-export const ETIQUETA_STAGING_R15 = 'En Staging — Pendiente de PR/Merge';
+export const ETIQUETA_STAGING_R15 = 'Todavía sin acreditación: espera su revisión';
 
 export function etiquetaEstadoHonesto(estado: string): string {
   return ETIQUETAS_ESTADO_HONESTO[estado] ?? estado;
@@ -360,6 +360,6 @@ export function agruparCapasPorDominio(capas: CapaInformativa[]): CapasPorDomini
  */
 export function notaIngestas(count: number): string {
   return count === 0
-    ? 'Ingestas publicadas: 0 (sin materializar aún — R15: ninguna ingesta alcanzó estado publicado)'
+    ? 'Ingestas publicadas: 0 (todavía ninguna llegó a estado publicado: cuando no hay dato, lo decimos)'
     : 'Ingestas publicadas: ' + String(count);
 }
