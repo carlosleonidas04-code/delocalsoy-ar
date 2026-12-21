@@ -37,6 +37,7 @@ import {
 } from './lib/tema';
 import { TerritorialPlatformHub } from './components/TerritorialPlatformHub';
 import { TopBarHeader } from './components/TopBarHeader';
+import { Esperando } from './components/Esperando';
 import { useFederatedMutationHandlers } from './hooks/useFederatedMutationHandlers';
 import {
   DataSourceHttpError,
@@ -496,6 +497,25 @@ export type {
   TerritoriosState,
   FiltroActivo,
 } from './lib/territorioTypes';
+
+/* WP-0.6·1 (ficha §2.1 del destrabe de pantallas, ratificada por la DH
+   20-dic-2026): mientras un panel diferido (lazy) carga, la cabecera y la
+   barra siguen a la vista y se pueden usar — el fallback de la raíz era
+   null y la pantalla quedaba en blanco (H-1). El área de contenido muestra
+   el estado de paso «Esperando» (cuatro tramos, alto reservado); cambiar
+   de destino por la barra desmonta el panel en carga y sale de la espera
+   sin recargar. */
+function CarcasaEsperando({ destinoActivo }: { destinoActivo: DestinoIA }) {
+  return (
+    <>
+      <TopBarHeader destinoActivo={destinoActivo} />
+      <NavDestinos destinoActivo={destinoActivo} />
+      <main id="top" className="container">
+        <Esperando />
+      </main>
+    </>
+  );
+}
 
 /**
  * Plataforma DELocalSoy.AR — Horizontes 1, 2 y 3 Consolidados + Ciclo Post-CORE-002 (main @ e3616b5).
@@ -1014,7 +1034,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
     : 'all';
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<CarcasaEsperando destinoActivo={destinoIA} />}>
       {gmpQuotaExceeded && <GmpQuotaBanner />}
 
       {/* Banner obligatorio Paso 6 cuando opera la fuente sintética (VITE_MOCK_API=1 o modo synthetic) — extraída 1:1 a SyntheticModeWarningBanner (FE-DEUDA-02 #293, corte 3) */}

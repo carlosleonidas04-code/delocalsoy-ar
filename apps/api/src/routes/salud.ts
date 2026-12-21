@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   SALUD_INDICADORES,
   SaludAgregadoAltaSchema,
@@ -10,6 +8,13 @@ import {
   SaludCatalogoResponseSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Salud urbana — LIC-DLUI LIC-R6 (LIC-06 #449, épica #448).
@@ -46,28 +51,10 @@ const REGLA =
 const CAUTELA =
   'Conteos departamentales/anuales publicados por organismos oficiales (REFES/DEIS) federados por ingesta del pipeline de procedencia — jamás registros ni casos individuales (Ley 25.326); NUNCA ranking de salud entre nodos (R5/ADR-036); el agregado cuya ingesta aún no está publicada queda en custodia y no se lee (NC-EV-09)';
 
-// Pseudónimo del admin: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 // Filas tipadas de las lecturas: el cliente prisma se exporta `any` (patrón
 // mock de pruebas en lib/prisma), así que la forma de las filas se declara
@@ -240,9 +227,10 @@ router.post('/agregados', requireJwt, requireRole('admin'), async (req: Request,
   const autor = seudonimo(usuario.id);
   // Idempotencia: mismo agregado (fuente+nodo+indicador+período+valor+ingesta)
   // = una sola fila. El hash único es la compuerta.
-  const hash = createHash('sha256')
-    .update(parsed.fuente_key + '|' + ingesta.nodo_key + '|' + parsed.indicador + '|' + parsed.periodo + '|' + parsed.valor + '|' + parsed.ingesta_id)
-    .digest('hex');
+  // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el mismo
+  // texto que armaba la ruta — cambia la composición y un agregado repetido
+  // dejaría de detectarse como duplicado.
+  const hash = hashContenido(parsed.fuente_key + '|' + ingesta.nodo_key + '|' + parsed.indicador + '|' + parsed.periodo + '|' + parsed.valor + '|' + parsed.ingesta_id);
 
   try {
     const existente = await prisma.salud_agregados.findUnique({ where: { hash } });
@@ -251,38 +239,49 @@ router.post('/agregados', requireJwt, requireRole('admin'), async (req: Request,
       return;
     }
 
-    const agregado = await prisma.salud_agregados.create({
-      data: {
-        nodo_key: ingesta.nodo_key,
-        indicador: parsed.indicador,
-        periodo: parsed.periodo,
-        valor: parsed.valor,
-        fuente_key: parsed.fuente_key,
-        ingesta_id: parsed.ingesta_id,
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'salud.agregado_ingestado' en la misma
+    // transacción (nucleo.registrar). El payload del sello es NO-PII por
+    // construcción: claves de procedencia; el detalle vive en salud_agregados.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.salud_agregados.create({
+          data: {
+            nodo_key: ingesta.nodo_key,
+            indicador: parsed.indicador,
+            periodo: parsed.periodo,
+            valor: parsed.valor,
+            fuente_key: parsed.fuente_key,
+            ingesta_id: parsed.ingesta_id,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (agregado) => ({
+        tipo: 'salud.agregado_ingestado',
+        payload: {
+          agregado_id: agregado.id,
+          nodo_key: agregado.nodo_key,
+          indicador: agregado.indicador,
+          periodo: agregado.periodo,
+          fuente_key: agregado.fuente_key,
+          ingesta_id: agregado.ingesta_id,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'salud.agregado_ingestado' sin PII — el payload
-    // lleva claves de procedencia; el detalle vive en salud_agregados.
-    try {
-      await sellarEvento('salud.agregado_ingestado', {
-        agregado_id: agregado.id,
-        nodo_key: agregado.nodo_key,
-        indicador: agregado.indicador,
-        periodo: agregado.periodo,
-        fuente_key: agregado.fuente_key,
-        ingesta_id: agregado.ingesta_id,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.salud_agregados.delete({ where: { id: agregado.id } }).catch(() => undefined);
-      console.error('[salud] sellar agregado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el agregado' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash): mismo 200
+      // idempotente con la fila existente, nada escrito dos veces (la
+      // transacción se deshizo sola: sin sello no hay escritura acreditada).
+      const existente = await prisma.salud_agregados.findUnique({ where: { hash } });
+      if (existente) {
+        res.status(200).json({ success: true, data: existente, idempotente: true });
+        return;
+      }
+      res.status(409).json({ success: false, error: 'colisión de hash de idempotencia' });
       return;
     }
+    const agregado = r.fila;
 
     const fila = {
       id: agregado.id,
@@ -298,15 +297,6 @@ router.post('/agregados', requireJwt, requireRole('admin'), async (req: Request,
     SaludAgregadoRowSchema.parse(fila);
     res.status(201).json({ success: true, data: fila });
   } catch (err) {
-    // Carrera de idempotencia (P2002 en hash).
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      const existente = await prisma.salud_agregados.findUnique({ where: { hash } });
-      if (existente) {
-        res.status(200).json({ success: true, data: existente, idempotente: true });
-        return;
-      }
-    }
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[salud] crear agregado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el agregado' });

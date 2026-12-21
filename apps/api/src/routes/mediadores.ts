@@ -1,10 +1,14 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
+import { prisma } from '@delocalsoy/db';
 import { MediadorAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
+// D-AR-3): la función local de sello pasa a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin sello
+// no hay escritura acreditada y sin escritura no hay sello huérfano (R4/R15)
+// — el deshacer a mano de este archivo se retira.
+import { registrar } from '../nucleo/index.js';
 
 /**
  * Dominio mediadores — NODO-VIG-3 VIG-011 (#378, épica #377): AMC —
@@ -26,22 +30,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  */
 const router: Router = Router();
 
-// Sello idempotente en events_raw + referencia al stream (patrón reportes).
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: el sello vive en nucleo/ (mismo formato que la función local de
+// este archivo; el WP-1.1 lo acredita con pruebas de compatibilidad). La
+// publicación al stream la hace registrar() después del commit, fail-open
+// (ADR-032).
 
 // POST /api/mediadores — registro SOLO admin: la DH ratifica el aval; la
 // carga operativa (planillas/WhatsApp del número único de la asamblea)
@@ -59,40 +51,39 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
   }
 
   try {
-    let mediador;
-    try {
-      mediador = await prisma.mediadores.create({
-        data: {
-          nodo_key: parsed.nodo_key,
-          key: parsed.key,
-          label: parsed.label,
-          aval: parsed.aval,
-          aval_estado: 'vigente',
+    // WP-1.3: alta y sello 'mediador.registrado' en la misma transacción
+    // (nucleo.registrar): sin sello no hay registro acreditado y sin
+    // registro no hay sello huérfano (R4/R15) — el rollback a mano se
+    // retira. El payload del sello es NO-PII por construcción: alias
+    // público y claves de procedencia; el detalle vive en mediadores.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.mediadores.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            key: parsed.key,
+            label: parsed.label,
+            aval: parsed.aval,
+            aval_estado: 'vigente',
+          },
+        }),
+      sello: (mediador) => ({
+        tipo: 'mediador.registrado',
+        payload: {
+          mediador_id: mediador.id,
+          key: mediador.key,
+          nodo_key: mediador.nodo_key,
+          aval: mediador.aval,
         },
-      });
-    } catch (err) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        // 409 honesto: el alias comunitario del mediador es único.
-        res.status(409).json({ success: false, error: 'ya existe un mediador con ese alias comunitario' });
-        return;
-      }
-      throw err;
-    }
-
-    try {
-      await sellarEvento('mediador.registrado', {
-        mediador_id: mediador.id,
-        key: mediador.key,
-        nodo_key: mediador.nodo_key,
-        aval: mediador.aval,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay registro acreditado.
-      await prisma.mediadores.delete({ where: { id: mediador.id } }).catch(() => undefined);
-      console.error('[mediadores] sellar alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el mediador' });
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // Carrera con el alias comunitario único (P2002 en key): mismo 409
+      // honesto, nada escrito dos veces (la transacción se deshizo sola).
+      res.status(409).json({ success: false, error: 'ya existe un mediador con ese alias comunitario' });
       return;
     }
+    const mediador = r.fila;
 
     res.status(201).json({
       success: true,
