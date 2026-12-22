@@ -25,7 +25,7 @@ import {
   textoEstadoModeloFederado,
   type EstadoModeloFederado,
 } from './lib/productoTexto';
-import { destinoDesdeHash, tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
+import { destinoDesdeHash, rutaNodoDesdeHash, tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
 import { NavDestinos } from './components/NavDestinos';
 import { InicioNodoPanel } from './components/InicioNodoPanel';
 import { InicioQueEs } from './components/InicioQueEs';
@@ -138,17 +138,9 @@ const SLUG_DE_NODO_CANONICO: Record<NodoCanonicoId, string> = {
 };
 
 // Ruta territorial con subnodo opcional: «#nodo/:key» o «#nodo/:key/:sub».
-// Mismo carácter estricto que nodosRuta.ts (que queda intacta y sigue siendo
-// la lib de referencia); el subnodo se valida contra el catálogo en App.
-const PATRON_RUTA_TERRITORIAL = /^#nodo\/([a-z0-9_-]+)(?:\/([a-z0-9_-]+))?$/;
-
-function rutaTerritorialDesdeHash(hash: string | null | undefined): { nodo: string; sub: string | null } | null {
-  if (typeof hash !== 'string' || hash.length === 0) {
-    return null;
-  }
-  const m = PATRON_RUTA_TERRITORIAL.exec(hash);
-  return m === null ? null : { nodo: m[1], sub: m[2] ?? null };
-}
+// WP-0.6·2 (H-2): UN SOLO PARSEO — la forma la define lib/navegacionIA.ts
+// (rutaNodoDesdeHash, la misma RE_NODO que resuelve el destino); el subnodo
+// se valida contra el catálogo en App (R15: jamás se asume vocabulario).
 
 
 /* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
@@ -1010,15 +1002,16 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [modoLab]);
 
-  // INTER-TERR IT-R5 (#614, épica #607): hash «#nodo/:key» — itinerario por
+  // INTER-TERR IT-R5 (#614, épica #607): hash «#nodo/:key» o «#nodo/:key/:sub»
+  // (WP-0.6·2) — itinerario por
   // nodo (navegación, no comparación, R5/ADR-036); patrón «#lab» parseado con
   // hashchange; la existencia del nodo se valida contra territorios (t.key) en
   // el render — sin hash de nodo no monta nada. M0: obra sobre App declarada.
   const [rutaNodoKey, setRutaNodoKey] = useState<string | null>(() =>
-    typeof window !== 'undefined' ? (rutaTerritorialDesdeHash(window.location.hash)?.nodo ?? null) : null,
+    typeof window !== 'undefined' ? (rutaNodoDesdeHash(window.location.hash)?.nodo ?? null) : null,
   );
   useEffect(() => {
-    const onHashChangeNodo = () => setRutaNodoKey(rutaTerritorialDesdeHash(window.location.hash)?.nodo ?? null);
+    const onHashChangeNodo = () => setRutaNodoKey(rutaNodoDesdeHash(window.location.hash)?.nodo ?? null);
     window.addEventListener('hashchange', onHashChangeNodo);
     return () => window.removeEventListener('hashchange', onHashChangeNodo);
   }, []);
@@ -1029,10 +1022,10 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
   // MONTAJE #962: estado territorial activo para TerritorialNavStrip — nodo y
   // subnodo leídos del hash con parseo estricto (R15: hash desconocido → null).
   const [rutaTerritorial, setRutaTerritorial] = useState<{ nodo: string; sub: string | null } | null>(() =>
-    typeof window !== 'undefined' ? rutaTerritorialDesdeHash(window.location.hash) : null,
+    typeof window !== 'undefined' ? rutaNodoDesdeHash(window.location.hash) : null,
   );
   useEffect(() => {
-    const onHashChangeTerritorial = () => setRutaTerritorial(rutaTerritorialDesdeHash(window.location.hash));
+    const onHashChangeTerritorial = () => setRutaTerritorial(rutaNodoDesdeHash(window.location.hash));
     window.addEventListener('hashchange', onHashChangeTerritorial);
     return () => window.removeEventListener('hashchange', onHashChangeTerritorial);
   }, []);
@@ -1043,6 +1036,22 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
     (rutaTerritorial?.nodo ? NODO_CANONICO_SLUG[rutaTerritorial.nodo] : null) ??
     NODO_CANONICO_SLUG[selectedNodeKey ?? 'capital'] ??
     'nodo-capital-san-juan';
+
+  // WP-0.6·2 (H-2): la clave y el subnodo del hash se validan contra el
+  // catálogo canónico. Si el hash pide un lugar que no existe, NINGUNO se
+  // muestra como si fuera otro: la franja queda sin lugar elegido y el Mapa
+  // declara «No encontramos ese lugar.» (R15: se declara, jamás se inventa).
+  const canonicoDeRuta =
+    rutaTerritorial === null ? null : NODO_CANONICO_SLUG[rutaTerritorial.nodo] ?? null;
+  const subnodoDeRuta =
+    canonicoDeRuta !== null && rutaTerritorial !== null && rutaTerritorial.sub !== null
+      ? getSubnodosByNode(canonicoDeRuta).find((s) => s.slug === rutaTerritorial.sub) ?? null
+      : null;
+  const rutaPideSubInexistente =
+    canonicoDeRuta !== null &&
+    rutaTerritorial !== null &&
+    rutaTerritorial.sub !== null &&
+    subnodoDeRuta === null;
 
 
   // REF-R3 (#636, épica REF #633): IA de 5 destinos + 3 capas — la vista ES el
@@ -1120,15 +1129,8 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
           sin ranking (orden ratificado EV-212). */}
       {!isLabRoute && (
         <TerritorialNavStrip
-          activeNodeId={nodoCanonicoActivo}
-          activeSubnodoId={
-            (() => {
-              if (!rutaTerritorial?.sub) return null;
-              const canon = NODO_CANONICO_SLUG[rutaTerritorial.nodo];
-              if (!canon) return null;
-              return getSubnodosByNode(canon).find((s) => s.slug === rutaTerritorial.sub)?.id ?? null;
-            })()
-          }
+          activeNodeId={rutaTerritorial === null ? nodoCanonicoActivo : canonicoDeRuta}
+          activeSubnodoId={subnodoDeRuta?.id ?? null}
           onSelectNode={(nodeId) => {
             const slug = SLUG_DE_NODO_CANONICO[nodeId];
             if (!slug) return; // R15: jamás escribir un hash que no sepamos leer
@@ -1265,10 +1267,20 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
         </div>
         )}
 
-        {/* 0b-2. Itinerario por nodo (INTER-TERR IT-R5 #614, épica #607): hash «#nodo/:key» —
-            mapa + observatorio + reportes + fichas de UN nodo (navegación, no comparación
-            R5/ADR-036); lectura 100 % pública sin JWT; hash de nodo inexistente declara vacío
-            honesto (R15); la escritura exige sesión y sigue en A1 (ADR-084). */}
+        {/* WP-0.6·2 (H-2): el hash pidió un subnodo que no está en el catálogo —
+            se declara «No encontramos ese lugar.», el Mapa queda sin ese lugar
+            (R15: jamás muestra otro lugar en su nombre). */}
+        {destinoIA === 'mapa' && rutaPideSubInexistente && (
+          <p role="alert" aria-live="polite">
+            No encontramos ese lugar.
+          </p>
+        )}
+
+        {/* 0b-2. Itinerario por nodo (INTER-TERR IT-R5 #614, épica #607): hash «#nodo/:key» o
+            «#nodo/:key/:sub» (WP-0.6·2) — mapa + observatorio + reportes + fichas de UN nodo
+            (navegación, no comparación R5/ADR-036); lectura 100 % pública sin JWT; hash de
+            nodo inexistente declara vacío honesto (R15); la escritura exige sesión y
+            sigue en A1 (ADR-084). */}
         {rutaNodoKey !== null && destinoIA === 'mapa' && (
           <div id="itinerario-nodo">
             <ItinerarioNodoPanel
