@@ -9,6 +9,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node scripts/seed.mjs",
+    "db:calles": "node scripts/cargar-calles.mjs",
     "prisma:migrate": "prisma migrate dev",
     "db:studio": "prisma studio"
   },
