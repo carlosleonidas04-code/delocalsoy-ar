@@ -3,7 +3,7 @@ import type { z } from "zod";
 // Espejo de tipos de src/index.ts para consumidores que resuelven por "main"
 // (mismo patrón que packages/db). La fuente de verdad es el .ts.
 
-export declare const SanJuanNodeSlugSchema: z.ZodEnum<["capital", "caucete", "iglesia"]>;
+export declare const SanJuanNodeSlugSchema: z.ZodEnum<["capital", "caucete", "iglesia", "albardon", "angaco", "calingasta", "chimbas", "nueve_de_julio", "san_martin", "veinticinco_de_mayo", "sarmiento", "valle_fertil", "jachal", "zonda", "rivadavia", "rawson", "santa_lucia", "ullum", "pocito"]>;
 export declare const RuntimeHealthModeSchema: z.ZodEnum<["real", "synthetic", "degraded"]>;
 export declare const BboxStringSchema: z.ZodType<string, z.ZodTypeDef, string>;
 export declare const TerritorioSchema: z.ZodObject<{
@@ -44,7 +44,7 @@ export declare const ActivoAltaSchema: z.ZodObject<{
   tipo: z.ZodEnum<["inmueble", "infraestructura", "servicio", "patrimonio", "otro"]>;
   titulo: z.ZodString;
   descripcion: z.ZodOptional<z.ZodString>;
-  nodo_key: z.ZodEnum<["capital", "caucete", "iglesia"]>;
+  nodo_key: z.ZodEnum<["capital", "caucete", "iglesia", "albardon", "angaco", "calingasta", "chimbas", "nueve_de_julio", "san_martin", "veinticinco_de_mayo", "sarmiento", "valle_fertil", "jachal", "zonda", "rivadavia", "rawson", "santa_lucia", "ullum", "pocito"]>;
   lat: z.ZodNumber;
   lng: z.ZodNumber;
 }>;

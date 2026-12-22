@@ -3,10 +3,12 @@ import { z } from "zod";
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
 
-// EXPANSIÓN 19 NODOS (Tanda 5, mandato DH 15/12/2026): los 19 departamentos de
-// San Juan. Grafías key: nueve_de_julio / veinticinco_de_mayo (regex ^[a-z0-9_]+$
-// prohíbe dígito inicial — lección e2b9f8a).
-export const SanJuanNodeSlugSchema = z.enum(["capital", "caucete", "iglesia", "albardon", "angaco", "calingasta", "chimbas", "nueve_de_julio", "san_martin", "veinticinco_de_mayo", "sarmiento", "valle_fertil", "jachal", "zonda", "rivadavia", "rawson", "santa_lucia", "ullum", "pocito"]);
+// Vocabulario único de nodos (ADR-088 S2 · WP-1.5): definido en el archivo hoja
+// vocabularioNodos.ts (rompe el ciclo index.ts ↔ comercios/social/curricular
+// que obligaba a los espejos locales; mismos 19 slugs, mismo objeto).
+import { SanJuanNodeSlugSchema } from "./vocabularioNodos.js";
+export { SanJuanNodeSlugSchema };
+export type { SanJuanNodeSlug } from "./vocabularioNodos.js";
 
 export const RuntimeHealthModeSchema = z.enum(["real", "synthetic", "degraded"]);
 
