@@ -1,12 +1,17 @@
 /**
  * DELocalSoy.AR — IA de navegación REF-R3 (#636) + carcasa #945 (DH 2026-12-09)
  * Hash-routing del patrón #nodo/:key y #nodo/:key/:sub (sin router nuevo, sin dependencias).
+ * WP-2.1 (Ola 2, D-AR-8): los patrones viven en la tabla de rutas (rutas.ts);
+ * este módulo conserva su API pública y delega en resolverRuta (sin duplicar
+ * la forma del hash, H-2).
  * Reglas vivas: parseo ESTRICTO — un hash no reconocido NUNCA cambia el
  * destino (R15: jamás asume); anti-ranking (los 5 destinos de la barra son
  * equivalentes, orden fijo, sin métrica ni comparación, R5/ADR-036);
  * Reportar es la acción primaria de la cabecera, no un sexto destino
  * equivalente (#945 / OP-R1). Los títulos son lenguaje humano (REF-R4).
  */
+
+import { resolverRuta } from '../rutas';
 
 export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'lab';
 
@@ -39,14 +44,9 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
   descripcion: 'contar un hecho observable del territorio',
 };
 
-const RE_DESTINO = /^#(inicio|mapa|reportar|preguntar|mas|portal|lab)$/;
-// WP-0.6·2 (H-2): la misma forma acepta el subnodo opcional — UN SOLO parseo
-// (rutaNodoDesdeHash) para el destino y para la ruta territorial de App.
-const RE_NODO = /^#nodo\/([a-z0-9_-]+)(?:\/([a-z0-9_-]+))?$/;
-// Enlaces a una ficha concreta (F5 de docs/pantallas/ESPECIFICACION_PANTALLAS_FALTANTES.md).
-// El id es el del activo tal como lo entrega la API (mayúsculas posibles), acotado y sin barras.
-const RE_COMERCIO = /^#comercio\/([A-Za-z0-9_-]{1,64})$/;
-const RE_LUGAR = /^#lugar\/([A-Za-z0-9_-]{1,64})$/;
+// WP-2.1 (Ola 2, D-AR-8): los cuatro patrones (RE_DESTINO, RE_NODO, RE_COMERCIO,
+// RE_LUGAR) pasan a la tabla de rutas (rutas.ts) — un solo lugar define la
+// forma del hash (H-2) y este módulo solo delega en resolverRuta.
 
 /**
  * Parseo estricto del hash a destino:
@@ -58,20 +58,17 @@ const RE_LUGAR = /^#lugar\/([A-Za-z0-9_-]{1,64})$/;
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).
  * - cualquier otro hash (#demo, anclas internas, mayúsculas, malformadas) → null:
  *   el destino NO cambia.
+ *
+ * WP-2.1: delega en resolverRuta (rutas.ts), sin lógica propia.
  */
 export function destinoDesdeHash(hash: string): DestinoIA | null {
-  if (hash === '' || hash === '#') return 'inicio';
-  if (RE_DESTINO.test(hash)) return hash.slice(1) as DestinoIA;
-  if (RE_NODO.test(hash)) return 'mapa';
-  if (RE_COMERCIO.test(hash)) return 'mas'; // la vitrina de comercios vive en Más
-  if (RE_LUGAR.test(hash)) return 'portal'; // la ficha de lugar vive en el Portal
-  return null;
+  return resolverRuta(hash)?.ruta.destino ?? null;
 }
 
 /**
  * Ruta territorial de «#nodo/:clave» o «#nodo/:clave/:sub» (WP-0.6·2, H-2):
- * UN SOLO PARSEO — la misma RE_NODO decide el destino y alimenta la ruta de
- * App. La existencia de la clave y del subnodo se valida contra el directorio
+ * UN SOLO PARSEO — la misma tabla de rutas decide el destino y alimenta la
+ * ruta de App. La existencia de la clave y del subnodo se valida contra el directorio
  * vivo y el catálogo en App; este módulo jamás asume vocabulario (R15).
  */
 export interface RutaNodoHash {
@@ -84,8 +81,13 @@ export function rutaNodoDesdeHash(hash: string | null | undefined): RutaNodoHash
   if (typeof hash !== 'string' || hash.length === 0) {
     return null;
   }
-  const m = RE_NODO.exec(hash);
-  return m === null ? null : { nodo: m[1], sub: m[2] ?? null };
+  const resuelta = resolverRuta(hash);
+  if (resuelta === null) return null;
+  if (resuelta.ruta.id === 'nodo') return { nodo: resuelta.parametros.nodo, sub: null };
+  if (resuelta.ruta.id === 'subnodo') {
+    return { nodo: resuelta.parametros.nodo, sub: resuelta.parametros.sub };
+  }
+  return null;
 }
 
 /** Hash canónico del destino (aria-current, enlaces). */
@@ -102,14 +104,14 @@ export function tituloDeDestino(d: DestinoIA): string {
 
 /** Id de comercio de un hash «#comercio/:id», o null si el hash no es de ese tipo. */
 export function comercioIdDesdeHash(hash: string): string | null {
-  const m = RE_COMERCIO.exec(hash);
-  return m === null ? null : m[1];
+  const resuelta = resolverRuta(hash);
+  return resuelta !== null && resuelta.ruta.id === 'comercio' ? resuelta.parametros.id : null;
 }
 
 /** Id de lugar de un hash «#lugar/:id», o null si el hash no es de ese tipo. */
 export function lugarIdDesdeHash(hash: string): string | null {
-  const m = RE_LUGAR.exec(hash);
-  return m === null ? null : m[1];
+  const resuelta = resolverRuta(hash);
+  return resuelta !== null && resuelta.ruta.id === 'lugar' ? resuelta.parametros.id : null;
 }
 
 /** Enlace a la ficha de un comercio. El id se acota igual que al leerlo. */
