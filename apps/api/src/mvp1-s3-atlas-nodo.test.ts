@@ -10,7 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 //   curricular MVP-1 (ADR-082) — sin nueva escritura territorial
 // - estado honesto por bloque: publicado | sin_fuente_ingestada |
 //   en_custodia (R15: null ≠ 0, lo vacío se declara, nada se fabrica)
-// - nodo fuera del vocabulario canónico → 400
+// - nodo fuera del vocabulario de nodos → 400 (19 departamentos,
+//   ADR-088 S2 — antes eran 3 claves de arrastre)
 // - anti-ranking (R5/ADR-036): conteos y estados con procedencia, jamás
 //   puntajes ni comparaciones entre nodos
 // - sin geometrías de dominios sensibles (patrón Iglesia): estados y
@@ -67,12 +68,36 @@ function expectDetalleCoherente(bloque: any) {
 }
 
 describe.skipIf(!dbUp)('Atlas Territorial por nodo (MVP-1 S3 — RFC-021, #532)', () => {
-  it('nodo desconocido → 400 (vocabulario canónico: capital | caucete | iglesia)', async () => {
-    const res = await fetch(base + '/api/atlas/jachal');
+  // ADR-088 S2 (#1105): el vocabulario de nodos pasó de las 3 claves de
+  // arrastre a los 19 departamentos — 'jachal' es clave válida desde S2 y
+  // el atlas la responde honesta (200, R15); el 400 queda para lo que está
+  // fuera del vocabulario (corrección de la expectativa del borde viejo,
+  // mismo patrón que la corrección de '#nodo/capital/extra' en #1098).
+  it('nodo fuera del vocabulario de nodos → 400 (ADR-088 S2: 19 departamentos)', async () => {
+    const res = await fetch(base + '/api/atlas/mendoza');
     expect(res.status).toBe(400);
     const body: any = await res.json();
     expect(body.success).toBe(false);
     expect(body.error).toContain('vocabulario');
+  });
+
+  it('departamento del vocabulario sin fuentes → 200 honesto, 5 bloques declarados (ADR-088 S2, R15)', async () => {
+    const { res, body } = await getAtlas('jachal');
+    expect(res.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(body.data.nodo_key).toBe('jachal');
+    expect(body.count).toBe(5);
+    expect(body.data.bloques.map((b: any) => b.bloque)).toEqual([
+      'vocabulario',
+      'kpis',
+      'amenazas',
+      'convenios',
+      'curricular',
+    ]);
+    for (const b of body.data.bloques) {
+      expect(EstadoBloqueAtlasSchema.safeParse(b.estado).success).toBe(true);
+    }
+    expect(AtlasNodoResponseSchema.parse(body.data).bloques).toHaveLength(5);
   });
 
   it('los 3 nodos canónicos → 200 con exactamente los 5 bloques acreditados (ADR-084)', async () => {
