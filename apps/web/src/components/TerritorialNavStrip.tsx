@@ -17,7 +17,8 @@ import {
 import { COLORS } from '../lib/DelocalSoyBrand';
 
 export interface TerritorialNavStripProps {
-  activeNodeId: NodoCanonicoId;
+  /** Nodo elegido, o null: sin lugar elegido (WP-0.6·2, R15: una clave inexistente no se disfraza de otro nodo). */
+  activeNodeId: NodoCanonicoId | null;
   activeSubnodoId: string | null;
   onSelectNode: (nodeId: NodoCanonicoId) => void;
   onSelectSubnodo: (subnodoId: string | null) => void;
@@ -50,8 +51,10 @@ export function TerritorialNavStrip({
   const containerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const activeNodo = getNodoNavItem(activeNodeId);
-  const subnodos = getSubnodosByNode(activeNodeId);
+  // WP-0.6·2 (R15): activeNodeId null = sin lugar elegido (la clave del hash
+  // no existe); la franja no muestra ningún nodo, jamás «Capital» sin avisar.
+  const activeNodo = activeNodeId === null ? null : getNodoNavItem(activeNodeId);
+  const subnodos = activeNodeId === null ? [] : getSubnodosByNode(activeNodeId);
   const activeSubnodo: SubnodoNavItem | null =
     subnodos.find((s) => s.id === activeSubnodoId) || null;
 
@@ -147,105 +150,109 @@ export function TerritorialNavStrip({
               </span>
             </button>
 
-            <nav
-              key={`${activeNodeId}:${activeSubnodo?.id ?? 'all'}`}
-              aria-label="Ruta territorial"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                fontSize: '14px',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
-                ›
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (activeSubnodo) onSelectSubnodo(null);
-                  else handleToggleMenu();
-                }}
-                aria-current={!activeSubnodo ? 'location' : undefined}
+            {activeNodo !== null && (
+              <nav
+                key={`${activeNodeId}:${activeSubnodo?.id ?? 'all'}`}
+                aria-label="Ruta territorial"
                 style={{
-                  minHeight: '44px',
-                  padding: '0 8px',
-                  border: 'none',
-                  borderRadius: '8px',
-                  background: 'transparent',
-                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
                   fontSize: '14px',
-                  fontWeight: activeSubnodo ? 500 : 600,
-                  // WP-0.1b (rediseño, cabecera clara): la miga llevaba los
-                  // colores fijos del tema oscuro (marfil #F5F1E8 sobre el
-                  // panel claro #e6f0fa = 1,02:1). Tokens del tema: en claro
-                  // tinta #0e1b2a (15,06:1) o azul #2b6cb0 (4,70:1); en
-                  // oscuro los tokens valen exactamente los colores de la
-                  // marca (marfil / celeste), así que no cambia nada.
-                  color: activeSubnodo
-                    ? `var(--color-accent-secondary, ${COLORS.celeste})`
-                    : `var(--color-text-primary, ${COLORS.texto})`,
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {activeNodo.label}
-              </button>
-              {activeSubnodo && (
-                <>
-                  <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
-                    ›
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleToggleMenu}
-                    aria-current="location"
-                    style={{
-                      minHeight: '44px',
-                      padding: '0 8px',
-                      border: 'none',
-                      borderRadius: '8px',
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      // WP-0.1b: dorado fijo = 1,35:1 sobre el panel claro.
-                      // En claro el acento primario es el azul #1a5490
-                      // (6,71:1); en oscuro --color-accent-primary vale
-                      // exactamente el dorado de la marca.
-                      color: `var(--color-accent-primary, ${COLORS.dorado})`,
-                    }}
-                  >
-                    {activeSubnodo.nombreCorto}
-                  </button>
-                </>
-              )}
-            </nav>
+                <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
+                  ›
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeSubnodo) onSelectSubnodo(null);
+                    else handleToggleMenu();
+                  }}
+                  aria-current={!activeSubnodo ? 'location' : undefined}
+                  style={{
+                    minHeight: '44px',
+                    padding: '0 8px',
+                    border: 'none',
+                    borderRadius: '8px',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    fontWeight: activeSubnodo ? 500 : 600,
+                    // WP-0.1b (rediseño, cabecera clara): la miga llevaba los
+                    // colores fijos del tema oscuro (marfil #F5F1E8 sobre el
+                    // panel claro #e6f0fa = 1,02:1). Tokens del tema: en claro
+                    // tinta #0e1b2a (15,06:1) o azul #2b6cb0 (4,70:1); en
+                    // oscuro los tokens valen exactamente los colores de la
+                    // marca (marfil / celeste), así que no cambia nada.
+                    color: activeSubnodo
+                      ? `var(--color-accent-secondary, ${COLORS.celeste})`
+                      : `var(--color-text-primary, ${COLORS.texto})`,
+                  }}
+                >
+                  {activeNodo.label}
+                </button>
+                {activeSubnodo && (
+                  <>
+                    <span aria-hidden="true" style={{ color: COLORS.textoTenue }}>
+                      ›
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleMenu}
+                      aria-current="location"
+                      style={{
+                        minHeight: '44px',
+                        padding: '0 8px',
+                        border: 'none',
+                        borderRadius: '8px',
+                        background: 'transparent',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        fontWeight: 600,
+                        // WP-0.1b: dorado fijo = 1,35:1 sobre el panel claro.
+                        // En claro el acento primario es el azul #1a5490
+                        // (6,71:1); en oscuro --color-accent-primary vale
+                        // exactamente el dorado de la marca.
+                        color: `var(--color-accent-primary, ${COLORS.dorado})`,
+                      }}
+                    >
+                      {activeSubnodo.nombreCorto}
+                    </button>
+                  </>
+                )}
+              </nav>
+            )}
           </div>
 
           {onNavigateHash && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigateHash(
-                    activeSubnodo
-                      ? `#nodo/${activeNodo.slug}/${activeSubnodo.slug}`
-                      : `#nodo/${activeNodo.slug}`,
-                  )
-                }
-                style={{
-                  minHeight: '44px',
-                  padding: '0 10px',
-                  border: 'none',
-                  background: 'transparent',
-                  color: `var(--color-accent-primary, ${COLORS.dorado})`,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Expediente
-              </button>
+              {activeNodo !== null && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigateHash(
+                      activeSubnodo
+                        ? `#nodo/${activeNodo.slug}/${activeSubnodo.slug}`
+                        : `#nodo/${activeNodo.slug}`,
+                    )
+                  }
+                  style={{
+                    minHeight: '44px',
+                    padding: '0 10px',
+                    border: 'none',
+                    background: 'transparent',
+                    color: `var(--color-accent-primary, ${COLORS.dorado})`,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Expediente
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onNavigateHash('#comparar')}

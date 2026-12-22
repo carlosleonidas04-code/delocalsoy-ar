@@ -1,6 +1,6 @@
 /**
  * DELocalSoy.AR — IA de navegación REF-R3 (#636) + carcasa #945 (DH 2026-12-09)
- * Hash-routing del patrón #nodo/:key (sin router nuevo, sin dependencias).
+ * Hash-routing del patrón #nodo/:key y #nodo/:key/:sub (sin router nuevo, sin dependencias).
  * Reglas vivas: parseo ESTRICTO — un hash no reconocido NUNCA cambia el
  * destino (R15: jamás asume); anti-ranking (los 5 destinos de la barra son
  * equivalentes, orden fijo, sin métrica ni comparación, R5/ADR-036);
@@ -40,7 +40,9 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
 };
 
 const RE_DESTINO = /^#(inicio|mapa|reportar|preguntar|mas|portal|lab)$/;
-const RE_NODO = /^#nodo\/([a-z0-9_-]+)$/;
+// WP-0.6·2 (H-2): la misma forma acepta el subnodo opcional — UN SOLO parseo
+// (rutaNodoDesdeHash) para el destino y para la ruta territorial de App.
+const RE_NODO = /^#nodo\/([a-z0-9_-]+)(?:\/([a-z0-9_-]+))?$/;
 // Enlaces a una ficha concreta (F5 de docs/pantallas/ESPECIFICACION_PANTALLAS_FALTANTES.md).
 // El id es el del activo tal como lo entrega la API (mayúsculas posibles), acotado y sin barras.
 const RE_COMERCIO = /^#comercio\/([A-Za-z0-9_-]{1,64})$/;
@@ -52,7 +54,8 @@ const RE_LUGAR = /^#lugar\/([A-Za-z0-9_-]{1,64})$/;
  * - '#inicio'/'#mapa'/'#preguntar'/'#mas'/'#portal' → destino de la barra.
  * - '#reportar' → la acción primaria (vista real, no ítem de la barra).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
- * - '#nodo/:key' → 'mapa' (el itinerario del nodo es superficie del destino Mapa, IT-R5).
+ * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
+ *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).
  * - cualquier otro hash (#demo, anclas internas, mayúsculas, malformadas) → null:
  *   el destino NO cambia.
  */
@@ -63,6 +66,26 @@ export function destinoDesdeHash(hash: string): DestinoIA | null {
   if (RE_COMERCIO.test(hash)) return 'mas'; // la vitrina de comercios vive en Más
   if (RE_LUGAR.test(hash)) return 'portal'; // la ficha de lugar vive en el Portal
   return null;
+}
+
+/**
+ * Ruta territorial de «#nodo/:clave» o «#nodo/:clave/:sub» (WP-0.6·2, H-2):
+ * UN SOLO PARSEO — la misma RE_NODO decide el destino y alimenta la ruta de
+ * App. La existencia de la clave y del subnodo se valida contra el directorio
+ * vivo y el catálogo en App; este módulo jamás asume vocabulario (R15).
+ */
+export interface RutaNodoHash {
+  nodo: string;
+  sub: string | null;
+}
+
+/** Ruta {nodo, sub} del hash, o null si el hash no es una ruta de nodo. */
+export function rutaNodoDesdeHash(hash: string | null | undefined): RutaNodoHash | null {
+  if (typeof hash !== 'string' || hash.length === 0) {
+    return null;
+  }
+  const m = RE_NODO.exec(hash);
+  return m === null ? null : { nodo: m[1], sub: m[2] ?? null };
 }
 
 /** Hash canónico del destino (aria-current, enlaces). */

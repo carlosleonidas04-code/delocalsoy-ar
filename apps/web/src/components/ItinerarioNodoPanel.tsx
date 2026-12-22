@@ -128,7 +128,7 @@ export function ItinerarioNodoPanel(props: ItinerarioNodoPanelProps) {
 
       {!cargandoDirectorio && nodo === null && (
         <p role="alert" aria-live="polite">
-          No hay nodo «{nodoKey}» en el directorio vivo: la clave pedida en el vínculo se declara, jamás se inventa. Volvé a la entrada del mapa.
+          No encontramos ese lugar. No hay nodo «{nodoKey}» en el directorio vivo: la clave pedida en el vínculo se declara, jamás se inventa. Volvé a la entrada del mapa.
         </p>
       )}
 
