@@ -166,7 +166,7 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
             evidencia: parsed.evidencia as object,
             actores: (parsed.actores ?? []) as object,
             tags: (parsed.tags ?? []) as object,
-            territorial_context: (parsed.territorial_context ?? null) as object | null,
+            territorial_context: (parsed.territorial_context ?? null) as unknown as object,
             created_by_hash: autor,
             hash,
           },
