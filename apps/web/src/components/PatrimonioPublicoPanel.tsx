@@ -17,7 +17,6 @@
  * Todos los textos viven en lib/patrimonioTexto.ts (OP-R1, con su test).
  * WCAG 2.2 AA: role=status/alert, headings jerárquicos, objetivos de 44 px.
  */
-import { lugarIdDesdeHash } from '../lib/navegacionIA';
 import { useCallback, useEffect, useState } from 'react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { etiquetaNodoVecino, etiquetaZonaVecino } from '../lib/comerciosVitrinaTexto';
@@ -71,7 +70,7 @@ function hoyISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function PatrimonioPublicoPanel() {
+export function PatrimonioPublicoPanel({ lugarId }: { lugarId: string | null }) {
   const [nodo, setNodo] = useState<NodoPatrimonio>('iglesia');
   const [lista, setLista] = useState<ListaState>({ status: 'loading' });
   const [fichaState, setFichaState] = useState<FichaState>({ status: 'idle' });
@@ -154,17 +153,12 @@ export function PatrimonioPublicoPanel() {
     }
   }, []);
 
-  // F5: enlace «#lugar/:id». Abre la ficha de ese lugar; si no existe, la propia
-  // ficha lo dice («sin ficha», R15). Se vuelve a leer al cambiar el hash.
+  // F5 (WP-2.1, ficha §4): el id de «#lugar/:id» llega por prop desde App — un
+  // solo listener del hash en la carcasa, los paneles solo reciben. Abre la
+  // ficha de ese lugar; si no existe, la propia ficha lo dice («sin ficha», R15).
   useEffect(() => {
-    const abrirDesdeHash = () => {
-      const id = lugarIdDesdeHash(window.location.hash);
-      if (id !== null) void abrirFicha(id);
-    };
-    abrirDesdeHash();
-    window.addEventListener('hashchange', abrirDesdeHash);
-    return () => window.removeEventListener('hashchange', abrirDesdeHash);
-  }, [abrirFicha]);
+    if (lugarId !== null) void abrirFicha(lugarId);
+  }, [lugarId, abrirFicha]);
 
   const enviarObservacion = useCallback(async () => {
     const ficha = fichaState.status === 'ok' ? fichaState.ficha : null;
