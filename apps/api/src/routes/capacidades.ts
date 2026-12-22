@@ -131,7 +131,7 @@ router.post('/perfil', requireJwt, async (req: Request, res: Response) => {
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
             fortalezas: parsed.fortalezas as unknown as object,
-            ajustes_preferidos: parsed.ajustes_preferidos ? (parsed.ajustes_preferidos as unknown as object) : null,
+            ajustes_preferidos: (parsed.ajustes_preferidos ? parsed.ajustes_preferidos : null) as unknown as object,
             visibilidad_ajustes: parsed.visibilidad_ajustes ?? 'privado', // NUNCA default público (ADR-058)
             descripcion: parsed.descripcion ?? null,
             estado: 'activo',
