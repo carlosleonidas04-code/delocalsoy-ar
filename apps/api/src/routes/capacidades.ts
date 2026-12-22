@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { CapacidadCudEnlaceSchema, CapacidadPerfilAltaSchema, CapacidadPerfilPatchSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M5-S1 (#499, épica #459): dominio capacidades
@@ -16,7 +21,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                          server-side ANTES de persistir y
  *                                          sin eco (ADR-027), sello
  *                                          capacidades.perfil_declarado SIN
- *                                          PII + rollback (R4/R15).
+ *                                          PII, fila y sello en la misma
+ *                                          transacción (WP-1.3).
  * GET  /api/capacidades/perfil/mi        — ficha del PROPIO perfil (solo el
  *                                          titular; el CUD aparece como
  *                                          booleano, jamás el documento).
@@ -24,8 +30,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                          SUS ajustes preferidos y SU
  *                                          visibilidad (nunca default
  *                                          público, ADR-058); sello
- *                                          capacidades.perfil_actualizado +
- *                                          rollback.
+ *                                          capacidades.perfil_actualizado,
+ *                                          misma transacción (WP-1.3).
  * POST /api/capacidades/perfil/cud-enlace — CUD como referencia externa
  *                                          OPT-IN (federación D3/C15): se
  *                                          enlaza una fila de
@@ -50,10 +56,6 @@ import { xaddEventReference } from '@delocalsoy/redis';
 const router: Router = Router();
 
 const GATE_K = 5;
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
 
 type PerfilRow = {
   id: string;
@@ -85,19 +87,6 @@ function filaMi(p: PerfilRow) {
   };
 }
 
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 // POST /perfil — alta del propio perfil. Un perfil por persona: el hash de
 // idempotencia es constante por titular, así el re-post cae por P2002 → 409
 // (la actualización es PATCH, acto distinto y sellado).
@@ -127,38 +116,48 @@ router.post('/perfil', requireJwt, async (req: Request, res: Response) => {
       res.status(409).json({ success: false, error: 'ya tienes un perfil de capacidades: actualizalo con PATCH /api/capacidades/perfil (un perfil por persona, ADR-058)' });
       return;
     }
-    const hash = createHash('sha256').update('capacidades.perfil|' + titular).digest('hex');
-    const fila = (await prisma.capacidad_perfiles.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        fortalezas: parsed.fortalezas as unknown as object,
-        ajustes_preferidos: parsed.ajustes_preferidos ? (parsed.ajustes_preferidos as unknown as object) : null,
-        visibilidad_ajustes: parsed.visibilidad_ajustes ?? 'privado', // NUNCA default público (ADR-058)
-        descripcion: parsed.descripcion ?? null,
-        estado: 'activo',
-        titular_hash: titular,
-        created_by_hash: titular,
-        hash,
+    // Idempotencia por hash de contenido constante por titular
+    // (nucleo.hashContenido), con el mismo texto que armaba la ruta —
+    // cambia la composición y un re-post dejaría de caer por P2002.
+    const hash = hashContenido('capacidades.perfil|' + titular);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay perfil acreditado y sin perfil no hay sello huérfano
+    // (R4/R15) — el deshacer manual se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.capacidad_perfiles.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            fortalezas: parsed.fortalezas as unknown as object,
+            ajustes_preferidos: parsed.ajustes_preferidos ? (parsed.ajustes_preferidos as unknown as object) : null,
+            visibilidad_ajustes: parsed.visibilidad_ajustes ?? 'privado', // NUNCA default público (ADR-058)
+            descripcion: parsed.descripcion ?? null,
+            estado: 'activo',
+            titular_hash: titular,
+            created_by_hash: titular,
+            hash,
+          },
+        })) as PerfilRow;
+        return fila;
       },
-    })) as PerfilRow;
-
-    try {
-      await sellar('capacidades.perfil_declarado', { perfil_id: fila.id, nodo_key: fila.nodo_key });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay perfil.
-      await prisma.capacidad_perfiles.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[capacidades] sello alta perfil:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el perfil de capacidades' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaMi(fila) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      sello: (fila) => ({
+        tipo: 'capacidades.perfil_declarado',
+        payload: { perfil_id: fila.id, nodo_key: fila.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único del perfil es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // perfil — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya tienes un perfil de capacidades (un perfil por persona, ADR-058)' });
       return;
     }
+    const fila = r.fila as PerfilRow;
+
+    res.status(201).json({ success: true, data: filaMi(fila) });
+  } catch (err) {
     console.error('[capacidades] alta perfil:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar el perfil de capacidades' });
   }
@@ -222,26 +221,29 @@ router.patch('/perfil', requireJwt, async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'todavía no declaraste tu perfil de capacidades' });
       return;
     }
-    const actualizado = (await prisma.capacidad_perfiles.update({ where: { id: existente.id }, data })) as PerfilRow;
-
-    try {
-      await sellar('capacidades.perfil_actualizado', { perfil_id: existente.id, nodo_key: existente.nodo_key });
-    } catch (err) {
-      // Rollback honesto (R4/R15): restaurar el estado previo.
-      await prisma.capacidad_perfiles.update({
-        where: { id: existente.id },
-        data: {
-          fortalezas: existente.fortalezas as object,
-          ajustes_preferidos: (existente.ajustes_preferidos as object | null) ?? null,
-          visibilidad_ajustes: existente.visibilidad_ajustes,
-          descripcion: existente.descripcion,
-          estado: existente.estado,
-        },
-      }).catch(() => undefined);
-      console.error('[capacidades] sello actualización perfil:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la actualización del perfil' });
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay actualización acreditada y sin actualización no hay
+    // sello huérfano (R4/R15) — el restaurar manual se retira. El payload
+    // del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.capacidad_perfiles.update({ where: { id: existente.id }, data })) as PerfilRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'capacidades.perfil_actualizado',
+        payload: { perfil_id: existente.id, nodo_key: existente.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El PATCH no declara hash propio: un P2002 acá es un error de base,
+      // no un reintento idempotente (patrón patrimonio del lote 1) — mismo
+      // 500 del catch externo, con la transacción deshecha.
+      console.error('[capacidades] patch perfil: P2002 inesperado en la actualización');
+      res.status(500).json({ success: false, error: 'fallo al actualizar el perfil de capacidades' });
       return;
     }
+    const actualizado = r.fila as PerfilRow;
 
     res.json({ success: true, data: filaMi(actualizado) });
   } catch (err) {
@@ -290,19 +292,30 @@ router.post('/perfil/cud-enlace', requireJwt, async (req: Request, res: Response
       res.status(403).json({ success: false, error: 'solo podés enlazar una referencia externa declarada por vos (federación D3/C15: el CUD es de la persona, jamás de otra)' });
       return;
     }
-    const previo = perfil.cud_referencia_id;
-    await prisma.capacidad_perfiles.update({ where: { id: perfil.id }, data: { cud_referencia_id: referencia.id } });
-
-    try {
-      await sellar('capacidades.cud_enlazado', { perfil_id: perfil.id, referencia_id: referencia.id });
-    } catch (err) {
-      await prisma.capacidad_perfiles.update({ where: { id: perfil.id }, data: { cud_referencia_id: previo } }).catch(() => undefined);
-      console.error('[capacidades] sello enlace CUD:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el enlace del CUD' });
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay enlace acreditado y sin enlace no hay sello huérfano
+    // (R4/R15) — el deshacer manual y la re-lectura se retiran (update
+    // devuelve la fila actualizada). El payload del sello es NO-PII por
+    // construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.capacidad_perfiles.update({ where: { id: perfil.id }, data: { cud_referencia_id: referencia.id } })) as PerfilRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'capacidades.cud_enlazado',
+        payload: { perfil_id: perfil.id, referencia_id: referencia.id },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El enlace no declara hash propio: un P2002 acá es un error de base,
+      // no un reintento idempotente (patrón patrimonio del lote 1) — mismo
+      // 500 del catch externo, con la transacción deshecha.
+      console.error('[capacidades] enlace CUD: P2002 inesperado en el enlace');
+      res.status(500).json({ success: false, error: 'fallo al enlazar la referencia del CUD' });
       return;
     }
-
-    const actualizado = (await prisma.capacidad_perfiles.findUnique({ where: { id: perfil.id } })) as PerfilRow;
+    const actualizado = r.fila as PerfilRow;
     res.json({ success: true, data: filaMi(actualizado) });
   } catch (err) {
     console.error('[capacidades] enlace CUD:', err instanceof Error ? err.message : String(err));
