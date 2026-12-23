@@ -250,7 +250,8 @@ export function FallaEnPalabras({
 /** Props del límite de la raíz: la barrera decide la causa y delega la carcasa. */
 interface PropsLimite {
   children: ReactNode;
-  fallback: (causa: CausaFalla) => ReactNode;
+  /** `despejar` vuelve a mostrar el contenido (WP-2.2: reintentar sin recargar). */
+  fallback: (causa: CausaFalla, despejar: () => void) => ReactNode;
 }
 
 /**
@@ -276,8 +277,10 @@ export class FallaEnPalabrasBoundary extends Component<
     }
   }
 
+  despejar = () => this.setState({ causa: null });
+
   render() {
-    if (this.state.causa) return this.props.fallback(this.state.causa);
+    if (this.state.causa) return this.props.fallback(this.state.causa, this.despejar);
     return this.props.children;
   }
 }

@@ -1,0 +1,60 @@
+/**
+ * La pantalla del destino activo, con su espera y su falla adentro del área de
+ * contenido. La usan el producto (App.tsx) y el laboratorio.
+ */
+import { SesionProvider } from '../components/artefactos/SesionProvider';
+import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
+import type { FocoMapa } from '../hooks/useFocoMapa';
+import type { RutaProducto } from '../hooks/useRutaProducto';
+import { defaultDataSource } from '../lib/territorioTypes';
+import type { TemaMode } from '../lib/tema';
+import {
+  PantallaInicio,
+  PantallaMapa,
+  PantallaMas,
+  PantallaPortal,
+  PantallaPreguntar,
+  PantallaReportar,
+} from '.';
+import { LimitePantalla } from './diferida';
+
+export interface PropsDestinoActivo {
+  ruta: RutaProducto;
+  datos: DatosTerritorio;
+  foco: FocoMapa;
+  nodoKey: string;
+  onElegirNodo: (nodeKey: string) => void;
+  tema: TemaMode;
+  onElegirTema: (tema: TemaMode) => void;
+}
+
+export function DestinoActivo({ ruta, datos, foco, nodoKey, onElegirNodo, tema, onElegirTema }: PropsDestinoActivo) {
+  const { destino } = ruta;
+  const pantalla = (
+    <LimitePantalla key={destino}>
+      {destino === 'inicio' && <PantallaInicio nodoKey={nodoKey} territorios={datos.territoriosItems} />}
+      {destino === 'mapa' && (
+        <PantallaMapa
+          datos={datos}
+          foco={foco}
+          rutaNodoKey={ruta.rutaNodoKey}
+          subInexistente={ruta.subInexistente}
+          onElegirNodo={onElegirNodo}
+        />
+      )}
+      {destino === 'portal' && <PantallaPortal dataSource={defaultDataSource} lugarId={ruta.lugarId} />}
+      {destino === 'reportar' && <PantallaReportar nodoKey={nodoKey} onElegirDepartamento={onElegirNodo} />}
+      {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
+      {destino === 'mas' && (
+        <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} temaActivo={tema} onElegirTema={onElegirTema} />
+      )}
+    </LimitePantalla>
+  );
+  // Un solo proveedor por encima de los tres destinos que usan la cuenta: la
+  // sesión no se vuelve a pedir al pasar de uno a otro (hallazgo del 18-dic).
+  return destino === 'reportar' || destino === 'preguntar' || destino === 'mas' ? (
+    <SesionProvider>{pantalla}</SesionProvider>
+  ) : (
+    pantalla
+  );
+}

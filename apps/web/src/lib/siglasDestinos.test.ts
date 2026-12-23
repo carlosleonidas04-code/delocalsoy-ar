@@ -82,18 +82,15 @@ const PATRON_SIGLAS: RegExp = new RegExp(
 );
 
 /** Cada excepción declara su razón: el inventario vive en la prueba (§3.2). */
-const EXCEPCIONES: ReadonlyArray<{ archivo: string; patron: RegExp; porque: string }> = [
-  {
-    archivo: 'App.tsx',
-    patron: /Stage Capital #215|Stage Valle de Iglesia/,
-    porque:
-      'los títulos de los dos stages de diseño solo se montan bajo #lab (Transparencia), declarada superficie de auditoría (§2.3); su limpieza es slice posterior.',
-  },
-];
+const EXCEPCIONES: ReadonlyArray<{ archivo: string; patron: RegExp; porque: string }> = [];
 
 const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   Inicio: [
     'App.tsx',
+    'components/FranjaTerritorial.tsx',
+    'components/PieProducto.tsx',
+    'pantallas/DestinoActivo.tsx',
+    'pantallas/PantallaInicio.tsx',
     'components/TopBarHeader.tsx',
     'components/NavDestinos.tsx',
     'components/InicioQueEs.tsx',
@@ -103,6 +100,7 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'lib/inicioNodoTexto.ts',
   ],
   Mapa: [
+    'pantallas/PantallaMapa.tsx',
     'components/MapaLecturaPanel.tsx',
     'lib/mapaLecturaTexto.ts',
     'components/ItinerarioNodoPanel.tsx',
@@ -116,6 +114,7 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/artefactos/envioReporte.ts',
   ],
   'Más': [
+    'pantallas/PantallaMas.tsx',
     'components/MasIndice.tsx',
     'lib/masIndice.ts',
     'components/AparienciaPanel.tsx',
