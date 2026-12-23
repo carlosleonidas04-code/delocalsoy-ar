@@ -48,6 +48,18 @@ anclajes bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   box-sizing: border-box;
 }
 
+/* ===== WP-0.6·5 (ficha §3.3 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): `button { font: inherit; }` — el selector «San Juan ▼»
+   y otros botones dejan de salir en Arial (H-10): la hoja de user agent
+   aplica a los button su propia fuente (13,33 px) en vez de heredar la
+   del documento (15,5 px, --text-base). Los `font: inherit` puntuales de
+   los componentes siguen mandando por especificidad. Al heredar una
+   fuente más grande, ningún botón queda más chico que antes: el objetivo
+   táctil de 44 px (ADR-061) no puede quedar por debajo con este cambio. ===== */
+button {
+  font: inherit;
+}
+
 html {
   scroll-behavior: smooth;
 }

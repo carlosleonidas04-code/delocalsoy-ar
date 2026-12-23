@@ -1,0 +1,83 @@
+/**
+ * DELocalSoy.AR — WP-2.1 (Ola 2, D-AR-8, DH 2026-12-23): tabla de rutas del
+ * hash-routing. Un solo lugar define la forma del hash (H-2): la tabla RUTAS
+ * sustituye a los cuatro patrones que vivían en lib/navegacionIA.ts
+ * (RE_DESTINO, RE_NODO, RE_COMERCIO, RE_LUGAR); lib/navegacionIA.ts delega
+ * en resolverRuta y conserva su API pública.
+ * Reglas vivas: parseo ESTRICTO — un hash no reconocido NUNCA cambia el
+ * destino (R15: jamás asume); anti-ranking (las rutas son equivalentes,
+ * orden fijo de la tabla, sin métrica ni comparación, R5/ADR-036).
+ * Ficha §4 de docs/rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md y §WP-2.1 de
+ * docs/rediseno/ESPECIFICACION_OLA2_CARCASA_MAPA.md. El campo «pantalla» de
+ * la interfaz Ruta llega con el WP-2.2; hoy el destino de barra cumple ese
+ * rol (declarado, fuera de alcance de este WP).
+ */
+
+import type { DestinoIA } from './lib/navegacionIA';
+
+/** Id de fila de la tabla (una fila por forma de hash reconocida). */
+export type RutaId =
+  | 'inicio'
+  | 'mapa'
+  | 'preguntar'
+  | 'mas'
+  | 'portal'
+  | 'reportar'
+  | 'nodo'
+  | 'subnodo'
+  | 'comercio'
+  | 'lugar'
+  | 'lab'
+  | 'demo';
+
+export interface Ruta {
+  id: RutaId;
+  /** Patrón estricto del hash (anclado a ambos extremos). */
+  patron: RegExp;
+  /** Destino de la barra al que abre la ruta; null: no abre el producto. */
+  destino: DestinoIA | null;
+  /** Nombres de los grupos capturados por el patrón, en orden. */
+  parametros?: readonly string[];
+}
+
+/** Ruta que matcheó, con los grupos ya nombrados. */
+export interface RutaResuelta {
+  ruta: Ruta;
+  parametros: Record<string, string>;
+}
+
+/* La tabla, en el orden de §WP-2.1 de ESPECIFICACION_OLA2_CARCASA_MAPA.md.
+   La primera fila cubre el arranque sin hash (EV-075/#540) y «#inicio».
+   «#nodo/:clave» abre siempre el Mapa (IT-R5): la EXISTENCIA de la clave se
+   valida contra el catálogo en App (R15), no el parseo. «#demo» no abre
+   producto: fila con destino null, igual que hoy. */
+export const RUTAS: readonly Ruta[] = [
+  { id: 'inicio', patron: /^(?:#|#inicio)?$/, destino: 'inicio' },
+  { id: 'mapa', patron: /^#mapa$/, destino: 'mapa' },
+  { id: 'preguntar', patron: /^#preguntar$/, destino: 'preguntar' },
+  { id: 'mas', patron: /^#mas$/, destino: 'mas' },
+  { id: 'portal', patron: /^#portal$/, destino: 'portal' },
+  { id: 'reportar', patron: /^#reportar$/, destino: 'reportar' },
+  { id: 'nodo', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
+  { id: 'subnodo', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
+  { id: 'comercio', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
+  { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
+  { id: 'lab', patron: /^#lab$/, destino: 'lab' },
+  { id: 'demo', patron: /^#demo$/, destino: null },
+] as const;
+
+/**
+ * Resuelve el hash contra la tabla, en orden. null si ninguna fila matchea
+ * (parseo estricto, R15): el llamador NO cambia estado con un hash raro.
+ */
+export function resolverRuta(hash: string): RutaResuelta | null {
+  for (const ruta of RUTAS) {
+    const m = ruta.patron.exec(hash);
+    if (m === null) continue;
+    const parametros: Record<string, string> = {};
+    const nombres = ruta.parametros ?? [];
+    for (let i = 0; i < nombres.length; i++) parametros[nombres[i]] = m[i + 1];
+    return { ruta, parametros };
+  }
+  return null;
+}

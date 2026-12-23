@@ -1,5 +1,6 @@
 
 import { z } from 'zod';
+import { SanJuanNodeSlugSchema as ActorSocialNodoSchema } from './vocabularioNodos.js';
 
 // Plataforma Social León XIV — dominio social (ECO-1: namespace social/*,
 // épica #459, Fase 1). M0-S1 (#482): actores_sociales (ADR-041) + hogares
@@ -17,9 +18,11 @@ import { z } from 'zod';
 
 export const ActorSocialTipoSchema = z.enum(['organizacion', 'institucion', 'cooperativa', 'persona']);
 
-// Paridad con SanJuanNodeSlugSchema (index.ts) — duplicado local a propósito
-// para evitar el ciclo de import social.ts ↔ index.ts (lección MIT-R5).
-export const ActorSocialNodoSchema = z.enum(['capital', 'caucete', 'iglesia']);
+// Vocabulario único de nodos (ADR-088 S2 · WP-1.5): alias de
+// SanJuanNodeSlugSchema (vocabularioNodos.ts, archivo hoja). El duplicado local
+// que evitaba el ciclo de import social.ts ↔ index.ts (lección MIT-R5) queda
+// retirado; hoy los 19 departamentos (expansion #1014).
+export { ActorSocialNodoSchema };
 
 export const ActorSocialVerificacionSchema = z.enum(['declarado', 'validado_por_referente']);
 export const ActorSocialOrigenSchema = z.enum(['alta_directa', 'promovido_bloque9']);
@@ -511,7 +514,7 @@ export const ReciprocidadGastoEstadoSchema = z.enum(['propuesta', 'aceptada', 'r
 export const TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS = 20;
 
 export const ReciprocidadGastoAltaSchema = z.object({
-  nodo_key: z.enum(['capital', 'caucete', 'iglesia']),
+  nodo_key: ActorSocialNodoSchema,
   subnodo_key: z.string().max(120).optional(),
   tipo: ReciprocidadGastoTipoSchema,
   horas: z.number().int().positive().max(24),

@@ -120,7 +120,10 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
   it('ratificación DH — rodeo: Dique Cuesta del Viento, Paso del Agua Negra (RN 150) y Colola', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?parent=sj_iglesia_rodeo');
     const body: any = await res.json();
-    expect(body.count).toBe(3);
+    // 3 parajes ratificados por la DH + 7 barrios con distrito asignado por
+    // la carga del 22-dic-2026 (BARRIOS_DISTRITO_CARGA.csv, PR #1119/#1120):
+    // el distrito rodeo también es padre de sus barrios.
+    expect(body.count).toBe(10);
     const keys: string[] = body.data.map((s: any) => s.key);
     for (const k of [
       'sj_iglesia_p_dique_cuesta_del_viento',
@@ -161,12 +164,13 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(pinto.assignment_status).toBe('nearest_district_provisional');
   });
 
-  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera + 13 barrios GSN T5', async () => {
+  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?parent=none');
     const body: any = await res.json();
-    // 6 distritos + Paso Pascua Lama + 15 parajes de alta cordillera (lote 2)
-    // + 13 barrios GSN Tanda 5 (hijos directos, unverified)
-    expect(body.count).toBe(35);
+    // 6 distritos + Paso Pascua Lama + 15 parajes de alta cordillera (lote 2).
+    // Los 13 barrios GSN Tanda 5 ya cuelgan de su distrito provisional
+    // (carga de distritos, tabla DH — PR de carga).
+    expect(body.count).toBe(22);
     const pascua = body.data.find((s: any) => s.key === 'sj_iglesia_p_paso_pascua_lama');
     expect(pascua, 'falta Paso Pascua Lama').toBeDefined();
     expect(pascua.parent_key).toBeNull();
@@ -181,7 +185,11 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
   it('parajes con asignación provisional por cercanía (25 = 22 valle + 3 travesía del lote 2, punto BAHRA público)', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     const body: any = await res.json();
-    const provisional = body.data.filter((s: any) => s.assignment_status === 'nearest_district_provisional');
+    // la carga de distritos marca los barrios GSN como
+    // nearest_district_provisional: este conteo sigue siendo de la jerarquía
+    // territorial (paraje/subparaje — el subparaje Malimán de Arriba, A33, ya
+    // contaba entre los 25 de main), como dice el título
+    const provisional = body.data.filter((s: any) => (s.type === 'paraje' || s.type === 'subparaje') && s.assignment_status === 'nearest_district_provisional');
     expect(provisional.length).toBe(25);
     for (const s of provisional) {
       expect(s.boundary_status).toBe('provisional');

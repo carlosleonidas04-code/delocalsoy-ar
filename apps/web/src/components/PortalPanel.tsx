@@ -40,7 +40,7 @@ import {
 } from '../lib/productoTexto';
 import type { DataSource } from '../lib/dataSource';
 
-export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
+export function PortalPanel({ dataSource, lugarId }: { dataSource: DataSource; lugarId: string | null }) {
   return (
     <div className="portal" aria-label="Portal institucional de la plataforma">
       <section className="card" data-state="ok" aria-label="Identidad DELocalSoy.AR">
@@ -92,7 +92,7 @@ export function PortalPanel({ dataSource }: { dataSource: DataSource }) {
           testimonio fechado de la comunidad sobre su estado. La plataforma no
           diagnostica: sin informe técnico oficial no hay estado verificado.
         </p>
-        <PatrimonioPublicoPanel />
+        <PatrimonioPublicoPanel lugarId={lugarId} />
       </section>
 
       <section className="card" data-state="ok">
