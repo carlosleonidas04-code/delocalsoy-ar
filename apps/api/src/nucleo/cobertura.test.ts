@@ -36,7 +36,7 @@ describe('regla 1 del WP-1.1, actualizada por el WP-1.2 y el WP-1.3 (lotes 1 a 3
   // suma su ruta a MIGRADAS. La guarda no se relaja: se vuelve más estricta
   // para las migradas (deben referenciar) y queda igual para el resto
   // (prohibido adoptar nucleo/ sin PR declarado).
-  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'apoyoLaboral.ts', 'capacidades.ts', 'comercios.ts', 'comunicacion.ts', 'conexiones.ts', 'convenios.ts', 'cuidados.ts', 'curricular.ts', 'destrezas.ts', 'fuentes.ts', 'hogares.ts', 'mediadores.ts', 'mercado.ts', 'patrimonio.ts', 'reciprocidad.ts', 'referenciasExternas.ts', 'referentes.ts', 'salud.ts', 'tallerTransito.ts', 'voluntariado.ts'];
+  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'apoyoLaboral.ts', 'capacidades.ts', 'comercios.ts', 'comision.ts', 'comunicacion.ts', 'conexiones.ts', 'convenios.ts', 'cuidados.ts', 'curricular.ts', 'destrezas.ts', 'fuentes.ts', 'hogares.ts', 'mediadores.ts', 'mercado.ts', 'oportunidades.ts', 'participacion.ts', 'patrimonio.ts', 'pedidos.ts', 'productos.ts', 'reciprocidad.ts', 'referenciasExternas.ts', 'referentes.ts', 'salud.ts', 'tallerTransito.ts', 'voluntariado.ts'];
   it('routes/ referencia nucleo/ solo en las rutas migradas del WP-1.2/WP-1.3', () => {
     const routesDir = fileURLToPath(new URL('../routes/', import.meta.url));
     const archivos = readdirSync(routesDir).filter((f) => f.endsWith('.ts'));
