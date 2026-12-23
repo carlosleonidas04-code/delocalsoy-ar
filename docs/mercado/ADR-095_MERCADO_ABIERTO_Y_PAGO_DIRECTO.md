@@ -160,3 +160,65 @@ D-MA-15 a 18 van en el paquete 5.12, y D-MA-19 en el 5.12 y la ola 8. El 5.12 pa
 - Qué deberes de estas normas alcanzan también a la plataforma, y no solo al comercio.
 - Si la ficha exige el Data Fiscal, y para quiénes.
 - Los cambios de la ley provincial de Defensa al Consumidor, que [en marzo de 2026 estaba en preparación](https://www.diariodecuyo.com.ar/san-juan/san-juan-modificara-este-ano-la-ley-defensa-al-consumidor-los-ejes-del-cambio-n6568417).
+
+## 12. Ajuste: entrega cumplida, datos cuidados y plataforma segura
+
+Pedido de la DH del 23-dic-2026: «Ahora analizamos lo concerniente a entregar satisfactoria, seguridad de datos y de plataforma y normativas que se tengan que adecuar». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma esta sección. Es una lectura para diseñar, no un dictamen.
+
+| # | Regla nueva | Qué dice | De dónde sale |
+|---|---|---|---|
+| D-MA-20 | La entrega tiene fecha, y si no se cumple elige quien compró | Antes de confirmar se ven el día, la franja y el costo. Si la franja pasa sin entrega, quien compró elige: que cumplan, otro producto equivalente o que le devuelvan la plata | [Ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 10 bis |
+| D-MA-21 | El código dice que llegó, no que está bien | Después del código sigue abierto «Tuve un problema»: falta algo, vino roto, no es lo que pedí o está vencido. Dar el código no hace perder la garantía ni el arrepentimiento | Ley 24.240, artículos 11, 34 y 40 |
+| D-MA-22 | Reparto cuidado, para la comida y para quien reparte | La comida viaja en un envase que la protege y en un contenedor cerrado, solo para alimentos. Quien reparte puede no entregar si no se siente seguro, sin que le cuente en contra | Código Alimentario, artículo 149, según la [resolución conjunta 19/2023](https://e-legis-ar.msal.gov.ar/legisalud/migration/pdf/scsresc19_2023.pdf) |
+| D-MA-23 | Cada dato tiene fecha de borrado | La tabla de plazos de abajo se publica y se cumple sola | [Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790/actualizacion), artículos 4, 9 y 16 |
+| D-MA-24 | Dónde se guardan los datos y quién más los toca | Con cada proveedor hay un contrato que le prohíbe usarlos para otra cosa. Si el servidor está en un país que la AAIP no considera adecuado, como Estados Unidos, antes van las cláusulas modelo o el permiso expreso de cada persona | Ley 25.326, artículos 12 y 25; [transferencias internacionales](https://www.argentina.gob.ar/transferencias-internacionales); [resolución 188/2026](https://www.argentina.gob.ar/normativa/nacional/norma-432523/texto) |
+| D-MA-25 | Si algo sale mal, se avisa en 72 horas | A las personas afectadas y a la AAIP: qué pasó, qué datos, qué se hizo y qué conviene hacer. Hay un responsable con nombre y un registro de incidentes | [Resolución AAIP 47/2018](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-47-2018-312662/texto), anexo I, G. Recomienda avisar a la AAIP; las 72 horas y el aviso a las personas los elegimos nosotros |
+| D-MA-26 | Cuentas y servidor cerrados por defecto | Segundo paso obligatorio para quien vende, modera o administra. Toda escritura pide sesión, permiso sobre esa cosa y un límite de intentos. Los sellos los escribe solo el servidor | Resolución AAIP 47/2018, anexo I, B y E; [guías de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) |
+
+D-MA-23 a 26 rigen para todas las cuentas de la plataforma, no solo para el mercado.
+
+### Precisiones de cada una
+
+- **D-MA-20.** El pedido pasa solo a «Atrasado» y muestra las tres opciones. La plata la devuelve el comercio por el mismo medio, y quien compró confirma que le llegó. Si en 5 días hábiles no está, cuenta como problema sin resolver. El comercio puede proponer otra franja antes de que venza; vale solo si quien compró la acepta.
+- **D-MA-20, reclamos.** El lugar de cumplimiento es donde se recibió la compra, y ahí se reclama ([Código Civil y Comercial, artículo 1109](https://www.conceptosjuridicos.com/?p=201205)). Los términos no pueden mandar el reclamo a otra ciudad.
+- **D-MA-21.** El código aparece recién cuando el pedido sale, sirve una vez y para un solo pedido, y se bloquea a los 5 intentos. Se ve sin conexión y se puede leer en voz alta o pasar a quien reciba. Nadie de la plataforma lo pide nunca por teléfono, y la pantalla lo dice. Las fotos de un problema las ven solo las dos partes y quien media.
+- **D-MA-22.** El comercio que reparte comida declara cómo la lleva y que quien reparte tiene el carnet de manipulación. Se muestra como «declarado». Quien reparte no entra a la casa. Quien compró ve solo su nombre de pila.
+- **D-MA-22, la plataforma no pone repartidores.** La [ley 27.802](https://veredicta.com.ar/leyes/ley-de-modernizacion-laboral/articulo-120), artículo 120, llama plataforma a la persona jurídica que, a título oneroso, conecta con usuarios a prestadores independientes de reparto (leído en un sitio que reproduce la ley, no en el texto oficial). Acá reparte el comercio y no se cobra. Los cadetes del lugar previstos para noviembre de 2027 (paquete 5.14) sí pueden entrar en esa definición: no se programan sin respuesta del abogado.
+- **D-MA-26.** El segundo paso es una aplicación de códigos, no un mensaje de texto. Se vuelve a pedir para cambiar la cuenta de cobro, el WhatsApp, el equipo o para bajar datos. Se avisa cada entrada desde un teléfono nuevo. La sesión va en una cookie que la página no puede leer. Las contraseñas se guardan con los parámetros que [recomienda OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). El rol se lee de la base, no del pase de entrada. Cada ruta que toca algo de alguien tiene una prueba con la cuenta de otra persona.
+- **D-MA-26, equipo y código.** Queda anotado cada vez que alguien del equipo mira un dato personal. Las pruebas usan datos inventados. No se abre con una falla crítica o alta conocida en lo que corre en producción. Hay un correo público para avisar fallas.
+
+### Plazos de borrado (D-MA-23)
+
+| Dato | Hasta cuándo |
+|---|---|
+| Dirección de entrega y avisos del pedido | 15 días después de la entrega o de cerrarse un problema (D-MA-12) |
+| Fotos de un problema | 15 días después de cerrarse |
+| Mensajes con el comercio | 90 días después del último |
+| Pedido, sin dirección | 3 años; después queda solo la cantidad, sin decir de quién |
+| CUIT, domicilio y cuenta de cobro del comercio | Mientras vende y 3 años más, fuera de la vista. La cuenta de cobro se borra al darse de baja |
+| Registro de quién miró qué | 1 año |
+| Copias de respaldo | 35 días, cifradas y fuera del servidor. Lo borrado desaparece de ellas al vencer ese plazo, y se dice |
+
+Los plazos son una propuesta. Los 3 años siguen el artículo 50 de la ley 24.240; el abogado y el contador los confirman. Un reclamo abierto o una orden judicial frena el borrado de ese pedido.
+
+### Alcance
+
+No se suman paquetes: cambia cuándo se da por listo cada uno.
+
+| Regla | Paquetes |
+|---|---|
+| D-MA-20 a 22 | 5.11, 5.12 y 5.17 |
+| D-MA-23 | 5.17, 7.5, 8.4 y 8.5 |
+| D-MA-24 | 7.2 y 8.6. El país del servidor se elige con esto a la vista, antes del 11-ene-2027 |
+| D-MA-25 | 7.6 y 8.6 |
+| D-MA-26 | 5.13, 7.3, 8.1, 8.8 y 8.9 |
+
+La D-MA-26 se cumple antes de que entre gente de afuera a un servidor con datos reales, no recién al abrir el mercado.
+
+### Lo que confirman el abogado y el contador
+
+- Si con este modelo la plataforma queda fuera de la ley 27.802, y qué cambia con los cadetes de noviembre.
+- Si el reparto propio de un comercio tiene que inscribirse en el registro de la [ley provincial 2799-A](https://www.mundolaboralsanjuan.com/2026/07/17/la-provincia-reglamento-la-nueva-ley-de-transporte-y-endurece-los-requisitos-para-operar/), que alcanza al transporte de cargas dentro de San Juan. Las notas leídas no nombran el reparto.
+- Con qué cláusulas se contrata el servidor.
+- Los plazos de borrado y los proyectos que reemplazan la ley 25.326, que en 2026 seguían en el Congreso.
+- Si un día se venden bebidas con alcohol: la [ley provincial 687-P](https://minio.legsanjuan.gob.ar/normasconsolidaciones/753/LP-687-P.PDF), artículo 15, prohíbe venderlas de 23 a 8:30, y hubo un proyecto para cambiarla. Al abrir no se venden.
