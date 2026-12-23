@@ -11,7 +11,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2 y 9. Esta versión pone al día las fichas anteriores con esas reglas.
 - La plataforma no vende, no recibe plata ajena, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
 - **Se paga directo al comercio, con el pedido aceptado** (D-MA-3): alias, QR, enlace de pago o efectivo. Siempre se ve a nombre de quién está la cuenta. El pedido avanza cuando el comercio dice que la plata entró. No se suben capturas.
-- **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda solo la huella y no se muestra (D-MA-8).
+- **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda completo y se muestra a quien compró, tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche: mayor seguridad para quien compra).
 - **Promociones** (D-MA-2 y D-MA-4). Las pone el comercio, con su nombre, fecha de fin y el precio que la oferta tuvo de verdad. No hay sorteos atados a una compra.
 - No hay estrellas, puntajes, comentarios, «más vendidos» ni avisos pagos.
 - **Decisión de la DH del 23-dic-2026: se valora «con hechos, sin estrellas».** Al terminar un pedido se contesta si se dio lo pedido, a ese precio y ese día. Se muestra la suma, por ejemplo «11 de 12», desde 5 respuestas y de los últimos 12 meses. Ajusta `../mv/MV-CONFIANZA-AUTORREGULACION.md` §3, que no admite contadores: este se admite porque cuenta respuestas a preguntas cerradas de pedidos que se hicieron, no opiniones. Sigue en pie «v1 sin estrellas» (#243).
@@ -671,7 +671,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 - Arriba va lo que hace falta para comprar: si está abierto, cómo llegar, WhatsApp y cuánto sale el envío al lugar elegido.
 - Lo demás está en cuatro opciones: lo que hay, cómo atiende, quién vende y dejarle un mensaje.
 - «Quién vende» separa lo comprobado, con su fecha, de lo que cuenta el comercio.
-- Dice que el CUIT está comprobado. El número no se muestra.
+- Dice que el CUIT está comprobado. El número se le muestra a quien compró al aceptarse su pedido.
 - WhatsApp aparece solo si el comercio eligió mostrarlo.
 - El mensaje pasa por el filtro de datos personales antes de salir. Si no pasa, no se manda. Va en un solo sentido.
 - Si no hay titular, no se puede escribir ni encargar.
@@ -682,7 +682,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 **Aceptación:**
 
 - El comercio no recibe el nombre, el alias ni el correo de quien escribe un mensaje.
-- El número de CUIT y el alias de cobro no llegan al navegador en esta pantalla.
+- El número de CUIT y el alias de cobro no llegan al navegador en esta pantalla: el CUIT se ve recién al aceptarse el pedido.
 - Al sacar el permiso de WhatsApp, el número deja de verse en ese momento.
 - No hay estrellas, comentarios públicos ni cantidad de ventas. Tampoco dice cuántos problemas tuvo.
 - La habilitación dice su fecha, o «Sin dato de habilitación».
@@ -743,7 +743,7 @@ Lo cuenta el comercio. La plataforma no lo comprueba.
 (al tocar «Quién vende»)
 Quién vende
 Titular | comprobado el 12 dic
-CUIT | comprobado, no se muestra
+CUIT | comprobado, se muestra a quien compró al aceptarse el pedido
 Cuenta para cobrar | a nombre de quien vende
 Habilitación | municipal, al 2 dic
 Los precios y las promociones los pone el comercio.
@@ -3160,7 +3160,7 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 - El paso «la plata entró» de cada pedido, con la cuenta que valía en ese momento.
 - El arrepentimiento sin cuenta: el código, el aviso al comercio y la consulta por código.
 - El precio sin impuestos nacionales: quién lo calcula lo define el contador.
-- Cómo recibe el CUIT quien compra, si no se muestra: lo define el abogado (ADR-095 §8).
+- Que el abogado confirme que mostrar el CUIT al aceptarse el pedido (D-MA-8) cumple la resolución Mercosur 37/19 (ADR-095 §8).
 - Las cantidades del dibujo son de ejemplo y difieren entre la portada y la vidriera. En la plataforma tienen que coincidir.
 - El aviso que saca de la lista de «confirmados» una oferta a los 15 días, calculado en el servidor.
 - Los teléfonos y direcciones de Defensa del Consumidor, del municipio y de las asociaciones: hay que comprobarlos antes de publicarlos.
