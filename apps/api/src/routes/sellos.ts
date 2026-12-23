@@ -2,17 +2,19 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { SellosQuerySchema } from '@delocalsoy/contracts';
+import { payloadPublico } from '../lib/sello-publico.js';
 
 /**
  * Dominio sellos — ARTEFACTOS-ROLES AR4 (#403, épica #399): libro contable
  * público de events_raw para el auditor.
  *
  * Lectura anónima SOLO de los sellos YA emitidos (ADR-032: events_raw es
- * la única fuente de verdad, append-only e inmutable). Sin PII por
- * construcción: la compuerta anti-PII vive en la INGESTA (POST /api/events,
- * ADR-020 cond. 1, Ley 25.326) y el guard system.* (H-01) — esta ruta solo
- * expone lo que ya pasó esa compuerta. El auditor NO muta: sin POST, sin
- * PATCH (spec A4 §4).
+ * la única fuente de verdad, append-only e inmutable). La compuerta anti-PII
+ * vive en la INGESTA (POST /api/events, ADR-020 cond. 1, Ley 25.326) y el
+ * guard system.* (H-01); acá, además, se quita del payload lo que identifica
+ * a la persona y se dice qué campos se quitaron (campos_ocultos). De esos
+ * sellos no se puede recalcular el hash desde afuera: la base los conserva
+ * enteros. El auditor NO muta: sin POST, sin PATCH (spec A4 §4).
  *
  * El nodo vive en el payload del sello (events_raw no tiene columna nodo —
  * deuda ADR-030): el filtro ?nodo= consulta payload->nodo_key (mismo
@@ -73,7 +75,7 @@ router.get('/', async (req: Request, res: Response) => {
       type: s.type,
       hash: s.hash,
       occurred_at: s.occurred_at.toISOString(),
-      payload: s.payload,
+      ...payloadPublico(s.payload),
     }));
 
     res.setHeader('X-DELocalSoy-Total-Count', String(total));

@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // salta (honesto, R5: no se simula el libro contable con el mock).
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
+process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'clave-de-prueba-sellos-publicos';
 
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
@@ -140,6 +141,29 @@ describe.skipIf(!dbUp)('GET /api/sellos — libro contable público (AR4, #403)'
     expect(texto).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(texto).not.toMatch(/\b\d{2}-\d{8}-\d\b/);
     expect(texto).not.toMatch(/\b\d{7,8}\b/);
+  });
+});
+
+describe.skipIf(!dbUp)('GET /api/sellos — no dice de quién es cada sello (ADR-027)', () => {
+  it('el alta y el ingreso de una cuenta se publican sin su id', async () => {
+    const cuenta = { email: 'sellos-publicos-' + Date.now() + '@example.com', password: 'clave-larga-1' };
+    const enviar = (ruta: string) =>
+      fetch(base + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuenta) });
+    const alta = (await (await enviar('/api/auth/register')).json()) as any;
+    expect((await enviar('/api/auth/login')).status).toBe(200);
+    for (const tipo of ['system.user_registered', 'system.user_session']) {
+      const guardados = await prisma.events_raw.findMany({ where: { type: tipo, payload: { path: ['usuario_id'], equals: alta.data.id } } });
+      expect(guardados.length).toBe(1); // la base conserva el sello entero
+      const r = await getSellos('?type=' + tipo);
+      expect(r.texto).not.toContain(alta.data.id);
+      expect(r.body.data[0].payload.rol).toBe('ciudadano');
+      expect(r.body.data[0].campos_ocultos).toEqual(['usuario_id']);
+    }
+  });
+
+  it('ninguna página del libro trae un seudónimo', async () => {
+    const r = await getSellos('?limit=200');
+    expect(r.texto).not.toMatch(/"[0-9a-f]{32}"/);
   });
 });
 
