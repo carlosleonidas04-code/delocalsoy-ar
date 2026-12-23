@@ -59,6 +59,8 @@ function mensajeDe(e: unknown, porDefecto: string): string {
 }
 
 export interface PropsCrearCuentaVecino {
+  /** Departamento que se ofrece primero en «¿Dónde vivís?»: el del reporte. */
+  nodoInicial?: string;
   /** La cuenta quedó lista (sesión iniciada; residencia opcional). */
   onCuentaLista: () => void;
   /** Volver al reporte sin perder el borrador. */
@@ -68,7 +70,7 @@ export interface PropsCrearCuentaVecino {
 type Etapa = 'datos' | 'residencia';
 type Modo = 'alta' | 'entrar';
 
-export function CrearCuentaVecino({ onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
+export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
   const { refrescar } = useSesion();
 
   const sesion = useMemo(
@@ -94,7 +96,9 @@ export function CrearCuentaVecino({ onCuentaLista, onCancelar }: PropsCrearCuent
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [nombreParaMostrar, setNombreParaMostrar] = useState('');
-  const [nodoKey, setNodoKey] = useState<NodoCuenta>('capital');
+  const [nodoKey, setNodoKey] = useState<NodoCuenta>(
+    () => NODOS.find((n) => n === nodoInicial) ?? 'capital'
+  );
   const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
   const [subnodos, setSubnodos] = useState<SubnodoPublico[] | null>(null);
   const [subnodoKey, setSubnodoKey] = useState('');

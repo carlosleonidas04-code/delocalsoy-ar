@@ -12,7 +12,9 @@
  * lib/artefactoA1.ts ni ArtefactosRoot.
  *
  * P0 — qué cambia y qué no:
- * - Paso 1: chips del vocabulario del nodo (cliente.categorias, valor =
+ * - Paso 1: primero el departamento (WP-0.8: el sitio arranca en Capital y
+ *   un reporte hecho en Caucete quedaba guardado en Capital), después los
+ *   chips del vocabulario de ese departamento (cliente.categorias, valor =
  *   code) + «Otra» con texto libre; aviso anti-PII que coincide con la
  *   regla real del servidor (detectaPII: email, CUIT/CUIL, DNI, teléfono).
  * - Paso 2: «usar mi ubicación» + pin en mapa de referencia SOLO si hay
@@ -34,13 +36,14 @@
  * sin siglas de ingeniería — criterio OP-R1) · WCAG 2.2 AA (touch
  * 44 px, aria-live SC 4.1.3, texto mínimo 0.875 rem — regla REF-R4).
  */
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { APIProvider, Map as MapaGoogle, Marker } from '@vis.gl/react-google-maps';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
 import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
 import { nombreCategoria } from '../../lib/categoriasReporte';
+import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
 import {
   crearClienteA1,
   capacidadesA1,
@@ -148,9 +151,17 @@ export function estadoDuplicadosTexto(flag: boolean | null, n: number): string {
 export interface PropsReportarDestino {
   /** Nodo del territorio (viene del directorio vivo de App; default capital). */
   nodoKey?: string;
+  /** Avisa el departamento elegido, para que la franja de arriba diga lo mismo. */
+  onElegirDepartamento?: (clave: string) => void;
 }
 
-export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
+/** Departamento con el que abre el paso 1. App arranca en Capital sin que
+ * nadie lo haya elegido: ese valor no se toma como respuesta y se pregunta. */
+export function departamentoInicial(nodoKey: string): string {
+  return nodoKey !== 'capital' && nombreDepartamento(nodoKey) !== null ? nodoKey : '';
+}
+
+export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: PropsReportarDestino) {
   const { estado } = useSesion();
   const caps: CapacidadesA1 = useMemo(() => capacidadesA1(estado), [estado]);
 
@@ -169,6 +180,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
   const [detalle, setDetalle] = useState<ReporteMio | null>(null);
 
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
+  const [departamento, setDepartamento] = useState(() => departamentoInicial(nodoKey));
   const [categoria, setCategoria] = useState('');
   const [otraCategoria, setOtraCategoria] = useState(false);
   const [categoriasNodo, setCategoriasNodo] = useState<CategoriaNodo[] | null>(null);
@@ -197,41 +209,54 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
   const [exitoCorroborar, setExitoCorroborar] = useState<string | null>(null);
   const [errorCorroborar, setErrorCorroborar] = useState<string | null>(null);
 
-  /* Bandeja de lectura pública del nodo: 1 intento al montar + botón
-     reintentar (patrón EV-118). Sin bandeja el pre-chequeo local se
+  /* Si se cambia de departamento con una lectura en curso, la respuesta
+     vieja llega tarde y no pisa a la nueva: solo vale el último pedido. */
+  const pedidoBandeja = useRef(0);
+  const pedidoCategorias = useRef(0);
+
+  /* Bandeja de lectura pública del departamento: 1 intento al elegirlo +
+     botón reintentar (patrón EV-118). Sin bandeja el pre-chequeo local se
      DECLARA no disponible — el servidor vuelve a buscar en el alta (R15). */
   const cargarBandeja = useCallback(() => {
+    if (departamento === '') return;
+    const pedido = ++pedidoBandeja.current;
     setCargandoBandeja(true);
     setErrorBandeja(null);
     void (async () => {
       try {
-        setBandeja(await cliente.reportesPublicos(nodoKey));
+        const lista = await cliente.reportesPublicos(departamento);
+        if (pedido === pedidoBandeja.current) setBandeja(lista);
       } catch (err) {
+        if (pedido !== pedidoBandeja.current) return;
         setErrorBandeja(mensajeDe(err, 'no se pudo cargar la bandeja de reportes del nodo'));
         setBandeja(null);
       } finally {
-        setCargandoBandeja(false);
+        if (pedido === pedidoBandeja.current) setCargandoBandeja(false);
       }
     })();
-  }, [cliente, nodoKey]);
+  }, [cliente, departamento]);
 
-  /* Vocabulario del nodo para los chips (pantalla 1): labels humanos,
-     valor = code (lo que el alta espera). Si falla, el texto libre sigue
-     disponible (R5: error visible, nunca bloqueo mudo). */
+  /* Vocabulario del departamento para los chips (pantalla 1): labels
+     humanos, valor = code (lo que el alta espera). Si falla, el texto libre
+     sigue disponible (R5: error visible, nunca bloqueo mudo). */
   const cargarCategorias = useCallback(() => {
+    if (departamento === '') return;
+    const pedido = ++pedidoCategorias.current;
     setCargandoCategorias(true);
     setErrorCategorias(null);
     void (async () => {
       try {
-        setCategoriasNodo(await cliente.categorias(nodoKey));
+        const lista = await cliente.categorias(departamento);
+        if (pedido === pedidoCategorias.current) setCategoriasNodo(lista);
       } catch (err) {
+        if (pedido !== pedidoCategorias.current) return;
         setCategoriasNodo(null);
         setErrorCategorias(mensajeDe(err, 'no se pudieron cargar las categorías del nodo'));
       } finally {
-        setCargandoCategorias(false);
+        if (pedido === pedidoCategorias.current) setCargandoCategorias(false);
       }
     })();
-  }, [cliente, nodoKey]);
+  }, [cliente, departamento]);
 
   useEffect(() => {
     cargarBandeja();
@@ -264,7 +289,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
     [bandeja, lat, lng]
   );
 
-  const paso1Valido = categoria.trim() !== '' && descripcion.trim() !== '';
+  const paso1Valido = departamento !== '' && categoria.trim() !== '' && descripcion.trim() !== '';
   const puntoValido = lat.trim() !== '' && lng.trim() !== '' && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
 
   const enviarReporte = useCallback(async () => {
@@ -280,7 +305,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
     setEnviando(true);
     try {
       const respuesta = await cliente.crearReporte({
-        nodo_key: nodoKey,
+        nodo_key: departamento,
         categoria: categoria.trim(),
         descripcion: descripcion.trim(),
         lat: Number(lat),
@@ -292,7 +317,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
     } finally {
       setEnviando(false);
     }
-  }, [caps.puedeEscribir, categoria, cliente, descripcion, lat, lng, nodoKey, paso1Valido, puntoValido]);
+  }, [caps.puedeEscribir, categoria, cliente, departamento, descripcion, lat, lng, paso1Valido, puntoValido]);
 
   /* Borrador conservado (pantalla 4): la cuenta se crea sin desmontar el
      wizard (el estado vive acá); al volver con sesión, el reporte pendiente
@@ -354,6 +379,26 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
     setParecidosOcultos((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }, []);
 
+  /* Cada departamento tiene su vocabulario y sus reportes: al cambiarlo se
+     vuelve a elegir la categoría; la descripción y el punto se conservan. */
+  const elegirDepartamento = useCallback(
+    (clave: string) => {
+      pedidoBandeja.current += 1;
+      pedidoCategorias.current += 1;
+      setDepartamento(clave);
+      setCategoria('');
+      setOtraCategoria(false);
+      setCategoriasNodo(null);
+      setCargandoCategorias(false);
+      setErrorCategorias(null);
+      setBandeja(null);
+      setCargandoBandeja(false);
+      setErrorBandeja(null);
+      if (clave !== '') onElegirDepartamento?.(clave);
+    },
+    [onElegirDepartamento]
+  );
+
   const elegirCategoria = useCallback((code: string) => {
     setOtraCategoria(false);
     setCategoria(code);
@@ -396,7 +441,11 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
       )}
 
       {vista === 'cuenta' && (
-        <CrearCuentaVecino onCuentaLista={alCrearCuenta} onCancelar={() => setVista('wizard')} />
+        <CrearCuentaVecino
+          nodoInicial={departamento}
+          onCuentaLista={alCrearCuenta}
+          onCancelar={() => setVista('wizard')}
+        />
       )}
 
       {vista === 'mis-reportes' && (
@@ -429,9 +478,25 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
 
           {paso === 1 && (
             <div className="reportar-destino__cuerpo">
+              <label htmlFor="reportar-departamento">¿En qué departamento está el problema?</label>
+              <select
+                id="reportar-departamento"
+                value={departamento}
+                onChange={(e) => elegirDepartamento(e.target.value)}
+              >
+                <option value="">Elegí un departamento</option>
+                {DEPARTAMENTOS.map((d) => (
+                  <option key={d.clave} value={d.clave}>
+                    {d.nombre}
+                  </option>
+                ))}
+              </select>
               <p id="reportar-categorias-titulo" className="reportar-destino__chips-titulo">
                 Elegí la categoría del problema
               </p>
+              {departamento === '' && (
+                <p className="reportar-destino__nota">Cuando elijas el departamento, acá aparecen sus categorías.</p>
+              )}
               {cargandoCategorias && <p role="status" aria-live="polite">cargando las categorías del nodo…</p>}
               {errorCategorias && (
                 <p role="alert" aria-live="polite">{errorCategorias} — podés escribir la categoría a mano</p>
@@ -462,7 +527,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
                   </button>
                 </div>
               )}
-              {(otraCategoria || categoriasNodo === null) && (
+              {departamento !== '' && !cargandoCategorias && (otraCategoria || categoriasNodo === null) && (
                 <>
                   <label htmlFor="reportar-categoria">Categoría del problema</label>
                   <input
@@ -488,14 +553,16 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
               <div className="reportar-destino__acciones">
                 <button type="button" className="reportar-destino__boton" disabled={!paso1Valido}
                   onClick={() => setPaso(2)}>Continuar al paso 2</button>
-                {!paso1Valido && <p className="reportar-destino__nota">elegí la categoría y contanos qué pasó para continuar</p>}
+                {!paso1Valido && (
+                  <p className="reportar-destino__nota">elegí el departamento y la categoría, y contanos qué pasó para continuar</p>
+                )}
               </div>
             </div>
           )}
 
           {paso === 2 && (
             <div className="reportar-destino__cuerpo">
-              <p className="reportar-destino__nota">nodo: {nodoKey}</p>
+              <p className="reportar-destino__nota">Lugar: {nombreDepartamento(departamento)}</p>
               <button type="button" className="reportar-destino__boton" onClick={usarMiUbicacion} disabled={ubicando}>
                 {ubicando ? "leyendo tu ubicación…" : "usar mi ubicación"}
               </button>
@@ -543,9 +610,10 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
               <h3>Revisar antes de enviar</h3>
               <ul className="reportar-destino__resumen">
                 {/* chip: el nombre del vocabulario · «Otra»: lo que se escribió */}
+                <li>lugar: {nombreDepartamento(departamento)}</li>
                 <li>categoría: {nombreCategoria(categoria, categoriasNodo) ?? categoria}</li>
                 <li>descripción: {descripcion}</li>
-                <li>punto: {lat}, {lng} (nodo {nodoKey})</li>
+                <li>punto: {lat}, {lng}</li>
               </ul>
 
               {cargandoBandeja && <p role="status" aria-live="polite">cargando reportes del nodo…</p>}
@@ -628,7 +696,7 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
                       descripcion: alta.reporte.descripcion,
                       estado: alta.reporte.estado,
                       created_at: alta.reporte.created_at,
-                      nodo_key: nodoKey,
+                      nodo_key: departamento,
                     }}
                     transiciones={transicionesAlta}
                     cargando={cargandoHistorial}

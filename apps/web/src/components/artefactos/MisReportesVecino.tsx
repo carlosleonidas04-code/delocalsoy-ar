@@ -26,6 +26,7 @@ import {
   type TransicionReporte,
 } from '../../lib/artefactoA1';
 import { nombreCategoria, vocabulariosPorNodo } from '../../lib/categoriasReporte';
+import { nombreDepartamento } from '../../lib/departamentos';
 import { ultimaJustificacion, vozEstadoReporte } from '../../lib/estadosReporteVecino';
 
 function mensajeDe(e: unknown, porDefecto: string): string {
@@ -62,6 +63,12 @@ export function CategoriaVoz({
   if (vocabulario === undefined) return <>cargando la categoría…</>;
   if (vocabulario === null) return <>no se pudo cargar la categoría</>;
   return <>{nombreCategoria(codigo, vocabulario) ?? 'categoría sin nombre'}</>;
+}
+
+/** « · Caucete», o nada si el reporte no declara un departamento conocido. */
+function lugarDe(nodoKey: string | null | undefined): string {
+  const nombre = nombreDepartamento(nodoKey);
+  return nombre === null ? '' : ' · ' + nombre;
 }
 
 export interface ReporteVistaBase {
@@ -102,7 +109,7 @@ export function ReporteEstadoVista({
       <p className="reporte-estado__cabecera">
         <EstadoReporteVoz estado={reporte.estado} />
         {' · reportado el ' + reporte.created_at.slice(0, 10)}
-        {reporte.nodo_key ? ' · nodo ' + reporte.nodo_key : ''}
+        {lugarDe(reporte.nodo_key)}
         {notaIdempotente ? ' · envío repetido sin duplicar' : ''}
       </p>
       <p className="reporte-estado__descripcion">{reporte.descripcion}</p>
@@ -255,7 +262,7 @@ export function MisReportesPanel({ cliente, onCrearCuenta, onVerDetalle, onVolve
                 </p>
                 <p className="mis-reportes__fecha">
                   reportado el {r.created_at.slice(0, 10)}
-                  {r.nodo_key ? ' · nodo ' + r.nodo_key : ''}
+                  {lugarDe(r.nodo_key)}
                 </p>
                 {justificacion !== null && (
                   <p className="mis-reportes__justificacion">“{justificacion}”</p>
