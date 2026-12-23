@@ -222,3 +222,36 @@ La D-MA-26 se cumple antes de que entre gente de afuera a un servidor con datos 
 - Con qué cláusulas se contrata el servidor.
 - Los plazos de borrado y los proyectos que reemplazan la ley 25.326, que en 2026 seguían en el Congreso.
 - Si un día se venden bebidas con alcohol: la [ley provincial 687-P](https://minio.legsanjuan.gob.ar/normasconsolidaciones/753/LP-687-P.PDF), artículo 15, prohíbe venderlas de 23 a 8:30, y hubo un proyecto para cambiarla. Al abrir no se venden.
+
+## 13. Ajuste: último repaso de logística, distribución y seguridad
+
+Pedido de la DH del 23-dic-2026: «hagamos un último repaso por si nos queda algo en el tintero en logística, distribución y seguridad». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma esta sección.
+
+| # | Regla nueva | Qué dice |
+|---|---|---|
+| D-MA-27 | Direcciones como las de acá | La dirección de entrega acepta barrio, manzana y casa, o paraje y una referencia. Calle y número no son obligatorios |
+| D-MA-28 | La vuelta también se organiza | Si alguien se arrepiente o hay un problema, el comercio lo pasa a buscar, o se lleva al local o al punto de encuentro. La vuelta la paga el comercio y se cierra con un código, igual que la ida |
+| D-MA-29 | No prometer de más | Tope de entregas por franja. «Hoy no reparto» con un toque. Si falta algo al preparar, no se cambia nada sin que quien compró acepte, y el total nunca sube solo |
+| D-MA-30 | Entregar sin señal | Quien reparte anota el código igual y se comprueba cuando vuelve la conexión |
+| D-MA-31 | Lo que no se vende al abrir | Armas, pirotecnia, garrafas y combustibles, agroquímicos, medicamentos, animales, tabaco y vapeadores, bebidas con alcohol, réplicas de marcas y comida casera sin habilitación. La lista es pública y la cambia la DH |
+| D-MA-32 | Bloquear, cerrar y cambiar de dueño | Cualquiera de las dos partes puede bloquear a la otra. Un comercio no se cierra con pedidos pendientes. Si cambia el titular, se comprueba de nuevo |
+| D-MA-33 | Seguir andando si algo se cae | Se pierde como mucho una hora de pedidos y se vuelve en 4 horas. Hay un freno que corta los pedidos nuevos de un lugar sin apagar la vidriera |
+
+### Precisiones de cada una
+
+- **D-MA-27.** Se puede marcar un punto en el mapa, si la persona quiere. El punto y la referencia se cuidan y se borran igual que la dirección (D-MA-12).
+- **D-MA-28.** El costo de la vuelta sale de la [ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 34. La plata se devuelve dentro de los 5 días hábiles de recibido el producto. Si el pedido todavía no salió, arrepentirse lo cancela y no hay vuelta.
+- **D-MA-29.** Una franja completa no se ofrece más. «Hoy no reparto» avisa a cada persona, que elige otra franja, retirar o cancelar. No le cuenta en contra al comercio si el Servicio Meteorológico tiene un alerta naranja o rojo en ese departamento, por Zonda u otra causa. Lo grande se marca «No entra en una moto» y el envío se arregla antes de confirmar.
+- **D-MA-30.** Mientras tanto la entrega queda «A confirmar». Si el código no coincide, se le pregunta a quien compró si lo recibió. El código correcto nunca se guarda en el teléfono de quien reparte.
+- **D-MA-32.** Bloquear corta pedidos y mensajes nuevos, y no avisa. Con el titular nuevo, «cómo salió» empieza de cero y el historial dice desde cuándo. «Cómo salió» cuenta una vez por persona, y los pedidos del propio equipo no cuentan.
+- **D-MA-32, los números del comercio.** Ventas, cajas y movimientos se guardan mientras el comercio sigue. Al darse de baja puede llevárselos en un archivo, y se borran a los 90 días.
+- **D-MA-33, servidor.** La hora se cumple con recuperación continua de la base, además de la copia diaria. Render [la incluye en los planes pagos](https://render.com/docs/postgresql-backups): 3 o 7 días hacia atrás, según el plan. Cada comercio tiene los pedidos del día guardados en su teléfono.
+- **D-MA-33, quién puede tocar producción.** Dos personas tienen cómo entrar si una falta. El visto bueno para publicar lo da una cuenta que los agentes no usan: hoy comparten la de la DH, y `compuerta-r9` ya lo declara como límite.
+- **D-MA-33, fotos.** El servidor vuelve a armar cada foto y le saca la ubicación, aunque el teléfono ya lo haya hecho.
+- **D-MA-33, pedidos de un juez.** Los datos de una persona se entregan solo con una orden escrita. Se entrega lo que pide la orden, y queda anotado.
+
+### Alcance
+
+No se suman paquetes. D-MA-27 a 30 van en el 5.11 y el 5.17; D-MA-31 en el 5.13; D-MA-32 en el 5.7 y el 5.13; D-MA-33 en el 5.9, 7.4, 7.5, 7.6 y 8.6. Los números de ventas y cajas van con el 5.18, después de abrir.
+
+Quedan para después de abrir, con otra decisión: el punto de retiro común en un comercio, el envío por encomienda y los cadetes del lugar (paquetes 5.14 y 5.15).
