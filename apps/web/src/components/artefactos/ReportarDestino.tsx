@@ -27,7 +27,8 @@
  *   conservando el borrador en estado local (sin persistir PII) y envía
  *   solo al terminar — se quita el callejón «iniciá sesión desde Mi
  *   cuenta (destino Más)». Parecidos con «Sí, me sumo» (corroborar,
- *   ADR-039) y «No, es otro».
+ *   ADR-039) y «No, es otro». Si el envío falla, FallaEnPalabras dice qué
+ *   pasó, qué quedó guardado y qué hacer (WP-0.10, ficha §2.2).
  * - Tras enviar (pantalla 5) y enlace «Mis reportes» (pantalla 6): ver
  *   MisReportesVecino y lib/estadosReporteVecino.
  *
@@ -44,6 +45,9 @@ import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
 import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
+import { FallaEnPalabras } from '../FallaEnPalabras';
+import { fechaReporte } from '../../lib/estadosReporteVecino';
+import { DESCRIPCION_MAXIMA, faltaEnPaso1, fallaDeEnvio, type FallaEnvio } from './envioReporte';
 import { ordenarCategorias } from '../../lib/categoriasReporte';
 import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
 import {
@@ -105,6 +109,28 @@ function MapaPunto(props: { lat: string; lng: string; alMover: (lat: string, lng
       <p className="reportar-destino__nota">
         el mapa sirve solo para ubicar el punto: movés el pin o tocás el mapa y el punto se completa — la plataforma registra el punto que declarás, jamás tu domicilio
       </p>
+    </div>
+  );
+}
+
+/** La API no guarda un reporte con datos personales (Ley 25.326). Lo dice en
+ * palabras, sin repetir lo escrito, y vuelve al paso donde se corrige. */
+function AvisoDatoPersonal({ onVolverAEscribir }: { onVolverAEscribir: () => void }) {
+  const primera = useRef<HTMLParagraphElement | null>(null);
+  useEffect(() => {
+    primera.current?.focus();
+  }, []);
+  return (
+    <div role="alert" className="falla">
+      <p className="falla__linea" tabIndex={-1} ref={primera}>Tu reporte no se envió.</p>
+      <p className="falla__que-hacer">
+        Lo que escribiste parece tener un dato personal: un correo, un teléfono, un DNI o un CUIT. Sacalo y envialo de nuevo.
+      </p>
+      <div className="falla__acciones">
+        <button type="button" className="falla__boton" onClick={onVolverAEscribir}>
+          Volver a escribir
+        </button>
+      </div>
     </div>
   );
 }
@@ -179,6 +205,8 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   /* Vistas del destino Reportar (P0): wizard · crear cuenta (pantalla 4,
      conservando el borrador) · mis reportes (pantalla 6) · detalle (5). */
   const [vista, setVista] = useState<'wizard' | 'cuenta' | 'mis-reportes' | 'detalle'>('wizard');
+  /** La cuenta abre en «Quiero crearla», o en «Ya tengo cuenta» si la sesión venció. */
+  const [modoCuenta, setModoCuenta] = useState<'alta' | 'entrar'>('alta');
   const [detalle, setDetalle] = useState<ReporteMio | null>(null);
 
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
@@ -198,7 +226,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   const [errorBandeja, setErrorBandeja] = useState<string | null>(null);
 
   const [enviando, setEnviando] = useState(false);
-  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [falla, setFalla] = useState<FallaEnvio | null>(null);
   const [alta, setAlta] = useState<AltaReporte | null>(null);
   const [transicionesAlta, setTransicionesAlta] = useState<TransicionReporte[] | null>(null);
   const [cargandoHistorial, setCargandoHistorial] = useState(false);
@@ -290,35 +318,32 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     [bandeja, lat, lng]
   );
 
-  const paso1Valido = departamento !== '' && categoria.trim() !== '' && descripcion.trim() !== '';
+  const faltaPaso1 = faltaEnPaso1({ departamento, categoria, descripcion });
+  /* Hay departamentos con más de cincuenta categorías: al elegir una queda
+     solo esa, y lo que sigue («Contanos qué pasó») vuelve a estar a la vista. */
+  const opciones = categoria === '' ? categoriasNodo : (categoriasNodo?.filter((c) => c.code === categoria) ?? null);
   const puntoValido = lat.trim() !== '' && lng.trim() !== '' && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
 
+  /* El paso 3 solo se alcanza con los pasos 1 y 2 completos, y sin sesión
+     el botón es «Crear cuenta y enviar»: acá no se vuelve a preguntar. */
   const enviarReporte = useCallback(async () => {
-    setErrorEnvio(null);
-    if (!caps.puedeEscribir) {
-      setErrorEnvio('para enviar el reporte hace falta una cuenta: creala acá mismo');
-      return;
-    }
-    if (!paso1Valido || !puntoValido) {
-      setErrorEnvio('categoría, descripción y punto son obligatorios — un reporte sin punto no es cartografiable');
-      return;
-    }
+    setFalla(null);
     setEnviando(true);
     try {
       const respuesta = await cliente.crearReporte({
         nodo_key: departamento,
-        categoria: categoria.trim(),
+        categoria,
         descripcion: descripcion.trim(),
         lat: Number(lat),
         lng: Number(lng),
       });
       setAlta(respuesta);
     } catch (err) {
-      setErrorEnvio(mensajeDe(err, 'no se pudo enviar el reporte'));
+      setFalla(fallaDeEnvio(err));
     } finally {
       setEnviando(false);
     }
-  }, [caps.puedeEscribir, categoria, cliente, departamento, descripcion, lat, lng, paso1Valido, puntoValido]);
+  }, [categoria, cliente, departamento, descripcion, lat, lng]);
 
   /* Borrador conservado (pantalla 4): la cuenta se crea sin desmontar el
      wizard (el estado vive acá); al volver con sesión, el reporte pendiente
@@ -329,11 +354,23 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   }, [paso]);
 
   useEffect(() => {
-    if (envioPendiente && caps.puedeEscribir && vista === 'wizard' && paso === 3 && paso1Valido && puntoValido) {
+    if (envioPendiente && caps.puedeEscribir && vista === 'wizard' && paso === 3) {
       setEnvioPendiente(false);
       void enviarReporte();
     }
-  }, [envioPendiente, caps.puedeEscribir, vista, paso, paso1Valido, puntoValido, enviarReporte]);
+  }, [envioPendiente, caps.puedeEscribir, vista, paso, enviarReporte]);
+
+  const abrirCuenta = useCallback((modo: 'alta' | 'entrar') => {
+    setFalla(null);
+    setModoCuenta(modo);
+    setVista('cuenta');
+  }, []);
+
+  /* Al corregir lo escrito, la falla del envío anterior deja de valer. */
+  const irAlPaso = useCallback((destino: 1 | 2 | 3) => {
+    setFalla(null);
+    setPaso(destino);
+  }, []);
 
   /* Pantalla 5: línea de tiempo del reporte recién enviado (historial
      público; para un alta nueva puede venir vacío — se declara). */
@@ -356,6 +393,12 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   useEffect(() => {
     if (alta) cargarHistorialAlta();
   }, [alta, cargarHistorialAlta]);
+
+  /* Al quedar enviado, el foco va al estado: se ve y se anuncia sin buscarlo. */
+  const enviado = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (alta) enviado.current?.focus();
+  }, [alta]);
 
   const corroborar = useCallback(
     (id: string) => {
@@ -410,7 +453,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     setErrorHistorial(null);
     setParecidosOcultos([]);
     setEnvioPendiente(false);
-    setErrorEnvio(null);
+    setFalla(null);
     setExitoCorroborar(null);
     setErrorCorroborar(null);
     setPaso(1);
@@ -436,6 +479,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
 
       {vista === 'cuenta' && (
         <CrearCuentaVecino
+          modoInicial={modoCuenta}
           nodoInicial={departamento}
           onCuentaLista={alCrearCuenta}
           onCancelar={() => setVista('wizard')}
@@ -445,7 +489,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
       {vista === 'mis-reportes' && (
         <MisReportesPanel
           cliente={cliente}
-          onCrearCuenta={() => setVista('cuenta')}
+          onCrearCuenta={() => abrirCuenta('alta')}
           onVerDetalle={(r) => {
             setDetalle(r);
             setVista('detalle');
@@ -503,9 +547,9 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
               {categoriasNodo !== null && categoriasNodo.length === 0 && (
                 <p className="reportar-destino__nota">Este departamento todavía no tiene categorías para reportar.</p>
               )}
-              {categoriasNodo !== null && categoriasNodo.length > 0 && (
+              {opciones !== null && opciones.length > 0 && (
                 <div className="reportar-destino__chips" role="group" aria-labelledby="reportar-categorias-titulo">
-                  {categoriasNodo.map((c) => (
+                  {opciones.map((c) => (
                     <button
                       key={c.id}
                       type="button"
@@ -516,6 +560,11 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                       {c.label}
                     </button>
                   ))}
+                  {categoria !== '' && (
+                    <button type="button" className="reportar-destino__enlace" onClick={() => setCategoria('')}>
+                      Cambiar
+                    </button>
+                  )}
                 </div>
               )}
               <label htmlFor="reportar-descripcion">Contanos qué pasó</label>
@@ -524,16 +573,17 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 rows={4}
+                maxLength={DESCRIPCION_MAXIMA}
                 placeholder="describí el problema con detalles que ayuden a verificarlo"
               />
               <p className="reportar-destino__nota">
                 no escribas datos personales (correo, teléfono, DNI o CUIT): la plataforma rechaza los reportes con datos personales y no se van a enviar
               </p>
               <div className="reportar-destino__acciones">
-                <button type="button" className="reportar-destino__boton" disabled={!paso1Valido}
-                  onClick={() => setPaso(2)}>Continuar al paso 2</button>
-                {!paso1Valido && (
-                  <p className="reportar-destino__nota">elegí el departamento y la categoría, y contanos qué pasó para continuar</p>
+                <button type="button" className="reportar-destino__boton" disabled={faltaPaso1 !== null}
+                  onClick={() => irAlPaso(2)}>Continuar al paso 2</button>
+                {faltaPaso1 !== null && (
+                  <p className="reportar-destino__nota" role="status" aria-live="polite">{faltaPaso1}</p>
                 )}
               </div>
             </div>
@@ -576,15 +626,15 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                   "usá un punto PÚBLICO de referencia (esquina, plaza, frente del lugar): la plataforma jamás registra tu domicilio"}
               </p>
               <div className="reportar-destino__acciones">
-                <button type="button" className="reportar-destino__boton" onClick={() => setPaso(1)}>Volver</button>
+                <button type="button" className="reportar-destino__boton" onClick={() => irAlPaso(1)}>Volver</button>
                 <button type="button" className="reportar-destino__boton" disabled={!puntoValido}
-                  onClick={() => setPaso(3)}>Continuar al paso 3</button>
+                  onClick={() => irAlPaso(3)}>Continuar al paso 3</button>
                 {!puntoValido && <p className="reportar-destino__nota">un reporte sin punto no es cartografiable</p>}
               </div>
             </div>
           )}
 
-          {paso === 3 && (
+          {paso === 3 && alta === null && (
             <div className="reportar-destino__cuerpo">
               <h3>Revisar antes de enviar</h3>
               <ul className="reportar-destino__resumen">
@@ -596,13 +646,15 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
 
               {cargandoBandeja && <p role="status" aria-live="polite">cargando reportes del nodo…</p>}
               {errorBandeja && (
-                <p role="alert" aria-live="polite">
-                  {errorBandeja} — el pre-chequeo local no está disponible; el servidor volverá a buscar parecidos al enviar.
-                </p>
+                <div>
+                  <p role="alert" aria-live="polite">
+                    {errorBandeja} — el pre-chequeo local no está disponible; el servidor volverá a buscar parecidos al enviar.
+                  </p>
+                  <button type="button" className="reportar-destino__boton" onClick={cargarBandeja} disabled={cargandoBandeja}>
+                    Reintentar bandeja del nodo
+                  </button>
+                </div>
               )}
-              <button type="button" className="reportar-destino__boton" onClick={cargarBandeja} disabled={cargandoBandeja}>
-                Reintentar bandeja del nodo
-              </button>
 
               {sugeridos.length > 0 ? (
                 <div>
@@ -613,7 +665,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                       .map((s) => (
                         <li key={s.id}>
                           <CategoriaVoz codigo={s.categoria} vocabulario={cargandoCategorias ? undefined : categoriasNodo} />
-                          {' · '}<EstadoReporteVoz estado={s.estado} /> · a {Math.round(s.distancia_m)} m (creado {s.created_at.slice(0, 10)})
+                          {' · '}<EstadoReporteVoz estado={s.estado} /> · a {Math.round(s.distancia_m)} m (creado el {fechaReporte(s.created_at)})
                           {caps.puedeEscribir && (
                             <span className="reportar-destino__parecidos-acciones">
                               <button type="button" className="reportar-destino__boton"
@@ -639,12 +691,33 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
               {exitoCorroborar && <p role="status" aria-live="polite">{exitoCorroborar}</p>}
               {errorCorroborar && <p role="alert" aria-live="polite">{errorCorroborar}</p>}
 
-              {!caps.puedeEscribir ? (
+              {falla !== null ? (
+                falla.causa === 'datoPersonal' ? (
+                  <AvisoDatoPersonal onVolverAEscribir={() => irAlPaso(1)} />
+                ) : (
+                  <FallaEnPalabras
+                    causa={falla.causa}
+                    guardado={falla.guardado}
+                    nombreEscritura="reporte"
+                    campoFaltante={falla.campoFaltante}
+                    onReintentar={() => void enviarReporte()}
+                    onActualizar={() => void enviarReporte()}
+                    onIngresar={() => abrirCuenta('entrar')}
+                    onVolverAEscribir={() => irAlPaso(1)}
+                  />
+                )
+              ) : caps.puedeEscribir ? (
+                <form onSubmit={(e: FormEvent) => { e.preventDefault(); void enviarReporte(); }}>
+                  <button type="submit" className="reportar-destino__boton" disabled={enviando}>
+                    {enviando ? "enviando…" : "enviar reporte"}
+                  </button>
+                </form>
+              ) : (
                 <div className="reportar-destino__alta">
                   <button
                     type="button"
                     className="reportar-destino__boton reportar-destino__boton--primario"
-                    onClick={() => setVista('cuenta')}
+                    onClick={() => abrirCuenta('alta')}
                     disabled={enviando}
                   >
                     Crear cuenta y enviar
@@ -653,72 +726,66 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                     lo que escribiste no se pierde: creás la cuenta (o entrás con la tuya) y el reporte se envía solo al terminar
                   </p>
                 </div>
-              ) : (
-                <form onSubmit={(e: FormEvent) => { e.preventDefault(); void enviarReporte(); }}>
-                  <button type="submit" className="reportar-destino__boton" disabled={enviando}>
-                    {enviando ? "enviando…" : "enviar reporte"}
-                  </button>
-                </form>
               )}
-              {errorEnvio && <p role="alert" aria-live="polite">{errorEnvio}</p>}
               <div className="reportar-destino__acciones">
-                <button type="button" className="reportar-destino__boton" onClick={() => setPaso(2)} disabled={enviando}>Volver</button>
+                <button type="button" className="reportar-destino__boton" onClick={() => irAlPaso(2)} disabled={enviando}>Volver</button>
               </div>
+            </div>
+          )}
 
-              {alta && (
-                <div className="reportar-destino__exito">
-                  <ReporteEstadoVista
-                    reporte={{
-                      id: alta.reporte.id,
-                      categoria: alta.reporte.categoria,
-                      descripcion: alta.reporte.descripcion,
-                      estado: alta.reporte.estado,
-                      created_at: alta.reporte.created_at,
-                      nodo_key: departamento,
-                    }}
-                    transiciones={transicionesAlta}
-                    cargando={cargandoHistorial}
-                    error={errorHistorial}
-                    onReintentar={cargarHistorialAlta}
-                    notaIdempotente={alta.idempotente}
-                  >
-                    <p className="reportar-destino__nota">tu reporte ya quedó recibido: ahora lo revisa la moderación del nodo</p>
-                    {alta.duplicados_sugeridos.length > 0 && (
-                      <div className="reportar-destino__parecidos">
-                        <h4>Reportes parecidos ya abiertos</h4>
-                        <p>{estadoDuplicadosTexto(alta.duplicados_verificados ? true : false, alta.duplicados_sugeridos.length)}</p>
-                        <ul>
-                          {alta.duplicados_sugeridos
-                            .filter((d) => !parecidosOcultos.includes(d.id))
-                            .map((d) => (
-                              <li key={d.id}>
-                                <CategoriaVoz codigo={d.categoria} vocabulario={cargandoCategorias ? undefined : categoriasNodo} />
-                                {' · '}<EstadoReporteVoz estado={d.estado} />
-                                {d.distancia_m !== null ? ' · a ' + Math.round(d.distancia_m) + ' m' : ''}
-                                {caps.puedeEscribir && (
-                                  <span className="reportar-destino__parecidos-acciones">
-                                    <button type="button" className="reportar-destino__boton"
-                                      onClick={() => corroborar(d.id)} disabled={corroborando === d.id}>
-                                      {corroborando === d.id ? "sumando…" : "Sí, me sumo"}
-                                    </button>
-                                    <button type="button" className="reportar-destino__boton"
-                                      onClick={() => descartarParecido(d.id)}>
-                                      No, es otro
-                                    </button>
-                                  </span>
-                                )}
-                              </li>
-                            ))}
-                        </ul>
-                        <p className="reportar-destino__nota">si tu problema es el mismo, sumar tu respaldo ayuda más que abrir otro reporte</p>
-                      </div>
-                    )}
-                    {exitoCorroborar && <p role="status" aria-live="polite">{exitoCorroborar}</p>}
-                    {errorCorroborar && <p role="alert" aria-live="polite">{errorCorroborar}</p>}
-                    <button type="button" className="reportar-destino__boton" onClick={reiniciar}>Reportar otro problema</button>
-                  </ReporteEstadoVista>
-                </div>
-              )}
+          {/* Pantalla 5: enviado, solo queda el estado del reporte. */}
+          {paso === 3 && alta !== null && (
+            <div className="reportar-destino__exito" ref={enviado} tabIndex={-1}>
+              <ReporteEstadoVista
+                reporte={{
+                  id: alta.reporte.id,
+                  categoria: alta.reporte.categoria,
+                  descripcion: alta.reporte.descripcion,
+                  estado: alta.reporte.estado,
+                  created_at: alta.reporte.created_at,
+                  nodo_key: departamento,
+                }}
+                transiciones={transicionesAlta}
+                cargando={cargandoHistorial}
+                error={errorHistorial}
+                onReintentar={cargarHistorialAlta}
+                notaIdempotente={alta.idempotente}
+              >
+                <p className="reportar-destino__nota">tu reporte ya quedó recibido: ahora lo revisa la moderación del nodo</p>
+                {alta.duplicados_sugeridos.length > 0 && (
+                  <div className="reportar-destino__parecidos">
+                    <h4>Reportes parecidos ya abiertos</h4>
+                    <p>{estadoDuplicadosTexto(alta.duplicados_verificados ? true : false, alta.duplicados_sugeridos.length)}</p>
+                    <ul>
+                      {alta.duplicados_sugeridos
+                        .filter((d) => !parecidosOcultos.includes(d.id))
+                        .map((d) => (
+                          <li key={d.id}>
+                            <CategoriaVoz codigo={d.categoria} vocabulario={cargandoCategorias ? undefined : categoriasNodo} />
+                            {' · '}<EstadoReporteVoz estado={d.estado} />
+                            {d.distancia_m !== null ? ' · a ' + Math.round(d.distancia_m) + ' m' : ''}
+                            {caps.puedeEscribir && (
+                              <span className="reportar-destino__parecidos-acciones">
+                                <button type="button" className="reportar-destino__boton"
+                                  onClick={() => corroborar(d.id)} disabled={corroborando === d.id}>
+                                  {corroborando === d.id ? "sumando…" : "Sí, me sumo"}
+                                </button>
+                                <button type="button" className="reportar-destino__boton"
+                                  onClick={() => descartarParecido(d.id)}>
+                                  No, es otro
+                                </button>
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                    </ul>
+                    <p className="reportar-destino__nota">si tu problema es el mismo, sumar tu respaldo ayuda más que abrir otro reporte</p>
+                  </div>
+                )}
+                {exitoCorroborar && <p role="status" aria-live="polite">{exitoCorroborar}</p>}
+                {errorCorroborar && <p role="alert" aria-live="polite">{errorCorroborar}</p>}
+                <button type="button" className="reportar-destino__boton" onClick={reiniciar}>Reportar otro problema</button>
+              </ReporteEstadoVista>
             </div>
           )}
         </>

@@ -11,7 +11,8 @@
  *   API (patrón registrarVisitante), con checkbox JAMÁS pre-marcado
  *   (decisión DH 2026-12-08: el alta ciudadana ahora lo pide).
  * - Errores sin eco del valor ingresado (patrón OP-R2): los mensajes son
- *   genéricos y jamás repiten el correo ni la contraseña.
+ *   genéricos y jamás repiten el correo ni la contraseña. Son los mismos de
+ *   «Ingresar» (lib/ingresoCuenta.ts, WP-0.10): una sola redacción.
  * - 409 (email_existente) → «Ya tengo cuenta»: cambia a iniciar sesión
  *   conservando lo ya escrito.
  * - Los subnodos se cargan al elegir nodo y se muestran POR NOMBRE
@@ -36,6 +37,7 @@ import {
   type NodoCuenta,
   type SubnodoPublico,
 } from '../../lib/miCuenta';
+import { mensajeErrorIngreso, TEXTO_NOTA_CLAVE, validarIngreso } from '../../lib/ingresoCuenta';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -59,6 +61,8 @@ function mensajeDe(e: unknown, porDefecto: string): string {
 }
 
 export interface PropsCrearCuentaVecino {
+  /** «Quiero crearla» por defecto; «Ya tengo cuenta» si la sesión venció. */
+  modoInicial?: Modo;
   /** Departamento que se ofrece primero en «¿Dónde vivís?»: el del reporte. */
   nodoInicial?: string;
   /** La cuenta quedó lista (sesión iniciada; residencia opcional). */
@@ -70,7 +74,7 @@ export interface PropsCrearCuentaVecino {
 type Etapa = 'datos' | 'residencia';
 type Modo = 'alta' | 'entrar';
 
-export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
+export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
   const { refrescar } = useSesion();
 
   const sesion = useMemo(
@@ -91,7 +95,7 @@ export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: Pr
     []
   );
 
-  const [modo, setModo] = useState<Modo>('alta');
+  const [modo, setModo] = useState<Modo>(modoInicial);
   const [etapa, setEtapa] = useState<Etapa>('datos');
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
@@ -131,16 +135,10 @@ export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: Pr
   }, [etapa, nodoKey, cargarSubnodos]);
 
   const crearCuenta = useCallback(async () => {
-    setError(null);
     setAviso(null);
-    if (correo.trim() === '' || clave === '') {
-      setError('escribí tu correo y una contraseña para continuar');
-      return;
-    }
-    if (!consentimiento) {
-      setError('falta aceptar el uso de tu correo: marcá la casilla para continuar');
-      return;
-    }
+    const invalido = validarIngreso({ modo: 'crear', correo, clave, consentimiento });
+    setError(invalido);
+    if (invalido !== null) return;
     setCargando(true);
     try {
       try {
@@ -162,31 +160,35 @@ export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: Pr
       setEtapa('residencia');
       setAviso('cuenta creada y sesión iniciada: para terminar, decinos dónde vivís');
     } catch (e) {
-      setError(mensajeDe(e, 'no se pudo crear la cuenta: probá de nuevo en un momento'));
+      setError(mensajeErrorIngreso(e instanceof SesionError ? e.codigo : 'desconocido', 'crear'));
     } finally {
       setCargando(false);
     }
   }, [consentimiento, correo, clave, nombreParaMostrar, sesion, refrescar]);
 
   const entrar = useCallback(async () => {
-    setError(null);
     setAviso(null);
-    if (correo.trim() === '' || clave === '') {
-      setError('escribí tu correo y tu contraseña para entrar');
-      return;
-    }
+    const invalido = validarIngreso({ modo: 'entrar', correo, clave, consentimiento: false });
+    setError(invalido);
+    if (invalido !== null) return;
     setCargando(true);
     try {
       await sesion.iniciar(correo.trim(), clave);
+      const quien = await sesion.quienSoy();
       await refrescar();
+      // Quien ya dijo dónde vive vuelve directo al reporte: no se le pregunta otra vez.
+      if (quien.tipo === 'sesion' && quien.usuario.residencia_subnodo_key) {
+        onCuentaLista();
+        return;
+      }
       setEtapa('residencia');
       setAviso('sesión iniciada: si querés, decinos dónde vivís para terminar');
     } catch (e) {
-      setError(mensajeDe(e, 'no se pudo iniciar sesión: revisá los datos y probá de nuevo'));
+      setError(mensajeErrorIngreso(e instanceof SesionError ? e.codigo : 'desconocido', 'entrar'));
     } finally {
       setCargando(false);
     }
-  }, [correo, clave, sesion, refrescar]);
+  }, [correo, clave, sesion, refrescar, onCuentaLista]);
 
   const declarar = useCallback(async () => {
     setError(null);
@@ -325,11 +327,13 @@ export function CrearCuentaVecino({ nodoInicial, onCuentaLista, onCancelar }: Pr
           id="crear-cuenta-clave"
           type="password"
           autoComplete={modo === 'alta' ? 'new-password' : 'current-password'}
+          aria-describedby={modo === 'alta' ? 'crear-cuenta-clave-nota' : undefined}
           value={clave}
           onChange={(e) => setClave(e.target.value)}
         />
         {modo === 'alta' && (
           <>
+            <p id="crear-cuenta-clave-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CLAVE}</p>
             <label htmlFor="crear-cuenta-nombre">Un nombre para mostrarte (opcional)</label>
             <input
               id="crear-cuenta-nombre"

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  fechaReporte,
   ultimaJustificacion,
   vozEstadoReporte,
   VOCABULARIO_ESTADOS_REPORTE,
@@ -44,5 +45,15 @@ describe('estadosReporteVecino — vocabulario de estados (pantallas 5 y 6)', ()
       ])
     ).toBe('se derivó a vialidad');
     expect(ultimaJustificacion([{ justificacion: '   ' }])).toBeNull();
+  });
+});
+
+describe('fechaReporte — el día en San Juan, no en UTC (WP-0.10)', () => {
+  it('un reporte de las 22:43 no aparece con la fecha de mañana', () => {
+    expect(fechaReporte('2026-12-23T01:43:00.000Z')).toBe('22 de diciembre de 2026');
+    expect(fechaReporte('2026-12-23T12:00:00.000Z')).toBe('23 de diciembre de 2026');
+  });
+  it('sin una fecha válida lo dice (R15)', () => {
+    expect(fechaReporte('')).toBe('día sin dato');
   });
 });

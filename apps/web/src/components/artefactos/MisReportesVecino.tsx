@@ -27,7 +27,7 @@ import {
 } from '../../lib/artefactoA1';
 import { nombreCategoria, vocabulariosPorNodo } from '../../lib/categoriasReporte';
 import { nombreDepartamento } from '../../lib/departamentos';
-import { ultimaJustificacion, vozEstadoReporte } from '../../lib/estadosReporteVecino';
+import { fechaReporte, ultimaJustificacion, vozEstadoReporte } from '../../lib/estadosReporteVecino';
 
 function mensajeDe(e: unknown, porDefecto: string): string {
   return e instanceof Error ? e.message : porDefecto;
@@ -108,7 +108,7 @@ export function ReporteEstadoVista({
       <h4 id="reporte-estado-titulo">Estado de tu reporte</h4>
       <p className="reporte-estado__cabecera">
         <EstadoReporteVoz estado={reporte.estado} />
-        {' · reportado el ' + reporte.created_at.slice(0, 10)}
+        {' · reportado el ' + fechaReporte(reporte.created_at)}
         {lugarDe(reporte.nodo_key)}
         {notaIdempotente ? ' · envío repetido sin duplicar' : ''}
       </p>
@@ -138,7 +138,7 @@ export function ReporteEstadoVista({
             <li key={i}>
               <span className="reporte-estado__cambio">
                 <EstadoReporteVoz estado={t.estado_nuevo} />
-                {' · ' + t.occurred_at.slice(0, 10)}
+                {' · ' + fechaReporte(t.occurred_at)}
               </span>
               {t.justificacion.trim() === '' ? (
                 <p className="reporte-estado__justificacion reporte-estado__justificacion--vacia">
@@ -261,7 +261,7 @@ export function MisReportesPanel({ cliente, onCrearCuenta, onVerDetalle, onVolve
                   · <EstadoReporteVoz estado={r.estado} />
                 </p>
                 <p className="mis-reportes__fecha">
-                  reportado el {r.created_at.slice(0, 10)}
+                  reportado el {fechaReporte(r.created_at)}
                   {lugarDe(r.nodo_key)}
                 </p>
                 {justificacion !== null && (

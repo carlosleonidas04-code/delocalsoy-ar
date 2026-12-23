@@ -44,6 +44,18 @@ export function vozEstadoReporte(estado: string): VozEstadoReporte | null {
   return encontrado ?? null;
 }
 
+const FORMATO_FECHA = new Intl.DateTimeFormat('es-AR', {
+  dateStyle: 'long',
+  timeZone: 'America/Argentina/San_Juan',
+});
+
+/** «22 de diciembre de 2026», en hora de San Juan. El contrato guarda la hora
+ * UTC: desde las nueve de la noche, esa fecha ya es la del día siguiente. */
+export function fechaReporte(iso: string): string {
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? 'día sin dato' : FORMATO_FECHA.format(t);
+}
+
 /** Última justificación de la línea de tiempo (pantalla 6): la del último
  * movimiento; null si no hay transiciones o la justificación vino vacía
  * (sin dato ≠ texto vacío: se declara, no se inventa). */

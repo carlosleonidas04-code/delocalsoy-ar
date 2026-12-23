@@ -3336,6 +3336,7 @@ code {
 
 .reportar-destino__exito {
   margin-top: 0.85rem;
+  scroll-margin-top: 6rem; /* la barra de arriba queda fija al desplazar */
 }
 
 .preguntar-destino {
@@ -4725,6 +4726,12 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   flex-direction: column;
   justify-content: center;
   gap: 0.5rem;
+}
+
+/* Dentro de Reportar la falla va debajo de lo escrito, no en pantalla completa. */
+.reportar-destino .falla {
+  min-height: 0;
+  margin-top: 0.75rem;
 }
 
 .falla__linea,

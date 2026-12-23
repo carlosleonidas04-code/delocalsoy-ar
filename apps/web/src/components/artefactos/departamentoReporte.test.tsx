@@ -66,7 +66,7 @@ describe('lo que se guarda y lo que se lee', () => {
       );
     expect(vista('nueve_de_julio')).toContain(' · 9 de Julio');
     expect(vista('nueve_de_julio')).not.toContain('nueve_de_julio');
-    expect(vista(null)).toContain('reportado el 2026-12-22</p>');
+    expect(vista(null)).toMatch(/reportado el [^·]+<\/p>/);
   });
 
   it('guardia: Reportar solo usa la clave de App para el valor inicial', () => {
