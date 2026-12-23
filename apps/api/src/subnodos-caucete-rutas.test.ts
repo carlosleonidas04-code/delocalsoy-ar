@@ -132,10 +132,10 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const res = await fetch(base + '/api/nodos/caucete/subnodos?parent=sj_caucete_las_talas_los_medanos');
     expect(res.status).toBe(200);
     const body: any = await res.json();
-    expect(body.count).toBe(3); // Las Talas + Los Médanos (locality) + La Puntilla (paraje Tanda 1)
+    expect(body.count).toBe(8); // Las Talas + Los Médanos (locality) + La Puntilla (paraje) + 5 barrios GSN agrupados por cercanía a la localidad censal compuesta (carga de distritos, tabla DH)
     for (const h of body.data) {
       expect(h.parent_key).toBe('sj_caucete_las_talas_los_medanos');
-      expect(['locality', 'paraje']).toContain(h.type);
+      expect(['locality', 'paraje', 'barrio']).toContain(h.type);
     }
     const puntilla = body.data.find((s: any) => s.key === 'sj_caucete_p_la_puntilla');
     expect(puntilla, 'falta La Puntilla (altas Tanda 1)').toBeDefined();
@@ -147,11 +147,11 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     expect(medanos.external_id).toBe('7003504002');
   });
 
-  it('filtros honestos: 66 hijos directos (parent=none), parajes → 8, nodo inexistente → 404, type=pueblo → 400', async () => {
+  it('filtros honestos: 11 hijos directos (parent=none), parajes → 8, nodo inexistente → 404, type=pueblo → 400', async () => {
     const directos = await fetch(base + '/api/nodos/caucete/subnodos?parent=none');
     expect(directos.status).toBe(200);
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(66); // 9 previos (ciudad + 7 localidades + Las Liebres) + 57 barrios GSN Tanda 5 (parent NULL)
+    expect(bodyDirectos.count).toBe(11); // 9 previos (ciudad + 7 localidades + Las Liebres) + 2 barrios fuera de la lista (regla 9: repetidos); los 55 barrios de la tabla cuelgan de su distrito o localidad (carga de distritos, PR de carga)
     for (const s of bodyDirectos.data) {
       expect(s.parent_key).toBeNull(); // hijos directos del nodo
     }

@@ -125,7 +125,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     }
   });
 
-  it('filtros honestos: parajes → 0, hijos directos (parent=none) → 2, nodo inexistente → 404', async () => {
+  it('filtros honestos: parajes → 0, hijos directos (parent=none) → 7, nodo inexistente → 404', async () => {
     const parajes = await fetch(base + '/api/nodos/capital/subnodos?type=paraje');
     expect(parajes.status).toBe(200);
     const bodyParajes: any = await parajes.json();
@@ -133,7 +133,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(148); // distritos y barrios, todos hijos directos del nodo
+    expect(bodyDirectos.count).toBe(7); // carga de distritos (tabla DH, PR de carga): los 141 barrios de la lista cuelgan de su distrito provisional; quedan los 4 distritos + 3 barrios fuera de la lista (regla 9: repetidos)
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -201,6 +201,9 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(doce, 'falta alta Tanda 1: 12 de Octubre').toBeDefined();
     expect(doce.label).toBe('Barrio 12 de Octubre');
     expect(doce.boundary_status).toBe('provisional');
-    expect(doce.assignment_status).toBe('unverified');
+    // carga de distritos (tabla DH 22-dic-2026): agrupado por cercanía a
+    // Trinidad, provisional hasta confirmación (regla 7 de la carga)
+    expect(doce.parent_key).toBe('sj_capital_trinidad');
+    expect(doce.assignment_status).toBe('nearest_district_provisional');
   });
 });
