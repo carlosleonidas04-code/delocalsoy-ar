@@ -17,6 +17,7 @@ import {
   PantallaPortal,
   PantallaPreguntar,
   PantallaReportar,
+  PantallaSellos,
 } from '.';
 import { LimitePantalla } from './diferida';
 
@@ -63,6 +64,7 @@ export function DestinoActivo({
       {destino === 'reportar' && <PantallaReportar elegido={elegido} onElegirLugar={onElegirLugar} />}
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
       {destino === 'datos' && <PantallaDatos departamento={elegido?.departamento ?? null} />}
+      {destino === 'sellos' && <PantallaSellos departamento={elegido?.departamento ?? null} />}
       {destino === 'mas' && (
         <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} temaActivo={tema} onElegirTema={onElegirTema} />
       )}

@@ -9,7 +9,7 @@ import { destinoDesdeHash, destinoEnBarra, tituloDeDestino } from './lib/navegac
 import { resolverRuta, RUTAS } from './rutas';
 
 describe('WP-2.1 — la tabla de rutas', () => {
-  it('tiene las 12 filas de la especificación (§WP-2.1) «#comparar» (WP-0.6·7) y «#/datos» (WP-2.10), en orden fijo', () => {
+  it('tiene las 12 filas de la especificación (§WP-2.1), «#comparar» (WP-0.6·7), «#/datos» (WP-2.10) y «#/datos/auditoria» (WP-2.11), en orden fijo', () => {
     expect(RUTAS.map((r) => r.id)).toEqual([
       'inicio',
       'mapa',
@@ -23,6 +23,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'comercio',
       'lugar',
       'datos',
+      'sellos',
       'lab',
       'demo',
     ]);
@@ -65,6 +66,13 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(destinoEnBarra('portal')).toBe('portal');
     expect(destinoEnBarra('reportar')).toBe('reportar');
     expect(tituloDeDestino('datos')).toBe('Datos abiertos');
+  });
+
+  it('WP-2.11: «#/datos/auditoria» abre el Libro de sellos, también dentro de Más', () => {
+    expect(resolverRuta('#/datos/auditoria')).toMatchObject({ ruta: { id: 'sellos', destino: 'sellos' } });
+    expect(resolverRuta('#/datos/auditoria/x')).toBeNull();
+    expect(destinoEnBarra('sellos')).toBe('mas');
+    expect(tituloDeDestino('sellos')).toBe('Libro de sellos');
   });
 
   it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {

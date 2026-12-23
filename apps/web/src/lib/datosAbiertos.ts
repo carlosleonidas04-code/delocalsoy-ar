@@ -1,5 +1,5 @@
 /** DELocalSoy.AR — Lo que lee la pantalla «Datos abiertos» (WP-2.10, ficha §10). */
-import { leerLista, type Transporte } from './lectura';
+import { leerCuerpo, leerLista, type Transporte } from './lectura';
 import { nombreDeFuente } from './fuentesEnPalabras';
 
 export interface Fuente {
@@ -57,8 +57,9 @@ export const leerCargas = (lugar: string, transporte?: Transporte): Promise<Carg
     transporte,
   );
 
-export const leerControles = (_clave?: string, transporte?: Transporte): Promise<Control[]> =>
-  leerLista<Control>('/api/evidencias', transporte, 'evidencias');
+/** Esta ruta no trae el sobre `data` de las demás. */
+export const leerControles = async (_clave?: string, transporte?: Transporte): Promise<Control[]> =>
+  (await leerCuerpo<{ evidencias: Control[] }>('/api/evidencias', ['evidencias'], transporte)).evidencias;
 
 const ESTADOS_CONTROL: Record<string, string> = { ok: 'Verificado', pendiente: 'Pendiente', fallido: 'No pasó' };
 export const estadoDeControl = (estado: string): string => ESTADOS_CONTROL[estado] ?? 'Sin clasificar';

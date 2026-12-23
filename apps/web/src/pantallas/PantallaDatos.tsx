@@ -3,7 +3,8 @@
  * se publicaron y cómo se controlan. Pública, sin cuenta. Lo técnico va en
  * «Detalle para quien audita».
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { DetalleParaAuditar } from '../components/datos/DetalleParaAuditar';
 import { SeccionDeADiez } from '../components/datos/SeccionDeADiez';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
@@ -22,7 +23,7 @@ import {
 import { DEPARTAMENTOS, nombreDepartamento } from '../lib/departamentos';
 import { fechaDelDato, fechaLarga } from '../lib/fechas';
 import { cautelaEnPalabras, licenciaEnPalabras, nombreDeFuente } from '../lib/fuentesEnPalabras';
-import './PantallaDatos.css';
+import '../components/datos/datos.css';
 
 const leerElCatalogo = () => leerFuentes();
 const leerElLugar = (lugar: string) => leerCargas(lugar);
@@ -90,17 +91,9 @@ export default function PantallaDatos({ departamento }: PropsPantallaDatos) {
     [fuentes.datos],
   );
 
-  const titulo = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    titulo.current?.focus({ preventScroll: true });
-  }, []);
-
   return (
     <div className="card pantalla-datos">
-      <h1 ref={titulo} tabIndex={-1}>
-        Datos abiertos
-      </h1>
+      <TituloDePantalla>Datos abiertos</TituloDePantalla>
       <p>Acá ves de dónde salen los datos de la plataforma, con qué licencia y de qué fecha.</p>
       <label htmlFor="datos-lugar">Lugar</label>
       <select id="datos-lugar" value={lugar} onChange={(e) => setFiltro({ deArriba, lugar: e.target.value })}>
@@ -143,6 +136,7 @@ export default function PantallaDatos({ departamento }: PropsPantallaDatos) {
         titulo="Controles técnicos"
         lectura={controles}
         vacio="Todavía no hay controles registrados."
+        estaVacia={(lista) => lista.length === 0}
         lleno={(lista) => (
           <p>
             <strong>{resumenDeControles(lista)}</strong>
@@ -155,6 +149,11 @@ export default function PantallaDatos({ departamento }: PropsPantallaDatos) {
           mostramos igual.
         </p>
       </SeccionDeLectura>
+      <p>
+        <a className="datos-enlace" href="#/datos/auditoria">
+          Ver el libro de sellos
+        </a>
+      </p>
 
       <DetalleParaAuditar fuentes={fuentes} cargas={cargas} controles={controles} lugar={lugar} />
       <p className="datos-nota">Por ahora no hay descargas desde esta pantalla.</p>

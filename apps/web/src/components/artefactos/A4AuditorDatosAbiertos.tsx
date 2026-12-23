@@ -18,7 +18,8 @@
  * pública: la sesión no agrega datos, solo techo.
  *
  * WP-2.10: las fuentes, las cargas publicadas y los controles pasaron a la
- * pantalla «Datos abiertos» (pantallas/PantallaDatos.tsx).
+ * pantalla «Datos abiertos» (pantallas/PantallaDatos.tsx). WP-2.11: el libro y
+ * la cobertura de la matriz, a «Libro de sellos» (pantallas/PantallaSellos.tsx).
  *
  * Montaje único en ART-R5 (ArtefactosRoot): este archivo NO toca App.tsx
  * ni main.tsx (regla M0).
@@ -32,7 +33,6 @@ import {
   crearClienteA4,
   canonizar,
   huellaSha256,
-  coberturaSellos,
   ErrorA4,
   type CapacidadesA4,
   type ClienteA4,
@@ -40,8 +40,6 @@ import {
   type HealthSnapshot,
   type KpiSnapshot,
   type ReportePublico,
-  type SelloPublico,
-  type CoberturaSellos,
   type TransicionReporte,
 } from '../../lib/artefactoA4';
 
@@ -93,7 +91,8 @@ function A4AuditorDatosAbiertos() {
         <p>
           <strong>Qué ve:</strong> todo lo publicado con procedencia, historiales sellados con
           justificaciones y moderador_hash, KPIs con estados honestos. Las fuentes, las cargas
-          publicadas y los controles están en <a href="#/datos">Datos abiertos</a>. <strong>Qué jamás ve:</strong> PII en claro (los sellos viven sin PII),
+          publicadas y los controles están en <a href="#/datos">Datos abiertos</a>; los sellos, en el{' '}
+          <a href="#/datos/auditoria">Libro de sellos</a>. <strong>Qué jamás ve:</strong> PII en claro (los sellos viven sin PII),
           las notas sensibles (gestión interna), geometría exacta de sitios protegidos, registros
           descartados de terceros, identidades detrás de los pseudónimos. Y{' '}
           <strong>jamás escribe</strong>: el auditor no muta (sus hallazgos van a GitHub, R12).
@@ -118,8 +117,6 @@ function A4AuditorDatosAbiertos() {
       <KpisPublicos cliente={cliente} />
       <FichaPatrimonial cliente={cliente} />
       <VerificacionHuella cliente={cliente} />
-      <LibroContable cliente={cliente} />
-      <CoberturaMatriz cliente={cliente} />
 
       <section aria-label="Sin conectar aún">
         <h3>Sin conectar aún</h3>
@@ -459,190 +456,6 @@ function VerificacionHuella({ cliente }: PropsSeccion) {
           snapshot del {salud.timestamp} (modo {salud.mode}, dataSource {salud.dataSource}) ·
           huella <code>{huella}</code>
         </p>
-      )}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: libro contable de sellos (ARTEFACTOS-ROLES AR4, #403)        */
-/* ------------------------------------------------------------------ */
-
-function LibroContable({ cliente }: PropsSeccion) {
-  const [nodo, setNodo] = useState('');
-  const [type, setType] = useState('');
-  const [sellos, setSellos] = useState<SelloPublico[] | null>(null);
-  const [total, setTotal] = useState<number | null>(null);
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cargar = async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      const r = await cliente.sellos({
-        nodo: nodo === '' ? undefined : nodo,
-        type: type.trim() === '' ? undefined : type.trim(),
-        limit: 50,
-        offset: 0,
-      });
-      setSellos(r.sellos);
-      setTotal(r.total);
-    } catch (e) {
-      setSellos(null);
-      setTotal(null);
-      setError(mensajeError(e));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Libro contable de sellos (AR4)">
-      <h3>Libro contable — sellos de eventos crudos</h3>
-      <p>
-        Lectura pública de la fuente de solo-agregado. Sin datos personales: la compuerta anti-PII vive
-        en la ingesta (Ley 25.326).
-      </p>
-      <p>
-        <select value={nodo} onChange={(e) => setNodo(e.target.value)} aria-label="Filtrar por nodo">
-          <option value="">todos los nodos</option>
-          {NODOS.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>{' '}
-        <input
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          placeholder="type exacto (p. ej. reporte.recibido)"
-          aria-label="Filtrar por type exacto"
-          size={32}
-        />{' '}
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'cargando…' : 'cargar sellos (limit 50)'}
-        </button>
-      </p>
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      {sellos !== null && (
-        <p>
-          {sellos.length} sello(s) en esta página · total con estos filtros:{' '}
-          <strong>{total}</strong>
-        </p>
-      )}
-      {sellos !== null &&
-        (sellos.length === 0 ? (
-          <p>sin sellos con estos filtros (honesto, R15).</p>
-        ) : (
-          <ul>
-            {sellos.map((s) => (
-              <li key={s.id}>
-                <code>{s.type}</code> · {s.occurred_at} ·{' '}
-                {s.hash !== null ? (
-                  <>
-                    hash <code>{s.hash.slice(0, 16)}…</code>
-                  </>
-                ) : (
-                  'sin hash público: lleva datos de una persona, que no se muestran'
-                )}
-                <details>
-                  <summary>payload</summary>
-                  <pre>{JSON.stringify(s.payload, null, 2)}</pre>
-                </details>
-              </li>
-            ))}
-          </ul>
-        ))}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: cobertura contra la matriz de sellos (AR4, #403)             */
-/* ------------------------------------------------------------------ */
-
-function CoberturaMatriz({ cliente }: PropsSeccion) {
-  const [cobertura, setCobertura] = useState<CoberturaSellos | null>(null);
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cargar = async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      const tipos = await cliente.sellosTipos();
-      setCobertura(coberturaSellos(tipos));
-    } catch (e) {
-      setCobertura(null);
-      setError(mensajeError(e));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Cobertura de la matriz de sellos (AR4)">
-      <h3>Cobertura contra la matriz de sellos</h3>
-      <p>
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'cargando…' : 'calcular cobertura'}
-        </button>
-      </p>
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      {cobertura !== null && (
-        <>
-          <p>
-            documentados con eventos: <strong>{cobertura.documentados.length}</strong> de{' '}
-            {cobertura.documentados.length + cobertura.sinEventosAun.length} · sin eventos aún:{' '}
-            <strong>{cobertura.sinEventosAun.length}</strong> · types sin fila en la matriz
-            (hallazgo honesto, R15): <strong>{cobertura.sinFilaEnMatriz.length}</strong>
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>sello</th>
-                <th>dominio</th>
-                <th>origen</th>
-                <th>eventos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cobertura.documentados.map((d) => (
-                <tr key={d.sello}>
-                  <td>
-                    <code>{d.sello}</code>
-                  </td>
-                  <td>{d.dominio}</td>
-                  <td>{d.origen}</td>
-                  <td>{d.count}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {cobertura.sinFilaEnMatriz.length > 0 && (
-            <div>
-              <h4>Sin fila en la matriz (honesto, R15)</h4>
-              <ul>
-                {cobertura.sinFilaEnMatriz.map((t) => (
-                  <li key={t.type}>
-                    <code>{t.type}</code> — {t.count} evento(s)
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <details>
-            <summary>sin eventos aún ({cobertura.sinEventosAun.length})</summary>
-            <ul>
-              {cobertura.sinEventosAun.map((f) => (
-                <li key={f.sello}>
-                  <code>{f.sello}</code> — {f.dominio}
-                </li>
-              ))}
-            </ul>
-          </details>
-        </>
       )}
     </section>
   );
