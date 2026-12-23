@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 21 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 24 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -10,8 +10,10 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 
 - Cualquiera puede sumar un comercio. Sumarlo no lo hace titular.
 - Ser titular se comprueba. Hasta que se confirma no se leen mensajes ni encargos.
-- Lo que escribe el comercio pasa por revisión antes de verse, salvo decir si hoy hay o no hay.
-- Un cambio en la ficha queda en el historial, con su motivo. El historial no se borra.
+- **El titular comprobado publica y cambia en el momento** (D-MA-1), sin escribir un motivo. Un control automático frena lo que tiene datos personales, un precio fuera de lo común o algo que no se puede vender. Lo que carga otra persona espera revisión.
+- El historial anota qué cambió y cuándo, y no se borra. Cuando la moderación frena o retira algo, el motivo es obligatorio.
+- **La cuenta para cobrar** está a nombre del titular. Cambiarla pide un código, avisa al teléfono anterior y tarda 24 horas en mostrarse (D-MA-3). Se ve solo en un pedido aceptado.
+- El CUIT se guarda completo y se muestra a quien compró, tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche).
 - La vidriera propia cambia cómo se ve la ficha del comercio. No cambia su lugar en ninguna lista.
 - Las cinco pestañas van siempre en este orden: Resumen, Encargos, Mensajes, Ofertas, Ficha.
 - Las cifras propias las ve solo el titular. No hay comparación con otros comercios.
@@ -42,6 +44,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - Lo que se deja vacío dice «Sin dato». Nunca «no».
 - Mientras se escribe el nombre se avisa si ya hay uno parecido en el lugar. No impide seguir.
 - Pasa por revisión. Sumarlo no hace titular a nadie.
+- Al terminar ofrece reclamarlo, para publicar en el momento.
 
 **Aceptación:**
 
@@ -125,7 +128,7 @@ Hace falta una cuenta. No se muestra quién lo sumó.
 (al mandarlo)
 [ Mercado ] → Mercado
 ✓ Listo. «{nombre}» quedó en revisión.
-Todavía no lo ve nadie más. Si no se publica, vas a poder leer el motivo.
+Todavía no lo ve nadie más. Si no se publica, vas a poder leer el motivo. Si es tuyo, reclamalo: con el titular comprobado publicás en el momento.
 ¿Es tuyo?
 Reclamalo para cargar ofertas y leer los mensajes.
 [ Reclamar el comercio ] → Es mi comercio
@@ -146,14 +149,16 @@ Si no es, seguí.
 
 **Cómo se comporta:**
 
-- Se comprueba con el expediente o con el CUIT. Se guarda solo una huella del número.
+- Se comprueba con el expediente o con el CUIT. Del CUIT se guarda el número completo, para mostrarlo a quien compró tras aceptarse el pedido (D-MA-8, DH 23-dic-2026, noche); del expediente, solo una huella.
 - La casilla no viene marcada.
 - Si dos personas reclaman el mismo comercio, lo decide la moderación.
+- Dice qué se puede hacer con el titular comprobado, antes de pedir ningún dato.
 
 **Aceptación:**
 
-- El número no queda guardado en ningún lado, ni en los registros del servidor.
+- Del expediente, el número no queda guardado en ningún lado, ni en los registros del servidor. Del CUIT, se guarda completo (D-MA-8).
 - La respuesta, con su motivo, llega a «Mi comercio».
+- El CUIT se muestra a quien compró, tras aceptarse el pedido, siempre. En las demás pantallas no se muestra.
 
 **Textos, en orden:**
 
@@ -161,13 +166,13 @@ Si no es, seguí.
 [ Panadería de ejemplo ] → La vidriera de un comercio
 Reclamar mi comercio
 Panadería de ejemplo · Centro, Capital
-Sirve para cargar ofertas, corregir la ficha y leer los mensajes de los vecinos.
+Con el titular comprobado publicás en el momento, ponés promociones, mostrás tu WhatsApp si querés y recibís encargos. Después podés comprobar tu cuenta para cobrar.
 ¿Con qué lo comprobamos?
 ( ) Número de expediente de la habilitación
 ( ) CUIT del comercio
 Número de expediente
 (campo)
-Guardamos solo una huella del número, para compararlo. No lo ve nadie ni aparece en la ficha.
+Del CUIT guardamos el número completo y se lo mostramos a quien te compre, al aceptarse su pedido. Del expediente guardamos solo una huella, para compararlo: no lo ve nadie ni aparece en la ficha.
 [ ] Soy titular de este comercio y acepto que comprueben el número.
 [ Enviar el reclamo ]
 [ Cancelar ] → La vidriera de un comercio
@@ -184,7 +189,7 @@ Reclamo enviado
 Panadería de ejemplo
 - ✓ Reclamo enviado · Listo · 14 dic
 - ● Revisión del número · Ahora · la hace la moderación
-- ○ Titular confirmado · Falta
+- ○ Titular comprobado · Falta
 No hay un plazo fijo. Vas a ver la respuesta, con el motivo, en Mi comercio.
 [ Ir a Mi comercio ] → Mi comercio
 
@@ -200,11 +205,13 @@ CUIT
 
 **Cómo se comporta:**
 
-- Cada tarjeta dice cuántas cosas esperan y lleva a su pestaña.
-- Con el reclamo en revisión solo se pueden preparar ofertas en el teléfono.
+- Cada tarjeta dice cuántas cosas esperan y lleva a su pestaña. Lo primero son los pagos para confirmar y los encargos sin contestar.
+- Dice qué está comprobado: el titular y la cuenta para cobrar.
+- Desde acá se llega a las promociones, a dónde entrega y a la cuenta para cobrar.
+- Con el reclamo en revisión se pueden preparar ofertas en el teléfono. No se publica en el momento, no se muestra WhatsApp y no se cobra por acá.
 - Dejar el reclamo pide confirmación y no borra el comercio.
-- Desde acá se llega a los problemas para contestar, a los turnos, a las propias cifras, a comprarle a otro, a la guía de papeles y al alojamiento.
-- También a los precios que le piden, sus propuestas a instituciones, quiénes se anotaron y lo que alquila.
+- También se llega a los problemas para contestar, a los turnos, a las propias cifras, a comprarle a otro, a la guía de papeles y al alojamiento.
+- Y a los precios que le piden, sus propuestas a instituciones, quiénes se anotaron y lo que alquila.
 
 **Aceptación:**
 
@@ -217,13 +224,17 @@ CUIT
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado | ✓ Cobra por acá
 Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
+[ 1 pago para confirmar · Encargo 112 · $ 8.400 ] → Mi comercio, encargos
 [ 2 encargos sin contestar · Uno es para mañana ] → Mi comercio, encargos
 [ 1 problema para contestar · Hasta el 22 dic ] → Contestar un problema
 [ 3 mensajes de vecinos · El último, el 12 dic ] → Mi comercio, mensajes
-[ 7 ofertas · 4 visibles · 1 en revisión · 1 no aprobada · 1 borrador ] → Mi comercio, ofertas
+[ 7 ofertas · 4 publicadas · 1 en revisión · 1 frenada · 1 borrador ] → Mi comercio, ofertas
 [ Salió como decía: 11 de 12 · Lo que contestaron en 12 meses ] → La vidriera de un comercio
+[ Promociones · 1 en marcha, hasta el 20 dic ] → Una promoción
+[ Dónde entrego · Centro, Capital y Rivadavia ] → Dónde entrego
+[ Mi cuenta para cobrar · Comprobada el 12 dic ] → Mi cuenta para cobrar
 [ Mi vidriera · Elegí qué se ve y la frase de la semana ] → Armar mi vidriera
 [ Ficha y habilitación · Habilitación comprobada al 2 dic ] → Mi comercio, ficha
 [ Cómo me fue · 14 encargos en 30 días ] → Cómo me fue
@@ -235,7 +246,7 @@ Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
 [ Ponerme en regla · Qué te pueden pedir, y quién ] → Ponerme en regla
 [ Mi alojamiento · Si además hospedás gente ] → Mi alojamiento
 Para revisar
-[ Tarta de calabaza no se aprobó · Mirá el motivo y corregila ] → Mi comercio, ofertas
+[ Tarta de calabaza no salió · Tiene un teléfono en la descripción ] → Mi comercio, ofertas
 [ Facturas surtidas lleva 15 días sin confirmar · Decí si sigue disponible ] → Mi comercio, ofertas
 [ Ver la ficha como la ven los vecinos ] → La vidriera de un comercio
 
@@ -247,14 +258,15 @@ Reclamado · en revisión
 Cómo va tu reclamo
 - ✓ Reclamo enviado · Listo · 14 dic
 - ● Revisión del número · Ahora · la hace la moderación
-- ○ Titular confirmado · Falta
+- ○ Titular comprobado · Falta
 Mientras tanto podés
 - Preparar ofertas y guardarlas en este teléfono.
 - Ver cómo está tu ficha.
 [ Preparar una oferta ] → Cargar una oferta
 Todavía no podés
 - Leer los mensajes de los vecinos.
-- Mandar ofertas a revisión.
+- Publicar en el momento.
+- Mostrar tu WhatsApp ni cobrar por acá.
 - Cambiar la ficha.
 [ Dejar el reclamo ]
 
@@ -296,9 +308,11 @@ Si ya está cargado, buscalo y reclamalo. Si no está, sumalo.
 
 - Las respuestas son cerradas. El motivo de «No puedo» se elige de cuatro.
 - Al aceptar, el encargo pasa a «En marcha». Cuando se retira, a «Terminados».
+- Al aceptar, quien encargó ve el teléfono del comercio y cómo pagarle. La pantalla se lo dice al comercio.
+- Cuando alguien dice que pagó, el comercio mira su propia cuenta y contesta «Entró la plata» o «Todavía no la veo».
+- Un arrepentimiento llega con su código. La plata la devuelve el comercio, desde su cuenta.
 - Un oficio contesta con un precio o con «Tengo que verlo antes».
 - Quien retira se presenta con el número de encargo.
-- Al aceptar, quien encargó ve el teléfono del comercio. La pantalla se lo dice al comercio.
 - Con el precio aceptado, un oficio marca cuándo empieza y cuándo termina.
 - Si cambia el precio, manda el nuevo con el motivo. Hasta que lo acepten vale el primero.
 
@@ -306,6 +320,7 @@ Si ya está cargado, buscalo y reclamalo. Si no está, sumalo.
 
 - La plataforma no le muestra al comercio el nombre, el alias ni el teléfono de quien encargó.
 - No hay ningún campo para escribirle a quien encargó.
+- La plataforma no guarda comprobantes ni pide ver la cuenta del comercio.
 
 **Textos, en orden:**
 
@@ -313,7 +328,7 @@ Si ya está cargado, buscalo y reclamalo. Si no está, sumalo.
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado
 Resumen | Encargos (acá) | Mensajes | Ofertas | Ficha
 [ Un vecino tuvo un problema · Contestá hasta el 22 dic ] → Contestar un problema
 [ Turnos y horarios · Para los comercios que atienden con turno ] → Turnos y horarios
@@ -332,20 +347,33 @@ Encargo 117 · pasa a buscarlo
 Sin contestar
 [ Aceptar ]
 [ No puedo ]
+Si alguien se arrepiente
+Te llega con un código. Le devolvés la plata vos, desde tu cuenta.
+No vale para lo que se echa a perder ni para lo hecho a medida.
 Qué ves y qué no
-Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha, hasta que el encargo termina.
+Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha y cómo pagarte, hasta que el encargo termina.
 
 (si falta algo o hay un error, uno por vez)
 Poné un precio, o que tenés que verlo antes.
 Poné el precio nuevo y por qué cambió.
 
-(al tocar «En marcha»)
+(al tocar «En marcha», con un pago para confirmar)
 Para hoy | 12 dic
 3 × Pan casero
 Encargo 112 · se lo llevás
 Aceptado
 Quien encargó ya ve tu teléfono. Te va a llamar para decirte adónde llevarlo.
+Dice que te pagó $ 8.400 por transferencia.
+Mirá tu cuenta, no una captura.
+[ Entró la plata ]
+[ Todavía no la veo ]
 [ Ya está listo ]
+
+(al tocar «Entró la plata»)
+✓ Dijiste que entraron $ 8.400.
+
+(al tocar «Todavía no la veo»)
+Le avisamos que todavía no la ves.
 
 (al tocar «Ya está listo»)
 Listo para retirar
@@ -369,7 +397,7 @@ Lo lee solo quien encargó.
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado
 Resumen | Encargos (acá) | Mensajes | Ofertas | Ficha
 [ Un vecino tuvo un problema · Contestá hasta el 22 dic ] → Contestar un problema
 [ Turnos y horarios · Para los comercios que atienden con turno ] → Turnos y horarios
@@ -384,8 +412,11 @@ Vale hasta
 (campo: fecha)
 [ Mandar el presupuesto ]
 [ No puedo hacerlo ]
+Si alguien se arrepiente
+Te llega con un código. Le devolvés la plata vos, desde tu cuenta.
+No vale para lo que se echa a perder ni para lo hecho a medida.
 Qué ves y qué no
-Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha, hasta que el encargo termina.
+Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha y cómo pagarte, hasta que el encargo termina.
 
 (al mandar el presupuesto)
 ✓ Enviado. Si lo acepta, te avisamos acá y esa persona ve tu teléfono.
@@ -454,7 +485,7 @@ No hay encargos acá.
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado
 Resumen | Encargos | Mensajes (acá) | Ofertas | Ficha
 3 mensajes, del más nuevo al más viejo.
 12 dic
@@ -481,15 +512,18 @@ Cuando alguien te escriba desde la ficha, va a aparecer acá.
 
 **Cómo se comporta:**
 
-- Agrupa las ofertas por estado: se ven, en revisión, no aprobadas y borradores.
-- Decir cómo está hoy se guarda con un toque y no pasa por revisión.
+- Agrupa las ofertas por estado: publicadas, en revisión, frenadas y borradores.
+- Con el titular comprobado, lo que se publica se ve en el momento.
+- Un control automático frena lo que tiene un teléfono, un precio fuera de lo común o algo que no se puede vender. Dice el motivo.
+- Decir cómo está hoy se guarda con un toque.
 - Retirar una oferta la saca de la vidriera. El historial queda.
 - Los borradores están solo en este teléfono.
 - «Nueva oferta» pregunta primero qué se quiere ofrecer.
 
 **Aceptación:**
 
-- Una oferta no aprobada muestra el motivo y se puede corregir y mandar otra vez.
+- Al corregir lo que la frenó, la oferta sale en el momento, sin que la mire nadie.
+- Una oferta con un precio fuera de lo común la mira una persona, y se avisa que espera.
 - Una oferta confirmada hoy deja de decir «Sin confirmar» en la vidriera.
 
 **Textos, en orden:**
@@ -498,13 +532,15 @@ Cuando alguien te escriba desde la ficha, va a aparecer acá.
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado
 Resumen | Encargos | Mensajes | Ofertas (acá) | Ficha
 [ Nueva oferta ] → Qué querés ofrecer
 [ Armar mi vidriera ] → Armar mi vidriera
-Lo que mandás pasa por revisión antes de que lo vean los vecinos.
+Lo que publicás se ve en el momento. Un control automático frena lo que tiene un teléfono, un precio raro o algo que no se puede vender.
 Pan casero 1 kg | $ 2.800
-Visible para los vecinos
+Publicada | Promoción hasta el 20 dic
+Antes $ 3.100. La promoción se apaga sola.
+[ Cambiar o apagar la promoción ] → Una promoción
 ¿Cómo está hoy?
 [ Disponible ]
 [ A pedido ]
@@ -512,21 +548,21 @@ Visible para los vecinos
 Lo confirmaste hace 2 días. Tocá una opción si cambió.
 [ Editar ] → Cargar una oferta
 [ Retirar ]
-También visibles
+También publicadas
 [ Budín de naranja · A consultar · A pedido ] → Cargar una oferta
 [ Facturas surtidas · $ 3.200 la docena · Sin confirmar hace 15 días ] → Cargar una oferta
 [ Semitas · $ 1.500 la docena · Disponible ] → Cargar una oferta
 Pan sin sal | $ 3.000
 En revisión
-Todavía no la ven los vecinos.
+El precio es muy distinto al de cosas parecidas. Lo mira una persona antes de que se vea. Si está bien, no tenés que hacer nada.
 [ Retirar ]
 Tarta de calabaza | $ 4.500
-No aprobada
-Motivo: la descripción tenía un teléfono. Sacalo y mandala de nuevo.
-[ Corregir y mandar de nuevo ] → Cargar una oferta
+Frenada
+Motivo: la descripción tenía un teléfono. Sacalo y sale en el momento.
+[ Corregir y publicar ] → Cargar una oferta
 Pan dulce | $ 7.000
 Borrador en este teléfono
-No está enviada. Si cambiás de teléfono, no la vas a ver.
+No está publicada. Si cambiás de teléfono, no la vas a ver.
 [ Seguir ] → Cargar una oferta
 [ Borrar el borrador ]
 
@@ -567,10 +603,11 @@ No está enviada. Si cambiás de teléfono, no la vas a ver.
 **Cómo se comporta:**
 
 - Lo opcional vacío se muestra como «Precio a consultar» o «Sin dato de disponibilidad».
-- El precio se escribe sin signos y al lado se ve cómo queda. Un cero no es «Sin cargo».
-- Al editar se elige o se escribe qué cambió, y queda en el historial.
+- El precio es el final, en pesos y con impuestos. Se escribe sin signos y al lado se ve cómo queda. Un cero no es «Sin cargo».
+- Con el titular comprobado se publica en el momento. Si no, la mira una persona antes.
+- Al editar no hace falta explicar el cambio. El historial anota solo qué cambió y cuándo.
 - La vista previa se actualiza mientras se completa.
-- A la foto se le saca la ubicación antes de subirla y hay que describirla. El botón aparece recién cuando haya dónde guardarlas.
+- Hasta 3 fotos. A cada una se le saca la ubicación antes de guardarla y hay que describirla. El botón aparece recién cuando haya dónde guardarlas.
 
 **Aceptación:**
 
@@ -578,6 +615,7 @@ No está enviada. Si cambiás de teléfono, no la vas a ver.
 - Con «Por encargo» marcado aparece la anticipación.
 - Una foto nunca se publica con su ubicación adentro.
 - El borrador se recupera al volver a entrar.
+- Quién puede publicar en el momento lo decide el servidor, no la pantalla.
 
 **Textos, en orden:**
 
@@ -595,6 +633,7 @@ Rubro
 Precio (opcional)
 (campo)
 Si lo dejás vacío, se va a ver «Precio a consultar».
+El precio final, en pesos y con impuestos.
 [ ] Es sin cargo
 ¿Precio de qué?
 (lista: por kilo / por docena / cada una / por litro / por hora / por clase / por trabajo)
@@ -607,7 +646,7 @@ Si lo dejás vacío, se va a ver «Precio a consultar».
 Qué es
 Qué trae, de qué tamaño es. Sin teléfonos ni direcciones.
 (campo)
-Foto
+Fotos (hasta 3)
 Si no hay foto, se ve un dibujo del rubro.
 [ Agregar una foto ]
 ¿Cómo está hoy?
@@ -625,7 +664,7 @@ Los vecinos lo leen como algo que dice el comercio.
 [ Fechas y temporada (opcional) ]
 Así se va a ver
 Nombre de la oferta · A consultar · Sin dato de disponibilidad
-[ Mandar a revisión ]
+[ Publicar ]
 [ Guardar borrador en este teléfono ]
 [ Cancelar ] → Mi comercio, ofertas
 
@@ -634,9 +673,7 @@ El nombre necesita al menos 3 letras.
 Marcá al menos una forma de conseguirlo.
 Revisá el precio. Escribilo así: 1500 o 1.500,50
 Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
-Si es gratis, marcá «Es sin cargo».
-Contá qué cambiaste, con al menos 10 letras.
-Contá qué se ve en la foto.
+Contá qué se ve en cada foto.
 La fecha «hasta» es anterior a la fecha «desde».
 
 (si el precio no se entiende, al lado del campo)
@@ -648,25 +685,20 @@ Se va a ver: Sin cargo
 (al tocar «Editar una»)
 Editar una oferta
 Se va a ver: $ 2.800
-¿Qué cambiaste?
-[ Actualicé el precio ]
-[ Terminó la temporada ]
-[ Corregí un error ]
-[ Otro ]
-Contalo con tus palabras
-(campo)
-Mínimo 10 letras. Lo puede leer cualquiera.
+No hace falta explicar el cambio. El historial anota qué cambió y cuándo.
+Pan casero 1 kg · $ 2.800 por kilo · Sin dato de disponibilidad
+[ Guardar y publicar ]
 
 (al marcar «Por encargo»)
 ¿Con cuánta anticipación?
 (lista: En el día / Un día / Dos días / Una semana)
 
-(al tocar «Agregar una foto»)
-✓ Le sacamos la ubicación. Que no se vean personas, patentes ni la numeración de una casa.
+(al agregar una foto)
+Foto 1
 Contá qué se ve
 (campo)
-Lo escucha quien usa lector de pantalla.
-[ Sacar la foto ]
+[ Sacar esta foto ]
+✓ Les sacamos la ubicación. Que no se vean personas, patentes ni la numeración de una casa. Lo que contás lo escucha quien usa lector de pantalla.
 
 (al abrir «Fechas y temporada (opcional)»)
 Se ofrece desde
@@ -691,19 +723,31 @@ Si es todo el año, no marques nada.
 (al tocar «Guardar borrador en este teléfono»)
 [ Mis ofertas ] → Mi comercio, ofertas
 ✓ Borrador guardado en este teléfono.
-No está enviado.
+Todavía no la ve nadie más.
 [ Volver a mis ofertas ] → Mi comercio, ofertas
 
-(al escribir un precio, al lado del campo)
-Se va a ver: $ 1.500,50
+(si el titular no está comprobado, en lugar de «Publicar»)
+Todavía no comprobamos que seas titular. La mira una persona antes de que se vea.
+[ Mandar a revisión ]
 
-(si escribe cero en el precio, al lado del campo)
-¿Es gratis? Marcá «Es sin cargo».
+(al publicar, si el control automático la frena por el precio)
+[ Mis ofertas ] → Mi comercio, ofertas
+«{nombre}» espera una revisión
+El precio es muy distinto al de cosas parecidas. Lo mira una persona antes de que se vea. Te avisamos en «Mis ofertas».
+[ Volver a mis ofertas ] → Mi comercio, ofertas
 
-(al mandarla)
+(al mandarla, si el titular no está comprobado)
 [ Mis ofertas ] → Mi comercio, ofertas
 ✓ Listo. «{nombre}» quedó en revisión.
-Todavía no la ven los vecinos. Si no se aprueba, vas a leer el motivo en tus ofertas.
+Cuando comprobemos que sos titular, vas a publicar en el momento.
+[ Volver a mis ofertas ] → Mi comercio, ofertas
+
+(al publicarla o guardar un cambio, con el titular comprobado)
+[ Mis ofertas ] → Mi comercio, ofertas
+✓ «{nombre}» ya se ve
+La ven los vecinos desde ahora. La cambiás o la retirás cuando quieras.
+[ Ver cómo quedó ] → Un producto
+[ Ponerle una promoción ] → Una promoción
 [ Volver a mis ofertas ] → Mi comercio, ofertas
 
 («Así se va a ver», a medida que completa)
@@ -719,7 +763,7 @@ Todavía no la ven los vecinos. Si no se aprueba, vas a leer el motivo en tus of
 **Cómo se comporta:**
 
 - Entran hasta 3 productos, un color de toldo y una frase de 80 letras.
-- La frase pasa por revisión y se saca sola a los 7 días.
+- La frase se ve en el momento, después del control automático, y se saca sola a los 7 días.
 - Solo se pueden elegir ofertas que ya ven los vecinos.
 
 **Aceptación:**
@@ -749,18 +793,18 @@ Color del toldo
 [ Ladrillo ]
 Frase de la semana
 (campo)
-{n} de 80 letras. Se saca sola a los 7 días. Sin precios tachados ni teléfonos.
+{n} de 80 letras. Se saca sola a los 7 días. Sin teléfonos.
 [ Guardar mi vidriera ]
-Esto cambia solo tu ficha. En la vidriera del lugar todos van en orden alfabético.
+Esto cambia solo tu ficha. En la vidriera del lugar el orden lo elige quien busca.
+[ Poner una promoción ] → Una promoción
 [ Ver la ficha como la ven los vecinos ] → La vidriera de un comercio
 
 (si falta algo o hay un error, uno por vez)
 Entran tres. Sacá una para poner otra.
 Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
-Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 (al guardar)
-✓ Guardada. La frase pasa por revisión antes de verse.
+✓ Guardada. Ya la ven los vecinos.
 ```
 
 ### Mi comercio · ficha
@@ -771,16 +815,17 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 **Cómo se comporta:**
 
-- Los cambios se ven enseguida y quedan en el historial con el motivo.
+- Los cambios se ven enseguida. El historial anota solo qué cambió y cuándo.
 - Un dato nuevo de habilitación no reemplaza al anterior hasta comprobarlo.
-- Para recibir encargos, hacer envíos o pasar presupuestos hace falta cargar un teléfono. No sale en la ficha.
+- Para recibir encargos, hacer envíos o mostrar WhatsApp hace falta cargar un teléfono.
+- «Mostrar siempre mi WhatsApp» nunca viene marcado y se saca cuando el comercio quiere.
 - Dejar de ser titular pide confirmación. El comercio sigue publicado.
 
 **Aceptación:**
 
 - Lo que cuenta el comercio nunca se muestra como comprobado.
-- El teléfono no aparece en la ficha pública, en el historial, en los sellos ni en los datos abiertos.
-- Al dejar de ser titular, el teléfono se borra.
+- Sin el permiso de WhatsApp, el teléfono no aparece en la ficha pública. Con permiso o sin él, no aparece en el historial, en los sellos ni en los datos abiertos.
+- Al dejar de ser titular se borran el teléfono y la cuenta para cobrar.
 - Al dejar de ser titular, se pierde el acceso a mensajes y encargos en el momento.
 
 **Textos, en orden:**
@@ -789,7 +834,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 [ Mercado ] → Mercado
 Mi comercio
 Panadería de ejemplo · Centro, Capital
-✓ Titular confirmado
+✓ Titular comprobado
 Resumen | Encargos | Mensajes | Ofertas | Ficha (acá)
 Cómo atiende
 Los vecinos lo leen como algo que cuenta el comercio.
@@ -799,13 +844,18 @@ Venta
 [ ] Recibo encargos
 [ ] Atiendo con turno
 Teléfono para encargos
-No sale en la ficha. Lo ve solo quien tiene un pedido aceptado con vos, hasta que termina.
+Lo ve quien tiene un pedido aceptado con vos, hasta que termina.
 (campo)
+WhatsApp
+[ ] Mostrar siempre mi WhatsApp
+Lo ve cualquiera, en tu ficha y en tus ofertas. Lo sacás cuando quieras y deja de verse en el momento.
 Formas de pago
+[ ] Transferencia
 [ ] Efectivo
 [ ] QR
 [ ] Débito
 [ ] Crédito
+[ Mi cuenta para cobrar ] → Mi cuenta para cobrar
 ¿Puede entrar una silla de ruedas?
 ( ) Sí
 ( ) No
@@ -816,9 +866,7 @@ No escribas nombres, teléfonos ni direcciones.
 Horario
 (campo)
 Ej.: lunes a sábado, 8 a 13 y 17 a 21.
-¿Qué cambiaste?
-(campo)
-Mínimo 10 letras. Queda en el historial.
+No hace falta explicar el cambio. El historial anota qué cambió y cuándo.
 [ Guardar los cambios ]
 Habilitación
 ✓ Comprobada
@@ -830,10 +878,9 @@ Municipal. Fuente: [fuente] · al 2 dic 2026
 [ Dejar de ser titular ]
 
 (si falta algo o hay un error, uno por vez)
-Contá qué cambiaste, con al menos 10 letras.
-Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 Para comprobarla hacen falta los cuatro datos.
-Para recibir encargos o hacer envíos, cargá un teléfono.
+Para recibir encargos, hacer envíos o mostrar tu WhatsApp, cargá un teléfono.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 (al guardar)
 ✓ Guardado. Ya lo ven los vecinos.
@@ -862,7 +909,7 @@ Fecha
 ✓ Ya no sos titular de este comercio.
 [ Ver los comercios ] → La vidriera
 
-(al mandarlo)
+(al mandar un dato de habilitación)
 ✓ Enviado. Hasta que se compruebe, sigue el dato de antes.
 ```
 
@@ -875,19 +922,28 @@ Fecha
 **Cómo se comporta:**
 
 - Sirve para comercios y para lugares públicos. Va del cambio más nuevo al más viejo.
+- Lo que cambia el comercio lleva qué cambió y cuándo, sin un motivo.
+- Lo que decide la moderación lleva siempre su motivo.
 - No se puede borrar ni editar.
 
 **Aceptación:**
 
 - Ningún renglón dice quién hizo el cambio.
-- Los motivos son los que se escribieron al decidir, sin cambios.
+- De la cuenta para cobrar dice que se comprobó o que cambió, nunca el alias ni el número.
+- Los motivos de la moderación son los que se escribieron al decidir, sin cambios.
 
 **Textos, en orden:**
 
 ```text
 [ Panadería de ejemplo ] → La vidriera de un comercio
 Historial de la ficha
-Del cambio más nuevo al más viejo.
+Qué cambió y cuándo. Del cambio más nuevo al más viejo.
+13 dic 2026
+Empezó una promoción
+Pan casero: de $ 3.100 a $ 2.800, hasta el 20 dic.
+12 dic 2026
+Se comprobó la cuenta para cobrar
+Está a nombre de quien vende. El número no se publica acá.
 12 dic 2026
 Se confirmó quién es titular
 El número de expediente coincide con el registro municipal.
@@ -973,7 +1029,7 @@ Si la persona dice que quedó resuelto, te avisamos acá.
 - Un producto abre el formulario de siempre. Comida, trabajo, clase y alquiler tienen el suyo, acá mismo.
 - «Así se va a ver» se arma mientras se completa.
 - Lo que contiene una comida lo dice quien la hace. «Sin TACC» aparece solo cuando está comprobado.
-- Todo pasa por revisión antes de verse.
+- Con el titular comprobado se publica en el momento, con el mismo control automático que las demás ofertas.
 
 **Aceptación:**
 
@@ -1037,7 +1093,7 @@ Sin nombres, teléfonos ni direcciones.
 Así se va a ver
 Tu oferta
 Precio a consultar · Hoy
-[ Mandar a revisión ]
+[ Publicar ]
 [ Elegir otra cosa ]
 
 (al tocar «Un trabajo u oficio»)
@@ -1067,7 +1123,7 @@ Sin nombres, teléfonos ni direcciones.
 Así se va a ver
 Tu oferta
 Pasa presupuesto · sin dato de matrícula
-[ Mandar a revisión ]
+[ Publicar ]
 [ Elegir otra cosa ]
 
 (al tocar «Por hora», después de «Un trabajo u oficio»)
@@ -1112,7 +1168,7 @@ Sin nombres, teléfonos ni direcciones.
 Así se va a ver
 Tu oferta
 Precio a consultar
-[ Mandar a revisión ]
+[ Publicar ]
 [ Elegir otra cosa ]
 
 (al tocar «Un alquiler»)
@@ -1139,7 +1195,7 @@ Días y horarios en que se puede
 Ej.: viernes a domingo, de 9 a 22.
 Seña o garantía (opcional)
 (campo)
-Se arregla y se paga con vos, no en la plataforma.
+Te la pagan directo a vos.
 ¿Es para que alguien se quede a dormir? Eso va aparte, porque se comprueba antes.
 [ Sumar un alojamiento ] → Sumar mi alojamiento
 Contá un poco más (opcional)
@@ -1148,13 +1204,13 @@ Sin nombres, teléfonos ni direcciones.
 Así se va a ver
 Tu oferta
 Precio a consultar
-[ Mandar a revisión ]
+[ Publicar ]
 [ Elegir otra cosa ]
 
-(al mandarla)
+(al publicar, con el titular comprobado)
 [ Mis ofertas ] → Mi comercio, ofertas
-✓ Listo. «{nombre}» quedó en revisión.
-Todavía no lo ve nadie más. Si no se publica, vas a poder leer el motivo.
+✓ «{nombre}» ya se ve
+La ven los vecinos desde ahora. La cambiás o la retirás cuando quieras, sin explicar por qué.
 [ Ir a mis ofertas ] → Mi comercio, ofertas
 [ Ofrecer otra cosa ]
 ```
@@ -1278,7 +1334,7 @@ Dijiste que no
 **Cómo se comporta:**
 
 - Lo ve solo el titular. No compara con otros comercios.
-- Lo que buscaron y no hay se muestra desde 5 personas.
+- Lo que buscaron y no hay se cuenta por lugar y se muestra desde 5 búsquedas. No se guarda quién buscó.
 - Se puede bajar en un archivo.
 
 **Aceptación:**
@@ -1315,7 +1371,7 @@ Salió como decía
 Una persona dijo que no estuvo el día acordado.
 Lo que buscaron y no hay
 Pan sin TACC, en Centro.
-Lo buscaron al menos 5 personas este mes. Si no llega a 5, no se muestra.
+Lo buscaron al menos 5 veces este mes. Si no llega a 5, no se muestra.
 [ Ofrecerlo ] → Qué querés ofrecer
 [ Bajar mis números ]
 Para qué sirve
@@ -1954,9 +2010,404 @@ Volvió bien.
 [ Volver ]
 ```
 
+### Mi cuenta para cobrar
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-cuentacobro)
+
+**Para qué:** cargar la cuenta donde le pagan y cambiarla sin riesgo.
+
+**Cómo se comporta:**
+
+- La plata va directo a esa cuenta. La plataforma no la recibe ni cobra comisión.
+- Se carga un alias o un CBU. El QR y el enlace de pago son opcionales.
+- Se comprueba que la cuenta esté a nombre de quien es titular. Mientras tanto se cobra en efectivo.
+- Cambiarla pide un código que llega al teléfono de la ficha, y avisa al teléfono que ya estaba.
+- La cuenta nueva se muestra a las 24 horas. En ese tiempo no se ve ninguna y se puede frenar el cambio.
+- Se puede dejar de mostrar cuando se quiera. Las ofertas siguen publicadas.
+
+**Aceptación:**
+
+- La cuenta se ve solo dentro de un pedido aceptado. En la ficha dice «Cobra por acá», sin el alias.
+- Una cuenta a nombre de otra persona no se muestra nunca.
+- Se aceptan solo enlaces de una lista de medios de cobro conocidos.
+- Las 24 horas las cuenta el servidor y no se pueden saltear desde el teléfono.
+- El alias y el CBU van en un campo propio, fuera de los sellos, del historial y de los datos abiertos.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+✓ Comprobada el 12 dic
+Cómo la ve quien compra
+Alias | panaderia.ejemplo
+A nombre de | [titular del comercio]
+QR | cargado
+Enlace de pago | sin cargar
+Se ve solo en un pedido que aceptaste. En tu ficha dice «Cobra por acá», sin el alias.
+Enlace de pago
+[ Agregar un enlace ]
+[ Cambiar la cuenta ]
+[ Dejar de cobrar por acá ]
+
+(si falta algo o hay un error, uno por vez)
+Pegá el enlace completo, empieza con https.
+El código tiene 6 números.
+Revisá el alias: de 6 a 20 letras, números, puntos o guiones. El CBU tiene 22 números.
+No conocemos ese medio de cobro. Probá con el alias.
+La cuenta tiene que ser de quien es titular. Marcá la casilla si es así.
+
+(al tocar «Agregar un enlace»)
+Pegá el enlace
+(campo)
+Tiene que ser de un medio de cobro conocido.
+[ Guardar ]
+[ Volver ]
+
+(al tocar «Cambiar la cuenta»)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+Primero, comprobemos que sos vos
+Mandamos un código al teléfono de tu ficha, el que termina en 41.
+Código
+(campo)
+Son 6 números. No se lo digas a nadie: nunca te lo vamos a pedir.
+[ Seguir ]
+[ Mandar otro código ]
+[ Volver ]
+¿Ya no tenés ese teléfono? Entonces hay que comprobar otra vez quién es titular.
+[ Comprobarlo de nuevo ] → Es mi comercio
+
+(al tocar «Mandar otro código»)
+[ ✓ Te mandamos otro ]
+
+(al tocar «Dejar de cobrar por acá»)
+¿Dejamos de mostrar tu cuenta? Los pedidos en marcha se pagan en efectivo.
+[ Sí, dejar de mostrarla ]
+[ Volver ]
+
+(al confirmar)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+No estás cobrando por acá
+Tus ofertas siguen publicadas. Los pedidos se pagan en efectivo.
+[ Cargar una cuenta ]
+[ Ir a Mi comercio ] → Mi comercio
+
+(sin una cuenta cargada)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+Quien te compra te paga directo a esta cuenta. La plataforma no recibe la plata y no cobra comisión.
+Alias o CBU
+(campo)
+De un banco o de una billetera.
+QR (opcional)
+[ Subir el QR ]
+[ ] La cuenta está a nombre de quien es titular del comercio.
+[ Comprobar la cuenta ]
+[ Ahora no ] → Mi comercio
+Si está a nombre de otra persona, no la podemos mostrar.
+
+(al subir el QR)
+✓ QR cargado.
+
+(mientras se comprueba)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+La estamos comprobando
+Cómo va
+- ✓ Cargaste la cuenta · Listo · hoy
+- ● Comprobamos a nombre de quién está · Ahora · tiene que coincidir con el titular
+- ○ Se muestra en tus pedidos · Falta
+Mientras tanto podés cobrar en efectivo.
+[ Dejar todo como estaba ]
+
+(con un cambio de cuenta, durante 24 horas)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+Cambio en espera
+La cuenta nueva se muestra mañana a las 10
+Avisamos al teléfono que ya tenías. Si no fuiste vos, todavía estás a tiempo.
+Cuenta nueva | panaderia.nueva
+Se muestra desde | 15 dic, a las 10
+Hasta entonces no se ve ninguna de las dos, y los pedidos se pagan en efectivo.
+[ No fui yo: frenar el cambio ]
+[ Me arrepentí, dejar la de antes ]
+
+(al tocar «No fui yo: frenar el cambio»)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+Frenamos el cambio
+Tu cuenta de antes sigue siendo la que vale. La nueva no se mostró a nadie.
+Cambiá tu contraseña ahora: alguien pudo entrar a tu cuenta.
+[ Cambiar la contraseña ] → Elegir una contraseña nueva
+[ Volver a mi cuenta para cobrar ]
+
+(si la cuenta no es de quien es titular)
+[ Mi comercio ] → Mi comercio
+Mi cuenta para cobrar
+Panadería de ejemplo
+No la pudimos comprobar
+Por qué
+La cuenta está a nombre de otra persona.
+Tiene que ser de quien es titular del comercio. Si cambió el titular, primero hay que comprobarlo.
+[ Cargar otra cuenta ]
+[ Pedir otra revisión ] → Pedir otra revisión
+
+(al guardar el enlace)
+✓ Guardado. Lo mostramos junto al alias.
+```
+
+### Una promoción
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-promocion)
+
+**Para qué:** poner una promoción con fecha de fin y apagarla.
+
+**Cómo se comporta:**
+
+- Hay dos formas: un precio más bajo, o llevar más y pagar menos.
+- El precio tachado sale solo, del precio que la oferta tuvo de verdad.
+- La fecha de fin es obligatoria. Ese día se apaga sola y el precio vuelve al de antes.
+- El límite es un texto del comercio, no un inventario.
+- Dice que la pone el comercio, con su nombre.
+- Apagarla antes pide confirmación. Quien ya encargó mantiene el precio.
+
+**Aceptación:**
+
+- Sin fecha de fin no se publica.
+- El precio de la promoción es más bajo que el de hoy. Si no, no se publica.
+- No se puede escribir el precio anterior a mano.
+- Un sorteo atado a una compra no se publica.
+- Solo puede ponerla el titular comprobado, y lo comprueba el servidor.
+- Una promoción no cambia el lugar del comercio en ninguna lista. Solo aparece en el filtro de promociones.
+
+**Textos, en orden:**
+
+```text
+[ Mis ofertas ] → Mi comercio, ofertas
+Promociones
+La ponés vos, con tu nombre y con fecha de fin.
+En marcha
+Pan casero | $ 2.800
+Antes $ 3.100 · del 13 al 20 dic · hasta 20 kilos por día
+Se apaga sola el 20 dic. El precio vuelve a $ 3.100.
+[ Apagarla ahora ]
+[ Poner otra promoción ]
+
+(si falta algo o hay un error, uno por vez)
+Poné el precio con la promoción.
+Tiene que ser más bajo que el precio de hoy.
+Poné hasta cuándo dura. Sin fecha de fin no se publica.
+Contá cuántas llevan y cuántas pagan.
+No se puede atar un sorteo a una compra.
+
+(al tocar «Poner otra promoción»)
+[ Mis ofertas ] → Mi comercio, ofertas
+Promociones
+La ponés vos, con tu nombre y con fecha de fin.
+¿De qué oferta?
+(lista: Facturas surtidas / Semitas / Pan casero)
+¿Qué promoción es?
+[ Un precio más bajo ]
+[ Llevás más y pagás menos ]
+Precio de hoy | $ 3.200 la docena
+Precio con la promoción
+(campo)
+El tachado sale solo, del precio que la oferta tuvo de verdad. No se escribe a mano.
+Desde
+(campo: fecha)
+Hasta
+(campo: fecha)
+Hace falta. Ese día se apaga sola.
+¿Hay un límite? (opcional)
+(campo)
+Ej.: hasta 20 docenas por día.
+Así se va a ver
+Facturas surtidas
+Falta el precio
+Falta la fecha de fin · la pone Panadería de ejemplo
+[ Publicar la promoción ]
+[ Volver ]
+No se puede atar un sorteo a una compra.
+
+(al tocar «Apagarla ahora»)
+¿La apagamos? Quien ya encargó mantiene el precio.
+[ Sí, apagarla ]
+[ Volver ]
+
+(al confirmar)
+[ Mis ofertas ] → Mi comercio, ofertas
+Promociones
+La ponés vos, con tu nombre y con fecha de fin.
+No hay promociones en marcha
+El precio de pan casero volvió a $ 3.100.
+[ Poner una promoción ]
+
+(si el titular no está comprobado)
+[ Mis ofertas ] → Mi comercio, ofertas
+Promociones
+La ponés vos, con tu nombre y con fecha de fin.
+Todavía no podés poner promociones
+Primero comprobamos quién es titular del comercio. Así, quien compra sabe de quién es la promoción.
+[ Comprobar que soy titular ] → Es mi comercio
+
+(«Así se va a ver», a medida que completa)
+{precio} la docena
+Antes $ 3.200
+Hasta el {fecha} · {límite} · la pone Panadería de ejemplo
+
+(al publicarla)
+[ Mis ofertas ] → Mi comercio, ofertas
+Promociones
+La ponés vos, con tu nombre y con fecha de fin.
+✓ La promoción ya se ve.
+Hasta el 20 dic · hasta 20 docenas por día · la pone Panadería de ejemplo
+[ Ver mis promociones ]
+[ Ver mi ficha ] → La vidriera de un comercio
+
+(al elegir «Llevás más y pagás menos»)
+¿Cuántas llevan y cuántas pagan?
+Ej.: llevás 3 y pagás 2.
+Llevás 3 y pagás 2
+```
+
+### Dónde entrego
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-zonas)
+
+**Para qué:** decir adónde lleva sus pedidos y cuánto cobra en cada lugar.
+
+**Cómo se comporta:**
+
+- Va de lo más cercano a lo más lejano: el distrito, el resto del departamento, otros departamentos y el resto de la provincia.
+- En cada lugar se elige «No llego», «Gratis» o «Con costo».
+- Abajo se ve cómo lo va a leer quien compra.
+- Entrega el comercio, no la plataforma.
+- Los pedidos ya aceptados mantienen el precio que tenían.
+
+**Aceptación:**
+
+- El costo aparece en el producto, la ficha y la lista antes de pedir.
+- Con «Con costo» y sin precio no se puede guardar.
+- No llegar a un lugar no esconde al comercio en ese lugar.
+- Solo puede cambiarlo el titular comprobado.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Dónde entrego
+Elegí los lugares y cuánto cobrás en cada uno. Quien compra lo ve antes de pedir.
+¿Llevás lo que vendés?
+[ Sí, llevo ]
+[ No, pasan a buscarlo ]
+Centro | tu distrito
+[ No llego ]
+[ Gratis ]
+[ Con costo ]
+¿Cuánto cobrás?
+(campo)
+El resto de Capital | tu departamento
+[ No llego ]
+[ Gratis ]
+[ Con costo ]
+¿Cuánto cobrás?
+(campo)
+Rivadavia | departamento
+[ No llego ]
+[ Gratis ]
+[ Con costo ]
+¿Cuánto cobrás?
+(campo)
+El resto de San Juan | los demás departamentos
+[ No llego ]
+[ Gratis ]
+[ Con costo ]
+Sumar otro lugar
+[ + Rawson ]
+[ + Santa Lucía ]
+[ + Chimbas ]
+[ + Pocito ]
+Así lo ve quien compra
+Centro: te lo lleva por $ 800
+El resto de Capital: te lo lleva por $ 1.500
+Rivadavia: te lo lleva por $ 2.200
+El resto de San Juan: no llega
+[ Guardar ]
+[ Ahora no ] → Mi comercio
+La entrega la hacés vos, no la plataforma. Los pedidos que ya aceptaste mantienen el precio que tenían.
+
+(si falta algo o hay un error, uno por vez)
+Poné cuánto cobrás en Rawson, o elegí «Gratis».
+
+(al guardar)
+[ Mi comercio ] → Mi comercio
+Dónde entrego
+Elegí los lugares y cuánto cobrás en cada uno. Quien compra lo ve antes de pedir.
+✓ Listo. Ya se ve en tus ofertas.
+Centro: te lo lleva por $ 800
+El resto de Capital: te lo lleva por $ 1.500
+Rivadavia: te lo lleva por $ 2.200
+El resto de San Juan: no llega
+[ Cambiar algo ]
+[ Ver mi ficha ] → La vidriera de un comercio
+
+(al tocar «No, pasan a buscarlo»)
+[ Mi comercio ] → Mi comercio
+Dónde entrego
+Elegí los lugares y cuánto cobrás en cada uno. Quien compra lo ve antes de pedir.
+¿Llevás lo que vendés?
+[ Sí, llevo ]
+[ No, pasan a buscarlo ]
+En tus ofertas va a decir «No lleva: pasás a buscarlo».
+Igual te encuentran desde cualquier lugar.
+[ Guardar ]
+[ Ahora no ] → Mi comercio
+La entrega la hacés vos, no la plataforma. Los pedidos que ya aceptaste mantienen el precio que tenían.
+
+(al tocar «No llego», en un lugar)
+Centro: no llega
+
+(al tocar «Gratis», en un lugar)
+Centro: te lo lleva gratis
+
+(al tocar «Con costo», hasta poner el precio)
+¿Cuánto cobrás?
+(campo)
+El resto de San Juan: falta el precio
+
+(al sumar un lugar, por ejemplo Rawson)
+Rawson | departamento
+¿Cuánto cobrás?
+(campo)
+[ No llego ]
+[ Gratis ]
+[ Con costo ]
+Rawson: falta el precio
+
+(al guardar, si pasan a buscarlo)
+✓ Listo. Ya se ve en tus ofertas.
+No lleva: pasás a buscarlo
+[ Cambiar algo ]
+[ Ver mi ficha ] → La vidriera de un comercio
+```
+
 ## 3. Qué falta antes de programarlas
 
-- Guardar el teléfono del comercio y mostrarlo solo con el pedido aceptado: ver `FICHAS_PANTALLAS_MERCADO.md` §1 y §3.
+- Guardar el teléfono del comercio y mostrarlo con el pedido aceptado, o siempre si el comercio lo elige: ver `FICHAS_PANTALLAS_MERCADO.md` §1 y §3.
+- Que el servidor distinga quién carga una oferta. Hoy alcanza con tener una cuenta. La del titular comprobado tiene que salir en el momento y la de otra persona, esperar.
+- El control automático: qué no se puede vender y desde cuánto un precio es fuera de lo común.
+- La cuenta para cobrar: guardarla aparte, comprobar a nombre de quién está, el código, la espera de 24 horas y el freno. Falta decidir con qué medio se comprueba el nombre.
+- La lista de medios de cobro conocidos.
+- Quién comprueba titulares en cada lugar (ADR-095 §8).
 - D-AR-12: hoy el servidor acepta comercios solo en Capital, Caucete e Iglesia. El dibujo sirve para los 19 departamentos.
 - **Un cambio respecto de hoy.** El servidor deja leer los mensajes apenas alguien reclama un comercio, antes de comprobarlo. Así lo ratificó la DH el 7-nov-2026 (#427). Esta ficha pide esperar a que se confirme, para que nadie lea mensajes ajenos con un reclamo falso.
 - Las rutas del servidor para contestar encargos y presupuestos, para la lista de comercios de una persona, para el toldo, la frase y los productos elegidos, y para decir cómo está hoy cada oferta.
@@ -1965,5 +2416,5 @@ Volvió bien.
 - Que quien se ofreció para un pedido de una institución pueda leer sus propias propuestas y retirarlas. Hoy el servidor las recibe (`/api/mercado/anclas`) y no se las devuelve.
 - Comprobar, con fuente y fecha, qué pide cada oficina, cuánto sale y dónde queda. Hasta entonces «Ponerme en regla» nombra el trámite y la oficina, sin costos, plazos ni direcciones.
 - Definir quién comprueba una matrícula y el «Sin TACC».
-- Que el servidor no guarde el número de CUIT ni el de expediente en sus registros.
-- Guardar fotos y sacarles la ubicación (D-MK-7). Hasta entonces no aparece el botón de la foto.
+- Que el servidor guarde el CUIT completo para mostrarlo a quien compró al aceptarse el pedido (D-MA-8, DH 23-dic-2026, noche) y siga sin guardar el número de expediente.
+- Guardar fotos y sacarles la ubicación (D-MA-7). Hasta entonces no aparece el botón de la foto.
