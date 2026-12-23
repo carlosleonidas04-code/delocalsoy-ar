@@ -1,0 +1,155 @@
+/* WP-2.5 (ficha §8): pantalla Mapa. Se descarga con ella. Colores del tema. */
+.marco-mapa__marco--pantalla { height: 360px; }
+
+@media (max-width: 480px) {
+  .card.pantalla-mapa,
+  .card.dos-lugares,
+  .card#itinerario-nodo { padding: 16px; }
+}
+.pantalla-mapa h3,
+.dos-lugares h3 {
+  margin: 0;
+  font: 600 1.25rem/1.2 var(--font-display);
+  color: var(--color-text-primary);
+}
+.pantalla-mapa h3:focus { outline: none; }
+.pantalla-mapa p,
+.dos-lugares p,
+#itinerario-nodo p { margin: 0.5rem 0; line-height: 1.45; }
+.pantalla-mapa ul,
+.dos-lugares ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mapa-nota,
+.pantalla-mapa .mapa-nota,
+.dos-lugares .mapa-nota {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+.mapa-boton {
+  box-sizing: border-box;
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 600 0.9375rem/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.mapa-boton:disabled { opacity: 0.5; cursor: default; }
+.mapa-boton[aria-pressed='true'] {
+  border-color: var(--color-accion);
+  background: var(--color-accion);
+  color: var(--color-bg-surface);
+}
+.mapa-botones { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Las marcas van sobre un mapa claro en los dos temas: sus colores no cambian. */
+.marca { display: block; fill: #0d3b66; stroke: #ffffff; stroke-width: 2; }
+.marca--problems { fill: #a3280c; }
+.marca--public_space { fill: #17683a; }
+.marca--corredores { fill: #6b2fa0; }
+.marca-caja { flex: none; display: inline-flex; }
+.marca-mapa { display: flex; align-items: center; justify-content: center; }
+.marca-mapa--elegida .marca { fill: #0d0b08; stroke: #ffc72c; stroke-width: 3; transform: scale(1.3); }
+.marca-cuantas {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #0d0b08;
+  color: #ffffff;
+  font: 700 12px/18px var(--font-sans);
+  text-align: center;
+}
+
+.mapa-tarjeta {
+  margin-top: 0.75rem;
+  padding: 12px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-elevated);
+}
+.mapa-tarjeta ul { max-height: 260px; overflow-y: auto; }
+.mapa-tarjeta li,
+.dos-lugares__lugar li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.que-ver,
+.lista-lugares { margin-top: 1.5rem; }
+.que-ver li { border-bottom: 1px solid var(--color-border-default); padding-bottom: 8px; }
+.que-ver label {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.que-ver input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--color-accion); }
+.que-ver__nombre { flex: 1; font-weight: 600; }
+.que-ver__cuantos { flex: none; font-variant-numeric: tabular-nums; }
+.que-ver li .mapa-nota { margin: 0; }
+
+.lista-lugares__fila {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 1rem/1.3 var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+button.lista-lugares__fila { cursor: pointer; }
+.lista-lugares__fila span { font-size: 0.875rem; color: var(--color-text-secondary); }
+
+.dos-lugares > summary,
+.mapa-audita > summary {
+  min-height: var(--touch-target-min);
+  align-content: center;
+  cursor: pointer;
+}
+.dos-lugares > summary h2 { display: inline; }
+.dos-lugares__que { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dos-lugares__par { display: grid; gap: 24px; margin-top: 1.5rem; }
+@media (min-width: 760px) {
+  .dos-lugares__par { grid-template-columns: 1fr 1fr; }
+}
+.dos-lugares__lugar { min-width: 0; }
+.dos-lugares__lugar label { display: block; margin-bottom: 6px; font-weight: 600; }
+.dos-lugares__lugar select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  font: 400 1rem/1.2 var(--font-sans);
+}
+.mapa-audita { margin-top: 1rem; font-size: 0.875rem; color: var(--color-text-secondary); overflow-wrap: anywhere; }

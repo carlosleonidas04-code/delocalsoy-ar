@@ -11,20 +11,17 @@
  * de mapas no viaja en la primera carga. Leaflet y no MapLibre: medido en
  * EVIDENCIA (WP-2.5 pide elegir con una medición).
  */
-import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
-import { divIcon, map as crearMapa, marker, tileLayer, type LatLng, type Map as Mapa, type Marker } from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { divIcon, marker, type LatLng, type Map as Mapa, type Marker } from 'leaflet';
 import './MapaPunto.css';
-import { MAPA_BASE, centroDepartamento } from '../../lib/mapaBase';
-import { SAN_JUAN, enSanJuan, leerPunto } from '../../lib/puntoMapa';
+import { centroDepartamento } from '../../lib/mapaBase';
+import { enSanJuan, leerPunto } from '../../lib/puntoMapa';
+import { LIMITES, MarcoMapa, crearMapaBase } from '../mapa/MarcoMapa';
 
 /** Acercamiento con que abre: el pueblo entero, el barrio elegido o la cuadra del punto. */
 const ZOOM_DEPARTAMENTO = 14;
 const ZOOM_LUGAR = 15;
 const ZOOM_PUNTO = 16;
-/** Sin una sola imagen del mapa en este tiempo, se ofrece otro camino. */
-const MS_SIN_MAPA = 12_000;
-const MS_AVISO_GESTO = 3_000;
 
 /** Cuánto mueve el punto cada flecha, en píxeles del mapa. */
 const PASO_FLECHA: Record<string, readonly [number, number]> = {
@@ -40,11 +37,6 @@ const ICONO = divIcon({
   iconSize: [44, 44],
   iconAnchor: [22, 42],
 });
-
-const LIMITES: [[number, number], [number, number]] = [
-  [SAN_JUAN.sur, SAN_JUAN.oeste],
-  [SAN_JUAN.norte, SAN_JUAN.este],
-];
 
 export interface PropsMapaPunto {
   /** Clave del departamento elegido en el paso 1: ahí abre el mapa. */
@@ -69,8 +61,6 @@ export function MapaPunto(props: PropsMapaPunto) {
   actual.current = props;
   const [creado, setCreado] = useState(false);
   const [conImagen, setConImagen] = useState(false);
-  const [avisoGesto, setAvisoGesto] = useState(false);
-  const relojGesto = useRef(0);
 
   const poner = (punto: { lat: number; lng: number }) => {
     if (pin.current !== null) {
@@ -89,59 +79,29 @@ export function MapaPunto(props: PropsMapaPunto) {
 
   useEffect(() => {
     let vivo = true;
-    let reloj = 0;
+    let sacar = () => {};
     void (async () => {
       const punto = leerPunto(actual.current.lat, actual.current.lng);
       const conPunto = punto !== null && enSanJuan(punto);
       const centro = conPunto ? punto : actual.current.centro ?? (await centroDepartamento(departamento));
       if (!vivo || caja.current === null) return;
-      const tactil = window.matchMedia('(pointer: coarse)').matches;
-      const conMovimiento = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const m = crearMapa(caja.current, {
-        attributionControl: false,
-        zoomControl: false,
-        keyboard: false,
-        scrollWheelZoom: false,
-        boxZoom: false,
-        dragging: !tactil,
-        minZoom: MAPA_BASE.zoomMinimo,
-        maxZoom: MAPA_BASE.zoomMaximo,
-        maxBounds: LIMITES,
-        maxBoundsViscosity: 1,
-        zoomAnimation: conMovimiento,
-        fadeAnimation: conMovimiento,
-        markerZoomAnimation: conMovimiento,
-      });
-      if (centro === null) m.fitBounds(LIMITES);
-      else m.setView(centro, conPunto ? ZOOM_PUNTO : actual.current.centro ? ZOOM_LUGAR : ZOOM_DEPARTAMENTO);
-      m.on('click', (e) => elegir(e.latlng));
-
-      let hayImagen = false;
-      const caer = () => {
-        if (!hayImagen) actual.current.alCaer();
-      };
-      tileLayer(MAPA_BASE.teselas, { minZoom: MAPA_BASE.zoomMinimo, maxZoom: MAPA_BASE.zoomMaximo })
-        .on('tileload', () => {
-          hayImagen = true;
-          setConImagen(true);
-        })
-        .on('load', caer)
-        .addTo(m);
-      reloj = window.setTimeout(caer, MS_SIN_MAPA);
-      mapa.current = m;
+      const base = crearMapaBase(
+        caja.current,
+        (m) => {
+          if (centro === null) m.fitBounds(LIMITES);
+          else m.setView(centro, conPunto ? ZOOM_PUNTO : actual.current.centro ? ZOOM_LUGAR : ZOOM_DEPARTAMENTO);
+        },
+        { alVerse: () => setConImagen(true), alCaer: () => actual.current.alCaer() },
+      );
+      base.mapa.on('click', (e) => elegir(e.latlng));
+      sacar = base.sacar;
+      mapa.current = base.mapa;
       setCreado(true);
     })();
     return () => {
       vivo = false;
-      window.clearTimeout(reloj);
-      window.clearTimeout(relojGesto.current);
+      sacar();
       pin.current = null;
-      if (mapa.current !== null) {
-        /* Al salir del paso con un acercamiento a medio hacer, Leaflet 1.9 lo
-           termina después, sobre un mapa que ya no está, y da error. */
-        (mapa.current as Mapa & { _animatingZoom?: boolean })._animatingZoom = false;
-        mapa.current.remove();
-      }
       mapa.current = null;
     };
     // El departamento se elige en el paso 1: acá no cambia.
@@ -189,46 +149,15 @@ export function MapaPunto(props: PropsMapaPunto) {
     e.preventDefault();
   };
 
-  const alTocar = (e: TouchEvent) => {
-    if (e.touches.length !== 1 || (e.target as Element).closest('.mapa-punto__pin') !== null) return;
-    setAvisoGesto(true);
-    window.clearTimeout(relojGesto.current);
-    relojGesto.current = window.setTimeout(() => setAvisoGesto(false), MS_AVISO_GESTO);
-  };
-
   return (
-    <div className="mapa-punto">
-      <div className="mapa-punto__marco">
-        <div
-          ref={caja}
-          className="mapa-punto__lienzo"
-          role="application"
-          tabIndex={0}
-          aria-label="Mapa para elegir el punto"
-          aria-describedby="mapa-punto-teclado"
-          onKeyDown={alTeclear}
-          onTouchMove={alTocar}
-        />
-        <p id="mapa-punto-teclado" className="mapa-punto__aviso mapa-punto__aviso--teclado">
-          Las flechas mueven el punto. Con + y − se acerca o se aleja el mapa.
-        </p>
-        {avisoGesto && (
-          <p className="mapa-punto__aviso" role="status">Usá dos dedos para mover el mapa.</p>
-        )}
-        {!conImagen && (
-          <p className="mapa-punto__cargando" role="status">Cargando el mapa…</p>
-        )}
-        <div className="mapa-punto__zoom">
-          <button type="button" aria-label="Acercar" onClick={() => acercar(1)}>+</button>
-          <button type="button" aria-label="Alejar" onClick={() => acercar(-1)}>−</button>
-        </div>
-      </div>
-      <p className="mapa-punto__fuente">
-        Mapa de fondo: Argenmap, del{' '}
-        <a href={MAPA_BASE.fuentes[0].url} target="_blank" rel="noopener noreferrer">{MAPA_BASE.fuentes[0].nombre}</a>
-        , con datos de{' '}
-        <a href={MAPA_BASE.fuentes[1].url} target="_blank" rel="noopener noreferrer">{MAPA_BASE.fuentes[1].nombre}</a>.
-      </p>
-    </div>
+    <MarcoMapa
+      caja={caja}
+      nombre="Mapa para elegir el punto"
+      ayudaTeclado="Las flechas mueven el punto. Con + y − se acerca o se aleja el mapa."
+      alTeclear={alTeclear}
+      acercar={acercar}
+      cargando={!conImagen}
+      arrastrable=".mapa-punto__pin"
+    />
   );
 }

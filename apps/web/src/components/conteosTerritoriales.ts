@@ -1,4 +1,4 @@
-import { classifySpatialGeometryLayer, type MapGeometryLayerKey } from './TerritoriosMap';
+import { classifySpatialGeometryLayer, type MapGeometryLayerKey } from '../lib/capasMapa';
 import type { SpatialGeometryRecord } from '../data/federatedModel';
 
 /**

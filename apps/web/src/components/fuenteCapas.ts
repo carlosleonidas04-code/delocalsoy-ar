@@ -10,7 +10,7 @@ import {
   classifySpatialGeometryLayer,
   MAP_GEOMETRY_LAYER_GROUPS,
   type MapGeometryLayerKey,
-} from './TerritoriosMap';
+} from '../lib/capasMapa';
 import type { ConteoPorCapa, EstadoConteo } from './conteosTerritoriales';
 import type { SpatialGeometryRecord } from '../data/federatedModel';
 

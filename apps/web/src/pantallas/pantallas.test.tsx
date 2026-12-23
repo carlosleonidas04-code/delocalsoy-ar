@@ -17,6 +17,9 @@ import { DestinoActivo } from './DestinoActivo';
 import { DetalleNodoDiferido } from './DetalleNodoDiferido';
 import { pantallaDiferida, reiniciarFallidas } from './diferida';
 
+// Leaflet necesita un navegador: acá alcanza con saber que la pantalla lo pide aparte.
+vi.mock('../components/mapa/MapaLugares', () => ({ default: () => null }));
+
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Todo lo que se descarga junto con `entrada`: sigue los import fijos, no los import(). */
@@ -77,7 +80,6 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
       'components/Esperando.tsx',
       'components/FallaEnPalabras.tsx',
       'components/FranjaTerritorial.tsx',
-      'components/GmpQuotaBanner.tsx',
       'components/MigasTerritoriales.tsx',
       'components/NavDestinos.tsx',
       'components/PieProducto.tsx',
@@ -106,6 +108,11 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
     for (const pantalla of pantallas) {
       expect([...cierreEstatico(pantalla)].filter((p) => p.includes('nodosSubnodosCatalog')), pantalla).toEqual([]);
     }
+  });
+
+  it('WP-2.5: el Mapa abre aunque la biblioteca de mapas no baje', () => {
+    const conMapa = [...cierreEstatico('pantallas/PantallaMapa.tsx')].filter((p) => /MapaLugares|MarcoMapa/.test(p));
+    expect(conMapa).toEqual([]);
   });
 
   it('las pantallas van sin modulepreload: Safari no olvida uno fallido y «Reintentar» no andaría', () => {
