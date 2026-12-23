@@ -186,3 +186,58 @@ describe.skipIf(!dbUp)('GET /api/sellos/tipos — cobertura por type (AR4, #403)
     }
   });
 });
+
+// Capa 1 (decisión DH 23-dic-2026, auditoría del #1125): el libro público
+// sanea el rastro de persona de la LECTURA — el payload que viaja no lleva
+// ninguna clave *_hash ni las exactas (usuario_id, huella…), y declara los
+// NOMBRES de las ocultas. El sello en la base queda COMPLETO (ADR-032:
+// append-only, inmutable): solo la respuesta se sana. El evento se siembra
+// DIRECTO en events_raw (hash fijo → idempotente entre runs): el saneo de
+// lectura tiene que aguantar lo que sea que ya viva en el libro.
+const RASTRO_TYPE = 'test.sellos.ar4-rastro';
+const SEUDONIMO_A = 'a'.repeat(32);
+const SEUDONIMO_B = 'b'.repeat(32);
+
+describe.skipIf(!dbUp)('GET /api/sellos — capa 1: sin rastro de persona en la lectura pública', () => {
+  beforeAll(async () => {
+    try {
+      await prisma.events_raw.create({
+        data: {
+          type: RASTRO_TYPE,
+          payload: {
+            nodo_key: 'capital',
+            suite: 'ar4-sellos',
+            estado: 'publica',
+            titular_hash: SEUDONIMO_A,
+            created_by_hash: SEUDONIMO_B,
+          },
+          hash: 'capa1-rastro-fijo-ev294',
+          occurred_at: new Date('2026-12-23T12:00:00.000Z'),
+        },
+      });
+    } catch {
+      // P2002: el hash fijo ya existe de un run anterior — idempotente.
+    }
+  });
+
+  it('el payload publicado no lleva ninguna clave de rastro y declara campos_ocultos', async () => {
+    const r = await getSellos('?type=' + encodeURIComponent(RASTRO_TYPE));
+    expect(r.status).toBe(200);
+    expect(r.body.data).toHaveLength(1);
+    const sello = r.body.data[0];
+    expect(sello.payload).toEqual({ nodo_key: 'capital', suite: 'ar4-sellos', estado: 'publica' });
+    expect(sello.campos_ocultos).toEqual(['created_by_hash', 'titular_hash']);
+    // los seudónimos jamás viajan en la respuesta (sin eco, ADR-027)
+    expect(r.texto).not.toContain(SEUDONIMO_A);
+    expect(r.texto).not.toContain(SEUDONIMO_B);
+  });
+
+  it('los sellos limpios se publican idénticos y con campos_ocultos vacío', async () => {
+    const r = await getSellos('?type=' + encodeURIComponent('test.sellos.ar4-a'));
+    expect(r.status).toBe(200);
+    expect(r.body.data).toHaveLength(1);
+    expect(r.body.data[0].payload.nodo_key).toBe('iglesia');
+    expect(r.body.data[0].payload.suite).toBe('ar4-sellos');
+    expect(r.body.data[0].campos_ocultos).toEqual([]);
+  });
+});
