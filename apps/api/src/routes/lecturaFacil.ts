@@ -1,12 +1,15 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { AdaptacionLecturaFacilSchema, EvaluacionAntiadversarialSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15). Si dos pedidos iguales
+// llegan juntos, el segundo recibe el mismo 409 que si llegara después.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M8-S5 (#527, épica #459): lectura fácil +
@@ -33,23 +36,6 @@ import { auditarPrivacidad } from '../lib/kanon.js';
 
 const router: Router = Router();
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
     return schema.parse(req.body ?? {});
@@ -73,22 +59,33 @@ router.post('/adaptaciones', requireJwt, async (req: Request, res: Response) => 
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.lectura_facil|' + parsed.nodo_key + '|' + parsed.contenido_ref).digest('hex');
+    const hash = hashContenido('social.lectura_facil|' + parsed.nodo_key + '|' + parsed.contenido_ref);
     const existente = await prisma.adaptaciones_lectura_facil.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una adaptación a lectura fácil para este contenido en el nodo (idempotencia)' });
       return;
     }
-    const fila = await prisma.adaptaciones_lectura_facil.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        contenido_ref: parsed.contenido_ref,
-        texto_facil: parsed.texto_facil,
-        publicada_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.adaptaciones_lectura_facil.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            contenido_ref: parsed.contenido_ref,
+            texto_facil: parsed.texto_facil,
+            publicada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'lectura_facil.adaptacion_publicada',
+        payload: { adaptacion_id: fila.id, nodo_key: fila.nodo_key },
+      }),
     });
-    await sellar('lectura_facil.adaptacion_publicada', { adaptacion_id: fila.id, nodo_key: fila.nodo_key });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una adaptación a lectura fácil para este contenido en el nodo (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { adaptacion_id: fila.id } });
   } catch (error) {
     throw error;
@@ -106,24 +103,35 @@ router.post('/evaluaciones', requireJwt, async (req: Request, res: Response) => 
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.evaluacion_antiadversarial|' + parsed.periodo + '|' + parsed.modulo).digest('hex');
+    const hash = hashContenido('social.evaluacion_antiadversarial|' + parsed.periodo + '|' + parsed.modulo);
     const existente = await prisma.evaluaciones_antiadversariales.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una evaluación anti-adversarial para este periodo y módulo (una por semestre, ADR-081)' });
       return;
     }
-    const fila = await prisma.evaluaciones_antiadversariales.create({
-      data: {
-        periodo: parsed.periodo,
-        modulo: parsed.modulo,
-        riesgos: parsed.riesgos as object,
-        monitoreo_5953d: parsed.monitoreo_5953d,
-        nota: parsed.nota,
-        evaluada_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.evaluaciones_antiadversariales.create({
+          data: {
+            periodo: parsed.periodo,
+            modulo: parsed.modulo,
+            riesgos: parsed.riesgos as object,
+            monitoreo_5953d: parsed.monitoreo_5953d,
+            nota: parsed.nota,
+            evaluada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'lectura_facil.evaluacion_antiadversarial',
+        payload: { evaluacion_id: fila.id, periodo: fila.periodo, modulo: fila.modulo },
+      }),
     });
-    await sellar('lectura_facil.evaluacion_antiadversarial', { evaluacion_id: fila.id, periodo: fila.periodo, modulo: fila.modulo });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una evaluación anti-adversarial para este periodo y módulo (una por semestre, ADR-081)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { evaluacion_id: fila.id, alto_riesgo_eu_ai_act: false } });
   } catch (error) {
     throw error;

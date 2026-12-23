@@ -12,6 +12,15 @@ const SEP_PUNTO = '[\\s.\\u2010-\\u2015-]';
 // Un número pegado a una letra, un punto, una coma o un guion es parte de otra cosa.
 const INICIO = '(?<![\\w.,\\u2010-\\u2015-])';
 const FIN = '(?!\\w)';
+// Lo que vuelve seguro que «425-1234» no es un fijo: el nombre de un trámite, un
+// lote o una ruta justo antes, o una medida justo después. El texto llega como
+// JSON, así que un renglón nuevo se ve como «\n» pegado a la palabra.
+const NO_ES_FIJO_ANTES =
+  '(?<!(?:(?<![\\wáéíóúüñ])|(?<=\\\\[nrt]))' +
+  '(?:expediente|expte|exp|padr[oó]n|resoluci[oó]n|ordenanza|decreto|ley|nota|lote|parcela|(?:ruta|rn|rp)(?:\\s+(?:nacional|provincial))?|km|kil[oó]metro)' +
+  '\\.?\\s*(?:(?:n[°º]|n(?:ro|[uú]mero)?|#)\\.?\\s*)?)';
+const NO_ES_FIJO_DESPUES =
+  '(?!\\s*(?:metros?|mts?|kil[oó]metros?|km|hect[aá]reas?|litros?|kilos?|kg|pesos)(?![\\wáéíóúüñ]))';
 
 const PII_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'CUIT/CUIL', regex: /\b\d{2}-\d{8}-\d\b/ },
@@ -38,7 +47,14 @@ const PII_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'teléfono AR', regex: new RegExp(INICIO + '15' + SEP_PUNTO + '?[4-6]\\d{2}' + SEP_PUNTO + '\\d{4}' + FIN) },
   // Fijo sin característica: «421-3456». Si las cuatro cifras del final son un
   // año se deja pasar («Ordenanza 425-2026»): no hay forma de distinguirlos.
-  { name: 'teléfono AR', regex: new RegExp(INICIO + '4[2-9]\\d' + SEP + '(?!(?:19|20)\\d{2}' + FIN + ')\\d{4}' + FIN) },
+  // Tampoco se mira si el texto dice qué es: «expediente 425-1234», «436 1500 metros».
+  {
+    name: 'teléfono AR',
+    regex: new RegExp(
+      INICIO + NO_ES_FIJO_ANTES + '4[2-9]\\d' + SEP + '(?!(?:19|20)\\d{2}' + FIN + ')\\d{4}' + FIN + NO_ES_FIJO_DESPUES,
+      'i',
+    ),
+  },
 ];
 
 /**

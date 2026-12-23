@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   CapacidadAsistenteAltaSchema,
   CapacidadEstadoCambioSchema,
@@ -12,6 +10,11 @@ import {
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15). Si dos pedidos iguales
+// llegan juntos, el segundo recibe el mismo 409 que si llegara después.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M8-S1 (#523, épica #459): dominio asistente —
@@ -36,23 +39,6 @@ import { auditarPrivacidad } from '../lib/kanon.js';
 
 const router: Router = Router();
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
     return schema.parse(req.body ?? {});
@@ -76,23 +62,34 @@ router.post('/capacidades', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.capacidad|' + parsed.nodo_key + '|' + parsed.modulo_capacidad + '|' + parsed.mandato_asambleario.resolucion_numero).digest('hex');
+    const hash = hashContenido('social.capacidad|' + parsed.nodo_key + '|' + parsed.modulo_capacidad + '|' + parsed.mandato_asambleario.resolucion_numero);
     const existente = await prisma.capacidades_asistente.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una capacidad de este módulo con este mandato en el nodo (idempotencia)' });
       return;
     }
-    const fila = await prisma.capacidades_asistente.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        modulo_capacidad: parsed.modulo_capacidad,
-        descripcion: parsed.descripcion,
-        mandato_resolucion: parsed.mandato_asambleario.resolucion_numero,
-        registrada_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.capacidades_asistente.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            modulo_capacidad: parsed.modulo_capacidad,
+            descripcion: parsed.descripcion,
+            mandato_resolucion: parsed.mandato_asambleario.resolucion_numero,
+            registrada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'asistente.capacidad_registrada',
+        payload: { capacidad_id: fila.id, nodo_key: fila.nodo_key, modulo: fila.modulo_capacidad },
+      }),
     });
-    await sellar('asistente.capacidad_registrada', { capacidad_id: fila.id, nodo_key: fila.nodo_key, modulo: fila.modulo_capacidad });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una capacidad de este módulo con este mandato en el nodo (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { capacidad_id: fila.id, estado: fila.estado } });
   } catch (error) {
     throw error;
@@ -125,15 +122,24 @@ router.patch('/capacidades/:id/estado', requireJwt, async (req: Request, res: Re
       res.status(400).json({ success: false, error: 'motivo rechazado: contiene datos personales identificables (' + pii + ')' });
       return;
     }
-    const fila = await prisma.capacidades_asistente.update({
-      where: { id },
-      data: {
-        estado: parsed.estado,
-        motivo_estado: parsed.estado === 'pausada' ? (parsed.motivo ?? null) : null,
-        mandato_resolucion: parsed.estado === 'activa' ? (parsed.mandato_asambleario?.resolucion_numero ?? capacidad.mandato_resolucion) : capacidad.mandato_resolucion,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.capacidades_asistente.update({
+          where: { id },
+          data: {
+            estado: parsed.estado,
+            motivo_estado: parsed.estado === 'pausada' ? (parsed.motivo ?? null) : null,
+            mandato_resolucion: parsed.estado === 'activa' ? (parsed.mandato_asambleario?.resolucion_numero ?? capacidad.mandato_resolucion) : capacidad.mandato_resolucion,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'asistente.capacidad_estado',
+        payload: { capacidad_id: id, estado: fila.estado },
+      }),
     });
-    await sellar('asistente.capacidad_estado', { capacidad_id: id, estado: fila.estado });
+    // Sin hash propio: un P2002 acá es un error de base, no un reintento.
+    if (r.estado === 'duplicado') throw new Error('P2002 inesperado al cambiar el estado de la capacidad');
+    const fila = r.fila;
     res.status(200).json({ success: true, data: { capacidad_id: id, estado: fila.estado, motivo_visible: fila.motivo_estado } });
   } catch (error) {
     throw error;
@@ -157,30 +163,43 @@ router.post('/capacidades/:id/evaluaciones', requireJwt, async (req: Request, re
       return;
     }
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.evaluacion|' + id + '|' + parsed.periodo).digest('hex');
+    const hash = hashContenido('social.evaluacion|' + id + '|' + parsed.periodo);
     const existente = await prisma.evaluaciones_capacidad.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una evaluación para este periodo (una por semestre, ADR-081)' });
       return;
     }
-    const fila = await prisma.evaluaciones_capacidad.create({
-      data: {
-        capacidad_id: id,
-        periodo: parsed.periodo,
-        aumenta_acogida: parsed.aumenta_acogida,
-        nota: parsed.nota,
-        evaluada_por_hash: seudonimo(session.id),
-        hash,
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.evaluaciones_capacidad.create({
+          data: {
+            capacidad_id: id,
+            periodo: parsed.periodo,
+            aumenta_acogida: parsed.aumenta_acogida,
+            nota: parsed.nota,
+            evaluada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        // Pregunta rectora (ADR-081): si NO acoge, se pausa — server-side, con motivo visible
+        if (parsed.aumenta_acogida === false) {
+          await tx.capacidades_asistente.update({
+            where: { id },
+            data: { estado: 'pausada', motivo_estado: 'Evaluación semestral ' + parsed.periodo + ': no aumenta la acogida — pausada por ADR-081 (*M.H.* 154). Nota: ' + parsed.nota.slice(0, 200) },
+          });
+        }
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'asistente.evaluacion_registrada',
+        payload: { capacidad_id: id, periodo: fila.periodo, aumenta_acogida: fila.aumenta_acogida },
+      }),
     });
-    // Pregunta rectora (ADR-081): si NO acoge, se pausa — server-side, con motivo visible
-    if (parsed.aumenta_acogida === false) {
-      await prisma.capacidades_asistente.update({
-        where: { id },
-        data: { estado: 'pausada', motivo_estado: 'Evaluación semestral ' + parsed.periodo + ': no aumenta la acogida — pausada por ADR-081 (*M.H.* 154). Nota: ' + parsed.nota.slice(0, 200) },
-      });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una evaluación para este periodo (una por semestre, ADR-081)' });
+      return;
     }
-    await sellar('asistente.evaluacion_registrada', { capacidad_id: id, periodo: fila.periodo, aumenta_acogida: fila.aumenta_acogida });
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { evaluacion_id: fila.id, pausada_por_evaluacion: parsed.aumenta_acogida === false } });
   } catch (error) {
     throw error;
