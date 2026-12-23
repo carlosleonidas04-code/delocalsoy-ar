@@ -63,6 +63,14 @@ describe('detectaPII — teléfonos de San Juan (ADR-027, Ley 25.326)', () => {
     'Resolución 480-1325',
     'Un caudal de 450-1200 litros por segundo',
     'No hay luz\nExpediente 425-1234',
+    // Los que encontró la auditoría del #1125.
+    'Expediente: 425-1234',
+    'Padrón: 450-1234',
+    'Expediente n.º 425-1234',
+    'Trámite 425-1234',
+    'Reclamo 425-1234',
+    'Medidor 450-1234',
+    'Un predio de 450-1200 m2',
   ])('«%s» no es un teléfono', (texto) => {
     expect(detectaPII(texto)).toBeNull();
     expect(detectaPII(JSON.stringify({ descripcion: texto }))).toBeNull();
@@ -75,6 +83,8 @@ describe('detectaPII — teléfonos de San Juan (ADR-027, Ley 25.326)', () => {
     'Expediente 425-1234, celular 264 512 3456',
     'Está a 300 metros, 421-3456',
     'Mi número: 421-3456 kiosco',
+    'Llamen al 421-3456 km 5 de la ruta',
+    'Por el reclamo: 421-3456',
   ])('«%s» sigue siendo un teléfono', (texto) => {
     expect(detectaPII(JSON.stringify({ descripcion: texto }))).toBe('teléfono AR');
   });
