@@ -1,10 +1,13 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { EvidenciaPortafolioAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio: portafolios — OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531).
@@ -24,7 +27,7 @@ import { detectaPII } from '../lib/anti-pii.js';
  * Sello 'portafolio.evidencia_declarada' en events_raw SIN PII: solo
  * {portafolio_id, tipo, ref_tipo, created_by_hash} — pseudónimo
  * sha256(usuario_id) truncado (patrón CORE-005 R2). Sin sello no hay
- * evidencia acreditada (R4/R15): rollback de la fila si el sello falla.
+ * evidencia acreditada (R4/R15): fila y sello van en la misma transacción.
  *
  * Lectura pública pseudónima con k-anonimato compuertado (ADR-069: k≥5):
  * solo portafolios 'publicado' con ≥5 evidencias; jamás el titular, jamás
@@ -47,11 +50,6 @@ const TransicionSchema = z
     visibilidad: z.enum(['privado', 'nodo', 'publico']).optional(),
   })
   .refine((v: any) => v.estado !== undefined || v.visibilidad !== undefined, { message: 'nada que cambiar' });
-
-// Pseudónimo del titular: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
 
 type PortafolioRow = { id: string; estado: string; visibilidad: string };
 
@@ -142,92 +140,76 @@ router.post('/mios/evidencias', requireJwt, requireRole('ciudadano', 'moderador'
   try {
     const session = res.locals.usuario as { id: string; rol: Rol };
     const autor = seudonimo(session.id);
-    let portafolio = (await prisma.portafolios.findUnique({
-      where: { usuario_id_slug: { usuario_id: session.id, slug: SLUG_PRINCIPAL } },
-    })) as PortafolioRow | null;
-    if (portafolio === null) {
-      // Alta del portafolio CON la primera evidencia: no existen vacíos.
-      const hashAlta = createHash('sha256').update('portafolio|' + session.id).digest('hex');
-      portafolio = (await prisma.portafolios.create({
-        data: {
-          usuario_id: session.id,
-          slug: SLUG_PRINCIPAL,
-          titulo: 'Portafolio principal',
-          estado: 'en_construccion',
-          visibilidad: 'privado',
-          hash: hashAlta,
-        },
-      })) as PortafolioRow;
-    }
-
     // Idempotencia sha256 (hash único en portafolio_evidencias): el mismo
     // payload del mismo titular → 409, jamás duplicado silencioso.
-    const hash = createHash('sha256')
-      .update(
-        'portafolio.evidencia_declarada|' +
-          JSON.stringify({
+    const hash = hashContenido(
+      'portafolio.evidencia_declarada|' +
+        JSON.stringify({
+          tipo: parsed.tipo,
+          ref_tipo: parsed.ref_tipo,
+          ref_key: parsed.ref_key ?? null,
+          titulo: parsed.titulo,
+          nota: parsed.nota ?? null,
+          procedencia: parsed.procedencia ?? null,
+        }) +
+        '|' +
+        autor,
+    );
+
+    const r = await registrar({
+      escribir: async (tx) => {
+        let portafolio = (await tx.portafolios.findUnique({
+          where: { usuario_id_slug: { usuario_id: session.id, slug: SLUG_PRINCIPAL } },
+        })) as PortafolioRow | null;
+        if (portafolio === null) {
+          // Alta del portafolio CON la primera evidencia, en la misma
+          // transacción: si la evidencia no se sella, no queda uno vacío.
+          portafolio = (await tx.portafolios.create({
+            data: {
+              usuario_id: session.id,
+              slug: SLUG_PRINCIPAL,
+              titulo: 'Portafolio principal',
+              estado: 'en_construccion',
+              visibilidad: 'privado',
+              hash: hashContenido('portafolio|' + session.id),
+            },
+          })) as PortafolioRow;
+        }
+        const evidencia = await tx.portafolio_evidencias.create({
+          data: {
+            portafolio_id: portafolio.id,
             tipo: parsed.tipo,
             ref_tipo: parsed.ref_tipo,
             ref_key: parsed.ref_key ?? null,
             titulo: parsed.titulo,
             nota: parsed.nota ?? null,
-            procedencia: parsed.procedencia ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
-
-    const evidencia = await prisma.portafolio_evidencias.create({
-      data: {
-        portafolio_id: portafolio.id,
-        tipo: parsed.tipo,
-        ref_tipo: parsed.ref_tipo,
-        ref_key: parsed.ref_key ?? null,
-        titulo: parsed.titulo,
-        nota: parsed.nota ?? null,
-        procedencia: parsed.procedencia ?? undefined,
-        created_by_hash: autor,
-        hash,
+            procedencia: parsed.procedencia ?? undefined,
+            created_by_hash: autor,
+            hash,
+          },
+        });
+        // Transición de estado del contrato: la primera evidencia saca al
+        // portafolio de 'declarado' (en_construccion). Nunca hacia atrás aquí.
+        let estado = portafolio.estado;
+        if (estado === 'declarado') {
+          estado = 'en_construccion';
+          await tx.portafolios.update({ where: { id: portafolio.id }, data: { estado } });
+        }
+        return { evidencia, portafolio: { id: portafolio.id, estado } };
       },
+      // Sello SIN PII: {portafolio_id, tipo, ref_tipo, created_by_hash}.
+      sello: (fila) => ({
+        tipo: 'portafolio.evidencia_declarada',
+        payload: { portafolio_id: fila.portafolio.id, tipo: parsed.tipo, ref_tipo: parsed.ref_tipo, created_by_hash: autor },
+      }),
     });
-
-    // Transición de estado del contrato: la primera evidencia saca al
-    // portafolio de 'declarado' (en_construccion). Nunca hacia atrás aquí.
-    let estadoAnterior: string | null = null;
-    if (portafolio.estado === 'declarado') {
-      estadoAnterior = 'declarado';
-      await prisma.portafolios.update({ where: { id: portafolio.id }, data: { estado: 'en_construccion' } });
-    }
-
-    // Sello en events_raw SIN PII: {portafolio_id, tipo, ref_tipo, created_by_hash}.
-    const occurredAt = new Date();
-    const payloadSello = { portafolio_id: portafolio.id, tipo: parsed.tipo, ref_tipo: parsed.ref_tipo, created_by_hash: autor };
-    try {
-      await prisma.events_raw.create({
-        data: {
-          type: 'portafolio.evidencia_declarada',
-          payload: payloadSello as object,
-          hash: createHash('sha256')
-            .update('portafolio.evidencia_declarada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello))
-            .digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay evidencia acreditada —
-      // la fila vuelve atrás (y la transición de estado también).
-      await prisma.portafolio_evidencias.delete({ where: { id: evidencia.id } }).catch(() => undefined);
-      if (estadoAnterior !== null) {
-        await prisma.portafolios.update({ where: { id: portafolio.id }, data: { estado: estadoAnterior } }).catch(() => undefined);
-      }
-      console.error('[portafolios] sello evidencia:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la evidencia declarada' });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'la evidencia ya fue declarada (idempotencia sha256)' });
       return;
     }
+    const { evidencia, portafolio } = r.fila;
 
     const total = await prisma.portafolio_evidencias.count({ where: { portafolio_id: portafolio.id } });
-    const estadoFinal = estadoAnterior !== null ? 'en_construccion' : portafolio.estado;
     res.status(201).json({
       success: true,
       data: {
@@ -238,14 +220,10 @@ router.post('/mios/evidencias', requireJwt, requireRole('ciudadano', 'moderador'
           titulo: evidencia.titulo,
           creado_en: evidencia.creado_en,
         },
-        portafolio: { id: portafolio.id, estado: estadoFinal, evidencias: total },
+        portafolio: { id: portafolio.id, estado: portafolio.estado, evidencias: total },
       },
     });
   } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
-      res.status(409).json({ success: false, error: 'la evidencia ya fue declarada (idempotencia sha256)' });
-      return;
-    }
     console.error('[portafolios] evidencias:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar la evidencia' });
   }
