@@ -228,7 +228,11 @@ export function SelectorLugar({ elegido, onElegir, onCerrar }: PropsSelectorLuga
     buscador.current?.focus();
     const { overflow } = document.documentElement.style;
     document.documentElement.style.overflow = 'hidden';
+    // Si se cambia de pantalla con «Atrás», la hoja no queda abierta sobre la otra.
+    const cerrarAlSalir = () => hoja.current?.close();
+    window.addEventListener('hashchange', cerrarAlSalir);
     return () => {
+      window.removeEventListener('hashchange', cerrarAlSalir);
       document.documentElement.style.overflow = overflow;
     };
   }, []);

@@ -12,7 +12,7 @@ import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
 import { NODOS } from '../../lib/miCuenta';
 import { ReporteEstadoVista } from './MisReportesVecino';
 import type { LugarElegido } from '../../lib/lugarElegido';
-import { ReportarDestino } from './ReportarDestino';
+import { AvisoEnvioFallido, ReportarDestino } from './ReportarDestino';
 import { SesionProvider } from './SesionProvider';
 
 const paso1 = (elegido: LugarElegido | null) =>
@@ -75,5 +75,18 @@ describe('lo que se guarda y lo que se lee', () => {
     const componente = fuente.slice(fuente.indexOf('export function ReportarDestino('));
     expect(componente).not.toMatch(/\bnodoKey\b/);
     expect(componente).toContain('nodo_key: departamento,');
+  });
+});
+
+describe('si se cambia de lugar mientras se envía y el envío falla, se dice', () => {
+  const aviso = (falla: Parameters<typeof AvisoEnvioFallido>[0]['falla']) =>
+    renderToStaticMarkup(createElement(AvisoEnvioFallido, { falla }));
+
+  it('no llegó, no se sabe, o tenía un dato personal', () => {
+    expect(aviso({ causa: 'sesionVencida', guardado: 'noLlego' })).toContain('Tu reporte no se envió.');
+    const cortado = aviso({ causa: 'otra', guardado: 'seCortoAlEnviar' });
+    expect(cortado).toContain('No sabemos si se guardó.');
+    expect(cortado).not.toContain('no se envió');
+    expect(aviso({ causa: 'datoPersonal' })).toContain('dato personal');
   });
 });

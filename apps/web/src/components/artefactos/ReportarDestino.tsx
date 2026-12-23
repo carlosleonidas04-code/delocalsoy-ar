@@ -44,7 +44,7 @@ import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
 import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
-import { FallaEnPalabras } from '../FallaEnPalabras';
+import { FallaEnPalabras, textoGuardado } from '../FallaEnPalabras';
 import { fechaReporte } from '../../lib/estadosReporteVecino';
 import { DESCRIPCION_MAXIMA, faltaEnPaso1, fallaDeEnvio, type FallaEnvio } from './envioReporte';
 import { textosDelPunto, type OrigenPunto } from './puntoReporte';
@@ -95,6 +95,9 @@ function MapaDiferido(props: PropsMapaPunto) {
   );
 }
 
+const QUE_HACER_DATO_PERSONAL =
+  'Lo que escribiste parece tener un dato personal: un correo, un teléfono, un DNI o un CUIT. Sacalo y envialo de nuevo.';
+
 /** La API no guarda un reporte con datos personales (Ley 25.326). Lo dice en
  * palabras, sin repetir lo escrito, y vuelve al paso donde se corrige. */
 function AvisoDatoPersonal({ onVolverAEscribir }: { onVolverAEscribir: () => void }) {
@@ -105,14 +108,25 @@ function AvisoDatoPersonal({ onVolverAEscribir }: { onVolverAEscribir: () => voi
   return (
     <div role="alert" className="falla">
       <p className="falla__linea" tabIndex={-1} ref={primera}>Tu reporte no se envió.</p>
-      <p className="falla__que-hacer">
-        Lo que escribiste parece tener un dato personal: un correo, un teléfono, un DNI o un CUIT. Sacalo y envialo de nuevo.
-      </p>
+      <p className="falla__que-hacer">{QUE_HACER_DATO_PERSONAL}</p>
       <div className="falla__acciones">
         <button type="button" className="falla__boton" onClick={onVolverAEscribir}>
           Volver a escribir
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Se cambió de lugar antes de leer que el envío falló: se dice en el paso 1,
+ * donde queda la persona, para que no crea que el reporte salió. */
+export function AvisoEnvioFallido({ falla }: { falla: FallaEnvio }) {
+  const seCorto = falla.causa !== 'datoPersonal' && falla.guardado === 'seCortoAlEnviar';
+  return (
+    <div role="alert" className="falla">
+      <p className="falla__linea">{seCorto ? 'Se cortó el envío de tu reporte.' : 'Tu reporte no se envió.'}</p>
+      {seCorto && <p className="falla__guardado">{textoGuardado('seCortoAlEnviar', 'reporte')}</p>}
+      {falla.causa === 'datoPersonal' && <p className="falla__que-hacer">{QUE_HACER_DATO_PERSONAL}</p>}
     </div>
   );
 }
@@ -216,6 +230,8 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
 
   const [enviando, setEnviando] = useState(false);
   const [falla, setFalla] = useState<FallaEnvio | null>(null);
+  /** La falla del envío anterior, si se cambió de lugar antes de resolverla. */
+  const [fallaAnterior, setFallaAnterior] = useState<FallaEnvio | null>(null);
   const [alta, setAlta] = useState<AltaReporte | null>(null);
   const [transicionesAlta, setTransicionesAlta] = useState<TransicionReporte[] | null>(null);
   const [cargandoHistorial, setCargandoHistorial] = useState(false);
@@ -231,6 +247,10 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
      vieja llega tarde y no pisa a la nueva: solo vale el último pedido. */
   const pedidoBandeja = useRef(0);
   const pedidoCategorias = useRef(0);
+  const pedidoUbicacion = useRef(0);
+  /** El paso de ahora, para lo que contesta después de haber cambiado de paso. */
+  const pasoActual = useRef(paso);
+  pasoActual.current = paso;
 
   /* Bandeja de lectura pública del departamento: 1 intento al elegirlo +
      botón reintentar (patrón EV-118). Sin bandeja el pre-chequeo local se
@@ -296,12 +316,16 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
       return;
     }
     setUbicando(true);
+    // Si mientras tanto se cambia de departamento, la respuesta ya no vale.
+    const pedido = ++pedidoUbicacion.current;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (pedido !== pedidoUbicacion.current) return;
         setUbicando(false);
         elegirPunto('ubicacion', pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6));
       },
       () => {
+        if (pedido !== pedidoUbicacion.current) return;
         setUbicando(false);
         setSinUbicacion(true);
       },
@@ -333,6 +357,7 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
   const enviarReporte = useCallback(async () => {
     if (punto === null) return;
     setFalla(null);
+    setFallaAnterior(null);
     setEnviando(true);
     try {
       const respuesta = await cliente.crearReporte({
@@ -351,11 +376,12 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
 
   /* Borrador conservado (pantalla 4): la cuenta se crea sin desmontar el
      wizard (el estado vive acá); al volver con sesión, el reporte pendiente
-     sale solo (sin persistir PII en ningún lado). */
+     sale solo (sin persistir PII en ningún lado). Si mientras la cuenta se
+     guardaba se cambió de departamento, ya no está en el paso 3 y no sale. */
   const alCrearCuenta = useCallback(() => {
     setVista('wizard');
-    if (paso === 3) setEnvioPendiente(true);
-  }, [paso]);
+    if (pasoActual.current === 3) setEnvioPendiente(true);
+  }, []);
 
   useEffect(() => {
     if (envioPendiente && caps.puedeEscribir && vista === 'wizard' && paso === 3) {
@@ -374,6 +400,7 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
      volver a «Dónde», el mapa que no se pudo mostrar se pide otra vez. */
   const irAlPaso = useCallback((destino: 1 | 2 | 3) => {
     setFalla(null);
+    setFallaAnterior(null);
     setSinMapa(false);
     setPaso(destino);
   }, []);
@@ -441,6 +468,9 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
       if (nuevo.departamento === lugar?.departamento) return;
       pedidoBandeja.current += 1;
       pedidoCategorias.current += 1;
+      pedidoUbicacion.current += 1;
+      setUbicando(false);
+      setEnvioPendiente(false);
       setCategoria('');
       setLat('');
       setLng('');
@@ -452,10 +482,11 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
       setBandeja(null);
       setCargandoBandeja(false);
       setErrorBandeja(null);
+      if (falla !== null) setFallaAnterior(falla);
       setFalla(null);
       setPaso(1);
     },
-    [lugar, onElegirLugar]
+    [falla, lugar, onElegirLugar]
   );
   /* También se cambia desde la franja de arriba: los dos dicen siempre lo mismo.
      Mientras se envía y ya enviado, no: lo que se lee es el que se mandó. */
@@ -478,6 +509,7 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
     setParecidosOcultos([]);
     setEnvioPendiente(false);
     setFalla(null);
+    setFallaAnterior(null);
     setExitoCorroborar(null);
     setErrorCorroborar(null);
     setPaso(1);
@@ -540,6 +572,7 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
 
           {paso === 1 && (
             <div className="reportar-destino__cuerpo">
+              {fallaAnterior !== null && <AvisoEnvioFallido falla={fallaAnterior} />}
               <p id="reportar-departamento-titulo" className="reportar-destino__pregunta">
                 ¿En qué departamento está el problema?
               </p>
