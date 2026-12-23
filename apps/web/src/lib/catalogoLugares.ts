@@ -11,20 +11,21 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { resolverRuta } from '../rutas';
 
 export type CatalogoLugares = typeof import('./nodosSubnodosCatalog');
+export type ArbolLugares = typeof import('./arbolLugares');
 
-export type EstadoCatalogo =
+export type EstadoCatalogo<T = CatalogoLugares> =
   | { estado: 'sin_pedir' | 'cargando' | 'falla'; catalogo: null }
-  | { estado: 'listo'; catalogo: CatalogoLugares };
+  | { estado: 'listo'; catalogo: T };
 
-export function crearCatalogoLugares(
-  descargar: () => Promise<CatalogoLugares>,
+export function crearCatalogoLugares<T>(
+  descargar: () => Promise<T>,
   recargarPagina: () => void,
   sePuedeRecargar: () => boolean,
 ) {
-  let actual: EstadoCatalogo = { estado: 'sin_pedir', catalogo: null };
+  let actual: EstadoCatalogo<T> = { estado: 'sin_pedir', catalogo: null };
   let reintentos = 0;
   const oyentes = new Set<() => void>();
-  const pasarA = (siguiente: EstadoCatalogo) => {
+  const pasarA = (siguiente: EstadoCatalogo<T>) => {
     actual = siguiente;
     for (const avisar of [...oyentes]) avisar();
   };
@@ -67,21 +68,34 @@ export function sePuedeRecargar(hash: string, haySenal: boolean): boolean {
   return haySenal && (destino === 'inicio' || destino === 'mapa');
 }
 
-const lugares = crearCatalogoLugares(
-  () => import('./nodosSubnodosCatalog'),
-  () => window.location.reload(),
-  () => sePuedeRecargar(window.location.hash, navigator.onLine),
-);
+const recargar = () => window.location.reload();
+const puedeRecargar = () => sePuedeRecargar(window.location.hash, navigator.onLine);
+
+const lugares = crearCatalogoLugares<CatalogoLugares>(() => import('./nodosSubnodosCatalog'), recargar, puedeRecargar);
+const arbol = crearCatalogoLugares<ArbolLugares>(() => import('./arbolLugares'), recargar, puedeRecargar);
 
 /** Pide el catálogo sin esperar a que alguien lo muestre. */
 export const pedirCatalogoLugares = lugares.pedir;
+export const pedirArbolLugares = arbol.pedir;
 
-/** El catálogo y su estado; lo descarga la primera vez que `hacenFalta` es verdadero. */
-export function useCatalogoLugares(hacenFalta: boolean): EstadoCatalogo & { reintentar: () => void } {
-  const actual = useSyncExternalStore(lugares.suscribir, lugares.leer, lugares.leer);
+function useDescarga<T>(
+  descarga: ReturnType<typeof crearCatalogoLugares<T>>,
+  haceFalta: boolean,
+): EstadoCatalogo<T> & { reintentar: () => void } {
+  const actual = useSyncExternalStore(descarga.suscribir, descarga.leer, descarga.leer);
   const sinPedir = actual.estado === 'sin_pedir';
   useEffect(() => {
-    if (hacenFalta && sinPedir) void lugares.pedir();
-  }, [hacenFalta, sinPedir]);
-  return { ...actual, reintentar: lugares.reintentar };
+    if (haceFalta && sinPedir) void descarga.pedir();
+  }, [descarga, haceFalta, sinPedir]);
+  return { ...actual, reintentar: descarga.reintentar };
 }
+
+/** El catálogo y su estado; lo descarga la primera vez que `hacenFalta` es verdadero. */
+export const useCatalogoLugares = (hacenFalta: boolean) => useDescarga(lugares, hacenFalta);
+
+/**
+ * WP-2.16: los tres niveles y el buscador, para el selector y las direcciones.
+ * Es una lista liviana: el catálogo entero (con sus fuentes) lo piden solo los
+ * comercios.
+ */
+export const useArbolLugares = (haceFalta: boolean) => useDescarga(arbol, haceFalta);

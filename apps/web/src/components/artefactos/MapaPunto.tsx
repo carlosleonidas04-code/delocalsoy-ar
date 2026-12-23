@@ -18,8 +18,9 @@ import './MapaPunto.css';
 import { MAPA_BASE, centroDepartamento } from '../../lib/mapaBase';
 import { SAN_JUAN, enSanJuan, leerPunto } from '../../lib/puntoMapa';
 
-/** Acercamiento con que abre: el pueblo entero sin punto, la cuadra con punto. */
+/** Acercamiento con que abre: el pueblo entero, el barrio elegido o la cuadra del punto. */
 const ZOOM_DEPARTAMENTO = 14;
+const ZOOM_LUGAR = 15;
 const ZOOM_PUNTO = 16;
 /** Sin una sola imagen del mapa en este tiempo, se ofrece otro camino. */
 const MS_SIN_MAPA = 12_000;
@@ -48,6 +49,8 @@ const LIMITES: [[number, number], [number, number]] = [
 export interface PropsMapaPunto {
   /** Clave del departamento elegido en el paso 1: ahí abre el mapa. */
   departamento: string;
+  /** El punto del barrio, paraje o distrito elegido; null = abre en el departamento. */
+  centro?: { lat: number; lng: number } | null;
   lat: string;
   lng: string;
   /** El punto elegido en el mapa, con seis decimales. */
@@ -90,7 +93,7 @@ export function MapaPunto(props: PropsMapaPunto) {
     void (async () => {
       const punto = leerPunto(actual.current.lat, actual.current.lng);
       const conPunto = punto !== null && enSanJuan(punto);
-      const centro = conPunto ? punto : await centroDepartamento(departamento);
+      const centro = conPunto ? punto : actual.current.centro ?? (await centroDepartamento(departamento));
       if (!vivo || caja.current === null) return;
       const tactil = window.matchMedia('(pointer: coarse)').matches;
       const conMovimiento = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +113,7 @@ export function MapaPunto(props: PropsMapaPunto) {
         markerZoomAnimation: conMovimiento,
       });
       if (centro === null) m.fitBounds(LIMITES);
-      else m.setView(centro, conPunto ? ZOOM_PUNTO : ZOOM_DEPARTAMENTO);
+      else m.setView(centro, conPunto ? ZOOM_PUNTO : actual.current.centro ? ZOOM_LUGAR : ZOOM_DEPARTAMENTO);
       m.on('click', (e) => elegir(e.latlng));
 
       let hayImagen = false;

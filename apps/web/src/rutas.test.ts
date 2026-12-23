@@ -9,10 +9,11 @@ import { destinoDesdeHash } from './lib/navegacionIA';
 import { resolverRuta, RUTAS } from './rutas';
 
 describe('WP-2.1 — la tabla de rutas', () => {
-  it('tiene 12 filas en el orden fijo de la especificación (§WP-2.1)', () => {
+  it('tiene las 12 filas de la especificación (§WP-2.1) y «#comparar» (WP-0.6·7), en orden fijo', () => {
     expect(RUTAS.map((r) => r.id)).toEqual([
       'inicio',
       'mapa',
+      'comparar',
       'preguntar',
       'mas',
       'portal',
