@@ -810,4 +810,4 @@ Motivo público: {motivo}
 
 - Las rutas del servidor de la columna «Endpoint» de `ESPECIFICACION_PANTALLAS_PLANIFICACION_PARADAS.md` §1. P6a, P6b y P6c usan las de la propuesta. P13 necesita, además, guardar la decisión con su motivo público y rechazar a quien armó la propuesta.
 - Que la DH defina quién tiene mandato para elevar (P12).
-- Cuatro pantallas que se usan desde acá y sirven para todos los temas: la lista de reportes de un punto, «Lo que seguís», aceptar una verificación y registrar qué contestó el organismo. Están dibujadas en el mismo lienzo y no forman parte de esta ficha: esperan la aprobación de la DH.
+- Cuatro pantallas que se usan desde acá y sirven para todos los temas: la lista de reportes de un punto, «Lo que seguís», aceptar una verificación y registrar qué contestó el organismo. Están en `FICHAS_PANTALLAS_PLANIFICACION_COMUNES.md` (G1 a G4), aprobadas por la DH el 23-dic-2026.
