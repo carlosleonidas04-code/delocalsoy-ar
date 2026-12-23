@@ -35,7 +35,7 @@ import {
   validarIngreso,
   type ModoIngreso,
 } from '../lib/ingresoCuenta';
-import { NODOS_NAV_ITEMS } from '../lib/nodosSubnodosCatalog';
+import { NODOS_NAV_ITEMS } from '../lib/departamentosNav';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),

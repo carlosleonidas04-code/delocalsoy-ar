@@ -2,8 +2,8 @@ name: presupuesto-peso
 
 # WP-2.6 (Ola 2, D-AR-9 ratificada por la DH 2026-12-19): la primera carga del
 # producto no pasa del tope. Topes escalonados medidos con gzip -9: 380 KB,
-# 300 KB sin el catálogo, 220 KB con la carga diferida por pantalla (vigente, WP-2.2) y 170 KB
-# como meta. La medición (el cierre estático de index.html: entrada + imports
+# 300 KB sin el catálogo, 220 KB con la carga diferida por pantalla (WP-2.2) y 170 KB
+# como meta (vigente desde el WP-2.3a). La medición (el cierre estático de index.html: entrada + imports
 # estáticos) se publica como comentario del PR: el resultado queda a la vista.
 # WP-2.6b: el CSS de la primera carga (las hojas que bloquean el primer
 # dibujo) tiene su propio tope de 20 KB con gzip -9.
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TOPE_KB: "220"
+      TOPE_KB: "170"
       TOPE_CSS_KB: "20"
     steps:
       - uses: actions/checkout@v4

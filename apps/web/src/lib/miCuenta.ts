@@ -22,7 +22,7 @@
  */
 
 import type { UsuarioSesion } from './sesion';
-import { NODOS_NAV_ITEMS } from './nodosSubnodosCatalog';
+import { NODOS_NAV_ITEMS } from './departamentosNav';
 
 /**
  * Vocabulario real de nodos del repo (SanJuanNodeSlugSchema): los 19

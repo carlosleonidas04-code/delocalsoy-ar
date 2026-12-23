@@ -6,13 +6,17 @@
  * web es node pura (sin jsdom) y los efectos no corren en SSR, así que el
  * panel no llama a la API — se cubre el vacío honesto del primer render.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ItinerarioNodoPanel } from './components/ItinerarioNodoPanel';
 import { TerritorialNavStrip } from './components/TerritorialNavStrip';
+import { pedirCatalogoLugares } from './lib/catalogoLugares';
 
 describe('WP-0.6·2 — lugar inexistente en el deep link (R15: se declara, no se inventa)', () => {
+  // WP-2.3a: los lugares se descargan aparte.
+  beforeAll(() => pedirCatalogoLugares());
+
   it('clave inexistente: el itinerario declara «No encontramos ese lugar.» y la clave pedida', () => {
     const html = renderToString(
       createElement(ItinerarioNodoPanel, {

@@ -5,7 +5,7 @@
  * tilde. Acá solo se ordenan de la A a la Z, sin destacar ninguno (ADR-036),
  * y se busca el nombre de una clave para que la clave no llegue a la pantalla.
  */
-import { NODOS_NAV_ITEMS } from './nodosSubnodosCatalog';
+import { NODOS_NAV_ITEMS } from './departamentosNav';
 
 export interface Departamento {
   /** Clave del contrato (nodo_key), por ejemplo «caucete». */

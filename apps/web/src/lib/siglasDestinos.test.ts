@@ -87,6 +87,7 @@ const EXCEPCIONES: ReadonlyArray<{ archivo: string; patron: RegExp; porque: stri
 const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   Inicio: [
     'App.tsx',
+    'components/FallaLugares.tsx',
     'components/FranjaTerritorial.tsx',
     'components/PieProducto.tsx',
     'pantallas/DestinoActivo.tsx',

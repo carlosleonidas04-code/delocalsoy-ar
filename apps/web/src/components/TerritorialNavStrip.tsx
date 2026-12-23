@@ -4,16 +4,19 @@
  * Características:
  * - Una sola fila fija (San Juan ▾ › Nodo › Subnodo) para no desplazar ni desfasar el contenido inferior.
  * - Menú flotante en árbol vertical desde San Juan: reúne Capital, Caucete y Valle de Iglesia y despliega subnodos debajo del nodo elegido.
+ * - WP-2.3a: los lugares de cada departamento se descargan al abrir el menú; los
+ *   departamentos están siempre, así que se puede elegir uno sin esperar.
  * - WCAG 2.2 AA: objetivos táctiles mínimos de 44 px, Escape/clic fuera y cero dependencias de UI externas.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCatalogoLugares } from '../lib/catalogoLugares';
 import {
   NODOS_NAV_ITEMS,
   getNodoNavItem,
-  getSubnodosByNode,
   type NodoCanonicoId,
   type SubnodoNavItem,
-} from '../lib/nodosSubnodosCatalog';
+} from '../lib/departamentosNav';
+import { FallaLugares } from './FallaLugares';
 import { COLORS } from '../lib/DelocalSoyBrand';
 
 export interface TerritorialNavStripProps {
@@ -21,9 +24,14 @@ export interface TerritorialNavStripProps {
   activeNodeId: NodoCanonicoId | null;
   activeSubnodoId: string | null;
   onSelectNode: (nodeId: NodoCanonicoId) => void;
-  onSelectSubnodo: (subnodoId: string | null) => void;
+  onSelectSubnodo: (lugar: SubnodoNavItem | null) => void;
   onNavigateHash?: (hash: string) => void;
 }
+
+// Tintas del menú abierto: las del tema. En oscuro valen lo mismo que la marca;
+// en claro el marfil fijo no se leía sobre blanco (1,1:1).
+const TINTA = `var(--color-text-primary, ${COLORS.texto})`;
+const TINTA_SUAVE = `var(--color-text-secondary, ${COLORS.textoSuave})`;
 
 const stripContainerStyle: CSSProperties = {
   position: 'relative',
@@ -54,7 +62,8 @@ export function TerritorialNavStrip({
   // WP-0.6·2 (R15): activeNodeId null = sin lugar elegido (la clave del hash
   // no existe); la franja no muestra ningún nodo, jamás «Capital» sin avisar.
   const activeNodo = activeNodeId === null ? null : getNodoNavItem(activeNodeId);
-  const subnodos = activeNodeId === null ? [] : getSubnodosByNode(activeNodeId);
+  const { estado: estadoLugares, catalogo, reintentar } = useCatalogoLugares(menuOpen);
+  const subnodos = activeNodeId === null ? [] : catalogo?.getSubnodosByNode(activeNodeId) ?? [];
   const activeSubnodo: SubnodoNavItem | null =
     subnodos.find((s) => s.id === activeSubnodoId) || null;
 
@@ -305,10 +314,10 @@ export function TerritorialNavStrip({
               }}
             >
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: COLORS.texto }}>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: TINTA }}>
                   San Juan · Red territorial
                 </div>
-                <div style={{ fontSize: '13px', color: COLORS.textoSuave }}>
+                <div style={{ fontSize: '13px', color: TINTA_SUAVE }}>
                   Elegí un nodo y desplegá sus subnodos
                 </div>
               </div>
@@ -322,7 +331,7 @@ export function TerritorialNavStrip({
                   borderRadius: '10px',
                   border: 'none',
                   background: 'transparent',
-                  color: COLORS.textoSuave,
+                  color: TINTA_SUAVE,
                   fontSize: '16px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -336,7 +345,7 @@ export function TerritorialNavStrip({
               {NODOS_NAV_ITEMS.map((nodo) => {
                 const isActiveNode = activeNodeId === nodo.id;
                 const isExpanded = expandedNodeId === nodo.id;
-                const nodoSubs = getSubnodosByNode(nodo.id);
+                const nodoSubs = catalogo?.getSubnodosByNode(nodo.id) ?? null;
                 return (
                   <div
                     key={nodo.id}
@@ -361,24 +370,24 @@ export function TerritorialNavStrip({
                         gap: '8px',
                         textAlign: 'left',
                         backgroundColor: isActiveNode ? '#262018' : 'transparent',
-                        color: COLORS.texto,
+                        color: isActiveNode ? COLORS.texto : TINTA,
                       }}
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span aria-hidden="true" style={{ fontSize: '12px', color: COLORS.textoSuave }}>
+                        <span aria-hidden="true" style={{ fontSize: '12px', color: isActiveNode ? COLORS.textoSuave : TINTA_SUAVE }}>
                           {isExpanded ? '▾' : '▸'}
                         </span>
                         <span>
                           <span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
                             {nodo.label}
                           </span>
-                          <span style={{ display: 'block', fontSize: '13px', color: COLORS.textoSuave }}>
+                          <span style={{ display: 'block', fontSize: '13px', color: isActiveNode ? COLORS.textoSuave : TINTA_SUAVE }}>
                             {nodo.region}
                           </span>
                         </span>
                       </span>
-                      <span style={{ fontSize: '13px', color: COLORS.textoSuave }}>
-                        {nodoSubs.length} zonas
+                      <span style={{ fontSize: '13px', color: isActiveNode ? COLORS.textoSuave : TINTA_SUAVE }}>
+                        {nodoSubs !== null && `${nodoSubs.length} zonas`}
                       </span>
                     </button>
 
@@ -421,13 +430,20 @@ export function TerritorialNavStrip({
                             color:
                               isActiveNode && activeSubnodoId === null
                                 ? '#0D0B08'
-                                : COLORS.celeste,
+                                : `var(--color-accent-secondary, ${COLORS.celeste})`,
                           }}
                         >
                           Todo {nodo.label}
                         </button>
 
-                        {nodoSubs.map((sub) => {
+                        {estadoLugares === 'cargando' && (
+                          <p role="status" style={{ margin: 0, padding: '12px', fontSize: '14px', color: TINTA }}>
+                            Cargando los lugares…
+                          </p>
+                        )}
+                        {estadoLugares === 'falla' && <FallaLugares onReintentar={reintentar} />}
+
+                        {(nodoSubs ?? []).map((sub) => {
                           const selected = isActiveNode && activeSubnodoId === sub.id;
                           return (
                             <button
@@ -435,7 +451,7 @@ export function TerritorialNavStrip({
                               type="button"
                               onClick={() => {
                                 if (nodo.id !== activeNodeId) onSelectNode(nodo.id);
-                                onSelectSubnodo(sub.id);
+                                onSelectSubnodo(sub);
                                 setMenuOpen(false);
                               }}
                               style={{
@@ -449,7 +465,7 @@ export function TerritorialNavStrip({
                                 fontSize: '14px',
                                 fontWeight: selected ? 600 : 500,
                                 backgroundColor: selected ? COLORS.dorado : 'transparent',
-                                color: selected ? '#0D0B08' : COLORS.texto,
+                                color: selected ? '#0D0B08' : TINTA,
                               }}
                             >
                               {sub.coordsProtected ? `${sub.nombreCorto} (resguardo)` : sub.nombreCorto}
