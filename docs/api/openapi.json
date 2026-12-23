@@ -4606,7 +4606,7 @@
     },
     "/api/nodos/{key}/reportes": {
       "get": {
-        "summary": "Reportes del nodo (flujo received → resolved)",
+        "summary": "Reportes del nodo (flujo received → resolved). Sin quién reportó: ni seudónimo, ni alias, ni mediador, ni consentimiento (ADR-027).",
         "parameters": [
           {
             "name": "key",
@@ -4656,7 +4656,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data, count}; lat/lng solo con punto público (BAHRA cod_ase | Georef id)"
+            "description": "OK — envelope {success, data, count}; lat/lng solo con punto público y su fuente en external_source (bahra | georef | wikipedia_es | geosanjuan); null = sin punto"
           },
           "400": {
             "description": "Filtros inválidos (type/parent)"
@@ -5193,7 +5193,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data, count, estado_conservacion_global (SIEMPRE null), estado_conservacion_nota}; data: observaciones (id, activo_id, fecha_observacion, checklist, nota, evidencia, created_by_hash, created_at)"
+            "description": "OK — envelope {success, data, count, estado_conservacion_global (SIEMPRE null), estado_conservacion_nota}; data: observaciones (id, activo_id, fecha_observacion, checklist, nota, evidencia, created_at), sin el seudónimo de quien observó"
           },
           "404": {
             "description": "Activo no encontrado"
@@ -6993,7 +6993,7 @@
     "/api/sellos": {
       "get": {
         "summary": "Libro contable de sellos — lectura pública de events_raw (ARTEFACTOS-ROLES AR4, #403, épica #399)",
-        "description": "Sellos YA emitidos de la fuente append-only (ADR-032), orden occurred_at desc. Filtros ?nodo= (enum del vocabulario de nodos San Juan: capital, caucete, iglesia — filtra por payload->nodo_key) y ?type= exacto (3-120). Paginación limit 1-200 default 50 / offset min 0 con el total de la consulta en el header X-DELocalSoy-Total-Count (patrón #165). Envelope {success, data: [{id, type, hash, occurred_at ISO, payload}], count, total, limit, offset}. Sin PII por construcción: la compuerta anti-PII vive en la ingesta POST /api/events (Ley 25.326/ADR-027). 400 = query inválido (SellosQuerySchema, details con error.issues); 500 sanitizado AUD-06. Contratos: packages/contracts SellosQuerySchema/SelloPublicoSchema.",
+        "description": "Sellos YA emitidos de la fuente append-only (ADR-032), orden occurred_at desc. Filtros ?nodo= (enum del vocabulario de nodos San Juan: capital, caucete, iglesia — filtra por payload->nodo_key) y ?type= exacto (3-120). Paginación limit 1-200 default 50 / offset min 0 con el total de la consulta en el header X-DELocalSoy-Total-Count (patrón #165). Envelope {success, data: [{id, type, hash, occurred_at ISO, payload, campos_ocultos}], count, total, limit, offset}. La compuerta anti-PII vive en la ingesta POST /api/events (Ley 25.326/ADR-027) y del payload se quita el seudónimo o el id de la persona; campos_ocultos dice qué campos se quitaron, y esos sellos salen con hash null porque el hash se calcula con ellos. residencia.declarada, visitante.registrado, system.user_registered y system.user_session no se listan (tipos_solo_conteo): su cantidad está en /api/sellos/tipos. 400 = query inválido (SellosQuerySchema, details con error.issues); 500 sanitizado AUD-06. Contratos: packages/contracts SellosQuerySchema/SelloPublicoSchema.",
         "parameters": [
           {
             "name": "nodo",

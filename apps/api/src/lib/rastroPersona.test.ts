@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 // lectura pública del libro de sellos. Pruebas PURAS: sin base, sin
 // servidor — el extremo a extremo con Postgres real lo acredita
 // sellos-rutas.test.ts (capa 1: sin rastro en la lectura pública).
-import { esRastro, sinRastroDePersona } from './rastroPersona.js';
+import { esRastro, selloPublico, sinRastroDePersona } from './rastroPersona.js';
+import { hashContenido, seudonimo } from '../nucleo/index.js';
 
 describe('lib/rastroPersona — capa 1: sin rastro de persona en el libro público', () => {
   it('quita toda clave *_hash, en cualquier nivel de anidación y dentro de arreglos', () => {
@@ -97,5 +98,23 @@ describe('lib/rastroPersona — capa 1: sin rastro de persona en el libro públi
     expect(sinRastroDePersona(null).limpio).toBe(null);
     expect(sinRastroDePersona('texto').limpio).toBe('texto');
     expect(sinRastroDePersona(undefined).limpio).toBe(undefined);
+  });
+
+  it('quita el seudónimo aunque el campo tenga otro nombre, esté en una lista o sea la clave', () => {
+    const P = seudonimo('usuario-de-prueba');
+    const { limpio, omitidos } = sinRastroDePersona({ firmantes: [P, 'mesa'], por: P, votos: { [P]: 1 }, contenido: hashContenido('algo') });
+    expect(limpio).toEqual({ firmantes: ['mesa'], votos: {}, contenido: hashContenido('algo') });
+    expect(omitidos).toEqual(['firmantes', 'por', 'votos']);
+  });
+
+  it('deja mandato_hash, que es la huella de un texto y no una persona', () => {
+    const mandato_hash = 'c'.repeat(32);
+    expect(sinRastroDePersona({ mandato_hash, admin_hash: 'x' })).toEqual({ limpio: { mandato_hash }, omitidos: ['admin_hash'] });
+  });
+
+  it('un sello con algo oculto no publica su hash; uno limpio sí', () => {
+    const hash = hashContenido('un sello');
+    expect(selloPublico({ hash, payload: { created_by_hash: 'x' } }).hash).toBeNull();
+    expect(selloPublico({ hash, payload: { nodo_key: 'capital' } })).toEqual({ hash, payload: { nodo_key: 'capital' }, campos_ocultos: [] });
   });
 });

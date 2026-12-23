@@ -21,6 +21,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 // sello no hay escritura acreditada y sin escritura no hay sello
 // huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
 import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio oportunidades — NODO-CAPITAL NCAP-R6 (#158): Banco de Potencialidades
@@ -281,7 +282,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     // NCAP-R6-ext #165: total de la consulta en el header.
     res.setHeader('X-DELocalSoy-Total-Count', String(total));
-    res.json({ success: true, data: filas, count: filas.length, total });
+    res.json({ success: true, data: filas.map(sinAutor), count: filas.length, total });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[oportunidades] listar:', err instanceof Error ? err.message : String(err));
@@ -393,7 +394,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
-    res.json({ success: true, data: oportunidad });
+    res.json({ success: true, data: sinAutor(oportunidad) });
   } catch (err) {
     console.error('[oportunidades] detalle:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener la oportunidad' });
@@ -413,7 +414,7 @@ router.get('/:id/conexiones', async (req: Request, res: Response) => {
       where: { oportunidad_id: req.params.id },
       orderBy: { created_at: 'desc' },
     })) as ConexionRow[];
-    res.json({ success: true, data: conexiones, count: conexiones.length });
+    res.json({ success: true, data: conexiones.map(sinAutor), count: conexiones.length });
   } catch (err) {
     console.error('[oportunidades] listar conexiones:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las conexiones' });

@@ -241,7 +241,6 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
   }).strict(),
   z.object({
     type: z.literal('comercio.atributos_editados'),
-    titular_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
 ]);

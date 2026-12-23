@@ -763,7 +763,6 @@ function parseFicha(crudo: Record<string, unknown>): FichaPublica {
       crudo.corroboracion === null || crudo.corroboracion === undefined
         ? null
         : texto(crudo.corroboracion),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: texto(crudo.created_at),
     updated_at: texto(crudo.updated_at),
     feature_titulo:
@@ -801,7 +800,6 @@ function parseOportunidad(crudo: Record<string, unknown>): Oportunidad {
     tags: Array.isArray(crudo.tags)
       ? (crudo.tags as unknown[]).map((t) => texto(t)).filter((t) => t !== '')
       : [],
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: texto(crudo.created_at),
     updated_at: texto(crudo.updated_at),
   };
@@ -828,7 +826,6 @@ function parseProducto(crudo: Record<string, unknown>): ProductoCatalogo {
       ? (crudo.temporada_meses as unknown[]).map((m) => (typeof m === 'number' ? m : 0)).filter((m) => m >= 1 && m <= 12)
       : [],
     estado: texto(crudo.estado),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: texto(crudo.created_at),
   };
 }

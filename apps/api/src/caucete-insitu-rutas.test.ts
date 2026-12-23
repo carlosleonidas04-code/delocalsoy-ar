@@ -238,12 +238,12 @@ describe.skipIf(!dbUp)('NC-R4 (#139) — cruce publico <-> in-situ sobre capas v
     }
 
     // Canal in-situ: el activo relevado por la ciudadania es un canal
-    // DISTINTO (created_by_hash) que convive sin fusionarse con el dato
+    // DISTINTO que convive sin fusionarse con el dato
     // publico — puede confirmar, matizar o contradecir; nunca reemplaza.
     const activos = await fetch(base + '/api/activos?bbox=-68.60,-31.06,-68.54,-31.01');
     const bodyActivos: any = await activos.json();
     const relevo = bodyActivos.data.find(
-      (a: any) => a.id && String(a.id).startsWith('ncr4') === false && a.created_by_hash,
+      (a: any) => a.id && String(a.id).startsWith('ncr4') === false,
     );
     const idsFeatures = new Set(v6.map((f: any) => f.id));
     for (const a of bodyActivos.data) {

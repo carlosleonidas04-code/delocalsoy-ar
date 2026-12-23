@@ -14,6 +14,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 // D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
 // fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
 import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio fichas de valoración — NODO-CAU R4 (#149): testimonio comunitario
@@ -208,7 +209,7 @@ router.get('/', async (req: Request, res: Response) => {
 
       const rows = await prisma.$queryRaw`
         SELECT f.id, f.nodo_key, f.feature_id, f.version, f.respuestas, f.estado,
-               f.corroboracion, f.created_by_hash, f.created_at, f.updated_at,
+               f.corroboracion, f.created_at, f.updated_at,
                feat.titulo AS feature_titulo, feat.lat AS feature_lat,
                feat.lng AS feature_lng, feat.is_synthetic AS feature_is_synthetic,
                feat.fuente_label AS feature_fuente_label,
@@ -256,7 +257,7 @@ router.get('/', async (req: Request, res: Response) => {
     const data = fichas.map((f: any) => {
       const espacio = espacioPorId.get(f.feature_id);
       return {
-        ...f,
+        ...sinAutor(f),
         feature_titulo: espacio?.titulo ?? null,
         feature_lat: espacio?.lat ?? null,
         feature_lng: espacio?.lng ?? null,

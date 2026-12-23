@@ -185,7 +185,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(trinidadSello.payload.source).toBe('seed-capital-lote4-dh');
   });
 
-  it('altas Tanda 1 (barrios GSN): identidad en DB con lat/lng NULL honestos (ADR-036); el punto se publica solo en el catálogo web con ficha citada', async () => {
+  it('altas Tanda 1 (barrios): el punto de GEOSanJuan está en la base con su ficha (WP-1.6, D-LR-2); sin ficha, NULL honesto', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=barrio');
     expect(res.status).toBe(200);
     const body: any = await res.json();
@@ -193,14 +193,18 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     for (const b of body.data) {
       expect(b.key.startsWith('sj_capital_b_'), b.key).toBe(true);
       expect(b.type, b.key).toBe('barrio');
-      expect(b.lat, b.key + ' ADR-036').toBeNull(); // sin centroide oficial de barrio: punto GEOSanJuan solo en catálogo
-      expect(b.lng, b.key + ' ADR-036').toBeNull();
-      expect(b.external_source, b.key).toBeNull();
+      const conPunto = b.lat !== null;
+      expect(b.lng !== null, b.key).toBe(conPunto);
+      expect(b.external_source, b.key).toBe(conPunto ? 'geosanjuan' : null);
+      expect(b.external_id !== null, b.key + ' cita su ficha').toBe(conPunto);
     }
     const doce: any = body.data.find((s: any) => s.key === 'sj_capital_b_barrio_12_de_octubre');
     expect(doce, 'falta alta Tanda 1: 12 de Octubre').toBeDefined();
     expect(doce.label).toBe('Barrio 12 de Octubre');
-    expect(doce.boundary_status).toBe('provisional');
+    expect(doce.boundary_status).toBe('provisional'); // punto medio del directorio, no un límite
+    expect(doce.lat).toBeCloseTo(-31.558464, 5);
+    expect(doce.lng).toBeCloseTo(-68.520665, 5);
+    expect(doce.external_id).toBe('Barrio 12 de Octubre');
     // carga de distritos (tabla DH 22-dic-2026): agrupado por cercanía a
     // Trinidad, provisional hasta confirmación (regla 7 de la carga)
     expect(doce.parent_key).toBe('sj_capital_trinidad');

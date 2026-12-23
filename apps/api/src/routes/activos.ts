@@ -18,6 +18,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 // transacción: sin sello no hay escritura acreditada y sin escritura no hay
 // sello huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
 import { registrar, seudonimo, transicionar } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio activos — CORE-004 R5b (#87): escritura ciudadana verificada.
@@ -285,7 +286,7 @@ router.get('/', async (req: Request, res: Response) => {
       const data = await prisma.$queryRaw`
         SELECT a.id, a.tipo, a.titulo, a.descripcion, a.estado, a.nodo_key, a.subnodo_key,
                a.lat, a.lng, a.visibilidad, a.is_synthetic, a.procedencia,
-               a.created_by_hash, a.created_at, a.updated_at,
+               a.created_at, a.updated_at,
                ST_AsGeoJSON(a.geom)::json AS geometry
         FROM activos a
           ${n1Join}
@@ -313,7 +314,7 @@ router.get('/', async (req: Request, res: Response) => {
       take: 100,
     });
 
-    res.json({ success: true, data, count: data.length });
+    res.json({ success: true, data: data.map(sinAutor), count: data.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[activos] listar:', err instanceof Error ? err.message : String(err));

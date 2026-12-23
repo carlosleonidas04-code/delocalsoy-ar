@@ -419,7 +419,6 @@ export interface FichaPublica {
   respuestas: Record<string, unknown>;
   estado: string;
   corroboracion: string | null;
-  created_by_hash: string;
   created_at: string;
   updated_at: string;
   feature_titulo: string | null;
@@ -522,7 +521,6 @@ export interface Oportunidad {
   evidencia: Record<string, unknown>;
   actores: Array<Record<string, unknown>>;
   tags: string[];
-  created_by_hash: string;
   created_at: string;
   updated_at: string;
 }
@@ -631,7 +629,6 @@ export interface ProductoCatalogo {
   categoria: string | null;
   temporada_meses: number[];
   estado: string;
-  created_by_hash: string;
   created_at: string;
 }
 
@@ -779,7 +776,6 @@ function parseFicha(crudo: Record<string, unknown>): FichaPublica {
     respuestas: (crudo.respuestas ?? {}) as Record<string, unknown>,
     estado: texto(crudo.estado),
     corroboracion: crudo.corroboracion === null || crudo.corroboracion === undefined ? null : texto(crudo.corroboracion),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
     updated_at: fecha(crudo.updated_at),
     feature_titulo: crudo.feature_titulo === null || crudo.feature_titulo === undefined ? null : texto(crudo.feature_titulo),
@@ -803,7 +799,6 @@ function parseOportunidad(crudo: Record<string, unknown>): Oportunidad {
     evidencia: (crudo.evidencia ?? {}) as Record<string, unknown>,
     actores: Array.isArray(crudo.actores) ? (crudo.actores as Array<Record<string, unknown>>) : [],
     tags: Array.isArray(crudo.tags) ? (crudo.tags as unknown[]).map((t) => texto(t)).filter((t) => t !== '') : [],
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
     updated_at: fecha(crudo.updated_at),
   };
@@ -914,7 +909,6 @@ function parseProducto(crudo: Record<string, unknown>): ProductoCatalogo {
     categoria: crudo.categoria === null || crudo.categoria === undefined ? null : texto(crudo.categoria),
     temporada_meses: Array.isArray(crudo.temporada_meses) ? (crudo.temporada_meses as unknown[]).map((m) => (typeof m === 'number' ? m : 0)).filter((m) => m >= 1 && m <= 12) : [],
     estado: texto(crudo.estado),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
   };
 }

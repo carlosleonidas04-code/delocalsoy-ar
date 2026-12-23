@@ -353,12 +353,11 @@ type ObservacionRow = {
   checklist: object;
   nota: string | null;
   evidencia: object;
-  created_by_hash: string;
   created_at: Date;
 };
 
 // GET /api/patrimonio/:activoId/observaciones — bandeja pública append-only:
-// qué se observó, cuándo y con qué evidencia. El estado global de conservación
+// qué se observó, cuándo y con qué evidencia, sin el seudónimo de quien observó. El estado global de conservación
 // se declara SIEMPRE como no verificado aquí — sin informe técnico oficial no
 // existe estado verificado (R15, VIG-009 R1).
 router.get('/:activoId/observaciones', async (req: Request, res: Response) => {
@@ -382,7 +381,6 @@ router.get('/:activoId/observaciones', async (req: Request, res: Response) => {
         checklist: o.checklist,
         nota: o.nota,
         evidencia: o.evidencia,
-        created_by_hash: o.created_by_hash,
         created_at: o.created_at,
       })),
       count: observaciones.length,

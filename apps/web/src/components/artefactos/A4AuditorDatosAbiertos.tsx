@@ -678,7 +678,14 @@ function LibroContable({ cliente }: PropsSeccion) {
           <ul>
             {sellos.map((s) => (
               <li key={s.id}>
-                <code>{s.type}</code> · {s.occurred_at} · hash <code>{s.hash.slice(0, 16)}…</code>
+                <code>{s.type}</code> · {s.occurred_at} ·{' '}
+                {s.hash !== null ? (
+                  <>
+                    hash <code>{s.hash.slice(0, 16)}…</code>
+                  </>
+                ) : (
+                  'sin hash público: lleva datos de una persona, que no se muestran'
+                )}
                 <details>
                   <summary>payload</summary>
                   <pre>{JSON.stringify(s.payload, null, 2)}</pre>

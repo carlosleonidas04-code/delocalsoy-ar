@@ -45,7 +45,7 @@ const ENTRADAS: ComercioHistorialEntrada[] = [
   { type: 'comercio.titularidad_verificada', metodo: 'expediente', verificado_por_hash: 'zzz999hash', occurred_at: T, sintetico: false },
   { type: 'comercio.titularidad_desistida', metodo: null, occurred_at: T, sintetico: false },
   { type: 'comercio.habilitacion_actualizada', estado_anterior: 'en_tramite', estado_nuevo: 'verificada', fuente_key: 'fuente_interna_xyz', justificacion: 'presentó la habilitación', actualizado_por_hash: 'qqq777hash', occurred_at: T, sintetico: false },
-  { type: 'comercio.atributos_editados', titular_hash: 'ttt555hash', occurred_at: T, sintetico: false },
+  { type: 'comercio.atributos_editados', occurred_at: T, sintetico: false },
 ];
 
 function comercio(parcial: Partial<ComercioItem> = {}): ComercioItem {

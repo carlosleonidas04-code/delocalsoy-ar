@@ -26,7 +26,10 @@
 //    votó verifica la suya con sesión en /mi-voto), reportado_por y los
 //    datos de contacto (email, cuil, cuit, dni, telefono, direccion —
 //    espejo de CLAVES_PROHIBIDAS de lib/kanon.ts, M9-S4).
-// 3. La respuesta declara QUÉ se ocultó: campos_ocultos lleva los NOMBRES de
+// 3. Todo valor con la forma de un seudónimo (seudonimo() de nucleo/: 32 cifras
+//    hexadecimales), aunque el campo tenga otro nombre o esté en una lista. Los
+//    hashes de contenido tienen 64 y se siguen viendo.
+// 4. La respuesta declara QUÉ se ocultó: campos_ocultos lleva los NOMBRES de
 //    las claves, jamás los valores (transparencia sin eco, ADR-027).
 //
 // Contrapartida declarada (aceptada por la DH): quien recalcule el hash de
@@ -34,8 +37,17 @@
 // cubre el payload completo (ADR-032). La verificación con el dato completo
 // queda para quien tiene sesión: la propia persona o el auditor con aval.
 // Los hashes de los sellos siguen calculándose IGUAL: el saneo es de lectura.
+//
+// Dos cierres de la auditoría del #1127: con el seudónimo afuera todavía se
+// podía unir el barrio de una persona con su reporte, por el hash del sello
+// (selloPublico) y por la hora (TIPOS_SOLO_CONTEO).
 
 const RE_CLAVE_HASH = /_hash$/;
+// La excepción: la huella del texto de un mandato, prueba pública de ese acto.
+const HUELLA_DE_TEXTO = 'mandato_hash';
+const RE_SEUDONIMO = /^[0-9a-f]{32}$/;
+
+const esSeudonimo = (valor: unknown): boolean => typeof valor === 'string' && RE_SEUDONIMO.test(valor);
 
 // Identificadores que aparecen sin «_hash» en sellos reales + el espejo de
 // contacto de lib/kanon.ts. Si la guarda (social-m5-s5-gates, diente 1)
@@ -43,8 +55,10 @@ const RE_CLAVE_HASH = /_hash$/;
 // ata ambas listas.
 const CLAVES_RASTRO: ReadonlySet<string> = new Set([
   'usuario_id',
+  'user_id',
   'created_by',
   'titular',
+  'titular_id',
   'huella',
   'reportado_por',
   'email',
@@ -58,6 +72,7 @@ const CLAVES_RASTRO: ReadonlySet<string> = new Set([
 /** ¿Esta clave es un rastro de persona para la lectura pública del libro? */
 export function esRastro(clave: string): boolean {
   const k = clave.toLowerCase();
+  if (k === HUELLA_DE_TEXTO) return false;
   return RE_CLAVE_HASH.test(k) || CLAVES_RASTRO.has(k);
 }
 
@@ -68,18 +83,24 @@ export interface Saneo {
   omitidos: string[];
 }
 
-function limpiar(valor: unknown, omitidos: Set<string>): unknown {
+function limpiar(valor: unknown, omitidos: Set<string>, nombre = 'payload'): unknown {
   if (Array.isArray(valor)) {
-    return valor.map((item) => limpiar(item, omitidos));
+    if (valor.some(esSeudonimo)) omitidos.add(nombre);
+    return valor.filter((item) => !esSeudonimo(item)).map((item) => limpiar(item, omitidos, nombre));
   }
   if (valor !== null && typeof valor === 'object') {
     const salida: Record<string, unknown> = {};
     for (const [clave, contenido] of Object.entries(valor as Record<string, unknown>)) {
-      if (esRastro(clave)) {
+      // Una clave que es un seudónimo se declara con el nombre del objeto: sin eco.
+      if (esSeudonimo(clave)) {
+        omitidos.add(nombre);
+        continue;
+      }
+      if (esRastro(clave) || (clave !== HUELLA_DE_TEXTO && esSeudonimo(contenido))) {
         omitidos.add(clave);
         continue;
       }
-      salida[clave] = limpiar(contenido, omitidos);
+      salida[clave] = limpiar(contenido, omitidos, clave);
     }
     return salida;
   }
@@ -96,4 +117,31 @@ export function sinRastroDePersona(payload: unknown): Saneo {
   const omitidos = new Set<string>();
   const limpio = limpiar(payload, omitidos);
   return { limpio, omitidos: [...omitidos].sort() };
+}
+
+/**
+ * Sellos que no se listan: son un acto de la cuenta y salen a milésimos de
+ * segundo de lo que esa persona hace después, así que la hora alcanzaba para
+ * unir el barrio declarado con el reporte. Se publica solo su cantidad
+ * (GET /api/sellos/tipos).
+ */
+export const TIPOS_SOLO_CONTEO = [
+  'residencia.declarada',
+  'visitante.registrado',
+  'system.user_registered',
+  'system.user_session',
+];
+
+/**
+ * Lo que el libro publica de un sello. Si se ocultó algo, el hash sale null: se
+ * calcula con el seudónimo adentro, y quien lo tuviera podía recalcularlo y
+ * confirmar de quién es.
+ */
+export function selloPublico(sello: { payload: unknown; hash: string }): {
+  hash: string | null;
+  payload: unknown;
+  campos_ocultos: string[];
+} {
+  const { limpio, omitidos } = sinRastroDePersona(sello.payload);
+  return { hash: omitidos.length > 0 ? null : sello.hash, payload: limpio, campos_ocultos: omitidos };
 }
