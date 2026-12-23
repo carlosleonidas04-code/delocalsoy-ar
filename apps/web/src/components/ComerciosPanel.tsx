@@ -41,7 +41,11 @@ import {
   getSubnodosParaMercado,
   type MarketplaceCategoria,
 } from '../lib/marketplaceCatalog';
+import { useCatalogoLugares } from '../lib/catalogoLugares';
+import { FallaLugares } from './FallaLugares';
 import { OfertasPanel } from './OfertasPanel';
+
+const SIN_LUGARES = [] as const;
 
 /**
  * Mercado de Proximidad — vitrina de comercios (MARKET-CAP MK-1 #243;
@@ -122,10 +126,13 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
     };
   }, [dataSource, intento]);
 
+  // WP-2.3a: los lugares se piden al elegir un departamento, no al abrir Más.
+  const { estado: estadoLugares, catalogo, reintentar } = useCatalogoLugares(nodoFilter !== 'all');
+  const lugares = catalogo?.SUBNODOS_NAV_CATALOG ?? SIN_LUGARES;
   const subnodosDisponibles = useMemo(() => {
     if (nodoFilter === 'all') return [];
-    return getSubnodosParaMercado(nodoFilter);
-  }, [nodoFilter]);
+    return getSubnodosParaMercado(nodoFilter, lugares);
+  }, [nodoFilter, lugares]);
 
   const handleNodoChange = (nextNodo: string) => {
     setNodoFilter(nextNodo);
@@ -267,10 +274,11 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
       filtrarComerciosMarketplace(comercios, {
         nodoKey: nodoFilter,
         subnodoId: subnodoFilter,
+        lugares,
         categoria: categoriaActiva,
         busqueda,
       }),
-    [comercios, nodoFilter, subnodoFilter, categoriaActiva, busqueda]
+    [comercios, nodoFilter, subnodoFilter, lugares, categoriaActiva, busqueda]
   );
   const demo = comercios.filter((c) => esOrigenSintetico(c));
 
@@ -422,7 +430,9 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
               <option value="all">
                 {nodoFilter === 'all'
                   ? 'Elegí un nodo primero'
-                  : 'Todos los subnodos del nodo'}
+                  : estadoLugares === 'cargando'
+                    ? 'Cargando los lugares…'
+                    : 'Todos los subnodos del nodo'}
               </option>
               {subnodosDisponibles.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -430,6 +440,7 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
                 </option>
               ))}
             </select>
+            {nodoFilter !== 'all' && estadoLugares === 'falla' && <FallaLugares onReintentar={reintentar} />}
           </div>
 
           <div>

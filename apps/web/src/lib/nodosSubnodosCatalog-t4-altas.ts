@@ -6,7 +6,7 @@
  * seed-subnodos-barrios-gsn-t4.sql (lat/lng NULL, ADR-036). Módulo por tanda:
  * el catálogo base lo integra con spread (mismo patrón que Tanda 5).
  */
-import type { SubnodoNavItem } from './nodosSubnodosCatalog';
+import type { SubnodoNavItem } from './departamentosNav';
 
 export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
   {

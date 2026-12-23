@@ -5,7 +5,7 @@
  * valida contra territorios (t.key) y la del subnodo contra el catálogo.
  * WP-2.2: salió de App.tsx sin cambios; el mapa inverso se deriva de este.
  */
-import type { NodoCanonicoId } from './nodosSubnodosCatalog';
+import type { NodoCanonicoId } from './departamentosNav';
 
 export const NODO_CANONICO_SLUG: Record<string, NodoCanonicoId> = {
   capital: 'nodo-capital-san-juan',

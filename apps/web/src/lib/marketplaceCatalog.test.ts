@@ -20,6 +20,7 @@ import {
   precioOpcionalDesdeTexto,
   validateMerchantProductInput,
 } from './marketplaceCatalog';
+import { SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
 
 function mockComercio(overrides: Partial<ComercioItem> = {}): ComercioItem {
   return {
@@ -77,7 +78,7 @@ describe('Vitrina MK-1 — preservación de todos los estados reales y cascada N
 
   it('filtra en cascada por Nodo, Subnodo y categoría sin ocultar estados epistémicos reales', () => {
     expect(NODOS_MERCADO_SELECTOR.length).toBeGreaterThanOrEqual(3);
-    const subnodosCapital = getSubnodosParaMercado('capital');
+    const subnodosCapital = getSubnodosParaMercado('capital', SUBNODOS_NAV_CATALOG);
     expect(subnodosCapital.length).toBeGreaterThan(0);
 
     const desamparados = subnodosCapital.find((s) =>
@@ -107,6 +108,7 @@ describe('Vitrina MK-1 — preservación de todos los estados reales y cascada N
     const resCapital = filtrarComerciosMarketplace(lista, {
       nodoKey: 'capital',
       subnodoId: desamparados!.id,
+      lugares: SUBNODOS_NAV_CATALOG,
       categoria: 'Panadería y elaborados',
       busqueda: '',
     });
@@ -115,6 +117,7 @@ describe('Vitrina MK-1 — preservación de todos los estados reales y cascada N
     const resSinMatch = filtrarComerciosMarketplace(lista, {
       nodoKey: 'iglesia',
       subnodoId: 'all',
+      lugares: SUBNODOS_NAV_CATALOG,
       categoria: 'Todos',
       busqueda: '',
     });
@@ -296,16 +299,17 @@ describe('Conciliación catálogo ↔ base (#1044, #1051): el filtro por lugar d
     ['Las Flores', 'sj_iglesia_las_flores', 'vig-distrito-las-flores'],
     ['Villa Iglesia', 'sj_iglesia_villa_iglesia', 'vig-distrito-villa-iglesia'],
   ])('un comercio guardado con la clave real de %s aparece al filtrar por su lugar', (_nombre, claveReal, filtroId) => {
-    const entrada = getSubnodosParaMercado('iglesia').find((s) => s.id === filtroId);
+    const entrada = getSubnodosParaMercado('iglesia', SUBNODOS_NAV_CATALOG).find((s) => s.id === filtroId);
     expect(entrada).toBeDefined();
     expect(entrada!.matchIds).toContain(claveReal);
 
     const comercio = mockComercio({ nodo_key: 'iglesia', subnodo_key: claveReal });
-    expect(matchComercioConSubnodo(comercio, filtroId)).toBe(true);
+    expect(matchComercioConSubnodo(comercio, filtroId, SUBNODOS_NAV_CATALOG)).toBe(true);
 
     const res = filtrarComerciosMarketplace([comercio], {
       nodoKey: 'iglesia',
       subnodoId: filtroId,
+      lugares: SUBNODOS_NAV_CATALOG,
       categoria: 'Todos',
       busqueda: '',
     });
@@ -317,6 +321,7 @@ describe('Conciliación catálogo ↔ base (#1044, #1051): el filtro por lugar d
     const res = filtrarComerciosMarketplace([comercio], {
       nodoKey: 'iglesia',
       subnodoId: 'vig-distrito-tudcum',
+      lugares: SUBNODOS_NAV_CATALOG,
       categoria: 'Todos',
       busqueda: '',
     });

@@ -39,6 +39,7 @@ export function DestinoActivo({ ruta, datos, foco, nodoKey, onElegirNodo, tema, 
           foco={foco}
           rutaNodoKey={ruta.rutaNodoKey}
           subInexistente={ruta.subInexistente}
+          reintentarLugares={ruta.reintentarLugares}
           onElegirNodo={onElegirNodo}
         />
       )}

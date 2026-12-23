@@ -8,7 +8,7 @@
  * Identidad en DB: seed-subnodos-barrios-gsn-t6.sql (lat/lng NULL, ADR-036).
  * Módulo por tanda: el catálogo base lo integra con spread (patrón Tandas 4-5).
  */
-import type { SubnodoNavItem } from './nodosSubnodosCatalog';
+import type { SubnodoNavItem } from './departamentosNav';
 
 export const ALTAS_GSN_TANDA_6: SubnodoNavItem[] = [
   {

@@ -5,7 +5,6 @@
  */
 import type { RutaProducto } from '../hooks/useRutaProducto';
 import { SLUG_DE_NODO_CANONICO } from '../lib/nodoSlugs';
-import { NODOS_NAV_ITEMS, getSubnodosByNode } from '../lib/nodosSubnodosCatalog';
 import { TerritorialNavStrip } from './TerritorialNavStrip';
 
 export function FranjaTerritorial({
@@ -29,19 +28,15 @@ export function FranjaTerritorial({
         onElegirNodo(slug);
         abrir(`#nodo/${slug}`);
       }}
-      onSelectSubnodo={(subId) => {
-        if (subId === null) {
+      onSelectSubnodo={(lugar) => {
+        if (lugar === null) {
           abrir(`#nodo/${SLUG_DE_NODO_CANONICO[ruta.canonicoActivo]}`);
           return;
         }
-        for (const nodo of NODOS_NAV_ITEMS) {
-          const sub = getSubnodosByNode(nodo.id).find((s) => s.id === subId);
-          const slug = SLUG_DE_NODO_CANONICO[nodo.id];
-          if (!sub || !slug) continue;
-          onElegirNodo(slug);
-          abrir(`#nodo/${slug}/${sub.slug}`);
-          return;
-        }
+        const slug = SLUG_DE_NODO_CANONICO[lugar.nodoId];
+        if (!slug) return;
+        onElegirNodo(slug);
+        abrir(`#nodo/${slug}/${lugar.slug}`);
       }}
       onNavigateHash={(hash) => {
         window.location.hash = hash;

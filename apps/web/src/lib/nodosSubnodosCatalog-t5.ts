@@ -12,7 +12,7 @@
  * El módulo vive separado del catálogo base para mantener los archivos de datos
  * por tanda (mismo patrón que seguirán las Tandas 6+).
  */
-import type { SubnodoNavItem } from './nodosSubnodosCatalog';
+import type { SubnodoNavItem } from './departamentosNav';
 
 export const ALTAS_GSN_TANDA_5: SubnodoNavItem[] = [
   {

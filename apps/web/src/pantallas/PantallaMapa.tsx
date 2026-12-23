@@ -6,6 +6,7 @@
  */
 import { useEffect } from 'react';
 import { AtlasTerritorialPanel } from '../components/AtlasTerritorialPanel';
+import { FallaLugares } from '../components/FallaLugares';
 import { FederatedCompareView } from '../components/FederatedCompareView';
 import { ItinerarioNodoPanel } from '../components/ItinerarioNodoPanel';
 import { MapaLecturaPanel } from '../components/MapaLecturaPanel';
@@ -20,10 +21,19 @@ export interface PropsPantallaMapa {
   foco: FocoMapa;
   rutaNodoKey: string | null;
   subInexistente: boolean;
+  /** Si la lista de lugares no bajó y la ruta nombra uno: cómo volver a pedirla. */
+  reintentarLugares: (() => void) | null;
   onElegirNodo: (nodeKey: string) => void;
 }
 
-export default function PantallaMapa({ datos, foco, rutaNodoKey, subInexistente, onElegirNodo }: PropsPantallaMapa) {
+export default function PantallaMapa({
+  datos,
+  foco,
+  rutaNodoKey,
+  subInexistente,
+  reintentarLugares,
+  onElegirNodo,
+}: PropsPantallaMapa) {
   const { territoriosItems, spatialGeometries, modeloFederadoEstado, modeloFederadoMensaje } = datos;
 
   useEffect(() => {
@@ -63,6 +73,8 @@ export default function PantallaMapa({ datos, foco, rutaNodoKey, subInexistente,
           No encontramos ese lugar.
         </p>
       )}
+
+      {reintentarLugares !== null && <FallaLugares onReintentar={reintentarLugares} />}
 
       {rutaNodoKey !== null && (
         <div id="itinerario-nodo">
