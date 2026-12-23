@@ -298,15 +298,21 @@ Siete cambios, un PR por número, en el orden del plan. La ficha de los cambios 
 
 **Propuesta.** El inventario (H-7) pide una ficha de `SelectorLugar` y `MigasTerritoriales` y el plan no tiene paquete que construya los componentes antes de la Ola 3. Se propone uno: WP-2.16, después del WP-2.3a (necesita el catálogo diferido) y antes del WP-2.5. Si la DH prefiere no crear el paquete, la ficha pasa al WP-3.2 sin cambios y la franja de hoy sigue como está.
 
+**Aprobado por la DH (22-dic-2026):** el selector va en tres niveles, departamento › distrito o localidad › barrio o paraje. El dibujo que manda es la pantalla 9 del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-selector). Esta ficha reemplaza a la de dos niveles.
+
 ### Pantalla: Selector de lugar y migas (componente de cabecera; reemplaza a `TerritorialNavStrip`)
 - **Para quién y para qué:** quien quiere saber de qué lugar habla la pantalla o cambiarlo. Hoy la franja se corta a 390 px («San Juan ▼ › Capital · Expediente · Compar…») y «Expediente» abre el itinerario del Mapa, no un expediente (H-7).
 - **Cómo se llega:** está en la cabecera del Mapa. En la Ola 3 estará también en Mi lugar y en el Expediente.
-- **Datos:** el catálogo de departamentos y lugares (diferido desde el WP-2.3a; desde el WP-2.3b, `GET /api/nodos` y `GET /api/nodos/{clave}/subnodos`). Son 19 departamentos y unos 1.440 lugares de adentro: por eso la hoja tiene buscador.
+- **Datos:** el catálogo de departamentos y lugares (diferido desde el WP-2.3a; desde el WP-2.3b, `GET /api/nodos` y `GET /api/nodos/{clave}/subnodos`). Son 19 departamentos y 1.443 lugares de adentro; se muestran 1.428, porque 15 barrios están repetidos (`docs/AI_STUDIO_AUDITORIA_BARRIOS_DUPLICADOS_Y_CASCADA.md`).
+  - El distrito o la localidad de cada barrio o paraje sale de `parent_key`. Para los barrios depende de la carga de `docs/georef/BARRIOS_DISTRITO_CARGA.csv`; sin ella, casi todos caen en «Sin distrito».
+  - Si el padre de un lugar no es distrito ni localidad, se sube hasta encontrar uno.
+  - Hay lugares con el mismo nombre en distintos departamentos: se identifican por su clave, nunca por el nombre.
 - **Estados:**
   - cargando: «Cargando los lugares…»;
   - sin lugar elegido: las migas dicen solo «San Juan»;
   - lleno;
   - búsqueda sin resultados: «No encontramos ese lugar. Probá con otra parte del nombre.»;
+  - barrio o paraje sin distrito cargado: se llega por «Sin distrito», al final del segundo nivel; no se le inventa uno;
   - falla del catálogo: «No pudimos cargar los lugares.» y «Reintentar»; sin conexión: «Sin conexión. Probá de nuevo cuando tengas señal.»;
   - pocos datos y sin permiso: no aplican.
 - **Componentes de honestidad que usa:** ninguno propio. No muestra estados de activación ni cifras: eso lo dice el Portal (P-2).
@@ -315,18 +321,27 @@ Siete cambios, un PR por número, en el orden del plan. La ficha de los cambios 
   - botón «Cambiar lugar»;
   - botón «Recorrido del lugar» (hoy «Expediente»; vuelve a llamarse así cuando exista el expediente de la Ola 3) y botón «Comparar» (§3.5);
   - hoja: título «Elegí un lugar»; campo «Buscá tu barrio, paraje o departamento» (el mismo texto de F-1); botón «Cerrar»;
-  - sin buscar: «Departamentos», en orden alfabético; al tocar uno se abre su lista, con «‹ Departamentos» para volver, «Todo {departamento}» arriba y, debajo, sus lugares de adentro con el tipo en palabras: «Barrio», «Distrito», «Localidad», «Paraje» y «Parte de un paraje»;
-  - buscando: «{Lugar} · {tipo} · {departamento}», hasta 20 resultados y, si hay más, «Hay más resultados. Escribí más del nombre para encontrarlo.».
-- **Escalones:** la escalera del ADR-090 empieza en el departamento y baja a distrito, barrio y paraje. Un departamento sin activar también se puede elegir.
+  - sin buscar, la hoja muestra un nivel por vez, con su título y el paso:
+    1. «Departamento», «1 de 3»: los 19, en orden alfabético;
+    2. «Distrito o localidad», «2 de 3»: primero «Todo {departamento}»; después, cada uno con su tipo, «Distrito» o «Localidad». El que no tiene nada adentro se elige al tocarlo. Al final, si hace falta, el título «Sin distrito» y una fila «Barrios de {departamento}», «Parajes de {departamento}» o «Barrios y parajes de {departamento}», con «No tienen un distrito cargado»;
+    3. «Barrio o paraje», «3 de 3»: primero «Todo {distrito}»; después, los grupos «Barrios» y «Parajes». La única parte de un paraje (`subparaje`) va con los parajes;
+  - los niveles ya elegidos quedan arriba, con «Departamento» o «Distrito o localidad», su nombre y «Cambiar», que vuelve a ese nivel;
+  - en el tercer nivel, bajo el título: «Agrupados por cercanía. Falta confirmar el distrito.». No va en «Sin distrito»;
+  - la fila del lugar elegido dice «✓ Elegido»;
+  - buscando: nombre y, debajo, «{tipo} · {distrito o localidad} · {departamento}», hasta 20 resultados. Si hay más: «Hay más resultados. Escribí más del nombre para encontrarlo.»;
+  - franja, en las pantallas que no son el Mapa: el nombre del lugar más chico elegido y, debajo, los niveles que lo contienen («Barrio Agros» y «Capital › Desamparados»), con «Cambiar». Abre la misma hoja.
+- **Orden de las listas:** alfabético en es-AR, con los números por su valor («9 de Julio» antes que «25 de Mayo»). Un grupo de más de 25 lugares se separa por letra, sin contar «Barrio», «Villa», «Loteo» ni «Asentamiento» al principio (Barrio Agros va en la A). Los que empiezan con un número van bajo «Con número».
+- **Escalones:** la escalera del ADR-090 empieza en el departamento y baja a distrito o localidad, y a barrio o paraje. Se puede parar en cualquiera. Un departamento sin activar también se puede elegir.
 - **Paso del ciclo:** ver.
 - **Aceptación:**
-  - a 390 px las migas y los botones no se cortan; el tercer escalón se abre (H-2 y H-7);
+  - a 390 px las migas y los botones no se cortan; el tercer escalón se abre (H-2 y H-7); a 360 px tampoco se cortan los nombres largos;
   - cabecera de lugar de 3 líneas como máximo (migas en 2 y botones en 1, aparte de la segunda fila de botones);
   - la hoja es un diálogo modal con título; el foco entra al campo de búsqueda, queda dentro de la hoja, `Esc` la cierra y el foco vuelve al botón «Cambiar lugar»;
+  - al reabrirla, muestra el nivel donde está el lugar elegido; al pasar de nivel, la lista vuelve arriba;
   - los resultados son botones de 44 px de alto;
   - orden alfabético en es-AR, sin ranking ni «cerca de vos»;
   - el catálogo no entra al paquete de entrada (WP-2.3a);
-  - capturas a 390 px: cerrado, hoja, dentro de un departamento, búsqueda, sin resultados, cargando y falla.
+  - capturas a 390 px: cerrado, hoja, dentro de un departamento, dentro de un distrito, «Sin distrito», búsqueda, sin resultados, cargando y falla.
 - **Maqueta:**
 
 ```
@@ -337,26 +352,50 @@ Cerrado (cabecera del Mapa)
 | [ Recorrido del lugar ] [ Comparar ]
 +----------------------------------
 
-Hoja, sin buscar
+Hoja, primer nivel
 +----------------------------------
 | Elegí un lugar            [Cerrar]
-| [ Buscá tu barrio, paraje o     ]
-| [ departamento                  ]
+| Buscá tu barrio, paraje o
+| departamento
+| [                               ]
 |
-| Departamentos
+| Departamento                1 de 3
+| 9 de Julio                      ›
+| 25 de Mayo                      ›
 | Albardón                        ›
-| Angaco                          ›
-| Capital                         ›
 | …
 +----------------------------------
 
-Hoja, dentro de un departamento
+Hoja, segundo nivel
 +----------------------------------
-| ‹ Departamentos
-| Capital
+| Departamento
+| Capital                   Cambiar
+|
+| Distrito o localidad        2 de 3
 | Todo Capital
-| Centro                    Barrio
-| {lugar}                   {tipo}
+| Centro                          ›
+|   Distrito
+| Concepción                      ›
+|   Distrito
+| Desamparados                    ›
+|   Distrito
+| …
++----------------------------------
+
+Hoja, tercer nivel
++----------------------------------
+| Departamento
+| Capital                   Cambiar
+| Distrito o localidad
+| Desamparados              Cambiar
+|
+| Barrio o paraje             3 de 3
+| Agrupados por cercanía. Falta
+| confirmar el distrito.
+| Todo Desamparados
+| Barrios
+| A
+| Barrio Agros              ✓ Elegido
 | …
 +----------------------------------
 ```
