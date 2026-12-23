@@ -4,6 +4,15 @@
 // MISMOS patrones. Extracción literal desde routes/events.ts — sin cambio de
 // comportamiento: events-anti-pii.test.ts sigue verificando la ingesta.
 
+// Lo que la gente pone entre las cifras de un teléfono: espacio o guion, también
+// los largos que escribe solo el teclado del celular.
+const SEP = '[\\s\\u2010-\\u2015-]';
+// Con punto solo cuando los grupos son de teléfono (3-3-4): «264.123.456» es un monto.
+const SEP_PUNTO = '[\\s.\\u2010-\\u2015-]';
+// Un número pegado a una letra, un punto, una coma o un guion es parte de otra cosa.
+const INICIO = '(?<![\\w.,\\u2010-\\u2015-])';
+const FIN = '(?!\\w)';
+
 const PII_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'CUIT/CUIL', regex: /\b\d{2}-\d{8}-\d\b/ },
   { name: 'DNI', regex: /\b\d{1,2}\.?\d{3}\.?\d{3}\b/ },
@@ -17,10 +26,19 @@ const PII_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   // (-68.2641234567), un monto (264.123.456) o un identificador.
   {
     name: 'teléfono AR',
-    regex: /(?<![\w.,-])(?:54[\s-]?(?:9[\s-]?)?)?0?264[\s()-]{0,3}(?:15[\s-]?)?\d(?:[\s-]?\d){6}(?!\w)/,
+    regex: new RegExp(INICIO + '(?:54' + SEP + '?(?:9' + SEP + '?)?)?0?264[\\s()\\u2010-\\u2015-]{0,3}(?:15' + SEP + '?)?\\d(?:' + SEP + '?\\d){6}' + FIN),
   },
-  // Celular sin característica: «15 412 3456», «154123456».
-  { name: 'teléfono AR', regex: /(?<![\w.,-])15[\s-]?[4-6]\d{2}[\s-]?\d{4}(?!\w)/ },
+  // Con puntos: «264.512.3456», «(0264) 421.3456», «264.15.412.3456».
+  {
+    name: 'teléfono AR',
+    regex: new RegExp(INICIO + '(?:54' + SEP_PUNTO + '?(?:9' + SEP_PUNTO + '?)?)?0?264[\\s.()\\u2010-\\u2015-]{0,3}(?:15' + SEP_PUNTO + '?)?\\d{3}' + SEP_PUNTO + '\\d{4}' + FIN),
+  },
+  // Celular sin característica: «15 412 3456», «155 123 456», «15.412.3456».
+  { name: 'teléfono AR', regex: new RegExp(INICIO + '15' + SEP + '?[4-6](?:' + SEP + '?\\d){6}' + FIN) },
+  { name: 'teléfono AR', regex: new RegExp(INICIO + '15' + SEP_PUNTO + '?[4-6]\\d{2}' + SEP_PUNTO + '\\d{4}' + FIN) },
+  // Fijo sin característica: «421-3456». Si las cuatro cifras del final son un
+  // año se deja pasar («Ordenanza 425-2026»): no hay forma de distinguirlos.
+  { name: 'teléfono AR', regex: new RegExp(INICIO + '4[2-9]\\d' + SEP + '(?!(?:19|20)\\d{2}' + FIN + ')\\d{4}' + FIN) },
 ];
 
 /**
