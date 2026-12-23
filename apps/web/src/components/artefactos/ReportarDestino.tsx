@@ -19,10 +19,9 @@
  *   texto libre, que la API rechazaba siempre); aviso anti-PII que coincide
  *   con la regla real del servidor (detectaPII: email, CUIT/CUIL, DNI,
  *   teléfono).
- * - Paso 2: «usar mi ubicación» + pin en mapa de referencia SOLO si hay
- *   clave de Google Maps (mismo mapa que TerritoriosMap; ADR-037: capa
- *   visual, jamás registro — el pin solo completa el punto del form);
- *   lat/lng pasan a «Avanzado».
+ * - Paso 2 (ficha §8.3, WP-0.13): «usar mi ubicación», tocar el mapa
+ *   (MapaPunto: Argenmap, sin clave; se carga aparte) o escribir el punto a
+ *   mano. El mapa solo completa el punto del formulario (ADR-037).
  * - Paso 3: sin sesión, CTA «Crear cuenta y enviar» que abre la pantalla 4
  *   conservando el borrador en estado local (sin persistir PII) y envía
  *   solo al terminar — se quita el callejón «iniciá sesión desde Mi
@@ -39,8 +38,7 @@
  * sin siglas de ingeniería — criterio OP-R1) · WCAG 2.2 AA (touch
  * 44 px, aria-live SC 4.1.3, texto mínimo 0.875 rem — regla REF-R4).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { APIProvider, Map as MapaGoogle, Marker } from '@vis.gl/react-google-maps';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent } from 'react';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
@@ -48,8 +46,11 @@ import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } 
 import { FallaEnPalabras } from '../FallaEnPalabras';
 import { fechaReporte } from '../../lib/estadosReporteVecino';
 import { DESCRIPCION_MAXIMA, faltaEnPaso1, fallaDeEnvio, type FallaEnvio } from './envioReporte';
+import { textosDelPunto, type OrigenPunto } from './puntoReporte';
+import type { PropsMapaPunto } from './MapaPunto';
 import { ordenarCategorias } from '../../lib/categoriasReporte';
 import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
+import { enSanJuan, leerPunto } from '../../lib/puntoMapa';
 import {
   crearClienteA1,
   capacidadesA1,
@@ -66,50 +67,29 @@ import {
   type TransicionReporte,
 } from '../../lib/artefactoA1';
 
-/** Clave de Google Maps Platform: la misma que usa TerritoriosMap (ADR-037).
- * Sin clave, el mapa de referencia se DECLARA no disponible (R15) y el
- * punto se declara con «usar mi ubicación» o a mano en «Avanzado». */
-const CLAVE_MAPA = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? '';
-
-/** Centro de referencia (Nodo Capital, San Juan) mientras no hay punto. */
-const LAT_CENTRO = -31.5375;
-const LNG_CENTRO = -68.5364;
-
 function mensajeDe(e: unknown, porDefecto: string): string {
   return e instanceof ErrorA1 ? e.message : e instanceof Error ? e.message : porDefecto;
 }
 
-/** Pin de referencia sobre el mapa del nodo (ADR-037: capa visual, jamás
- * registro): arrastrar el pin o tocar el mapa completa el punto del
- * formulario; nada se persiste desde acá. */
-function MapaPunto(props: { lat: string; lng: string; alMover: (lat: string, lng: string) => void }) {
-  const centro = {
-    lat: Number(props.lat) || LAT_CENTRO,
-    lng: Number(props.lng) || LNG_CENTRO,
-  };
-  const leerPunto = (e: unknown) => {
-    const latLng = (e as { latLng?: { lat: () => number; lng: () => number } | null })?.latLng;
-    if (latLng && typeof latLng.lat === 'function' && typeof latLng.lng === 'function') {
-      props.alMover(latLng.lat().toFixed(6), latLng.lng().toFixed(6));
-    }
-  };
-  return (
-    <div className="reportar-destino__mapa">
-      <APIProvider apiKey={CLAVE_MAPA}>
-        <MapaGoogle
-          style={{ width: '100%', height: '220px' }}
-          center={centro}
-          zoom={15}
-          disableDefaultUI
-          onClick={leerPunto}
-        >
-          <Marker position={centro} draggable onDragEnd={leerPunto} title="el punto de tu reporte" />
-        </MapaGoogle>
-      </APIProvider>
-      <p className="reportar-destino__nota">
-        el mapa sirve solo para ubicar el punto: movés el pin o tocás el mapa y el punto se completa — la plataforma registra el punto que declarás, jamás tu domicilio
-      </p>
-    </div>
+/** El mapa se pide recién en este paso: la biblioteca no viaja en la primera
+ * carga. Si no llega, el paso sigue con los otros dos caminos. */
+function MapaDiferido(props: PropsMapaPunto) {
+  const [Mapa, setMapa] = useState<ComponentType<PropsMapaPunto> | null>(null);
+  const alCaer = useRef(props.alCaer);
+  useEffect(() => {
+    let vivo = true;
+    import('./MapaPunto').then(
+      (modulo) => vivo && setMapa(() => modulo.MapaPunto),
+      () => vivo && alCaer.current()
+    );
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return Mapa === null ? (
+    <p className="reportar-destino__espera-mapa" role="status">Cargando el mapa…</p>
+  ) : (
+    <Mapa {...props} />
   );
 }
 
@@ -218,8 +198,10 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   const [descripcion, setDescripcion] = useState('');
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
+  const [origenPunto, setOrigenPunto] = useState<OrigenPunto | null>(null);
   const [ubicando, setUbicando] = useState(false);
-  const [avisoUbicacion, setAvisoUbicacion] = useState<string | null>(null);
+  const [sinUbicacion, setSinUbicacion] = useState(false);
+  const [sinMapa, setSinMapa] = useState(false);
 
   const [bandeja, setBandeja] = useState<ReportePublico[] | null>(null);
   const [cargandoBandeja, setCargandoBandeja] = useState(false);
@@ -292,41 +274,57 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     cargarCategorias();
   }, [cargarBandeja, cargarCategorias]);
 
+  const elegirPunto = useCallback((origen: OrigenPunto, nuevoLat: string, nuevoLng: string) => {
+    setLat(nuevoLat);
+    setLng(nuevoLng);
+    setOrigenPunto(origen);
+    setSinUbicacion(false);
+  }, []);
+
+  /* Con tope de espera: sin señal, el teléfono puede no contestar nunca. */
   const usarMiUbicacion = useCallback(() => {
-    setAvisoUbicacion(null);
+    setSinUbicacion(false);
     if (!navigator.geolocation) {
-      setAvisoUbicacion('tu navegador no ofrece geolocalización — declará el punto a mano en «Avanzado»');
+      setSinUbicacion(true);
       return;
     }
     setUbicando(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLat(pos.coords.latitude.toFixed(6));
-        setLng(pos.coords.longitude.toFixed(6));
         setUbicando(false);
-        setAvisoUbicacion('punto cargado desde tu ubicación: usá un punto PÚBLICO de referencia — la plataforma jamás registra tu domicilio');
+        elegirPunto('ubicacion', pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6));
       },
       () => {
         setUbicando(false);
-        setAvisoUbicacion('no se pudo leer tu ubicación (permiso o señal) — declará el punto a mano en «Avanzado»');
-      }
+        setSinUbicacion(true);
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }
     );
-  }, []);
+  }, [elegirPunto]);
 
+  const punto = useMemo(() => leerPunto(lat, lng), [lat, lng]);
+  const puntoValido = punto !== null && enSanJuan(punto);
+  const textosPunto = textosDelPunto({
+    hayPunto: punto !== null,
+    enSanJuan: puntoValido,
+    origen: origenPunto,
+    sinUbicacion,
+    sinMapa,
+  });
   const sugeridos = useMemo(
-    () => (lat.trim() === '' || lng.trim() === '' ? [] : sugeridosDeBandeja(bandeja, Number(lat), Number(lng))),
-    [bandeja, lat, lng]
+    () => (punto === null ? [] : sugeridosDeBandeja(bandeja, punto.lat, punto.lng)),
+    [bandeja, punto]
   );
 
   const faltaPaso1 = faltaEnPaso1({ departamento, categoria, descripcion });
   /* Hay departamentos con más de cincuenta categorías: al elegir una queda
      solo esa, y lo que sigue («Contanos qué pasó») vuelve a estar a la vista. */
   const opciones = categoria === '' ? categoriasNodo : (categoriasNodo?.filter((c) => c.code === categoria) ?? null);
-  const puntoValido = lat.trim() !== '' && lng.trim() !== '' && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
 
   /* El paso 3 solo se alcanza con los pasos 1 y 2 completos, y sin sesión
      el botón es «Crear cuenta y enviar»: acá no se vuelve a preguntar. */
   const enviarReporte = useCallback(async () => {
+    if (punto === null) return;
     setFalla(null);
     setEnviando(true);
     try {
@@ -334,8 +332,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
         nodo_key: departamento,
         categoria,
         descripcion: descripcion.trim(),
-        lat: Number(lat),
-        lng: Number(lng),
+        ...punto,
       });
       setAlta(respuesta);
     } catch (err) {
@@ -343,7 +340,7 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     } finally {
       setEnviando(false);
     }
-  }, [categoria, cliente, departamento, descripcion, lat, lng]);
+  }, [categoria, cliente, departamento, descripcion, punto]);
 
   /* Borrador conservado (pantalla 4): la cuenta se crea sin desmontar el
      wizard (el estado vive acá); al volver con sesión, el reporte pendiente
@@ -366,9 +363,11 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     setVista('cuenta');
   }, []);
 
-  /* Al corregir lo escrito, la falla del envío anterior deja de valer. */
+  /* Al corregir lo escrito, la falla del envío anterior deja de valer; y al
+     volver a «Dónde», el mapa que no se pudo mostrar se pide otra vez. */
   const irAlPaso = useCallback((destino: 1 | 2 | 3) => {
     setFalla(null);
+    setSinMapa(false);
     setPaso(destino);
   }, []);
 
@@ -447,7 +446,8 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     setDescripcion('');
     setLat('');
     setLng('');
-    setAvisoUbicacion(null);
+    setOrigenPunto(null);
+    setSinUbicacion(false);
     setAlta(null);
     setTransicionesAlta(null);
     setErrorHistorial(null);
@@ -595,41 +595,35 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
               <button type="button" className="reportar-destino__boton" onClick={usarMiUbicacion} disabled={ubicando}>
                 {ubicando ? "leyendo tu ubicación…" : "usar mi ubicación"}
               </button>
-              {lat.trim() !== '' && lng.trim() !== '' && (
-                <p role="status" aria-live="polite">punto cargado: {lat}, {lng}</p>
-              )}
-              {CLAVE_MAPA !== '' ? (
-                <MapaPunto
+              {!sinMapa && (
+                <MapaDiferido
+                  departamento={departamento}
                   lat={lat}
                   lng={lng}
-                  alMover={(nuevoLat, nuevoLng) => {
-                    setLat(nuevoLat);
-                    setLng(nuevoLng);
-                  }}
+                  alMover={(nuevoLat, nuevoLng) => elegirPunto('mapa', nuevoLat, nuevoLng)}
+                  alCaer={() => setSinMapa(true)}
                 />
-              ) : (
-                <p className="reportar-destino__nota">
-                  el mapa de referencia no está disponible en este dispositivo: usá «usar mi ubicación» o declará el punto a mano en «Avanzado»
-                </p>
               )}
+              <div className="reportar-destino__aviso" role="status" aria-live="polite">
+                {textosPunto.falla !== null && <p>{textosPunto.falla}</p>}
+                {textosPunto.estado !== null && <p>{textosPunto.estado}</p>}
+              </div>
               <details className="reportar-destino__avanzado">
-                <summary>Avanzado: declarar el punto a mano</summary>
+                <summary>Escribir el punto a mano</summary>
+                {/* Teclado completo: el numérico del iPhone no tiene el signo menos. */}
                 <label htmlFor="reportar-lat">Latitud</label>
-                <input id="reportar-lat" type="text" inputMode="decimal" value={lat}
-                  onChange={(e) => setLat(e.target.value)} />
+                <input id="reportar-lat" type="text" value={lat} autoComplete="off"
+                  onChange={(e) => elegirPunto('mano', e.target.value, lng)} />
                 <label htmlFor="reportar-lng">Longitud</label>
-                <input id="reportar-lng" type="text" inputMode="decimal" value={lng}
-                  onChange={(e) => setLng(e.target.value)} />
+                <input id="reportar-lng" type="text" value={lng} autoComplete="off"
+                  onChange={(e) => elegirPunto('mano', lat, e.target.value)} />
               </details>
-              <p role="status" aria-live="polite" className="reportar-destino__aviso">
-                {avisoUbicacion ??
-                  "usá un punto PÚBLICO de referencia (esquina, plaza, frente del lugar): la plataforma jamás registra tu domicilio"}
-              </p>
+              {textosPunto.consejo !== null && <p className="reportar-destino__nota">{textosPunto.consejo}</p>}
               <div className="reportar-destino__acciones">
                 <button type="button" className="reportar-destino__boton" onClick={() => irAlPaso(1)}>Volver</button>
                 <button type="button" className="reportar-destino__boton" disabled={!puntoValido}
                   onClick={() => irAlPaso(3)}>Continuar al paso 3</button>
-                {!puntoValido && <p className="reportar-destino__nota">un reporte sin punto no es cartografiable</p>}
+                {!puntoValido && <p className="reportar-destino__nota">Elegí un punto para poder seguir.</p>}
               </div>
             </div>
           )}
@@ -638,10 +632,9 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
             <div className="reportar-destino__cuerpo">
               <h3>Revisar antes de enviar</h3>
               <ul className="reportar-destino__resumen">
-                <li>lugar: {nombreDepartamento(departamento)}</li>
+                <li>lugar: {nombreDepartamento(departamento)} · punto público elegido</li>
                 <li>categoría: <CategoriaVoz codigo={categoria} vocabulario={categoriasNodo} /></li>
                 <li>descripción: {descripcion}</li>
-                <li>punto: {lat}, {lng}</li>
               </ul>
 
               {cargandoBandeja && <p role="status" aria-live="polite">cargando reportes del nodo…</p>}
