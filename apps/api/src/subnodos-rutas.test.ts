@@ -161,12 +161,13 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     expect(pinto.assignment_status).toBe('nearest_district_provisional');
   });
 
-  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera + 13 barrios GSN T5', async () => {
+  it('hijos directos del nodo (parent=none): 6 distritos + Pascua Lama + 15 alta cordillera', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?parent=none');
     const body: any = await res.json();
-    // 6 distritos + Paso Pascua Lama + 15 parajes de alta cordillera (lote 2)
-    // + 13 barrios GSN Tanda 5 (hijos directos, unverified)
-    expect(body.count).toBe(35);
+    // 6 distritos + Paso Pascua Lama + 15 parajes de alta cordillera (lote 2).
+    // Los 13 barrios GSN Tanda 5 ya cuelgan de su distrito provisional
+    // (carga de distritos, tabla DH — PR de carga).
+    expect(body.count).toBe(22);
     const pascua = body.data.find((s: any) => s.key === 'sj_iglesia_p_paso_pascua_lama');
     expect(pascua, 'falta Paso Pascua Lama').toBeDefined();
     expect(pascua.parent_key).toBeNull();
@@ -181,7 +182,10 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
   it('parajes con asignación provisional por cercanía (25 = 22 valle + 3 travesía del lote 2, punto BAHRA público)', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     const body: any = await res.json();
-    const provisional = body.data.filter((s: any) => s.assignment_status === 'nearest_district_provisional');
+    // la carga de distritos marca los barrios GSN como
+    // nearest_district_provisional: este conteo sigue siendo de parajes
+    // (type='paraje'), como dice el título
+    const provisional = body.data.filter((s: any) => s.type === 'paraje' && s.assignment_status === 'nearest_district_provisional');
     expect(provisional.length).toBe(25);
     for (const s of provisional) {
       expect(s.boundary_status).toBe('provisional');
