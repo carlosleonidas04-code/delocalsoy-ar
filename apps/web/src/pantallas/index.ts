@@ -1,0 +1,34 @@
+/**
+ * WP-2.2: qué se descarga al abrir cada destino. Ninguna pantalla viaja en la
+ * primera carga; la guardia es pantallas.test.tsx.
+ */
+import type { DestinoIA } from '../lib/navegacionIA';
+import { pantallaDiferida } from './diferida';
+
+export const PantallaInicio = pantallaDiferida(() => import('./PantallaInicio'));
+export const PantallaMapa = pantallaDiferida(() => import('./PantallaMapa'));
+export const DetalleNodo = pantallaDiferida(() => import('./DetalleNodo'));
+export const PantallaMas = pantallaDiferida(() => import('./PantallaMas'));
+export const PantallaPortal = pantallaDiferida(() =>
+  import('../components/PortalPanel').then((m) => ({ default: m.PortalPanel })),
+);
+export const PantallaReportar = pantallaDiferida(() =>
+  import('../components/artefactos/ReportarDestino').then((m) => ({ default: m.ReportarDestino })),
+);
+export const PantallaPreguntar = pantallaDiferida(() =>
+  import('../components/artefactos/PreguntarDestino').then((m) => ({ default: m.PreguntarDestino })),
+);
+
+const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
+  inicio: PantallaInicio,
+  mapa: PantallaMapa,
+  mas: PantallaMas,
+  portal: PantallaPortal,
+  reportar: PantallaReportar,
+  preguntar: PantallaPreguntar,
+};
+
+/** Pide la pantalla de la dirección con la que se entró, antes del primer dibujo. */
+export function precargarDestino(destino: DestinoIA): void {
+  POR_DESTINO[destino]?.precargar();
+}

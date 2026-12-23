@@ -9,8 +9,8 @@
  * orden fijo de la tabla, sin métrica ni comparación, R5/ADR-036).
  * Ficha §4 de docs/rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md y §WP-2.1 de
  * docs/rediseno/ESPECIFICACION_OLA2_CARCASA_MAPA.md. El campo «pantalla» de
- * la interfaz Ruta llega con el WP-2.2; hoy el destino de barra cumple ese
- * rol (declarado, fuera de alcance de este WP).
+ * esa especificación vive en pantallas/ por destino y no acá (WP-2.2): varias
+ * filas abren la misma pantalla, con props distintas.
  */
 
 import type { DestinoIA } from './lib/navegacionIA';

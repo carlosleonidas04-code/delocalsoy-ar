@@ -41,6 +41,11 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 import './platform/bootstrap';
+import { precargarDestino } from './pantallas';
+import { resolverRuta } from './rutas';
+
+// WP-2.2: la pantalla con la que se entra se pide ya, sin esperar el primer dibujo.
+precargarDestino(resolverRuta(window.location.hash)?.ruta.destino ?? 'inicio');
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
