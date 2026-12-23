@@ -2,7 +2,7 @@
  * DELocalSoy.AR — «Mi comercio»: bandeja del titular (F2 de
  * docs/pantallas/ESPECIFICACION_PANTALLAS_FALTANTES.md).
  *
- * Lee GET /api/comercios/relay/mios y muestra, por comercio reclamado, los
+ * Lee GET /api/comercios/relay/mios y muestra, por comercio con titular comprobado, los
  * mensajes de los vecinos en orden cronológico (sin ranking). Nunca muestra
  * quién escribió: el normalizador descarta el identificador del autor.
  * Sesión: fuera de SesionProvider (como ComercioRelayForm) → lee el token
@@ -30,6 +30,7 @@ import {
   TEXTO_SIN_MENSAJES,
   TEXTO_SIN_SESION_BANDEJA,
   textoEstadoTitularidad,
+  textoMensajesEnEspera,
   TITULO_MI_COMERCIO,
   type BandejaComercio,
 } from '../lib/miComercio';
@@ -159,7 +160,11 @@ export function MiComercioPanel() {
             <h4 id={'mi-comercio-' + b.comercioId}>{b.titulo}</h4>
             <p className="vitrina-comercios__nota">{textoEstadoTitularidad(b.titularidadEstado)}</p>
             {b.mensajes.length === 0 ? (
-              <p className="vitrina-comercios__nota">{TEXTO_SIN_MENSAJES}</p>
+              b.titularidadEstado !== 'rechazada' && (
+                <p className="vitrina-comercios__nota">
+                  {b.enEspera > 0 ? textoMensajesEnEspera(b.enEspera) : TEXTO_SIN_MENSAJES}
+                </p>
+              )
             ) : (
               <ul>
                 {b.mensajes.map((m) => (

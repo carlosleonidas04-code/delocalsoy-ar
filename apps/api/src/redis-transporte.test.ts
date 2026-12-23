@@ -8,6 +8,8 @@ process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 process.env.REDIS_URL = process.env.TEST_REDIS_URL ?? 'redis://localhost:6379';
 
+process.env.EVENTS_API_KEY = 'clave-de-prueba-events';
+
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 const { pingRedis, redisCommand } = await import('@delocalsoy/redis');
@@ -46,7 +48,7 @@ const marcador = () => 'r4a.' + stamp + '.' + String(++seq);
 function postEvent(evento: unknown): Promise<{ status: number; body: any }> {
   return fetch(base + '/api/events', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
     body: JSON.stringify(evento),
   }).then(async (res) => ({ status: res.status, body: (await res.json()) as any }));
 }

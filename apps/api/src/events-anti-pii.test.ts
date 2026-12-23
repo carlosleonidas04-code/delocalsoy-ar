@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // persistencia y falla con 500 — nunca con 400 de PII.
 const ENV_PREVIA: Record<string, string | undefined> = {
   DATABASE_URL: process.env.DATABASE_URL,
+  EVENTS_API_KEY: process.env.EVENTS_API_KEY,
 };
 process.env.DATABASE_URL = 'postgresql://sinbase:sinbase@localhost:9/sinbase?schema=public';
 // Fix #949 (cont. de #976): restaurar el env al terminar la suite — mismo
@@ -18,6 +19,8 @@ afterAll(() => {
     else process.env[k] = v;
   }
 });
+
+process.env.EVENTS_API_KEY = 'clave-de-prueba-events';
 
 const { createApp } = await import('./app.js');
 
@@ -44,7 +47,7 @@ describe('POST /api/events — anti-PII server-side (ADR-020 cond. 1, Ley 25.326
   const post = (payload: unknown) =>
     fetch(base + '/api/events', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
       body: JSON.stringify(payload),
     });
 

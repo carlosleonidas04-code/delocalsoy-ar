@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
 import { RuntimeHealthModeSchema } from '@delocalsoy/contracts';
 import { pingRedis, xaddEventReference } from '@delocalsoy/redis';
+import { exigirClave } from '../lib/claveDeOperacion.js';
 
 /**
  * Salud honesta del sistema — Aterrizaje PR 1 (issue #20).
@@ -115,14 +116,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // PATCH /api/health/mode — transición de modo sellada en events_raw (R8: guarda de autenticación)
-router.patch('/mode', async (req: Request, res: Response) => {
-  const apiKey = req.get('x-api-key');
-  const expected = process.env.HEALTH_MODE_API_KEY;
-  if (!expected || apiKey !== expected) {
-    res.status(401).json({ error: 'no autorizado: se requiere cabecera x-api-key y variable HEALTH_MODE_API_KEY' });
-    return;
-  }
-
+router.patch('/mode', exigirClave('HEALTH_MODE_API_KEY'), async (req: Request, res: Response) => {
   const parsed = ModeSchema.safeParse((req.body ?? {}).mode);
   if (!parsed.success) {
     res.status(400).json({ error: "'mode' inválido: usar 'real' | 'synthetic' | 'degraded'" });

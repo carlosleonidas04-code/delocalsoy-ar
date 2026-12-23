@@ -3,9 +3,17 @@ import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
 import { xaddEventReference } from '@delocalsoy/redis';
 import { detectaPII } from '../lib/anti-pii.js';
+import { exigirClave } from '../lib/claveDeOperacion.js';
 
 /**
  * Eventos crudos del sistema — fuente de verdad.
+ *
+ * NO es pública: pide la clave de operación EVENTS_API_KEY, y sin la variable
+ * queda cerrada. Lo que entra acá se ve en el libro de sellos y en los
+ * historiales igual que un sello real; abierta, cualquiera podía inventar un
+ * «titular comprobado». Los sellos de la plataforma no pasan por esta ruta:
+ * los escribe el servidor (nucleo.registrar).
+ *
  * Append-only e idempotente: el hash único de events_raw evita duplicados.
  *
  * ADR-020 cond. 1 / Ley 25.326 (CORE-002 T5, #67): la ingesta rechaza payloads
@@ -17,8 +25,8 @@ import { detectaPII } from '../lib/anti-pii.js';
  * H-01 (auditoría T2 Anthropic, 2026-10-07, corregido en CORE-004 R3): los
  * tipos 'system.*' son sellos del sistema — solo las rutas internas con guard
  * R8 (p. ej. PATCH /api/health/mode, auth de CORE-004 R3) los escriben.
- * La ingesta pública los rechaza: nadie puede falsificar el estado global
- * (mode, sesiones) por el endpoint público de eventos.
+ * Esta ruta los rechaza aun con la clave: nadie puede falsificar el estado
+ * global (mode, sesiones) por acá.
  *
  * ADR-032 (CORE-004 R4a): tras persistir en events_raw (única fuente de
  * verdad) se publica una REFERENCIA al stream events:raw — transporte para
@@ -27,10 +35,10 @@ import { detectaPII } from '../lib/anti-pii.js';
  */
 const router: Router = Router();
 
-// Prefijo reservado: sellos del sistema, no ingesta pública.
+// Prefijo reservado: sellos del sistema.
 const SYSTEM_TYPE_PREFIX = 'system.';
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', exigirClave('EVENTS_API_KEY'), async (req: Request, res: Response) => {
   const body = (req.body ?? {}) as {
     type?: unknown;
     payload?: unknown;
@@ -43,11 +51,11 @@ router.post('/', async (req: Request, res: Response) => {
     return;
   }
 
-  // H-01: tipo reservado del sistema — la ingesta pública no puede sellar
+  // H-01: tipo reservado del sistema — esta ruta no puede sellar
   // system.* (evita falsificar mode/sesiones saltándose los guards R8).
   if (body.type.startsWith(SYSTEM_TYPE_PREFIX)) {
     res.status(403).json({
-      error: "tipo reservado del sistema: 'system.*' no se acepta por la ingesta pública",
+      error: "tipo reservado del sistema: 'system.*' no se acepta por la ingesta",
     });
     return;
   }
