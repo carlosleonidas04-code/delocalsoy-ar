@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { esRastro } from '../lib/rastroPersona.js';
+
 // Plataforma Social León XIV — M5-S5 (#502, épica #459): compuertas
 // transversales server-side (ECO-10, conexión C11).
 //
@@ -12,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 // diente server-side hoy: es R5/ADR-036 (jamás rúbricas que puntúen
 // personas) y ADR-069 (k≥5 en todo agregado público), y se verifica aquí de
 // forma transversal sobre TODO el directorio de rutas, no solo el módulo
-// Social. Tres dientes que fallan ruidosamente si el código diverge
+// Social. Cuatro dientes que fallan ruidosamente si el código diverge
 // (patrón matriz-sellos.test.ts: guard anti-regex-podrido).
 
 const RAIZ = new URL('../../../', import.meta.url);
@@ -36,40 +38,103 @@ const RES_SELLO = [
   /sellar(?:Evento)?\(\s*([^\n{]*?'[a-z][a-z0-9_.]+'[^\n{]*?)\s*,\s*\{([^}]*)\}/g,
   /\btipo:\s*([^\n{]*?'[a-z][a-z0-9_.]+'[^\n{]*?),\s*payload:\s*\{([^}]*)\}/g,
 ];
-const CAMPOS_PROHIBIDOS = ['titular_hash', 'created_by_hash', 'preparador_hash', 'usuario_id', 'created_by', 'titular'];
+// Capa 1 (decisión DH 23-dic-2026, auditoría del #1125): se suman los 20
+// nombres de seudónimo que ya viajaban en sellos existentes y el diente no
+// veía (moderador_hash, emisor_hash, custodio_hash, par_hash…, la lista de
+// la auditoría). La DEUDA salta de 27 a 55: desde HOY la lista solo puede
+// achicarse — un sello nuevo con cualquiera de estos campos falla, y
+// limpiar uno (capa 2, el ritmo lo decide la DH) lo saca de acá.
+const CAMPOS_PROHIBIDOS = [
+  'titular_hash',
+  'created_by_hash',
+  'preparador_hash',
+  'usuario_id',
+  'created_by',
+  'titular',
+  'moderador_hash',
+  'actualizado_por_hash',
+  'rechazado_por_hash',
+  'verificado_por_hash',
+  'desistido_por_hash',
+  'reclamado_por_hash',
+  'identificador_hash',
+  'creado_por_hash',
+  'propuesta_por_hash',
+  'propuesto_por_hash',
+  'aceptada_por_hash',
+  'evaluado_por_hash',
+  'ratificado_por_hash',
+  'practicante_hash',
+  'emisor_hash',
+  'custodio_hash',
+  'observador_hash',
+  'admin_hash',
+  'reportante_hash',
+  'par_hash',
+];
 const RE_PROHIBIDO = new RegExp('\\b(?:' + CAMPOS_PROHIBIDOS.join('|') + ')\\b');
 
 // Deuda conocida: sellos que ya llevaban el seudónimo cuando el diente volvió
-// a ver todas las rutas (23-dic-2026). La lista solo puede achicarse: un sello
-// nuevo con un identificador falla, y uno que se limpia hay que sacarlo de acá.
+// a ver todas las rutas (23-dic-2026). Con la capa 1 (DH 23-dic-2026) el
+// diente se agrandó — 20 nombres más pasan a ser prohibidos y la DEUDA salta
+// de 27 a 55 tipos. La lista solo puede achicarse desde HOY: un sello nuevo
+// con un identificador falla, y limpiar uno (capa 2) lo saca de acá.
 const DEUDA = [
+  'activo.estado_cambiado',
   'activo.propuesto',
   'comercio.atributos_editados',
+  'comercio.estado_cambiado',
+  'comercio.habilitacion_actualizada',
   'comercio.ingestado',
+  'comercio.relay_recibido',
+  'comercio.titularidad_desistida',
+  'comercio.titularidad_rechazada',
+  'comercio.titularidad_reclamada',
+  'comercio.titularidad_verificada',
   'comunicacion.aviso_publicado',
   'convenio.declarado',
   'convenio.referencia_enlazada',
   'curricular.curso_declarado',
+  'ficha_valoracion.estado_cambiado',
   'ficha_valoracion.propuesta',
   'ingesta.creada',
+  'ingesta.estado_cambiado',
   'oportunidad.conexion_creada',
+  'oportunidad.estado_cambiado',
+  'oportunidad.evidencia_validada',
   'oportunidad.propuesta',
+  'oportunidad.scoring_declarado',
+  'patrimonio.consentido',
+  'patrimonio.custodiado',
+  'patrimonio.observado',
   'portafolio.evidencia_declarada',
   'pps.estado_cambiado',
   'pps.proyecto_declarado',
   'practica.acreditada',
+  'producto.atributos_editados',
+  'producto.estado_cambiado',
   'producto.propuesto',
   'reciprocidad.acreditacion_rechazada',
   'reciprocidad.acreditacion_registrada',
+  'reciprocidad.gasto_aceptado',
+  'reciprocidad.gasto_propuesto',
+  'reciprocidad.gasto_rechazado',
+  'referente.ratificado',
+  'reporte.estado_cambiado',
   'reporte.recibido',
   'salud.agregado_ingestado',
   'social.actor_declarado',
+  'social.conexion_aceptada',
+  'social.conexion_propuesta',
   'social.cuidado_demanda_declarada',
   'social.cuidado_oferta_estado',
   'social.cuidado_oferta_publicada',
   'social.hogar_declarado',
   'social.perfil_cuidados_declarado',
   'social.referencia_enlazada',
+  'social.vinculo_aceptado',
+  'social.vinculo_evaluado',
+  'social.vinculo_propuesto',
 ];
 
 // Dominios del módulo Social con agregado público (épica #459, ADR-069).
@@ -117,5 +182,21 @@ describe('M5-S5 (#502) — compuertas transversales server-side (épica #459)', 
     const formula = readFileSync(new URL('scoringSocial.ts', RUTAS), 'utf8');
     expect(formula).toContain('ADR-047'); // fórmula PUBLICADA y VERSIONADA — jamás score opaco
     expect(formula).not.toMatch(/prisma\.[a-z_]+\.(findMany|findFirst)/); // la fórmula no lee personas
+  });
+
+  it('diente 4 — la lectura pública del libro sanea TODO campo prohibido acá (capa 1, DH 23-dic-2026)', () => {
+    // El saneo de GET /api/sellos (lib/rastroPersona.ts) tiene que cubrir
+    // cada nombre de esta lista: el diente 1 evita que se ESCRIBA; este
+    // diente evita que se PUBlique si igual se escribió (los cuatro tipos
+    // ciegos de la auditoría ya vivían en el libro).
+    for (const campo of CAMPOS_PROHIBIDOS) {
+      expect(esRastro(campo), campo + ' debe ser rastro para el saneo de la lectura').toBe(true);
+    }
+    // Los identificadores sin «_hash» del espejo de contacto de lib/kanon.ts
+    // (M9-S4) y la huella de urna (mezcla al votante, ADR-076) también:
+    // jamás en el libro público.
+    for (const campo of ['email', 'cuil', 'cuit', 'dni', 'telefono', 'direccion', 'huella']) {
+      expect(esRastro(campo), campo).toBe(true);
+    }
   });
 });
