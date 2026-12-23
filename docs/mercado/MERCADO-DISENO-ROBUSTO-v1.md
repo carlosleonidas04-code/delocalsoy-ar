@@ -7,7 +7,7 @@
 
 **Actualización, 23-dic-2026:** la DH aprobó las pantallas del mercado y de «Mi comercio». Los textos exactos y el comportamiento están en `../pantallas/FICHAS_PANTALLAS_MERCADO.md` y `../pantallas/FICHAS_PANTALLAS_MI_COMERCIO.md`; donde difieren, valen esas fichas. Este documento conserva la auditoría y las decisiones de origen.
 
-**Segunda actualización, 23-dic-2026:** `ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md` cambia ocho reglas de este diseño: publicar al instante, promociones, pago directo, orden, WhatsApp, fotos y CUIT. Donde difieren, vale ese documento.
+**Segunda actualización, 23-dic-2026:** `ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md` cambia siete reglas de este diseño: publicar al instante, promociones, pago directo, orden, WhatsApp y fotos. La regla del CUIT quedó sin cambio: se guarda solo su huella (DH, 23-dic-2026). Donde difieren, vale ese documento.
 
 ---
 

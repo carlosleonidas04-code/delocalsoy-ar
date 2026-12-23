@@ -18,10 +18,10 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | Nivel | Qué se comprobó | Qué puede hacer |
 |---|---|---|
 | Sumado | Nada. Lo cargó cualquiera | Aparecer con nombre, rubro y zona, después de la revisión de hoy |
-| Comprobado | Quién es el titular y su CUIT | Publicar al instante, poner precios y promociones, mostrar su WhatsApp, recibir encargos |
+| Comprobado | Quién es el titular y su CUIT (queda guardada solo su huella) | Publicar al instante, poner precios y promociones, mostrar su WhatsApp, recibir encargos |
 | Cobra por acá | Que la cuenta de cobro está a nombre de ese CUIT | Mostrar alias, QR o enlace de cobro en cada pedido |
 
-## 2. Las ocho reglas que cambian
+## 2. Las siete reglas que cambian y una que no
 
 | # | Regla de hoy | Pasa a ser |
 |---|---|---|
@@ -32,7 +32,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero lo que está abierto y confirmado hoy. La portada rota. La regla está escrita a la vista |
 | D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
 | D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
-| D-MA-8 | No guardar el CUIT, solo su huella | Se guarda y se muestra el CUIT de quien vende, en «Datos de quien vende» |
+| D-MA-8 | No guardar el CUIT, solo su huella | **Sin cambio (DH, 23-dic-2026): se guarda solo la huella y no se muestra** |
 
 ### Precisiones de cada una
 
@@ -40,8 +40,8 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 - **D-MA-2 y D-MA-4.** Una promoción sin fecha de fin no se publica, y se apaga sola. No hay sorteos atados a una compra. La plataforma no crea promociones propias ni las sugiere.
 - **D-MA-3.** El pedido muestra a nombre de quién está la cuenta. Avanza cuando el comercio dice que la plata entró en su cuenta: no se suben capturas de comprobantes. Cambiar la cuenta de cobro pide un segundo paso, avisa al teléfono anterior y tarda 24 horas en mostrarse. Se aceptan solo enlaces de una lista de medios de cobro conocidos.
 - **D-MA-5.** Nadie paga por aparecer primero. La cantidad de ventas, el sello y cómo salieron los pedidos no cambian el orden. Para «más cerca» se pide la ubicación en el momento y no se guarda (ADR-036).
-- **D-MA-6.** Cambia una regla que la DH ratificó el mismo 23-dic-2026 en el #1129: el teléfono de quien ofrece se ve recién con el pedido aceptado. Esa regla sigue para el comercio que no elige mostrarlo y para quien ofrece algo por horas. Cierra la consulta de `../MARKETPLACE_Y_PRODUCTOS_SLICE.md` §3. El permiso nunca viene marcado, se saca cuando el comercio quiere y el número deja de verse en ese momento. Para los comercios y oficios que lo eligen, ajusta «sin datos de contacto públicos» (ADR-041). El resto de los actores sociales sigue igual.
-- **D-MA-8.** El CUIT de una persona lleva adentro su DNI, así que se muestra en un solo lugar: «Datos de quien vende», en las ofertas de un comercio comprobado. Se avisa al titular antes de publicarlo. No aparece en el libro público de sellos, que sigue sin datos de persona (#1126 y #1127), ni en el buscador ni en los datos abiertos. De quien compra no se pide ni se guarda. Se muestra porque las normas de la sección 5 piden que quien compra lo tenga antes de comprar. El CUIT, el teléfono y la cuenta van en campos propios, fuera de los sellos (ADR-045). El control de datos personales del texto libre no cambia (ADR-027). Cómo se muestra el domicilio de quien vende desde su casa lo define el abogado.
+- **D-MA-6.** Cierra la consulta de `../MARKETPLACE_Y_PRODUCTOS_SLICE.md` §3. El permiso nunca viene marcado, se saca cuando el comercio quiere y el número deja de verse en ese momento. Para los comercios y oficios que lo eligen, ajusta «sin datos de contacto públicos» (ADR-041). El resto de los actores sociales sigue igual.
+- **D-MA-8.** Sin cambio por veredicto de la DH (23-dic-2026): del CUIT se guarda solo su huella y no se muestra. El teléfono y la cuenta de cobro van en campos propios, fuera de los sellos (ADR-045). El control de datos personales del texto libre no cambia (ADR-027). Cómo se muestra el domicilio de quien vende desde su casa lo define el abogado.
 
 ## 3. Lo que no cambia
 
@@ -64,9 +64,8 @@ Es una lectura para diseñar, no un dictamen. Un abogado y un contador la revisa
 | Tema | Norma | Qué exige al diseño |
 |---|---|---|
 | Arrepentirse | [Disposición 954/2025](https://www.argentina.gob.ar/normativa/nacional/norma-417152/texto) | Botón a la vista, sin registrarse, y código de respuesta. Reemplaza a la resolución 424/2020 |
-| Quién vende | [Resolución Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2, incorporada por la [resolución 270/2020](https://www.argentina.gob.ar/normativa/nacional/norma-341933/texto) | Nombre, dirección, correo y número de identificación tributaria del proveedor, a la vista antes de comprar |
 | Precio | [Resolución 4/2025](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-4-2025-408455/texto) | Total final en pesos, precio por unidad de medida y precio sin impuestos nacionales |
-| Promociones | [Resolución 446/2025](https://www.argentina.gob.ar/noticias/publicidad-apuestas-y-reventa-de-entradas-que-cambia-con-la-nueva-resolucion-0) y [decreto 274/2019](https://www.boletinoficial.gob.ar/detalleAviso/primera/205888/20190422), artículo 14 | Vigencia, límite de stock, y nombre, domicilio y CUIT de quien ofrece. Sin sorteos atados a una compra |
+| Promociones | [Resolución 446/2025](https://www.argentina.gob.ar/noticias/publicidad-apuestas-y-reventa-de-entradas-que-cambia-con-la-nueva-resolucion-0) y [decreto 274/2019](https://www.boletinoficial.gob.ar/detalleAviso/primera/205888/20190422), artículo 14 | Vigencia, límite de stock y datos de quien ofrece. Sin sorteos atados a una compra |
 | Productos dañados | Ley 24.240, artículo 40, y [el fallo Almirón, de 2026](https://www.diariojudicial.com/news-102984-mercado-libre-no-fue-solo-intermediario) | No cobrar, no enviar, no ganar comisión, y decir qué se comprobó y qué no |
 | Cobros de terceros | [Texto ordenado del Banco Central](https://www.bcra.gob.ar/archivos/Pdfs/Texord/t-snp-psp.pdf), puntos 1.4.8 y 2.1 | No recibir fondos de los comercios |
 | Impuestos | [Resolución general 5319/2023](https://www.argentina.gob.ar/normativa/nacional/norma-378622/texto) | Sin comisión no encaja en la definición de agente. Revisar antes de cobrar una |
