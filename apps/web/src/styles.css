@@ -3291,14 +3291,16 @@ code {
   font-size: 0.875rem;
 }
 
+/* 1rem: con letra más chica, el iPhone agranda la página al tocar el campo. */
 .reportar-destino__cuerpo input,
 .reportar-destino__cuerpo select,
 .reportar-destino__cuerpo textarea {
   width: 100%;
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
+.reportar-destino__cuerpo input,
 .reportar-destino__cuerpo select {
   min-height: var(--touch-target-min);
 }
@@ -4419,9 +4421,11 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   font-size: 0.875rem;
 }
 
+/* El dorado es el mismo en los dos temas y su tinta también: con la del tema,
+   en oscuro el texto quedaba en 1,38:1 (WCAG 1.4.3 pide 4,5:1). */
 .reportar-destino__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
@@ -4455,7 +4459,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 .crear-cuenta-vecino select {
   width: 100%;
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   min-height: var(--touch-target-min);
   padding: 0.25rem 0.5rem;
 }
@@ -4512,7 +4516,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 
 .crear-cuenta-vecino__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
@@ -4573,7 +4577,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 
 .mis-reportes__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
