@@ -409,6 +409,7 @@ Es una prueba en Iglesia. Si contestaron a tiempo o no, sale de las fechas: nadi
 
 - Muestra la carrera, si hay convenio, el estado y la fecha de alta.
 - Van del más nuevo al más viejo.
+- Quien está haciendo una práctica llega desde acá a la suya.
 
 **Aceptación:**
 
@@ -438,6 +439,7 @@ Terminado
 [carrera] · con convenio
 Alta: 4 ago 2026
 Del más nuevo al más viejo. Mostramos el estado, no una nota.
+[ Estoy haciendo una práctica ] → Prácticas
 ```
 
 ### Salud

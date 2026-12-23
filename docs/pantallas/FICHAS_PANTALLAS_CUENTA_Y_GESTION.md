@@ -503,12 +503,14 @@ Mostrando 11 a 12 de 12
 - Las demás abren «Decidir» en la misma página, con las opciones de ese caso.
 - Un comercio ya publicado no entra en la cola: se busca por nombre o por código.
 - Si una de las listas falla, se muestran las otras y se dice cuál falta.
+- «Ferias y avisos» junta las ferias, lo de Dar y reusar y lo de Qué hay este mes.
+- Lleva a «Avisos y segundas revisiones».
 
 **Aceptación:**
 
 - Quien armó una propuesta no la ve entre las que puede revisar.
 - El sello de economía social lo decide alguien de otra organización.
-- Con 15 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
+- Con 18 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
 
 **Textos, en orden:**
 
@@ -516,6 +518,7 @@ Mostrando 11 a 12 de 12
 Gestión
 [ Cargas de datos ] → Cargas de datos
 [ Funciones por lugar ] → Funciones por lugar
+[ Avisos y segundas revisiones ] → Avisos y segundas revisiones
 [ Todo ]
 [ Reportes ]
 [ Planificación ]
@@ -525,6 +528,7 @@ Gestión
 [ Recursos propuestos ]
 [ Oportunidades ]
 [ Fichas ]
+[ Ferias y avisos ]
 Pendientes · del más antiguo al más nuevo
 [ Propuesta presentada · Último registro 21 mar · Cartel y refugio · Av. de los Ríos · Esperando novedades ] → G4
 [ Solución del catálogo · Entró 1 dic · Rampa o vado accesible en esquina · Sirve para todos los lugares · Falta la revisión técnica ] → G8
@@ -536,7 +540,7 @@ Pendientes · del más antiguo al más nuevo
 [ Comercio nuevo · Entró 6 dic · Kiosco de ejemplo · Trinidad · Por revisar ]
 [ Recurso propuesto · Entró 7 dic · Canchita del barrio · Chimbas · Propuesto ]
 [ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
-Mostrando 1 a 10 de 15 · Página 1 de 2
+Mostrando 1 a 10 de 18 · Página 1 de 2
 [ Anterior ]
 [ Siguiente ]
 Un comercio por código
@@ -594,6 +598,28 @@ Mostrando 1 a 4 de 4
 [ Ficha · Entró 11 dic · El aljibe de la plaza · Jáchal · Testimonio ]
 Mostrando 1 a 1 de 1
 
+(al tocar «Ferias y avisos»)
+[ Feria · Entró 13 dic · Feria del domingo · Desamparados · Por revisar ]
+[ Dar y reusar · Entró 13 dic · Cuna de madera · Centro · Por revisar ]
+[ Qué hay este mes · Entró 14 dic · Uva de mesa · Caucete · Por revisar ]
+Mostrando 1 a 3 de 3
+
+(al tocar «Feria», después de «Ferias y avisos»)
+[ Volver a la lista ]
+Decidir
+Feria · Desamparados
+Feria del domingo
+Domingo 20 dic, de 9 a 13, en la plaza. Dice que la municipalidad la autorizó.
+Estado ahora: | Por revisar
+Pasar a
+( ) Pedir que lo corrija
+Motivo público
+Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.
+(campo)
+{n} de 10 caracteres como mínimo
+[ Guardar decisión ]
+[ Cancelar ]
+
 (al tocar algo que se decide acá; las opciones de cada caso están en la tabla)
 [ Volver a la lista ]
 Decidir
@@ -616,7 +642,10 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Reporte · Entró 10 dic · Árbol caído sobre la vereda · Rawson · ●○○○ · Recibido ]
 [ Ficha · Entró 11 dic · El aljibe de la plaza · Jáchal · Testimonio ]
 [ Propuesta · Entró 12 dic · Señal y recorridos en la parada · Av. de los Ríos · Sin revisar ] → P13
-Mostrando 11 a 15 de 15 · Página 2 de 2
+[ Feria · Entró 13 dic · Feria del domingo · Desamparados · Por revisar ]
+[ Dar y reusar · Entró 13 dic · Cuna de madera · Centro · Por revisar ]
+[ Qué hay este mes · Entró 14 dic · Uva de mesa · Caucete · Por revisar ]
+Mostrando 11 a 18 de 18 · Página 2 de 2
 
 (en «Planificación», si una obra ya terminó)
 [ Propuesta presentada · Último registro 20 jun · Cartel y refugio · Av. de los Ríos · Falta comprobar que quedó hecha ] → G3
@@ -662,6 +691,9 @@ Qué se puede decidir en cada caso:
 | Oportunidad | En revisión<br>No sigue | En revisión<br>No sigue |
 | Sello de economía social | Dar el sello por un año<br>No dar el sello | Con sello<br>Sin sello |
 | Ficha | Corroborada por una persona<br>Corroborada en un taller<br>No publicar | Corroborada por una persona<br>Corroborada en un taller<br>No publicada |
+| Feria | Publicar<br>Pedir que lo corrija<br>No publicar | Publicada<br>Para corregir<br>No publicada |
+| Dar y reusar | Publicar<br>Pedir que lo corrija<br>No publicar | Publicado<br>Para corregir<br>No publicado |
+| Qué hay este mes | Publicar<br>Pedir que lo corrija<br>No publicar | Publicado<br>Para corregir<br>No publicado |
 | Comercio | Retirar de la vista pública<br>No corresponde | Retirado de la vista pública<br>No corresponde |
 
 ### Gestión · Decidir con motivo público

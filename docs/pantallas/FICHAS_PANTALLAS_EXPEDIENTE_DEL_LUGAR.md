@@ -457,6 +457,7 @@ Decimos qué hay y de dónde sale. No comparamos comercios ni lugares.
 - Las personas aparecen con su alias. No hay teléfonos ni correos.
 - Cada cosa pública dice «A confirmar» hasta que haya una fuente que diga quién la mantiene.
 - Si el lugar no tiene a nadie propio, se muestra quién cuida el departamento, aparte y con su nombre.
+- Lleva a las organizaciones del lugar.
 
 **Aceptación:**
 
@@ -485,6 +486,9 @@ Quién revisa los reportes
 La moderación de Capital.
 Cada decisión lleva un motivo que puede leer cualquiera.
 [ Ver los reportes ] → Qué pasa
+Organizaciones
+Uniones vecinales, clubes, cooperativas y escuelas de acá.
+[ Ver las organizaciones ] → Organizaciones
 Quién mantiene cada cosa
 Acequias y desagües | A confirmar
 Árboles de la vereda | A confirmar
@@ -937,6 +941,7 @@ No hay sellos con estos filtros.
 - Los títulos y las preguntas son los mismos de las pestañas del lugar.
 - Una fila aparece recién cuando su pantalla está programada.
 - «Buscar», «Ayuda» y «Privacidad y condiciones» están en «Encontrar y entender».
+- Suma «Organizaciones», «Mi organización» y «Trabajo y estudio».
 
 **Aceptación:**
 
@@ -976,6 +981,9 @@ Economía
 [ Ferias ] → Ferias
 [ Dar y reusar ] → Dar y reusar
 [ Voluntariado ] → Voluntariado
+[ Organizaciones ] → Organizaciones
+[ Mi organización ] → Mi organización
+[ Trabajo y estudio ] → Trabajo y estudio
 [ Mis horas ] → Mis horas
 Mi cuenta
 [ Mi cuenta ] → Mi cuenta

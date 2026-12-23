@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 6 pantallas. Se entra por «Qué circula», de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md`. El voluntariado parte de lo que ya hace el servidor (`/api/voluntariado`). Las demás no tienen documento de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 9 pantallas. Se entra por «Qué circula», de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md`. El voluntariado parte de lo que ya hace el servidor (`/api/voluntariado`). Las demás no tienen documento de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -13,6 +13,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - Una feria, un aviso y un producto de temporada pasan por revisión antes de verse.
 - Lo que se da se entrega en un lugar público. No se muestran nombres, teléfonos ni casas.
 - El voluntariado no reemplaza un empleo. Convocan organizaciones, nunca una persona. Rige el Acuerdo Básico Común de la ley 25.855.
+- Ferias, voluntariado y compras los arma una organización confirmada por un referente. Las reglas están en `FICHAS_PANTALLAS_ORGANIZACIONES.md`.
+- Quien se anota aparece con un número. La organización no ve su nombre ni su teléfono.
 - Cada persona puede estar en 2 convocatorias a la vez, y se le pregunta cada 30 días si sigue. Son las dos reglas que ya aplica el servidor.
 
 ## 2. Pantallas
@@ -36,6 +38,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 
 - Van por fecha, la más cercana primero.
 - Cualquiera con cuenta puede sumar una. La revisa una persona antes de publicarla.
+- Quien organiza llega desde acá a su feria.
 
 **Aceptación:**
 
@@ -56,6 +59,7 @@ En Capital. Primero la que está más cerca en el tiempo.
 [ Trueque del barrio de ejemplo · Trinidad · Capital · Sábado 9 ene, de 17 a 20 · Sin dato de puestos · Falta confirmar ] → Una feria
 ¿Organizás una?
 [ Sumar una feria ]
+[ Mi feria ] → Mi feria
 
 (si falta algo o hay un error, uno por vez)
 Poné qué día es.
@@ -92,6 +96,8 @@ Una plaza, un club o una calle.
 - Los puestos se cuentan por tipo. No hay una lista de personas.
 - El puesto queda firme cuando la organización lo acepta.
 - Si se suspende, el motivo y la hora del aviso van arriba de todo.
+- A quien le dieron un puesto le muestra el número, desde qué hora se arma y el teléfono de la organización, hasta que termina.
+- Si no hay lugar, dice el motivo.
 
 **Aceptación:**
 
@@ -129,6 +135,7 @@ Quedan 4 de 22 lugares. Sin cargo.
 [ ] Llevo mesa y gazebo
 [ ] Necesito electricidad
 [ Pedir un puesto ]
+[ La organizo yo: ver los puestos ] → Mi feria
 
 (si falta algo o hay un error, uno por vez)
 Elegí qué llevás.
@@ -144,6 +151,32 @@ Suspendida
 No se hace el sábado
 Motivo: anuncian viento Zonda.
 Avisó quien la organiza, hoy a las 10. La nueva fecha todavía no está.
+
+(si le dieron el puesto)
+Tenés tu puesto: el 14
+Se arma desde las 17. Llevá el carnet, si vendés comida.
+Unión vecinal de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque te aceptaron. Cuando termina la feria, deja de mostrarse.
+[ Ya no puedo ir ]
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
+
+(si no hay lugar)
+Esta vez no hay lugar
+Motivo: ya hay 7 puestos de comida y pidieron variedad.
+[ Pedir por otra cosa ]
+[ Ver otras ferias ] → Ferias
+
+(cuando terminó)
+✓ La feria terminó
+Gracias por ir. La próxima se avisa acá.
+[ Ver las que vienen ] → Ferias
 ```
 
 ### Qué hay este mes
@@ -214,6 +247,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 - Va lo más nuevo primero y cada aviso dura 30 días.
 - La entrega es en un lugar público de una lista. No se muestran nombres ni teléfonos.
 - Los avisos pasan por revisión.
+- «Mis entregas» lleva a lo que se da y a lo que se pidió.
 
 **Aceptación:**
 
@@ -235,6 +269,7 @@ Frascos de vidrio · Unos 20, limpios · Centro
 [ Lo quiero ]
 Lo más nuevo primero. Cada aviso dura 30 días.
 [ Publicar algo ]
+[ Mis entregas ] → Una entrega
 ¿Se puede arreglar?
 Antes de tirarlo, fijate quién lo arregla cerca.
 [ Ver arreglos ] → Oficios y servicios
@@ -305,6 +340,7 @@ Libros de primaria · De 3.º y 4.º grado · Centro
 - Convocan solo organizaciones.
 - Cada persona puede estar en 2 convocatorias a la vez.
 - La organización acepta a cada persona. Si se completa, el resto queda en espera.
+- Quien publicó llega desde acá a quienes se anotaron.
 
 **Aceptación:**
 
@@ -326,6 +362,7 @@ Estás en 1 convocatoria.
 Podés tener hasta 2 a la vez, para que no se haga pesado.
 ¿Son una organización?
 [ Publicar una convocatoria ]
+[ Ver quiénes se anotaron ] → Mi convocatoria
 
 (si falta algo o hay un error, uno por vez)
 Decí para qué es.
@@ -354,6 +391,7 @@ Se anotan hasta el
 [ Qué circula ] → Qué circula
 ✓ Publicada.
 Vos aceptás a cada persona. Si se completa, el resto queda en espera.
+[ Ver quiénes se anotan ] → Mi convocatoria
 [ Ver las convocatorias ]
 ```
 
@@ -478,9 +516,352 @@ Te bajaste
 [ Ver otras convocatorias ] → Voluntariado
 ```
 
+### Una entrega
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-entrega)
+
+**Para qué:** arreglar dónde y cuándo se entrega algo, sin nombres ni teléfonos.
+
+**Cómo se comporta:**
+
+- Quien da elige a quién y no tiene que explicar.
+- Propone un lugar público de una lista, un día y una hora. La otra parte dice si puede.
+- Se reconocen con una palabra.
+- Lo prestado tiene fecha de vuelta. Se avisa tres días antes.
+
+**Aceptación:**
+
+- Ninguna de las dos partes ve el nombre, el alias ni el teléfono de la otra.
+- No se puede escribir otro lugar: tiene que ser uno de la lista.
+- Si alguien pide plata, el aviso está en la misma pantalla.
+
+**Textos, en orden:**
+
+```text
+[ Dar y reusar ] → Dar y reusar
+Mis avisos
+Lo que das y lo que pediste.
+[ Lo que doy ]
+[ Lo que pedí ]
+Elegí a quién
+Cuna de madera
+La quieren 2 personas. Elegís vos y no tenés que explicar.
+Primera persona · Avisó el 14 dic
+[ Dársela ]
+Segunda persona · Avisó el 15 dic
+[ Dársela ]
+Prestado
+Silla de ruedas | la tienen hasta el 15 feb
+Te avisamos tres días antes.
+[ Ya volvió ]
+[ Se la dejo más tiempo ]
+
+(al tocar «Lo que pedí»)
+[ Dar y reusar ] → Dar y reusar
+Mis avisos
+Lo que das y lo que pediste.
+[ Lo que doy ]
+[ Lo que pedí ]
+Te los dan
+Frascos de vidrio
+Dónde | Plaza del barrio
+Cuándo | sábado 19 dic, a las 11
+Palabra para reconocerse | limón
+Te los dan a vos. Decí si podés.
+[ Ahí voy ]
+[ No puedo a esa hora ]
+[ Ya no los quiero ]
+
+(al tocar «Ahí voy»)
+Arreglado
+Andá de día. Podés ir con alguien.
+[ Ya los tengo ]
+[ Me pidieron plata u otra cosa rara ] → Avisar que algo está mal
+
+(al tocar «No puedo a esa hora»)
+[ Dar y reusar ] → Dar y reusar
+Mis avisos
+Lo que das y lo que pediste.
+[ Lo que doy ]
+[ Lo que pedí ]
+Falta otro día
+Frascos de vidrio
+Le avisamos. Te va a proponer otro día.
+
+(al tocar «Ya no los quiero»)
+[ Dar y reusar ] → Dar y reusar
+Mis avisos
+Lo que das y lo que pediste.
+[ Lo que doy ]
+[ Lo que pedí ]
+Dijiste que no
+Frascos de vidrio
+✓ Le avisamos. Se los puede dar a otra persona.
+[ Ver otras cosas ] → Dar y reusar
+
+(al tocar «Dársela»)
+Falta arreglar el día
+Elegiste a la primera persona. Proponé dónde y cuándo.
+¿Dónde?
+[ Plaza del barrio ]
+[ Centro vecinal ]
+[ Biblioteca ]
+¿Qué día?
+[ Sábado 19 ]
+[ Domingo 20 ]
+[ Lunes 21 ]
+¿A qué hora?
+[ 10 h ]
+[ 11 h ]
+[ 17 h ]
+[ 18 h ]
+[ Proponer ]
+[ Elegir a otra persona ]
+
+(al tocar «Ya volvió»)
+✓ Volvió. Ya no se muestra como prestada.
+
+(al tocar «Se la dejo más tiempo»)
+✓ Avisado: la puede tener un mes más.
+```
+
+### Mi feria
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-miferia)
+
+**Para qué:** contestar los pedidos de puesto y decir si la feria se hace.
+
+**Cómo se comporta:**
+
+- Cada pedido dice qué lleva y qué necesita. La electricidad y el gazebo se ven antes de aceptar.
+- El carnet de manipulación de alimentos se pide solo a quien lleva comida. Lo muestra en papel y no se carga.
+- Se confirma el día antes. Suspenderla lleva un motivo y le avisa a cada puesto.
+- Al terminar se anota cuántos puestos hubo.
+
+**Aceptación:**
+
+- No se aceptan más puestos que lugares.
+- Sin confirmar, la ficha pública dice «falta confirmar».
+- Una persona que no tiene comercio aparece sin nombre.
+
+**Textos, en orden:**
+
+```text
+[ Mi organización ] → Mi organización
+Feria de la plaza de ejemplo
+Sábado 19 dic, de 18 a 23 · Centro
+Falta confirmar
+Los puestos
+[ Por contestar ]
+[ Aceptados ]
+[ Que no ]
+Falta contestar
+Puesto 19 · comida y dulces
+Panadería de ejemplo
+Lleva mesa y gazebo. Necesita electricidad.
+[ Aceptar ]
+[ Pedir el carnet ]
+[ No hay lugar ]
+Falta contestar
+Puesto 20 · artesanías
+Una persona de Trinidad
+Lleva mesa.
+[ Aceptar ]
+[ No hay lugar ]
+Falta el carnet
+Puesto 18 · comida y dulces
+Dulces caseros de ejemplo
+Lleva mesa y gazebo.
+Le pediste el carnet de manipulación de alimentos. Lo muestra en papel: no se carga acá.
+[ Ya lo mostró: aceptar ]
+[ No lo tiene ]
+Lugares
+En total | 22
+Aceptados | 18
+Se cobra el puesto | no
+¿Se hace?
+Confirmala el día antes. Si no la confirmás, la ficha dice «falta confirmar».
+[ Sí, se hace ]
+[ Suspenderla ]
+[ Ya terminó: cerrarla ]
+[ Ver la ficha como la ven ] → Una feria
+
+(si falta algo o hay un error, uno por vez)
+Poné cuántos puestos hubo.
+
+(al tocar «Sí, se hace»)
+Confirmada
+✓ Confirmada. Se ve en la ficha.
+
+(al tocar «Aceptados»)
+Aceptado
+Puesto 17 · plantas y semillas
+Huerta comunitaria de ejemplo
+
+(en una lista vacía)
+No hay nada acá.
+
+(al tocar «Aceptar»)
+Aceptados | 19
+
+(al tocar «No hay lugar»)
+¿Por qué?
+[ No quedan lugares ]
+[ Ya hay muchos de lo mismo ]
+[ Falta el carnet ]
+[ Otro motivo ]
+[ Volver ]
+
+(al tocar «Suspenderla»)
+[ Mi organización ] → Mi organización
+Feria de la plaza de ejemplo
+Sábado 19 dic, de 18 a 23 · Centro
+Falta confirmar
+Suspender la feria
+¿Por qué?
+[ Viento Zonda ]
+[ Lluvia ]
+[ Falta un permiso ]
+[ Otro motivo ]
+Nueva fecha (opcional)
+(campo: fecha)
+Le avisamos a cada puesto y se ve arriba en la ficha.
+[ Suspenderla ]
+[ Volver ]
+
+(al tocar «Ya terminó: cerrarla»)
+[ Mi organización ] → Mi organización
+Feria de la plaza de ejemplo
+Sábado 19 dic, de 18 a 23 · Centro
+Falta confirmar
+¿Cómo fue?
+¿Cuántos puestos hubo?
+(campo: número)
+¿Se repite?
+[ Todos los meses ]
+[ Todavía no sé ]
+[ No ]
+[ Cerrarla ]
+[ Volver ]
+```
+
+### Mi convocatoria
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-miconvocatoria)
+
+**Para qué:** aceptar a quienes se anotaron y decir quién vino.
+
+**Cómo se comporta:**
+
+- Cada persona aparece con un número, y el día de la tarea dice ese número.
+- Después de marcar quién vino, lo confirma un referente del lugar.
+- «No vino» no se muestra a nadie ni le resta nada.
+- Al cerrarla se le avisa a quien estaba esperando.
+
+**Aceptación:**
+
+- No se ven nombres ni teléfonos.
+- La organización no puede confirmar sola la participación.
+- No hay ningún conteo de cuántas veces faltó alguien.
+
+**Textos, en orden:**
+
+```text
+[ Mi organización ] → Mi organización
+Plantar árboles en la plaza
+Sábado 19 dic, de 8 a 11 · Unión vecinal de ejemplo
+Lugares | 15
+Aceptadas | 9
+Se anotan hasta | el 17 dic
+Ver
+[ Quiénes se anotaron ]
+[ Quiénes vinieron ]
+[ Por contestar ]
+[ Aceptadas ]
+[ Que no ]
+Falta contestar
+Persona 11
+Se anotó el 14 dic
+«Puedo llevar una pala.»
+[ Aceptar ]
+[ No puedo ]
+Falta contestar
+Persona 10
+Se anotó el 13 dic
+[ Aceptar ]
+[ No puedo ]
+No ves nombres. El sábado cada persona dice su número.
+La convocatoria
+[ Cerrarla ]
+[ Verla como la ven ] → Una convocatoria
+Es voluntario: no reemplaza un trabajo que se paga.
+
+(si falta algo o hay un error, uno por vez)
+Elegí quién lo confirma.
+
+(al tocar «Quiénes vinieron»)
+Marcá quién vino. Después lo confirma un referente del lugar.
+Aceptada
+Persona 9
+Estaba aceptada
+[ Vino ]
+[ No vino ]
+Aceptada
+Persona 8
+Estaba aceptada
+[ Vino ]
+[ No vino ]
+Mandar a confirmar
+Referente que estuvo o lo conoce
+(lista: Elegí / Referente de hábitat / Referente de educación)
+[ Mandar ]
+
+(al tocar «Vino»)
+Participó
+Falta que lo confirme un referente.
+[ Corregir ]
+
+(al tocar «No vino»)
+No vino
+No se muestra a nadie ni le resta nada.
+[ Corregir ]
+
+(al tocar «Aceptadas»)
+Aceptada
+Persona 9
+Se anotó el 12 dic
+Ya ve dónde y a qué hora.
+Aceptada
+Persona 8
+Se anotó el 11 dic
+Ya ve dónde y a qué hora.
+
+(en una lista vacía)
+No hay nada acá.
+
+(al tocar «No puedo»)
+¿Por qué?
+[ No quedan lugares ]
+[ Hace falta ser mayor de edad ]
+[ Se suspende ]
+[ Otro motivo ]
+[ Volver ]
+
+(al tocar «Cerrarla»)
+¿La cerramos? No se puede anotar nadie más. A quien está esperando le avisamos.
+[ Sí, cerrarla ]
+[ Volver ]
+
+(al confirmar)
+✓ Quedó cerrada.
+[ Publicar otra ] → Voluntariado
+```
+
 ## 3. Qué falta antes de programarlas
 
 - Las rutas del servidor para ferias y puestos, para lo que hay cada mes y para dar y reusar. Hoy no existen.
 - El voluntariado tiene sus rutas: publicar, anotarse, aceptar el acuerdo, revisar cada 30 días y confirmar. Falta que una persona pueda leer sus propias participaciones, y guardar el día, el horario y qué llevar: hoy la convocatoria tiene título, descripción, cupo y plazo.
+- Que la organización pueda leer a quienes se anotaron. Hoy puede aceptarlos o no, pero no hay una ruta que le dé la lista.
+- Que un referente confirme quién vino. Hoy la participación la confirma la propia persona, después de que la aceptan.
 - La lista de lugares públicos de entrega de cada barrio, acordada con quien los cuida.
 - Quién revisa las ferias, los avisos y lo de temporada, y en cuánto tiempo.

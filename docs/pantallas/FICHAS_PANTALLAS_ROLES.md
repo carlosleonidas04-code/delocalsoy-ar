@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construyen junto con lo que usan, entre las olas 2 y 6.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 7 pantallas. Parten de `ESPECIFICACION_PANTALLAS_FALTANTES.md` (F4) y de `../artefactos/ARTEFACTOS_ROLES_VISTA_GENERAL_v0.1.md`. La bandeja de pendientes, las cargas y las funciones están en `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`; organizar una compra y publicar un pedido, en `FICHAS_PANTALLAS_MERCADO.md`. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 9 pantallas. Parten de `ESPECIFICACION_PANTALLAS_FALTANTES.md` (F4) y de `../artefactos/ARTEFACTOS_ROLES_VISTA_GENERAL_v0.1.md`. La bandeja de pendientes, las cargas y las funciones están en `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`; organizar una compra y publicar un pedido, en `FICHAS_PANTALLAS_MERCADO.md`; publicar una práctica, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -11,6 +11,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - El rol sale de la cuenta. El servidor lo comprueba en cada pedido, no solo la pantalla.
 - La auditoría mira y no cambia nada.
 - «Comprobar un registro» y «Cómo viene cada lugar» usan solo datos públicos. La primera la puede usar cualquiera, sin cuenta.
+- Un referente dice si conoce algo o a alguien. No da permisos, no confirma lo que le toca de cerca y solo decide sobre el fondo de horas.
+- La segunda revisión la hace una persona distinta de la que tomó la primera decisión. Lo comprueba el servidor.
 - Lo que se publica desde acá no se edita ni se borra. Una corrección es una publicación nueva.
 - Ninguna pantalla muestra quién hizo un cambio.
 - P13 es la pantalla «Revisar una propuesta», de `FICHAS_PANTALLAS_PARADAS.md`.
@@ -35,7 +37,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 **Cómo se comporta:**
 
 - El rol sale de la cuenta. No se elige en pantalla.
-- Moderación, administración y auditoría ven cada una lo suyo. Administración ve también lo de moderación.
+- Moderación, administración, auditoría y referente ven cada una lo suyo. Administración ve también lo de moderación.
 
 **Aceptación:**
 
@@ -51,6 +53,7 @@ Tu rol: | Moderación
 Decidís qué se publica, siempre con un motivo.
 Moderar
 [ Decidir pendientes · Reportes, ofertas, altas y reclamos ] → Gestión, pendientes
+[ Avisos y segundas revisiones · Lo que la gente dice que está mal ] → Avisos y segundas revisiones
 [ Comprobar alojamientos · Papeles, titular y lugar ] → Comprobar alojamientos
 [ Cuidar el patrimonio · Protección y qué se muestra ] → Cuidar el patrimonio
 [ Revisar propuestas · Antes de que se publiquen ] → P13
@@ -62,6 +65,7 @@ Tu rol: | Administración
 Cargás datos, avisos y pedidos, además de moderar.
 Administrar
 [ Acreditar una práctica · A quien trabaja en su barrio ] → Acreditar una práctica
+[ Publicar una práctica · Proyectos de estudiantes ] → Publicar una práctica
 [ Cargas de datos · Paso a paso hasta publicarlas ] → Cargas de datos
 [ Funciones por lugar · Qué se prende en cada departamento ] → Funciones por lugar
 [ Pedidos a organismos · Registrar lo presentado y la respuesta ] → Registrar pedidos a organismos
@@ -77,6 +81,17 @@ Auditar
 [ Datos abiertos · Fuentes, licencias y controles ] → Datos abiertos
 [ Libro de sellos · Todo lo que pasó, con fecha ] → Libro de sellos
 [ Cómo viene cada lugar · Cifras con de cuántos se miraron ] → Cómo viene cada lugar
+Lo que se hace con un rol queda registrado con fecha y motivo. No se publica quién lo hizo.
+
+(con el rol de referente)
+[ Más ] → Más
+Herramientas por rol
+Tu rol: | Referente
+Conocés el lugar y decís si algo es así. No das permisos.
+Referente
+[ Lo que me toca confirmar · 4 pedidos ] → Lo que confirma un referente
+[ Fondo de horas · Las reglas y lo que queda ] → Fondo de horas
+[ Quiénes somos · Referentes y mediación ] → Quién lo cuida
 Lo que se hace con un rol queda registrado con fecha y motivo. No se publica quién lo hizo.
 
 (sin rol)
@@ -476,10 +491,211 @@ Al 19 dic 2026. Es lo mismo que puede ver cualquiera en las cifras del lugar.
 [ Ver las cifras públicas ] → Cifras y descargas
 ```
 
+### Avisos y segundas revisiones
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-rol-denuncias)
+
+**Para qué:** resolver los avisos sobre algo publicado y las segundas revisiones.
+
+**Cómo se comporta:**
+
+- Lo que muestra datos de alguien está oculto mientras se mira. Lo demás sigue a la vista.
+- Primero lo que puede hacer daño. Después, del más viejo al más nuevo.
+- Se puede sacar, pedir que lo corrija o dejarlo como está. Siempre con motivo.
+- Una segunda revisión muestra la primera decisión, su motivo y por qué la piden.
+
+**Aceptación:**
+
+- El servidor no deja que la segunda revisión la haga quien tomó la primera decisión. No alcanza con la casilla.
+- Quien modera no ve quién avisó.
+- Juntar avisos no saca nada solo.
+- El motivo no se envía si repite un dato de la persona.
+
+**Textos, en orden:**
+
+```text
+[ Herramientas por rol ] → Herramientas por rol
+Avisos y segundas revisiones
+Lo que la gente dice que está mal, y lo que pide mirar de nuevo.
+[ Avisos ]
+[ Segundas revisiones ]
+[ Está oculto mientras lo mirás · Muestra datos de alguien · Reporte R-1042 · Vereda · Trinidad · Entró hoy · 1 aviso ]
+[ Sigue a la vista · Vende algo que no se puede · Oferta «Remedios sueltos» · Centro · Entró ayer · 2 avisos ]
+[ Sigue a la vista · No es cierto · Feria del domingo · Desamparados · Entró el 13 dic · 1 aviso ]
+Primero lo que puede hacer daño. Lo demás, del más viejo al más nuevo.
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué hacemos.
+El motivo necesita al menos 10 letras.
+La segunda revisión la hace otra persona. Marcalo si es así.
+
+(al tocar «Segundas revisiones»)
+[ Hasta el 29 dic · Piden mirarlo de nuevo · Reporte R-1038 · Basura · Lo pidieron el 20 dic ]
+
+(al abrir una segunda revisión)
+[ Herramientas por rol ] → Herramientas por rol
+Mirarlo de nuevo
+Reporte R-1038 · Basura
+La primera decisión
+Qué se decidió | No corresponde
+Cuándo | 18 dic
+Motivo: es un terreno privado y no se ve desde la calle.
+Por qué lo piden
+«La basura está en la vereda, no adentro del terreno.»
+Se contesta hasta el 29 dic.
+¿Qué hacemos?
+( ) Cambiar la decisión
+( ) Dejarla igual
+Motivo
+Mínimo 10 letras.
+(campo)
+[ ] Yo no tomé la primera decisión.
+[ Decidir ]
+[ Volver ]
+
+(al abrir un aviso que muestra datos de alguien)
+[ Herramientas por rol ] → Herramientas por rol
+Muestra datos de alguien
+Reporte R-1042 · Vereda · Trinidad
+Lo que se publicó
+«La vereda rota es la de [nombre], el del [número].»
+Está oculto mientras lo mirás.
+¿Qué hacemos?
+( ) Sacarlo
+( ) Pedir que lo corrija
+( ) Dejarlo como está
+Motivo
+Mínimo 10 letras. Lo leen quien lo publicó y quien avisó. No repitas el dato de la persona.
+(campo)
+[ Decidir ]
+[ Volver ]
+
+(al abrir uno que sigue a la vista; las opciones son las mismas)
+[ Herramientas por rol ] → Herramientas por rol
+Vende algo que no se puede
+Oferta «Remedios sueltos» · Centro
+Lo que se publicó
+«Tengo antibióticos y analgésicos por unidad.»
+Sigue a la vista.
+¿Qué hacemos?
+Motivo
+Mínimo 10 letras. Lo leen quien lo publicó y quien avisó. No repitas el dato de la persona.
+(campo)
+[ Decidir ]
+[ Volver ]
+
+(al decidir sacarlo)
+[ Herramientas por rol ] → Herramientas por rol
+✓ Se sacó.
+Queda registrado con fecha y motivo. No se publica quién lo decidió.
+[ Ver lo que sigue ]
+[ Volver a las herramientas ] → Herramientas por rol
+
+(al cambiar la primera decisión)
+✓ Cambió la decisión. El reporte se publica.
+Queda registrado con fecha y motivo. No se publica quién lo decidió.
+[ Ver lo que sigue ]
+[ Volver a las herramientas ] → Herramientas por rol
+```
+
+### Lo que confirma un referente
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-rol-referente)
+
+**Para qué:** decir si uno conoce algo o a alguien, y contestar lo que le toca.
+
+**Cómo se comporta:**
+
+- Junta lo que esperan una organización, quien vota, una convocatoria y el fondo de horas.
+- «No puedo confirmarlo» lleva un motivo elegido de una lista. «Me toca de cerca» lo pasa a otro referente.
+- Solo en el fondo decide: da las horas o dice que esta vez no.
+- Lo confirmado se puede corregir.
+
+**Aceptación:**
+
+- Ve el alias de la persona, nunca su nombre ni qué votó.
+- Lo ven solo los referentes de ese lugar.
+- Decir que no conoce a alguien no le resta nada ni se le muestra a otros.
+- Lo confirmado queda en el registro con la fecha.
+
+**Textos, en orden:**
+
+```text
+[ Herramientas por rol ] → Herramientas por rol
+Lo que confirmo
+Referente de hábitat · Centro
+[ Por contestar ]
+[ Contestados ]
+Falta contestar
+¿Conocés a esta organización?
+Club de ejemplo · Centro
+La cargaron el 14 dic. Dice que organiza fútbol infantil.
+[ Sí, lo confirmo ]
+[ No puedo confirmarlo ]
+Falta contestar
+¿Esta persona vive o participa acá?
+rio_ejemplo · Centro
+Quiere votar las reglas del fondo. Dice que la conocés.
+[ Sí, lo confirmo ]
+[ No puedo confirmarlo ]
+Falta contestar
+¿Participaron en la plantada?
+Unión vecinal de ejemplo · 9 personas
+Sábado 19 dic, de 8 a 11, en la plaza.
+[ Sí, lo confirmo ]
+[ No puedo confirmarlo ]
+Lo decidís vos
+Piden horas al fondo
+lila_ejemplo · Centro
+4 horas para un arreglo en la casa. Quedan 15.
+En el fondo decide una persona referente, con las reglas a la vista.
+[ Dar las horas ]
+[ No esta vez ]
+Qué hace un referente
+- Dice si conoce algo o a alguien. No da permisos.
+- No confirma lo que le toca de cerca: que lo mire otro referente.
+- Si no sabés, decí que no sabés. No le resta nada a nadie.
+[ Ver las reglas del fondo ] → Fondo de horas
+[ Quiénes son referentes ] → Quién lo cuida
+
+(en «Contestados», si no hay ninguno)
+No hay nada acá.
+
+(al tocar «No puedo confirmarlo»)
+¿Por qué?
+[ No lo conozco ]
+[ No estuve ]
+[ Me toca de cerca ]
+[ No alcanza el fondo ]
+[ Volver ]
+
+(en «Contestados», después de confirmar)
+[ Herramientas por rol ] → Herramientas por rol
+Lo que confirmo
+Referente de hábitat · Centro
+[ Por contestar ]
+[ Contestados ]
+Lo confirmaste
+¿Conocés a esta organización?
+Club de ejemplo · Centro
+La cargaron el 14 dic. Dice que organiza fútbol infantil.
+Queda en el registro con la fecha.
+[ Corregir ]
+Qué hace un referente
+- Dice si conoce algo o a alguien. No da permisos.
+- No confirma lo que le toca de cerca: que lo mire otro referente.
+- Si no sabés, decí que no sabés. No le resta nada a nadie.
+[ Ver las reglas del fondo ] → Fondo de horas
+[ Quiénes son referentes ] → Quién lo cuida
+```
+
 ## 3. Qué falta antes de programarlas
 
 - Que el servidor tenga un rol de auditoría que solo lea. Hoy existen moderación y administración. Hasta que se cree, esa parte de «Herramientas por rol» no se muestra.
 - El mandato por lugar (WP-1.8), para saber en qué lugares puede actuar cada persona.
 - Rutas del servidor para seguir la historia de algo por su código, buscar un sello por su huella y conocer el último control del registro. Hoy el libro de sellos se filtra por lugar y por tipo.
 - Que cada persona vea en «Mi cuenta» las prácticas que le acreditaron y pueda pedir que se saquen.
+- Que una cuenta quede unida a su referente. Hoy el padrón (`/api/referentes`) guarda un alias y no sabe de qué cuenta es: sin eso el servidor no puede saber quién confirma.
+- Las rutas del servidor para lo que confirma un referente, para los avisos sobre algo publicado y para las segundas revisiones. Hoy no existen.
+- Al menos dos referentes por lugar, para lo que a uno le toca de cerca.
 - Los indicadores salen del WP-6.1.
