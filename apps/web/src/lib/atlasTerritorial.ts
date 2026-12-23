@@ -194,7 +194,7 @@ export function procedenciaBloque(bloque: BloqueAtlasUI): string {
 }
 
 // INTER-TERR IT-R2 (#611, épica #607): ancla territorial por bloque — la capa
-// PostGIS del mapa (TerritoriosMap) que respalda al bloque CUANDO su
+// PostGIS del mapa (lib/capasMapa.ts) que respalda al bloque CUANDO su
 // superficie emite geometría acreditada; si no, capa null + nota honesta
 // (R15: ni capa vacía ni respaldo inventado; el respaldo se declara, no se
 // sugiere). Anti-ranking R5/ADR-036: el ancla nunca puntúa ni compara nodos.

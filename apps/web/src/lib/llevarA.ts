@@ -2,6 +2,7 @@
 export function llevarA(id: string): void {
   const seccion = document.getElementById(id);
   if (seccion === null) return;
+  if (seccion instanceof HTMLDetailsElement) seccion.open = true;
   const titulo = seccion.querySelector<HTMLElement>('h2') ?? seccion;
   titulo.tabIndex = -1;
   titulo.focus({ preventScroll: true });

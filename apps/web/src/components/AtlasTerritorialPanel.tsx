@@ -13,7 +13,7 @@ import {
   type AtlasNodoUI,
   type NodoAtlasKey,
 } from '../lib/atlasTerritorial';
-import { MAP_GEOMETRY_LAYER_GROUPS } from './TerritoriosMap';
+import { MAP_GEOMETRY_LAYER_GROUPS } from '../lib/capasMapa';
 
 /**
  * Atlas Territorial por nodo — MVP-1 (RFC-021, #532, épica OBJE-CAMPUS #531).
