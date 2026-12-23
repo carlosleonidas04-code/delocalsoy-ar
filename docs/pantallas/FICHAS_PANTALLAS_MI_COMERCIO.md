@@ -205,6 +205,7 @@ CUIT
 
 **Cómo se comporta:**
 
+- Arriba está «Mi negocio hoy», para abrir, cerrar, entregar y cobrar.
 - Cada tarjeta dice cuántas cosas esperan y lleva a su pestaña. Lo primero son los pagos para confirmar y los encargos sin contestar.
 - Dice qué está comprobado: el titular y la cuenta para cobrar.
 - Desde acá se llega a las promociones, a dónde entrega y a la cuenta para cobrar.
@@ -226,6 +227,7 @@ Mi comercio
 Panadería de ejemplo · Centro, Capital
 ✓ Titular comprobado | ✓ Cobra por acá
 Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
+[ Mi negocio hoy · Abrir, cerrar, entregar y cobrar ] → Mi negocio hoy
 [ 1 pago para confirmar · Encargo 112 · $ 8.400 ] → Mi comercio, encargos
 [ 2 encargos sin contestar · Uno es para mañana ] → Mi comercio, encargos
 [ 1 problema para contestar · Hasta el 22 dic ] → Contestar un problema

@@ -8,7 +8,7 @@ Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiV
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
 
-- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2 y 9. Esta versión pone al día las fichas anteriores con esas reglas.
+- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2, 9 y 10. Cómo se recibe, los avisos y la entrega están en `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md`. Esta versión pone al día las fichas anteriores con esas reglas.
 - La plataforma no vende, no recibe plata ajena, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
 - **Se paga directo al comercio, con el pedido aceptado** (D-MA-3): alias, QR, enlace de pago o efectivo. Siempre se ve a nombre de quién está la cuenta. El pedido avanza cuando el comercio dice que la plata entró. No se suben capturas.
 - **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda completo y se muestra a quien compró, tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche: mayor seguridad para quien compra).
@@ -668,6 +668,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 
 **Cómo se comporta:**
 
+- Arriba dice si está abierto y si toma pedidos. Son dos cosas distintas, y la frase es la misma que en la lista y el encargo.
 - Arriba va lo que hace falta para comprar: si está abierto, cómo llegar, WhatsApp y cuánto sale el envío al lugar elegido.
 - Lo demás está en cuatro opciones: lo que hay, cómo atiende, quién vende y dejarle un mensaje.
 - «Quién vende» separa lo comprobado, con su fecha, de lo que cuenta el comercio.
@@ -693,6 +694,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 Abierto hasta las 13
 Panadería de ejemplo
 Centro, Capital
+Pedí o pasá
 [ WhatsApp ]
 [ Cómo llegar ] → Mapa
 [ Compartir ]
@@ -930,9 +932,10 @@ Se abre WhatsApp en tu teléfono. Quien hace el trabajo ve tu número, como en c
 - Cada comercio tiene su suma y su encargo. No hay un total general.
 - Mandar un encargo pide cuenta. Si el comercio no recibe encargos, la lista sirve para llevarla.
 - «Que me lo lleven» dice adónde y cuánto cuesta, según las zonas del comercio. Si no llega a ese lugar, la opción no aparece.
-- La dirección se da por teléfono cuando el comercio acepta. No se escribe en el encargo.
+- La dirección no se escribe acá. Se pide en «Elegir cómo lo recibo», solo si hay entrega.
 - Lo que ya no se ofrece queda marcado y no suma.
 - Se paga recién cuando el comercio acepta, y la pantalla lo dice.
+- «Elegir cómo lo recibo» lleva a las formas de entrega y de pago de ese comercio.
 
 **Aceptación:**
 
@@ -967,6 +970,7 @@ Suma | $ 7.100
 [ El sábado ]
 [ Cuando se pueda ]
 [ Mandar el encargo ] → Mi encargo
+[ Elegir cómo lo recibo ] → Quien compra · cómo lo recibís
 El comercio te contesta si puede. Hasta que acepte, no está reservado.
 Verdulería de ejemplo
 Centro
@@ -1020,6 +1024,7 @@ Tu lista está vacía.
 - El precio queda como estaba al hacer el encargo, aunque la promoción termine.
 - Si se cancela con el pago hecho, la plata la devuelve el comercio.
 - Si salió mal, «Hubo un problema» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
+- Con el pedido aceptado se ve quién vende, con su CUIT. Sigue a la vista después de recibirlo (D-MA-8).
 
 **Aceptación:**
 
@@ -1029,6 +1034,7 @@ Tu lista está vacía.
 - Un enlace de cobro fuera de la lista de medios conocidos no se muestra.
 - Cancelar pide confirmación y le avisa al comercio.
 - El paso actual se entiende sin el color: lleva signo y palabra.
+- El CUIT no llega al navegador antes de que acepten. Lo ve solo quien hizo ese pedido.
 
 **Textos, en orden:**
 
@@ -1085,6 +1091,10 @@ Antes de confirmar, mirá que tu banco o billetera muestre ese mismo nombre.
 [ Ya pagué ]
 No subas ni mandes la captura: el comercio mira su propia cuenta.
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves porque el pedido está aceptado. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1132,6 +1142,10 @@ Ya podés pasar a buscarlo.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves porque el pedido está aceptado. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1173,6 +1187,10 @@ Fijate en tu banco si salió y a nombre de quién. A veces tarda.
 [ Avisarle de nuevo ]
 [ Contar un problema ] → Tuve un problema
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves porque el pedido está aceptado. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1190,6 +1208,10 @@ Lo tiene para el sábado, desde las 9. Ya está pago.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves porque el pedido está aceptado. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1206,6 +1228,10 @@ Lo tiene para el sábado, desde las 9. Falta el pago.
 Cómo pagar
 El comercio cambió su cuenta. La nueva se muestra mañana a las 10.
 Esperamos un día por seguridad. Mientras tanto podés pagar en efectivo al retirar.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves porque el pedido está aceptado. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -3155,7 +3181,7 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 - Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.
 - D-AR-12 (sumar comercios en los 19 departamentos) y D-AR-13 (mostrar la oferta del lugar junto a un reporte o una propuesta): las decide la DH.
 - El orden por cercanía, el escalón donde empieza y las cantidades de cada uno, calculados en el servidor.
-- Los horarios guardados como datos, para saber qué está abierto. Hoy son un texto. Las reglas de comercio abierto, los turnos y las entregas (D-MA-10 a D-MA-13) se tratan aparte y no están en estas fichas.
+- Los horarios guardados como datos, para saber qué está abierto. Hoy son un texto. Ver `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md` §3.
 - Las promociones, las zonas de entrega y el historial de precios en el servidor. El precio anterior sale de ahí.
 - El paso «la plata entró» de cada pedido, con la cuenta que valía en ese momento.
 - El arrepentimiento sin cuenta: el código, el aviso al comercio y la consulta por código.

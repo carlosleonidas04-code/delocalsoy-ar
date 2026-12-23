@@ -396,7 +396,7 @@ Qué no pedimos
 - Documento, domicilio ni teléfono para usar la plataforma.
 - Tu ubicación en segundo plano.
 - Datos de salud.
-Un comercio o quien ofrece algo carga un teléfono. Lo ve solo quien tiene un pedido aceptado.
+Un comercio o quien ofrece algo carga un teléfono. Lo ve solo quien tiene un pedido aceptado, salvo que elija mostrarlo siempre. La cuenta para cobrar se ve igual, en un pedido aceptado. El CUIT de un comercio lo ve quien le compró, con el pedido aceptado.
 Qué no hacemos
 - Vender o ceder tus datos.
 - Mostrarte publicidad.
