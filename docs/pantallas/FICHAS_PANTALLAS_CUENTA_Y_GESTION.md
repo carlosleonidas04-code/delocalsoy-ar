@@ -684,7 +684,7 @@ Qué se puede decidir en cada caso:
 | Qué es | Opciones | Queda en |
 |---|---|---|
 | Reporte | En gestión<br>No corresponde<br>En evaluación | En gestión<br>No corresponde<br>En evaluación |
-| Reclamo de titularidad | Confirmar que es titular<br>No se puede confirmar | Titular confirmado<br>No confirmado |
+| Reclamo de titularidad | Confirmar que es titular<br>No se puede confirmar | Titular comprobado<br>No confirmado |
 | Oferta | Publicar<br>No publicar<br>Retirar de la vista pública | Publicada<br>No publicada<br>Retirada de la vista pública |
 | Comercio nuevo | Publicar<br>No publicar | Publicado<br>No publicado |
 | Recurso propuesto | Publicar en el mapa<br>No publicar | Publicado<br>No publicado |
