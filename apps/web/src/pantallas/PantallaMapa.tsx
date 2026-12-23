@@ -13,6 +13,7 @@ import { MapaLecturaPanel } from '../components/MapaLecturaPanel';
 import { TerritoriosMap } from '../components/TerritoriosMap';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { FocoMapa } from '../hooks/useFocoMapa';
+import { llevarA } from '../lib/llevarA';
 import { textoEstadoModeloFederado } from '../lib/productoTexto';
 import { defaultDataSource } from '../lib/territorioTypes';
 
@@ -23,6 +24,8 @@ export interface PropsPantallaMapa {
   subInexistente: boolean;
   /** Si la lista de lugares no bajó y la ruta nombra uno: cómo volver a pedirla. */
   reintentarLugares: (() => void) | null;
+  /** Se llegó con «Comparar»: abrir en la comparación. */
+  abrirComparacion: boolean;
   onElegirNodo: (nodeKey: string) => void;
 }
 
@@ -32,6 +35,7 @@ export default function PantallaMapa({
   rutaNodoKey,
   subInexistente,
   reintentarLugares,
+  abrirComparacion,
   onElegirNodo,
 }: PropsPantallaMapa) {
   const { territoriosItems, spatialGeometries, modeloFederadoEstado, modeloFederadoMensaje } = datos;
@@ -40,6 +44,11 @@ export default function PantallaMapa({
     if (rutaNodoKey === null) return;
     document.getElementById('itinerario-nodo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [rutaNodoKey]);
+
+  const hayComparacion = territoriosItems.length >= 2;
+  useEffect(() => {
+    if (abrirComparacion && hayComparacion) llevarA('comparacion-federada');
+  }, [abrirComparacion, hayComparacion]);
 
   return (
     <>
@@ -87,7 +96,7 @@ export default function PantallaMapa({
         </div>
       )}
 
-      {territoriosItems.length >= 2 && (
+      {hayComparacion && (
         <FederatedCompareView
           territorios={territoriosItems}
           layersByNode={datos.layersByNode}

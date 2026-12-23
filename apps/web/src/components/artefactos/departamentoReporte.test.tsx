@@ -11,11 +11,12 @@ import { describe, expect, it } from 'vitest';
 import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
 import { NODOS } from '../../lib/miCuenta';
 import { ReporteEstadoVista } from './MisReportesVecino';
-import { ReportarDestino, departamentoInicial } from './ReportarDestino';
+import type { LugarElegido } from '../../lib/lugarElegido';
+import { ReportarDestino } from './ReportarDestino';
 import { SesionProvider } from './SesionProvider';
 
-const paso1 = (nodoKey: string) =>
-  renderToStaticMarkup(createElement(SesionProvider, null, createElement(ReportarDestino, { nodoKey })));
+const paso1 = (elegido: LugarElegido | null) =>
+  renderToStaticMarkup(createElement(SesionProvider, null, createElement(ReportarDestino, { elegido })));
 
 describe('los 19 departamentos, por su nombre y de la A a la Z', () => {
   it('son los del contrato, sin repetir ninguno', () => {
@@ -35,23 +36,23 @@ describe('los 19 departamentos, por su nombre y de la A a la Z', () => {
 });
 
 describe('paso 1 — el departamento se pregunta, no se supone', () => {
-  it('Capital es el valor de arranque del sitio, no una respuesta', () => {
-    expect(departamentoInicial('capital')).toBe('');
-    expect(departamentoInicial('no_existe')).toBe('');
-    expect(departamentoInicial('caucete')).toBe('caucete');
-  });
-
   it('sin elegir: pide el departamento, no ofrece categorías y no deja seguir', () => {
-    const html = paso1('capital');
+    const html = paso1(null);
     expect(html).toContain('¿En qué departamento está el problema?');
-    expect(html).toContain('<option value="" selected="">Elegí un departamento</option>');
+    expect(html).toContain('<span>Elegí un departamento</span>');
     expect(html).toContain('Cuando elijas el departamento, acá aparecen sus categorías.');
     expect(html).not.toContain('reportar-destino__chip"');
     expect(html).toMatch(/disabled="">Continuar al paso 2/);
   });
 
   it('si ya venía de un lugar, queda elegido', () => {
-    expect(paso1('caucete')).toContain('<option value="caucete" selected="">Caucete</option>');
+    const html = paso1({ departamento: 'caucete', lugar: null });
+    expect(html).toContain('<span>Caucete</span>');
+    expect(html).toContain('Cambiar');
+  });
+
+  it('Capital vale si la persona la eligió', () => {
+    expect(paso1({ departamento: 'capital', lugar: null })).toContain('<span>Capital</span>');
   });
 });
 
@@ -69,10 +70,10 @@ describe('lo que se guarda y lo que se lee', () => {
     expect(vista(null)).toMatch(/reportado el [^·]+<\/p>/);
   });
 
-  it('guardia: Reportar solo usa la clave de App para el valor inicial', () => {
+  it('guardia: Reportar no recibe el departamento de arranque, solo lo que se eligió', () => {
     const fuente = readFileSync(new URL('ReportarDestino.tsx', import.meta.url), 'utf8');
     const componente = fuente.slice(fuente.indexOf('export function ReportarDestino('));
-    expect(componente.match(/\bnodoKey\b/g)).toHaveLength(2); // la prop y departamentoInicial(nodoKey)
+    expect(componente).not.toMatch(/\bnodoKey\b/);
     expect(componente).toContain('nodo_key: departamento,');
   });
 });

@@ -39,6 +39,7 @@
  * 44 px, aria-live SC 4.1.3, texto mínimo 0.875 rem — regla REF-R4).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent } from 'react';
+import { SelectorLugar } from '../SelectorLugar';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
@@ -49,7 +50,8 @@ import { DESCRIPCION_MAXIMA, faltaEnPaso1, fallaDeEnvio, type FallaEnvio } from 
 import { textosDelPunto, type OrigenPunto } from './puntoReporte';
 import type { PropsMapaPunto } from './MapaPunto';
 import { ordenarCategorias } from '../../lib/categoriasReporte';
-import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
+import { nombreDepartamento } from '../../lib/departamentos';
+import { mismoLugar, tramosDe, type LugarElegido } from '../../lib/lugarElegido';
 import { enSanJuan, leerPunto } from '../../lib/puntoMapa';
 import {
   crearClienteA1,
@@ -157,19 +159,20 @@ export function estadoDuplicadosTexto(flag: boolean | null, n: number): string {
 }
 
 export interface PropsReportarDestino {
-  /** Nodo del territorio (viene del directorio vivo de App; default capital). */
-  nodoKey?: string;
-  /** Avisa el departamento elegido, para que la franja de arriba diga lo mismo. */
-  onElegirDepartamento?: (clave: string) => void;
+  /** El lugar que ya eligió la persona, acá o en la franja de arriba. Sin
+   * elegir es null y el paso 1 lo pregunta: no se supone Capital (WP-0.8). */
+  elegido?: LugarElegido | null;
+  /** Avisa el lugar elegido, para que la franja de arriba diga lo mismo. */
+  onElegirLugar?: (elegido: LugarElegido) => void;
 }
 
-/** Departamento con el que abre el paso 1. App arranca en Capital sin que
- * nadie lo haya elegido: ese valor no se toma como respuesta y se pregunta. */
-export function departamentoInicial(nodoKey: string): string {
-  return nodoKey !== 'capital' && nombreDepartamento(nodoKey) !== null ? nodoKey : '';
-}
+/** Barrio o paraje y departamento: «Barrio Agros, Capital». */
+const nombreDelLugar = (elegido: LugarElegido | null): string => {
+  const nombres = tramosDe(elegido).map((t) => t.nombre);
+  return nombres.length > 1 ? `${nombres.at(-1)}, ${nombres[0]}` : nombres[0] ?? '';
+};
 
-export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: PropsReportarDestino) {
+export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportarDestino) {
   const { estado } = useSesion();
   const caps: CapacidadesA1 = useMemo(() => capacidadesA1(estado), [estado]);
 
@@ -190,7 +193,11 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   const [detalle, setDetalle] = useState<ReporteMio | null>(null);
 
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
-  const [departamento, setDepartamento] = useState(() => departamentoInicial(nodoKey));
+  /* La API guarda el departamento; el barrio o el paraje dice dónde abrir el mapa. */
+  const [lugar, setLugar] = useState<LugarElegido | null>(elegido);
+  const departamento = lugar?.departamento ?? '';
+  const [eligiendoLugar, setEligiendoLugar] = useState(false);
+  const botonLugar = useRef<HTMLButtonElement>(null);
   const [categoria, setCategoria] = useState('');
   const [categoriasNodo, setCategoriasNodo] = useState<CategoriaNodo[] | null>(null);
   const [cargandoCategorias, setCargandoCategorias] = useState(false);
@@ -426,11 +433,14 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
      vuelve a elegir la categoría y el punto, que era de otro lugar (sin esto
      salía un reporte de Iglesia con el punto en Caucete). La descripción se
      conserva. */
-  const elegirDepartamento = useCallback(
-    (clave: string) => {
+  const cambiarLugar = useCallback(
+    (nuevo: LugarElegido) => {
+      if (mismoLugar(lugar, nuevo)) return;
+      setLugar(nuevo);
+      onElegirLugar?.(nuevo);
+      if (nuevo.departamento === lugar?.departamento) return;
       pedidoBandeja.current += 1;
       pedidoCategorias.current += 1;
-      setDepartamento(clave);
       setCategoria('');
       setLat('');
       setLng('');
@@ -442,10 +452,18 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
       setBandeja(null);
       setCargandoBandeja(false);
       setErrorBandeja(null);
-      if (clave !== '') onElegirDepartamento?.(clave);
+      setFalla(null);
+      setPaso(1);
     },
-    [onElegirDepartamento]
+    [lugar, onElegirLugar]
   );
+  /* También se cambia desde la franja de arriba: los dos dicen siempre lo mismo.
+     Mientras se envía y ya enviado, no: lo que se lee es el que se mandó. */
+  useEffect(() => {
+    if (elegido !== null && alta === null && !enviando) cambiarLugar(elegido);
+    // Solo cuando cambia afuera.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elegido, alta, enviando]);
 
   const reiniciar = useCallback(() => {
     setCategoria('');
@@ -522,19 +540,31 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
 
           {paso === 1 && (
             <div className="reportar-destino__cuerpo">
-              <label htmlFor="reportar-departamento">¿En qué departamento está el problema?</label>
-              <select
+              <p id="reportar-departamento-titulo" className="reportar-destino__pregunta">
+                ¿En qué departamento está el problema?
+              </p>
+              <button
+                type="button"
                 id="reportar-departamento"
-                value={departamento}
-                onChange={(e) => elegirDepartamento(e.target.value)}
+                ref={botonLugar}
+                className="elegir-lugar"
+                aria-haspopup="dialog"
+                aria-labelledby="reportar-departamento-titulo reportar-departamento"
+                onClick={() => setEligiendoLugar(true)}
               >
-                <option value="">Elegí un departamento</option>
-                {DEPARTAMENTOS.map((d) => (
-                  <option key={d.clave} value={d.clave}>
-                    {d.nombre}
-                  </option>
-                ))}
-              </select>
+                <span>{lugar === null ? 'Elegí un departamento' : nombreDelLugar(lugar)}</span>
+                {lugar !== null && <span className="selector-lugar__cambiar">Cambiar</span>}
+              </button>
+              {eligiendoLugar && (
+                <SelectorLugar
+                  elegido={lugar}
+                  onElegir={cambiarLugar}
+                  onCerrar={() => {
+                    setEligiendoLugar(false);
+                    botonLugar.current?.focus();
+                  }}
+                />
+              )}
               <p id="reportar-categorias-titulo" className="reportar-destino__chips-titulo">
                 Elegí la categoría del problema
               </p>
@@ -597,13 +627,15 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
 
           {paso === 2 && (
             <div className="reportar-destino__cuerpo">
-              <p className="reportar-destino__nota">Lugar: {nombreDepartamento(departamento)}</p>
+              <p className="reportar-destino__nota">Lugar: {nombreDelLugar(lugar)}</p>
               <button type="button" className="reportar-destino__boton" onClick={usarMiUbicacion} disabled={ubicando}>
                 {ubicando ? "leyendo tu ubicación…" : "usar mi ubicación"}
               </button>
               {!sinMapa && (
                 <MapaDiferido
+                  key={lugar?.lugar?.clave ?? departamento}
                   departamento={departamento}
+                  centro={lugar?.lugar?.punto ?? lugar?.lugar?.zona?.punto ?? null}
                   lat={lat}
                   lng={lng}
                   alMover={(nuevoLat, nuevoLng) => elegirPunto('mapa', nuevoLat, nuevoLng)}

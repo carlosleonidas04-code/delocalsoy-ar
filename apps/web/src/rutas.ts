@@ -24,6 +24,7 @@ export type RutaId =
   | 'portal'
   | 'reportar'
   | 'nodo'
+  | 'comparar'
   | 'subnodo'
   | 'comercio'
   | 'lugar'
@@ -54,6 +55,7 @@ export interface RutaResuelta {
 export const RUTAS: readonly Ruta[] = [
   { id: 'inicio', patron: /^(?:#|#inicio)?$/, destino: 'inicio' },
   { id: 'mapa', patron: /^#mapa$/, destino: 'mapa' },
+  { id: 'comparar', patron: /^#comparar$/, destino: 'mapa' },
   { id: 'preguntar', patron: /^#preguntar$/, destino: 'preguntar' },
   { id: 'mas', patron: /^#mas$/, destino: 'mas' },
   { id: 'portal', patron: /^#portal$/, destino: 'portal' },
