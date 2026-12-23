@@ -3,7 +3,7 @@
 - **Fecha:** 22-dic-2026. **Revisó:** Claude. **Base:** `main @ 4676387`.
 - **Origen:** tabla armada por AI Studio y entregada por la DH el 22-dic-2026. Se sube sin cambios.
 - **sha256:** `756a5cd773e8541dd7b5f3f0e0403e3229858c5a97061ee8fb6ca1bc41385edd`
-- **Estado:** propuesta. No cargar en la base ni en el catálogo hasta resolver los puntos de abajo y tener la decisión de la DH.
+- **Estado:** aceptada por la DH el 22-dic-2026, para cargar con las correcciones de este documento. La lista corregida es `BARRIOS_DISTRITO_CARGA.csv`.
 
 ## Qué trae
 
@@ -23,15 +23,15 @@
 - Los 15 barrios y parajes del catálogo web que faltan en la tabla son los 15 repetidos de `docs/AI_STUDIO_AUDITORIA_BARRIOS_DUPLICADOS_Y_CASCADA.md`.
 - Se recalculó la distancia en 1.252 filas `por cercania` que tienen punto en el catálogo web. En 1.153 el distrito coincide con el más cercano. Las otras 99 usan puntos de distritos que no están en `main` o no coinciden.
 
-## Qué hay que resolver antes de cargarla
+## Qué se corrige al cargarla
 
 ### 1. Un distrito que no existe en la base (29 filas)
 
-29 filas de Albardón apuntan a `albardon-campo-afuera`. Esa clave no existe. La decisión D5 ratificada (`packages/db/prisma/seed-subnodos-asentamientos-t1.sql`) dice que «Villa General San Martín - Campo Afuera» es `sj_albardon_villa_albardon`.
+29 filas de Albardón apuntan a `albardon-campo-afuera`. Esa clave no existe. La decisión D5 ratificada (`packages/db/prisma/seed-subnodos-asentamientos-t1.sql`) dice que «Villa General San Martín - Campo Afuera» es `sj_albardon_villa_albardon`. Se carga así.
 
 ### 2. Filas que contradicen la base (28)
 
-La base ya tiene un distrito para estos lugares y la tabla propone otro, o lo deja vacío. Tres de estas filas son también del punto 1.
+La base ya tiene un distrito para estos lugares y la tabla propone otro, o lo deja vacío. Tres de estas filas son también del punto 1. Queda el de la base.
 
 | Departamento | Clave | En la base | En la tabla |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ La base ya tiene un distrito para estos lugares y la tabla propone otro, o lo de
 
 ### 3. Parajes que la base deja sin distrito a propósito (17)
 
-Las semillas los dejan como hijos directos del departamento, por estar lejos de cualquier distrito. La tabla les asigna uno por cercanía.
+Las semillas los dejan como hijos directos del departamento, por estar lejos de cualquier distrito. La tabla les asigna uno por cercanía. Quedan sin distrito.
 
 - `sj_veinticinco_de_mayo_p_la_tranca` (25 de Mayo)
 - `sj_angaco_p_agua_bonita` (Angaco)
@@ -86,7 +86,13 @@ Las semillas los dejan como hijos directos del departamento, por estar lejos de 
 - `sj_ullum_p_la_cienaga` (Ullum)
 - `sj_ullum_p_la_invernada` (Ullum)
 
-### 4. Asignaciones dudosas
+### 4. Lugares que ya son distritos (3)
+
+`sj_pocito_barrio_municipal`, `sj_pocito_barrio_ruta_40` y `sj_san_martin_barrio_sadop_bella_vista` figuran en la base como distritos. La tabla los pone dentro de otro. Quedan como distritos.
+
+### 5. Asignaciones dudosas
+
+Se cargan como el resto de las filas por cercanía. Son las primeras que conviene confirmar.
 
 - 246 filas `por cercania` están casi a igual distancia de dos distritos: el más cercano queda a más del 70 % de la distancia del segundo. Las que más tienen: Rawson (39), Santa Lucía (36), Capital (33), Albardón (27) y Caucete (22).
 - 136 filas están a más de 5 km del distrito más cercano.
@@ -95,4 +101,20 @@ Las cuentas usan los puntos publicados en `nodosSubnodosCatalog*.ts`.
 
 ## Cómo se usa en el diseño del selector
 
-El dibujo del selector de lugar toma la tabla con estas reglas: primero vale el distrito de la base; `albardon-campo-afuera` se lee como Villa Albardón; los parajes del punto 3 quedan sin distrito. Dentro de cada distrito se avisa «Agrupados por cercanía. Falta confirmar el distrito.».
+El dibujo del selector de lugar toma la tabla con estas reglas: primero vale el distrito de la base; `albardon-campo-afuera` se lee como Villa Albardón; los parajes del punto 3 quedan sin distrito y los tres lugares del punto 4 siguen como distritos. Dentro de cada distrito se avisa «Agrupados por cercanía. Falta confirmar el distrito.».
+
+## Cómo cargarla en la base
+
+`BARRIOS_DISTRITO_CARGA.csv` tiene 1.108 filas, todas de barrios que hoy no tienen distrito. Columnas: `key`, `parent_key` y `assignment_status`. En 1.107 el estado es `nearest_district_provisional`; `sj_rivadavia_b_barrio_marquesado` lleva `dh_directive`.
+
+Reglas para el PR de carga, que programa Vibe:
+
+1. Va en una semilla nueva, después de las `seed-subnodos-*` actuales. Esas no se editan: usan `ON CONFLICT (key) DO NOTHING` y no cambiarían las filas ya creadas.
+2. Actualiza `parent_key` y `assignment_status` solo donde `parent_key IS NULL`. Correrla dos veces no cambia nada la segunda vez.
+3. No toca `lat`, `lng`, `boundary_status` ni los lugares que no están en la lista.
+4. Los sellos `subnodo.creado` que ya existen no se reescriben. Cómo registrar el cambio de distrito se define en ese PR.
+5. `apps/api/src/subnodos-capital-rutas.test.ts` espera `unverified` para el Barrio 12 de Octubre. Con la carga pasa a `nearest_district_provisional`, y la prueba se actualiza en el mismo PR. Hay que revisar también las cuentas de `subnodos-rutas.test.ts` y `subnodos-expansion-rutas.test.ts`.
+6. Los lugares con distrito pasan de 166 a 1.274.
+7. Donde se muestre el distrito de un barrio cargado por cercanía, se avisa que falta confirmarlo.
+8. Los indicadores por distrito de `packages/db/src/kpi.ts` siguen `parent_key`, así que van a contar estos barrios dentro de su distrito provisional. El PR de carga tiene que mostrar ese cambio.
+9. Los 15 registros repetidos no están en la lista. Se resuelven en el PR de barrios duplicados.
