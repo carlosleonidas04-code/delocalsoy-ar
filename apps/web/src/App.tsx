@@ -25,7 +25,8 @@ import {
   textoEstadoModeloFederado,
   type EstadoModeloFederado,
 } from './lib/productoTexto';
-import { destinoDesdeHash, rutaNodoDesdeHash, tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
+import { tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
+import { resolverRuta, type RutaResuelta } from './rutas';
 import { NavDestinos } from './components/NavDestinos';
 import { InicioNodoPanel } from './components/InicioNodoPanel';
 import { InicioQueEs } from './components/InicioQueEs';
@@ -138,9 +139,9 @@ const SLUG_DE_NODO_CANONICO: Record<NodoCanonicoId, string> = {
 };
 
 // Ruta territorial con subnodo opcional: «#nodo/:key» o «#nodo/:key/:sub».
-// WP-0.6·2 (H-2): UN SOLO PARSEO — la forma la define lib/navegacionIA.ts
-// (rutaNodoDesdeHash, la misma RE_NODO que resuelve el destino); el subnodo
-// se valida contra el catálogo en App (R15: jamás se asume vocabulario).
+// WP-2.1 (Ola 2, D-AR-8): UN SOLO PARSEO — la forma la define la tabla de
+// rutas (rutas.ts; lib/navegacionIA.ts delega en ella); el subnodo se valida
+// contra el catálogo en App (R15: jamás se asume vocabulario).
 
 
 /* OP-R1 (épica #724): los paneles que SOLO se montan bajo #lab pasan de
@@ -988,47 +989,40 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
   const [isLabRoute] = useState<boolean>(() =>
     modoLab || (typeof window !== 'undefined' ? window.location.hash === '#lab' : false),
   );
-  useEffect(() => {
-    // WP-2.4 (Ola 2, D-AR-8 ratificada): el laboratorio es una entrada
-    // aparte (lab.html). En el producto, #lab redirige a lab.html y el
-    // laboratorio nunca se monta acá; en la entrada del laboratorio
-    // (modoLab) el estado ya nace true y el hash no se escucha.
-    if (modoLab) return;
-    const onHashChange = () => {
-      if (window.location.hash === '#lab') window.location.replace('lab.html');
-    };
-    if (window.location.hash === '#lab') window.location.replace('lab.html');
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [modoLab]);
+  // WP-2.1 (Ola 2, D-AR-8, ficha §4): un solo estado de ruta resuelto contra
+  // la tabla (rutas.ts). Los derivados de abajo y la única escucha del hash
+  // reemplazan a los cuatro efectos que leían el hash por separado.
+  const [rutaResuelta, setRutaResuelta] = useState<RutaResuelta | null>(() =>
+    typeof window !== 'undefined' ? resolverRuta(window.location.hash) : null,
+  );
 
   // INTER-TERR IT-R5 (#614, épica #607): hash «#nodo/:key» o «#nodo/:key/:sub»
-  // (WP-0.6·2) — itinerario por
-  // nodo (navegación, no comparación, R5/ADR-036); patrón «#lab» parseado con
-  // hashchange; la existencia del nodo se valida contra territorios (t.key) en
-  // el render — sin hash de nodo no monta nada. M0: obra sobre App declarada.
-  const [rutaNodoKey, setRutaNodoKey] = useState<string | null>(() =>
-    typeof window !== 'undefined' ? (rutaNodoDesdeHash(window.location.hash)?.nodo ?? null) : null,
-  );
-  useEffect(() => {
-    const onHashChangeNodo = () => setRutaNodoKey(rutaNodoDesdeHash(window.location.hash)?.nodo ?? null);
-    window.addEventListener('hashchange', onHashChangeNodo);
-    return () => window.removeEventListener('hashchange', onHashChangeNodo);
-  }, []);
+  // — itinerario por nodo (navegación, no comparación, R5/ADR-036); la
+  // existencia del nodo se valida contra territorios (t.key) en el render —
+  // sin hash de nodo no monta nada. M0: obra sobre App declarada.
+  const rutaNodoKey =
+    rutaResuelta !== null && (rutaResuelta.ruta.id === 'nodo' || rutaResuelta.ruta.id === 'subnodo')
+      ? rutaResuelta.parametros.nodo
+      : null;
   useEffect(() => {
     if (typeof document === 'undefined' || rutaNodoKey === null) return;
     document.getElementById('itinerario-nodo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [rutaNodoKey]);
   // MONTAJE #962: estado territorial activo para TerritorialNavStrip — nodo y
-  // subnodo leídos del hash con parseo estricto (R15: hash desconocido → null).
-  const [rutaTerritorial, setRutaTerritorial] = useState<{ nodo: string; sub: string | null } | null>(() =>
-    typeof window !== 'undefined' ? rutaNodoDesdeHash(window.location.hash) : null,
-  );
-  useEffect(() => {
-    const onHashChangeTerritorial = () => setRutaTerritorial(rutaNodoDesdeHash(window.location.hash));
-    window.addEventListener('hashchange', onHashChangeTerritorial);
-    return () => window.removeEventListener('hashchange', onHashChangeTerritorial);
-  }, []);
+  // subnodo derivados de la ruta resuelta (R15: hash desconocido → null).
+  const rutaTerritorial: { nodo: string; sub: string | null } | null =
+    rutaResuelta !== null && (rutaResuelta.ruta.id === 'nodo' || rutaResuelta.ruta.id === 'subnodo')
+      ? {
+          nodo: rutaResuelta.parametros.nodo,
+          sub: rutaResuelta.ruta.id === 'subnodo' ? rutaResuelta.parametros.sub : null,
+        }
+      : null;
+  // F5 + ficha §4 (WP-2.1): los paneles reciben el id por prop; App lo deriva
+  // de la tabla de rutas (ya no hay un listener por panel).
+  const comercioIdRuta =
+    rutaResuelta !== null && rutaResuelta.ruta.id === 'comercio' ? rutaResuelta.parametros.id : null;
+  const lugarIdRuta =
+    rutaResuelta !== null && rutaResuelta.ruta.id === 'lugar' ? rutaResuelta.parametros.id : null;
 
   // Nodo canónico activo real (no hardcodeado): primero la ruta «#nodo/:key»,
   // luego el nodo seleccionado del explorador; fallback declarado «capital».
@@ -1055,20 +1049,26 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
 
 
   // REF-R3 (#636, épica REF #633): IA de 5 destinos + 3 capas — la vista ES el
-  // hash (patrón #nodo/:key, parseo estricto en lib/navegacionIA.ts). Sin hash
-  // el destino es Inicio; #lab mantiene su guard (Transparencia); un hash no
-  // reconocido NO cambia el destino (R15: jamás asume).
+  // hash (tabla de rutas, WP-2.1). Sin hash el destino es Inicio; #lab
+  // mantiene su guard (Transparencia, WP-2.4: en modoLab no se redirige); un
+  // hash no reconocido NO cambia el destino (R15: jamás asume).
   const [destinoIA, setDestinoIA] = useState<DestinoIA>(() =>
-    typeof window !== 'undefined' ? (destinoDesdeHash(window.location.hash) ?? 'inicio') : 'inicio',
+    typeof window !== 'undefined' ? (resolverRuta(window.location.hash)?.ruta.destino ?? 'inicio') : 'inicio',
   );
   useEffect(() => {
-    const onHashChangeDestino = () => {
-      const destino = destinoDesdeHash(window.location.hash);
-      if (destino !== null) setDestinoIA(destino);
+    // WP-2.1 (ficha §4): la única escucha del producto vive acá. Resuelve la
+    // tabla una vez y alimenta todos los derivados; el guard de #lab (WP-2.4)
+    // se mantiene: en el producto redirige a lab.html, en modoLab no.
+    const alCambiarHash = () => {
+      const resuelta = resolverRuta(window.location.hash);
+      setRutaResuelta(resuelta);
+      if (resuelta !== null && resuelta.ruta.destino !== null) setDestinoIA(resuelta.ruta.destino);
+      if (!modoLab && window.location.hash === '#lab') window.location.replace('lab.html');
     };
-    window.addEventListener('hashchange', onHashChangeDestino);
-    return () => window.removeEventListener('hashchange', onHashChangeDestino);
-  }, []);
+    if (!modoLab && window.location.hash === '#lab') window.location.replace('lab.html');
+    window.addEventListener('hashchange', alCambiarHash);
+    return () => window.removeEventListener('hashchange', alCambiarHash);
+  }, [modoLab]);
   const tituloDestinoIA = tituloDeDestino(destinoIA);
   const effectiveDesignLens: DesignLensKey = isLabRoute
     ? activeDesignLens
@@ -1907,7 +1907,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
             cara institucional honesta en una vista — qué es (reuso OP-R1), estados honestos,
             vacíos declarados por módulo, servicio informativo/avisos con fuente (LIC-R8/NC-R5)
             y transparencia por referencia (jamás re-acredita). Reputación jamás puntuable. */}
-        {destinoIA === 'portal' && <PortalPanel dataSource={defaultDataSource} />}
+        {destinoIA === 'portal' && <PortalPanel dataSource={defaultDataSource} lugarId={lugarIdRuta} />}
 
         {/* 6c. Servicio informativo ciudadano del nodo Caucete (NC-R5 #142, NODO-CAU): capas v6,
             fuentes ADR-035 y ingestas publicadas (NC-EV-09) — acople por contrato DataSource (ADR-029) */}
@@ -1919,7 +1919,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
             comercios federado con estados epistémicos honestos — acople por contrato
             DataSource (ADR-029), multinodo desde día 1 (decisión DH) */}
         {destinoIA === 'mas' && (effectiveDesignLens === 'all' || effectiveDesignLens === 'lens_atlas_coco_baba') && (
-          <ComerciosPanel dataSource={defaultDataSource} />
+          <ComerciosPanel dataSource={defaultDataSource} comercioId={comercioIdRuta} />
         )}
         {/* F6 (orden M0 de la DH, 2026-12-12): Cuidados sale de «Herramientas por rol» y se
             muestra junto a los comercios — 1 mount (el import se suma arriba). Lectura pública. */}

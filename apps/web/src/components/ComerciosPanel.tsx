@@ -5,7 +5,6 @@ import { ComercioRelayForm } from './ComercioRelayForm';
 import { ReclamarTitularidad } from './ReclamarTitularidad';
 import { MiComercioPanel } from './MiComercioPanel';
 import { puedeEnviarRelay } from '../lib/comercioRelay';
-import { comercioIdDesdeHash } from '../lib/navegacionIA';
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
@@ -78,28 +77,21 @@ function Etiqueta({ texto, tipo }: { texto: string; tipo?: 'origen-demo' }) {
   );
 }
 
-export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
+export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSource; comercioId: string | null }) {
   const [state, setState] = useState<PanelState>({ status: 'loading' });
   const [intento, setIntento] = useState(0);
 
-  // F5: enlace «#comercio/:id» (desde una oferta o un enlace compartido). Se lleva
+  // F5 (WP-2.1, ficha §4): el id de «#comercio/:id» llega por prop desde App —
+  // un solo listener del hash en la carcasa, los paneles solo reciben. Se lleva
   // la vista a esa ficha; si no está en la lista, se dice (R15: jamás se supone).
-  const [comercioBuscado, setComercioBuscado] = useState<string | null>(() =>
-    typeof window !== 'undefined' ? comercioIdDesdeHash(window.location.hash) : null
-  );
   useEffect(() => {
-    const alCambiarHash = () => setComercioBuscado(comercioIdDesdeHash(window.location.hash));
-    window.addEventListener('hashchange', alCambiarHash);
-    return () => window.removeEventListener('hashchange', alCambiarHash);
-  }, []);
-  useEffect(() => {
-    if (comercioBuscado === null || state.status !== 'ok') return;
-    const el = document.getElementById('comercio-' + comercioBuscado);
+    if (comercioId === null || state.status !== 'ok') return;
+    const el = document.getElementById('comercio-' + comercioId);
     if (el !== null) {
       el.scrollIntoView({ block: 'start' });
       el.focus();
     }
-  }, [comercioBuscado, state]);
+  }, [comercioId, state]);
 
   // Cascada local Nodo -> Subnodo exclusiva para el Mercado de Proximidad
   const [nodoFilter, setNodoFilter] = useState<string>('all');
@@ -335,9 +327,9 @@ export function ComerciosPanel({ dataSource }: { dataSource: DataSource }) {
         </a>
       </div>
       <p className="vitrina-comercios__intro">{INTRO_VITRINA}</p>
-      {comercioBuscado !== null &&
+      {comercioId !== null &&
         state.status === 'ok' &&
-        !state.comercios.some((c) => c.id === comercioBuscado) && (
+        !state.comercios.some((c) => c.id === comercioId) && (
           <p role="status" className="vitrina-comercios__nota">{TEXTO_COMERCIO_NO_ESTA}</p>
         )}
 
