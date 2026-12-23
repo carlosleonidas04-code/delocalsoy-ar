@@ -1,5 +1,7 @@
+import { UsuarioRegistroSchema } from '@delocalsoy/contracts';
 import { describe, expect, it } from 'vitest';
 import {
+  CLAVE_MINIMA,
   mensajeErrorIngreso,
   TEXTO_BOTON_INGRESAR,
   TEXTO_BOTON_VOLVER,
@@ -12,11 +14,12 @@ import {
 } from './ingresoCuenta';
 import type { CodigoErrorSesion } from './sesion';
 
-const OK: DatosIngreso = { modo: 'crear', correo: 'vecina@ejemplo.com', clave: 'x', consentimiento: true };
+const OK: DatosIngreso = { modo: 'crear', correo: 'vecina@ejemplo.com', clave: 'clave-de-prueba', consentimiento: true };
 const CODIGOS: Array<CodigoErrorSesion | 'desconocido'> = [
   'credenciales',
   'email_existente',
   'datos',
+  'demasiados_intentos',
   'no_disponible',
   'desconocido',
 ];
@@ -34,6 +37,14 @@ describe('validarIngreso', () => {
   it('rechaza un correo sin arroba', () => {
     expect(validarIngreso({ ...OK, correo: 'sinarroba' })).not.toBeNull();
     expect(validarIngreso({ ...OK, correo: '@x' })).not.toBeNull();
+  });
+  it('la contraseña corta se avisa antes de enviar, con el largo del contrato', () => {
+    const corta = 'x'.repeat(CLAVE_MINIMA - 1);
+    expect(validarIngreso({ ...OK, clave: corta })).toMatch(/al menos 8/);
+    expect(validarIngreso({ ...OK, modo: 'entrar', clave: corta })).toBeNull(); // al entrar no se da pistas
+    const cuenta = { email: 'vecina@ejemplo.com' };
+    expect(UsuarioRegistroSchema.safeParse({ ...cuenta, password: corta }).success).toBe(false);
+    expect(UsuarioRegistroSchema.safeParse({ ...cuenta, password: corta + 'x' }).success).toBe(true);
   });
   it('crear cuenta exige el consentimiento (ADR-027)', () => {
     expect(validarIngreso({ ...OK, consentimiento: false })).toMatch(/casilla/);

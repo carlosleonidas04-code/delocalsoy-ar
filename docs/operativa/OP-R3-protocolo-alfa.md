@@ -8,7 +8,7 @@ P1 (Valle de Iglesia) · P2 (Caucete) · P3 (Capital). En el registro se usa sol
 
 ## Antes de empezar (lo prepara la DH)
 
-- Un entorno con la API real accesible desde el celular (un Codespaces público alcanza para la primera ronda). Probar el enlace desde un celular antes del día.
+- Un entorno con la API real accesible desde el celular (un Codespaces público alcanza para la primera ronda). Probar el enlace desde un celular antes del día. Cómo se arma, paso a paso: `.devcontainer/alfa/LEEME.md`.
 - Celular Android de gama media y datos móviles, no wifi. Si la persona usa el suyo, mejor.
 - Cuentas nuevas: cada persona crea la suya en la tarea 1. No se les da usuario.
 - Quien observa no ayuda, no señala con el dedo y no explica. Solo mira y anota.

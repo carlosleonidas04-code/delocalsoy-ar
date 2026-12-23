@@ -42,6 +42,11 @@ export const ETIQUETA_SUBNODO_TRANSITO =
 export const AVISO_SUBNODOS = 'Primero elegí el departamento para ver sus lugares.';
 export const TEXTO_LISTO = 'Listo: ya ingresaste con tu cuenta.';
 
+/** Largo mínimo de la contraseña en el contrato (UsuarioRegistroSchema). */
+export const CLAVE_MINIMA = 8;
+export const TEXTO_NOTA_CLAVE = 'Al menos 8 letras, números o signos.';
+const CLAVE_CORTA = 'Elegí una contraseña más larga: al menos 8 letras, números o signos.';
+
 export interface DatosIngreso {
   modo: ModoIngreso;
   correo: string;
@@ -68,6 +73,7 @@ export function validarIngreso(d: DatosIngreso): string | null {
     if (!correo.includes('@') || correo.startsWith('@') || correo.endsWith('@')) {
       return 'Revisá el correo: parece que le falta algo.';
     }
+    if (d.clave.length < CLAVE_MINIMA) return CLAVE_CORTA;
     if ((d.subnodoTransito ?? '') === '') {
       return 'Elegí el lugar donde te movés para continuar.';
     }
@@ -84,6 +90,7 @@ export function validarIngreso(d: DatosIngreso): string | null {
   if (!correo.includes('@') || correo.startsWith('@') || correo.endsWith('@')) {
     return 'Revisá el correo: parece que le falta algo.';
   }
+  if (d.modo === 'crear' && d.clave.length < CLAVE_MINIMA) return CLAVE_CORTA;
   if (d.modo === 'crear' && !d.consentimiento) {
     return 'Falta aceptar el uso de tu correo: marcá la casilla para continuar.';
   }
@@ -101,6 +108,8 @@ export function mensajeErrorIngreso(codigo: CodigoErrorSesion | 'desconocido', m
       return modo === 'crear'
         ? 'Alguno de los datos no es válido. Revisá el correo y elegí una contraseña más larga.'
         : 'Alguno de los datos no es válido. Revisalos y probá de nuevo.';
+    case 'demasiados_intentos':
+      return 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.';
     case 'no_disponible':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un momento.';
     default:

@@ -109,7 +109,12 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/AtlasTerritorialPanel.tsx',
   ],
   Preguntar: ['components/artefactos/PreguntarDestino.tsx', 'lib/consultaAsistenteTexto.ts'],
-  Reportar: ['components/artefactos/ReportarDestino.tsx'],
+  Reportar: [
+    'components/artefactos/ReportarDestino.tsx',
+    'components/artefactos/MapaPunto.tsx',
+    'components/artefactos/puntoReporte.ts',
+    'components/artefactos/envioReporte.ts',
+  ],
   'Más': [
     'components/MasIndice.tsx',
     'lib/masIndice.ts',
