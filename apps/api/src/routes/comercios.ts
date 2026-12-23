@@ -672,7 +672,8 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
         case 'comercio.habilitacion_actualizada':
           return [{ type: s.type, estado_anterior: p.estado_anterior, estado_nuevo: p.estado_nuevo, fuente_key: p.fuente_key ?? null, justificacion: p.justificacion, actualizado_por_hash: p.actualizado_por_hash, occurred_at }];
         case 'comercio.atributos_editados':
-          return [{ type: s.type, titular_hash: p.titular_hash, occurred_at }];
+          // SIN titular_hash: es el mismo seudónimo de sus reportes (ADR-027).
+          return [{ type: s.type, occurred_at }];
         default:
           return []; // lista blanca: un sello futuro NO se expone por omisión (R15)
       }

@@ -11,6 +11,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 // sello no hay escritura acreditada y sin escritura no hay sello
 // huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
 import { registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio producción y turismo — NODO-VIG VIG-005 (NVIG-R7 #174, épica #167).
@@ -52,7 +53,7 @@ router.get('/activos/:id/productos', async (req: Request, res: Response) => {
       where: { activo_id: activo.id, estado: { in: ['propuesto', 'aprobado'] } },
       orderBy: { created_at: 'desc' },
     });
-    res.json({ success: true, data: productos, count: productos.length });
+    res.json({ success: true, data: productos.map(sinAutor), count: productos.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[productos] listar:', err instanceof Error ? err.message : String(err));

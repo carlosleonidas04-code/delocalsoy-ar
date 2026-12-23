@@ -25,6 +25,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 // acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
 // a mano de este archivo se retira.
 import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio fuentes espaciales + procedencia — NODO-CAU R2 (#138/#147,
@@ -297,7 +298,7 @@ router.get('/ingestas', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' },
       take: 100,
     })) as IngestaRow[];
-    res.json({ success: true, data: ingestas, count: ingestas.length });
+    res.json({ success: true, data: ingestas.map(sinAutor), count: ingestas.length });
   } catch (err) {
     console.error('[fuentes] listar ingestas:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las ingestas' });
@@ -315,7 +316,7 @@ router.get('/ingestas/:id', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'ingesta no encontrada o no publicada' });
       return;
     }
-    res.json({ success: true, data: ingesta });
+    res.json({ success: true, data: sinAutor(ingesta) });
   } catch (err) {
     console.error('[fuentes] leer ingesta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener la ingesta' });

@@ -1538,7 +1538,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
                       <p>
                         id: {f.id} · estado público: {f.estado_publico}
                         {f.corroboracion !== null ? ' · corroboración: ' + f.corroboracion : ''} · versión {f.version}
-                        {' '}· nodo {f.nodo_key} · relevada: {f.created_at} · autor pseudónimo: {f.created_by_hash.slice(0, 8)}…
+                        {' '}· nodo {f.nodo_key} · relevada: {f.created_at}
                       </p>
                       <p><small>
                         Las 7 dimensiones se muestran tal como quedaron relevadas (valores tal como se relevan).

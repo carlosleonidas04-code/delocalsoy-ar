@@ -304,7 +304,7 @@ export type ComercioHistorialEntrada =
       occurred_at: string;
       sintetico: boolean;
     }
-  | { type: 'comercio.atributos_editados'; titular_hash: string; occurred_at: string; sintetico: boolean };
+  | { type: 'comercio.atributos_editados'; occurred_at: string; sintetico: boolean };
 
 export const ETIQUETAS_SELLO_HISTORIAL: Record<string, string> = {
   'comercio.ingestado': 'Alta del comercio (ingesta)',
@@ -401,7 +401,6 @@ export function normalizarComercioHistorial(payload: unknown): ComercioHistorial
       case 'comercio.atributos_editados':
         entradas.push({
           type: 'comercio.atributos_editados',
-          titular_hash: comoTexto(r.titular_hash),
           occurred_at,
           sintetico: false,
         });
