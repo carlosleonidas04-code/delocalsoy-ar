@@ -3,16 +3,25 @@ import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { SellosQuerySchema } from '@delocalsoy/contracts';
 
+import { sinRastroDePersona } from '../lib/rastroPersona.js';
+
 /**
  * Dominio sellos — ARTEFACTOS-ROLES AR4 (#403, épica #399): libro contable
  * público de events_raw para el auditor.
  *
  * Lectura anónima SOLO de los sellos YA emitidos (ADR-032: events_raw es
- * la única fuente de verdad, append-only e inmutable). Sin PII por
- * construcción: la compuerta anti-PII vive en la INGESTA (POST /api/events,
- * ADR-020 cond. 1, Ley 25.326) y el guard system.* (H-01) — esta ruta solo
- * expone lo que ya pasó esa compuerta. El auditor NO muta: sin POST, sin
- * PATCH (spec A4 §4).
+ * la única fuente de verdad, append-only e inmutable). La compuerta anti-PII
+ * vive en la INGESTA (POST /api/events, ADR-020 cond. 1, Ley 25.326) y el
+ * guard system.* (H-01), pero eso NO alcanza para la lectura: 55 tipos de
+ * sello llevan un seudónimo estable de la persona (guarda
+ * social-m5-s5-gates, diente 1) y el libro público permitía juntar los
+ * reportes de una persona con su barrio declarado y sus horarios de sesión
+ * (hallazgo de la auditoría del #1125, con cuenta de prueba). Capa 1
+ * (decisión DH 23-dic-2026): esta respuesta se SANEA con
+ * lib/rastroPersona.ts — ninguna clave de rastro viaja, y campos_ocultos
+ * declara los NOMBRES de las que se ocultaron, sin valores (ADR-027).
+ * Ningún sello se reescribe y ningún hash cambia (ADR-032 intacto). El
+ * auditor NO muta: sin POST, sin PATCH (spec A4 §4).
  *
  * El nodo vive en el payload del sello (events_raw no tiene columna nodo —
  * deuda ADR-030): el filtro ?nodo= consulta payload->nodo_key (mismo
@@ -68,13 +77,20 @@ router.get('/', async (req: Request, res: Response) => {
       prisma.events_raw.count({ where }),
     ]);
 
-    const data = (rows as SelloRow[]).map((s: any) => ({
-      id: s.id,
-      type: s.type,
-      hash: s.hash,
-      occurred_at: s.occurred_at.toISOString(),
-      payload: s.payload,
-    }));
+    const data = (rows as SelloRow[]).map((s: any) => {
+      // Capa 1 (DH 23-dic-2026, auditoría del #1125): el libro público no
+      // publica rastro de persona — el payload se sanea y la respuesta
+      // declara QUÉ claves se ocultaron (nombres, nunca valores).
+      const { limpio, omitidos } = sinRastroDePersona(s.payload);
+      return {
+        id: s.id,
+        type: s.type,
+        hash: s.hash,
+        occurred_at: s.occurred_at.toISOString(),
+        payload: limpio,
+        campos_ocultos: omitidos,
+      };
+    });
 
     res.setHeader('X-DELocalSoy-Total-Count', String(total));
     res.json({
