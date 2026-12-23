@@ -11,7 +11,7 @@
  *        nodo_key, pregunta, salida:{tipo,texto,citas,responsable_humano,
  *        derivacion_referente} | {estado:'sin_salida'}}]}} — orden cronológico
  *        declarado por el servidor (R5/ADR-036).
- *   GET  /api/fuentes?nodo=  (público) → {data:{fuentes:[{fuente_id,titulo,
+ *   GET  /api/asistente/fuentes?nodo=  (público) → {data:{fuentes:[{fuente_id,titulo,
  *        referencia_externa,version_vigente,versiones:[{version,stale}]}]}}
  *        — resuelve las citas (fuente versionada, versión superada visible).
  *
@@ -200,7 +200,7 @@ export interface FuenteCatalogo {
 
 export type CatalogoFuentes = Record<string, FuenteCatalogo>;
 
-/** Normaliza GET /api/fuentes en un índice por fuente_id; null si no es legible. */
+/** Normaliza GET /api/asistente/fuentes en un índice por fuente_id; null si no es legible. */
 export function normalizarCatalogo(payload: unknown): CatalogoFuentes | null {
   if (payload === null || typeof payload !== 'object') return null;
   const base = payload as { success?: unknown; data?: unknown };

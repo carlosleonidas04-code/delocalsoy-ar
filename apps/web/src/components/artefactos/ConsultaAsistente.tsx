@@ -68,7 +68,7 @@ export function ConsultaAsistente({ nodoKey }: { nodoKey: string }) {
     }
     // El catálogo resuelve el título y la versión de cada cita; si falla, se dice y se muestran las citas tal como vienen.
     try {
-      const res = await fetch('/api/fuentes?nodo=' + encodeURIComponent(nodoKey));
+      const res = await fetch('/api/asistente/fuentes?nodo=' + encodeURIComponent(nodoKey));
       const cuerpo: unknown = await res.json().catch(() => null);
       const indice = res.status === 200 ? normalizarCatalogo(cuerpo) : null;
       setCatalogo(indice);
