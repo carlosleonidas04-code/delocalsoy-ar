@@ -25,6 +25,16 @@ describe('detectaPII — teléfonos de San Juan (ADR-027, Ley 25.326)', () => {
     '15 412 3456',
     '154123456',
     '15-512-3456',
+    // Los que encontró la auditoría del #1121.
+    '264.512.3456',
+    '(0264) 421.3456',
+    '264.15.412.3456',
+    '264–512–3456', // guion largo del teclado del celular
+    '15.412.3456',
+    '155 123 456',
+    '421-3456',
+    '421 3456',
+    '421–3456',
   ])('«%s» se rechaza', (telefono) => {
     // Siete cifras seguidas ya caían en el patrón del DNI: importa que se rechace.
     expect(detectaPII('Se cortó la luz, llamen al ' + telefono + ' cuando puedan')).not.toBeNull();
@@ -38,6 +48,11 @@ describe('detectaPII — teléfonos de San Juan (ADR-027, Ley 25.326)', () => {
     'Pasó el 15 de noviembre de 2026 a las 15:45',
     'Hay 15 luces apagadas y 264 vecinos sin agua',
     'Expediente 1500-2026',
+    'Ordenanza 425-2026',
+    'La superficie es de 421.3456 hectáreas',
+    'El presupuesto es de $ 155.123.456',
+    'Entre Mitre 420 y 480, frente al 3456',
+    'La luminaria 430, 1200 metros al norte',
   ])('«%s» no es un teléfono', (texto) => {
     expect(detectaPII(texto)).toBeNull();
   });
@@ -47,6 +62,7 @@ describe('detectaPII — teléfonos de San Juan (ADR-027, Ley 25.326)', () => {
     expect(detectaPII(JSON.stringify({ lat: -30.154123456, lng: -69.154512345 }))).toBeNull();
     expect(detectaPII(JSON.stringify({ hash: 'a2641234567f', id: 'cmx2641234567' }))).toBeNull();
     expect(detectaPII(JSON.stringify({ occurred_at: '2026-12-15T12:34:56.000Z', epoch: 1545123456 }))).toBeNull();
+    expect(detectaPII(JSON.stringify({ superficie: 421.3456, tramo: [430, 1200], id: '3f2a9c1e-4213-4567-9c21-7d4e5f6a8b90' }))).toBeNull();
   });
 
   it('lo que ya se detectaba se sigue detectando', () => {
