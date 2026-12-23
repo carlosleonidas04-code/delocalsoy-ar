@@ -162,6 +162,8 @@ export interface PropsFallaEnPalabras {
   campoFaltante?: string;
   /** Detalle para quien audita (§2.3): camino pedido y código; nunca datos de la persona. */
   detalle?: { camino: string; codigo?: string };
+  /** false si la falla no responde a algo que la persona hizo: se anuncia sin mover el foco. */
+  tomaElFoco?: boolean;
   /** Acciones; las que no llegan usan la salida por defecto de la ficha. */
   onReintentar?: () => void;
   onActualizar?: () => void;
@@ -176,6 +178,7 @@ export function FallaEnPalabras({
   nombreEscritura = 'cambio',
   campoFaltante,
   detalle,
+  tomaElFoco = true,
   onReintentar,
   onActualizar,
   onIngresar,
@@ -187,8 +190,8 @@ export function FallaEnPalabras({
 
   // La falla se anuncia (role="alert") y el foco va a su primera línea.
   useEffect(() => {
-    primera.current?.focus();
-  }, []);
+    if (tomaElFoco) primera.current?.focus();
+  }, [tomaElFoco]);
 
   const irAlInicio = onIrAlInicio ?? (() => {
     window.location.hash = '#inicio';

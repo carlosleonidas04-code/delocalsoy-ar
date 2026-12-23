@@ -51,8 +51,8 @@ import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from './sesion';
 import type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
 // Re-export de tipos compartidos: los paneles A4 consumen UNA sola fuente web de contratos.
 export type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
-import type { FichaPatrimonio, FuenteEspacial, Ingesta } from './artefactoA3';
-export type { FichaPatrimonio, FuenteEspacial, Ingesta } from './artefactoA3';
+import type { FichaPatrimonio } from './artefactoA3';
+export type { FichaPatrimonio } from './artefactoA3';
 
 /* ------------------------------------------------------------------ */
 /* Componentes del artefacto (ARTEFACTO_A4_AUDITOR_DATOS_ABIERTOS v0.1) */
@@ -61,8 +61,6 @@ export type { FichaPatrimonio, FuenteEspacial, Ingesta } from './artefactoA3';
 export type ComponenteA4Id =
   | 'libro_contable'
   | 'historiales_publicos'
-  | 'cadena_acreditacion'
-  | 'fuentes_ingestas_publicas'
   | 'kpis_publicos'
   | 'ficha_patrimonial_publica'
   | 'export_verificacion'
@@ -93,22 +91,6 @@ export const COMPONENTES_A4: readonly ComponenteA4[] = [
       'Ciclo del reporte con justificación pública >=10 y moderador_hash (ADR-038); nunca tabla mutable. Comercios (MK-2, F-3) en cola: PR #254 sin merge — sin cablear (R15).',
     estado: 'en_main',
     traza: '#211/#213 · EV-053/EV-054',
-  },
-  {
-    id: 'cadena_acreditacion',
-    titulo: 'Cadena de acreditación (EV-xxx)',
-    resumen:
-      'GET /api/evidencias: registro de evidencias ejecutables ordenado por código + la cadena pública GitHub issue ↔ PR ↔ EV ↔ SHA ↔ docs (EVIDENCIA.md, compuerta R9, label r9-ratificado).',
-    estado: 'en_main',
-    traza: 'R9 / EVIDENCIA.md / PR #267',
-  },
-  {
-    id: 'fuentes_ingestas_publicas',
-    titulo: 'Fuentes e ingestas públicas',
-    resumen:
-      'GET /api/fuentes con cautela central honesta; GET /api/ingestas?nodo= SOLO estado publicado — el pipeline en curso no existe para la lectura pública (R15).',
-    estado: 'en_main',
-    traza: '#147/#200 (EV-049)',
   },
   {
     id: 'kpis_publicos',
@@ -158,8 +140,6 @@ export interface ColumnasPermisoA4 {
 export const MATRIZ_PERMISOS_A4: Record<ComponenteA4Id, ColumnasPermisoA4> = {
   libro_contable: { publico: 'leer', auditor: 'verificar' },
   historiales_publicos: { publico: 'leer', auditor: 'verificar' },
-  cadena_acreditacion: { publico: 'leer', auditor: 'leer' },
-  fuentes_ingestas_publicas: { publico: 'leer', auditor: 'leer' },
   kpis_publicos: { publico: 'leer', auditor: 'verificar' },
   ficha_patrimonial_publica: { publico: 'leer', auditor: 'leer' },
   export_verificacion: { publico: 'leer', auditor: 'verificar' },
@@ -404,38 +384,6 @@ function parseKpi(crudo: Record<string, unknown>): KpiSnapshot {
   };
 }
 
-function parseFuente(crudo: Record<string, unknown>): FuenteEspacial {
-  return {
-    key: texto(crudo.key),
-    organismo: texto(crudo.organismo),
-    nombre: texto(crudo.nombre),
-    url: textoOnulo(crudo.url),
-    tipo: texto(crudo.tipo),
-    licencia: textoOnulo(crudo.licencia),
-    estado: texto(crudo.estado),
-    cautela: texto(crudo.cautela),
-  };
-}
-
-function parseIngesta(crudo: Record<string, unknown>): Ingesta {
-  return {
-    id: texto(crudo.id),
-    source_id: texto(crudo.source_id),
-    fuente_key: texto(crudo.fuente_key),
-    nodo_key: texto(crudo.nodo_key),
-    capa_servicio: texto(crudo.capa_servicio),
-    fecha_acceso: texto(crudo.fecha_acceso),
-    fecha_corte: texto(crudo.fecha_corte),
-    licencia: textoOnulo(crudo.licencia),
-    crs_origen: texto(crudo.crs_origen),
-    crs_normalizado: texto(crudo.crs_normalizado),
-    escala_precision: texto(crudo.escala_precision),
-    external_id: textoOnulo(crudo.external_id),
-    transformaciones: textoOnulo(crudo.transformaciones),
-    estado: texto(crudo.estado) as Ingesta['estado'],
-  };
-}
-
 function parseFichaPatrimonio(crudo: Record<string, unknown>): FichaPatrimonio {
   return {
     activo_id: texto(crudo.activo_id),
@@ -461,7 +409,6 @@ export interface OpcionesClienteA4 {
   transporte: TransporteSesion;
   baseReportes?: string;
   baseNodos?: string;
-  baseFuentes?: string;
   basePatrimonio?: string;
   baseHealth?: string;
   baseEvidencias?: string;
@@ -482,10 +429,6 @@ export interface ClienteA4 {
   reportesDeNodo(nodoKey: string): Promise<ReportePublico[]>;
   // Libro contable, derivado 2: ciclo sellado con moderador_hash (ADR-038).
   historialReporte(reporteId: string): Promise<TransicionReporte[]>;
-  // Procedencia ADR-035.
-  fuentes(): Promise<FuenteEspacial[]>;
-  // SOLO estado 'publicado' (hallazgo R2-2): el pipeline en curso no existe.
-  ingestasPublicadas(nodo?: string): Promise<Ingesta[]>;
   // KPIs honestos: valor null ≠ 0 (R15).
   kpis(nodoKey: string): Promise<KpiSnapshot[]>;
   // Ficha pública patrimonial SIN sensible/sensible_nota (ADR-036).
@@ -505,7 +448,6 @@ interface Envelope {
 export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
   const baseReportes: string = opts.baseReportes ?? '/api/reportes';
   const baseNodos: string = opts.baseNodos ?? '/api/nodos';
-  const baseFuentes: string = opts.baseFuentes ?? '/api';
   const basePatrimonio: string = opts.basePatrimonio ?? '/api/patrimonio';
   const baseHealth: string = opts.baseHealth ?? '/api/health';
   const baseEvidencias: string = opts.baseEvidencias ?? '/api/evidencias';
@@ -607,16 +549,6 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
     return lista(registro.transiciones).map(parseTransicion);
   };
 
-  const fuentes = async (): Promise<FuenteEspacial[]> => {
-    const data = await lectura(baseFuentes + '/fuentes');
-    return lista(data).map(parseFuente);
-  };
-
-  const ingestasPublicadas = async (nodo?: string): Promise<Ingesta[]> => {
-    const data = await lectura(baseFuentes + '/ingestas' + query({ nodo }));
-    return lista(data).map(parseIngesta);
-  };
-
   const kpis = async (nodoKey: string): Promise<KpiSnapshot[]> => {
     const data = await lectura(baseNodos + '/' + encodeURIComponent(nodoKey) + '/kpis');
     return lista(data).map(parseKpi);
@@ -675,8 +607,6 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
     evidencias,
     reportesDeNodo,
     historialReporte,
-    fuentes,
-    ingestasPublicadas,
     kpis,
     fichaPatrimonio,
     sellos,
