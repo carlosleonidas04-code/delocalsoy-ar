@@ -1,0 +1,91 @@
+# ADR-095 — Mercado abierto: publicar al instante, con titular comprobado y pago directo
+
+| | |
+|---|---|
+| Estado | Rumbo aprobado por la Dirección Humana (DH) el 23-dic-2026 («Sí, este rumbo»). Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento |
+| Fecha | 23-dic-2026 |
+| Pedido | DH, 23-dic-2026: dar libertad para vender y comerciar con dinero, hacerlo más dinámico, y un plan «dinámico, óptimo, legal y seguro para un marketplace y vidriera de primer nivel» |
+| Plan completo | [Plan del comercio como marketplace territorial](https://claude.ai/artifact/1nmjZBkVucvzRz5V8e77EZ) |
+| Alcance | Solo documentos: 0 rutas, 0 contratos, 0 migraciones, 0 pantallas |
+| Ajusta | ADR-064 y ADR-085 en parte; `../mv/MV-MARKETPLACE-CANALES.md` §4; D-MK-7; reglas de `../pantallas/FICHAS_PANTALLAS_MERCADO.md` §1 y `../pantallas/FICHAS_PANTALLAS_MI_COMERCIO.md` |
+
+## 1. Contexto
+
+Las pantallas del mercado se dibujaron con un modelo cuidado: cada oferta espera que la aprueben, no hay promociones ni fotos y la plataforma no dice cómo pagar. La DH lo revisó y pidió lo contrario: que un comercio pueda vender y cobrar todos los días sin pedir permiso por cada cosa.
+
+La libertad se apoya en saber quién vende. Cuanto más comprobado está un comercio, más puede hacer solo.
+
+| Nivel | Qué se comprobó | Qué puede hacer |
+|---|---|---|
+| Sumado | Nada. Lo cargó cualquiera | Aparecer con nombre, rubro y zona, después de la revisión de hoy |
+| Comprobado | Quién es el titular y su CUIT (queda guardada solo su huella) | Publicar al instante, poner precios y promociones, mostrar su WhatsApp, recibir encargos |
+| Cobra por acá | Que la cuenta de cobro está a nombre de ese CUIT | Mostrar alias, QR o enlace de cobro en cada pedido |
+
+## 2. Las siete reglas que cambian y una que no
+
+| # | Regla de hoy | Pasa a ser |
+|---|---|---|
+| D-MA-1 | Cada oferta espera que la moderación la apruebe, y cada cambio lleva un motivo escrito (ADR-085) | El comercio comprobado publica y cambia al instante, sin escribir un motivo. El historial anota solo qué cambió y cuándo |
+| D-MA-2 | Sin precio promocional tachado (ADR-085) | Se permite, con fecha de fin y el precio anterior que de verdad tuvo la oferta |
+| D-MA-3 | Sin pagos en la primera versión (ADR-064) | Pago directo de quien compra al comercio: alias, QR, enlace de cobro o efectivo. La plataforma no recibe la plata |
+| D-MA-4 | Las promociones no son contenido de la plataforma (`MV-MARKETPLACE-CANALES` §4) | Las pone el comercio, con su nombre, desde cuándo y hasta cuándo, y el límite de stock si lo hay |
+| D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero lo que está abierto y confirmado hoy. La portada rota. La regla está escrita a la vista |
+| D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
+| D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
+| D-MA-8 | No guardar el CUIT, solo su huella | **Sin cambio (DH, 23-dic-2026): se guarda solo la huella y no se muestra** |
+
+### Precisiones de cada una
+
+- **D-MA-1.** Vale solo para el titular comprobado. Lo que carga otra persona sigue esperando revisión. Al publicar corre un control automático: lista de lo que no se vende, datos personales en el texto y precio fuera de lo común. Lo que no pasa espera revisión; lo demás sale en el momento. Sigue habiendo un solo catálogo, `productos`, y no se construye `/api/merchant-products`. Los botones pasan a ser «Publicar», «Hoy no hay» y «Retirar». Cuando la moderación pausa o retira algo, el motivo sigue siendo obligatorio.
+- **D-MA-2 y D-MA-4.** Una promoción sin fecha de fin no se publica, y se apaga sola. No hay sorteos atados a una compra. La plataforma no crea promociones propias ni las sugiere.
+- **D-MA-3.** El pedido muestra a nombre de quién está la cuenta. Avanza cuando el comercio dice que la plata entró en su cuenta: no se suben capturas de comprobantes. Cambiar la cuenta de cobro pide un segundo paso, avisa al teléfono anterior y tarda 24 horas en mostrarse. Se aceptan solo enlaces de una lista de medios de cobro conocidos.
+- **D-MA-5.** Nadie paga por aparecer primero. La cantidad de ventas, el sello y cómo salieron los pedidos no cambian el orden. Para «más cerca» se pide la ubicación en el momento y no se guarda (ADR-036).
+- **D-MA-6.** Cierra la consulta de `../MARKETPLACE_Y_PRODUCTOS_SLICE.md` §3. El permiso nunca viene marcado, se saca cuando el comercio quiere y el número deja de verse en ese momento. Para los comercios y oficios que lo eligen, ajusta «sin datos de contacto públicos» (ADR-041). El resto de los actores sociales sigue igual.
+- **D-MA-8.** Sin cambio por veredicto de la DH (23-dic-2026): del CUIT se guarda solo su huella y no se muestra. El teléfono y la cuenta de cobro van en campos propios, fuera de los sellos (ADR-045). El control de datos personales del texto libre no cambia (ADR-027). Cómo se muestra el domicilio de quien vende desde su casa lo define el abogado.
+
+## 3. Lo que no cambia
+
+- Nadie paga por aparecer primero. No hay avisos ni comisión.
+- Se valora con hechos y sin estrellas, desde 5 respuestas (DH, 23-dic-2026).
+- El teléfono de quien compra no se muestra nunca.
+- La plataforma no recibe plata ajena, no la reparte, no tiene billetera y no da crédito.
+- La plataforma no hace envíos. Quien entrega es el comercio.
+- Un problema se contesta en 5 días hábiles y no se publica.
+- Siguen fuera de alcance el inventario numérico, las variantes y el envío por producto (ADR-085). El límite de stock de una promoción es un texto del comercio, no un inventario.
+
+## 4. Pago integrado: después, con otra decisión
+
+Pagar sin salir de la plataforma, con la cuenta de Mercado Pago de cada comercio, queda para la etapa 2. No se programa con este documento. Antes hace falta una persona jurídica que responda, el visto de un abogado y de un contador, tres meses de uso real y una decisión nueva de la DH.
+
+## 5. Normas que se tienen en cuenta
+
+Es una lectura para diseñar, no un dictamen. Un abogado y un contador la revisan antes de la segunda beta.
+
+| Tema | Norma | Qué exige al diseño |
+|---|---|---|
+| Arrepentirse | [Disposición 954/2025](https://www.argentina.gob.ar/normativa/nacional/norma-417152/texto) | Botón a la vista, sin registrarse, y código de respuesta. Reemplaza a la resolución 424/2020 |
+| Precio | [Resolución 4/2025](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-4-2025-408455/texto) | Total final en pesos, precio por unidad de medida y precio sin impuestos nacionales |
+| Promociones | [Resolución 446/2025](https://www.argentina.gob.ar/noticias/publicidad-apuestas-y-reventa-de-entradas-que-cambia-con-la-nueva-resolucion-0) y [decreto 274/2019](https://www.boletinoficial.gob.ar/detalleAviso/primera/205888/20190422), artículo 14 | Vigencia, límite de stock y datos de quien ofrece. Sin sorteos atados a una compra |
+| Productos dañados | Ley 24.240, artículo 40, y [el fallo Almirón, de 2026](https://www.diariojudicial.com/news-102984-mercado-libre-no-fue-solo-intermediario) | No cobrar, no enviar, no ganar comisión, y decir qué se comprobó y qué no |
+| Cobros de terceros | [Texto ordenado del Banco Central](https://www.bcra.gob.ar/archivos/Pdfs/Texord/t-snp-psp.pdf), puntos 1.4.8 y 2.1 | No recibir fondos de los comercios |
+| Impuestos | [Resolución general 5319/2023](https://www.argentina.gob.ar/normativa/nacional/norma-378622/texto) | Sin comisión no encaja en la definición de agente. Revisar antes de cobrar una |
+
+## 6. Alcance de la ola 5 para abrir
+
+La ola 5 se da por completa con la etapa 1 del plan: vidriera con fotos, publicar al instante, promociones, WhatsApp, encargos, pago directo, arrepentimiento, cómo salió y frenos. Son los paquetes 5.1 a 5.5 y 5.7 a 5.13. Los módulos sociales (5.6), el pago integrado, las compras entre varios, los turnos, las instituciones, los alquileres y el alojamiento van después de la apertura.
+
+Esto precisa la decisión de la DH del 22-dic-2026 de abrir con las diez olas completas.
+
+## 7. Condiciones antes de abrir
+
+- La bandeja de mensajes se lee solo con el titular comprobado. Hoy alcanza con haber reclamado el comercio.
+- El servidor distingue quién carga una oferta: la del titular comprobado sale al instante y la de cualquier otra persona espera revisión. Hoy no lo distingue, alcanza con tener una cuenta.
+- Una persona que no programó el mercado intenta romperlo: entrar a otra cuenta, cambiar un alias ajeno, leer pedidos de otros. No queda ningún hallazgo grave abierto.
+- El abogado y el contador revisaron la sección 5.
+- El lugar tiene 15 comercios comprobados de 5 rubros, y 8 de ellos con la cuenta de cobro comprobada.
+
+## 8. Lo que este documento no decide
+
+- D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Siguen pendientes de la DH.
+- Quién comprueba titulares en cada lugar y con qué rubros se empieza.
+- Las pantallas. Las fichas aprobadas valen hasta que se actualicen; donde contradigan la sección 2, vale este documento.
