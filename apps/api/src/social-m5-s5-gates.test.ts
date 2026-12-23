@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { esRastro } from '../lib/rastroPersona.js';
+import { esRastro } from './lib/rastroPersona.js';
 
 // Plataforma Social León XIV — M5-S5 (#502, épica #459): compuertas
 // transversales server-side (ECO-10, conexión C11).
