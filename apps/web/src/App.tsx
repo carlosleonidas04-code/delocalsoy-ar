@@ -15,7 +15,7 @@ import { SyntheticModeWarningBanner } from './components/SyntheticModeWarningBan
 import { TopBarHeader } from './components/TopBarHeader';
 import { sinteticoPorEntorno, useDatosTerritorio } from './hooks/useDatosTerritorio';
 import { useFocoMapa } from './hooks/useFocoMapa';
-import { useRutaProducto } from './hooks/useRutaProducto';
+import { useLugarElegido } from './hooks/useLugarElegido';
 import { useTema } from './hooks/useTema';
 import { tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
 import { DestinoActivo } from './pantallas/DestinoActivo';
@@ -58,11 +58,10 @@ function useCuotaMapasAgotada(): boolean {
 
 export function App() {
   const [sintetico] = useState(sinteticoPorEntorno);
-  const [nodoKey, setNodoKey] = useState('capital');
   const [tema, setTema] = useTema();
   const datos = useDatosTerritorio(sintetico);
   const foco = useFocoMapa();
-  const ruta = useRutaProducto(nodoKey, false);
+  const { ruta, nodoKey, elegido, aLaVista, elegirLugar, elegirNodo } = useLugarElegido();
   const cuotaAgotada = useCuotaMapasAgotada();
 
   return (
@@ -73,7 +72,7 @@ export function App() {
       )}
       <TopBarHeader destinoActivo={ruta.destino} />
       <NavDestinos destinoActivo={ruta.destino} />
-      <FranjaTerritorial ruta={ruta} onElegirNodo={setNodoKey} />
+      <FranjaTerritorial ruta={ruta} elegido={aLaVista} onElegir={elegirLugar} />
       <p role="status" aria-live="polite" className="sr-only">
         destino: {tituloDeDestino(ruta.destino)}
       </p>
@@ -83,12 +82,14 @@ export function App() {
           datos={datos}
           foco={foco}
           nodoKey={nodoKey}
-          onElegirNodo={setNodoKey}
+          onElegirNodo={elegirNodo}
+          elegido={elegido}
+          onElegirLugar={elegirLugar}
           tema={tema}
           onElegirTema={setTema}
         />
         <PieProducto />
-        <DetalleNodoDiferido datos={datos} foco={foco} onElegirNodo={setNodoKey} />
+        <DetalleNodoDiferido datos={datos} foco={foco} onElegirNodo={elegirNodo} />
       </main>
     </FallaEnPalabrasBoundary>
   );

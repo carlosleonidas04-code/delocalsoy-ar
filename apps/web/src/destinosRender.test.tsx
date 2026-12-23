@@ -20,7 +20,7 @@ import { RelevamientoLecturaPanel } from './components/relevamiento/Relevamiento
 describe('#reportar y #mas renderizan con el proveedor de sesión arriba (hallazgo 1)', () => {
   it('#reportar: ReportarDestino renderiza dentro de SesionProvider', () => {
     const html = renderToString(
-      createElement(SesionProvider, null, createElement(ReportarDestino, { nodoKey: 'capital' }))
+      createElement(SesionProvider, null, createElement(ReportarDestino))
     );
     expect(html.length).toBeGreaterThan(0);
   });
@@ -33,7 +33,7 @@ describe('#reportar y #mas renderizan con el proveedor de sesión arriba (hallaz
   });
 
   it('regresión: sin proveedor, useSesion falla ruidosamente (contrato del contexto intacto)', () => {
-    expect(() => renderToString(createElement(ReportarDestino, { nodoKey: 'capital' }))).toThrow(
+    expect(() => renderToString(createElement(ReportarDestino))).toThrow(
       'useSesion requiere <SesionProvider>'
     );
   });

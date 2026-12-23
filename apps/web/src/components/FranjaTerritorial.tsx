@@ -1,46 +1,45 @@
 /**
- * Franja «San Juan ▾ › Nodo › Subnodo» conectada a la dirección (MONTAJE #962,
- * EV-212). Elegir un lugar escribe el hash y abre el Mapa; nunca se escribe un
- * hash que no sepamos leer (R15). WP-2.2: salió de App.tsx sin cambios.
+ * El lugar elegido, arriba de cada pantalla, y la hoja para cambiarlo (WP-2.16).
+ * En el Mapa, elegir escribe la dirección del lugar (MONTAJE #962, EV-212); en
+ * las demás pantallas se queda donde está: cambiar de lugar en medio de un
+ * reporte no lo cierra.
  */
+import { useRef, useState } from 'react';
 import type { RutaProducto } from '../hooks/useRutaProducto';
-import { SLUG_DE_NODO_CANONICO } from '../lib/nodoSlugs';
-import { TerritorialNavStrip } from './TerritorialNavStrip';
+import { hashDeLugar, type LugarElegido } from '../lib/lugarElegido';
+import { FranjaLugar, MigasTerritoriales } from './MigasTerritoriales';
+import { SelectorLugar } from './SelectorLugar';
 
 export function FranjaTerritorial({
   ruta,
-  onElegirNodo,
+  elegido,
+  onElegir,
 }: {
   ruta: RutaProducto;
-  onElegirNodo: (nodeKey: string) => void;
+  elegido: LugarElegido | null;
+  onElegir: (elegido: LugarElegido) => void;
 }) {
-  const abrir = (hash: string) => {
-    ruta.setDestino('mapa');
-    window.location.hash = hash;
-  };
+  const [abierto, setAbierto] = useState(false);
+  const boton = useRef<HTMLButtonElement>(null);
+  const enMapa = ruta.destino === 'mapa';
+  const Cabecera = enMapa ? MigasTerritoriales : FranjaLugar;
+
   return (
-    <TerritorialNavStrip
-      activeNodeId={ruta.canonicoEnFranja}
-      activeSubnodoId={ruta.subnodoId}
-      onSelectNode={(nodeId) => {
-        const slug = SLUG_DE_NODO_CANONICO[nodeId];
-        if (!slug) return;
-        onElegirNodo(slug);
-        abrir(`#nodo/${slug}`);
-      }}
-      onSelectSubnodo={(lugar) => {
-        if (lugar === null) {
-          abrir(`#nodo/${SLUG_DE_NODO_CANONICO[ruta.canonicoActivo]}`);
-          return;
-        }
-        const slug = SLUG_DE_NODO_CANONICO[lugar.nodoId];
-        if (!slug) return;
-        onElegirNodo(slug);
-        abrir(`#nodo/${slug}/${lugar.slug}`);
-      }}
-      onNavigateHash={(hash) => {
-        window.location.hash = hash;
-      }}
-    />
+    <>
+      <Cabecera elegido={elegido} botonCambiar={boton} onCambiar={() => setAbierto(true)} />
+      {abierto && (
+        <SelectorLugar
+          elegido={elegido}
+          onElegir={(nuevo) => {
+            onElegir(nuevo);
+            if (enMapa) window.location.hash = hashDeLugar(nuevo.departamento, nuevo.lugar?.slug);
+          }}
+          onCerrar={() => {
+            setAbierto(false);
+            boton.current?.focus();
+          }}
+        />
+      )}
+    </>
   );
 }

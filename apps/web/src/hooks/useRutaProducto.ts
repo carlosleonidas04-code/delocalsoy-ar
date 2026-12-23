@@ -8,11 +8,12 @@
  *   llegan no se dice que falte.
  * - En el producto «#lab» lleva a lab.html (WP-2.4); en el laboratorio, no.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DestinoIA } from '../lib/navegacionIA';
 import { NODO_CANONICO_SLUG } from '../lib/nodoSlugs';
-import { useCatalogoLugares } from '../lib/catalogoLugares';
+import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
+import type { LugarElegido } from '../lib/lugarElegido';
 import { resolverRuta, type RutaResuelta } from '../rutas';
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
@@ -41,8 +42,13 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
   const sub = id === 'subnodo' ? ruta!.parametros.sub : null;
   const canonico = nodo === null ? null : NODO_CANONICO_SLUG[nodo] ?? null;
   const pideLugar = canonico !== null && sub !== null;
-  const lugares = useCatalogoLugares(pideLugar);
-  const subnodo = pideLugar ? lugares.catalogo?.getSubnodosByNode(canonico).find((s) => s.slug === sub) ?? null : null;
+  const lugares = useArbolLugares(pideLugar);
+  const lugar = pideLugar ? lugares.catalogo?.buscarPorSlug(nodo!, sub) ?? null : null;
+  const existe = canonico !== null;
+  const deLaRuta = useMemo<LugarElegido | null>(
+    () => (existe ? { departamento: nodo!, lugar } : null),
+    [existe, nodo, lugar],
+  );
   // Sin lugar en la ruta manda el nodo elegido; último recurso declarado: Capital.
   const canonicoActivo: NodoCanonicoId = canonico ?? NODO_CANONICO_SLUG[selectedNodeKey] ?? 'nodo-capital-san-juan';
 
@@ -52,12 +58,13 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     /** Clave de «#nodo/:clave», exista o no en el catálogo. */
     rutaNodoKey: nodo,
     canonicoActivo,
-    /** Lo que marca la franja: null si la ruta pide un lugar que no existe. */
-    canonicoEnFranja: nodo === null ? canonicoActivo : canonico,
-    subnodoId: subnodo?.id ?? null,
-    subInexistente: pideLugar && lugares.catalogo !== null && subnodo === null,
+    /** El lugar que nombra la dirección; mientras la lista no llega, su departamento. */
+    deLaRuta,
+    subInexistente: pideLugar && lugares.catalogo !== null && lugar === null,
     /** La ruta nombra un lugar y la lista no se pudo descargar: volver a pedirla. */
     reintentarLugares: pideLugar && lugares.estado === 'falla' ? lugares.reintentar : null,
+    /** «#comparar»: el Mapa, en la comparación (WP-0.6·7). */
+    abrirComparacion: id === 'comparar',
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     lugarId: id === 'lugar' ? ruta!.parametros.id : null,
   };

@@ -6,6 +6,7 @@ import { SesionProvider } from '../components/artefactos/SesionProvider';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
+import type { LugarElegido } from '../lib/lugarElegido';
 import { defaultDataSource } from '../lib/territorioTypes';
 import type { TemaMode } from '../lib/tema';
 import {
@@ -24,11 +25,24 @@ export interface PropsDestinoActivo {
   foco: FocoMapa;
   nodoKey: string;
   onElegirNodo: (nodeKey: string) => void;
+  /** Lo que eligió la persona; el laboratorio no lo lleva. */
+  elegido?: LugarElegido | null;
+  onElegirLugar?: (elegido: LugarElegido) => void;
   tema: TemaMode;
   onElegirTema: (tema: TemaMode) => void;
 }
 
-export function DestinoActivo({ ruta, datos, foco, nodoKey, onElegirNodo, tema, onElegirTema }: PropsDestinoActivo) {
+export function DestinoActivo({
+  ruta,
+  datos,
+  foco,
+  nodoKey,
+  onElegirNodo,
+  elegido = null,
+  onElegirLugar,
+  tema,
+  onElegirTema,
+}: PropsDestinoActivo) {
   const { destino } = ruta;
   const pantalla = (
     <LimitePantalla key={destino} enInicio={destino === 'inicio'}>
@@ -40,11 +54,12 @@ export function DestinoActivo({ ruta, datos, foco, nodoKey, onElegirNodo, tema, 
           rutaNodoKey={ruta.rutaNodoKey}
           subInexistente={ruta.subInexistente}
           reintentarLugares={ruta.reintentarLugares}
+          abrirComparacion={ruta.abrirComparacion}
           onElegirNodo={onElegirNodo}
         />
       )}
       {destino === 'portal' && <PantallaPortal dataSource={defaultDataSource} lugarId={ruta.lugarId} />}
-      {destino === 'reportar' && <PantallaReportar nodoKey={nodoKey} onElegirDepartamento={onElegirNodo} />}
+      {destino === 'reportar' && <PantallaReportar elegido={elegido} onElegirLugar={onElegirLugar} />}
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
       {destino === 'mas' && (
         <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} temaActivo={tema} onElegirTema={onElegirTema} />

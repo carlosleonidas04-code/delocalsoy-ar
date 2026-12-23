@@ -76,13 +76,13 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
       'components/artefactos/SesionProvider.tsx',
       'components/Esperando.tsx',
       'components/FallaEnPalabras.tsx',
-      'components/FallaLugares.tsx',
       'components/FranjaTerritorial.tsx',
       'components/GmpQuotaBanner.tsx',
+      'components/MigasTerritoriales.tsx',
       'components/NavDestinos.tsx',
       'components/PieProducto.tsx',
+      'components/SelectorLugar.tsx',
       'components/SyntheticModeWarningBanner.tsx',
-      'components/TerritorialNavStrip.tsx',
       'components/TopBarHeader.tsx',
       'pantallas/DestinoActivo.tsx',
       'pantallas/DetalleNodoDiferido.tsx',
@@ -95,7 +95,7 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
 
   it('WP-2.3a: trae los departamentos y no el catálogo de lugares', () => {
     expect(primeraCarga).toContain('lib/departamentosNav.ts');
-    expect([...primeraCarga].filter((p) => p.includes('nodosSubnodosCatalog'))).toEqual([]);
+    expect([...primeraCarga].filter((p) => /nodosSubnodosCatalog|arbolLugares|lugaresDatos/.test(p))).toEqual([]);
   });
 
   // Si una pantalla lo importa de forma fija y no baja, la pantalla entera no abre:
@@ -144,7 +144,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     if (destino === 'mas') {
       vi.stubGlobal('window', { localStorage: { getItem: () => null }, location: { hash: '#mas' } });
     }
-    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, comercioId: null, lugarId: null } as unknown as RutaProducto;
+    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null } as unknown as RutaProducto;
     const html = await render(
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, tema: 'auto', onElegirTema: nada }),
     );

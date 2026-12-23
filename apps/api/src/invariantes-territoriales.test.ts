@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -272,6 +273,35 @@ describe.skipIf(!dbUp || sinPrivilegioCrearBase)(
     // base con semilla (verificación del veedor 18-dic sobre main @
     // 295c074: las cinco dan 0 y 166 subnodos tienen parent_key, no es
     // cero por vacío).
+    // WP-2.16: el selector de la web usa una lista generada desde la base. Si
+    // una semilla cambia un tipo o un distrito, hay que volver a generarla:
+    // packages/db/scripts/generar-lugares-web.ts.
+    it.skipIf(!!errorMontaje)('la lista de lugares de la web dice lo mismo que la base', async () => {
+      const fuente = readFileSync(`${repoRoot}apps/web/src/lib/lugaresDatos.ts`, 'utf8');
+      const TIPOS: Record<string, string> = { district: 'd', locality: 'l', barrio: 'b', paraje: 'p', subparaje: 'p' };
+      const enWeb = new Map<string, string[]>();
+      for (const [, departamento, filas] of fuente.matchAll(/^ {2}(\w+): `\n([^`]+)\n`,$/gm)) {
+        for (const fila of filas.split('\n')) {
+          const [cola, , tipo, padre, punto] = fila.split('|');
+          enWeb.set(`sj_${departamento}_${cola}`, [departamento, tipo, padre && `sj_${departamento}_${padre}`, punto]);
+        }
+      }
+      const base = (await prisma.$queryRawUnsafe(
+        'SELECT key, nodo_key, type, parent_key, lat, lng FROM subnodos',
+      )) as Array<{ key: string; nodo_key: string; type: string; parent_key: string | null; lat: number | null; lng: number | null }>;
+      expect([...enWeb.keys()].sort()).toEqual(base.map((s) => s.key).sort());
+      const distintos = base.filter((s) => {
+        const [departamento, tipo, padre, punto] = enWeb.get(s.key)!;
+        const [lat, lng] = punto.split(',').map(Number);
+        return (
+          departamento !== s.nodo_key ||
+          (tipo !== '=' && (tipo !== TIPOS[s.type] || padre !== (s.parent_key ?? ''))) ||
+          (punto !== '' && (Math.abs(lat - s.lat!) > 1e-5 || Math.abs(lng - s.lng!) > 1e-5))
+        );
+      });
+      expect(distintos.map((s) => s.key), 'volver a generar la lista de la web').toEqual([]);
+    });
+
     it.skipIf(!!errorMontaje)('I-1: ningún subnodo apunta a un padre inexistente', async () => {
       const filas = (await prisma.$queryRawUnsafe(
         `SELECT s.key FROM subnodos s
