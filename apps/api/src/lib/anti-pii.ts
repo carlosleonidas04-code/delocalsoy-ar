@@ -15,10 +15,11 @@ const FIN = '(?!\\w)';
 // Lo que vuelve seguro que «425-1234» no es un fijo: el nombre de un trámite, un
 // lote o una ruta justo antes, o una medida justo después. El texto llega como
 // JSON, así que un renglón nuevo se ve como «\n» pegado a la palabra.
-// Después de «nota:» o «reclamo:» puede venir un teléfono: esas dos, sin dos puntos.
+// Después de «nota:», «reclamo:», «trámite:» o «medidor:» puede venir un
+// teléfono: esas cuatro, sin dos puntos.
 const NO_ES_FIJO_ANTES =
   '(?<!(?:(?<![\\wáéíóúüñ])|(?<=\\\\[nrt]))' +
-  '(?:(?:expedientes?|exptes?|exp|padr[oó]n(?:es)?|resoluci[oó]n(?:es)?|ordenanzas?|decretos?|ley|tr[aá]mites?|medidor(?:es)?|manzana|lotes?|parcelas?|(?:ruta|rn|rp)(?:\\s+(?:nacional|provincial))?|km|kil[oó]metro)[.:]?|(?:nota|reclamos?)\\.?)' +
+  '(?:(?:expedientes?|exptes?|exp|padr[oó]n(?:es)?|resoluci[oó]n(?:es)?|ordenanzas?|decretos?|ley|manzana|lotes?|parcelas?|(?:ruta|rn|rp)(?:\\s+(?:nacional|provincial))?|km|kil[oó]metro)[.:]?|(?:nota|reclamos?|tr[aá]mites?|medidor(?:es)?)\\.?)' +
   '\\s*(?:(?:n\\.?[°º]|n(?:ro|[uú]mero)?|#)\\.?\\s*)?)';
 const NO_ES_FIJO_DESPUES =
   '(?!\\s*(?:metros?|mts?|m[2²]?|msnm|kil[oó]metros?|km|hect[aá]reas?|litros?|kilos?|kg|pesos)(?![\\wáéíóúüñ]|\\.?\\s*\\d))';

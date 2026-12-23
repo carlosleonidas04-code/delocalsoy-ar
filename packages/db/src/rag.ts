@@ -85,7 +85,7 @@ const TIPO_TEXTO: Record<string, string> = {
 const KPI_TEXTO: Record<string, string> = {
   subnodos_total: 'Total de subnodos territoriales del nodo',
   subnodos_por_distrito: 'Subnodos por distrito',
-  subnodos_con_punto: 'Subnodos con punto público verificado',
+  subnodos_con_punto: 'Subnodos con punto público',
   activos_por_estado: 'Activos territoriales por estado',
   activos_por_tipo: 'Activos territoriales por tipo',
   activos_por_capital_n1: 'Activos por capital territorial N1',
