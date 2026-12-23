@@ -5,6 +5,8 @@
 > Alcance: solo `docs/**`. No cambia código, contratos, openapi ni migraciones.
 > Cómo se hizo: lectura de `apps/web/src` (qué se monta y desde dónde se llega) y de las rutas de `apps/api/src/routes/*` y `packages/contracts/src/*` (qué endpoints existen y con qué guarda). Lo que no pude confirmar está marcado.
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas de F1, F2, F4, F6, F7 y F8. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md` (F1), `FICHAS_PANTALLAS_MI_COMERCIO.md` (F2 y F7), `FICHAS_PANTALLAS_ROLES.md` (F4), `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` (F6, «Más») y `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md` (F8); donde difieren, valen esas fichas.
+
 ## 1. Qué encontramos
 
 El patrón: casi todo lo construido es de **lectura** o de **envío**. Falta la otra mitad del circuito — quién recibe, quién responde, cómo se llega.
