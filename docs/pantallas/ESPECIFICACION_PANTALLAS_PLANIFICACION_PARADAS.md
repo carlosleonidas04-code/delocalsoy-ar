@@ -2,6 +2,8 @@
 
 Estado: diseño, 18-dic-2026. PROPUESTO: nada de esto está en main. Canvas Design «DELocalSoy.AR — Planificación: paradas de colectivo» (12 tableros de 390 px, datos de ejemplo). Base: ADR-089 (D-PL-1 a 78), ADR-090 y ADR-091 en estado propuesto. No toca App.tsx, servidor, contratos, openapi ni migraciones. La implementación es posterior a la ronda alfa OP-R3 y al go/no-go (31-ene-2027). Conformidad técnica R12 pendiente de agent-vibe.
 
+**Actualización, 23-dic-2026:** la DH ratificó las pantallas, que ahora son 16. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_PARADAS.md`; donde difieren, vale esa ficha. Este documento conserva las decisiones de origen y las rutas a pedir.
+
 ## 0. Reglas que sostienen todas las pantallas
 - Sin puntaje ni ranking entre lugares, ni entre propuestas ni organismos (ADR-036, D-PL-19, D-PL-26).
 - «Sin dato» no es cero, y «sin problema reportado» no es «sin problema» (R15); la pantalla lo dice.
