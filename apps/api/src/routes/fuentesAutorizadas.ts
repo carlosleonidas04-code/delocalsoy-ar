@@ -8,14 +8,17 @@
  *   GET/POST /api/asistente/fuentes · POST /api/asistente/fuentes/:id/versiones
  */
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { FuenteAutorizadaAltaSchema, FuenteVersionNuevaSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15). Si dos pedidos iguales
+// llegan juntos, el segundo recibe el mismo 409 que si llegara después.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M8-S2 (#524, épica #459): fuentes_autorizadas
@@ -35,23 +38,6 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  */
 
 const router: Router = Router();
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
 
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
@@ -76,34 +62,47 @@ router.post('/fuentes', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.fuente|' + parsed.nodo_key + '|' + parsed.dominio + '|' + parsed.titulo).digest('hex');
+    const hash = hashContenido('social.fuente|' + parsed.nodo_key + '|' + parsed.dominio + '|' + parsed.titulo);
     const existente = await prisma.fuentes_autorizadas.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una fuente autorizada con este título en el dominio del nodo (idempotencia)' });
       return;
     }
-    const fila = await prisma.fuentes_autorizadas.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        dominio: parsed.dominio,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion,
-        referencia_externa: parsed.referencia_externa ?? null,
-        registrada_por_hash: seudonimo(session.id),
-        hash,
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.fuentes_autorizadas.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            dominio: parsed.dominio,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion,
+            referencia_externa: parsed.referencia_externa ?? null,
+            registrada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        await tx.fuentes_versiones.create({
+          data: {
+            fuente_id: fila.id,
+            version: parsed.version,
+            nota_cambio: 'Versión inicial de la fuente autorizada.',
+            stale: false,
+            registrada_por_hash: seudonimo(session.id),
+            hash: hashContenido('social.fuente_version|' + fila.id + '|' + parsed.version),
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'fuentes.registrada',
+        payload: { fuente_id: fila.id, nodo_key: fila.nodo_key, dominio: fila.dominio, version: parsed.version },
+      }),
     });
-    await prisma.fuentes_versiones.create({
-      data: {
-        fuente_id: fila.id,
-        version: parsed.version,
-        nota_cambio: 'Versión inicial de la fuente autorizada.',
-        stale: false,
-        registrada_por_hash: seudonimo(session.id),
-        hash: createHash('sha256').update('social.fuente_version|' + fila.id + '|' + parsed.version).digest('hex'),
-      },
-    });
-    await sellar('fuentes.registrada', { fuente_id: fila.id, nodo_key: fila.nodo_key, dominio: fila.dominio, version: parsed.version });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una fuente autorizada con este título en el dominio del nodo (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { fuente_id: fila.id, version_vigente: parsed.version } });
   } catch (error) {
     throw error;
@@ -133,24 +132,37 @@ router.post('/fuentes/:id/versiones', requireJwt, async (req: Request, res: Resp
       res.status(409).json({ success: false, error: 'la versión nueva debe ser MAYOR que la vigente (' + versionMaxima + '); las versiones superadas quedan stale VISIBLES, jamás se reescriben' });
       return;
     }
-    const hash = createHash('sha256').update('social.fuente_version|' + id + '|' + parsed.version).digest('hex');
+    const hash = hashContenido('social.fuente_version|' + id + '|' + parsed.version);
     const existente = await prisma.fuentes_versiones.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe esa versión de la fuente (idempotencia)' });
       return;
     }
-    await prisma.fuentes_versiones.updateMany({ where: { fuente_id: id, version: { lt: parsed.version } }, data: { stale: true } });
-    const fila = await prisma.fuentes_versiones.create({
-      data: {
-        fuente_id: id,
-        version: parsed.version,
-        nota_cambio: parsed.nota_cambio,
-        stale: false,
-        registrada_por_hash: seudonimo(session.id),
-        hash,
+    const r = await registrar({
+      escribir: async (tx) => {
+        await tx.fuentes_versiones.updateMany({ where: { fuente_id: id, version: { lt: parsed.version } }, data: { stale: true } });
+        const fila = await tx.fuentes_versiones.create({
+          data: {
+            fuente_id: id,
+            version: parsed.version,
+            nota_cambio: parsed.nota_cambio,
+            stale: false,
+            registrada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'fuentes.versionada',
+        payload: { fuente_id: id, version: fila.version, stale_marcadas: true },
+      }),
     });
-    await sellar('fuentes.versionada', { fuente_id: id, version: fila.version, stale_marcadas: true });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe esa versión de la fuente (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { fuente_id: id, version_vigente: fila.version, anteriores_stale: true } });
   } catch (error) {
     throw error;

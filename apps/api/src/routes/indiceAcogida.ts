@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   IndiceAcogidaCalculoSchema,
   IndiceAcogidaSubindicadorSchema,
@@ -12,6 +10,11 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15). Si dos pedidos iguales
+// llegan juntos, el segundo recibe el mismo 409 que si llegara después.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M9-S1 (#508, épica #459): dominio
@@ -42,23 +45,6 @@ const router: Router = Router();
 
 const DIAS_7 = 7 * 24 * 60 * 60 * 1000;
 const DIAS_90 = 90 * 24 * 60 * 60 * 1000;
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
 
 function subindicador(clave: string, valor: number | null, base: number, suficiente: boolean, nota: string) {
   return { clave, valor, base, insuficiente_datos: !suficiente, nota };
@@ -215,10 +201,8 @@ router.post('/versiones', requireJwt, async (req: Request, res: Response) => {
 
     const { nucleo, panel, indiceValor, fuenteNota } = await calcularIndice(parsed.nodo_key);
     const fecha = new Date().toISOString().slice(0, 10);
-    const contenidoHash = createHash('sha256')
-      .update(parsed.nodo_key + '|' + fecha + '|' + JSON.stringify(nucleo) + '|' + JSON.stringify(panel))
-      .digest('hex');
-    const hash = createHash('sha256').update('social.indice_version|' + contenidoHash).digest('hex');
+    const contenidoHash = hashContenido(parsed.nodo_key + '|' + fecha + '|' + JSON.stringify(nucleo) + '|' + JSON.stringify(panel));
+    const hash = hashContenido('social.indice_version|' + contenidoHash);
 
     const existente = await prisma.indice_acogida_versiones.findUnique({ where: { hash } });
     if (existente !== null) {
@@ -233,20 +217,30 @@ router.post('/versiones', requireJwt, async (req: Request, res: Response) => {
     });
     const version = (ultima?.version ?? 0) + 1;
 
-    const fila = await prisma.indice_acogida_versiones.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        version,
-        nucleo: nucleo as object,
-        panel: panel as object,
-        indice_valor: indiceValor,
-        fuente_nota: fuenteNota,
-        computed_by_hash: computedBy,
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.indice_acogida_versiones.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            version,
+            nucleo: nucleo as object,
+            panel: panel as object,
+            indice_valor: indiceValor,
+            fuente_nota: fuenteNota,
+            computed_by_hash: computedBy,
+            hash,
+          },
+        }),
+      sello: () => ({
+        tipo: 'indice_acogida.version_registrada',
+        payload: { nodo_key: parsed.nodo_key, version, indice_valor: indiceValor },
+      }),
     });
-
-    await sellar('indice_acogida.version_registrada', { nodo_key: parsed.nodo_key, version, indice_valor: indiceValor });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ya existe una versión con este contenido para hoy (recompute idempotente, ADR-053)' });
+      return;
+    }
+    const fila = r.fila;
 
     res.status(201).json({ success: true, data: { nodo_key: fila.nodo_key, version: fila.version, nucleo, panel, indice_valor: fila.indice_valor, computed_at: fila.created_at.toISOString(), fuente_nota: fila.fuente_nota } });
   } catch (error) {

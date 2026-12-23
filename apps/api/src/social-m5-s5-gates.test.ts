@@ -27,8 +27,50 @@ const archivos = readdirSync(RUTAS)
 // es lectura pública (GET /api/sellos) y la compuerta anti-PII es
 // server-side (ADR-027/Ley 25.326) — el pseudónimo sha32 de una persona es
 // un identificador estable por persona: jamás entra a un sello público.
-const RE_SELLO = /sellar\(\s*'([a-z][a-z0-9_.]+)'\s*,\s*\{([^}]*)\}\s*\)/g;
+//
+// Se leen las tres formas de sellar: sellar(…) y sellarEvento(…) propios, y
+// { tipo, payload } de nucleo/registrar(). Con cada ruta que migró al núcleo
+// (WP-1.2 y WP-1.3) este diente dejaba de verla, hasta quedar en cero. El tipo
+// puede salir de una condición: por eso se toma el texto entero.
+const RES_SELLO = [
+  /sellar(?:Evento)?\(\s*([^\n{]*?'[a-z][a-z0-9_.]+'[^\n{]*?)\s*,\s*\{([^}]*)\}/g,
+  /\btipo:\s*([^\n{]*?'[a-z][a-z0-9_.]+'[^\n{]*?),\s*payload:\s*\{([^}]*)\}/g,
+];
 const CAMPOS_PROHIBIDOS = ['titular_hash', 'created_by_hash', 'preparador_hash', 'usuario_id', 'created_by', 'titular'];
+const RE_PROHIBIDO = new RegExp('\\b(?:' + CAMPOS_PROHIBIDOS.join('|') + ')\\b');
+
+// Deuda conocida: sellos que ya llevaban el seudónimo cuando el diente volvió
+// a ver todas las rutas (23-dic-2026). La lista solo puede achicarse: un sello
+// nuevo con un identificador falla, y uno que se limpia hay que sacarlo de acá.
+const DEUDA = [
+  'activo.propuesto',
+  'comercio.atributos_editados',
+  'comercio.ingestado',
+  'comunicacion.aviso_publicado',
+  'convenio.declarado',
+  'convenio.referencia_enlazada',
+  'curricular.curso_declarado',
+  'ficha_valoracion.propuesta',
+  'ingesta.creada',
+  'oportunidad.conexion_creada',
+  'oportunidad.propuesta',
+  'portafolio.evidencia_declarada',
+  'pps.estado_cambiado',
+  'pps.proyecto_declarado',
+  'practica.acreditada',
+  'producto.propuesto',
+  'reciprocidad.acreditacion_rechazada',
+  'reciprocidad.acreditacion_registrada',
+  'reporte.recibido',
+  'salud.agregado_ingestado',
+  'social.actor_declarado',
+  'social.cuidado_demanda_declarada',
+  'social.cuidado_oferta_estado',
+  'social.cuidado_oferta_publicada',
+  'social.hogar_declarado',
+  'social.perfil_cuidados_declarado',
+  'social.referencia_enlazada',
+];
 
 // Dominios del módulo Social con agregado público (épica #459, ADR-069).
 const CON_AGREGADO = ['hogares.ts', 'cuidados.ts', 'capacidades.ts', 'destrezas.ts', 'apoyoLaboral.ts'];
@@ -43,16 +85,19 @@ const SOCIALES = [
 describe('M5-S5 (#502) — compuertas transversales server-side (épica #459)', () => {
   it('diente 1 — ningún sello de la API lleva un identificador de persona (anti-PII sin eco, ADR-027/Ley 25.326)', () => {
     let escaneados = 0;
+    const conIdentificador = new Set<string>();
     for (const f of archivos) {
       const src = readFileSync(new URL(f, RUTAS), 'utf8');
-      for (const m of src.matchAll(RE_SELLO)) {
-        escaneados += 1;
-        for (const campo of CAMPOS_PROHIBIDOS) {
-          expect(m[2], f + ' → ' + m[1] + ' → ' + campo).not.toContain(campo);
+      for (const re of RES_SELLO) {
+        for (const m of src.matchAll(re)) {
+          escaneados += 1;
+          if (!RE_PROHIBIDO.test(m[2])) continue;
+          for (const s of m[1].matchAll(/'([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)'/g)) conIdentificador.add(s[1]);
         }
       }
     }
-    expect(escaneados).toBeGreaterThanOrEqual(8); // guard anti-regex-podrido
+    expect([...conIdentificador].sort()).toEqual(DEUDA);
+    expect(escaneados).toBeGreaterThanOrEqual(100); // guard anti-regex-podrido
   });
 
   it('diente 2 — todo agregado público del módulo Social declara el gate k≥5 (ADR-069) y el insuficiente honesto (R15)', () => {
