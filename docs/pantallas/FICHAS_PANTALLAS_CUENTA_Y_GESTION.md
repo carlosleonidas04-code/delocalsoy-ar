@@ -93,6 +93,7 @@ Al menos 8 letras, números o signos.
 - Tu contraseña, de una forma que nadie puede leer.
 - La zona que declares, si querés. Nunca tu domicilio.
 - Un teléfono, solo si ofrecés algo y lo cargás. Lo ve solo quien tiene un pedido aceptado.
+[ Leer todo sobre privacidad y condiciones ] → Privacidad y condiciones
 Podés descargar tus datos, corregirlos o borrar la cuenta cuando quieras, desde Mi cuenta.
 
 (al tocar «Entrar como visitante»)
@@ -417,6 +418,7 @@ Podés seguir mirando la plataforma sin cuenta, y crear otra cuando quieras.
 - Es la pantalla del WP-2.9. Cambian tres cosas: «Lo que seguís» pasa a tener pantalla propia (G2), «Corregir mis datos» y «Borrar mi cuenta» abren la suya, y «Mis reportes» pasa de página de verdad.
 - De a 10 reportes, del más nuevo al más viejo. Con 10 o menos no aparecen «Anterior» ni «Siguiente».
 - La apariencia se aplica al tocarla y queda guardada en el teléfono.
+- Arriba dice cuántos avisos nuevos hay.
 
 **Aceptación:**
 
@@ -444,6 +446,7 @@ Mostrando 1 a 10 de 12
 Lo que seguís
 1 borrador y 2 novedades.
 [ Ver lo que seguís ] → G2
+[ Avisos para mí: 3 nuevos ] → Avisos para mí
 Dónde vivís
 Centro, Capital
 [ Cambiar mi zona ] → Selector de lugar

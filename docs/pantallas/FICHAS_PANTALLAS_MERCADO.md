@@ -457,6 +457,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 - Si no hay titular, no se puede escribir ni encargar.
 - Hasta 3 productos elegidos por el comercio van primero en su propia ficha. En la vidriera del lugar no cambia nada.
 - «Salió como decía» se muestra desde 5 respuestas de los últimos 12 meses. Antes de eso dice que hay pocas.
+- «Avisar que algo está mal publicado» llega con el comercio ya puesto.
 
 **Aceptación:**
 
@@ -509,6 +510,7 @@ No escribas teléfonos ni direcciones: el mensaje no sale.
 Hace falta una cuenta. El comercio no ve tu nombre ni tu correo, y todavía no puede contestarte por acá.
 [ Historial de esta ficha · Qué cambió y por qué ] → Historial de una ficha
 [ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio
+[ Avisar que algo está mal publicado ] → Avisar que algo está mal
 
 (si falta algo o hay un error, uno por vez)
 Escribí al menos 10 letras.
