@@ -27,9 +27,8 @@ import { runIdempotencyAndErrorProbe } from '../lib/idempotencyProbe';
 import { tituloDeDestino, type DestinoIA } from '../lib/navegacionIA';
 import { alternarSoberaniaNodo } from '../lib/soberaniaNodo';
 import { defaultDataSource, type Territorio } from '../lib/territorioTypes';
-import { DetalleNodo } from '../pantallas';
 import { DestinoActivo } from '../pantallas/DestinoActivo';
-import { LimitePantalla } from '../pantallas/diferida';
+import { DetalleNodoDiferido } from '../pantallas/DetalleNodoDiferido';
 import type { DesignLensKey } from './CognitiveLensSelector';
 import type { CockpitMacroView } from './LensOneAtlasWorkbench';
 
@@ -1367,16 +1366,12 @@ export function AppLaboratorio() {
             cada bloque con estado epistémico y fuente (R15). Regla M0: 1 import + 1 mount. */}
         <MontajePlataforma />
         <PieProducto />
-        {foco.inspectedNodeKey !== null && (
-          <LimitePantalla>
-            <DetalleNodo
-              datos={datos}
-              foco={foco}
-              onElegirNodo={setSelectedNodeKey}
-              onToggleNodeSovereignty={handleToggleNodeSovereignty}
-            />
-          </LimitePantalla>
-        )}
+        <DetalleNodoDiferido
+          datos={datos}
+          foco={foco}
+          onElegirNodo={setSelectedNodeKey}
+          onToggleNodeSovereignty={handleToggleNodeSovereignty}
+        />
       </main>
     </Suspense>
     </FallaEnPalabrasBoundary>

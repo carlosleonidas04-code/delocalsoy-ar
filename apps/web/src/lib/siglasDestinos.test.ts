@@ -101,6 +101,7 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   ],
   Mapa: [
     'pantallas/PantallaMapa.tsx',
+    'pantallas/DetalleNodoDiferido.tsx',
     'components/MapaLecturaPanel.tsx',
     'lib/mapaLecturaTexto.ts',
     'components/ItinerarioNodoPanel.tsx',

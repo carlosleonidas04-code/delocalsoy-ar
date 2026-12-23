@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createElement, type ReactElement } from 'react';
-import { renderToPipeableStream } from 'react-dom/server';
+import { renderToPipeableStream, renderToString } from 'react-dom/server';
 import { Writable } from 'node:stream';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
@@ -14,6 +14,7 @@ import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
 import type { DestinoIA } from '../lib/navegacionIA';
 import { DestinoActivo } from './DestinoActivo';
+import { DetalleNodoDiferido } from './DetalleNodoDiferido';
 import { pantallaDiferida, reiniciarFallidas } from './diferida';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,11 +84,16 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
       'components/TerritorialNavStrip.tsx',
       'components/TopBarHeader.tsx',
       'pantallas/DestinoActivo.tsx',
+      'pantallas/DetalleNodoDiferido.tsx',
       'pantallas/diferida.tsx',
       'pantallas/index.ts',
     ];
     const deMas = [...primeraCarga].filter((p) => /^(components|pantallas|lab|services)\//.test(p) && !permitidos.includes(p));
     expect(deMas).toEqual([]);
+  });
+
+  it('las pantallas van sin modulepreload: Safari no olvida uno fallido y «Reintentar» no andaría', () => {
+    expect(readFileSync(resolve(SRC, '../vite.config.ts'), 'utf-8')).toMatch(/hostType === 'js' \? \[\] : dependencias/);
   });
 
   it('App.tsx queda por debajo de 300 líneas', () => {
@@ -127,6 +133,28 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, tema: 'auto', onElegirTema: nada }),
     );
     expect(html).toContain(marca);
+  });
+});
+
+describe('WP-2.2: el detalle de un nodo mientras se descarga', () => {
+  const detalle = (inspectedNodeKey: string | null) =>
+    renderToString(
+      createElement(DetalleNodoDiferido, {
+        datos: {} as DatosTerritorio,
+        foco: { inspectedNodeKey, setInspectedNodeKey: () => {} } as unknown as FocoMapa,
+        onElegirNodo: () => {},
+      }),
+    );
+
+  it('espera en un diálogo que se puede cerrar, no al pie de la página', () => {
+    const html = detalle('capital');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('Cerrar');
+    expect(html).toContain('class="esperando"');
+  });
+
+  it('sin nodo elegido no dibuja nada', () => {
+    expect(detalle(null)).toBe('');
   });
 });
 

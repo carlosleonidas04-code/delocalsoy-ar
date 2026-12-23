@@ -45,31 +45,60 @@ export function pantallaDiferida<C extends Componente>(
   return Object.assign(Pantalla, { precargar: () => void cargar().catch(() => undefined) });
 }
 
+export interface PropsLimitePantalla {
+  children: ReactNode;
+  /** Ya se está en Inicio: «Ir al inicio» no cambia de pantalla, así que vuelve a pedirla. */
+  enInicio?: boolean;
+  /** Dónde se dibujan la espera y la falla; por defecto, en el lugar de la pantalla. */
+  marco?: (contenido: ReactNode) => ReactNode;
+  /** Además de ir a Inicio (por ejemplo, cerrar lo que se había abierto). */
+  alIrAlInicio?: () => void;
+}
+
 /** Espera y falla de UNA pantalla. Usar con key={destino}: al cambiar de pestaña se sale de la falla. */
-export function LimitePantalla({ children }: { children: ReactNode }) {
+export function LimitePantalla({
+  children,
+  enInicio = false,
+  marco = (contenido) => contenido,
+  alIrAlInicio,
+}: PropsLimitePantalla) {
   const intentos = useRef(0);
   useEffect(() => reiniciarFallidas, []);
+  const irAlInicio = () => {
+    window.location.hash = '#inicio';
+    alIrAlInicio?.();
+  };
 
   return (
     <FallaEnPalabrasBoundary
-      fallback={(causa, despejar) => (
-        <FallaEnPalabras
-          causa={causa}
-          onReintentar={() => {
-            // Si ya se reintentó y hay señal, lo guardado en el celular quedó
-            // viejo (se publicó otra versión): recién ahí se recarga la página.
-            if (intentos.current > 0 && navigator.onLine) {
-              window.location.reload();
-              return;
-            }
-            intentos.current += 1;
-            reiniciarFallidas();
-            despejar();
-          }}
-        />
-      )}
+      fallback={(causa, despejar) => {
+        const reintentar = () => {
+          // Si ya se reintentó y hay señal, recargar: puede haberse publicado
+          // otra versión, y Safari recuerda la falla hasta que se recarga.
+          if (intentos.current > 0 && navigator.onLine) {
+            window.location.reload();
+            return;
+          }
+          intentos.current += 1;
+          reiniciarFallidas();
+          despejar();
+        };
+        return marco(
+          <FallaEnPalabras
+            causa={causa}
+            onReintentar={reintentar}
+            onIrAlInicio={enInicio ? reintentar : irAlInicio}
+          />,
+        );
+      }}
     >
-      <Suspense fallback={<Esperando />}>{children}</Suspense>
+      <Suspense
+        fallback={marco(
+          <Esperando onIrAlInicio={enInicio ? () => window.location.reload() : irAlInicio} />,
+        )}
+      >
+        {children}
+      </Suspense>
     </FallaEnPalabrasBoundary>
   );
 }

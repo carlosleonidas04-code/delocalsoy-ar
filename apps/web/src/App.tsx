@@ -18,9 +18,8 @@ import { useFocoMapa } from './hooks/useFocoMapa';
 import { useRutaProducto } from './hooks/useRutaProducto';
 import { useTema } from './hooks/useTema';
 import { tituloDeDestino, type DestinoIA } from './lib/navegacionIA';
-import { DetalleNodo } from './pantallas';
 import { DestinoActivo } from './pantallas/DestinoActivo';
-import { LimitePantalla } from './pantallas/diferida';
+import { DetalleNodoDiferido } from './pantallas/DetalleNodoDiferido';
 
 // API pública que los componentes ya importan desde '../App'.
 export { fetchTerritorios } from './lib/territorioTypes';
@@ -89,11 +88,7 @@ export function App() {
           onElegirTema={setTema}
         />
         <PieProducto />
-        {foco.inspectedNodeKey !== null && (
-          <LimitePantalla>
-            <DetalleNodo datos={datos} foco={foco} onElegirNodo={setNodoKey} />
-          </LimitePantalla>
-        )}
+        <DetalleNodoDiferido datos={datos} foco={foco} onElegirNodo={setNodoKey} />
       </main>
     </FallaEnPalabrasBoundary>
   );

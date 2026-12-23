@@ -31,7 +31,7 @@ export interface PropsDestinoActivo {
 export function DestinoActivo({ ruta, datos, foco, nodoKey, onElegirNodo, tema, onElegirTema }: PropsDestinoActivo) {
   const { destino } = ruta;
   const pantalla = (
-    <LimitePantalla key={destino}>
+    <LimitePantalla key={destino} enInicio={destino === 'inicio'}>
       {destino === 'inicio' && <PantallaInicio nodoKey={nodoKey} territorios={datos.territoriosItems} />}
       {destino === 'mapa' && (
         <PantallaMapa
