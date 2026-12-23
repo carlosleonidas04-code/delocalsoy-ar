@@ -689,11 +689,12 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
 /* AR4 (#403, épica #399): libro contable de sellos — tipos y cobertura */
 /* ------------------------------------------------------------------ */
 
-/** Sello público del libro contable: tal como vive en events_raw (sin PII). */
+/** Sello público del libro contable: el de events_raw sin lo que identifica a la persona. */
 export interface SelloPublico {
   id: string;
   type: string;
-  hash: string;
+  /** null si el sello lleva datos de una persona: la API no lo publica. */
+  hash: string | null;
   occurred_at: string;
   payload: Record<string, unknown>;
 }
@@ -861,7 +862,7 @@ function parseSello(crudo: Record<string, unknown>): SelloPublico {
   return {
     id: texto(crudo.id),
     type: texto(crudo.type),
-    hash: texto(crudo.hash),
+    hash: typeof crudo.hash === 'string' ? crudo.hash : null,
     occurred_at: texto(crudo.occurred_at),
     payload:
       payload !== null && typeof payload === 'object' && !Array.isArray(payload)

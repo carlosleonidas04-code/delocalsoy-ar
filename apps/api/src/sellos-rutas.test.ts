@@ -145,25 +145,44 @@ describe.skipIf(!dbUp)('GET /api/sellos — libro contable público (AR4, #403)'
 });
 
 describe.skipIf(!dbUp)('GET /api/sellos — no dice de quién es cada sello (ADR-027)', () => {
-  it('el alta y el ingreso de una cuenta se publican sin su id', async () => {
+  it('el alta y el ingreso de una cuenta no se listan, solo se cuentan', async () => {
     const cuenta = { email: 'sellos-publicos-' + Date.now() + '@example.com', password: 'clave-larga-1' };
     const enviar = (ruta: string) =>
       fetch(base + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuenta) });
     const alta = (await (await enviar('/api/auth/register')).json()) as any;
     expect((await enviar('/api/auth/login')).status).toBe(200);
+    const tipos = ((await (await fetch(base + '/api/sellos/tipos')).json()) as any).data;
     for (const tipo of ['system.user_registered', 'system.user_session']) {
       const guardados = await prisma.events_raw.findMany({ where: { type: tipo, payload: { path: ['usuario_id'], equals: alta.data.id } } });
       expect(guardados.length).toBe(1); // la base conserva el sello entero
       const r = await getSellos('?type=' + tipo);
-      expect(r.texto).not.toContain(alta.data.id);
-      expect(r.body.data[0].payload.rol).toBe('ciudadano');
-      expect(r.body.data[0].campos_ocultos).toEqual(['usuario_id']);
+      expect(r.status).toBe(200);
+      expect(r.body.data).toEqual([]);
+      expect(r.body.total).toBe(0);
+      expect(r.body.tipos_solo_conteo).toContain(tipo);
+      expect(tipos.find((x: any) => x.type === tipo).count).toBeGreaterThanOrEqual(1);
     }
+    const pagina = await getSellos('?limit=200');
+    expect(pagina.texto).not.toContain(alta.data.id);
+    const listados = pagina.body.data.map((s: any) => s.type);
+    for (const tipo of pagina.body.tipos_solo_conteo) expect(listados).not.toContain(tipo);
+  });
+
+  it('un sello con el seudónimo quitado sale sin hash, y la base lo conserva', async () => {
+    const hash = 'sello-publico-' + Date.now();
+    await prisma.events_raw.create({
+      data: { type: 'test.sellos.persona', hash, occurred_at: new Date(), payload: { nodo_key: 'iglesia', created_by_hash: 'a1'.repeat(16) } },
+    });
+    const r = await getSellos('?type=test.sellos.persona&limit=1');
+    expect(r.body.data[0].hash).toBeNull();
+    expect(r.body.data[0].campos_ocultos).toEqual(['created_by_hash']);
+    expect(r.texto).not.toContain(hash);
   });
 
   it('ninguna página del libro trae un seudónimo', async () => {
     const r = await getSellos('?limit=200');
-    expect(r.texto).not.toMatch(/"[0-9a-f]{32}"/);
+    // mandato_hash es la huella de un texto, no una persona.
+    expect(r.texto.replace(/"mandato_hash":"[0-9a-f]{32}"/g, '')).not.toMatch(/"[0-9a-f]{32}"/);
   });
 });
 

@@ -11,6 +11,22 @@
 const RE_SEUDONIMO = /^[0-9a-f]{32}$/;
 // El id interno no tiene una forma propia: de él sale el seudónimo.
 const CAMPOS_DE_PERSONA = new Set(['usuario_id', 'user_id', 'created_by', 'titular', 'titular_id']);
+// También tiene 32 cifras, pero es la huella del texto de un mandato: la prueba
+// pública de ese acto, no una persona.
+const NO_ES_DE_PERSONA = new Set(['mandato_hash']);
+
+/**
+ * Sellos que no se listan: son un acto de la cuenta y salen a milésimos de
+ * segundo de lo que esa persona hace después. Sin seudónimo, la hora alcanzaba
+ * para unir el barrio declarado con el reporte. Solo se publica su cantidad
+ * (GET /api/sellos/tipos).
+ */
+export const TIPOS_SOLO_CONTEO = [
+  'residencia.declarada',
+  'visitante.registrado',
+  'system.user_registered',
+  'system.user_session',
+];
 
 function limpiar(valor: unknown, ruta: string, ocultos: Set<string>): unknown {
   if (Array.isArray(valor)) {
@@ -26,6 +42,10 @@ function limpiar(valor: unknown, ruta: string, ocultos: Set<string>): unknown {
   const salida: Record<string, unknown> = {};
   for (const [campo, v] of Object.entries(valor)) {
     const rutaCampo = ruta === '' ? campo : ruta + '.' + campo;
+    if (NO_ES_DE_PERSONA.has(campo) && typeof v === 'string') {
+      salida[campo] = v;
+      continue;
+    }
     if (CAMPOS_DE_PERSONA.has(campo) || RE_SEUDONIMO.test(campo) || (typeof v === 'string' && RE_SEUDONIMO.test(v))) {
       ocultos.add(RE_SEUDONIMO.test(campo) ? ruta : rutaCampo);
       continue;
@@ -35,8 +55,17 @@ function limpiar(valor: unknown, ruta: string, ocultos: Set<string>): unknown {
   return salida;
 }
 
-/** Payload sin datos que identifiquen a una persona, y qué campos se quitaron. */
-export function payloadPublico(payload: unknown): { payload: unknown; campos_ocultos: string[] } {
+/**
+ * Payload sin datos que identifiquen a una persona, y qué campos se quitaron. Si
+ * se quitó alguno, el hash tampoco se publica: se calcula con el seudónimo
+ * adentro, y quien lo tuviera podía recalcularlo y confirmar de quién es.
+ */
+export function selloPublico(sello: { payload: unknown; hash: string }): {
+  hash: string | null;
+  payload: unknown;
+  campos_ocultos: string[];
+} {
   const ocultos = new Set<string>();
-  return { payload: limpiar(payload, '', ocultos), campos_ocultos: [...ocultos] };
+  const payload = limpiar(sello.payload, '', ocultos);
+  return { hash: ocultos.size > 0 ? null : sello.hash, payload, campos_ocultos: [...ocultos] };
 }

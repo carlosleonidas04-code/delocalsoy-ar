@@ -192,7 +192,8 @@ describe.skipIf(!dbUp)('Observaciones patrimoniales VIG-009 (#241, épica #239)'
     expect(fila.activo_id).toBe(activoId);
     expect(fila.checklist).toEqual(bodyObservacion.checklist);
     expect(fila.nota).toBe(bodyObservacion.nota);
-    expect(fila.created_by_hash).toMatch(/^[0-9a-f]{32}$/);
+    // el seudónimo de quien observó no se publica (ADR-027)
+    expect(fila.created_by_hash).toBeUndefined();
     // limpieza de la fila del test para no ensuciar corridas siguientes
     await prisma.patrimonio_observaciones.delete({ where: { id: observacionId } }).catch(() => undefined);
     await prisma.events_raw.deleteMany({

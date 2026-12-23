@@ -2313,7 +2313,8 @@ export const SellosQuerySchema = z.object({
 export const SelloPublicoSchema = z.object({
   id: z.string(),
   type: z.string(),
-  hash: z.string(),
+  /** null si el sello tiene campos_ocultos: el hash se calcula con ellos. */
+  hash: z.string().nullable(),
   occurred_at: z.string().datetime(),
   payload: z.record(z.string(), z.unknown()),
   /** Campos del payload que no se publican porque identifican a una persona. */

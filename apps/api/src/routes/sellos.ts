@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { SellosQuerySchema } from '@delocalsoy/contracts';
-import { payloadPublico } from '../lib/sello-publico.js';
+import { selloPublico, TIPOS_SOLO_CONTEO } from '../lib/sello-publico.js';
 
 /**
  * Dominio sellos — ARTEFACTOS-ROLES AR4 (#403, épica #399): libro contable
@@ -12,9 +12,9 @@ import { payloadPublico } from '../lib/sello-publico.js';
  * la única fuente de verdad, append-only e inmutable). La compuerta anti-PII
  * vive en la INGESTA (POST /api/events, ADR-020 cond. 1, Ley 25.326) y el
  * guard system.* (H-01); acá, además, se quita del payload lo que identifica
- * a la persona y se dice qué campos se quitaron (campos_ocultos). De esos
- * sellos no se puede recalcular el hash desde afuera: la base los conserva
- * enteros. El auditor NO muta: sin POST, sin PATCH (spec A4 §4).
+ * a la persona y se dice qué campos se quitaron (campos_ocultos). Esos sellos
+ * salen con hash null y los de TIPOS_SOLO_CONTEO no se listan: la base conserva
+ * todos enteros. El auditor NO muta: sin POST, sin PATCH (spec A4 §4).
  *
  * El nodo vive en el payload del sello (events_raw no tiene columna nodo —
  * deuda ADR-030): el filtro ?nodo= consulta payload->nodo_key (mismo
@@ -52,12 +52,12 @@ router.get('/', async (req: Request, res: Response) => {
   }
 
   try {
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { type: { notIn: TIPOS_SOLO_CONTEO } };
     if (q.nodo !== undefined) {
       where.payload = { path: ['nodo_key'], equals: q.nodo };
     }
     if (q.type !== undefined) {
-      where.type = q.type;
+      where.type = { equals: q.type, notIn: TIPOS_SOLO_CONTEO };
     }
 
     const [rows, total] = await Promise.all([
@@ -73,9 +73,8 @@ router.get('/', async (req: Request, res: Response) => {
     const data = (rows as SelloRow[]).map((s: any) => ({
       id: s.id,
       type: s.type,
-      hash: s.hash,
       occurred_at: s.occurred_at.toISOString(),
-      ...payloadPublico(s.payload),
+      ...selloPublico(s),
     }));
 
     res.setHeader('X-DELocalSoy-Total-Count', String(total));
@@ -86,6 +85,7 @@ router.get('/', async (req: Request, res: Response) => {
       total,
       limit: q.limit,
       offset: q.offset,
+      tipos_solo_conteo: TIPOS_SOLO_CONTEO,
     });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
