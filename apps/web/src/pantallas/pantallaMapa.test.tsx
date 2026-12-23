@@ -41,6 +41,11 @@ describe('Mapa', () => {
     expect(html).not.toContain('No encontramos');
   });
 
+  it('la pantalla no guarda ni reescribe la dirección: no puede volver sola a otro lugar', () => {
+    const fuente = readFileSync(new URL('./PantallaMapa.tsx', import.meta.url), 'utf-8');
+    expect(fuente).not.toContain('focusedTerritorioId');
+  });
+
   it('un lugar que no existe se declara y no muestra otro en su nombre', () => {
     expect(pantalla(null, true)).toContain('No encontramos ese lugar.');
   });
@@ -87,6 +92,8 @@ describe('los lugares, en lista', () => {
   });
 
   it('cada fila dice qué es, de dónde y si es de demostración; sin punto no promete el mapa', () => {
+    const [reporte] = filasDe([item({ tipo: 'Reporte', capa: 'problems', estado: 'Resuelto' })], 'Capital');
+    expect(reporte.detalle).toBe('Reporte · Capital · Problemas reportados · Resuelto');
     const [fila] = filasDe([item({ deEjemplo: true, punto: null })], 'Capital');
     expect(fila.detalle).toBe('Hitos · Capital · Recursos del lugar · Dato de demostración');
     expect(fila.enElMapa).toBe(false);

@@ -10,6 +10,7 @@ import type { MapGeometryLayerKey } from './capasMapa';
 import { deducirCausa, type CausaFalla } from '../components/FallaEnPalabras';
 import type { CategoriaNodo } from './artefactoA1';
 import { nombreCategoria } from './categoriasReporte';
+import { vozEstadoReporte } from './estadosReporteVecino';
 import { enSanJuan, type PuntoMapa } from './puntoMapa';
 
 export interface CapaLugar {
@@ -35,6 +36,7 @@ export interface Registro {
 interface Reporte {
   id: string;
   categoria: string;
+  estado: string;
   created_at: string;
   lat: number | null;
   lng: number | null;
@@ -50,22 +52,24 @@ export interface ItemMapa {
   tipo: string;
   punto: PuntoMapa | null;
   fuente: string | null;
+  /** Sin estado si es de demostración: lo dice `deEjemplo`. */
   estado: string | null;
   fecha: string | null;
   deEjemplo: boolean;
 }
 
+export const DE_DEMOSTRACION = 'Dato de demostración';
+const SIN_CLASIFICAR = 'Sin clasificar';
 const ESTADOS: Record<string, string> = {
   verified: 'Verificado',
   community_validated: 'Validación comunitaria',
   pending: 'Pendiente de validación',
-  synthetic_demo: 'Dato de demostración',
   declared: 'Declarado, sin validar',
   disputed: 'En discusión',
   in_execution: 'En ejecución',
 };
 export const estadoEnPalabras = (r: Pick<Registro, 'estado' | 'is_synthetic'>): string =>
-  r.is_synthetic ? ESTADOS.synthetic_demo : ESTADOS[r.estado] ?? 'Sin clasificar';
+  r.is_synthetic ? DE_DEMOSTRACION : ESTADOS[r.estado] ?? SIN_CLASIFICAR;
 
 /** Lo que falta o está roto es un problema aunque su capa sea de recursos, y al revés. */
 export function capaDe({ tipo, domain }: Pick<Registro, 'tipo' | 'domain'>): MapGeometryLayerKey {
@@ -93,7 +97,7 @@ export function armarItems(
       tipo: nombreDe.get(r.layer) ?? (r.tipo === 'problem' ? 'Problema' : 'Recurso'),
       punto: puntoDe(r),
       fuente: r.fuente_label,
-      estado: estadoEnPalabras(r),
+      estado: r.is_synthetic ? null : estadoEnPalabras(r),
       fecha: r.observado_at,
       deEjemplo: r.is_synthetic,
     })),
@@ -104,7 +108,7 @@ export function armarItems(
       tipo: 'Reporte',
       punto: puntoDe(r),
       fuente: 'Reporte de la comunidad',
-      estado: r.is_synthetic ? ESTADOS.synthetic_demo : null,
+      estado: vozEstadoReporte(r.estado)?.texto ?? SIN_CLASIFICAR,
       fecha: r.created_at,
       deEjemplo: r.is_synthetic,
     })),

@@ -33,7 +33,7 @@ interface FederatedNodeDetailModalProps {
   onAdvanceReport: (reportId: string) => Promise<void>;
   onToggleNodeSovereignty: (nodeKey: string) => Promise<void>;
   onNavigateToExplorer: (nodeKey: string) => void;
-  onFocusOnGoogleMap: (territorioId: string) => void;
+  onVerEnMapa: (territorioId: string) => void;
   onVisualValidateAsset?: (
     featureId: string,
     visualState: VisualCheckStatus,
@@ -65,7 +65,7 @@ export function FederatedNodeDetailModal({
   onAdvanceReport,
   onToggleNodeSovereignty,
   onNavigateToExplorer,
-  onFocusOnGoogleMap,
+  onVerEnMapa,
   onVisualValidateAsset,
   onExportVerified,
 }: FederatedNodeDetailModalProps) {
@@ -524,11 +524,11 @@ export function FederatedNodeDetailModal({
             type="button"
             className="btn-toggle"
             onClick={() => {
-              onFocusOnGoogleMap(territorio.id);
+              onVerEnMapa(territorio.id);
               onClose();
             }}
           >
-            Ver nodo en Google Maps
+            Ver en el mapa
           </button>
           <button
             type="button"

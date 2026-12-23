@@ -26,7 +26,7 @@ const registro = (mas: Partial<Registro>): Registro => ({
   ...mas,
 });
 const reporte = {
-  id: 'p1', categoria: 'broken_lamp', created_at: '2026-12-23T02:00:00.000Z', lat: -31.62, lng: -68.3, is_synthetic: false,
+  id: 'p1', categoria: 'broken_lamp', estado: 'resolved', created_at: '2026-12-23T02:00:00.000Z', lat: -31.62, lng: -68.3, is_synthetic: false,
 };
 const capas = [{ key: 'landmarks', nombre: 'Hitos', dominio: 'assets', geometria: 'Point' }];
 const categorias = [{ id: '1', code: 'broken_lamp', label: 'Luminaria averiada', layer: '' }];
@@ -56,6 +56,11 @@ describe('lo que hay en un lugar (WP-2.5)', () => {
       ['Plaza 25 de Mayo', 'Hitos', 'assets'],
       ['Problema sin categoría', 'Reporte', 'problems'],
     ]);
+  });
+
+  it('un reporte dice en qué está; uno de estado desconocido no muestra su código', () => {
+    const estados = armarItems([], [reporte, { ...reporte, id: 'p2', estado: 'xx' }], capas, categorias).map((i) => i.estado);
+    expect(estados).toEqual(['Resuelto', 'Sin clasificar']);
   });
 
   it('sin punto, o con uno fuera de San Juan, no se dibuja', () => {

@@ -8,13 +8,22 @@ const cliente = crearClienteA1({
 });
 
 const leerObservatorio = (clave: string) => cliente.observatorio(clave);
-const contarReportes = (clave: string) => cliente.reportesPublicos(clave).then((r) => r.length);
-const contarFichas = (clave: string) => cliente.fichas({ nodo: clave }).then((f) => f.length);
+const contarReportes = (clave: string) => cliente.reportesPublicos(clave).then((r) => ({
+    todos: r.length,
+    ejemplos: r.filter((x) => x.is_synthetic).length,
+  }));
+const contarFichas = (clave: string) => cliente.fichas({ nodo: clave }).then((f) => ({ todos: f.length, ejemplos: 0 }));
 
-const cuantos = (l: Lectura<number>): string => {
+interface Conteo {
+  todos: number;
+  ejemplos: number;
+}
+const cuantos = (l: Lectura<Conteo>): string => {
   if (l.estado === 'cargando') return 'Cargando…';
   if (l.estado === 'falla') return 'No pudimos traer la información.';
-  return l.datos === 0 ? 'Sin dato' : String(l.datos);
+  const { todos, ejemplos } = l.datos;
+  if (todos === 0) return 'Sin dato';
+  return ejemplos === 0 ? String(todos) : `${todos} (${ejemplos} de demostración)`;
 };
 
 function Indicadores({ lectura }: { lectura: Lectura<ObservatorioNodo> }) {

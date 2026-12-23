@@ -17,7 +17,7 @@ import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import { useLectura } from '../hooks/useLectura';
 import { MAP_GEOMETRY_LAYER_GROUPS, nombreCapa, type MapGeometryLayerKey } from '../lib/capasMapa';
-import { fechaLarga, leerCabeceras, leerItems, type ItemMapa } from '../lib/datosLugar';
+import { DE_DEMOSTRACION, fechaLarga, leerCabeceras, leerItems, type ItemMapa } from '../lib/datosLugar';
 import { DEPARTAMENTOS, nombreDepartamento } from '../lib/departamentos';
 import { llevarA } from '../lib/llevarA';
 import { hashDeLugar, type LugarElegido } from '../lib/lugarElegido';
@@ -62,7 +62,7 @@ export function filasDe(items: readonly ItemMapa[], departamento: string): FilaL
   return items.map((i) => ({
     id: i.id,
     nombre: i.nombre,
-    detalle: [i.tipo, departamento, nombreCapa(i.capa), ...(i.deEjemplo ? ['Dato de demostración'] : [])].join(' · '),
+    detalle: [i.tipo, departamento, nombreCapa(i.capa), ...(i.tipo === 'Reporte' && i.estado !== null ? [i.estado] : []), ...(i.deEjemplo ? [DE_DEMOSTRACION] : [])].join(' · '),
     enElMapa: i.punto !== null,
   }));
 }
@@ -78,7 +78,7 @@ function Tarjeta({ items, onCerrar }: { items: readonly ItemMapa[]; onCerrar: ()
               <strong>{i.nombre}</strong>
               <span>{i.tipo}</span>
               <span className="mapa-nota">
-                {[`Fuente: ${i.fuente ?? 'sin dato'}`, i.estado, fecha].filter((p) => p !== null).join(' · ')}
+                {[`Fuente: ${i.fuente ?? 'sin dato'}`, i.estado, i.deEjemplo ? DE_DEMOSTRACION : null, fecha].filter((p) => p !== null).join(' · ')}
               </span>
             </li>
           );
@@ -142,13 +142,6 @@ export default function PantallaMapa({
     const puntos = items.flatMap((i) => (i.punto === null ? [] : [i.punto]));
     return cabecera === undefined ? puntos : [cabecera, ...puntos];
   }, [puntoLugar, ubicado, departamento, cabeceras.datos, items]);
-
-  /* «Ver en el mapa» desde la ficha de un departamento. */
-  const { focusedTerritorioId } = foco;
-  const enfocado = datos.territoriosItems.find((t) => t.id === focusedTerritorioId)?.key;
-  useEffect(() => {
-    if (enfocado !== undefined) window.location.hash = hashDeLugar(enfocado);
-  }, [enfocado]);
 
   const comparables = useMemo(
     () =>
@@ -240,6 +233,7 @@ export default function PantallaMapa({
                   : null
               }
               filas={filasDe(aLaVista, nombre)}
+              vacia={items.length === 0 ? undefined : 'Lo que hay cargado está sin marcar. Marcalo en «Qué ver en el mapa».'}
               onVerEnMapa={verEnMapa}
             />
           </>

@@ -1371,6 +1371,7 @@ export function AppLaboratorio() {
           foco={foco}
           onElegirNodo={setSelectedNodeKey}
           onToggleNodeSovereignty={handleToggleNodeSovereignty}
+          onVerEnMapa={foco.enfocarTerritorio}
         />
       </main>
     </Suspense>

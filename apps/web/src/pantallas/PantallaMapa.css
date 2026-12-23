@@ -1,6 +1,4 @@
 /* WP-2.5 (ficha §8): pantalla Mapa. Se descarga con ella. Colores del tema. */
-.marco-mapa__marco--pantalla { height: 360px; }
-
 @media (max-width: 480px) {
   .card.pantalla-mapa,
   .card.dos-lugares,

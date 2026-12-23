@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export const POR_PAGINA = 20;
+const SIN_LUGARES = 'Todavía no hay lugares cargados para esto.';
 
 export interface FilaLugar {
   id: string;
@@ -22,10 +23,12 @@ export interface PropsListaLugares {
   de: string;
   /** Qué abarca la lista, si hace falta aclararlo. */
   nota?: string | null;
+  /** Qué decir si no hay filas. */
+  vacia?: string;
   onVerEnMapa: (id: string) => void;
 }
 
-export function ListaLugares({ filas, de, nota = null, onVerEnMapa }: PropsListaLugares) {
+export function ListaLugares({ filas, de, nota = null, vacia = SIN_LUGARES, onVerEnMapa }: PropsListaLugares) {
   const [pedida, setPedida] = useState({ de, pagina: 1 });
   const titulo = useRef<HTMLHeadingElement>(null);
   const paginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
@@ -51,7 +54,7 @@ export function ListaLugares({ filas, de, nota = null, onVerEnMapa }: PropsLista
       <p className="mapa-nota">Lo mismo que ves en el mapa, en texto.</p>
       {nota !== null && <p className="mapa-nota">{nota}</p>}
       {filas.length === 0 ? (
-        <p>Todavía no hay lugares cargados para esto.</p>
+        <p>{vacia}</p>
       ) : (
         <>
           <ul>
