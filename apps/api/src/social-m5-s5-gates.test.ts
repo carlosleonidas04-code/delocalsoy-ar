@@ -62,6 +62,7 @@ const CAMPOS_PROHIBIDOS = [
   'propuesta_por_hash',
   'propuesto_por_hash',
   'aceptada_por_hash',
+  'aceptado_por_hash', // vínculo (cuidados) — misma familia, género distinto
   'evaluado_por_hash',
   'ratificado_por_hash',
   'practicante_hash',
