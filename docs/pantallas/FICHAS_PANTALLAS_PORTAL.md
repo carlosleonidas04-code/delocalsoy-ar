@@ -13,7 +13,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - No hay un número sin fuente y sin fecha. Lo que nadie cargó dice «Sin dato».
 - Los totales son por departamento. Ningún tablero compara lugares ni pone puntajes.
 - No aparece ninguna persona: ni en los avisos, ni en los pedidos, ni en las prácticas.
-- La consulta vecinal no está dibujada. Sus reglas de diseño son ADR-074, ADR-075 y ADR-076: lo digital prepara y la asamblea presencial decide.
+- Lo que se decide en común está en `FICHAS_PANTALLAS_DECIDIR_JUNTOS.md`. El Portal muestra los temas y sus resultados sin pedir cuenta.
 
 ## 2. Pantallas
 
@@ -36,6 +36,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 
 - Es la primera pantalla del botón «Portal» de la barra. Se ve sin cuenta.
 - Las cantidades de avisos y de departamentos activos salen de los datos.
+- Lleva a la ayuda y a lo que se decide en común.
 
 **Aceptación:**
 
@@ -58,6 +59,8 @@ Cómo funciona
 - Entre varios se arma una propuesta y se pide a quien corresponde.
 - Se sigue hasta comprobar que quedó hecho.
 Lo que no tiene fuente se muestra como «sin dato», nunca como cero.
+[ Ayuda · Las preguntas más comunes ] → Ayuda
+[ Decidir juntos · Temas abiertos y qué se resolvió ] → Decidir juntos
 [ Qué cubre y qué no · Para saber qué esperar ] → Qué cubre y qué no
 [ Avisos vigentes · 2 vigentes, con su fuente ] → Avisos
 [ Dónde está la plataforma · 1 de 19 departamentos activos ] → Dónde está la plataforma
@@ -542,5 +545,4 @@ Las reglas las ratifica la dirección de la plataforma. Cada decisión queda pub
 
 - Los avisos, los pedidos, las prácticas, el patrimonio y los totales de salud ya tienen su ruta en el servidor. Faltan una que diga en qué departamentos está activa la plataforma y otra para las obras.
 - Una fuente para las obras y otra para los mapas de sismos. Sin fuente, esas partes dicen «Sin dato».
-- Dibujar la consulta vecinal, con las reglas de ADR-074 a ADR-076.
 - Los teléfonos y las direcciones que se publiquen: hay que comprobarlos antes.

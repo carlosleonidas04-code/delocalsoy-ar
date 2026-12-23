@@ -352,6 +352,7 @@ Mostrando 1 a 7 de 53
 - Muestra hasta 3 propuestas y 3 pedidos, con el enlace al resto.
 - «Sin respuesta», «En plazo» y «Contestó en plazo» salen de las fechas. Nadie los elige.
 - Una propuesta en marcha abre su seguimiento.
+- Muestra un tema en discusión del lugar y lleva a todos.
 
 **Aceptación:**
 
@@ -370,6 +371,10 @@ Propuestas
 [ Varios arreglos en la misma cuadra · Vereda, luz y sombra · Juntando apoyo ] → Q5
 [ Ver las 4 propuestas ] → G5
 Son propuestas, no compromisos de obra.
+Decidir juntos
+Se conversa por acá y se decide en asamblea.
+[ Qué arreglar primero en el barrio · En discusión · asamblea el 16 ene ] → Un tema
+[ Ver todos los temas ] → Decidir juntos
 Pedidos a organismos
 Lo que ya se presentó, con su plazo. Si no contestan, lo decimos.
 Reparar luces de la avenida
@@ -931,6 +936,7 @@ No hay sellos con estos filtros.
 - Es la pantalla del WP-2.15. En «Economía» se suman las del mercado, los cuidados y las horas, y en «Decisión», «Herramientas por rol».
 - Los títulos y las preguntas son los mismos de las pestañas del lugar.
 - Una fila aparece recién cuando su pantalla está programada.
+- «Buscar», «Ayuda» y «Privacidad y condiciones» están en «Encontrar y entender».
 
 **Aceptación:**
 
@@ -953,6 +959,7 @@ Señal
 [ Mis reportes ] → Mi cuenta
 Decisión
 ¿Qué se hace?
+[ Decidir juntos ] → Decidir juntos
 [ Gestión (solo con rol) ] → Gestión, pendientes
 [ Herramientas por rol ] → Herramientas por rol
 Economía
@@ -972,7 +979,12 @@ Economía
 [ Mis horas ] → Mis horas
 Mi cuenta
 [ Mi cuenta ] → Mi cuenta
-[ Apariencia ] → Mi cuenta
+[ Avisos para mí ] → Avisos para mí
+[ Cómo se ve ] → Cómo se ve
+Encontrar y entender
+[ Buscar en toda la plataforma ] → Buscar
+[ Ayuda ] → Ayuda
+[ Privacidad y condiciones ] → Privacidad y condiciones
 ```
 
 ## 3. Qué falta antes de programarlas
