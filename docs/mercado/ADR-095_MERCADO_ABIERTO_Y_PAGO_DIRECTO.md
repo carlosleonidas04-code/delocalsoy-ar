@@ -29,7 +29,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | D-MA-2 | Sin precio promocional tachado (ADR-085) | Se permite, con fecha de fin y el precio anterior que de verdad tuvo la oferta |
 | D-MA-3 | Sin pagos en la primera versión (ADR-064) | Pago directo de quien compra al comercio: alias, QR, enlace de cobro o efectivo. La plataforma no recibe la plata |
 | D-MA-4 | Las promociones no son contenido de la plataforma (`MV-MARKETPLACE-CANALES` §4) | Las pone el comercio, con su nombre, desde cuándo y hasta cuándo, y el límite de stock si lo hay |
-| D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero lo que está abierto y confirmado hoy. La portada rota. La regla está escrita a la vista |
+| D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero su barrio, después su distrito, su departamento y el resto; dentro de cada escalón, primero lo que está abierto y confirmado hoy (ajuste de la sección 9). La portada rota. La regla está escrita a la vista |
 | D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
 | D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
 | D-MA-8 | No guardar el CUIT, solo su huella | **Sin cambio (DH, 23-dic-2026): se guarda solo la huella y no se muestra** |
@@ -87,5 +87,16 @@ Esto precisa la decisión de la DH del 22-dic-2026 de abrir con las diez olas co
 ## 8. Lo que este documento no decide
 
 - D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Siguen pendientes de la DH.
+- Cómo recibe el CUIT quien compra, si la plataforma guarda solo la huella. La [resolución Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2, y la 446/2025 piden que lo tenga. Lo resuelve el abogado antes de abrir.
 - Quién comprueba titulares en cada lugar y con qué rubros se empieza.
 - Las pantallas. Las fichas aprobadas valen hasta que se actualicen; donde contradigan la sección 2, vale este documento.
+
+## 9. Ajuste: el territorio ordena, no limita
+
+Pedido de la DH del 23-dic-2026: unir las ventajas de una plataforma de comercio libre con los nodos y subnodos («sumalo al plan»). Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma esta sección.
+
+- **Escalera (ajusta D-MA-5).** Sin otro orden elegido, el mercado muestra barrio o paraje, distrito o localidad, departamento y el resto, según el lugar que la persona eligió (ADR-088). No se pide la ubicación.
+- **Dónde empieza.** En el escalón más chico que tenga al menos 5 comercios. La pantalla dice cuál es y permite cambiarlo. Una búsqueda sin resultados sigue en el escalón siguiente.
+- **Vender no tiene frontera.** La escalera ordena y no esconde: cualquier comercio se encuentra desde cualquier lugar.
+- **Zonas de entrega (regla nueva, D-MA-9).** El comercio marca en qué lugares entrega y cuánto cuesta en cada uno. Se ve antes de pedir. Entrega el comercio, no la plataforma.
+- **Lo que se buscó y no había** se cuenta por lugar, sin guardar quién buscó, y se muestra desde 5 búsquedas.
