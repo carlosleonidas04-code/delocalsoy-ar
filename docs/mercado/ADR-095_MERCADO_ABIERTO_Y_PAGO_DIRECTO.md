@@ -51,7 +51,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 - La plataforma no recibe plata ajena, no la reparte, no tiene billetera y no da crédito.
 - La plataforma no hace envíos. Quien entrega es el comercio.
 - Un problema se contesta en 5 días hábiles y no se publica.
-- Siguen fuera de alcance el inventario numérico, las variantes y el envío por producto (ADR-085). El límite de stock de una promoción es un texto del comercio, no un inventario.
+- Siguen fuera de alcance las variantes y el envío por producto (ADR-085). El inventario numérico también, hasta que se firme la D-MA-14 (sección 10). El límite de stock de una promoción es un texto del comercio, no un inventario.
 
 ## 4. Pago integrado: después, con otra decisión
 
@@ -111,17 +111,19 @@ Pedido de la DH del 23-dic-2026: «un comercio abierto online/offline, un tabler
 | D-MA-11 | Formas de entrega y cobro al entregar | Retiro en el local, entrega propia, punto de encuentro público o sin entrega. El comercio elige si se paga antes o al recibir, por zona y por horario, y pone un tope de efectivo |
 | D-MA-12 | La dirección de entrega, protegida | Se pide solo si hay entrega. La ve el comercio al aceptar y quien reparte solo en camino. Se borra a los 15 días de la entrega o al cerrarse un problema, lo que pase último |
 | D-MA-13 | Tablero del negocio, equipo y permisos | Pedidos, cobros, entregas del día, ventas del mostrador y cierre de caja. Titular, encargado, mostrador y quien reparte ven solo lo que necesitan. Los números los ve solo el comercio |
+| D-MA-14 | Stock con cantidades, si el comercio quiere | Cada venta descuenta unidades en los productos que el comercio elige contar. **Cambia una regla firmada:** el ADR-085 excluía el stock numérico. Elegido por la DH el 23-dic-2026: «Con cantidades» |
 
 ### Precisiones de cada una
 
 - **D-MA-10.** Dos pedidos seguidos sin contestar en horario ponen los pedidos en pausa y avisan al comercio. Un pedido hecho con el local cerrado dice desde cuándo se prepara. Quien no tiene local a la calle lo marca y su domicilio no se publica.
 - **D-MA-11.** La entrega se cierra con el código que dice quien recibe. Si nadie recibe, se vuelve a llevar, se retira o se cancela. La plataforma ordena la entrega y no la hace: no contrata repartidores ni cobra el envío (sección 3).
-- **D-MA-12.** La dirección va en un campo propio, fuera de los sellos, del historial y de los datos abiertos. Los 15 días cubren los 10 para arrepentirse ([ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 34). El teléfono de quien compra sigue sin mostrarse: los avisos son botones cerrados y, si hace falta hablar, llama quien compró. No se rastrea a quien reparte.
-- **D-MA-13.** Solo el titular cambia la cuenta de cobro y los permisos. Las ventas del mostrador se pueden anotar sin conexión. No se anotan fiados, no es un control de stock (ADR-085) y no reemplaza la factura.
+- **D-MA-12.** La dirección va en un campo propio, fuera de los sellos, del historial y de los datos abiertos. Los 15 días cubren los 10 para arrepentirse ([ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 34). El teléfono de quien compra sigue sin mostrarse: los avisos son botones cerrados y, si hace falta hablar, llama quien compró. No se rastrea a quien reparte. Los avisos del pedido se borran junto con la dirección. Si algo salió mal en la entrega y el comercio no contesta en el día, el reclamo pasa a «Tuve un problema».
+- **D-MA-13.** Solo el titular cambia la cuenta de cobro y los permisos. Las ventas del mostrador se pueden anotar sin conexión. No se anotan fiados y no reemplaza la factura.
+- **D-MA-14.** Contar es opcional y se elige por producto; los demás siguen con «Hay», «A pedido» u «Hoy no hay». Aceptar un pedido aparta las unidades, y cancelarlo o que vuelva las devuelve. Un pedido sin contestar no aparta nada. Las ventas del mostrador anotadas con producto también descuentan. En cero, el producto pasa solo a «Hoy no hay» y no se acepta más de lo que queda, salvo que también se haga a pedido. Si una venta anotada sin conexión deja menos unidades que las ya apartadas, se avisa al comercio y no se cancela ningún pedido solo. Lo que se hace todos los días puede empezar cada mañana con una cantidad fija. Quien compra nunca ve el número: ve «Quedan pocos», y solo si es cierto. Siguen afuera variantes, SKU, insumos y costos.
 
 ### Alcance
 
-D-MA-10, 11 y 12 van en el paquete 5.17, que se suma a los que hacen falta para abrir (sección 6). D-MA-13 va en el 5.18, después de abrir.
+D-MA-10, 11 y 12 van en el paquete 5.17, que se suma a los que hacen falta para abrir (sección 6). D-MA-13 y D-MA-14 van en el 5.18, después de abrir: el stock necesita que se anoten las ventas del mostrador, que llegan con ese tablero. Hasta entonces se marca «Hoy hay» u «Hoy no hay» a mano.
 
 ### Lo que falta consultar
 
