@@ -4,6 +4,8 @@
  *
  * - EstadoReporteVoz: texto + glifo + color; el color NUNCA es la única
  *   señal (el glifo es decorativo, aria-hidden).
+ * - CategoriaVoz: el nombre de la categoría en el vocabulario del nodo; el
+ *   código interno nunca se muestra (WP-0.7).
  * - ReporteEstadoVista (pantalla 5): el estado de un reporte en lenguaje de
  *   vecino, con línea de tiempo de las transiciones selladas. Jamás muestra
  *   moderador_hash (identidad del moderador — Ley 25.326).
@@ -18,10 +20,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   ErrorA1,
+  type CategoriaNodo,
   type ClienteA1,
   type ReporteMio,
   type TransicionReporte,
 } from '../../lib/artefactoA1';
+import { nombreCategoria, vocabulariosPorNodo } from '../../lib/categoriasReporte';
 import { ultimaJustificacion, vozEstadoReporte } from '../../lib/estadosReporteVecino';
 
 function mensajeDe(e: unknown, porDefecto: string): string {
@@ -43,6 +47,21 @@ export function EstadoReporteVoz({ estado }: { estado: string }) {
       {voz.texto}
     </span>
   );
+}
+
+/** Categoría con el nombre que lee el vecino. Sin nombre se dice por qué:
+ * todavía carga (undefined), no se pudo cargar (null) o el vocabulario del
+ * nodo no la tiene (R15). */
+export function CategoriaVoz({
+  codigo,
+  vocabulario,
+}: {
+  codigo: string;
+  vocabulario: CategoriaNodo[] | null | undefined;
+}) {
+  if (vocabulario === undefined) return <>cargando la categoría…</>;
+  if (vocabulario === null) return <>no se pudo cargar la categoría</>;
+  return <>{nombreCategoria(codigo, vocabulario) ?? 'categoría sin nombre'}</>;
 }
 
 export interface ReporteVistaBase {
@@ -151,6 +170,7 @@ export function MisReportesPanel({ cliente, onCrearCuenta, onVerDetalle, onVolve
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sinSesion, setSinSesion] = useState(false);
+  const [vocabularios, setVocabularios] = useState<Record<string, CategoriaNodo[] | null> | null>(null);
 
   const cargar = useCallback(() => {
     setCargando(true);
@@ -175,6 +195,19 @@ export function MisReportesPanel({ cliente, onCrearCuenta, onVerDetalle, onVolve
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  /* Los reportes propios pueden ser de varios nodos y cada nodo tiene su
+     vocabulario. La lista no espera: el nombre llega después. */
+  useEffect(() => {
+    if (reportes === null) return;
+    let vigente = true;
+    void vocabulariosPorNodo(cliente.categorias, reportes.map((r) => r.nodo_key)).then((v) => {
+      if (vigente) setVocabularios(v);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [cliente, reportes]);
 
   return (
     <div className="mis-reportes" aria-labelledby="mis-reportes-titulo">
@@ -212,7 +245,13 @@ export function MisReportesPanel({ cliente, onCrearCuenta, onVerDetalle, onVolve
             return (
               <li key={r.id} className="mis-reportes__tarjeta">
                 <p className="mis-reportes__tarjeta-cabecera">
-                  <strong>{r.categoria}</strong> · <EstadoReporteVoz estado={r.estado} />
+                  <strong>
+                    <CategoriaVoz
+                      codigo={r.categoria}
+                      vocabulario={vocabularios === null ? undefined : (vocabularios[r.nodo_key ?? ''] ?? null)}
+                    />
+                  </strong>{' '}
+                  · <EstadoReporteVoz estado={r.estado} />
                 </p>
                 <p className="mis-reportes__fecha">
                   reportado el {r.created_at.slice(0, 10)}

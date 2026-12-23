@@ -39,7 +39,8 @@ import { APIProvider, Map as MapaGoogle, Marker } from '@vis.gl/react-google-map
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
-import { EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
+import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
+import { nombreCategoria } from '../../lib/categoriasReporte';
 import {
   crearClienteA1,
   capacidadesA1,
@@ -541,7 +542,8 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
             <div className="reportar-destino__cuerpo">
               <h3>Revisar antes de enviar</h3>
               <ul className="reportar-destino__resumen">
-                <li>categoría: {categoria}</li>
+                {/* chip: el nombre del vocabulario · «Otra»: lo que se escribió */}
+                <li>categoría: {nombreCategoria(categoria, categoriasNodo) ?? categoria}</li>
                 <li>descripción: {descripcion}</li>
                 <li>punto: {lat}, {lng} (nodo {nodoKey})</li>
               </ul>
@@ -564,7 +566,8 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
                       .filter((s) => !parecidosOcultos.includes(s.id))
                       .map((s) => (
                         <li key={s.id}>
-                          {s.categoria} · <EstadoReporteVoz estado={s.estado} /> · a {Math.round(s.distancia_m)} m (creado {s.created_at.slice(0, 10)})
+                          <CategoriaVoz codigo={s.categoria} vocabulario={cargandoCategorias ? undefined : categoriasNodo} />
+                          {' · '}<EstadoReporteVoz estado={s.estado} /> · a {Math.round(s.distancia_m)} m (creado {s.created_at.slice(0, 10)})
                           {caps.puedeEscribir && (
                             <span className="reportar-destino__parecidos-acciones">
                               <button type="button" className="reportar-destino__boton"
@@ -643,7 +646,8 @@ export function ReportarDestino({ nodoKey = 'capital' }: PropsReportarDestino) {
                             .filter((d) => !parecidosOcultos.includes(d.id))
                             .map((d) => (
                               <li key={d.id}>
-                                {d.categoria} · <EstadoReporteVoz estado={d.estado} />
+                                <CategoriaVoz codigo={d.categoria} vocabulario={cargandoCategorias ? undefined : categoriasNodo} />
+                                {' · '}<EstadoReporteVoz estado={d.estado} />
                                 {d.distancia_m !== null ? ' · a ' + Math.round(d.distancia_m) + ' m' : ''}
                                 {caps.puedeEscribir && (
                                   <span className="reportar-destino__parecidos-acciones">
