@@ -181,7 +181,8 @@ describe.skipIf(!dbUp)('GET /api/sellos — no dice de quién es cada sello (ADR
 
   it('ninguna página del libro trae un seudónimo', async () => {
     const r = await getSellos('?limit=200');
-    expect(r.texto).not.toMatch(/"[0-9a-f]{32}"/);
+    // mandato_hash es la huella de un texto, no una persona.
+    expect(r.texto.replace(/"mandato_hash":"[0-9a-f]{32}"/g, '')).not.toMatch(/"[0-9a-f]{32}"/);
   });
 });
 

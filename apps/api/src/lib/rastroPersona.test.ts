@@ -107,6 +107,11 @@ describe('lib/rastroPersona — capa 1: sin rastro de persona en el libro públi
     expect(omitidos).toEqual(['firmantes', 'por', 'votos']);
   });
 
+  it('deja mandato_hash, que es la huella de un texto y no una persona', () => {
+    const mandato_hash = 'c'.repeat(32);
+    expect(sinRastroDePersona({ mandato_hash, admin_hash: 'x' })).toEqual({ limpio: { mandato_hash }, omitidos: ['admin_hash'] });
+  });
+
   it('un sello con algo oculto no publica su hash; uno limpio sí', () => {
     const hash = hashContenido('un sello');
     expect(selloPublico({ hash, payload: { created_by_hash: 'x' } }).hash).toBeNull();

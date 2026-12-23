@@ -43,6 +43,8 @@
 // (selloPublico) y por la hora (TIPOS_SOLO_CONTEO).
 
 const RE_CLAVE_HASH = /_hash$/;
+// La excepción: la huella del texto de un mandato, prueba pública de ese acto.
+const HUELLA_DE_TEXTO = 'mandato_hash';
 const RE_SEUDONIMO = /^[0-9a-f]{32}$/;
 
 const esSeudonimo = (valor: unknown): boolean => typeof valor === 'string' && RE_SEUDONIMO.test(valor);
@@ -53,8 +55,10 @@ const esSeudonimo = (valor: unknown): boolean => typeof valor === 'string' && RE
 // ata ambas listas.
 const CLAVES_RASTRO: ReadonlySet<string> = new Set([
   'usuario_id',
+  'user_id',
   'created_by',
   'titular',
+  'titular_id',
   'huella',
   'reportado_por',
   'email',
@@ -68,6 +72,7 @@ const CLAVES_RASTRO: ReadonlySet<string> = new Set([
 /** ¿Esta clave es un rastro de persona para la lectura pública del libro? */
 export function esRastro(clave: string): boolean {
   const k = clave.toLowerCase();
+  if (k === HUELLA_DE_TEXTO) return false;
   return RE_CLAVE_HASH.test(k) || CLAVES_RASTRO.has(k);
 }
 
@@ -91,7 +96,7 @@ function limpiar(valor: unknown, omitidos: Set<string>, nombre = 'payload'): unk
         omitidos.add(nombre);
         continue;
       }
-      if (esRastro(clave) || esSeudonimo(contenido)) {
+      if (esRastro(clave) || (clave !== HUELLA_DE_TEXTO && esSeudonimo(contenido))) {
         omitidos.add(clave);
         continue;
       }
