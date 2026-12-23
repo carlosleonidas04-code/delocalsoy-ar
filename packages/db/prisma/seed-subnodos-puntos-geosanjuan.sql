@@ -1,4 +1,4 @@
--- WP-1.6 (ADR-088, S1a): punto y ficha de 1146 barrios y asentamientos
+-- WP-1.6 (ADR-088, S1a): punto y ficha de 1141 barrios y asentamientos
 -- (GEOSanJuan) en la base. D-LR-2, ratificada por la DH el 19-dic-2026: enmienda
 -- la regla de VIG-001, que reservaba lat/lng a puntos BAHRA o Georef.
 -- GENERADO por packages/db/scripts/generar-puntos-geosanjuan.ts: no editar a mano.
@@ -101,7 +101,6 @@ FROM (VALUES
   ('sj_capital_b_barrio_25_de_mayo', -31.525943, -68.550129, 'Barrio 25 de Mayo'),
   ('sj_capital_b_barrio_5_de_diciembre', -31.514366, -68.541019, 'Barrio 5 de Diciembre'),
   ('sj_capital_b_barrio_agros', -31.53915, -68.559464, 'Barrio Agros'),
-  ('sj_capital_b_barrio_alto_verde', -31.551898, -68.578108, 'Barrio Alto Verde (Loteo Alto Verde)'),
   ('sj_capital_b_barrio_aromas_de_la_vid', -31.517792, -68.545062, 'Barrio Aromas de la Vid'),
   ('sj_capital_b_barrio_aromas_de_la_vid_ii', -31.51697, -68.545598, 'Barrio Aromas de la Vid II'),
   ('sj_capital_b_barrio_asociacion_bancaria', -31.544343, -68.560004, 'Barrio Asociación Bancaria (Barrio Bancario)'),
@@ -595,7 +594,6 @@ FROM (VALUES
   ('sj_rawson_b_barrio_aristides_ii_aristides_2', -31.56266, -68.48693, 'Barrio Arístides II (Arístides 2)'),
   ('sj_rawson_b_barrio_asociacion_obrera_textil_barrio_textil', -31.595404, -68.507058, 'Barrio Asociación Obrera Textil (Barrio Textil)'),
   ('sj_rawson_b_barrio_atalaya_i_atalaya_1', -31.558751, -68.508351, 'Barrio Atalaya I (Atalaya 1)'),
-  ('sj_rawson_b_barrio_atletico', -31.651528, -68.576829, 'Barrio Atlético'),
   ('sj_rawson_b_barrio_brisas_del_sur_ex_barrio_rawson_conjunto_vii_conjunto_7', -31.570726, -68.584575, 'Barrio Brisas del Sur (ex Barrio Rawson Conjunto VII - Conjunto 7)'),
   ('sj_rawson_b_barrio_bubica', -31.57744, -68.491602, 'Barrio Bubica'),
   ('sj_rawson_b_barrio_buenaventura_luna', -31.58183, -68.560197, 'Barrio Buenaventura Luna'),
@@ -625,7 +623,6 @@ FROM (VALUES
   ('sj_rawson_b_barrio_heroes_de_malvinas', -31.569458, -68.532912, 'Barrio Héroes de Malvinas'),
   ('sj_rawson_b_barrio_horizonte_andino', -31.565415, -68.582619, 'Barrio Horizonte Andino'),
   ('sj_rawson_b_barrio_j_licciardi', -31.580382, -68.530397, 'Barrio J. Licciardi'),
-  ('sj_rawson_b_barrio_jardin_2_de_agosto', -31.524217, -68.576537, 'Barrio Jardín 2 de Agosto'),
   ('sj_rawson_b_barrio_jorge_guardia', -31.566194, -68.509797, 'Barrio Jorge Guardia'),
   ('sj_rawson_b_barrio_jose_miguel_escobar', -31.572252, -68.507461, 'Barrio José Miguel Escobar'),
   ('sj_rawson_b_barrio_juana_manso', -31.570292, -68.557585, 'Barrio Juana Manso'),
@@ -761,11 +758,9 @@ FROM (VALUES
   ('sj_rawson_b_villa_las_margaritas', -31.587252, -68.551764, 'Villa Las Margaritas'),
   ('sj_rawson_b_villa_las_rosas', -31.561195, -68.537827, 'Villa Las Rosas'),
   ('sj_rawson_b_villa_lerga', -31.567851, -68.523302, 'Villa Lerga'),
-  ('sj_rawson_b_villa_libertador', -31.534842, -68.451448, 'Villa Libertador'),
   ('sj_rawson_b_villa_lliver', -31.561662, -68.532856, 'Villa Lliver'),
   ('sj_rawson_b_villa_los_huarpes', -31.558683, -68.531391, 'Villa Los Huarpes'),
   ('sj_rawson_b_villa_los_paraisos', -31.566805, -68.525494, 'Villa Los Paraísos'),
-  ('sj_rawson_b_villa_maria', -31.545288, -68.493478, 'Villa María'),
   ('sj_rawson_b_villa_mascarell', -31.583724, -68.524516, 'Villa Mascarell'),
   ('sj_rawson_b_villa_mirarchi', -31.575924, -68.538994, 'Villa Mirarchi'),
   ('sj_rawson_b_villa_navidad', -31.588103, -68.466705, 'Villa Navidad'),

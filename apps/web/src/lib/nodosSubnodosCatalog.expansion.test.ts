@@ -160,7 +160,9 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // Fértil con punto GEOSanJuan (veredicto DH 16/12/2026: excluidos los 6
     // NULL honestos de la cosecha: 3 homónimos de Capital, 1 ficha compartida
     // y 2 sin ficha). Ningún null nuevo.
-    expect(conPunto).toBe(1370);
+    // − 5 puntos que caían en otro departamento según los límites del IGN
+    // (control del 23/12/2026, WP-1.6): pasan a null honesto.
+    expect(conPunto).toBe(1365);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -218,10 +220,12 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     const santaRosa = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_villa_santa_rosa');
     expect(santaRosa!.lat).toBeNull();
     expect(santaRosa!.coordsProtected).toBe(true);
-    // Homónimo cross-depto con 2 altas: mismo punto de la ficha 750 en ambos nodos.
+    // Homónimo cross-depto con 2 altas: el punto de la ficha 750 cae en
+    // Rivadavia (límites del IGN), así que en Rawson queda sin punto.
     const jardinRawson = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rawson_b_barrio_jardin_2_de_agosto');
     const jardinRiv = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_barrio_jardin_2_de_agosto');
-    expect(jardinRawson!.lat).toBeCloseTo(-31.524217, 5);
+    expect(jardinRawson!.lat).toBeNull();
+    expect(jardinRawson!.coordsProtected).toBe(true);
     expect(jardinRiv!.lat).toBeCloseTo(-31.524217, 5);
     // Tanda 4 altas (Albardón + Santa Lucía + Angaco + 9 de Julio): punto
     // GEOSanJuan citado por ficha; homónimo cross-depto interno (Barrio AOMA).

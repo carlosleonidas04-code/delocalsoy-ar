@@ -140,10 +140,10 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     expect(conPunto, 'faltan puntos en la base').toBeGreaterThanOrEqual(1000);
   });
 
-  it('WP-1.6: 1.146 barrios con el punto y la ficha de GEOSanJuan; fuera del Gran San Juan la zona queda sin clasificar (D-LR-4)', async () => {
+  it('WP-1.6: 1.141 barrios con el punto y la ficha de GEOSanJuan; fuera del Gran San Juan la zona queda sin clasificar (D-LR-4)', async () => {
     const barrios = await prisma.subnodos.findMany({ where: { type: 'barrio' } });
     const conPunto = barrios.filter((b: any) => b.lat !== null);
-    expect(conPunto.length).toBe(1146);
+    expect(conPunto.length).toBe(1141);
     for (const b of conPunto) {
       expect(b.external_source, b.key).toBe('geosanjuan');
       expect(b.external_id, b.key).toBeTruthy();

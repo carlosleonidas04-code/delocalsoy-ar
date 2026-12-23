@@ -20,7 +20,7 @@ const barrios = SUBNODOS_NAV_CATALOG.filter((s) => s.tipoLabel.startsWith('Barri
 
 describe('puntos de GEOSanJuan: el catálogo y la base dicen lo mismo', () => {
   it('están los mismos barrios, con el mismo punto y la ficha que cita el catálogo', () => {
-    expect(barrios.length).toBe(1146);
+    expect(barrios.length).toBe(1141);
     expect(enBase.size).toBe(barrios.length);
     for (const b of barrios) {
       const fila = enBase.get(b.id);
