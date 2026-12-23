@@ -100,3 +100,30 @@ Pedido de la DH del 23-dic-2026: unir las ventajas de una plataforma de comercio
 - **Vender no tiene frontera.** La escalera ordena y no esconde: cualquier comercio se encuentra desde cualquier lugar.
 - **Zonas de entrega (regla nueva, D-MA-9).** El comercio marca en qué lugares entrega y cuánto cuesta en cada uno. Se ve antes de pedir. Entrega el comercio, no la plataforma.
 - **Lo que se buscó y no había** se cuenta por lugar, sin guardar quién buscó, y se muestra desde 5 búsquedas.
+
+## 10. Ajuste: comercio abierto y tablero del negocio
+
+Pedido de la DH del 23-dic-2026: «un comercio abierto online/offline, un tablero de control, administración y gestión del negocio virtual, horarios, 24 horas, con entrega, sin entrega», con cobro, logística y distribución segura. Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma esta sección.
+
+| # | Regla nueva | Qué dice |
+|---|---|---|
+| D-MA-10 | Dos llaves: local y en línea | El comercio abre o cierra el local y, aparte, recibe pedidos o los pone en pausa. Hasta tres turnos por día, feriados, cierres y la opción de 24 horas. El local, los pedidos y la entrega tienen cada uno su horario |
+| D-MA-11 | Formas de entrega y cobro al entregar | Retiro en el local, entrega propia, punto de encuentro público o sin entrega. El comercio elige si se paga antes o al recibir, por zona y por horario, y pone un tope de efectivo |
+| D-MA-12 | La dirección de entrega, protegida | Se pide solo si hay entrega. La ve el comercio al aceptar y quien reparte solo en camino. Se borra a los 15 días de la entrega o al cerrarse un problema, lo que pase último |
+| D-MA-13 | Tablero del negocio, equipo y permisos | Pedidos, cobros, entregas del día, ventas del mostrador y cierre de caja. Titular, encargado, mostrador y quien reparte ven solo lo que necesitan. Los números los ve solo el comercio |
+
+### Precisiones de cada una
+
+- **D-MA-10.** Dos pedidos seguidos sin contestar en horario ponen los pedidos en pausa y avisan al comercio. Un pedido hecho con el local cerrado dice desde cuándo se prepara. Quien no tiene local a la calle lo marca y su domicilio no se publica.
+- **D-MA-11.** La entrega se cierra con el código que dice quien recibe. Si nadie recibe, se vuelve a llevar, se retira o se cancela. La plataforma ordena la entrega y no la hace: no contrata repartidores ni cobra el envío (sección 3).
+- **D-MA-12.** La dirección va en un campo propio, fuera de los sellos, del historial y de los datos abiertos. Los 15 días cubren los 10 para arrepentirse ([ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 34). El teléfono de quien compra sigue sin mostrarse: los avisos son botones cerrados y, si hace falta hablar, llama quien compró. No se rastrea a quien reparte.
+- **D-MA-13.** Solo el titular cambia la cuenta de cobro y los permisos. Las ventas del mostrador se pueden anotar sin conexión. No se anotan fiados, no es un control de stock (ADR-085) y no reemplaza la factura.
+
+### Alcance
+
+D-MA-10, 11 y 12 van en el paquete 5.17, que se suma a los que hacen falta para abrir (sección 6). D-MA-13 va en el 5.18, después de abrir.
+
+### Lo que falta consultar
+
+- Al abogado: si este modelo queda fuera de las reglas de la ley 27.802 para plataformas de reparto, y qué le toca al comercio por quien reparte.
+- A cada municipio: qué pide para repartir comida y para abrir 24 horas.
