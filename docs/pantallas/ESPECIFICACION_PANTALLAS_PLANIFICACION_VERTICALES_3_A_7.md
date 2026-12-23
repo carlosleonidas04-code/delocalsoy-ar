@@ -2,6 +2,8 @@
 
 Estado: diseño, 18-dic-2026. PROPUESTO: nada de esto está en main. Canvas Design «DELocalSoy.AR — Planificación territorial: pantallas por vertical», secciones 3 a 5 (15 tableros). Base: ADR-089, D-PL-42 a 78 (ratificadas el 18-dic). No toca App.tsx, servidor, contratos, openapi ni migraciones. Implementación posterior a la ronda alfa y al go/no-go (31-ene-2027). Conformidad técnica R12 pendiente de agent-vibe.
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas, que ahora son 29. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_SOMBRA_Y_LUZ.md` y `FICHAS_PANTALLAS_RUIDO_Y_CARTELES.md`; donde difieren, vale la ficha. Este documento conserva las decisiones de origen y las rutas a pedir.
+
 Complementa `ESPECIFICACION_PANTALLAS_PLANIFICACION_PARADAS.md` y `..._VEREDAS.md`. Reglas transversales idénticas: sin puntaje ni ranking, mínimo de 5 para cifras, umbral de 3 para respaldo, «sin dato» ≠ cero, «propuesta, no compromiso», IA como borrador, sin vigilancia ni datos personales, lente de accesibilidad de ocho grupos.
 
 ## 1. Reutilización

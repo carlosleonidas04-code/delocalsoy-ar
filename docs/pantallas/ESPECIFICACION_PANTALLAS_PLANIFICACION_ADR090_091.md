@@ -3,6 +3,8 @@
 Fecha: 18-dic-2026. Estado: PROPUESTO, solo diseño. Cero rutas, contratos, migraciones ni cambios en App.tsx u openapi. Nada se presenta como función existente.
 Canvas: «DELocalSoy.AR — Planificación territorial: pantallas por vertical», sección 6 (tableros Q1 a Q11). https://claude.ai/artifact/LGUZXKa1S8hfKgp52vNJQX
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas, que ahora son 22 (Q1 a Q22). Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_LUGAR_Y_OTROS_TEMAS.md`; donde difieren, vale la ficha. Este documento conserva las decisiones de origen y las rutas a pedir.
+
 ## Tableros
 | Tablero | Qué muestra | Decisiones de origen | Endpoint |
 |---|---|---|---|
