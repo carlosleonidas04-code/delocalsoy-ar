@@ -18,7 +18,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | Nivel | Qué se comprobó | Qué puede hacer |
 |---|---|---|
 | Sumado | Nada. Lo cargó cualquiera | Aparecer con nombre, rubro y zona, después de la revisión de hoy |
-| Comprobado | Quién es el titular y su CUIT (queda guardada solo su huella) | Publicar al instante, poner precios y promociones, mostrar su WhatsApp, recibir encargos |
+| Comprobado | Quién es el titular y su CUIT (se guarda completo) | Publicar al instante, poner precios y promociones, mostrar su WhatsApp, recibir encargos |
 | Cobra por acá | Que la cuenta de cobro está a nombre de ese CUIT | Mostrar alias, QR o enlace de cobro en cada pedido |
 
 ## 2. Las siete reglas que cambian y una que no
@@ -32,7 +32,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero su barrio, después su distrito, su departamento y el resto; dentro de cada escalón, primero lo que está abierto y confirmado hoy (ajuste de la sección 9). La portada rota. La regla está escrita a la vista |
 | D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
 | D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
-| D-MA-8 | No guardar el CUIT, solo su huella | **Sin cambio (DH, 23-dic-2026): se guarda solo la huella y no se muestra** |
+| D-MA-8 | No guardar el CUIT, solo su huella | **Cambio de veredicto (DH, 23-dic-2026, noche): se guarda el número completo y se muestra a quien compró, tras aceptarse el pedido, siempre. Mayor seguridad para quien compra** |
 
 ### Precisiones de cada una
 
@@ -41,7 +41,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 - **D-MA-3.** El pedido muestra a nombre de quién está la cuenta. Avanza cuando el comercio dice que la plata entró en su cuenta: no se suben capturas de comprobantes. Cambiar la cuenta de cobro pide un segundo paso, avisa al teléfono anterior y tarda 24 horas en mostrarse. Se aceptan solo enlaces de una lista de medios de cobro conocidos.
 - **D-MA-5.** Nadie paga por aparecer primero. La cantidad de ventas, el sello y cómo salieron los pedidos no cambian el orden. Para «más cerca» se pide la ubicación en el momento y no se guarda (ADR-036).
 - **D-MA-6.** Cierra la consulta de `../MARKETPLACE_Y_PRODUCTOS_SLICE.md` §3. El permiso nunca viene marcado, se saca cuando el comercio quiere y el número deja de verse en ese momento. Para los comercios y oficios que lo eligen, ajusta «sin datos de contacto públicos» (ADR-041). El resto de los actores sociales sigue igual.
-- **D-MA-8.** Sin cambio por veredicto de la DH (23-dic-2026): del CUIT se guarda solo su huella y no se muestra. El teléfono y la cuenta de cobro van en campos propios, fuera de los sellos (ADR-045). El control de datos personales del texto libre no cambia (ADR-027). Cómo se muestra el domicilio de quien vende desde su casa lo define el abogado.
+- **D-MA-8.** Cambio de veredicto de la DH (23-dic-2026, noche, «Se muestra CUIT para mayor seguridad»): del CUIT se guarda el número completo y se muestra a quien compró, tras aceptarse el pedido, siempre, sin opción de ocultarlo. El teléfono y la cuenta de cobro van en campos propios, fuera de los sellos (ADR-045). El control de datos personales del texto libre no cambia (ADR-027). Cómo se muestra el domicilio de quien vende desde su casa lo define el abogado.
 
 ## 3. Lo que no cambia
 
@@ -87,7 +87,7 @@ Esto precisa la decisión de la DH del 22-dic-2026 de abrir con las diez olas co
 ## 8. Lo que este documento no decide
 
 - D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Siguen pendientes de la DH.
-- Cómo recibe el CUIT quien compra, si la plataforma guarda solo la huella. La [resolución Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2, y la 446/2025 piden que lo tenga. Lo resuelve el abogado antes de abrir.
+- Confirmar con el abogado que mostrar el CUIT a quien compró al aceptarse el pedido (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche) cumple la [resolución Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2, y la 446/2025.
 - Quién comprueba titulares en cada lugar y con qué rubros se empieza.
 - Las pantallas. Las fichas aprobadas valen hasta que se actualicen; donde contradigan la sección 2, vale este documento.
 
