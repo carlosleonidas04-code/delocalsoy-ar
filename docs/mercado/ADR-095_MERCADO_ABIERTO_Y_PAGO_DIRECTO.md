@@ -32,7 +32,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero su barrio, después su distrito, su departamento y el resto; dentro de cada escalón, primero lo que está abierto y confirmado hoy (ajuste de la sección 9). La portada rota. La regla está escrita a la vista |
 | D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
 | D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
-| D-MA-8 | No guardar el CUIT, solo su huella | **Cambio de veredicto (DH, 23-dic-2026, noche): se guarda el número completo y se muestra a quien compró, tras aceptarse el pedido, siempre. Mayor seguridad para quien compra** |
+| D-MA-8 | No guardar el CUIT, solo su huella | **Cambio de veredicto (DH, 23-dic-2026, noche): se guarda el número completo y se muestra a quien compró, tras aceptarse el pedido, siempre. Mayor seguridad para quien compra**. La sección 11 (D-MA-15) adelanta el momento: se ve antes de confirmar |
 
 ### Precisiones de cada una
 
@@ -87,7 +87,7 @@ Esto precisa la decisión de la DH del 22-dic-2026 de abrir con las diez olas co
 ## 8. Lo que este documento no decide
 
 - D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Siguen pendientes de la DH.
-- Confirmar con el abogado que mostrar el CUIT a quien compró al aceptarse el pedido (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche) cumple la [resolución Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2, y la 446/2025.
+- Cuándo se muestra el CUIT lo resuelve la sección 11 (D-MA-15). Lo que falta confirmar con el abogado está al final de esa sección.
 - Quién comprueba titulares en cada lugar y con qué rubros se empieza.
 - Las pantallas. Las fichas aprobadas valen hasta que se actualicen; donde contradigan la sección 2, vale este documento.
 
@@ -115,7 +115,7 @@ Pedido de la DH del 23-dic-2026: «un comercio abierto online/offline, un tabler
 
 ### Precisiones de cada una
 
-- **D-MA-10.** Dos pedidos seguidos sin contestar en horario ponen los pedidos en pausa y avisan al comercio. Un pedido hecho con el local cerrado dice desde cuándo se prepara. Quien no tiene local a la calle lo marca y su domicilio no se publica.
+- **D-MA-10.** Dos pedidos seguidos sin contestar en horario ponen los pedidos en pausa y avisan al comercio. Un pedido hecho con el local cerrado dice desde cuándo se prepara. Quien no tiene local a la calle lo marca y su domicilio no aparece en los listados (la sección 11 dice dónde se ve).
 - **D-MA-11.** La entrega se cierra con el código que dice quien recibe. Si nadie recibe, se vuelve a llevar, se retira o se cancela. La plataforma ordena la entrega y no la hace: no contrata repartidores ni cobra el envío (sección 3).
 - **D-MA-12.** La dirección va en un campo propio, fuera de los sellos, del historial y de los datos abiertos. Los 15 días cubren los 10 para arrepentirse ([ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículo 34). El teléfono de quien compra sigue sin mostrarse: los avisos son botones cerrados y, si hace falta hablar, llama quien compró. No se rastrea a quien reparte. Los avisos del pedido se borran junto con la dirección. Si algo salió mal en la entrega y el comercio no contesta en el día, el reclamo pasa a «Tuve un problema».
 - **D-MA-13.** Solo el titular cambia la cuenta de cobro y los permisos. Las ventas del mostrador se pueden anotar sin conexión. No se anotan fiados y no reemplaza la factura.
@@ -129,3 +129,34 @@ D-MA-10, 11 y 12 van en el paquete 5.17, que se suma a los que hacen falta para 
 
 - Al abogado: si este modelo queda fuera de las reglas de la ley 27.802 para plataformas de reparto, y qué le toca al comercio por quien reparte.
 - A cada municipio: qué pide para repartir comida y para abrir 24 horas.
+
+## 11. Ajuste: cumplir la norma desde el primer día
+
+Pedido de la DH del 23-dic-2026: «Entonces nos adecuemos a las medidas y normativas legales desde ya». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma esta sección. Es una lectura para diseñar, no un dictamen: el abogado y el contador la revisan igual (sección 7).
+
+| # | Regla nueva | Qué dice | De dónde sale |
+|---|---|---|---|
+| D-MA-15 | Datos de quien vende, antes de comprar | Nombre y razón social, CUIT, domicilio y correo de atención, a un toque desde el comercio, cada oferta y cada promoción, y otra vez en el resumen del pedido. **Cambia el momento de la D-MA-8:** antes de confirmar, no después de aceptado | [Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2; [resolución 446/2025](https://www.boletinoficial.gob.ar/detalleAviso/primera/333879/20251103), artículo 1; ley 24.240, artículo 8 |
+| D-MA-16 | Precio completo | Total final en pesos, precio sin impuestos nacionales y precio por kilo, litro o metro. El envío se suma antes de confirmar. Si hay cuotas: precio de contado, cantidad y monto de cada una y costo financiero total. Lo que falta se pide al cargar y sin eso no se publica | [Resolución 4/2025](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-4-2025-408455/texto), artículo 2; [Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículo 2 |
+| D-MA-17 | Resumen antes de confirmar, y copia después | Quién vende, qué, cuánto, entrega, garantía y cómo arrepentirse, en una pantalla que deja corregir. Se confirma con un botón y nunca por silencio. Quien compra se lleva una copia que no cambia | [Mercosur 37/19](https://www.argentina.gob.ar/normativa/nacional/norma-341934/texto), artículos 3 a 5; [ley 24.240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), artículos 10 y 11 |
+| D-MA-18 | Arrepentirse, darse de baja y reclamar | Botón de arrepentimiento en la portada y en cada pedido, sin registrarse, con código dentro de las 24 horas y 10 días para usarlo. Si algo no tiene arrepentimiento, como un perecedero, se dice antes de comprar. Cada comercio muestra su canal y su horario de atención | [Disposición 954/2025](https://www.argentina.gob.ar/normativa/nacional/norma-417152/texto), artículos 1 a 6; ley 24.240, artículo 34 |
+| D-MA-19 | Datos personales | Antes de pedir un dato se dice para qué es, quién lo ve y cuánto se guarda. Acceso en 10 días corridos y corrección o borrado en 5 días hábiles | [Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790/actualizacion), artículos 5, 6, 9, 14, 16 y 21 |
+
+### Precisiones de cada una
+
+- **D-MA-15.** Se le explica al comercio antes de comprobarse, y sin esos datos no publica ofertas ni recibe pedidos. No se muestran en los listados, no van a los datos abiertos ni a los sellos y se pide a los buscadores que no los indexen. Ajusta la D-MA-10: quien vende desde su casa puede declarar un domicilio comercial distinto, pero alguno tiene que figurar. Las promociones llevan la frase que manda la 446/2025 y el enlace a estos datos.
+- **D-MA-15, Data Fiscal.** La ficha tiene un lugar para el enlace al [formulario 960](https://www.arca.gob.ar/960/formulario-960/obligados.asp), que se exige en los sitios de quienes venden. El contador confirma si la ficha cuenta como sitio del comercio y qué corresponde a un monotributista.
+- **D-MA-17.** La garantía legal es de 6 meses para lo nuevo y de 3 para lo usado, en cosas no consumibles. La copia no reemplaza la factura, que da el comercio.
+- **D-MA-18.** La devolución la paga el comercio. El botón de baja se suma si algún día hay servicios que se renuevan solos.
+- **D-MA-19.** El CUIT y el domicilio van en campos propios, con acceso registrado. La inscripción de la base ante la AAIP sigue en la ola 8.
+
+### Alcance
+
+D-MA-15 a 18 van en el paquete 5.12, y D-MA-19 en el 5.12 y la ola 8. El 5.12 pasa a empezar el 1-feb-2027, junto con el 5.7, porque define qué datos se piden desde la primera carga.
+
+### Lo que confirman el abogado y el contador
+
+- Si basta con un domicilio comercial o electrónico para quien vende desde su casa.
+- Qué deberes de estas normas alcanzan también a la plataforma, y no solo al comercio.
+- Si la ficha exige el Data Fiscal, y para quiénes.
+- Los cambios de la ley provincial de Defensa al Consumidor, que [en marzo de 2026 estaba en preparación](https://www.diariodecuyo.com.ar/san-juan/san-juan-modificara-este-ano-la-ley-defensa-al-consumidor-los-ejes-del-cambio-n6568417).
