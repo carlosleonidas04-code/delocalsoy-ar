@@ -20,6 +20,20 @@ export function nombreCategoria(
   return nombre ? nombre : null;
 }
 
+/** Código de «Otro problema», la salida cuando ninguna categoría alcanza. Es
+ * parte del vocabulario de los 19 departamentos (WP-0.9), no texto libre: la
+ * API rechaza cualquier categoría que no esté en el vocabulario. */
+export const CATEGORIA_OTRO_PROBLEMA = 'other_problem';
+
+/** Orden en pantalla: por nombre, de la A a la Z (la API ordena por código,
+ * que está en inglés), y «Otro problema» al final. */
+export function ordenarCategorias(vocabulario: ReadonlyArray<CategoriaNodo>): CategoriaNodo[] {
+  const alFinal = (c: CategoriaNodo) => Number(c.code === CATEGORIA_OTRO_PROBLEMA);
+  return [...vocabulario].sort(
+    (a, b) => alFinal(a) - alFinal(b) || a.label.localeCompare(b.label, 'es-AR')
+  );
+}
+
 /** Vocabulario de cada nodo que aparece en una lista de reportes: una lectura
  * por nodo. El nodo que falla queda en null y no arrastra a los demás. */
 export async function vocabulariosPorNodo(

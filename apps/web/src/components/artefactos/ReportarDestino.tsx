@@ -15,8 +15,10 @@
  * - Paso 1: primero el departamento (WP-0.8: el sitio arranca en Capital y
  *   un reporte hecho en Caucete quedaba guardado en Capital), después los
  *   chips del vocabulario de ese departamento (cliente.categorias, valor =
- *   code) + «Otra» con texto libre; aviso anti-PII que coincide con la
- *   regla real del servidor (detectaPII: email, CUIT/CUIL, DNI, teléfono).
+ *   code), con «Otro problema» al final (WP-0.9: reemplaza a «Otra» con
+ *   texto libre, que la API rechazaba siempre); aviso anti-PII que coincide
+ *   con la regla real del servidor (detectaPII: email, CUIT/CUIL, DNI,
+ *   teléfono).
  * - Paso 2: «usar mi ubicación» + pin en mapa de referencia SOLO si hay
  *   clave de Google Maps (mismo mapa que TerritoriosMap; ADR-037: capa
  *   visual, jamás registro — el pin solo completa el punto del form);
@@ -42,7 +44,7 @@ import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { CrearCuentaVecino } from './CrearCuentaVecino';
 import { CategoriaVoz, EstadoReporteVoz, MisReportesPanel, ReporteEstadoVista } from './MisReportesVecino';
-import { nombreCategoria } from '../../lib/categoriasReporte';
+import { ordenarCategorias } from '../../lib/categoriasReporte';
 import { DEPARTAMENTOS, nombreDepartamento } from '../../lib/departamentos';
 import {
   crearClienteA1,
@@ -182,7 +184,6 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
   const [departamento, setDepartamento] = useState(() => departamentoInicial(nodoKey));
   const [categoria, setCategoria] = useState('');
-  const [otraCategoria, setOtraCategoria] = useState(false);
   const [categoriasNodo, setCategoriasNodo] = useState<CategoriaNodo[] | null>(null);
   const [cargandoCategorias, setCargandoCategorias] = useState(false);
   const [errorCategorias, setErrorCategorias] = useState<string | null>(null);
@@ -237,8 +238,8 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   }, [cliente, departamento]);
 
   /* Vocabulario del departamento para los chips (pantalla 1): labels
-     humanos, valor = code (lo que el alta espera). Si falla, el texto libre
-     sigue disponible (R5: error visible, nunca bloqueo mudo). */
+     humanos, valor = code (lo que el alta espera). Si falla, se dice y se
+     puede reintentar (R5): una categoría escrita a mano no se podría enviar. */
   const cargarCategorias = useCallback(() => {
     if (departamento === '') return;
     const pedido = ++pedidoCategorias.current;
@@ -247,11 +248,11 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     void (async () => {
       try {
         const lista = await cliente.categorias(departamento);
-        if (pedido === pedidoCategorias.current) setCategoriasNodo(lista);
-      } catch (err) {
+        if (pedido === pedidoCategorias.current) setCategoriasNodo(ordenarCategorias(lista));
+      } catch {
         if (pedido !== pedidoCategorias.current) return;
         setCategoriasNodo(null);
-        setErrorCategorias(mensajeDe(err, 'no se pudieron cargar las categorías del nodo'));
+        setErrorCategorias('No pudimos cargar las categorías.');
       } finally {
         if (pedido === pedidoCategorias.current) setCargandoCategorias(false);
       }
@@ -387,7 +388,6 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
       pedidoCategorias.current += 1;
       setDepartamento(clave);
       setCategoria('');
-      setOtraCategoria(false);
       setCategoriasNodo(null);
       setCargandoCategorias(false);
       setErrorCategorias(null);
@@ -399,14 +399,8 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
     [onElegirDepartamento]
   );
 
-  const elegirCategoria = useCallback((code: string) => {
-    setOtraCategoria(false);
-    setCategoria(code);
-  }, []);
-
   const reiniciar = useCallback(() => {
     setCategoria('');
-    setOtraCategoria(false);
     setDescripcion('');
     setLat('');
     setLng('');
@@ -497,9 +491,17 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
               {departamento === '' && (
                 <p className="reportar-destino__nota">Cuando elijas el departamento, acá aparecen sus categorías.</p>
               )}
-              {cargandoCategorias && <p role="status" aria-live="polite">cargando las categorías del nodo…</p>}
+              {cargandoCategorias && <p role="status" aria-live="polite">Cargando las categorías…</p>}
               {errorCategorias && (
-                <p role="alert" aria-live="polite">{errorCategorias} — podés escribir la categoría a mano</p>
+                <div>
+                  <p role="alert" aria-live="polite">{errorCategorias}</p>
+                  <button type="button" className="reportar-destino__boton" onClick={cargarCategorias}>
+                    Reintentar
+                  </button>
+                </div>
+              )}
+              {categoriasNodo !== null && categoriasNodo.length === 0 && (
+                <p className="reportar-destino__nota">Este departamento todavía no tiene categorías para reportar.</p>
               )}
               {categoriasNodo !== null && categoriasNodo.length > 0 && (
                 <div className="reportar-destino__chips" role="group" aria-labelledby="reportar-categorias-titulo">
@@ -508,36 +510,13 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
                       key={c.id}
                       type="button"
                       className="reportar-destino__chip"
-                      aria-pressed={!otraCategoria && categoria === c.code}
-                      onClick={() => elegirCategoria(c.code)}
+                      aria-pressed={categoria === c.code}
+                      onClick={() => setCategoria(c.code)}
                     >
                       {c.label}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    className="reportar-destino__chip"
-                    aria-pressed={otraCategoria}
-                    onClick={() => {
-                      setOtraCategoria(true);
-                      setCategoria('');
-                    }}
-                  >
-                    Otra
-                  </button>
                 </div>
-              )}
-              {departamento !== '' && !cargandoCategorias && (otraCategoria || categoriasNodo === null) && (
-                <>
-                  <label htmlFor="reportar-categoria">Categoría del problema</label>
-                  <input
-                    id="reportar-categoria"
-                    type="text"
-                    value={categoria}
-                    onChange={(e) => setCategoria(e.target.value)}
-                    placeholder="ej.: vereda rota, luminaria apagada, basural"
-                  />
-                </>
               )}
               <label htmlFor="reportar-descripcion">Contanos qué pasó</label>
               <textarea
@@ -609,9 +588,8 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
             <div className="reportar-destino__cuerpo">
               <h3>Revisar antes de enviar</h3>
               <ul className="reportar-destino__resumen">
-                {/* chip: el nombre del vocabulario · «Otra»: lo que se escribió */}
                 <li>lugar: {nombreDepartamento(departamento)}</li>
-                <li>categoría: {nombreCategoria(categoria, categoriasNodo) ?? categoria}</li>
+                <li>categoría: <CategoriaVoz codigo={categoria} vocabulario={categoriasNodo} /></li>
                 <li>descripción: {descripcion}</li>
                 <li>punto: {lat}, {lng}</li>
               </ul>

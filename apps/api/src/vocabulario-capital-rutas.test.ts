@@ -91,7 +91,7 @@ describe.skipIf(!dbUp)('Vocabulario del nodo Capital NCAP-R1 (#153)', () => {
 
   it('categorías nuevas alineadas a los dominios del documento (movilidad + espacio público)', async () => {
     const { body } = await getJson('/api/nodos/capital/categorias');
-    expect(body.count).toBe(13); // 12 NCAP-R1 + tramo_priorizado (NCAP-R5 #157)
+    expect(body.count).toBe(18); // 12 NCAP-R1 + tramo_priorizado (NCAP-R5 #157) + 5 del piso común (WP-0.9)
     const cats: any[] = body.data;
     const cat = (code: string): any => cats.find((c: any) => c.code === code);
     expect(cat('missing_ramp')?.layer).toBe('accessibility');
@@ -199,7 +199,7 @@ describe.skipIf(!dbUp)('Vocabulario del nodo Capital NCAP-R1 (#153)', () => {
     ]);
     expect(despues).toEqual(antes);
     expect(despues[0]).toBe(9); // 8 NCAP-R1 + seismic_risk (LIC-R4 #455)
-    expect(despues[1]).toBe(13); // + tramo_priorizado (NCAP-R5 #157)
+    expect(despues[1]).toBe(18); // + tramo_priorizado (NCAP-R5 #157) + 5 del piso común (WP-0.9)
     expect(despues[2]).toBe(43); // 19 NCAP-R1 + 18 tramos + 6 observaciones (NCAP-R5 #157)
     expect(despues[3]).toBe(11);
     expect(despues[4]).toBe(6);

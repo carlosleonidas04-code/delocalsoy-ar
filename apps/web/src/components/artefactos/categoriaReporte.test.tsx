@@ -6,9 +6,10 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ReporteAltaSchema } from '@delocalsoy/contracts';
 import { describe, expect, it } from 'vitest';
 import type { CategoriaNodo } from '../../lib/artefactoA1';
-import { nombreCategoria, vocabulariosPorNodo } from '../../lib/categoriasReporte';
+import { CATEGORIA_OTRO_PROBLEMA, nombreCategoria, ordenarCategorias, vocabulariosPorNodo } from '../../lib/categoriasReporte';
 import { CategoriaVoz } from './MisReportesVecino';
 
 const CAPITAL: CategoriaNodo[] = [
@@ -31,6 +32,40 @@ describe('nombreCategoria — del código del contrato al nombre del vocabulario
     expect(nombreCategoria('flood_risk', CAPITAL)).toBeNull();
     expect(nombreCategoria('sin_label', CAPITAL)).toBeNull();
     expect(nombreCategoria('broken_lamp', null)).toBeNull();
+  });
+});
+
+describe('ordenarCategorias — las opciones del paso 1 (WP-0.9)', () => {
+  const opcion = (code: string, label: string): CategoriaNodo => ({ id: code, code, label, layer: '' });
+
+  it('de la A a la Z por nombre, con «Otro problema» al final', () => {
+    const deLaApi = [
+      opcion('broken_lamp', 'Luminaria averiada'),
+      opcion('damaged_sidewalk', 'Vereda dañada'),
+      opcion('other_problem', 'Otro problema'),
+      opcion('at_risk_tree', 'Árbol en riesgo'),
+      opcion('waste_dumping', 'Microbasural o residuos abandonados'),
+    ];
+    expect(ordenarCategorias(deLaApi).map((c) => c.label)).toEqual([
+      'Árbol en riesgo',
+      'Luminaria averiada',
+      'Microbasural o residuos abandonados',
+      'Vereda dañada',
+      'Otro problema',
+    ]);
+    expect(deLaApi[0].code).toBe('broken_lamp'); // no toca la lista original
+  });
+
+  it('«Otro problema» es un código que el contrato acepta, no texto libre', () => {
+    const alta = (categoria: string) =>
+      ReporteAltaSchema.safeParse({ nodo_key: 'rawson', categoria, descripcion: 'Un cartel caído', lat: -31.58, lng: -68.53 });
+    expect(alta(CATEGORIA_OTRO_PROBLEMA).success).toBe(true);
+    expect(alta('cartel caído').success).toBe(false);
+  });
+
+  it('guardia: Reportar no ofrece escribir la categoría a mano', () => {
+    const fuente = readFileSync(new URL('ReportarDestino.tsx', import.meta.url), 'utf8');
+    expect(fuente).not.toMatch(/onChange=\{\(e\) => setCategoria/);
   });
 });
 

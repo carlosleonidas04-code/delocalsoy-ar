@@ -158,7 +158,7 @@ describe.skipIf(!dbUp)('Accesibilidad peatonal del nodo Capital NCAP-R5 (#157)',
     ]);
     expect(despues).toEqual(antes);
     expect(despues[0]).toBe(43); // 19 NCAP-R1 + 18 tramos + 6 observaciones
-    expect(despues[1]).toBe(13); // 12 NCAP-R1 + tramo_priorizado
+    expect(despues[1]).toBe(18); // 12 NCAP-R1 + tramo_priorizado + 5 de la base común (WP-0.9)
     expect(despues[2]).toBe(18);
     expect(despues[3]).toBe(2);
   }, 60000);
