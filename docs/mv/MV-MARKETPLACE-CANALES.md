@@ -34,6 +34,7 @@ En la plataforma estos niveles existen como vocabulario para leer acuerdos reale
 
 - Los **precios los declara quien produce** (regla ESS); la plataforma jamás publica, compara ni sugiere precios.
 - Las **promociones no son contenido de la plataforma**: sin cupones ni campañas; la vitrina muestra condición declarada y vigencia derivada.
+  - *Ajuste del 23-dic-2026 (ADR-095, D-MA-4):* el comercio comprobado puede poner sus propias promociones, con su nombre y fecha de fin. La plataforma no crea ni sugiere ninguna.
 - La coherencia entre canales es responsabilidad de quien vende; la plataforma la hace visible con estados derivados de sellos.
 
 ## 5. Nota contextual: territorial-móvil
