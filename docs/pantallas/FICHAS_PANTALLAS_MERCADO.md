@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 27 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 28 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -47,6 +47,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - «Mis pedidos» dice cuántos hay en marcha.
 - «Mi lista» dice cuántas cosas hay guardadas en el teléfono. Con la lista vacía no lleva número.
 - Si el lugar no tiene nada cargado, se muestra el dato del departamento, aparte y con su nombre.
+- El número de «Mis pedidos» cuenta todo lo que está en marcha.
 
 **Aceptación:**
 
@@ -59,7 +60,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 Mercado de Centro
 Lo que se vende, se hace y se consigue cerca.
 [ Mi lista · 3 ] → Mi lista
-[ Mis pedidos · 7 ] → Mis pedidos
+[ Mis pedidos · 11 ] → Mis pedidos
 ¿Qué buscás?
 (campo: «Pan, arreglos, plantines…»)
 [ Buscar ] → La vidriera
@@ -1041,11 +1042,13 @@ Puede hacerlo una cooperativa, un centro vecinal o una escuela.
 - La cantidad de gente se muestra desde 5.
 - Las horas de ayuda se anotan aparte. No se convierten en plata ni bajan el precio.
 - El pedido se puede cambiar hasta el cierre.
+- Pasa por abierta, cerrada, para retirar y terminada, o se cancela con motivo.
+- Quien no puede ir avisa, y otra persona lo retira con el número.
 
 **Aceptación:**
 
 - La organización ve el alias y el pedido. No ve el nombre ni el correo.
-- Después del cierre no se puede cambiar ni salir desde acá.
+- Después del cierre no se puede cambiar el pedido ni salir.
 
 **Textos, en orden:**
 
@@ -1107,6 +1110,83 @@ Suma | $ 12.000
 ¿Cuántas horas ponés?
 (lista: Elegí / 1 hora / 2 horas / … / 24 horas)
 Por ejemplo, ayudar a armar los bolsones. Las horas van aparte: no se convierten en plata ni bajan el precio solas; lo acordás con la organización.
+
+(con la compra cerrada)
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+La organiza la Cooperativa de ejemplo
+Cerrada | Sello de economía social
+Anotarse | hasta el jueves 17 dic
+Se retira | sábado 19, de 9 a 12
+Dónde | Centro vecinal de ejemplo
+Se paga | al retirar, en efectivo o QR
+Qué querés
+El precio lo pone quien produce.
+Tu pedido 8
+1 × Bolsón de verdura · $ 6.000
+Ya se cerró y la cooperativa está comprando. Ya no se puede cambiar.
+Si no podés ir el sábado, avisá así lo retira otra persona.
+[ No puedo ir a buscarlo ]
+Cuántos se sumaron
+12 pedidos.
+Mostramos la cantidad desde 5, para que no se sepa quién pidió qué.
+Si no se llega
+La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
+[ Qué es el sello de economía social ] → Sello de economía social
+
+(al tocar «No puedo ir a buscarlo»)
+✓ Avisado. Puede ir otra persona con el número 8.
+
+(cuando está para retirar)
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+La organiza la Cooperativa de ejemplo
+Para retirar | Sello de economía social
+Anotarse | hasta el jueves 17 dic
+Se retira | sábado 19, de 9 a 12
+Dónde | Centro vecinal de ejemplo
+Se paga | al retirar, en efectivo o QR
+Qué querés
+El precio lo pone quien produce.
+Pedido 8, listo para retirar
+1 × Bolsón de verdura · $ 6.000
+Hoy, de 9 a 12, en el centro vecinal. Decí el número 8. Pagás ahí.
+[ Ya lo retiré ]
+[ Tuve un problema ] → Tuve un problema
+Cuántos se sumaron
+12 pedidos.
+Mostramos la cantidad desde 5, para que no se sepa quién pidió qué.
+Si no se llega
+La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
+[ Qué es el sello de economía social ] → Sello de economía social
+
+(al tocar «Ya lo retiré»)
+Terminada | Sello de economía social
+✓ Lo retiraste
+[ Contar cómo salió ] → Cómo salió
+[ Faltó algo o vino mal ] → Tuve un problema
+
+(si se canceló)
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+La organiza la Cooperativa de ejemplo
+Cancelada | Sello de economía social
+Anotarse | hasta el jueves 17 dic
+Se retira | sábado 19, de 9 a 12
+Dónde | Centro vecinal de ejemplo
+Se paga | al retirar, en efectivo o QR
+Qué querés
+El precio lo pone quien produce.
+Se canceló
+Motivo: no se llegó a los 10 bolsones que pide el productor.
+No pagaste nada, así que no hay nada para devolver.
+[ Ver otras compras ] → Comprar entre varios
+Cuántos se sumaron
+Pocos pedidos todavía.
+Mostramos la cantidad desde 5, para que no se sepa quién pidió qué.
+Si no se llega
+La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
+[ Qué es el sello de economía social ] → Sello de economía social
 
 (al elegir las horas)
 Suma | $ 6.000 y 2 horas
@@ -1268,6 +1348,7 @@ Primero el que vence antes. Cuando una institución no contesta, lo decimos.
 - La propuesta la lee la institución. No se publica.
 - Quien elige es una persona de la institución y escribe por qué.
 - La plataforma no firma contratos ni reemplaza las reglas de compra pública.
+- Quien entregó lo avisa. Lo da por cumplido la institución. Si en 7 días no lo hace, se le avisa.
 
 **Aceptación:**
 
@@ -1313,6 +1394,12 @@ Ya eligió
 Te eligieron
 Motivo: puede entregar todos los días y está a tres cuadras.
 La institución ya ve el teléfono de tu comercio y te va a llamar. La plataforma no cobra ni firma contratos.
+[ Ya entregué todo ]
+[ Ver mis propuestas ] → Mis propuestas
+
+(al tocar «Ya entregué todo»)
+Entregaste todo
+Falta que la institución lo marque como cumplido. Si en 7 días no lo hace, le avisamos.
 
 (si eligieron otra)
 Ya eligió
@@ -1324,6 +1411,12 @@ Motivo: podía empezar la primera semana de marzo.
 La institución no contestó
 Para ofrecerse | venció el 5 dic
 El plazo venció hace 9 días y la institución no contestó. Queda a la vista hasta que conteste.
+
+(cuando la institución lo marca como cumplido)
+Cumplido
+✓ Cumplido.
+La institución dijo que recibió todo el 20 dic. Tu teléfono dejó de verse.
+[ Ver cómo me fue ] → Cómo me fue
 ```
 
 ### Publicar un pedido
@@ -1506,6 +1599,8 @@ No te alcanzan: tenés 6.
 - Lo revisa alguien de otra organización, desde Gestión.
 - También se ve quién lo perdió y por qué.
 - El sello es un filtro. No cambia el orden en ninguna lista.
+- Se renueva una vez por año. Mientras se revisa, sigue valiendo.
+- Si la organización dice que ya no cumple con algo, queda en revisión y se le dice qué falta.
 
 **Aceptación:**
 
@@ -1530,6 +1625,11 @@ En orden alfabético. Se renueva todos los años.
 Quién lo perdió
 Textil de ejemplo | 3 nov 2026
 Motivo: no renovó la revisión anual.
+El de mi organización
+Huerta comunitaria de ejemplo
+Vence en enero de 2027
+Se renueva una vez por año. Si vence, dejamos de mostrarlo y decimos por qué.
+[ Renovarlo ]
 Pedir el sello
 Es para organizaciones, no para personas.
 [ Pedirlo para mi organización ]
@@ -1537,7 +1637,22 @@ El sello no reemplaza la habilitación.
 
 (si falta algo o hay un error, uno por vez)
 Escribí el nombre de la organización.
+Contestá si siguen cumpliendo.
 El sello pide los cuatro principios.
+
+(al tocar «Renovarlo»)
+¿Siguen cumpliendo los cuatro principios?
+( ) Sí, los cuatro
+( ) Alguno ya no
+¿Qué cambió este año? (opcional)
+(campo)
+Sin nombres de personas.
+[ Mandarlo ]
+[ Volver ]
+
+(al mandarlo, si siguen cumpliendo los cuatro)
+✓ Mandado. Lo revisa una persona de otra organización.
+Mientras tanto, el sello sigue valiendo.
 
 (al tocar «Pedirlo para mi organización»)
 Nombre de la organización
@@ -1549,6 +1664,10 @@ Declaramos que cumplimos con
 [ ] Sin descarte
 [ Enviar ]
 [ Cancelar ]
+
+(al mandarlo, si alguno ya no)
+✓ Gracias por decirlo.
+Queda en revisión. Les escribimos en «Avisos para mí» con lo que falta.
 
 (al enviar)
 ✓ Enviado. Lo revisa una persona de otra organización.
@@ -1564,6 +1683,7 @@ Declaramos que cumplimos con
 
 - Lo que se anota pasa por revisión y no dice quién lo anotó.
 - Cada cosa dice cómo se sabe y en qué está.
+- Cada cosa comprobada abre su ficha, donde se puede ofrecer resolverla.
 
 **Aceptación:**
 
@@ -1584,6 +1704,7 @@ Lo pide mucha gente · Centro
 Pan para celíacos
 Comprobada
 3 fuentes · 2 dic
+[ Ver y ayudar a resolverlo ] → Lo que hace falta: una ficha
 Se podría hacer acá · Trinidad
 Un taller de costura para guardapolvos
 En marcha
@@ -1627,7 +1748,7 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 
 **Cómo se comporta:**
 
-- Junta encargos, presupuestos, turnos, clases, alquileres, compras entre varios, estadías y cambios por horas.
+- Junta encargos, presupuestos, precios por cantidad, turnos, clases, alquileres, compras entre varios, puestos de feria, entregas, estadías y cambios por horas.
 - Lo que espera una respuesta de la persona va primero. El resto va por fecha, la más cercana arriba.
 - Cada renglón abre la pantalla de ese pedido.
 
@@ -1648,9 +1769,13 @@ Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
 Esperan algo tuyo
 [ Presupuesto · Poner dos enchufes · Electricista de ejemplo · Te toca contestar · Te pasó un precio. Vale hasta el 30 dic. ] → Mi encargo
 [ Encargo · 2 × Pan casero, 1 × Semitas · Panadería de ejemplo · Listo para retirar · Ya podés pasar a buscarlo. ] → Mi encargo
+[ Precio por cantidad · 50 kilos de harina · Para tu comercio · Te toca elegir · Dos te pasaron su precio. ] → Precios que me pasaron
 En marcha
+[ Dar y reusar · Cuna de madera · De alguien del lugar · Entrega arreglada · Viernes 18 dic, a las 18, en la plaza. ] → Una entrega
 [ Turno · Corte de pelo · Peluquería de ejemplo · Confirmado · Jueves 17 dic, a las 10:30. ] → Pedir un turno
 [ Compra entre varios · Verdura de la semana · Cooperativa de ejemplo · Anotado · Se retira el sábado 19 dic. ] → Una compra entre varios
+[ Feria · Un puesto de comida · Unión vecinal de ejemplo · Falta que te acepten · Sábado 19 dic, desde las 17. ] → Una feria
+[ Clase · Clase de guitarra · Taller de música de ejemplo · Te aceptaron · Martes 5 ene, a las 18. ] → Una clase
 [ Alquiler · Salón para reuniones · Centro vecinal de ejemplo · Falta que acepten · Sábado 26 dic, de 16 a 19. ] → Alquilar algo
 [ Alojamiento · Cabaña en Rodeo · Cabañas de ejemplo · Aceptada · Del 8 al 11 ene. Ya podés llamar. ] → Mi estadía
 [ Cambio por horas · Arreglo de ropa · Taller de costura de ejemplo · Falta que acepten · 2 horas. ] → Cambiar por horas
@@ -1888,6 +2013,7 @@ La plataforma no decide quién tiene razón. Lo que quedó escrito te sirve para
 - Muestra los lugares que quedan. No muestra quiénes se anotaron.
 - Si es para alguien a cargo, no se pide el nombre ni la edad: se arregla por teléfono después.
 - Con la clase completa se puede pedir un aviso. Se le avisa a quien esté primero en la espera.
+- Cuando termina la clase, la persona lo marca, y desde ahí cuenta cómo salió.
 
 **Aceptación:**
 
@@ -1941,7 +2067,16 @@ Taller de música de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
 Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya terminaron las clases ]
 [ Ya no voy ]
+
+(al tocar «Ya terminaron las clases»)
+Terminada
+✓ Terminado.
+El teléfono ya no se muestra.
+[ Contar cómo salió ] → Cómo salió
+[ Tuve un problema ] → Tuve un problema
+[ Ver otras clases ] → Oficios y servicios
 
 (al tocar «Llamar»)
 Se abre la llamada en tu teléfono.
@@ -1983,6 +2118,8 @@ Hay lugares
 - Un espacio se pide por horas y una herramienta, por días. La suma se calcula sola.
 - Las condiciones de quien alquila se leen antes de pedir.
 - La seña o la garantía se arreglan con quien alquila. No pasan por la plataforma.
+- Pasa por aceptado, en uso y terminado. Lo da por terminado quien alquila, o pasan 2 días sin que conteste.
+- Si algo se rompe, se llama y se deja escrito en el momento.
 
 **Aceptación:**
 
@@ -2084,11 +2221,18 @@ Centro vecinal de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
 Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya estamos ahí ]
 [ Cancelar el alquiler ]
 Qué pide
 - Devolverlo limpio y a la hora.
 - Si algo se rompe, avisar en el momento.
 Son condiciones de quien alquila. Leelas antes de pedir.
+
+(al tocar «Ya estamos ahí»)
+Lo están usando
+Déjenlo limpio y a la hora.
+[ Ya lo dejamos ]
+[ Se rompió algo ]
 
 (al tocar «Llamar»)
 Se abre la llamada en tu teléfono.
@@ -2119,6 +2263,45 @@ Qué pide
 - Si algo se rompe, avisar en el momento.
 Son condiciones de quien alquila. Leelas antes de pedir.
 
+(cuando terminó)
+[ Oficios y servicios ] → Oficios y servicios
+Salón para reuniones
+Centro vecinal de ejemplo · Concepción, Capital
+Precio | $ 3.000 por hora
+Entran | 40 personas
+Días | viernes a domingo, de 9 a 22
+Seña | no pide
+Entrada accesible | dice que sí
+Lo cuenta quien alquila.
+✓ Terminado.
+El teléfono ya no se muestra.
+[ Contar cómo salió ] → Cómo salió
+[ Tuve un problema ] → Tuve un problema
+Qué pide
+- Devolverlo limpio y a la hora.
+- Si algo se rompe, avisar en el momento.
+Son condiciones de quien alquila. Leelas antes de pedir.
+
+(al tocar «Se rompió algo»)
+Llamá ahora a quien te lo alquiló. Después dejalo escrito acá, así queda la fecha.
+[ Dejarlo escrito ] → Tuve un problema
+
+(al tocar «Ya lo dejamos»)
+Falta que digan que está todo bien
+Lo revisa quien te lo alquiló. Si pidió algo de garantía, te lo devuelve en ese momento.
+Si en 2 días no contesta, se da por terminado.
+
+(cuando aceptan una herramienta)
+Te lo aceptaron
+Sábado 26 dic, por 1 día · $ 9.000
+Para arreglar la entrega
+Centro vecinal de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya la retiré ]
+[ Cancelar el alquiler ]
+
 (al confirmar)
 ✓ Se canceló. No hay nada para pagar.
 [ Volver a oficios y servicios ] → Oficios y servicios
@@ -2135,6 +2318,7 @@ Son condiciones de quien alquila. Leelas antes de pedir.
 - Se ven solo los horarios libres de los días que atiende.
 - El turno queda firme cuando el comercio lo confirma.
 - Quien pide se presenta con el número de turno.
+- Cuando termina el turno, la persona lo marca, y desde ahí cuenta cómo salió.
 
 **Aceptación:**
 
@@ -2207,7 +2391,22 @@ Peluquería de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
 Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya fui ]
 [ Cancelar el turno ]
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+
+(al tocar «Ya fui»)
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+✓ Terminado.
+El teléfono ya no se muestra.
+[ Contar cómo salió ] → Cómo salió
+[ Tuve un problema ] → Tuve un problema
 Sobre la peluquería
 Titular | confirmado
 Habilitación | comprobada
@@ -2301,15 +2500,110 @@ Si sabés que no es así, avisá. Lo mira una persona.
 ✓ Aviso recibido. Lo miran en 5 días hábiles.
 ```
 
+### Lo que hace falta: una ficha
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-falta)
+
+**Para qué:** saber por qué falta algo, ofrecerse para resolverlo y ver si se consiguió.
+
+**Cómo se comporta:**
+
+- Dice desde cuándo falta y cómo se sabe.
+- Para ofrecerse hace falta un comercio, un oficio o una organización. Pasa por revisión.
+- Si pasan 60 días sin novedades, vuelve a quedar abierto.
+- Cuando ya se consigue, se pregunta si sirvió. Si a la mayoría no le sirve, se abre de nuevo.
+
+**Aceptación:**
+
+- La cantidad de personas se muestra desde 5 y sin decir quiénes.
+- La misma cuenta suma una sola vez.
+- La casilla para mostrar el nombre del comercio no viene marcada.
+
+**Textos, en orden:**
+
+```text
+[ Lo que hace falta ] → Lo que hace falta
+Pan para celíacos
+Lo pide mucha gente · Centro
+Comprobado: falta
+Por qué hace falta
+No hay ninguna panadería cerca que lo haga. Hay que ir hasta otro departamento.
+Desde | agosto de 2026
+Cómo se sabe | 3 fuentes, la última del 2 dic
+A cuántos les falta | 9 personas
+[ A mí también me hace falta ]
+¿Lo podés resolver?
+[ Lo hago yo ]
+[ Lo hace mi organización ]
+[ Conozco a alguien ]
+Contá cómo
+Mínimo 10 letras. Sin teléfonos ni direcciones.
+(campo)
+[ ] Si se publica, se puede mostrar el nombre de mi comercio, oficio u organización.
+[ Ofrecerme ]
+Hace falta tener un comercio, un oficio o una organización en la plataforma.
+[ Sumar el mío ] → Sumar un comercio o un oficio
+[ Avisar que algo no es así ] → Avisar que algo está mal
+
+(si falta algo o hay un error, uno por vez)
+Contá cómo, con al menos 10 letras.
+Marcá que se puede mostrar el nombre. Si no, no te pueden encontrar.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al tocar «Ofrecerme»)
+✓ Lo mira una persona antes de publicarlo.
+[ Retirar lo que mandé ]
+
+(al tocar «A mí también me hace falta»)
+A cuántos les falta | 10 personas
+✓ Anotado, sin tu nombre.
+[ Sacarlo ]
+
+(si alguien lo está haciendo)
+Alguien lo está haciendo
+Quién lo está haciendo
+La Cooperativa de ejemplo arma una cocina aparte, sin gluten.
+- ✓ Se comprobó que falta · Listo · 2 dic
+- ✓ Alguien se ofreció · Listo · 6 dic
+- ● Se está armando · Ahora · avisaron el 14 dic
+- ○ Ya se consigue · Falta
+Si pasan 60 días sin novedades, vuelve a quedar abierto.
+[ Ver la organización ] → Una organización
+
+(cuando ya se consigue)
+[ Lo que hace falta ] → Lo que hace falta
+Pan para celíacos
+Lo pide mucha gente · Centro
+Ya se consigue
+Por qué hace falta
+No hay ninguna panadería cerca que lo haga. Hay que ir hasta otro departamento.
+Desde | agosto de 2026
+Cómo se sabe | 3 fuentes, la última del 2 dic
+A cuántos les falta | 9 personas
+Ya se consigue
+Pan para celíacos, en Centro. Desde el 20 dic.
+[ Ver quién lo hace ] → La vidriera de un comercio
+¿Te sirvió?
+Si a la mayoría no le sirve, lo volvemos a abrir.
+[ Sí ]
+[ Todavía no ]
+[ Avisar que algo no es así ] → Avisar que algo está mal
+
+(al tocar «Sí»)
+✓ Gracias por contarlo.
+```
+
 ## 3. Qué falta antes de programarlas
 
 - **El teléfono de quien ofrece.** Hoy el servidor no lo guarda. Falta un lugar donde guardarlo fuera de la ficha pública, una ruta que lo entregue solo a quien tiene el pedido aceptado, y borrarlo cuando la persona deja de ser titular o borra la cuenta. Hasta entonces no se programan «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
 - Las rutas del servidor para encargos, presupuestos, turnos, clases y alquileres, con sus respuestas. Hoy no existen: solo hay mensajes del vecino al comercio.
 - Las rutas del servidor para contar cómo salió, para los problemas y para el origen de cada parte de un producto. Tampoco existen.
 - La cuenta de los días hábiles, con los feriados nacionales y los de San Juan, en el servidor.
-- Que las compras entre varios y los pedidos de instituciones sirvan en los 19 departamentos. Las rutas existen (`/api/mercado/ciclos`, `/api/mercado/anclas`) y aceptan solo Capital, Caucete e Iglesia. En las compras falta, además, que el vecino pueda anotarse: hoy el pedido lo declara quien produce.
+- Que las compras entre varios tengan los dos lados. Las rutas de las compras y de los pedidos de instituciones existen (`/api/mercado/ciclos`, `/api/mercado/anclas`) y aceptan los 19 departamentos. Falta que el vecino pueda anotarse en una compra: hoy el pedido lo declara quien produce.
 - Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.
 - D-AR-12 (sumar comercios en los 19 departamentos) y D-AR-13 (mostrar la oferta del lugar junto a un reporte o una propuesta): las decide la DH.
 - El aviso que saca de la lista de «confirmados» una oferta a los 15 días, calculado en el servidor.
 - Los teléfonos y direcciones de Defensa del Consumidor, del municipio y de las asociaciones: hay que comprobarlos antes de publicarlos.
+- Las rutas del servidor para «A mí también me hace falta», para ofrecerse a resolver algo y para decir si sirvió. Lo que hace falta ya se puede publicar y leer (`/api/oportunidades`).
+- Marcar que un pedido, un turno, una clase o un alquiler terminó, para que el teléfono deje de verse.
 - Guardar fotos y sacarles la ubicación (D-MK-7).

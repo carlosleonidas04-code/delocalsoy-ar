@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 16 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 21 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -15,6 +15,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - La vidriera propia cambia cómo se ve la ficha del comercio. No cambia su lugar en ninguna lista.
 - Las cinco pestañas van siempre en este orden: Resumen, Encargos, Mensajes, Ofertas, Ficha.
 - Las cifras propias las ve solo el titular. No hay comparación con otros comercios.
+- Quien pide lugar, turno o alquiler aparece con un número. El comercio no ve su nombre, su alias ni su teléfono.
+- Entre comercios, los precios van en el orden en que llegan. La pantalla no marca cuál es más barato y nadie ve los que pasaron otros.
 - Lo que contiene una comida lo declara quien la hace. «Sin TACC» se muestra solo cuando está comprobado.
 
 ## 2. Pantallas
@@ -202,6 +204,7 @@ CUIT
 - Con el reclamo en revisión solo se pueden preparar ofertas en el teléfono.
 - Dejar el reclamo pide confirmación y no borra el comercio.
 - Desde acá se llega a los problemas para contestar, a los turnos, a las propias cifras, a comprarle a otro, a la guía de papeles y al alojamiento.
+- También a los precios que le piden, sus propuestas a instituciones, quiénes se anotaron y lo que alquila.
 
 **Aceptación:**
 
@@ -225,6 +228,10 @@ Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
 [ Ficha y habilitación · Habilitación comprobada al 2 dic ] → Mi comercio, ficha
 [ Cómo me fue · 14 encargos en 30 días ] → Cómo me fue
 [ Comprarle a otro del lugar · Por cantidad ] → Comprarle a otro del lugar
+[ Precios que me piden · De otros comercios ] → Precios que me piden
+[ Mis propuestas a instituciones · 1 elegida ] → Mis propuestas
+[ Quiénes se anotaron · Si das clases ] → Quiénes se anotaron
+[ Lo que alquilo · Reservas y devoluciones ] → Lo que alquilo
 [ Ponerme en regla · Qué te pueden pedir, y quién ] → Ponerme en regla
 [ Mi alojamiento · Si además hospedás gente ] → Mi alojamiento
 Para revisar
@@ -292,6 +299,8 @@ Si ya está cargado, buscalo y reclamalo. Si no está, sumalo.
 - Un oficio contesta con un precio o con «Tengo que verlo antes».
 - Quien retira se presenta con el número de encargo.
 - Al aceptar, quien encargó ve el teléfono del comercio. La pantalla se lo dice al comercio.
+- Con el precio aceptado, un oficio marca cuándo empieza y cuándo termina.
+- Si cambia el precio, manda el nuevo con el motivo. Hasta que lo acepten vale el primero.
 
 **Aceptación:**
 
@@ -328,6 +337,7 @@ Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga s
 
 (si falta algo o hay un error, uno por vez)
 Poné un precio, o que tenés que verlo antes.
+Poné el precio nuevo y por qué cambió.
 
 (al tocar «En marcha»)
 Para hoy | 12 dic
@@ -382,6 +392,42 @@ Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga s
 
 (al tocar «No puedo hacerlo»)
 Le avisamos que no podés.
+
+(si aceptaron el precio de un oficio)
+Aceptó tu precio
+Ya ve tu teléfono y te va a llamar para arreglar el día.
+[ Empecé el trabajo ]
+[ Al final no puedo ]
+
+(al tocar «Empecé el trabajo»)
+En marcha
+Si cambia el precio, avisá antes de seguir.
+[ Lo terminé ]
+[ Cambió el precio ]
+
+(al tocar «Cambió el precio»)
+El precio nuevo y por qué
+(campo)
+Vale solo si lo acepta.
+[ Mandarlo ]
+[ Volver ]
+
+(al mandar el precio nuevo)
+Falta que acepte el precio nuevo
+Hasta que conteste, vale el primero.
+
+(al tocar «Lo terminé»)
+✓ Terminado
+Esa persona puede contar cómo salió. Tu teléfono dejó de verse.
+[ Ver cómo me fue ] → Cómo me fue
+
+(al tocar «Al final no puedo»)
+Le avisamos que no podés.
+Queda anotado como «no se hizo».
+
+(si eligió otra opción)
+Eligió otra opción
+No tiene que explicar por qué. Tu precio no lo ve nadie más.
 
 (si no hay ninguno en esa lista)
 No hay encargos acá.
@@ -1362,6 +1408,7 @@ Qué lista arma cada opción:
 - Las ofertas por cantidad dicen desde cuánto se vende y dónde se hace.
 - Un pedido publicado dura 30 días y lleva el nombre del comercio.
 - Quien pide elige y no tiene que explicar por qué.
+- Lleva a los precios que le pasaron y a los que le piden.
 
 **Aceptación:**
 
@@ -1393,6 +1440,9 @@ Desde 5 cajones · precio a consultar
 No dice dónde se hace
 [ Pedir precio ]
 En orden alfabético.
+Lo que ya está andando
+[ Precios que me pasaron · 2 pedidos míos ] → Precios que me pasaron
+[ Precios que me piden · Si vendés por cantidad ] → Precios que me piden
 Cómo se cierra
 El precio | lo pone quien vende
 Se paga | entre ustedes
@@ -1437,13 +1487,471 @@ Para comercios y organizaciones que compran por cantidad.
 ✓ Publicado por 30 días.
 {qué}, {cuánto}. {cada cuánto}.
 Quien lo tenga te pasa su precio. Vos elegís y no tenés que explicar.
+[ Ver los precios que me pasaron ] → Precios que me pasaron
 [ Pedir otra cosa ]
 [ Volver a mi comercio ] → Mi comercio
+Lo que ya está andando
+[ Precios que me pasaron · 2 pedidos míos ] → Precios que me pasaron
+[ Precios que me piden · Si vendés por cantidad ] → Precios que me piden
 Cómo se cierra
 El precio | lo pone quien vende
 Se paga | entre ustedes
 El teléfono | se ve al aceptar
 La plataforma no cobra comisión.
+```
+
+### Precios que me piden
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-pidenprecio)
+
+**Para qué:** pasarle un precio a otro comercio que compra por cantidad.
+
+**Cómo se comporta:**
+
+- Junta lo que le pidieron directo y lo que otros publicaron que buscan.
+- El precio dice por qué unidad es, cómo se entrega y hasta cuándo vale.
+- Si lo eligen, el otro comercio ve su teléfono.
+
+**Aceptación:**
+
+- Nadie ve los precios que pasaron otros.
+- Un precio vencido no se puede elegir.
+- La plataforma no sugiere precios ni cobra comisión.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Me piden precio
+Otros comercios que compran por cantidad.
+[ Me lo piden a mí ]
+[ Lo que buscan ]
+Falta contestar
+Aceite de oliva
+40 litros, todos los meses
+Panadería de ejemplo · Centro
+[ Pasar un precio ]
+[ No puedo ]
+Falta contestar
+Dulce de membrillo
+24 frascos, una vez
+Almacén de ejemplo · Trinidad
+[ Pasar un precio ]
+[ No puedo ]
+Cómo se cierra
+- El precio lo ponés vos. Nadie ve los que pasaron otros.
+- Si te eligen, ven tu teléfono y te llaman.
+- Se paga entre ustedes. No hay comisión.
+
+(si falta algo o hay un error, uno por vez)
+Poné el precio con números. Ej.: 7600.
+
+(al tocar «Pasar un precio»)
+[ Mi comercio ] → Mi comercio
+Pasar un precio
+Dulce de membrillo · Almacén de ejemplo · Trinidad
+Precio
+(campo)
+Solo el número. Ej.: 7600.
+¿Precio de qué?
+[ Por kilo ]
+[ Por litro ]
+[ Por unidad ]
+[ Por todo ]
+¿Cómo se entrega?
+[ Lo llevo yo ]
+[ Lo pasan a buscar ]
+Vale hasta
+(campo: fecha)
+Algo más (opcional)
+Sin teléfonos ni direcciones.
+(campo)
+[ Pasar el precio ]
+[ Volver ]
+
+(al tocar «Lo que buscan»)
+Tomate para salsa
+80 kilos, en enero
+Restaurante de ejemplo · Centro
+[ No lo tengo ]
+
+(si no hay ninguno)
+No hay nada para contestar.
+
+(si lo eligieron)
+[ Mi comercio ] → Mi comercio
+Te eligieron
+Aceite de oliva · Panadería de ejemplo
+Pidió | 40 litros, todos los meses
+Tu precio | $ 7.600 por litro
+Entrega | lo llevás vos
+Ya ve tu teléfono y te va a llamar para arreglar el día.
+[ Ya lo entregué ]
+
+(al tocar «Ya lo entregué»)
+[ Mi comercio ] → Mi comercio
+✓ Listo. La primera entrega quedó anotada.
+El otro comercio va a contar si llegó lo que pidió, a ese precio y ese día.
+[ Volver a los pedidos ]
+```
+
+### Precios que me pasaron
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-mepasaron)
+
+**Para qué:** elegir entre los precios que llegaron.
+
+**Cómo se comporta:**
+
+- Van en el orden en que llegaron. La pantalla no marca cuál es más barato.
+- Al elegir uno se ve su teléfono. A los demás se les avisa que se eligió otro, sin decir cuál.
+- Si ninguno sirve, se puede esperar o sacar el pedido.
+
+**Aceptación:**
+
+- No se puede ordenar por precio.
+- Se elige uno solo por pedido.
+- Cada precio dice de dónde es lo que se vende, o que no se sabe.
+
+**Textos, en orden:**
+
+```text
+[ Comprarle a otro del lugar ] → Comprarle a otro del lugar
+Harina integral
+50 kilos, todas las semanas · Panadería de ejemplo
+Te pasaron 2 precios
+Molino de ejemplo · Pocito
+$ 900 por kilo
+Lo lleva · vale hasta el 8 ene
+Hecho en San Juan
+[ Elegir este ]
+Cooperativa de ejemplo · Concepción
+$ 1.050 por kilo
+Lo pasás a buscar · vale hasta el 30 dic
+No dice dónde se hace
+[ Elegir este ]
+En el orden en que llegaron. No marcamos cuál es más barato: mirá también el origen y la entrega.
+[ No me sirve ninguno ]
+
+(al tocar «Elegir este»)
+[ Comprarle a otro del lugar ] → Comprarle a otro del lugar
+Harina integral
+50 kilos, todas las semanas · Panadería de ejemplo
+Elegiste uno
+Elegiste
+Te vende | Cooperativa de ejemplo · Concepción
+Precio | $ 1.050 por kilo
+Teléfono | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque elegiste su precio. Arreglen el día y la forma de pago.
+[ Ya lo recibí ]
+[ No lo compro ]
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
+
+(al tocar «Ya lo recibí»)
+[ Comprarle a otro del lugar ] → Comprarle a otro del lugar
+Harina integral
+50 kilos, todas las semanas · Panadería de ejemplo
+Terminado
+✓ Anotado.
+A los demás les avisamos que elegiste otro, sin decir cuál.
+[ Contar cómo salió ] → Cómo salió
+[ Pedir otra cosa ] → Comprarle a otro del lugar
+
+(al tocar «No lo compro»)
+¿Lo dejás sin efecto? Le avisamos.
+[ Sí, dejarlo ]
+[ Volver ]
+
+(al tocar «No me sirve ninguno»)
+[ Comprarle a otro del lugar ] → Comprarle a otro del lugar
+Harina integral
+50 kilos, todas las semanas · Panadería de ejemplo
+Te pasaron 2 precios
+¿Qué hacemos?
+Tu pedido sigue publicado hasta el 13 ene. Puede llegar otro precio.
+[ Seguir esperando ]
+[ Sacar el pedido ]
+
+(al tocar «Sacar el pedido»)
+[ Comprarle a otro del lugar ] → Comprarle a otro del lugar
+Harina integral
+50 kilos, todas las semanas · Panadería de ejemplo
+Retirado
+✓ El pedido ya no se ve.
+[ Volver ] → Comprarle a otro del lugar
+```
+
+### Mis propuestas
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-mispropuestas)
+
+**Para qué:** seguir lo que uno les ofreció a escuelas, hospitales y municipios.
+
+**Cómo se comporta:**
+
+- Una propuesta está enviada, elegida, entregada, retirada, no elegida o sin respuesta.
+- Siempre se ve el motivo de la institución.
+- Si el plazo venció y no contestaron, lo dice.
+
+**Aceptación:**
+
+- Se puede retirar mientras el plazo esté abierto.
+- No se ve cuánto ofrecieron los demás.
+- Lo da por cumplido la institución. Quien entrega solo avisa que entregó.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Mis propuestas
+A pedidos de escuelas, hospitales y municipios.
+[ En marcha ]
+[ Terminadas ]
+Enviada
+Pan para la merienda
+Escuela de ejemplo · Centro
+La mandaste el 14 dic. Reciben hasta el 18.
+[ Retirar ]
+Te eligieron
+Arreglo de 40 sillas
+Biblioteca de ejemplo · Trinidad
+Motivo: queda cerca y lo hace en enero.
+La institución ya ve tu teléfono y te va a llamar.
+[ Ya entregué todo ]
+Cuando te eligen
+- La institución te llama. Pedí la orden de compra por escrito.
+- La plataforma no firma ni cobra.
+- Cuando lo marcan como cumplido, tu teléfono deja de verse.
+[ Ver los pedidos abiertos ] → Pedidos de instituciones
+
+(al tocar «Terminadas»)
+Eligieron otra
+Verdura para el comedor
+Hospital de ejemplo · Centro
+Motivo: otra propuesta podía empezar antes.
+No contestó
+Guardapolvos
+El plazo venció hace 9 días.
+Queda a la vista de todos hasta que conteste.
+
+(en una lista vacía)
+No hay nada acá.
+
+(en «Terminadas», después de retirar una y entregar otra)
+Retirada
+Pan para la merienda
+Escuela de ejemplo · Centro
+La mandaste el 14 dic. Reciben hasta el 18.
+Entregado
+Arreglo de 40 sillas
+Biblioteca de ejemplo · Trinidad
+Motivo: queda cerca y lo hace en enero.
+Falta que la institución lo marque como cumplido.
+Eligieron otra
+Verdura para el comedor
+Hospital de ejemplo · Centro
+Motivo: otra propuesta podía empezar antes.
+No contestó
+Guardapolvos
+Escuela de ejemplo · Centro
+El plazo venció hace 9 días.
+Queda a la vista de todos hasta que conteste.
+```
+
+### Quiénes se anotaron
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-inscriptos)
+
+**Para qué:** contestar a quienes piden lugar en una clase y manejar la espera.
+
+**Cómo se comporta:**
+
+- Quien da la clase ve un número de lugar y si es para una persona adulta o para un chico o una chica.
+- Si se libera un lugar, se lo ofrece a quien está primero en la espera. Tiene un día para contestar.
+- Un aviso le llega a quienes tienen lugar, y a nadie más.
+- Al cerrarla, a cada persona se le pregunta cómo salió.
+
+**Aceptación:**
+
+- No se puede aceptar a más gente que lugares.
+- No se ven nombres, alias ni teléfonos.
+- Al cerrar la clase, el teléfono de quien la da deja de verse.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Quiénes se anotaron
+Clase de guitarra · martes, de 18 a 19
+Lugares | 10
+Ocupados | 8
+Empieza | martes 5 ene
+[ Por contestar ]
+[ Con lugar ]
+[ En espera ]
+[ Que no ]
+Falta contestar
+Lugar 14
+Para una persona adulta
+Pidió lugar el 14 dic
+[ Aceptar ]
+[ No puedo ]
+Falta contestar
+Lugar 13
+Para un chico o una chica
+Pidió lugar el 13 dic
+[ Aceptar ]
+[ No puedo ]
+Cómo funciona la espera
+Si se libera un lugar, se lo ofrecés a quien está primero. Tiene un día para contestar. Después pasa a quien sigue.
+Avisar un cambio
+[ Se suspende un día ]
+[ Cambia el horario ]
+[ Otra cosa ]
+Contalo
+Mínimo 10 letras. Lo leen quienes tienen lugar.
+(campo)
+[ Avisar ]
+Cuando termina
+Al cerrarla, a cada persona le preguntamos cómo salió. Tu teléfono deja de mostrarse.
+[ Cerrar la clase ]
+No ves nombres: cada persona se presenta con su número de lugar.
+
+(si falta algo o hay un error, uno por vez)
+Contalo con al menos 10 letras.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al tocar «Avisar»)
+✓ Avisado a quienes tienen lugar.
+[ Avisar otra cosa ]
+
+(al tocar «Con lugar»)
+Tiene lugar
+Lugar 11
+Ya ve tu teléfono.
+Tiene lugar
+Lugar 10
+Para una persona adulta
+Ya ve tu teléfono.
+
+(al tocar «En espera»)
+En espera
+Lugar 12
+Primera en la espera
+[ Ofrecerle un lugar ]
+
+(al tocar «Ofrecerle un lugar»)
+Le ofreciste el lugar
+Tiene un día para contestar.
+
+(en una lista vacía)
+No hay nada acá.
+
+(al tocar «Aceptar»)
+Ocupados | 9
+
+(al tocar «No puedo»)
+¿Por qué?
+[ No quedan lugares ]
+[ No es para esa edad ]
+[ Se suspende ]
+[ Otro motivo ]
+[ Volver ]
+
+(al tocar «Cerrar la clase»)
+¿La cerramos? No se pueden anotar más personas.
+[ Sí, cerrarla ]
+[ Volver ]
+
+(al confirmar)
+✓ La clase quedó cerrada.
+[ Ver cómo me fue ] → Cómo me fue
+```
+
+### Lo que alquilo
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-misalquileres)
+
+**Para qué:** contestar pedidos de alquiler y anotar cómo volvió cada cosa.
+
+**Cómo se comporta:**
+
+- Al aceptar, el día se ocupa solo. Los demás ven «ocupado», sin el motivo.
+- Lo prestado pasa por entregado y devuelto. Si volvió con un problema, queda anotado.
+- La garantía se arregla entre las partes, por escrito.
+
+**Aceptación:**
+
+- Dos pedidos aceptados no se pisan.
+- La plataforma no recibe ni guarda la garantía.
+- No se ve quién pidió: se presenta con el número de pedido.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Mis alquileres
+Centro vecinal de ejemplo · Concepción
+[ Por contestar ]
+[ En marcha ]
+[ Terminados ]
+Falta contestar
+Salón para reuniones
+Pedido 27 · sábado 26 dic, de 16 a 19
+Suma $ 9.000
+[ Aceptar ]
+[ No puedo ]
+Días ocupados
+Salón | sáb 26 dic, de 16 a 19
+Hormigonera | 18 dic
+Al aceptar, el día se ocupa solo. Los vecinos ven «ocupado», sin el motivo.
+Cerrar otro día
+(campo: fecha)
+[ Cerrar ese día ]
+La garantía
+Si pedís una, se arregla entre ustedes y va por escrito. La plataforma no la recibe ni la guarda.
+[ Si no se ponen de acuerdo ] → Cómo funciona el mercado
+[ Sumar algo para alquilar ] → Qué querés ofrecer
+
+(si falta algo o hay un error, uno por vez)
+Elegí el día.
+
+(en una lista vacía)
+No hay nada acá.
+
+(al tocar «En marcha»)
+Aceptado
+Hormigonera
+Pedido 25 · viernes 18 dic, 1 día
+Ya ve tu teléfono. Te va a llamar para arreglar la entrega.
+[ Ya lo entregué ]
+Lo tiene
+Hormigonera
+Pedido 21 · lunes 14 dic, 2 días
+Suma $ 18.000
+Anotaste la entrega. Falta que vuelva.
+[ Volvió bien ]
+[ Volvió con un problema ]
+
+(al tocar «Terminados»)
+Terminado
+Pedido 19 · sábado 5 dic, de 10 a 13
+Volvió bien.
+
+(al tocar «No puedo»)
+¿Por qué?
+[ Ya está ocupado ]
+[ Ese día no abrimos ]
+[ Está en arreglo ]
+[ Otro motivo ]
+[ Volver ]
 ```
 
 ## 3. Qué falta antes de programarlas
@@ -1453,6 +1961,8 @@ La plataforma no cobra comisión.
 - **Un cambio respecto de hoy.** El servidor deja leer los mensajes apenas alguien reclama un comercio, antes de comprobarlo. Así lo ratificó la DH el 7-nov-2026 (#427). Esta ficha pide esperar a que se confirme, para que nadie lea mensajes ajenos con un reclamo falso.
 - Las rutas del servidor para contestar encargos y presupuestos, para la lista de comercios de una persona, para el toldo, la frase y los productos elegidos, y para decir cómo está hoy cada oferta.
 - Las rutas del servidor para la agenda de turnos, para contestar un problema, para las cifras propias y para la compra por cantidad entre comercios. Hoy no existen.
+- Las rutas del servidor para la lista de inscriptos y su espera, para las devoluciones de un alquiler y para pasar y elegir precios entre comercios. Hoy no existen.
+- Que quien se ofreció para un pedido de una institución pueda leer sus propias propuestas y retirarlas. Hoy el servidor las recibe (`/api/mercado/anclas`) y no se las devuelve.
 - Comprobar, con fuente y fecha, qué pide cada oficina, cuánto sale y dónde queda. Hasta entonces «Ponerme en regla» nombra el trámite y la oficina, sin costos, plazos ni direcciones.
 - Definir quién comprueba una matrícula y el «Sin TACC».
 - Que el servidor no guarde el número de CUIT ni el de expediente en sus registros.
