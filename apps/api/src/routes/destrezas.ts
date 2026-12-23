@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { DestrezaIntercambioAltaSchema, DestrezaOfertaEstadoCambioSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M5-S4 (#501, épica #459): destrezas de
@@ -17,7 +22,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                  reusa el enum CERRADO de fortalezas de
  *                                  M5-S1 (coherencia de perfiles); nace
  *                                  'activa'; sello
- *                                  destrezas.oferta_declarada + rollback.
+ *                                  destrezas.oferta_declarada, fila y sello en la
+ *                                  misma transacción (WP-1.3).
  * GET  /api/destrezas            — catálogo público sin PII (jamás
  *                                  titular_hash ni created_by_hash): solo
  *                                  ofertas 'activa' (la pausada sale del
@@ -25,7 +31,7 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                  anti-ranking (R5/ADR-036).
  * PATCH /api/destrezas/:id/estado — activa|pausada, SOLO el titular de la
  *                                  oferta (403 si no); sello
- *                                  destrezas.oferta_estado + rollback.
+ *                                  destrezas.oferta_estado, misma transacción (WP-1.3).
  * GET  /api/destrezas/agregado   — agregado público por destreza con gate
  *                                  k≥5 (ADR-069): el agregado es sobre
  *                                  PERSONAS oferentes (a diferencia de la
@@ -72,22 +78,10 @@ function filaPublica(d: DestrezaRow) {
   };
 }
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 // POST / — alta de la oferta de destreza (persona oferente con sesión,
 // modelo Nazaret — ADR-046). Idempotencia por hash (titular|destreza|nodo).
@@ -112,40 +106,48 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update('destreza_intercambio|' + titular + '|' + parsed.destreza + '|' + parsed.nodo_key)
-      .digest('hex');
-    const fila = (await prisma.destrezas_intercambio.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        destreza: parsed.destreza,
-        descripcion: parsed.descripcion ?? null,
-        costo_horas: parsed.costo_horas ?? null,
-        modalidad: parsed.modalidad ?? null,
-        estado: 'activa',
-        titular_hash: titular,
-        created_by_hash: titular,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta: titular|destreza|nodo.
+    const hash = hashContenido('destreza_intercambio|' + titular + '|' + parsed.destreza + '|' + parsed.nodo_key);
+
+    // WP-1.3: alta y sello 'destrezas.oferta_declarada' en la misma
+    // transacción (nucleo.registrar): sin sello no hay alta acreditada y sin
+    // alta no hay sello huérfano (R4/R15) — el deshacer manual se retira. El
+    // payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.destrezas_intercambio.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            destreza: parsed.destreza,
+            descripcion: parsed.descripcion ?? null,
+            costo_horas: parsed.costo_horas ?? null,
+            modalidad: parsed.modalidad ?? null,
+            estado: 'activa',
+            titular_hash: titular,
+            created_by_hash: titular,
+            hash,
+          },
+        })) as DestrezaRow;
+        return fila;
       },
-    })) as DestrezaRow;
-
-    try {
-      await sellar('destrezas.oferta_declarada', { oferta_id: fila.id, nodo_key: fila.nodo_key, destreza: fila.destreza });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay alta.
-      await prisma.destrezas_intercambio.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[destrezas] sello alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la oferta de destreza' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(fila) });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+      sello: (fila) => ({
+        tipo: 'destrezas.oferta_declarada',
+        payload: { oferta_id: fila.id, nodo_key: fila.nodo_key, destreza: fila.destreza },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único (titular|destreza|nodo) es la compuerta de
+      // idempotencia: un P2002 (en el hash del dominio o del sello) es el
+      // reintento de la misma oferta — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'oferta duplicada: esa persona ya ofrece esa destreza en ese nodo (idempotencia titular|destreza|nodo)' });
       return;
     }
+    const fila = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublica(fila) });
+  } catch (err) {
     console.error('[destrezas] alta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar la oferta de destreza' });
   }
@@ -198,18 +200,29 @@ router.patch('/:id/estado', requireJwt, async (req: Request, res: Response) => {
       res.status(409).json({ success: false, error: 'la oferta ya está en ese estado' });
       return;
     }
-    await prisma.destrezas_intercambio.update({ where: { id: existente.id }, data: { estado: parsed.estado } });
-
-    try {
-      await sellar('destrezas.oferta_estado', { oferta_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado });
-    } catch (err) {
-      await prisma.destrezas_intercambio.update({ where: { id: existente.id }, data: { estado: existente.estado } }).catch(() => undefined);
-      console.error('[destrezas] sello estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado de la oferta' });
+    // WP-1.3: transición y sello 'destrezas.oferta_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay cambio acreditado y
+    // sin cambio no hay sello huérfano (R4/R15) — el revert manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizada = (await tx.destrezas_intercambio.update({ where: { id: existente.id }, data: { estado: parsed.estado } })) as DestrezaRow;
+        return actualizada;
+      },
+      sello: () => ({
+        tipo: 'destrezas.oferta_estado',
+        payload: { oferta_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[destrezas] estado: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado de la oferta' });
       return;
     }
-
-    const actualizado = (await prisma.destrezas_intercambio.findUnique({ where: { id: existente.id } })) as DestrezaRow;
+    const actualizado = r.fila;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[destrezas] estado:', err instanceof Error ? err.message : String(err));

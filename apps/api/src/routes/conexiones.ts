@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ConexionPropuestaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
+// D-AR-3): la función local de seudónimo y los createHash sueltos pasan
+// a nucleo/ (§3 de la especificación). registrar() escribe la fila y el
+// sello en la MISMA transacción: sin sello no hay escritura acreditada
+// y sin escritura no hay sello huérfano (R4/R15) — el deshacer a mano
+// de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M1-S1 (#487, épica #459): conexiones
@@ -33,15 +38,15 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                  las personas, jamás en el matching.
  *
  * Anti-PII server-side sin eco (Ley 25.326/ADR-027). Sellos
- * social.conexion_propuesta / social.conexion_aceptada SIN PII en events_raw
- * con rollback (R4/R15). La tabla NACE VACÍA (R15).
+ * social.conexion_propuesta / social.conexion_aceptada SIN PII, fila y sello
+ * en la misma transacción (WP-1.3, R4/R15). La tabla NACE VACÍA (R15).
  */
 const router: Router = Router();
 
-// Pseudónimo (sha256 truncado) — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
+// WP-1.3: el seudónimo vive en nucleo/ (mismo formato que la función
+// local de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 const DIAS_EXPIRACION = 30;
 const REGLAS_VERSION = 'v1';
@@ -64,9 +69,10 @@ function estadoLectura(c: { estado: string; created_at: Date }): 'propuesta' | '
   return Date.now() - c.created_at.getTime() > DIAS_EXPIRACION * DIAS ? 'expirada' : 'propuesta';
 }
 
-// Par ordenado e irreversible: A→B y B→A son el mismo vínculo.
+// Par ordenado e irreversible: A→B y B→A son el mismo vínculo. WP-1.3:
+// sha256 de contenido sin fecha (nucleo.hashContenido), mismo texto.
 function parHash(a: string, b: string): string {
-  return createHash('sha256').update([a, b].sort().join('|')).digest('hex');
+  return hashContenido([a, b].sort().join('|'));
 }
 
 type ConexionRow = {
@@ -195,64 +201,52 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
     const par = parHash(actorA.id, actorB.id);
-    const hash = createHash('sha256')
-      .update('social.conexion_propuesta|' + par + '|' + autor)
-      .digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta: par|autor.
+    const hash = hashContenido('social.conexion_propuesta|' + par + '|' + autor);
 
-    const conexion = (await prisma.conexiones.create({
-      data: {
-        actor_a_id: actorA.id,
-        actor_b_id: actorB.id,
-        par_hash: par,
-        origen: 'directa',
-        estado: 'propuesta',
-        descripcion: parsed.descripcion ?? null,
-        propuesta_por_hash: autor,
-        hash,
+    // WP-1.3: alta y sello 'social.conexion_propuesta' en la misma
+    // transacción (nucleo.registrar), SIN PII en el sello (ADR-045): sin
+    // sello no hay propuesta acreditada y sin propuesta no hay sello
+    // huérfano (R4/R15) — la fila ya no nace suelta con deshacer a mano.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const conexion = (await tx.conexiones.create({
+          data: {
+            actor_a_id: actorA.id,
+            actor_b_id: actorB.id,
+            par_hash: par,
+            origen: 'directa',
+            estado: 'propuesta',
+            descripcion: parsed.descripcion ?? null,
+            propuesta_por_hash: autor,
+            hash,
+          },
+        })) as ConexionRow;
+        return conexion;
       },
-    })) as ConexionRow;
-
-    // Sello en events_raw SIN PII (ADR-045).
-    try {
-      const occurredAt = new Date();
-      const payloadSello = {
-        conexion_id: conexion.id,
-        par_hash: par,
-        nodo_key: actorA.nodo_key,
-        origen: 'directa',
-        estado: conexion.estado,
-        propuesta_por_hash: autor,
-      };
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.conexion_propuesta',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.conexion_propuesta|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
+      sello: (conexion) => ({
+        tipo: 'social.conexion_propuesta',
+        payload: {
+          conexion_id: conexion.id,
+          par_hash: par,
+          nodo_key: actorA.nodo_key,
+          origen: 'directa',
+          estado: conexion.estado,
+          propuesta_por_hash: autor,
         },
-      });
-      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
-      await xaddEventReference('events:raw', {
-        event_id: event.id,
-        type: event.type,
-        hash: event.hash,
-        occurred_at: event.occurred_at.toISOString(),
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay propuesta acreditada — la
-      // fila nació en este request, se retira entera.
-      await prisma.conexiones.delete({ where: { id: conexion.id } }).catch(() => undefined);
-      console.error('[conexiones] sello propuesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la propuesta de conexión' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(conexion) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // par_hash único = un vínculo por par: un P2002 (en el par o en el
+      // hash del sello) es el reintento del mismo vínculo — mismo 409.
       res.status(409).json({ success: false, error: 'el par ya tiene una conexión (un vínculo por par — idempotencia)' });
       return;
     }
+    const conexion = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublica(conexion) });
+  } catch (err) {
     console.error('[conexiones] propuesta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al proponer la conexión' });
   }
@@ -274,48 +268,41 @@ router.post('/:id/aceptar', requireJwt, async (req: Request, res: Response) => {
     }
 
     const aceptadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    const actualizado = (await prisma.conexiones.update({
-      where: { id: conexion.id },
-      data: {
-        estado: 'aceptada',
-        aceptada_por_hash: aceptadorHash,
-        aceptada_en: new Date(),
+    // WP-1.3: aceptación y sello 'social.conexion_aceptada' en la misma
+    // transacción (nucleo.registrar), SIN PII en el sello (ADR-045): sin
+    // sello no hay aceptación acreditada y sin aceptación no hay sello
+    // huérfano (R4/R15) — el revert manual se retira.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.conexiones.update({
+          where: { id: conexion.id },
+          data: {
+            estado: 'aceptada',
+            aceptada_por_hash: aceptadorHash,
+            aceptada_en: new Date(),
+          },
+        })) as ConexionRow;
+        return actualizado;
       },
-    })) as ConexionRow;
-
-    // Sello en events_raw SIN PII (ADR-045).
-    try {
-      const occurredAt = new Date();
-      const payloadSello = {
-        conexion_id: actualizado.id,
-        par_hash: parHash(actualizado.actor_a_id, actualizado.actor_b_id),
-        estado: actualizado.estado,
-        aceptada_por_hash: aceptadorHash,
-      };
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.conexion_aceptada',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.conexion_aceptada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
+      sello: (actualizado) => ({
+        tipo: 'social.conexion_aceptada',
+        payload: {
+          conexion_id: actualizado.id,
+          par_hash: parHash(actualizado.actor_a_id, actualizado.actor_b_id),
+          estado: actualizado.estado,
+          aceptada_por_hash: aceptadorHash,
         },
-      });
-      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
-      await xaddEventReference('events:raw', {
-        event_id: event.id,
-        type: event.type,
-        hash: event.hash,
-        occurred_at: event.occurred_at.toISOString(),
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay aceptación acreditada.
-      await prisma.conexiones
-        .update({ where: { id: conexion.id }, data: { estado: conexion.estado, aceptada_por_hash: conexion.aceptada_por_hash, aceptada_en: conexion.aceptada_en } })
-        .catch(() => undefined);
-      console.error('[conexiones] sello aceptación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la aceptación de la conexión' });
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La aceptación no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[conexiones] aceptar: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al aceptar la conexión' });
       return;
     }
+    const actualizado = r.fila;
 
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
