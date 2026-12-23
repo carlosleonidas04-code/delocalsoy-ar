@@ -51,6 +51,7 @@ Tu rol: | Moderación
 Decidís qué se publica, siempre con un motivo.
 Moderar
 [ Decidir pendientes · Reportes, ofertas, altas y reclamos ] → Gestión, pendientes
+[ Comprobar alojamientos · Papeles, titular y lugar ] → Comprobar alojamientos
 [ Cuidar el patrimonio · Protección y qué se muestra ] → Cuidar el patrimonio
 [ Revisar propuestas · Antes de que se publiquen ] → P13
 [ Cómo viene cada lugar · Cifras con de cuántos se miraron ] → Cómo viene cada lugar
@@ -465,9 +466,9 @@ Reportes abiertos | 38
 Barrios con algún reporte | 9 de 148
 Mitad de los reportes, primera respuesta | antes de 3 días
 Lo que circula
-Comercios con titular confirmado | 4 de 9
-Con habilitación comprobada | 2 de 9
-Ofertas confirmadas este mes | 8 de 12
+Comercios con titular confirmado | 4 de 11
+Con habilitación comprobada | 3 de 11
+Ofertas confirmadas este mes | 11 de 15
 Lo que se pide
 Pedidos con respuesta | 1 de 3
 Personas que participaron este mes | 24

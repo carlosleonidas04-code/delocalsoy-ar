@@ -13,7 +13,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - No hay un número sin fuente y sin fecha. Lo que nadie cargó dice «Sin dato».
 - Los totales son por departamento. Ningún tablero compara lugares ni pone puntajes.
 - No aparece ninguna persona: ni en los avisos, ni en los pedidos, ni en las prácticas.
-- La consulta vecinal no está dibujada, porque todavía no tiene una regla aprobada.
+- La consulta vecinal no está dibujada. Sus reglas de diseño son ADR-074, ADR-075 y ADR-076: lo digital prepara y la asamblea presencial decide.
 
 ## 2. Pantallas
 
@@ -542,5 +542,5 @@ Las reglas las ratifica la dirección de la plataforma. Cada decisión queda pub
 
 - Los avisos, los pedidos, las prácticas, el patrimonio y los totales de salud ya tienen su ruta en el servidor. Faltan una que diga en qué departamentos está activa la plataforma y otra para las obras.
 - Una fuente para las obras y otra para los mapas de sismos. Sin fuente, esas partes dicen «Sin dato».
-- Que la DH dé la regla de la consulta vecinal. Después se dibuja.
+- Dibujar la consulta vecinal, con las reglas de ADR-074 a ADR-076.
 - Los teléfonos y las direcciones que se publiquen: hay que comprobarlos antes.

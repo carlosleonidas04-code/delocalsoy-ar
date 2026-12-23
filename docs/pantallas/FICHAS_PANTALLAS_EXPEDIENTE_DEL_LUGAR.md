@@ -55,7 +55,7 @@ Resumen (acá) | Qué hay | Qué pasa | Qué se hace | Qué circula | Quién lo 
 [ Qué hay · 48 lugares públicos · 4 fuentes · Último dato: 30 nov 2026 ] → Qué hay
 [ Qué pasa · 38 reportes abiertos · En este lugar hay reportes abiertos de Arbolado, Luminaria y Vereda. ] → Qué pasa
 [ Qué se hace · 4 propuestas · 3 pedidos a organismos · Hay 1 pedido sin respuesta fuera de plazo. ] → Qué se hace
-[ Qué circula · 9 comercios y oficios · 12 ofertas · 8 de 12 ofertas dicen que se hacen en San Juan. ] → Qué circula
+[ Qué circula · 11 comercios y oficios · 15 ofertas · 8 de 15 ofertas dicen que se hacen en San Juan. ] → Qué circula
 [ Quién lo cuida · 2 referentes · 1 mediación · Los reportes los revisa la moderación de Capital. ] → Quién lo cuida
 Lugares dentro de Capital
 12 de 148 con datos. Mapeado 131 · Con fuente 12 · En activación 4 · Activo 1
@@ -404,6 +404,7 @@ Una propuesta arranca con un problema reportado y tres vecinos.
 - Las cifras son declaradas por cada comercio y la pantalla lo dice.
 - Lo que no dice dónde se hace se cuenta aparte, no como «de afuera».
 - Un total que cuenta personas se muestra desde 5.
+- Abajo lleva a las ferias, lo que hay este mes, el alojamiento, lo que se da y el voluntariado.
 
 **Aceptación:**
 
@@ -416,18 +417,24 @@ Una propuesta arranca con un problema reportado y tres vecinos.
 Capital
 San Juan | Capital (acá)
 Resumen | Qué hay | Qué pasa | Qué se hace | Qué circula (acá) | Quién lo cuida
-9 comercios y oficios, con 12 ofertas.
+11 comercios y oficios, con 15 ofertas.
 Hay datos de 4 de 148 lugares de adentro. En los demás nadie cargó nada todavía.
 Hecho en San Juan
-8 de 12 ofertas dicen que se hacen en San Juan. 6 dicen que se hacen acá, en Capital.
-Lo declara cada comercio. Las otras 4 no dicen dónde se hacen.
+8 de 15 ofertas dicen que se hacen en San Juan. 6 dicen que se hacen acá, en Capital.
+Lo declara cada comercio. Las otras 7 no dicen dónde se hacen.
 [ Ver la vidriera ] → La vidriera
 Qué se mueve ahora
 [ Mercado · 11 rubros, en orden alfabético ] → Mercado
 [ 2 compras entre varios abiertas · La próxima cierra el 17 dic ] → Comprar entre varios
 [ 2 pedidos de instituciones · Reciben ofrecimientos ] → Pedidos de instituciones
-[ Oficios y servicios · Arreglos, clases y trabajos ] → Oficios y servicios
+[ Oficios y servicios · Arreglos, clases, turnos y alquileres ] → Oficios y servicios
 [ Cambiar por horas · Pocas personas todavía para mostrar una cifra ] → Cambiar por horas
+Además, en este lugar
+[ Ferias · La próxima, el sábado 19 dic ] → Ferias
+[ Qué hay este mes · Lo que dicen quienes producen ] → Qué hay este mes
+[ Dónde quedarse · Solo lo inscripto y habilitado ] → Dónde quedarse
+[ Dar y reusar · Cosas sin plata, de vecino a vecino ] → Dar y reusar
+[ Voluntariado · 2 organizaciones piden una mano ] → Voluntariado
 Lo que hace falta
 2 cosas que no se consiguen acá.
 [ Ver y anotar ] → Lo que hace falta
@@ -659,8 +666,8 @@ Qué se hace
 Propuestas | 4
 Pedidos contestados | 1 de 3
 Qué circula
-Comercios y oficios | 9
-Ofertas hechas en San Juan | 8 de 12
+Comercios y oficios | 11
+Ofertas hechas en San Juan | 8 de 15
 Lo declara cada comercio
 Descargar los datos
 ¿Qué querés bajar?
@@ -952,11 +959,16 @@ Economía
 ¿Qué circula?
 [ Mercado ] → Mercado
 [ Qué circula en tu lugar ] → Qué circula
-[ Mi lista y mis encargos ] → Mi lista
+[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 [ Mi comercio ] → Mi comercio
 [ Comprar entre varios ] → Comprar entre varios
 [ Pedidos de instituciones ] → Pedidos de instituciones
 [ Cuidados ] → Cuidados
+[ Dónde quedarse ] → Dónde quedarse
+[ Ferias ] → Ferias
+[ Dar y reusar ] → Dar y reusar
+[ Voluntariado ] → Voluntariado
 [ Mis horas ] → Mis horas
 Mi cuenta
 [ Mi cuenta ] → Mi cuenta

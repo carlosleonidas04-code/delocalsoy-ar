@@ -2,14 +2,16 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 20 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 27 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
 
 - La plataforma no vende, no cobra, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
-- No hay estrellas, puntajes, «más vendidos», avisos pagos ni comparación de precios.
+- No hay estrellas, puntajes, comentarios, «más vendidos», avisos pagos ni comparación de precios.
+- **Decisión de la DH del 23-dic-2026: se valora «con hechos, sin estrellas».** Al terminar un pedido se contesta si se dio lo pedido, a ese precio y ese día. Se muestra la suma, por ejemplo «11 de 12», desde 5 respuestas y de los últimos 12 meses. Ajusta `../mv/MV-CONFIANZA-AUTORREGULACION.md` §3, que no admite contadores: este se admite porque cuenta respuestas a preguntas cerradas de pedidos que se hicieron, no opiniones. Sigue en pie «v1 sin estrellas» (#243).
+- Un problema se le cuenta al comercio, que tiene 5 días hábiles y contesta una vez. No se publica. La plataforma no decide quién tiene razón.
 - El orden es alfabético. En los pedidos de instituciones y en las compras entre varios, primero va lo que vence antes. Nadie sube por pagar, por tener el sello ni por armar su vidriera.
 - El precio lo pone el comercio o quien produce. La plataforma no lo sugiere ni lo compara.
 - Cada dato dice de quién viene: «Comprobado», con fuente y fecha; «Lo dice el comercio»; o «Sin dato».
@@ -41,7 +43,8 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 **Cómo se comporta:**
 
 - El lugar es el del selector. La portada muestra 6 ofertas y el enlace al resto.
-- Las seis formas de conseguir algo llevan cada una a su pantalla.
+- Las formas de conseguir algo llevan cada una a su pantalla. Se suman «Dónde quedarse» y «Ferias».
+- «Mis pedidos» dice cuántos hay en marcha.
 - «Mi lista» dice cuántas cosas hay guardadas en el teléfono. Con la lista vacía no lleva número.
 - Si el lugar no tiene nada cargado, se muestra el dato del departamento, aparte y con su nombre.
 
@@ -56,6 +59,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 Mercado de Centro
 Lo que se vende, se hace y se consigue cerca.
 [ Mi lista · 3 ] → Mi lista
+[ Mis pedidos · 7 ] → Mis pedidos
 ¿Qué buscás?
 (campo: «Pan, arreglos, plantines…»)
 [ Buscar ] → La vidriera
@@ -82,7 +86,9 @@ Formas de conseguirlo
 [ Encargar · Lo pedís antes y pasás a buscarlo ] → Mi lista
 [ Comprar entre varios · Se juntan los pedidos y se retira en un solo lugar ] → Comprar entre varios
 [ Pedidos de instituciones · Escuelas, hospitales y municipios dicen qué necesitan ] → Pedidos de instituciones
-[ Oficios y servicios · Arreglos, clases y trabajos a convenir ] → Oficios y servicios
+[ Oficios y servicios · Arreglos, clases, turnos y alquileres ] → Oficios y servicios
+[ Dónde quedarse · Cabañas, hosterías, habitaciones y campings comprobados ] → Dónde quedarse
+[ Ferias · Qué día, dónde y quiénes van ] → Ferias
 [ Cambiar por horas · Con las horas que diste, sin plata ] → Cambiar por horas
 Hecho en San Juan
 5 de 7 ofertas de Centro dicen que se hacen en San Juan.
@@ -136,20 +142,23 @@ Los rubros
 [ Cafetería ] → La vidriera
 [ Carnicería, fiambrería y granja ] → La vidriera
 [ Gastronomía regional ] → La vidriera
+[ Heladería ] → La vidriera
 [ Kiosco y despensa ] → La vidriera
 [ Panadería y elaborados ] → La vidriera
 [ Restaurante ] → La vidriera
+[ Rotisería y viandas ] → La vidriera
 [ Verdulería y agroecología ] → La vidriera
+[ Vinos y otras bebidas ] → La vidriera
 [ Ver todo el rubro ] → La vidriera
 [ Comercio · Sin comercios cargados · + ]
 [ Cultura, arte y recreación · 1 comercio · 1 oferta · + ]
 [ Economía social y solidaria · 2 comercios · 1 oferta · + ]
 [ Educación y formación · Sin comercios cargados · + ]
-[ Espacios y alquileres · Sin comercios cargados · + ]
+[ Espacios y alquileres · 1 comercio · 2 ofertas · + ]
 [ Hogar y servicios técnicos · 2 comercios · 2 ofertas · + ]
 [ Instituciones y organizaciones · Sin comercios cargados · + ]
 [ Producción y emprendimientos · 2 comercios · 3 ofertas · + ]
-[ Salud y bienestar · Sin comercios cargados · + ]
+[ Salud y bienestar · 1 comercio · 1 oferta · + ]
 [ Servicios profesionales · Sin comercios cargados · + ]
 Las cantidades son de todo Capital. Donde dice «sin comercios» es que nadie los cargó.
 ¿No encontrás tu rubro?
@@ -161,17 +170,17 @@ Los rubros y lo que va adentro de cada uno:
 
 | Rubro | Adentro |
 |---|---|
-| Alimentación y bebidas | Almacén y alimentos; Cafetería; Carnicería, fiambrería y granja; Gastronomía regional; Kiosco y despensa; Panadería y elaborados; Restaurante; Verdulería y agroecología |
-| Comercio | Ferretería, electricidad y bazar; Indumentaria, calzado y arreglos; Librería y papelería; Limpieza suelta e higiene; Veterinaria, forrajería y mascotas |
-| Cultura, arte y recreación | Teatros y auditorios |
-| Economía social y solidaria | Cooperativa textil y lanas; Cooperativas de trabajo y servicios |
-| Educación y formación | Centros universitarios e institutos |
-| Espacios y alquileres | Salones y espacios de trabajo compartidos |
-| Hogar y servicios técnicos | Bicicletería, telefonía y reparaciones; Electricidad |
-| Instituciones y organizaciones | Centros vecinales y cívicos |
-| Producción y emprendimientos | Artesanías y cerámica cuyana; Semillas y vivero |
-| Salud y bienestar | Farmacia y salud; Kinesiología y rehabilitación |
-| Servicios profesionales | Ingeniería y cálculo |
+| Alimentación y bebidas | Almacén y alimentos; Cafetería; Carnicería, fiambrería y granja; Gastronomía regional; Heladería; Kiosco y despensa; Panadería y elaborados; Restaurante; Rotisería y viandas; Verdulería y agroecología; Vinos y otras bebidas |
+| Comercio | Ferretería, electricidad y bazar; Indumentaria, calzado y arreglos; Juguetería y regalos; Librería y papelería; Limpieza suelta e higiene; Materiales de construcción; Muebles y artículos del hogar; Repuestos; Veterinaria, forrajería y mascotas |
+| Cultura, arte y recreación | Excursiones y guías de turismo; Fiestas y eventos; Gimnasio y deporte; Música y baile; Teatros y auditorios |
+| Economía social y solidaria | Cooperativa textil y lanas; Cooperativas de trabajo y servicios; Ferias y productores asociados; Recuperación y reciclado |
+| Educación y formación | Apoyo escolar; Centros universitarios e institutos; Cursos y talleres; Idiomas |
+| Espacios y alquileres | Canchas; Herramientas y equipos; Salones de fiesta; Salones y espacios de trabajo compartidos |
+| Hogar y servicios técnicos | Aire y calefacción; Albañilería y pintura; Bicicletería, telefonía y reparaciones; Carpintería y herrería; Electricidad; Fletes y mudanzas; Gas y plomería; Jardinería y riego; Limpieza; Mecánica y gomería |
+| Instituciones y organizaciones | Bibliotecas populares; Centros vecinales y cívicos; Clubes y uniones vecinales |
+| Producción y emprendimientos | Artesanías y cerámica cuyana; Costura y tejido; Dulces, conservas y aceites; Fruta y verdura de la finca; Muebles a medida; Semillas y vivero |
+| Salud y bienestar | Estética y masajes; Farmacia y salud; Kinesiología y rehabilitación; Óptica y ortopedia; Peluquería y barbería |
+| Servicios profesionales | Abogacía; Arquitectura y planos; Computación y páginas web; Contaduría y trámites; Fotografía; Imprenta y diseño; Ingeniería y cálculo |
 
 ### La vidriera · productos y comercios
 
@@ -226,13 +235,16 @@ Si es algo que hace falta acá, lo podés dejar anotado.
 (al tocar «Ver todo Capital»)
 Lugar: Todo Capital
 [ Ver solo Centro ]
-12 ofertas en Capital
-8 de 12 dicen que se hacen en San Juan. Lo declara cada comercio.
+15 ofertas en Capital
+8 de 15 dicen que se hacen en San Juan. Lo declara cada comercio.
 [ Aceite de oliva · $ 8.500 por litro · Cooperativa de ejemplo · Disponible ] → Un producto
-[ Clase de guitarra · $ 4.000 por clase · Taller de música de ejemplo · Disponible ] → Un oficio
+[ Clase de guitarra · $ 4.000 por clase · Taller de música de ejemplo · Disponible ] → Una clase
+[ Corte de pelo · $ 6.000 · Peluquería de ejemplo · Disponible ] → Pedir un turno
 [ Dulce de membrillo · $ 4.200 por frasco · Dulces caseros de ejemplo · Disponible ] → Un producto
+[ Hormigonera · $ 9.000 por día · Centro vecinal de ejemplo · Disponible ] → Alquilar algo
 [ Plantines de aromáticas · Sin cargo · Huerta comunitaria de ejemplo · Disponible ] → Un producto
 [ Ruedos y cierres · A consultar · Taller de costura de ejemplo · Hoy no hay ] → Un oficio
+[ Salón para reuniones · $ 3.000 por hora · Centro vecinal de ejemplo · Disponible ] → Alquilar algo
 
 (al tocar «Comercios»)
 4 comercios en Centro
@@ -252,6 +264,7 @@ Cómo se consigue
 [ Por encargo ]
 [ Con turno ]
 [ En conjunto ]
+[ Para alquilar ]
 Dónde se hace
 [ Todo ]
 [ En Capital ]
@@ -271,15 +284,17 @@ Dónde se hace
 
 (al tocar «Comercios», con todo Capital)
 [ Filtrar ]
-9 comercios en Capital
+11 comercios en Capital
+[ Centro vecinal de ejemplo · Espacios y alquileres · Concepción · Sin dato de habilitación ] → Alquilar algo
 [ Cooperativa de ejemplo · Economía social y solidaria · Concepción · Sello de economía social · Habilitación comprobada ] → La vidriera de un comercio
 [ Dulces caseros de ejemplo · Producción y emprendimientos · Concepción · Habilitación en trámite ] → La vidriera de un comercio
 [ Electricista de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
 [ Huerta comunitaria de ejemplo · Economía social y solidaria · Desamparados · Sello de economía social · Sin dato de habilitación ] → La vidriera de un comercio
 [ Panadería de ejemplo · Alimentación y bebidas · Centro · Habilitación comprobada ] → La vidriera de un comercio
+[ Peluquería de ejemplo · Salud y bienestar · Trinidad · Habilitación comprobada ] → Pedir un turno
 [ Taller de bicicletas de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
 [ Taller de costura de ejemplo · Producción y emprendimientos · Desamparados · Habilitada: el municipio no contestó en plazo ] → Un oficio
-[ Taller de música de ejemplo · Cultura, arte y recreación · Trinidad · Sin dato de habilitación ] → Un oficio
+[ Taller de música de ejemplo · Cultura, arte y recreación · Trinidad · Sin dato de habilitación ] → Una clase
 [ Verdulería de ejemplo · Alimentación y bebidas · Centro · Habilitación en trámite ] → La vidriera de un comercio
 
 (al tocar «Filtrar», en «Comercios»)
@@ -307,6 +322,7 @@ No pudimos traer la vidriera. Tu lista sigue guardada en este teléfono. · [ Pr
 - Agregar a la lista no reserva ni avisa al comercio.
 - Mientras no haya fotos se ve un dibujo del rubro.
 - Un aviso de «Algo de esto no es así» le llega al comercio. No cambia el dato solo.
+- «De dónde viene» abre el origen parte por parte.
 
 **Aceptación:**
 
@@ -323,6 +339,7 @@ $ 2.800 por kilo
 Precio puesto por el comercio el 12 dic.
 Disponible | Hecho en Capital
 El comercio lo confirmó hace 2 días. El origen lo declara el comercio.
+[ De dónde viene ] → De dónde viene
 Pan de harina común, horneado a la mañana. Entero o en rodajas.
 Cómo lo querés
 Forma de conseguirlo
@@ -439,11 +456,12 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 - Los mensajes van en un solo sentido: el comercio los lee y no contesta por acá.
 - Si no hay titular, no se puede escribir ni encargar.
 - Hasta 3 productos elegidos por el comercio van primero en su propia ficha. En la vidriera del lugar no cambia nada.
+- «Salió como decía» se muestra desde 5 respuestas de los últimos 12 meses. Antes de eso dice que hay pocas.
 
 **Aceptación:**
 
 - El comercio no recibe el nombre, el alias ni el correo de quien escribe.
-- No hay estrellas, comentarios públicos ni cantidad de ventas.
+- No hay estrellas, comentarios públicos ni cantidad de ventas. Tampoco dice cuántos problemas tuvo.
 - La habilitación dice su fuente y su fecha, o «Sin dato de habilitación».
 
 **Textos, en orden:**
@@ -468,11 +486,18 @@ Envíos | Sí, en Centro
 Encargos | Con un día
 Se paga con | Efectivo, QR y débito
 Entrada accesible | Dice que sí
+Salió como decía
+11 de 12 compras de los últimos 12 meses.
+Dieron lo pedido | 12 de 12
+Al precio que decía | 12 de 12
+El día acordado | 11 de 12
+Lo contestan quienes compraron. No cambia el lugar del comercio en ninguna lista.
+[ Cómo se cuenta ] → Cómo funciona el mercado
 Para saber con quién tratás
 - Titular: confirmado el 12 dic.
 - Habilitación: municipal. Fuente: [fuente] · al 2 dic 2026.
 - Precios: los pone el comercio y dicen de cuándo son.
-- Si hay un problema: primero en el local; después, los lugares de reclamo.
+- Si hay un problema: primero en el local; después, por acá; si no contesta, los lugares de reclamo.
 No hay estrellas ni comentarios: mirá los hechos.
 [ Dónde reclamar ] → Cómo funciona el mercado
 Escribirle al comercio
@@ -503,12 +528,12 @@ El comercio lo va a encontrar en su bandeja.
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-oficios)
 
-**Para qué:** encontrar quién arregla, enseña o hace un trabajo.
+**Para qué:** encontrar quién arregla, enseña, atiende con turno o alquila algo.
 
 **Cómo se comporta:**
 
-- Son las ofertas de personas que trabajan solas. Comparten la vidriera con los comercios.
-- El filtro separa arreglos y trabajos de clases.
+- Junta trabajos, clases, turnos y alquileres. Cada uno abre su propia pantalla.
+- El filtro separa los cuatro.
 
 **Aceptación:**
 
@@ -520,16 +545,21 @@ El comercio lo va a encontrar en su bandeja.
 ```text
 [ Mercado ] → Mercado
 Oficios y servicios
-Arreglos, clases y trabajos. El precio y el día se arreglan entre las dos partes.
+Arreglos, clases, turnos y alquileres. El precio lo pone quien ofrece.
 Mostrar
 [ Todo ]
 [ Arreglos y trabajos ]
 [ Clases ]
-4 ofertas en Capital
+[ Turnos ]
+[ Alquileres ]
+7 ofertas en Capital
 [ Arreglo de cámaras · Taller de bicicletas de ejemplo · Centro · $ 3.000 cada una ] → Un oficio
-[ Clase de guitarra · Taller de música de ejemplo · Trinidad · $ 4.000 por clase ] → Un oficio
+[ Clase de guitarra · Taller de música de ejemplo · Trinidad · $ 4.000 por clase ] → Una clase
+[ Corte de pelo · Peluquería de ejemplo · Trinidad · $ 6.000 ] → Pedir un turno
+[ Hormigonera · Centro vecinal de ejemplo · Concepción · $ 9.000 por día ] → Alquilar algo
 [ Instalación de enchufes · Electricista de ejemplo · Centro · A convenir ] → Un oficio
 [ Ruedos y cierres · Taller de costura de ejemplo · Desamparados · A consultar ] → Un oficio
+[ Salón para reuniones · Centro vecinal de ejemplo · Concepción · $ 3.000 por hora ] → Alquilar algo
 En orden alfabético. No recomendamos a nadie.
 ¿Buscás algo que no está?
 Contá qué hace falta. Si alguien del lugar lo hace, lo puede ofrecer.
@@ -537,12 +567,6 @@ Contá qué hace falta. Si alguien del lugar lo hace, lo puede ofrecer.
 ¿Sabés hacer algo?
 [ Sumar mi oficio ] → Sumar un comercio o un oficio
 [ Ofrecerlo por horas, sin plata ] → Lo que sé hacer
-
-(al tocar «Arreglos y trabajos»)
-3 ofertas en Capital
-
-(al tocar «Clases»)
-1 oferta en Capital
 ```
 
 ### Un oficio
@@ -556,6 +580,7 @@ Contá qué hace falta. Si alguien del lugar lo hace, lo puede ofrecer.
 - El pedido lleva qué se necesita, para cuándo y en qué zona. No pide dirección ni teléfono.
 - La respuesta llega a «Mi encargo» con el precio y hasta cuándo vale.
 - El pedido no lleva la dirección. Se da por teléfono, después de aceptar el presupuesto.
+- «Salió como decía» se muestra desde 5 respuestas de los últimos 12 meses. Antes de eso dice que hay pocas.
 
 **Aceptación:**
 
@@ -588,6 +613,10 @@ No escribas tu dirección ni tu teléfono.
 [ Trinidad ]
 [ Pedir presupuesto ]
 Hace falta una cuenta. No ve tu nombre ni tu correo. Si aceptás su presupuesto, vas a ver su teléfono para darle la dirección.
+Salió como decía
+Todavía hay pocas respuestas. Se muestra desde 5.
+Lo contestan quienes le encargaron un trabajo. No hay estrellas ni comentarios.
+[ Cómo se cuenta ] → Cómo funciona el mercado
 Antes de empezar
 - Pedí el presupuesto por escrito.
 - Arreglen el día, el precio y quién compra los materiales.
@@ -601,8 +630,8 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 (al enviar)
 ✓ Pedido enviado
-Cuando conteste, lo vas a ver en tus encargos.
-[ Ver mis encargos ] → Mi encargo
+Cuando conteste, lo vas a ver en «Mis pedidos».
+[ Ver mis pedidos ] → Mis pedidos
 ```
 
 ### Mi lista
@@ -699,6 +728,7 @@ Tu lista está vacía.
 - Un oficio contesta con un precio, si incluye materiales y hasta cuándo vale.
 - Con el encargo o el presupuesto aceptado se ve el teléfono de quien lo hace. «Llamar» abre la llamada del celular.
 - La plataforma no cobra, no guarda el pago y no decide quién tiene razón si hay un problema.
+- Si salió mal, «Contarle qué pasó» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
 
 **Aceptación:**
 
@@ -710,7 +740,7 @@ Tu lista está vacía.
 **Textos, en orden:**
 
 ```text
-[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 Mi encargo
 Panadería de ejemplo · para el sábado
 Enviado
@@ -777,6 +807,7 @@ Entregado
 Lo retiraste el sábado.
 - ✓ Retirado · Listo
 ✓ Listo. Gracias por comprar cerca.
+[ Contar cómo salió ] → Cómo salió
 Tu encargo no aparece en ningún lado público.
 [ Volver al mercado ] → Mercado
 
@@ -785,8 +816,10 @@ Con un problema
 Lamentamos que no haya salido bien.
 Qué podés hacer
 - Hablalo primero con el comercio, en el local o por teléfono.
-- Si no se arregla, hay lugares donde reclamar.
+- Si no se arregla, contale por acá qué pasó. Tiene 5 días hábiles para contestar.
+- Si no contesta, hay lugares donde reclamar.
 La plataforma no decide quién tiene razón. Guardá el ticket.
+[ Contarle qué pasó ] → Tuve un problema
 [ Dónde reclamar ] → Cómo funciona el mercado
 
 (si el comercio no puede)
@@ -799,7 +832,7 @@ Motivo: el sábado cierran al mediodía. Podés pedirlo para otro día.
 [ Buscar en otro lado ] → La vidriera
 
 (si es un pedido a un oficio y ya contestó)
-[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 Mi encargo
 Electricista de ejemplo
 Te contestó
@@ -817,7 +850,7 @@ El precio lo puso quien hace el trabajo. Si aceptás, vas a ver su teléfono par
 [ No, gracias ]
 
 (al tocar «Aceptar el presupuesto»)
-[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 Mi encargo
 Electricista de ejemplo
 Aceptaste el presupuesto
@@ -834,7 +867,7 @@ Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu n�
 [ El trabajo ya está hecho ]
 
 (al tocar «No, gracias»)
-[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 Mi encargo
 Electricista de ejemplo
 No lo aceptaste
@@ -847,7 +880,7 @@ Tu encargo no aparece en ningún lado público.
 [ Volver al mercado ] → Mercado
 
 (al tocar «El trabajo ya está hecho»)
-[ Mi lista ] → Mi lista
+[ Mis pedidos ] → Mis pedidos
 Mi encargo
 Electricista de ejemplo
 Terminado
@@ -857,6 +890,7 @@ Cómo va
 - ✓ Lo aceptaste · Listo
 - ✓ Trabajo hecho · Listo
 ✓ Listo. Gracias por comprar cerca.
+[ Contar cómo salió ] → Cómo salió
 Tu encargo no aparece en ningún lado público.
 [ Volver al mercado ] → Mercado
 ```
@@ -869,8 +903,9 @@ Tu encargo no aparece en ningún lado público.
 
 **Cómo se comporta:**
 
-- Es texto fijo. Las seis formas usan las mismas tres preguntas.
+- Es texto fijo. Cada forma contesta las mismas tres preguntas: quién pone el precio, dónde se paga y cuándo queda firme.
 - Los teléfonos y direcciones para reclamar no se publican hasta comprobarlos.
+- Explica cómo se valora sin estrellas y qué hacer si algo sale mal.
 
 **Aceptación:**
 
@@ -906,6 +941,24 @@ Cambiar por horas
 Vale | una hora por una hora
 Se paga | con horas, nunca con plata
 Queda firme | cuando aceptan las dos partes
+Pedir un turno
+El precio | lo pone quien atiende
+Se paga | ahí, cuando vas
+Queda firme | cuando lo confirman
+[ Ver un ejemplo ] → Pedir un turno
+Alquilar
+El precio | por hora o por día
+Se paga | a quien lo alquila
+Queda firme | cuando lo aceptan
+[ Ver un ejemplo ] → Alquilar algo
+Quedarse a dormir
+Se publica solo lo inscripto en Turismo y habilitado. La seña se arregla con quien hospeda, después de que te acepta.
+[ Qué comprobamos ] → Qué comprobamos
+Cómo se valora
+Sin estrellas ni comentarios. Cuando termina un pedido, quien compró contesta tres cosas: si le dieron lo pedido, a ese precio y ese día.
+- Se muestra la suma, desde 5 respuestas.
+- El comercio no ve quién contestó.
+- No cambia el orden de ninguna lista.
 Cómo se ponen en contacto
 Cuando aceptan tu pedido, ves el teléfono de quien lo hace o lo lleva. Cuando termina, deja de mostrarse.
 El tuyo no lo damos: lo ve solo si llamás.
@@ -924,7 +977,7 @@ No lo comprobamos.
 Sin dato
 Nadie lo cargó. No quiere decir que no.
 Si algo sale mal
-- Hablalo con el comercio · Guardá el ticket.
+- Hablalo con el comercio · Guardá el ticket. También podés contarle por acá qué pasó: tiene 5 días hábiles para contestar.
 - Andá a la oficina de consumidores del municipio
 - Pedí ayuda a una asociación de consumidores
 - Hacé el reclamo en Defensa del Consumidor
@@ -1564,10 +1617,694 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 [ Anotar otra ]
 ```
 
+### Mis pedidos
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-mispedidos)
+
+**Para qué:** seguir en un solo lugar todo lo que uno encargó, reservó o cambió.
+
+**Cómo se comporta:**
+
+- Junta encargos, presupuestos, turnos, clases, alquileres, compras entre varios, estadías y cambios por horas.
+- Lo que espera una respuesta de la persona va primero. El resto va por fecha, la más cercana arriba.
+- Cada renglón abre la pantalla de ese pedido.
+
+**Aceptación:**
+
+- Lo ve solo quien pidió, y el servidor lo comprueba.
+- El número al lado de «Mis pedidos» en el Mercado coincide con los renglones de «En marcha».
+- Un pedido que no se hizo muestra el motivo.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Mis pedidos
+Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
+[ En marcha ]
+[ Terminados ]
+Esperan algo tuyo
+[ Presupuesto · Poner dos enchufes · Electricista de ejemplo · Te toca contestar · Te pasó un precio. Vale hasta el 30 dic. ] → Mi encargo
+[ Encargo · 2 × Pan casero, 1 × Semitas · Panadería de ejemplo · Listo para retirar · Ya podés pasar a buscarlo. ] → Mi encargo
+En marcha
+[ Turno · Corte de pelo · Peluquería de ejemplo · Confirmado · Jueves 17 dic, a las 10:30. ] → Pedir un turno
+[ Compra entre varios · Verdura de la semana · Cooperativa de ejemplo · Anotado · Se retira el sábado 19 dic. ] → Una compra entre varios
+[ Alquiler · Salón para reuniones · Centro vecinal de ejemplo · Falta que acepten · Sábado 26 dic, de 16 a 19. ] → Alquilar algo
+[ Alojamiento · Cabaña en Rodeo · Cabañas de ejemplo · Aceptada · Del 8 al 11 ene. Ya podés llamar. ] → Mi estadía
+[ Cambio por horas · Arreglo de ropa · Taller de costura de ejemplo · Falta que acepten · 2 horas. ] → Cambiar por horas
+Primero lo que tiene la fecha más cerca.
+[ Mi lista · 3 cosas sin mandar ] → Mi lista
+[ Mis horas · 6 horas para usar ] → Mis horas
+
+(al tocar «Terminados»)
+[ Mercado ] → Mercado
+Mis pedidos
+Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
+[ En marcha ]
+[ Terminados ]
+[ Trabajo · Arreglo de cámaras · Taller de bicicletas de ejemplo · Terminado · Terminó el 9 dic. Contá cómo salió. ] → Cómo salió
+[ Encargo · 1 × Pan casero · Panadería de ejemplo · Terminado · Lo retiraste el 10 dic. Ya contaste cómo salió. ] → Cómo salió
+[ Encargo · Facturas surtidas · Panadería de ejemplo · No se hizo · Motivo: no llegaba para ese día. ] → Mi encargo
+Del más nuevo al más viejo.
+[ Mi lista · 3 cosas sin mandar ] → Mi lista
+[ Mis horas · 6 horas para usar ] → Mis horas
+
+(sin pedidos)
+[ Mercado ] → Mercado
+Mis pedidos
+Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
+[ En marcha ]
+[ Terminados ]
+Todavía no pediste nada.
+Cuando encargues algo, pidas un turno o te sumes a una compra, lo vas a seguir desde acá.
+[ Ir al mercado ] → Mercado
+[ Mi lista · 3 cosas sin mandar ] → Mi lista
+[ Mis horas · 6 horas para usar ] → Mis horas
+```
+
+### Cómo salió
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-comosalio)
+
+**Para qué:** contar si un pedido salió como decía, sin poner nota ni escribir una reseña.
+
+**Cómo se comporta:**
+
+- Son tres preguntas de sí o no. No hay estrellas, puntaje ni comentario.
+- En un trabajo, una clase, un turno, un alquiler o una estadía cambian las palabras y no las preguntas.
+- La respuesta se puede cambiar durante 7 días.
+- La suma cuenta los últimos 12 meses.
+
+**Aceptación:**
+
+- Contesta solo quien tuvo un pedido terminado, una vez por pedido.
+- Con menos de 5 respuestas se dice «pocas respuestas todavía», sin ninguna cifra.
+- El comercio recibe la suma. El servidor no le manda quién contestó ni cuándo.
+- Ninguna lista se ordena ni se filtra por este dato.
+
+**Textos, en orden:**
+
+```text
+[ Mis pedidos ] → Mis pedidos
+¿Cómo salió?
+1 × Pan casero · Panadería de ejemplo
+¿Te dieron lo que pediste?
+( ) Sí
+( ) No
+¿Te cobraron el precio que decía?
+( ) Sí
+( ) No
+¿Estuvo el día acordado?
+( ) Sí
+( ) No
+( ) No acordamos un día
+[ Enviar ]
+[ Ahora no ] → Mis pedidos
+Así se va a ver
+Salió como decía | 11 de 12
+Dieron lo pedido | 12 de 12
+Al precio que decía | 12 de 12
+El día acordado | 11 de 12
+Es un ejemplo. Cuenta las respuestas de los últimos 12 meses.
+Cómo se usa
+- Contesta solo quien tuvo un pedido terminado, una vez por pedido.
+- Se muestra desde 5 respuestas.
+- El comercio ve la suma, no quién contestó.
+- No cambia el orden de ninguna lista.
+
+(si falta algo o hay un error, uno por vez)
+Contestá las tres preguntas.
+
+(al enviar)
+Gracias por contarlo
+[ Cambiar mi respuesta ]
+La podés cambiar durante 7 días.
+[ Volver a mis pedidos ] → Mis pedidos
+
+(si fue un trabajo)
+Arreglo de cámaras · Taller de bicicletas de ejemplo
+¿Hizo lo que acordaron?
+¿Cobró lo que te había dicho?
+¿Vino o lo entregó el día acordado?
+```
+
+### Tuve un problema
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-problema)
+
+**Para qué:** decirle al comercio qué salió mal y dejarlo por escrito.
+
+**Cómo se comporta:**
+
+- Lo leen quien lo cuenta y el comercio. No se publica en ningún lado.
+- El comercio tiene 5 días hábiles y contesta una sola vez.
+- Si no contesta, o si la respuesta no sirve, se ofrece dónde reclamar y descargar lo escrito.
+- La plataforma no decide quién tiene razón.
+
+**Aceptación:**
+
+- Un texto con un teléfono o un correo no se manda.
+- Los días hábiles los calcula el servidor, y la fecha límite está siempre a la vista.
+- Al retirarlo, el comercio deja de verlo en el momento.
+
+**Textos, en orden:**
+
+```text
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+¿Qué pasó?
+( ) No me dieron lo que pedí
+( ) No era lo que decía
+( ) Estaba en mal estado
+( ) Me cobraron otro precio
+( ) No fue el día acordado
+( ) Otra cosa
+Contalo con tus palabras
+Sin nombres, teléfonos ni direcciones. Mínimo 10 letras.
+(campo)
+¿Qué te serviría?
+( ) Que me lo cambien
+( ) Que me devuelvan la plata
+( ) Que terminen o rehagan el trabajo
+( ) Solo que lo sepan
+[ Enviar al comercio ]
+Lo leen vos y el comercio. No se publica.
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué pasó.
+Contá un poco más, con al menos 10 letras.
+Elegí qué te serviría.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al enviar)
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+Esperando respuesta
+El comercio tiene 5 días hábiles para contestar, hasta el 22 dic.
+Cómo va
+- ✓ Lo contaste · Listo · 15 dic
+- ● Contesta el comercio · Ahora · hasta el 22 dic
+- ○ Se cierra · Falta
+Qué contaste
+Qué pasó | No me dieron lo que pedí
+Qué te serviría | Que me lo cambien
+«{texto}»
+[ Retirar lo que conté ]
+
+(cuando el comercio contesta)
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+Te contestó
+Qué dijo el comercio
+Te lo cambia. «Pasá con el ticket cualquier día de esta semana.»
+Contesta una sola vez. Si hace falta hablar más, su teléfono sigue en tu encargo.
+[ Quedó resuelto ]
+[ No me sirve ]
+Cómo va
+- ✓ Lo contaste · Listo · 15 dic
+- ✓ Contesta el comercio · Listo · 17 dic
+- ● Se cierra · Ahora
+Qué contaste
+Qué pasó | No era lo que decía
+Qué te serviría | Que me lo cambien
+«Pedí pan casero y me dieron pan lactal.»
+
+(al tocar «Quedó resuelto»)
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+✓ Quedó resuelto. Gracias por contarlo.
+[ Volver a mis pedidos ] → Mis pedidos
+
+(al tocar «No me sirve»)
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+Qué contaste
+Qué pasó | No era lo que decía
+Qué te serviría | Que me lo cambien
+«Pedí pan casero y me dieron pan lactal.»
+Dónde reclamar
+La plataforma no decide quién tiene razón. Lo que quedó escrito te sirve para reclamar.
+[ Descargar lo que quedó escrito ]
+[ Ver los lugares de reclamo ] → Cómo funciona el mercado
+
+(si el comercio no contesta)
+[ Mis pedidos ] → Mis pedidos
+Tuve un problema
+Encargo 118 · Panadería de ejemplo
+El comercio no contestó
+Pasaron los 5 días hábiles.
+Qué contaste
+Qué pasó | No era lo que decía
+Qué te serviría | Que me lo cambien
+«Pedí pan casero y me dieron pan lactal.»
+Dónde reclamar
+La plataforma no decide quién tiene razón. Lo que quedó escrito te sirve para reclamar.
+[ Descargar lo que quedó escrito ]
+[ Ver los lugares de reclamo ] → Cómo funciona el mercado
+
+(al tocar «Descargar lo que quedó escrito»)
+[ ✓ Se descargó ]
+
+(al tocar «Retirar lo que conté»)
+✓ Lo retiraste. El comercio ya no lo ve.
+[ Volver a mis pedidos ] → Mis pedidos
+```
+
+### Una clase
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-clase)
+
+**Para qué:** anotarse en una clase o un taller.
+
+**Cómo se comporta:**
+
+- Muestra los lugares que quedan. No muestra quiénes se anotaron.
+- Si es para alguien a cargo, no se pide el nombre ni la edad: se arregla por teléfono después.
+- Con la clase completa se puede pedir un aviso. Se le avisa a quien esté primero en la espera.
+
+**Aceptación:**
+
+- No se puede anotar más gente que lugares, aunque dos personas toquen a la vez.
+- El teléfono se ve recién con el lugar aceptado y deja de verse cuando la clase termina.
+- Quien da la clase no recibe el nombre de quien se anota.
+
+**Textos, en orden:**
+
+```text
+[ Oficios y servicios ] → Oficios y servicios
+Clase de guitarra
+Taller de música de ejemplo · Trinidad, Capital
+Hay lugares
+Cuándo | martes, de 18 a 19
+Empieza | martes 5 ene
+Para quién | todas las edades
+Dónde | en el local
+Precio | $ 4.000 por clase
+Lugares | quedan 4 de 10
+Lo cuenta quien la da. Se paga en el local.
+¿Para quién es?
+( ) Para mí
+( ) Para alguien a mi cargo
+[ Anotarme ]
+Hace falta una cuenta. Quien da la clase no ve tu nombre.
+Quién la da
+Titular | confirmado
+Habilitación | sin dato
+Salió como decía | pocas respuestas todavía
+[ Ver la ficha ] → La vidriera de un comercio
+
+(si falta algo o hay un error, uno por vez)
+Decí para quién es.
+
+(al anotarse)
+Falta que te acepten
+Tu lugar
+✓ Pediste un lugar
+Queda firme cuando el taller te acepta. Lo seguís en «Mis pedidos».
+[ Ya no quiero ir ]
+[ Ver mis pedidos ] → Mis pedidos
+
+(al elegir «Para alguien a mi cargo»)
+No pongas el nombre ni la edad. Se lo decís a quien da la clase, cuando te acepte.
+
+(cuando la aceptan)
+Te aceptaron
+Tenés tu lugar
+Taller de música de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya no voy ]
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
+
+(al tocar «Ya no voy»)
+¿Dejás tu lugar? Queda libre para otra persona.
+[ Sí, cancelar ]
+[ Volver ]
+
+(con la clase completa)
+Completa
+Lugares | 10 de 10 ocupados
+No quedan lugares
+Si alguien deja el suyo, le avisamos a quien esté primero en la espera.
+[ Avisame si se libera uno ]
+
+(al tocar «Avisame si se libera uno»)
+✓ Te avisamos acá.
+[ No me avisen más ]
+
+(al confirmar)
+Hay lugares
+✓ Dejaste tu lugar.
+[ Anotarme de nuevo ]
+[ Ver otras clases ] → Oficios y servicios
+```
+
+### Alquilar algo
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-alquiler)
+
+**Para qué:** pedir un salón, una herramienta o una cancha por un tiempo.
+
+**Cómo se comporta:**
+
+- Un espacio se pide por horas y una herramienta, por días. La suma se calcula sola.
+- Las condiciones de quien alquila se leen antes de pedir.
+- La seña o la garantía se arreglan con quien alquila. No pasan por la plataforma.
+
+**Aceptación:**
+
+- Dos pedidos aceptados no se pisan en el mismo horario.
+- Cancelar pide confirmación y libera el día.
+- Si es para dormir, no se ofrece acá: va en «Dónde quedarse», con sus verificaciones.
+
+**Textos, en orden:**
+
+```text
+[ Oficios y servicios ] → Oficios y servicios
+Salón para reuniones
+Centro vecinal de ejemplo · Concepción, Capital
+Precio | $ 3.000 por hora
+Entran | 40 personas
+Días | viernes a domingo, de 9 a 22
+Seña | no pide
+Entrada accesible | dice que sí
+Lo cuenta quien alquila.
+¿Cuándo lo necesitás?
+Día
+[ Viernes 18 ]
+[ Sábado 19 ]
+[ Sábado 26 ]
+Desde
+[ 9 h ]
+[ 14 h ]
+[ 16 h ]
+¿Cuántas horas?
+[ Uno menos ]
+3
+[ Uno más ]
+Suma | $ 9.000
+[ Pedirlo ]
+Hace falta una cuenta. No se paga acá: se arregla con quien alquila.
+Qué pide
+- Devolverlo limpio y a la hora.
+- Si algo se rompe, avisar en el momento.
+Son condiciones de quien alquila. Leelas antes de pedir.
+
+(si falta algo o hay un error, uno por vez)
+Elegí un día.
+Elegí desde qué hora.
+
+(al pedirlo)
+[ Oficios y servicios ] → Oficios y servicios
+Salón para reuniones
+Centro vecinal de ejemplo · Concepción, Capital
+Precio | $ 3.000 por hora
+Entran | 40 personas
+Días | viernes a domingo, de 9 a 22
+Seña | no pide
+Entrada accesible | dice que sí
+Lo cuenta quien alquila.
+Lo pediste
+Viernes 18 dic, de 9 a 12 · $ 9.000
+Queda firme cuando el centro vecinal acepta. Lo seguís en «Mis pedidos».
+[ Cambiarlo ]
+[ Ver mis pedidos ] → Mis pedidos
+Qué pide
+- Devolverlo limpio y a la hora.
+- Si algo se rompe, avisar en el momento.
+Son condiciones de quien alquila. Leelas antes de pedir.
+
+(al tocar «Uno menos»)
+2
+Suma | $ 6.000
+
+(al tocar «Uno más»)
+4
+Suma | $ 12.000
+
+(si es una herramienta)
+Hormigonera
+Precio | $ 9.000 por día
+Garantía | pide un documento de compra
+Se retira | de 9 a 12
+Lleva electricidad | sí, 220 volts
+¿Cuántos días?
+1
+
+(al pedir una herramienta)
+Viernes 18 dic, por 1 día · $ 9.000
+
+(cuando lo aceptan)
+[ Oficios y servicios ] → Oficios y servicios
+Salón para reuniones
+Centro vecinal de ejemplo · Concepción, Capital
+Precio | $ 3.000 por hora
+Entran | 40 personas
+Días | viernes a domingo, de 9 a 22
+Seña | no pide
+Entrada accesible | dice que sí
+Lo cuenta quien alquila.
+Te lo aceptaron
+Sábado 26 dic, de 16 a 19 · $ 9.000
+Para arreglar la entrega
+Centro vecinal de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Cancelar el alquiler ]
+Qué pide
+- Devolverlo limpio y a la hora.
+- Si algo se rompe, avisar en el momento.
+Son condiciones de quien alquila. Leelas antes de pedir.
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
+
+(al tocar «Cancelar el alquiler»)
+¿Cancelamos? El día queda libre para otra persona.
+[ Sí, cancelar ]
+[ Volver ]
+
+(si no puede)
+[ Oficios y servicios ] → Oficios y servicios
+Salón para reuniones
+Centro vecinal de ejemplo · Concepción, Capital
+Precio | $ 3.000 por hora
+Entran | 40 personas
+Días | viernes a domingo, de 9 a 22
+Seña | no pide
+Entrada accesible | dice que sí
+Lo cuenta quien alquila.
+No puede ese día
+Motivo: ya hay una reunión.
+[ Elegir otro día ]
+Qué pide
+- Devolverlo limpio y a la hora.
+- Si algo se rompe, avisar en el momento.
+Son condiciones de quien alquila. Leelas antes de pedir.
+
+(al confirmar)
+✓ Se canceló. No hay nada para pagar.
+[ Volver a oficios y servicios ] → Oficios y servicios
+```
+
+### Pedir un turno
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-turno)
+
+**Para qué:** pedir un turno y saber si quedó firme.
+
+**Cómo se comporta:**
+
+- Se ven solo los horarios libres de los días que atiende.
+- El turno queda firme cuando el comercio lo confirma.
+- Quien pide se presenta con el número de turno.
+
+**Aceptación:**
+
+- Un horario confirmado deja de ofrecerse a los demás en el momento.
+- Cancelar avisa al comercio y libera el horario.
+- Una persona no puede tener dos turnos abiertos a la misma hora.
+
+**Textos, en orden:**
+
+```text
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+¿Qué te hacés?
+( ) Color · 2 horas · A consultar
+( ) Corte de barba · 20 minutos · $ 4.000
+( ) Corte de pelo · 30 minutos · $ 6.000
+¿Qué día?
+[ Jueves 17 ]
+[ Viernes 18 ]
+[ Sábado 19 ]
+[ Pedir este turno ]
+Hace falta una cuenta. La peluquería no ve tu nombre: te presentás con el número de turno.
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué te hacés.
+Elegí un día.
+Elegí una hora.
+
+(al elegir el día)
+¿A qué hora?
+[ 9:00 ]
+[ 10:30 ]
+[ 17:00 ]
+
+(al pedirlo)
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+Tu turno 31
+Falta que lo confirmen
+Color · jueves 17 dic, a las 9:00
+Queda firme cuando la peluquería lo confirma. Lo seguís en «Mis pedidos».
+[ Cambiarlo ]
+[ Ver mis pedidos ] → Mis pedidos
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+
+(si ese día no quedan)
+Ese día no quedan turnos.
+
+(cuando lo confirman)
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+Tu turno 31
+Confirmado
+Corte de pelo · jueves 17 dic, a las 10:30
+Se paga en el local.
+Si vas a llegar tarde
+Peluquería de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Cancelar el turno ]
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
+
+(al tocar «Cancelar el turno»)
+¿Cancelamos? El horario queda libre para otra persona.
+[ Sí, cancelar ]
+[ Volver ]
+
+(si no puede)
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+No puede a esa hora
+Motivo: ese día cierra antes.
+[ Elegir otro ]
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+
+(al confirmar)
+[ Oficios y servicios ] → Oficios y servicios
+Pedir un turno
+Peluquería de ejemplo · Trinidad, Capital
+✓ Turno cancelado. Gracias por avisar.
+[ Pedir otro ]
+[ Volver a mis pedidos ] → Mis pedidos
+Sobre la peluquería
+Titular | confirmado
+Habilitación | comprobada
+Salió como decía | 23 de 24
+[ Ver la ficha ] → La vidriera de un comercio
+```
+
+### De dónde viene
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-origen)
+
+**Para qué:** saber de dónde viene un producto y quién lo dice.
+
+**Cómo se comporta:**
+
+- Lo declara el comercio, parte por parte. La pantalla dice que no se comprobó.
+- Lo que no se sabe dice «Sin dato» y se cuenta aparte, no como «de afuera».
+- «San Juan» en una parte habla de esa parte, no del producto entero.
+
+**Aceptación:**
+
+- La cuenta de las partes suma el total de renglones.
+- No se muestra un porcentaje ni un sello de «hecho acá».
+- Un aviso no cambia el dato solo: lo mira una persona en 5 días hábiles.
+
+**Textos, en orden:**
+
+```text
+[ El producto ] → Un producto
+De dónde viene
+Pan casero · Panadería de ejemplo
+Quién lo hace
+Se hace en | Centro, Capital
+Lo hace | el mismo comercio
+Desde | sin dato
+Con qué está hecho
+Harina | de otra provincia
+Aceite de oliva | San Juan · Pocito
+Levadura | sin dato
+Sal | sin dato
+De 4 partes, 1 es de San Juan, 1 viene de afuera y 2 no se saben.
+«San Juan» es que esa parte se produjo en la provincia. No quiere decir que todo sea de acá.
+El recorrido
+- Otra provincia · Se muele la harina
+- Centro · Se amasa y se hornea
+- Centro · Se vende
+Quién lo dice
+Lo declaró el comercio el 2 dic. No lo comprobamos.
+Si sabés que no es así, avisá. Lo mira una persona.
+[ Avisar que no es así ]
+[ Qué más se hace acá ] → Qué circula
+
+(al tocar «Avisar que no es así»)
+✓ Aviso recibido. Lo miran en 5 días hábiles.
+```
+
 ## 3. Qué falta antes de programarlas
 
 - **El teléfono de quien ofrece.** Hoy el servidor no lo guarda. Falta un lugar donde guardarlo fuera de la ficha pública, una ruta que lo entregue solo a quien tiene el pedido aceptado, y borrarlo cuando la persona deja de ser titular o borra la cuenta. Hasta entonces no se programan «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
-- Las rutas del servidor para encargos, presupuestos y sus respuestas. Hoy no existen: solo hay mensajes del vecino al comercio.
+- Las rutas del servidor para encargos, presupuestos, turnos, clases y alquileres, con sus respuestas. Hoy no existen: solo hay mensajes del vecino al comercio.
+- Las rutas del servidor para contar cómo salió, para los problemas y para el origen de cada parte de un producto. Tampoco existen.
+- La cuenta de los días hábiles, con los feriados nacionales y los de San Juan, en el servidor.
 - Que las compras entre varios y los pedidos de instituciones sirvan en los 19 departamentos. Las rutas existen (`/api/mercado/ciclos`, `/api/mercado/anclas`) y aceptan solo Capital, Caucete e Iglesia. En las compras falta, además, que el vecino pueda anotarse: hoy el pedido lo declara quien produce.
 - Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.
 - D-AR-12 (sumar comercios en los 19 departamentos) y D-AR-13 (mostrar la oferta del lugar junto a un reporte o una propuesta): las decide la DH.

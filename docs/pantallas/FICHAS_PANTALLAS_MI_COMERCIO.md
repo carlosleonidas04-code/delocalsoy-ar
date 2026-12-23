@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 10 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 16 pantallas. Es lo que ve quien tiene un comercio o un oficio. Lo que ve quien compra está en `FICHAS_PANTALLAS_MERCADO.md`, y sus reglas valen también acá. Parten de `ESPECIFICACION_PANTALLAS_PREGUNTAR_COMERCIO.md` §B, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -14,6 +14,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - Un cambio en la ficha queda en el historial, con su motivo. El historial no se borra.
 - La vidriera propia cambia cómo se ve la ficha del comercio. No cambia su lugar en ninguna lista.
 - Las cinco pestañas van siempre en este orden: Resumen, Encargos, Mensajes, Ofertas, Ficha.
+- Las cifras propias las ve solo el titular. No hay comparación con otros comercios.
+- Lo que contiene una comida lo declara quien la hace. «Sin TACC» se muestra solo cuando está comprobado.
 
 ## 2. Pantallas
 
@@ -73,7 +75,7 @@ Marcá la casilla para poder mandarlo.
 
 (al elegir un rubro que tiene otros adentro)
 ¿Cuál de estos?
-(lista: Otro, o no sé / Almacén y alimentos / Cafetería / Carnicería, fiambrería y granja / Gastronomía regional / Kiosco y despensa / Panadería y elaborados / Restaurante / Verdulería y agroecología)
+(lista: Otro, o no sé / Almacén y alimentos / Cafetería / Carnicería, fiambrería y granja / Gastronomía regional / Heladería / Kiosco y despensa / Panadería y elaborados / Restaurante / Rotisería y viandas / Verdulería y agroecología / Vinos y otras bebidas)
 
 (paso 2)
 [ Mercado ] → Mercado
@@ -199,6 +201,7 @@ CUIT
 - Cada tarjeta dice cuántas cosas esperan y lleva a su pestaña.
 - Con el reclamo en revisión solo se pueden preparar ofertas en el teléfono.
 - Dejar el reclamo pide confirmación y no borra el comercio.
+- Desde acá se llega a los problemas para contestar, a los turnos, a las propias cifras, a comprarle a otro, a la guía de papeles y al alojamiento.
 
 **Aceptación:**
 
@@ -214,10 +217,16 @@ Panadería de ejemplo · Centro, Capital
 ✓ Titular confirmado
 Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
 [ 2 encargos sin contestar · Uno es para mañana ] → Mi comercio, encargos
+[ 1 problema para contestar · Hasta el 22 dic ] → Contestar un problema
 [ 3 mensajes de vecinos · El último, el 12 dic ] → Mi comercio, mensajes
 [ 7 ofertas · 4 visibles · 1 en revisión · 1 no aprobada · 1 borrador ] → Mi comercio, ofertas
+[ Salió como decía: 11 de 12 · Lo que contestaron en 12 meses ] → La vidriera de un comercio
 [ Mi vidriera · Elegí qué se ve y la frase de la semana ] → Armar mi vidriera
 [ Ficha y habilitación · Habilitación comprobada al 2 dic ] → Mi comercio, ficha
+[ Cómo me fue · 14 encargos en 30 días ] → Cómo me fue
+[ Comprarle a otro del lugar · Por cantidad ] → Comprarle a otro del lugar
+[ Ponerme en regla · Qué te pueden pedir, y quién ] → Ponerme en regla
+[ Mi alojamiento · Si además hospedás gente ] → Mi alojamiento
 Para revisar
 [ Tarta de calabaza no se aprobó · Mirá el motivo y corregila ] → Mi comercio, ofertas
 [ Facturas surtidas lleva 15 días sin confirmar · Decí si sigue disponible ] → Mi comercio, ofertas
@@ -297,6 +306,8 @@ Mi comercio
 Panadería de ejemplo · Centro, Capital
 ✓ Titular confirmado
 Resumen | Encargos (acá) | Mensajes | Ofertas | Ficha
+[ Un vecino tuvo un problema · Contestá hasta el 22 dic ] → Contestar un problema
+[ Turnos y horarios · Para los comercios que atienden con turno ] → Turnos y horarios
 [ Sin contestar ]
 [ En marcha ]
 [ Terminados ]
@@ -350,6 +361,8 @@ Mi comercio
 Panadería de ejemplo · Centro, Capital
 ✓ Titular confirmado
 Resumen | Encargos (acá) | Mensajes | Ofertas | Ficha
+[ Un vecino tuvo un problema · Contestá hasta el 22 dic ] → Contestar un problema
+[ Turnos y horarios · Para los comercios que atienden con turno ] → Turnos y horarios
 Así contesta un oficio
 14 dic · Centro · esta semana
 «Poner dos enchufes en una cocina.»
@@ -426,6 +439,7 @@ Cuando alguien te escriba desde la ficha, va a aparecer acá.
 - Decir cómo está hoy se guarda con un toque y no pasa por revisión.
 - Retirar una oferta la saca de la vidriera. El historial queda.
 - Los borradores están solo en este teléfono.
+- «Nueva oferta» pregunta primero qué se quiere ofrecer.
 
 **Aceptación:**
 
@@ -440,7 +454,7 @@ Mi comercio
 Panadería de ejemplo · Centro, Capital
 ✓ Titular confirmado
 Resumen | Encargos | Mensajes | Ofertas (acá) | Ficha
-[ Nueva oferta ] → Cargar una oferta
+[ Nueva oferta ] → Qué querés ofrecer
 [ Armar mi vidriera ] → Armar mi vidriera
 Lo que mandás pasa por revisión antes de que lo vean los vecinos.
 Pan casero 1 kg | $ 2.800
@@ -763,6 +777,7 @@ Mínimo 10 letras. Queda en el historial.
 Habilitación
 ✓ Comprobada
 Municipal. Fuente: [fuente] · al 2 dic 2026
+[ Qué más me pueden pedir ] → Ponerme en regla
 [ Cargar un dato nuevo ]
 [ Historial de la ficha ] → Historial de una ficha
 [ Ver la ficha como la ven los vecinos ] → La vidriera de un comercio
@@ -845,11 +860,600 @@ Los cambios no se borran. Nunca decimos quién hizo cada uno.
 [ Volver a la ficha ] → La vidriera de un comercio
 ```
 
+### Contestar un problema
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-contestarproblema)
+
+**Para qué:** contestar un problema una vez, con una propuesta concreta.
+
+**Cómo se comporta:**
+
+- La respuesta se elige de cuatro. Si no está de acuerdo, tiene que decir por qué.
+- La persona aparece por su número de encargo.
+- Si no contesta a tiempo, la persona ve que no hubo respuesta. No se publica en la ficha.
+
+**Aceptación:**
+
+- Después de enviada no se puede cambiar ni mandar otra.
+- El comercio no recibe el nombre, el correo ni el teléfono de la persona.
+
+**Textos, en orden:**
+
+```text
+[ Encargos ] → Mi comercio, encargos
+Un problema para contestar
+Encargo 118 · 2 × Pan casero, 1 × Semitas
+Qué contó
+Qué pasó | No era lo que decía
+Qué le serviría | Que se lo cambien
+Contestá hasta | 22 dic
+«Pedí pan casero y me dieron pan lactal.»
+¿Qué vas a hacer?
+( ) Se lo cambio
+( ) Le devuelvo la plata
+( ) Termino o rehago el trabajo
+( ) No estoy de acuerdo
+Contale algo más
+Es opcional, salvo que no estés de acuerdo. Sin nombres ni teléfonos.
+(campo)
+[ Enviar la respuesta ]
+Contestás una sola vez.
+Qué pasa si no contestás
+- La persona ve que no hubo respuesta, y dónde reclamar.
+- No se publica en tu ficha.
+No ves quién es. Se presenta con el número de encargo.
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué vas a hacer.
+Contá por qué no estás de acuerdo, con al menos 10 letras.
+
+(al enviar)
+✓ Enviado. Le decís que se lo cambiás.
+Si la persona dice que quedó resuelto, te avisamos acá.
+[ Volver a los encargos ] → Mi comercio, encargos
+
+(al enviar «No estoy de acuerdo»)
+✓ Enviado. Le decís que no estás de acuerdo.
+```
+
+### Qué querés ofrecer
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-ofertatipo)
+
+**Para qué:** elegir qué se ofrece para que el formulario pida solo lo que corresponde.
+
+**Cómo se comporta:**
+
+- Un producto abre el formulario de siempre. Comida, trabajo, clase y alquiler tienen el suyo, acá mismo.
+- «Así se va a ver» se arma mientras se completa.
+- Lo que contiene una comida lo dice quien la hace. «Sin TACC» aparece solo cuando está comprobado.
+- Todo pasa por revisión antes de verse.
+
+**Aceptación:**
+
+- Si no marca ningún ingrediente, la oferta dice «Sin dato». No dice que no tiene.
+- Una matrícula cargada dice «sin comprobar» hasta que alguien la comprueba.
+- Un alquiler para dormir no se carga acá: lleva a «Sumar mi alojamiento».
+
+**Textos, en orden:**
+
+```text
+[ Mis ofertas ] → Mi comercio, ofertas
+¿Qué querés ofrecer?
+Cada cosa pide datos distintos.
+[ Un producto · Algo que se vende por unidad, por kilo o por litro. ] → Cargar una oferta
+[ Comida para hoy · Un plato o una vianda, con hora para pedir. ]
+[ Un trabajo u oficio · Arreglos, instalaciones, limpieza, fletes. ]
+[ Una clase o un taller · Con días, horario y lugares. ]
+[ Un alquiler · Un salón, una herramienta, una cancha. ]
+¿Atendés con turno?
+Cargá tus horarios y los vecinos eligen el suyo.
+[ Ir a mi agenda ] → Turnos y horarios
+
+(si falta algo o hay un error, uno por vez)
+Decí qué ofrecés, con al menos 3 letras.
+Decí hasta qué hora se puede pedir.
+Revisá el precio. Escribilo así: 1500 o 1.500,50
+Marcá que lo que contás es público.
+Decí qué días y a qué hora es.
+Decí cuántos lugares hay.
+Decí en qué días y horarios se puede.
+
+(al tocar «Comida para hoy»)
+[ Mis ofertas ] → Mi comercio, ofertas
+Comida para hoy
+Panadería de ejemplo
+¿Qué es?
+(campo)
+Ej.: empanadas de carne, la docena.
+Precio (opcional)
+(campo)
+Si lo dejás vacío, se ve «Precio a consultar».
+¿Para cuándo?
+[ Hoy ]
+[ Mañana ]
+[ Todos los días ]
+Se pide hasta las
+(campo)
+¿Qué tiene?
+[ ] Trigo, avena, cebada o centeno
+[ ] Leche
+[ ] Huevo
+[ ] Maní o frutos secos
+[ ] Pescado o mariscos
+[ ] Soja
+[ ] No estoy seguro
+Le sirve a quien tiene una alergia. Si no marcás nada, dice «Sin dato». «Sin TACC» aparece solo cuando está comprobado.
+Contá un poco más (opcional)
+Sin nombres, teléfonos ni direcciones.
+(campo)
+[ ] Lo que cuento es público y no puse datos de personas.
+Así se va a ver
+Tu oferta
+Precio a consultar · Hoy
+[ Mandar a revisión ]
+[ Elegir otra cosa ]
+
+(al tocar «Un trabajo u oficio»)
+[ Mis ofertas ] → Mi comercio, ofertas
+Un trabajo u oficio
+Electricista de ejemplo
+¿Qué hacés?
+(campo)
+Ej.: instalación de enchufes.
+¿Cómo cobrás?
+[ Paso presupuesto ]
+[ Por hora ]
+[ Por trabajo ]
+¿Qué incluye?
+[ ] Los materiales
+[ ] La visita para ver el trabajo
+¿Hasta dónde vas?
+[ Solo Centro ]
+[ Todo Capital ]
+[ Otros departamentos también ]
+Matrícula, si tu trabajo la pide (opcional)
+(campo)
+Por ejemplo, para gas. Se ve como comprobada cuando la comprobamos. Si la dejás vacía dice «Sin dato de matrícula».
+Contá un poco más (opcional)
+Sin nombres, teléfonos ni direcciones.
+(campo)
+Así se va a ver
+Tu oferta
+Pasa presupuesto · sin dato de matrícula
+[ Mandar a revisión ]
+[ Elegir otra cosa ]
+
+(al tocar «Por hora», después de «Un trabajo u oficio»)
+Precio (opcional)
+Si lo dejás vacío, se ve «A convenir».
+(campo)
+A convenir · sin dato de matrícula
+
+(al tocar «Una clase o un taller»)
+[ Mis ofertas ] → Mi comercio, ofertas
+Una clase o un taller
+Taller de música de ejemplo
+¿Qué enseñás?
+(campo)
+Ej.: clase de guitarra.
+Días y horario
+(campo)
+Ej.: martes, de 18 a 19.
+Empieza el
+(campo: fecha)
+¿Cuántos lugares hay?
+(campo: número)
+¿Para quién?
+[ Todas las edades ]
+[ Chicas y chicos ]
+[ Adolescentes ]
+[ Personas adultas ]
+¿Cómo se paga?
+[ Por clase ]
+[ Por mes ]
+[ Sin cargo ]
+Precio (opcional)
+(campo)
+Si lo dejás vacío, se ve «Precio a consultar».
+¿Dónde?
+[ En el local ]
+[ Por internet ]
+[ De las dos formas ]
+Contá un poco más (opcional)
+Sin nombres, teléfonos ni direcciones.
+(campo)
+Así se va a ver
+Tu oferta
+Precio a consultar
+[ Mandar a revisión ]
+[ Elegir otra cosa ]
+
+(al tocar «Un alquiler»)
+[ Mis ofertas ] → Mi comercio, ofertas
+Un alquiler
+Centro vecinal de ejemplo
+¿Qué alquilás?
+[ Un salón o espacio ]
+[ Una herramienta ]
+[ Una cancha ]
+[ Otra cosa ]
+¿Cómo se llama?
+(campo)
+Ej.: salón para reuniones.
+Precio (opcional)
+(campo)
+Si lo dejás vacío, se ve «Precio a consultar».
+¿Precio de qué?
+[ Por hora ]
+[ Por día ]
+[ Por semana ]
+Días y horarios en que se puede
+(campo)
+Ej.: viernes a domingo, de 9 a 22.
+Seña o garantía (opcional)
+(campo)
+Se arregla y se paga con vos, no en la plataforma.
+¿Es para que alguien se quede a dormir? Eso va aparte, porque se comprueba antes.
+[ Sumar un alojamiento ] → Sumar mi alojamiento
+Contá un poco más (opcional)
+Sin nombres, teléfonos ni direcciones.
+(campo)
+Así se va a ver
+Tu oferta
+Precio a consultar
+[ Mandar a revisión ]
+[ Elegir otra cosa ]
+
+(al mandarla)
+[ Mis ofertas ] → Mi comercio, ofertas
+✓ Listo. «{nombre}» quedó en revisión.
+Todavía no lo ve nadie más. Si no se publica, vas a poder leer el motivo.
+[ Ir a mis ofertas ] → Mi comercio, ofertas
+[ Ofrecer otra cosa ]
+```
+
+### Turnos y horarios
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-agenda)
+
+**Para qué:** atender los turnos y decir cuándo se puede pedir uno.
+
+**Cómo se comporta:**
+
+- Un turno se confirma o se contesta «No puedo», con un motivo de una lista.
+- «Vino» y «No vino» quedan para el comercio. No van a ningún lado más.
+- Al cerrar un día se avisa a quien ya tenía turno.
+
+**Aceptación:**
+
+- No aparece el nombre de nadie, solo el número de turno.
+- Lo marcado en «No vino» no se suma ni se le muestra a otros comercios.
+- Los horarios que se ofrecen salen de lo que se guarda acá.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Mi agenda
+Peluquería de ejemplo · Trinidad, Capital
+[ Turnos ]
+[ Horarios ]
+[ Jueves 17 ]
+[ Viernes 18 ]
+[ Sábado 19 ]
+9:00 | Turno 28
+Corte de pelo
+Confirmado
+[ Vino ]
+[ No vino ]
+10:30 | Turno 31
+Corte de pelo
+Sin confirmar
+[ Confirmar ]
+[ No puedo ]
+17:00 | Turno 30
+Color
+Confirmado
+[ Vino ]
+[ No vino ]
+No ves el nombre: cada persona se presenta con el número de turno. Si alguien no vino, lo sabés solo vos.
+
+(si falta algo o hay un error, uno por vez)
+Poné desde y hasta qué hora.
+La hora de cierre tiene que ser después de la de apertura.
+Elegí el día.
+
+(al tocar «Horarios»)
+[ Mi comercio ] → Mi comercio
+Mi agenda
+Peluquería de ejemplo · Trinidad, Capital
+[ Turnos ]
+[ Horarios ]
+Cuándo atendés
+Días
+[ Lun ]
+[ Mar ]
+[ Mié ]
+[ Jue ]
+[ Vie ]
+[ Sáb ]
+[ Dom ]
+Desde
+(campo)
+Hasta
+(campo)
+Un turno cada
+[ 20 minutos ]
+[ 30 minutos ]
+[ 1 hora ]
+Se puede pedir hasta
+[ El mismo día ]
+[ Un día antes ]
+[ Dos días antes ]
+[ Guardar los horarios ]
+Cerrar un día
+¿Qué día?
+(campo: fecha)
+Por un feriado, un viaje o lo que sea.
+[ Cerrar ese día ]
+
+(en un día sin turnos)
+No hay turnos para ese día.
+
+(al tocar «Vino»)
+Vino
+
+(al tocar «No vino»)
+No vino
+
+(al tocar «No puedo»)
+¿Por qué?
+[ Ese día cierro ]
+[ Ese horario ya está ]
+[ Otro motivo ]
+
+(al elegir el motivo)
+Dijiste que no
+
+(al tocar «Guardar los horarios»)
+✓ Guardado. Ya se pueden pedir turnos.
+
+(al tocar «Cerrar ese día»)
+✓ Ese día no se pueden pedir turnos. A quien ya tenía uno le avisamos.
+```
+
+### Cómo me fue
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-comomefue)
+
+**Para qué:** mirar el propio trabajo con números que no señalan a nadie.
+
+**Cómo se comporta:**
+
+- Lo ve solo el titular. No compara con otros comercios.
+- Lo que buscaron y no hay se muestra desde 5 personas.
+- Se puede bajar en un archivo.
+
+**Aceptación:**
+
+- Ninguna cifra permite saber quién abrió la ficha ni quién encargó.
+- «Terminaron bien» coincide con los encargos terminados de la pestaña Encargos.
+- Estas cifras no cambian el lugar del comercio en ninguna lista.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Cómo me fue
+Panadería de ejemplo. Lo ves solo vos.
+[ 30 días ]
+[ 3 meses ]
+Qué pasó
+Abrieron tu ficha | 84 veces
+Encargos que llegaron | 14
+Los aceptaste | 12
+Terminaron bien | 11
+Dijiste que no | 2
+Son cantidades. Nunca vas a ver quién fue.
+Lo que más te encargaron
+Pan casero | 6 encargos
+Semitas | 4 encargos
+Budín de naranja | 2 encargos
+Por qué dijiste que no
+No llegaba para ese día | 2 veces
+Si pasa seguido, podés pedir más días de anticipación.
+[ Cambiar mis ofertas ] → Mi comercio, ofertas
+Salió como decía
+11 de 12 en los últimos 12 meses.
+Una persona dijo que no estuvo el día acordado.
+Lo que buscaron y no hay
+Pan sin TACC, en Centro.
+Lo buscaron al menos 5 personas este mes. Si no llega a 5, no se muestra.
+[ Ofrecerlo ] → Qué querés ofrecer
+[ Bajar mis números ]
+Para qué sirve
+Para mirar tu propio trabajo. No te comparamos con otros comercios ni cambia tu lugar en ninguna lista.
+
+(al tocar «Bajar mis números»)
+✓ Se descargó el archivo.
+
+(sin encargos todavía)
+[ Mi comercio ] → Mi comercio
+Cómo me fue
+Panadería de ejemplo. Lo ves solo vos.
+[ 30 días ]
+[ 3 meses ]
+Todavía no hay nada para mostrar
+Aparece cuando llega tu primer encargo.
+[ Armar mi vidriera ] → Armar mi vidriera
+Para qué sirve
+Para mirar tu propio trabajo. No te comparamos con otros comercios ni cambia tu lugar en ninguna lista.
+```
+
+### Ponerme en regla
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-enregla)
+
+**Para qué:** saber qué le pueden pedir a uno y en qué oficina.
+
+**Cómo se comporta:**
+
+- La lista cambia según lo que hace la persona.
+- Lo marcado queda en el teléfono y no se manda.
+- Es una guía. Dice que manda lo que indique cada oficina.
+
+**Aceptación:**
+
+- No aparece un costo, un plazo ni una dirección sin fuente y fecha.
+- No tener los papeles cargados no impide publicar un comercio o un oficio. Un alojamiento, sí.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Ponerme en regla
+Qué te pueden pedir, y quién.
+¿Qué hacés?
+( ) Tengo un local con comida
+( ) Hago comida en casa
+( ) Tengo un local sin comida
+( ) Trabajo por mi cuenta en un oficio
+( ) Hospedo gente
+Elegí una opción y armamos la lista.
+Antes de ir
+- Preguntá qué papeles llevar y cuánto sale.
+- Pedí un comprobante de lo que presentes.
+- Si no te contestan, avisanos: puede contar como pedido sin respuesta.
+Los costos, plazos y direcciones se publican cuando los comprobamos, con su fuente.
+¿Hace falta para publicar?
+Comercio u oficio | no, se ve «sin dato»
+Alojamiento | sí, antes de publicar
+[ Cargar mi habilitación ] → Mi comercio, ficha
+Es una guía, no un asesoramiento. Manda lo que te diga cada oficina.
+
+(al elegir una opción; las listas están en la tabla)
+Tu lista
+Tenés 0 de 3.
+[ ] Inscribirte para facturar · ARCA y Rentas de la provincia · Casi siempre
+[ ] Habilitar el local · La municipalidad de tu departamento · Si atendés en un lugar
+[ ] Carnet de manipulación de alimentos · La municipalidad o Salud Pública · Si tocás comida
+Lo que marques queda en este teléfono. No lo ve nadie.
+```
+
+Qué lista arma cada opción:
+
+| Qué hace | Qué le pueden pedir, quién y cuándo |
+|---|---|
+| Tengo un local con comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida. |
+| Hago comida en casa | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Registrar el lugar y el producto: Salud Pública de la provincia. Si vendés comida envasada. |
+| Tengo un local sin comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar. |
+| Trabajo por mi cuenta en un oficio | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Matrícula del oficio: El ente o colegio de tu trabajo. Gas, electricidad y otros. |
+| Hospedo gente | Inscribirte en Turismo: Ministerio de Turismo y Cultura. Antes de ofrecer alojamiento.<br>Habilitar el alojamiento: Turismo y la municipalidad. Antes de ofrecer alojamiento.<br>Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre. |
+
+### Comprarle a otro del lugar
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-entrecomercios)
+
+**Para qué:** comprarle por cantidad a otro del lugar o publicar qué se necesita.
+
+**Cómo se comporta:**
+
+- Las ofertas por cantidad dicen desde cuánto se vende y dónde se hace.
+- Un pedido publicado dura 30 días y lleva el nombre del comercio.
+- Quien pide elige y no tiene que explicar por qué.
+
+**Aceptación:**
+
+- El orden es alfabético, no por precio.
+- El teléfono se ve recién cuando una parte acepta.
+- La plataforma no cobra comisión ni recibe pagos.
+
+**Textos, en orden:**
+
+```text
+[ Mi comercio ] → Mi comercio
+Comprarle a otro del lugar
+Para comercios y organizaciones que compran por cantidad.
+[ Quién vende ]
+[ Lo que necesito ]
+¿Qué necesitás?
+(campo)
+3 ofertas por cantidad en Capital
+Aceite de oliva · Cooperativa de ejemplo · Concepción
+Desde 20 litros · $ 7.600 por litro
+Hecho en Capital
+[ Pedir precio ]
+Dulce de membrillo · Dulces caseros de ejemplo · Concepción
+Desde 12 frascos · $ 3.700 por frasco
+Hecho en Capital
+[ Pedir precio ]
+Tomate · Verdulería de ejemplo · Centro
+Desde 5 cajones · precio a consultar
+No dice dónde se hace
+[ Pedir precio ]
+En orden alfabético.
+Cómo se cierra
+El precio | lo pone quien vende
+Se paga | entre ustedes
+El teléfono | se ve al aceptar
+La plataforma no cobra comisión.
+
+(si falta algo o hay un error, uno por vez)
+Decí cuánto, con un número.
+
+(al tocar «Pedir precio»)
+✓ Pedido. Te contesta en «Mis pedidos».
+
+(si nadie lo ofrece)
+0 ofertas por cantidad en Capital
+Nadie lo ofrece por cantidad.
+[ Publicar que lo necesito ]
+
+(al tocar «Publicar que lo necesito»)
+Decí qué necesitás
+¿Qué?
+Ej.: harina integral.
+¿Cuánto?
+(campo)
+Ej.: 50 kilos.
+¿Cada cuánto?
+[ Una vez ]
+[ Todas las semanas ]
+[ Todos los meses ]
+¿De dónde?
+[ De acá, si hay ]
+[ De San Juan ]
+[ Me da igual ]
+[ Publicarlo ]
+Se ve el nombre de tu comercio. Dura 30 días.
+
+(al publicarlo)
+[ Mi comercio ] → Mi comercio
+Comprarle a otro del lugar
+Para comercios y organizaciones que compran por cantidad.
+[ Quién vende ]
+[ Lo que necesito ]
+✓ Publicado por 30 días.
+{qué}, {cuánto}. {cada cuánto}.
+Quien lo tenga te pasa su precio. Vos elegís y no tenés que explicar.
+[ Pedir otra cosa ]
+[ Volver a mi comercio ] → Mi comercio
+Cómo se cierra
+El precio | lo pone quien vende
+Se paga | entre ustedes
+El teléfono | se ve al aceptar
+La plataforma no cobra comisión.
+```
+
 ## 3. Qué falta antes de programarlas
 
 - Guardar el teléfono del comercio y mostrarlo solo con el pedido aceptado: ver `FICHAS_PANTALLAS_MERCADO.md` §1 y §3.
 - D-AR-12: hoy el servidor acepta comercios solo en Capital, Caucete e Iglesia. El dibujo sirve para los 19 departamentos.
 - **Un cambio respecto de hoy.** El servidor deja leer los mensajes apenas alguien reclama un comercio, antes de comprobarlo. Así lo ratificó la DH el 7-nov-2026 (#427). Esta ficha pide esperar a que se confirme, para que nadie lea mensajes ajenos con un reclamo falso.
 - Las rutas del servidor para contestar encargos y presupuestos, para la lista de comercios de una persona, para el toldo, la frase y los productos elegidos, y para decir cómo está hoy cada oferta.
+- Las rutas del servidor para la agenda de turnos, para contestar un problema, para las cifras propias y para la compra por cantidad entre comercios. Hoy no existen.
+- Comprobar, con fuente y fecha, qué pide cada oficina, cuánto sale y dónde queda. Hasta entonces «Ponerme en regla» nombra el trámite y la oficina, sin costos, plazos ni direcciones.
+- Definir quién comprueba una matrícula y el «Sin TACC».
 - Que el servidor no guarde el número de CUIT ni el de expediente en sus registros.
 - Guardar fotos y sacarles la ubicación (D-MK-7). Hasta entonces no aparece el botón de la foto.
