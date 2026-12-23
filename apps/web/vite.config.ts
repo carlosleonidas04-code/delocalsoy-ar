@@ -26,6 +26,14 @@ export default defineConfig(({ mode }) => {
     // producto queda sin código de src/lab/ y #lab redirige a lab.html desde
     // App.tsx.
     build: {
+      // WP-2.2: las pantallas diferidas van sin <link rel="modulepreload">.
+      // El motor de Safari guarda un modulepreload fallido y lo reutiliza aun
+      // después de recargar: «Reintentar» no recuperaba la pantalla
+      // (auditoría del #1128). Los del HTML de entrada siguen como estaban.
+      modulePreload: {
+        resolveDependencies: (_archivo, dependencias, { hostType }) =>
+          hostType === 'js' ? [] : dependencias,
+      },
       // WP-2.8b (Ola 2, corrección 3 de la séptima ronda): las tipografías
       // (.woff/.woff2) nunca se incrustan en base64 dentro del CSS de la
       // primera carga — Vite llegó a meter 20 subconjuntos (cirílico y

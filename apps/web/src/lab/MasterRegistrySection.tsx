@@ -19,7 +19,7 @@ import type {
   HealthState,
   TerritoriosState,
   Territorio,
-} from '../App';
+} from '../lib/territorioTypes';
 
 export interface MasterRegistrySectionProps {
   health: HealthState;
