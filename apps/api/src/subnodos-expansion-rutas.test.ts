@@ -52,6 +52,9 @@ import { CONTEOS_ESPERADOS } from './conteos-esperados.js';
 // compartida de La Chimbera III; y 2 sin ficha: Padre Federico Maggio y
 // Tehul). Recupero verificado: San Isidro Labrador - Sector Sur (ficha 5531,
 // San Martín). Los 6 nodos no tenían barrios previos.
+// WP-1.6 (D-LR-2, DH 19/12/2026): los puntos de las tandas pasaron a la base
+// (seed-subnodos-puntos-geosanjuan.sql), con la ficha en external_id. Donde
+// arriba dice «lat/lng NULL en DB» se describe la carga original.
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
@@ -133,7 +136,21 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
         }
       }
     }
-    expect(conPunto, 'los centroides del PR #1016 deben estar cargados').toBeGreaterThanOrEqual(40);
+    // 64 distritos o más del PR #1016 y los barrios de GEOSanJuan del WP-1.6
+    expect(conPunto, 'faltan puntos en la base').toBeGreaterThanOrEqual(1000);
+  });
+
+  it('WP-1.6: 1.146 barrios con el punto y la ficha de GEOSanJuan; fuera del Gran San Juan la zona queda sin clasificar (D-LR-4)', async () => {
+    const barrios = await prisma.subnodos.findMany({ where: { type: 'barrio' } });
+    const conPunto = barrios.filter((b: any) => b.lat !== null);
+    expect(conPunto.length).toBe(1146);
+    for (const b of conPunto) {
+      expect(b.external_source, b.key).toBe('geosanjuan');
+      expect(b.external_id, b.key).toBeTruthy();
+      expect(b.boundary_status, b.key).toBe('provisional');
+    }
+    const afuera = ['calingasta', 'caucete', 'iglesia', 'jachal', 'valle_fertil'];
+    for (const b of barrios.filter((x: any) => afuera.includes(x.nodo_key))) expect(b.zone, b.key).not.toBe('gran_san_juan');
   });
 
   it('veredicto DH: Tierra Adentro es distrito de 9 de Julio con asiento cruzado BAHRA 70007A05', async () => {

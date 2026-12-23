@@ -156,7 +156,8 @@ router.get('/:key/reportes', async (req: Request, res: Response) => {
 // épica #167): distritos → parajes → subparajes + localidades INDEC. Lectura
 // pública con filtros ?type= (district|paraje|subparaje|locality) y
 // ?parent=<key>|none (none = hijos directos del nodo, p.ej. alta cordillera).
-// lat/lng solo cuando hay punto público (BAHRA/Georef) — null es honesto (R15).
+// lat/lng solo cuando hay punto público con su fuente (BAHRA, Georef o, en los
+// barrios, GEOSanJuan: D-LR-2) — null es honesto (R15).
 router.get('/:key/subnodos', async (req: Request, res: Response) => {
   try {
     const nodo = await nodoPorKey(req.params.key);

@@ -192,7 +192,14 @@ export async function recomputeRagIndexForNode(nodoKey: string): Promise<RagReco
       subnodo_key: s.key,
       texto: s.label + ' — ' + tipo + ' del nodo ' + nodoKey + registro + '.',
       fuentes: [
-        { fuente: s.external_id && origen ? origen + ' ' + s.external_id : 'Vocabulario territorial VIG-001' },
+        {
+          fuente:
+            s.external_id && origen
+              ? origen + ' ' + s.external_id
+              : s.external_id && s.external_source === 'geosanjuan'
+                ? 'GEOSanJuan, ficha «' + s.external_id + '»'
+                : 'Vocabulario territorial VIG-001',
+        },
       ],
     });
   }

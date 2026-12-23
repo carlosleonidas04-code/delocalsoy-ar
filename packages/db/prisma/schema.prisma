@@ -394,8 +394,8 @@ model subnodos {
   zone             String?  @map("zone") // SubnodoZoneSchema — null = sin clasificación aún
   lat              Float?
   lng              Float?
-  external_id      String?  @map("external_id") // BAHRA cod_ase | Georef id
-  external_source  String?  @map("external_source") // bahra | georef
+  external_id      String?  @map("external_id") // BAHRA cod_ase | Georef id | título de la ficha GEOSanJuan (D-LR-2)
+  external_source  String?  @map("external_source") // bahra | georef | wikipedia_es | geosanjuan
   created_at       DateTime @default(now()) @map("created_at")
   updated_at       DateTime @updatedAt @map("updated_at")
 

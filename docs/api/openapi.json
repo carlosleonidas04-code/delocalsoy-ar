@@ -4656,7 +4656,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data, count}; lat/lng solo con punto público (BAHRA cod_ase | Georef id)"
+            "description": "OK — envelope {success, data, count}; lat/lng solo con punto público y su fuente en external_source (bahra | georef | wikipedia_es | geosanjuan); null = sin punto"
           },
           "400": {
             "description": "Filtros inválidos (type/parent)"
