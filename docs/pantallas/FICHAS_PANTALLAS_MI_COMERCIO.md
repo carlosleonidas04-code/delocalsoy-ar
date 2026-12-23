@@ -282,10 +282,11 @@ Si ya está cargado, buscalo y reclamalo. Si no está, sumalo.
 - Al aceptar, el encargo pasa a «En marcha». Cuando se retira, a «Terminados».
 - Un oficio contesta con un precio o con «Tengo que verlo antes».
 - Quien retira se presenta con el número de encargo.
+- Al aceptar, quien encargó ve el teléfono del comercio. La pantalla se lo dice al comercio.
 
 **Aceptación:**
 
-- El comercio no ve el nombre, el alias ni el teléfono de quien encargó.
+- La plataforma no le muestra al comercio el nombre, el alias ni el teléfono de quien encargó.
 - No hay ningún campo para escribirle a quien encargó.
 
 **Textos, en orden:**
@@ -312,7 +313,7 @@ Sin contestar
 [ Aceptar ]
 [ No puedo ]
 Qué ves y qué no
-Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo al retirar.
+Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha, hasta que el encargo termina.
 
 (si falta algo o hay un error, uno por vez)
 Poné un precio, o que tenés que verlo antes.
@@ -322,6 +323,7 @@ Para hoy | 12 dic
 3 × Pan casero
 Encargo 112 · se lo llevás
 Aceptado
+Quien encargó ya ve tu teléfono. Te va a llamar para decirte adónde llevarlo.
 [ Ya está listo ]
 
 (al tocar «Ya está listo»)
@@ -360,10 +362,10 @@ Vale hasta
 [ Mandar el presupuesto ]
 [ No puedo hacerlo ]
 Qué ves y qué no
-Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo al retirar.
+Ves qué piden y para cuándo. No ves el nombre ni el teléfono: quien encarga se presenta con el número de encargo. Cuando aceptás, esa persona ve el teléfono que cargaste en tu ficha, hasta que el encargo termina.
 
 (al mandar el presupuesto)
-✓ Enviado. Te avisamos acá si lo acepta.
+✓ Enviado. Si lo acepta, te avisamos acá y esa persona ve tu teléfono.
 
 (al tocar «No puedo hacerlo»)
 Le avisamos que no podés.
@@ -711,11 +713,14 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 - Los cambios se ven enseguida y quedan en el historial con el motivo.
 - Un dato nuevo de habilitación no reemplaza al anterior hasta comprobarlo.
+- Para recibir encargos, hacer envíos o pasar presupuestos hace falta cargar un teléfono. No sale en la ficha.
 - Dejar de ser titular pide confirmación. El comercio sigue publicado.
 
 **Aceptación:**
 
 - Lo que cuenta el comercio nunca se muestra como comprobado.
+- El teléfono no aparece en la ficha pública, en el historial, en los sellos ni en los datos abiertos.
+- Al dejar de ser titular, el teléfono se borra.
 - Al dejar de ser titular, se pierde el acceso a mensajes y encargos en el momento.
 
 **Textos, en orden:**
@@ -733,6 +738,9 @@ Venta
 [ ] Hago envíos
 [ ] Recibo encargos
 [ ] Atiendo con turno
+Teléfono para encargos
+No sale en la ficha. Lo ve solo quien tiene un pedido aceptado con vos, hasta que termina.
+(campo)
 Formas de pago
 [ ] Efectivo
 [ ] QR
@@ -764,6 +772,7 @@ Municipal. Fuente: [fuente] · al 2 dic 2026
 Contá qué cambiaste, con al menos 10 letras.
 Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 Para comprobarla hacen falta los cuatro datos.
+Para recibir encargos o hacer envíos, cargá un teléfono.
 
 (al guardar)
 ✓ Guardado. Ya lo ven los vecinos.
@@ -784,7 +793,7 @@ Fecha
 [ Cancelar ]
 
 (al tocar «Dejar de ser titular»)
-¿Dejás de ser titular? No vas a poder leer los mensajes ni cambiar la ficha. El comercio sigue publicado.
+¿Dejás de ser titular? No vas a poder leer los mensajes ni cambiar la ficha. Tu teléfono se borra. El comercio sigue publicado.
 [ Sí, dejar de ser titular ]
 [ Volver ]
 
@@ -838,7 +847,7 @@ Los cambios no se borran. Nunca decimos quién hizo cada uno.
 
 ## 3. Qué falta antes de programarlas
 
-- Cómo se hablan el comercio y quien encargó cuando hay que llevar algo o hacer un trabajo: está sin decidir, ver `FICHAS_PANTALLAS_MERCADO.md` §3.
+- Guardar el teléfono del comercio y mostrarlo solo con el pedido aceptado: ver `FICHAS_PANTALLAS_MERCADO.md` §1 y §3.
 - D-AR-12: hoy el servidor acepta comercios solo en Capital, Caucete e Iglesia. El dibujo sirve para los 19 departamentos.
 - **Un cambio respecto de hoy.** El servidor deja leer los mensajes apenas alguien reclama un comercio, antes de comprobarlo. Así lo ratificó la DH el 7-nov-2026 (#427). Esta ficha pide esperar a que se confirme, para que nadie lea mensajes ajenos con un reclamo falso.
 - Las rutas del servidor para contestar encargos y presupuestos, para la lista de comercios de una persona, para el toldo, la frase y los productos elegidos, y para decir cómo está hoy cada oferta.

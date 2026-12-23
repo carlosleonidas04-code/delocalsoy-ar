@@ -13,7 +13,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - El orden es alfabético. En los pedidos de instituciones y en las compras entre varios, primero va lo que vence antes. Nadie sube por pagar, por tener el sello ni por armar su vidriera.
 - El precio lo pone el comercio o quien produce. La plataforma no lo sugiere ni lo compara.
 - Cada dato dice de quién viene: «Comprobado», con fuente y fecha; «Lo dice el comercio»; o «Sin dato».
-- Quien compra no aparece ante el comercio: ni nombre, ni alias, ni correo, ni teléfono. En una compra entre varios la organización ve el alias.
+- La plataforma no le muestra al comercio quién compra: ni nombre, ni alias, ni correo, ni teléfono. En una compra entre varios la organización ve el alias.
+- **Decisión de la DH del 23-dic-2026: con el pedido aceptado se ve el teléfono de quien ofrece.** Lo cargan el comercio, el oficio y quien ofrece algo por horas. Lo ve solo quien tiene el pedido aceptado, y deja de verse cuando termina o se cancela. La plataforma no muestra nunca el teléfono de quien pide. Si llama, su número lo va a ver quien atiende, y la pantalla se lo dice antes. Responde lo que `../nodes/capital/MARKET-CAP-DISENO-MK0.md` dejó para MK-4, el contacto directo con consentimiento. No cambia ADR-041: el teléfono no es público.
 - El comercio contesta un encargo con respuestas cerradas. Los mensajes van en un solo sentido, del vecino al comercio. No hay chat.
 - Las cantidades que cuentan personas se muestran desde 5.
 - Los rubros son los 11 de la doctrina del mercado. Los 15 de barrio van adentro de esos 11.
@@ -554,7 +555,7 @@ Contá qué hace falta. Si alguien del lugar lo hace, lo puede ofrecer.
 
 - El pedido lleva qué se necesita, para cuándo y en qué zona. No pide dirección ni teléfono.
 - La respuesta llega a «Mi encargo» con el precio y hasta cuándo vale.
-- El pedido no lleva la dirección. Cómo la da después de aceptar el presupuesto está sin decidir (sección 3).
+- El pedido no lleva la dirección. Se da por teléfono, después de aceptar el presupuesto.
 
 **Aceptación:**
 
@@ -586,7 +587,7 @@ No escribas tu dirección ni tu teléfono.
 [ Centro ]
 [ Trinidad ]
 [ Pedir presupuesto ]
-Hace falta una cuenta. No ve tu nombre ni tu correo.
+Hace falta una cuenta. No ve tu nombre ni tu correo. Si aceptás su presupuesto, vas a ver su teléfono para darle la dirección.
 Antes de empezar
 - Pedí el presupuesto por escrito.
 - Arreglen el día, el precio y quién compra los materiales.
@@ -615,6 +616,7 @@ Cuando conteste, lo vas a ver en tus encargos.
 - Se guarda en el teléfono y sirve sin cuenta y sin conexión.
 - Cada comercio tiene su suma y su encargo. No hay un total general.
 - Mandar un encargo pide cuenta. Si el comercio no recibe encargos, la lista sirve para llevarla.
+- Con «Que me lo lleven», la dirección se da por teléfono cuando el comercio acepta. No se escribe en el encargo.
 - Lo que ya no se ofrece queda marcado y no suma.
 
 **Aceptación:**
@@ -668,6 +670,9 @@ Pan casero | $ 2.800
 Suma | $ 4.300
 1
 
+(al elegir «Que me lo lleven»)
+Cuando el comercio acepte, vas a ver su teléfono para decirle adónde.
+
 (al tocar «Mostrar la lista en grande»)
 Verdulería de ejemplo
 1 × Cajón de tomate
@@ -692,12 +697,14 @@ Tu lista está vacía.
 - El comercio contesta con respuestas cerradas: acepta, no puede y por qué, o está listo. No hay chat.
 - Hasta que el comercio acepta, no está reservado. Se puede cancelar hasta que esté listo.
 - Un oficio contesta con un precio, si incluye materiales y hasta cuándo vale.
+- Con el encargo o el presupuesto aceptado se ve el teléfono de quien lo hace. «Llamar» abre la llamada del celular.
 - La plataforma no cobra, no guarda el pago y no decide quién tiene razón si hay un problema.
 
 **Aceptación:**
 
 - Solo lo ven quien encargó y el comercio.
 - Cancelar pide confirmación y le avisa al comercio.
+- El teléfono no llega al navegador antes de que acepten ni después de que termina o se cancela.
 - El paso actual se entiende sin el color: lleva signo y palabra.
 
 **Textos, en orden:**
@@ -739,6 +746,17 @@ Aceptado
 Lo tiene para el sábado, desde las 9.
 - ✓ Aceptado por el comercio · Listo · 14 dic
 - ● Listo para retirar · Ahora
+Para arreglar la entrega
+Teléfono de la panadería | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+
+(al tocar «Llamar»)
+Se abre la llamada en tu teléfono.
+
+(al tocar «Copiar»)
+✓ Número copiado.
 
 (cuando está listo)
 Listo para retirar
@@ -746,6 +764,11 @@ Ya podés pasar a buscarlo.
 - ✓ Aceptado por el comercio · Listo · 14 dic
 - ✓ Listo para retirar · Listo · sábado
 - ● Retirado · Ahora
+Para arreglar la entrega
+Teléfono de la panadería | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
 [ Ya lo retiré ]
 [ Hubo un problema ]
 
@@ -761,7 +784,7 @@ Tu encargo no aparece en ningún lado público.
 Con un problema
 Lamentamos que no haya salido bien.
 Qué podés hacer
-- Hablalo primero en el local.
+- Hablalo primero con el comercio, en el local o por teléfono.
 - Si no se arregla, hay lugares donde reclamar.
 La plataforma no decide quién tiene razón. Guardá el ticket.
 [ Dónde reclamar ] → Cómo funciona el mercado
@@ -789,7 +812,7 @@ El presupuesto
 Poner dos enchufes | $ 18.000
 Incluye | materiales
 Vale hasta | 30 dic
-El precio lo puso quien hace el trabajo.
+El precio lo puso quien hace el trabajo. Si aceptás, vas a ver su teléfono para arreglar el día y la dirección.
 [ Aceptar el presupuesto ]
 [ No, gracias ]
 
@@ -798,11 +821,17 @@ El precio lo puso quien hace el trabajo.
 Mi encargo
 Electricista de ejemplo
 Aceptaste el presupuesto
-Lo que sigue lo arreglan entre ustedes: el día y la dirección.
+Llamá para arreglar el día y la dirección.
 Cómo va
 - ✓ Pediste el presupuesto · Listo · 14 dic
 - ✓ Lo aceptaste · Listo
 - ● Trabajo hecho · Ahora
+Para arreglar el día y la dirección
+Teléfono del electricista | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ El trabajo ya está hecho ]
 
 (al tocar «No, gracias»)
 [ Mi lista ] → Mi lista
@@ -814,6 +843,20 @@ Cómo va
 - ✓ Pediste el presupuesto · Listo · 14 dic
 - ○ Lo aceptaste · No sigue
 - ○ Trabajo hecho · No sigue
+Tu encargo no aparece en ningún lado público.
+[ Volver al mercado ] → Mercado
+
+(al tocar «El trabajo ya está hecho»)
+[ Mi lista ] → Mi lista
+Mi encargo
+Electricista de ejemplo
+Terminado
+Dijiste que el trabajo está hecho.
+Cómo va
+- ✓ Pediste el presupuesto · Listo · 14 dic
+- ✓ Lo aceptaste · Listo
+- ✓ Trabajo hecho · Listo
+✓ Listo. Gracias por comprar cerca.
 Tu encargo no aparece en ningún lado público.
 [ Volver al mercado ] → Mercado
 ```
@@ -863,6 +906,9 @@ Cambiar por horas
 Vale | una hora por una hora
 Se paga | con horas, nunca con plata
 Queda firme | cuando aceptan las dos partes
+Cómo se ponen en contacto
+Cuando aceptan tu pedido, ves el teléfono de quien lo hace o lo lleva. Cuando termina, deja de mostrarse.
+El tuyo no lo damos: lo ve solo si llamás.
 Lo que no hacemos
 - Cobrar, ni guardar tarjetas.
 - Pedir comisión.
@@ -1163,7 +1209,7 @@ Primero el que vence antes. Cuando una institución no contesta, lo decimos.
 
 **Cómo se comporta:**
 
-- Para ofrecerse hace falta un comercio o un oficio con titular confirmado.
+- Para ofrecerse hace falta un comercio o un oficio con titular confirmado y un teléfono cargado. La institución ve ese teléfono solo si lo elige.
 - La propuesta la lee la institución. No se publica.
 - Quien elige es una persona de la institución y escribe por qué.
 - La plataforma no firma contratos ni reemplaza las reglas de compra pública.
@@ -1191,7 +1237,7 @@ La lee la institución. No escribas teléfonos ni direcciones.
 (campo: «Qué ofrecés, cuánto, a qué precio y desde cuándo»)
 [ ] Lo hago junto con otros comercios u oficios
 [ Enviar mi propuesta ]
-Hace falta tener un comercio o un oficio en la plataforma.
+Hace falta tener un comercio o un oficio en la plataforma, con un teléfono cargado. La institución lo ve solo si te elige.
 [ Ir a Mi comercio ] → Mi comercio
 Cómo se elige
 - Elige una persona de la institución, no la plataforma.
@@ -1211,7 +1257,7 @@ La institución elige después del 18 dic. Vas a ver qué decidió y por qué.
 Ya eligió
 Te eligieron
 Motivo: puede entregar todos los días y está a tres cuadras.
-Lo que sigue lo arreglan entre ustedes. La plataforma no cobra ni firma contratos.
+La institución ya ve el teléfono de tu comercio y te va a llamar. La plataforma no cobra ni firma contratos.
 
 (si eligieron otra)
 Ya eligió
@@ -1237,6 +1283,7 @@ El plazo venció hace 9 días y la institución no contestó. Queda a la vista h
 - Recién publicado no tiene propuestas y dice «Nadie ofreció todavía», como en la lista de pedidos.
 - Las propuestas van por orden de llegada, sin puntaje ni comparación de precios.
 - Elegir y cancelar piden un motivo de 10 letras como mínimo.
+- Al elegir, la institución ve el teléfono de ese comercio y de ningún otro. Deja de verlo cuando marca el pedido como cumplido.
 
 **Aceptación:**
 
@@ -1287,6 +1334,11 @@ Lo lee cualquiera. Mínimo 10 letras.
 Pan para la merienda
 Escuela de ejemplo
 Ya eligieron
+Para arreglar la entrega
+Panadería de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ven porque eligieron esa propuesta. Cuando el pedido se cumple, deja de mostrarse.
 Cuando reciban todo, márquenlo como cumplido.
 [ Marcar como cumplido ]
 
@@ -1319,6 +1371,7 @@ Lo leen quienes se ofrecieron. Mínimo 10 letras.
 
 - Una hora vale una hora. No hay equivalencia con plata en ningún lado.
 - Las horas se descuentan cuando la otra parte acepta.
+- Cuando aceptan, se ve el teléfono de quien ofrece. Al tocar «Ya se hizo», deja de mostrarse.
 - «Completo» lo decide quien ofrece, y esa fila no se puede tocar.
 
 **Aceptación:**
@@ -1352,7 +1405,7 @@ Horas
 [ Una más ]
 Te quedarían 4 horas.
 [ Pedir el cambio ]
-Se descuenta cuando la otra parte acepta.
+Se descuenta cuando la otra parte acepta. Ahí vas a ver su teléfono para arreglar el día.
 
 (al tocar «Pedir el cambio»)
 [ Mercado ] → Mercado
@@ -1361,6 +1414,24 @@ Arreglo de ropa · 2 horas
 Falta que acepte la otra parte.
 Hasta entonces no se descuenta nada. Lo ves en «Mis horas».
 [ Cancelar el pedido ]
+[ Ir a mis horas ] → Mis horas
+
+(cuando la otra parte acepta)
+[ Mercado ] → Mercado
+Te aceptaron
+Arreglo de ropa · 2 horas
+Para arreglar el día
+Taller de costura de ejemplo | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque aceptaron tu pedido. Cuando se hace, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+[ Ya se hizo ]
+[ Ir a mis horas ] → Mis horas
+
+(al tocar «Ya se hizo»)
+[ Mercado ] → Mercado
+✓ Listo. Gracias por contarlo.
+El teléfono ya no se muestra.
 [ Ir a mis horas ] → Mis horas
 
 (si pide más horas de las que tiene)
@@ -1495,7 +1566,7 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 
 ## 3. Qué falta antes de programarlas
 
-- **Cómo se hablan después de aceptar.** Cuando se acepta un encargo con envío, un presupuesto, un cambio por horas o una propuesta a una institución, las dos partes tienen que arreglar el día y el lugar, y la plataforma no muestra teléfonos ni direcciones. Lo decide la DH. Hasta entonces no se programan «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
+- **El teléfono de quien ofrece.** Hoy el servidor no lo guarda. Falta un lugar donde guardarlo fuera de la ficha pública, una ruta que lo entregue solo a quien tiene el pedido aceptado, y borrarlo cuando la persona deja de ser titular o borra la cuenta. Hasta entonces no se programan «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
 - Las rutas del servidor para encargos, presupuestos y sus respuestas. Hoy no existen: solo hay mensajes del vecino al comercio.
 - Que las compras entre varios y los pedidos de instituciones sirvan en los 19 departamentos. Las rutas existen (`/api/mercado/ciclos`, `/api/mercado/anclas`) y aceptan solo Capital, Caucete e Iglesia. En las compras falta, además, que el vecino pueda anotarse: hoy el pedido lo declara quien produce.
 - Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.

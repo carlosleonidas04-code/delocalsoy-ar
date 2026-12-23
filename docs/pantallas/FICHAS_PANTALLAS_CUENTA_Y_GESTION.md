@@ -92,6 +92,7 @@ Al menos 8 letras, números o signos.
 - Tu correo, para que puedas entrar y recuperar la contraseña. No se muestra.
 - Tu contraseña, de una forma que nadie puede leer.
 - La zona que declares, si querés. Nunca tu domicilio.
+- Un teléfono, solo si ofrecés algo y lo cargás. Lo ve solo quien tiene un pedido aceptado.
 Podés descargar tus datos, corregirlos o borrar la cuenta cuando quieras, desde Mi cuenta.
 
 (al tocar «Entrar como visitante»)
@@ -341,6 +342,7 @@ Escribí tu contraseña para confirmar que sos vos.
 **Aceptación:**
 
 - Después de borrar, no se puede entrar con ese correo y el correo ya no está en la base.
+- El teléfono que cargó para ofrecer algo tampoco queda en la base.
 - Un reporte de esa persona se sigue leyendo y no dice de quién es.
 - Una propuesta que tenía su apoyo muestra uno menos, con la regla del mínimo de 5.
 
@@ -353,6 +355,7 @@ Es tu derecho (Ley 25.326). Se borra en el momento y no se puede deshacer.
 Qué se borra
 - Tu correo, tu contraseña y tu nombre visible.
 - La zona que declaraste.
+- El teléfono que cargaste, si ofrecías algo.
 - Lo que seguís y tus borradores.
 - Tu apoyo a propuestas: dejás de contar.
 Qué queda, sin tu nombre

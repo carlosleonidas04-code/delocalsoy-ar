@@ -12,6 +12,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - No se preguntan diagnósticos, medicación ni datos de salud, y se dice antes de cada campo.
 - Lo que pide una persona lo ve solo ella. Suma en los totales del lugar, desde 5 personas.
 - Los apoyos los ofrecen organizaciones, no personas sueltas.
+- **Decisión de la DH del 23-dic-2026: con el pedido aceptado se ve el teléfono de quien ofrece.** Lo cargan la organización que da apoyo y quien ofrece algo por horas. Lo ve solo quien tiene el pedido aceptado, y deja de verse cuando termina o se cancela. La plataforma no muestra nunca el teléfono de quien pide. Si llama, su número lo va a ver quien atiende, y la pantalla se lo dice antes.
 - Una hora vale una hora, sea de lo que sea. No se cambia por plata, no paga interés y se pueden juntar hasta 200.
 - No se elige a nadie por puntaje y no hay comentarios públicos.
 
@@ -153,6 +154,7 @@ Empieza cuando la organización también acepta.
 - Empieza cuando aceptan las dos partes. La persona puede terminarlo cuando quiera, sin dar motivos.
 - Al mes pide una revisión. Sin esa revisión, las horas de quien acompaña no se suman.
 - Lo que se cuenta lo lee la organización y no se publica.
+- Con el apoyo activo se ve el teléfono de la organización. Cuando termina, deja de mostrarse.
 
 **Aceptación:**
 
@@ -191,6 +193,11 @@ Las dos partes aceptaron el 10 dic.
 - ✓ La organización acepta · Listo
 - ✓ Empieza el apoyo · Listo
 - ● Se revisa al mes · Ahora
+Para organizarse
+Teléfono de la organización | 264 [número]
+[ Llamar ]
+[ Copiar ]
+Lo ves porque la organización aceptó. Cuando termina el apoyo, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
 8 horas de apoyo este mes.
 Se anotan en «Mis horas» de quien te acompaña.
 [ Contar cómo me fue ]
@@ -211,8 +218,15 @@ Lo lee la organización. No se publica.
 [ Enviar y terminar ]
 
 (al tocar «Terminar el apoyo»)
+[ Cuidados ] → Cuidados
+Mi pedido de apoyo
+Compras y trámites · Organización de ejemplo
 Terminado
 Lo terminaste. No queda a la vista de nadie.
+Cómo va
+- ✓ Lo pediste · Listo
+- ✓ La organización acepta · Listo
+- ✓ Empieza el apoyo · Listo
 - ✓ Se revisa al mes · Listo
 [ Volver a Cuidados ] → Cuidados
 
@@ -236,6 +250,7 @@ Podés pedírselo a otra organización.
 
 - El alias de quien pide se ve recién al aceptar.
 - «No podemos» lleva un motivo elegido de una lista.
+- Para recibir pedidos, la organización carga un teléfono. Lo ve solo la persona a la que le aceptó el pedido.
 - El estado de hoy se ve enseguida en «Cuidados».
 
 **Aceptación:**
@@ -254,7 +269,7 @@ Pedidos para contestar
 Compras y trámites en la calle. «Necesito que alguien me acompañe al banco.»
 [ Aceptar ]
 [ No podemos ]
-Ves su alias recién cuando aceptás. Nunca un diagnóstico.
+Ves su alias recién cuando aceptás. Nunca un diagnóstico ni un teléfono.
 Qué ofrecemos
 Compras y trámites · va a la casa
 ¿Cómo estamos hoy?
@@ -264,13 +279,19 @@ Compras y trámites · va a la casa
 Aparece en la lista y le pueden pedir.
 Cuántas personas podemos acompañar
 (campo: número)
+Teléfono de la organización
+No se publica. Lo ve solo la persona a la que le aceptaron el pedido, hasta que termina el apoyo.
+(campo)
 [ Guardar ]
 Apoyos en marcha
 Pocos todavía para mostrar una cifra.
 La cantidad se publica desde 5.
 
+(si falta algo o hay un error, uno por vez)
+Para recibir pedidos, cargá un teléfono.
+
 (al tocar «Aceptar»)
-✓ Aceptaste. Ya pueden empezar.
+✓ Aceptaste. Esa persona ya ve el teléfono de la organización para arreglar el día.
 
 (al tocar «No podemos»)
 ¿Por qué?
@@ -301,6 +322,7 @@ Aparece como «En pausa».
 
 - El saldo lo ve solo la propia persona. Se pueden juntar hasta 200.
 - Lo que no se sumó también aparece, con el motivo.
+- Antes de aceptar un pedido, la pantalla avisa que la otra parte va a ver el teléfono.
 - Se suma con un apoyo aceptado y revisado, o cuando otra persona pasa horas suyas. Por ahora ninguna otra actividad crea horas nuevas.
 
 **Aceptación:**
@@ -323,7 +345,7 @@ Solo lo ves vos. Se pueden juntar hasta 200.
 [ Ofrecer lo que sé hacer ] → Lo que sé hacer
 Para contestar
 Centro vecinal de ejemplo te pide 2 horas de huerta, el sábado a la mañana.
-Si aceptás y se hace, sumás 2 horas.
+Si aceptás y se hace, sumás 2 horas. Al aceptar, ve el teléfono que cargaste para que te llamen.
 [ Aceptar ]
 [ No puedo ]
 Movimientos
@@ -336,7 +358,7 @@ Cómo se suman
 De dos formas: con un apoyo aceptado por las dos partes y revisado al mes, o cuando hacés algo y la otra persona te pasa horas suyas.
 
 (al tocar «Aceptar»)
-✓ Aceptaste. Las 2 horas se suman cuando se haga.
+✓ Aceptaste. Ya ven tu teléfono para arreglar el día. Las 2 horas se suman cuando se haga.
 
 (al tocar «No puedo»)
 ✓ Le avisamos que no podés.
@@ -353,10 +375,12 @@ De dos formas: con un apoyo aceptado por las dos partes y revisado al mes, o cua
 - Viene en «Solo yo». Compartirlo es una decisión de la persona.
 - Lo que ayuda a participar es opcional y lo ve solo la propia persona.
 - Una oferta se puede pausar sin borrarla.
+- Para ofrecer algo por horas, la persona carga un teléfono. Lo ve solo quien tiene el pedido aceptado, hasta que se hace.
 
 **Aceptación:**
 
 - Con «Solo yo» el servidor no lo manda a nadie más.
+- El teléfono no aparece en la oferta ni en ninguna lista.
 - No se piden títulos ni certificados.
 
 **Textos, en orden:**
@@ -392,6 +416,9 @@ Ej.: un taller de huerta.
 ( ) En persona
 ( ) Por internet
 ( ) De las dos formas
+¿A qué teléfono te llaman?
+No se publica. Lo ve solo quien tiene el pedido aceptado, hasta que se hace.
+(campo)
 [ Ofrecer por horas ]
 No pedimos títulos ni certificados.
 [ Si lo hacés por plata, sumá tu oficio al mercado ] → Sumar un comercio o un oficio
@@ -399,6 +426,7 @@ No pedimos títulos ni certificados.
 (si falta algo o hay un error, uno por vez)
 Marcá al menos una cosa.
 Decí qué ofrecés.
+Poné un teléfono, para que puedan arreglar el día con vos.
 
 (al guardar)
 ✓ Guardado. Lo podés cambiar o pausar cuando quieras.
@@ -417,7 +445,7 @@ Contalo con tus palabras
 
 ## 3. Qué falta antes de programarlas
 
-- **Cómo se hablan después de aceptar.** Cuando se acepta un apoyo o un cambio por horas, las dos partes tienen que arreglar el día y el lugar, y la plataforma no muestra teléfonos ni direcciones. Lo decide la DH. Hasta entonces no se programan los apoyos fuera de la sede de la organización ni los cambios por horas.
+- **El teléfono de quien ofrece.** Hoy el servidor no lo guarda: ver `FICHAS_PANTALLAS_MERCADO.md` §3. Hasta que esté, no se programan los apoyos fuera de la sede de la organización ni los cambios por horas.
 - Que las rutas de cuidados, horas y fortalezas acepten los 19 departamentos. Hoy aceptan Capital, Caucete e Iglesia.
 - Las rutas del servidor para leer el propio pedido de apoyo y sus pasos, retirarlo, contestar con un motivo y terminar un apoyo. Hoy se puede pedir, proponer, aceptar y evaluar.
 - Decidir si otras actividades, además de los apoyos, van a crear horas nuevas. Hoy el servidor no lo permite.
