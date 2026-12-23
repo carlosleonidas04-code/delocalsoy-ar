@@ -5,6 +5,8 @@
 > Alcance: Mercado de Proximidad (vitrina de comercios y ofertas), «Mi comercio» (bandeja, reclamo, productos) y el dominio `mercado` del servidor.
 > Método «Auditoría sobre digest»: cada hallazgo trae **verificable por** (comando o prueba que ejecuta la DH y registra como `[agent: anthropic]`).
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas del mercado y de «Mi comercio». Los textos exactos y el comportamiento están en `../pantallas/FICHAS_PANTALLAS_MERCADO.md` y `../pantallas/FICHAS_PANTALLAS_MI_COMERCIO.md`; donde difieren, valen esas fichas. Este documento conserva la auditoría y las decisiones de origen.
+
 ---
 
 ## 0. Resumen en diez líneas

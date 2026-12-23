@@ -3,6 +3,8 @@
 Estado: SOLO DISEÑO. Fecha original 2026-12-08 · Revisión 2026-12-10 (sesión 1 del acople Claude, docs-only). Implementación posterior al go/no-go del 30/12 (OPERATIVA #724). No toca App.tsx, no agrega dependencias, no cambia openapi.
 Canvas: 6 pantallas de 390×844, tokens "noche andina" (mismos que el lote P0).
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; donde difieren, vale esa ficha. Este documento conserva las decisiones de origen y los contratos.
+
 ## Navegación (vinculante, tras #950 y veredicto DH 11/12)
 - Las pantallas sociales **no tienen barra propia**. Se llega a ellas desde las entradas **Sociales (Cuidados, Horas, Fortalezas)** de la pantalla «Más».
 - La carcasa es la vigente: barra de 5 pares (Inicio · Mapa · Preguntar · Más · Portal) con Reportar como acción primaria de TopBarHeader. Dentro de las pantallas sociales el par activo es «Más».

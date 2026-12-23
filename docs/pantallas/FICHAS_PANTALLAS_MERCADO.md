@@ -1,0 +1,1505 @@
+# Fichas de las pantallas del mercado
+
+Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
+
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 20 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+
+## 1. Reglas
+
+Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
+
+- La plataforma no vende, no cobra, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
+- No hay estrellas, puntajes, «más vendidos», avisos pagos ni comparación de precios.
+- El orden es alfabético. En los pedidos de instituciones y en las compras entre varios, primero va lo que vence antes. Nadie sube por pagar, por tener el sello ni por armar su vidriera.
+- El precio lo pone el comercio o quien produce. La plataforma no lo sugiere ni lo compara.
+- Cada dato dice de quién viene: «Comprobado», con fuente y fecha; «Lo dice el comercio»; o «Sin dato».
+- Quien compra no aparece ante el comercio: ni nombre, ni alias, ni correo, ni teléfono. En una compra entre varios la organización ve el alias.
+- El comercio contesta un encargo con respuestas cerradas. Los mensajes van en un solo sentido, del vecino al comercio. No hay chat.
+- Las cantidades que cuentan personas se muestran desde 5.
+- Los rubros son los 11 de la doctrina del mercado. Los 15 de barrio van adentro de esos 11.
+- Una hora vale una hora. No se cambia por plata en ninguna pantalla.
+- Mientras no haya dónde guardar fotos, se ve un dibujo del rubro.
+
+## 2. Pantallas
+
+En los textos:
+
+- `[ … ]` es un botón o un enlace y `→` dice qué pantalla abre. `( )` es una opción única y `[ ]`, una que se suma a otras. «(viene elegida)» y «(viene marcada)» dicen cómo se abre la pantalla.
+- `|` separa lo que va en la misma línea. «(acá)» es la pestaña abierta.
+- Primero va la pantalla como se abre. Después de cada línea en blanco va lo que cambia, y entre paréntesis, cuándo. Lo que no se nombra queda igual.
+- `{…}` se completa con el dato. `{…}` solo en una línea quiere decir que la lista sigue con los demás datos.
+
+Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma salen de los datos. No se copian los avisos de «diseño propuesto» ni los «atajos del prototipo».
+
+### Mercado · portada
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-mercado)
+
+**Para qué:** entrar al mercado del lugar y elegir cómo conseguir algo.
+
+**Cómo se comporta:**
+
+- El lugar es el del selector. La portada muestra 6 ofertas y el enlace al resto.
+- Las seis formas de conseguir algo llevan cada una a su pantalla.
+- «Mi lista» dice cuántas cosas hay guardadas en el teléfono. Con la lista vacía no lleva número.
+- Si el lugar no tiene nada cargado, se muestra el dato del departamento, aparte y con su nombre.
+
+**Aceptación:**
+
+- El orden es alfabético y no cambia por pago, por fecha ni por visitas.
+- Las cantidades coinciden con las de la vidriera y las de «Qué circula».
+
+**Textos, en orden:**
+
+```text
+Mercado de Centro
+Lo que se vende, se hace y se consigue cerca.
+[ Mi lista · 3 ] → Mi lista
+¿Qué buscás?
+(campo: «Pan, arreglos, plantines…»)
+[ Buscar ] → La vidriera
+La vidriera
+[ Ver todo ] → La vidriera
+[ Arreglo de cámaras · $ 3.000 cada una · Taller de bicicletas de ejemplo · Disponible ] → Un oficio
+[ Budín de naranja · A consultar · Panadería de ejemplo · A pedido ] → Un producto
+[ Cajón de tomate · $ 9.000 por cajón · Verdulería de ejemplo · Sin confirmar hace 15 días ] → Un producto
+[ Facturas surtidas · $ 3.200 la docena · Panadería de ejemplo · Sin confirmar hace 15 días ] → Un producto
+[ Instalación de enchufes · A convenir · Electricista de ejemplo · Disponible ] → Un oficio
+[ Pan casero · $ 2.800 por kilo · Panadería de ejemplo · Disponible ] → Un producto
+[ Ver las 7 ofertas ] → La vidriera
+En orden alfabético. Nadie paga para aparecer primero.
+Por rubro
+[ Los 11 rubros ] → Los rubros
+[ Alimentación y bebidas ] → La vidriera
+[ Comercio ] → La vidriera
+[ Hogar y servicios técnicos ] → La vidriera
+[ Producción y emprendimientos ] → La vidriera
+[ Economía social y solidaria ] → La vidriera
+[ Salud y bienestar ] → La vidriera
+Formas de conseguirlo
+[ Ir al comercio · Ves qué hay y lo comprás allá ] → La vidriera
+[ Encargar · Lo pedís antes y pasás a buscarlo ] → Mi lista
+[ Comprar entre varios · Se juntan los pedidos y se retira en un solo lugar ] → Comprar entre varios
+[ Pedidos de instituciones · Escuelas, hospitales y municipios dicen qué necesitan ] → Pedidos de instituciones
+[ Oficios y servicios · Arreglos, clases y trabajos a convenir ] → Oficios y servicios
+[ Cambiar por horas · Con las horas que diste, sin plata ] → Cambiar por horas
+Hecho en San Juan
+5 de 7 ofertas de Centro dicen que se hacen en San Juan.
+Lo declara cada comercio.
+[ Qué circula en este lugar ] → Qué circula
+¿Vendés o hacés algo?
+Sumalo gratis. La plataforma no cobra comisión.
+[ Mi comercio ] → Mi comercio
+[ Sumar un comercio ] → Sumar un comercio o un oficio
+[ Cómo funciona el mercado ] → Cómo funciona el mercado
+
+(en un lugar sin nada cargado)
+Mercado de Malimán
+Paraje · Iglesia
+Todavía no hay nada en la vidriera.
+No quiere decir que no se venda ni se haga nada: nadie lo cargó todavía.
+[ Sumar un comercio o un oficio ] → Sumar un comercio o un oficio
+Dato de Iglesia
+9 comercios y 14 ofertas
+Son de todo el departamento, no de Malimán.
+[ Ver los de Iglesia ] → La vidriera
+[ Ver qué necesitan las instituciones ] → Pedidos de instituciones
+[ Cómo funciona el mercado ] → Cómo funciona el mercado
+```
+
+### Los rubros
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-rubros)
+
+**Para qué:** encontrar algo por rubro.
+
+**Cómo se comporta:**
+
+- Son los 11 rubros de la doctrina del mercado. Los de barrio van adentro.
+- Se abre un rubro por vez. Al tocar uno abierto, se cierra.
+- Un rubro sin comercios se puede abrir igual, para saber qué va adentro.
+
+**Aceptación:**
+
+- Un rubro interno abre la vidriera con ese filtro puesto.
+- «Sin comercios cargados» nunca aparece como cero.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Los rubros
+11 rubros, y adentro los de todos los días. En orden alfabético.
+[ Alimentación y bebidas · 2 comercios · 5 ofertas · – ]
+[ Almacén y alimentos ] → La vidriera
+[ Cafetería ] → La vidriera
+[ Carnicería, fiambrería y granja ] → La vidriera
+[ Gastronomía regional ] → La vidriera
+[ Kiosco y despensa ] → La vidriera
+[ Panadería y elaborados ] → La vidriera
+[ Restaurante ] → La vidriera
+[ Verdulería y agroecología ] → La vidriera
+[ Ver todo el rubro ] → La vidriera
+[ Comercio · Sin comercios cargados · + ]
+[ Cultura, arte y recreación · 1 comercio · 1 oferta · + ]
+[ Economía social y solidaria · 2 comercios · 1 oferta · + ]
+[ Educación y formación · Sin comercios cargados · + ]
+[ Espacios y alquileres · Sin comercios cargados · + ]
+[ Hogar y servicios técnicos · 2 comercios · 2 ofertas · + ]
+[ Instituciones y organizaciones · Sin comercios cargados · + ]
+[ Producción y emprendimientos · 2 comercios · 3 ofertas · + ]
+[ Salud y bienestar · Sin comercios cargados · + ]
+[ Servicios profesionales · Sin comercios cargados · + ]
+Las cantidades son de todo Capital. Donde dice «sin comercios» es que nadie los cargó.
+¿No encontrás tu rubro?
+Elegí el más parecido al sumar tu comercio. La moderación lo puede corregir y te dice por qué.
+[ Sumar un comercio ] → Sumar un comercio o un oficio
+```
+
+Los rubros y lo que va adentro de cada uno:
+
+| Rubro | Adentro |
+|---|---|
+| Alimentación y bebidas | Almacén y alimentos; Cafetería; Carnicería, fiambrería y granja; Gastronomía regional; Kiosco y despensa; Panadería y elaborados; Restaurante; Verdulería y agroecología |
+| Comercio | Ferretería, electricidad y bazar; Indumentaria, calzado y arreglos; Librería y papelería; Limpieza suelta e higiene; Veterinaria, forrajería y mascotas |
+| Cultura, arte y recreación | Teatros y auditorios |
+| Economía social y solidaria | Cooperativa textil y lanas; Cooperativas de trabajo y servicios |
+| Educación y formación | Centros universitarios e institutos |
+| Espacios y alquileres | Salones y espacios de trabajo compartidos |
+| Hogar y servicios técnicos | Bicicletería, telefonía y reparaciones; Electricidad |
+| Instituciones y organizaciones | Centros vecinales y cívicos |
+| Producción y emprendimientos | Artesanías y cerámica cuyana; Semillas y vivero |
+| Salud y bienestar | Farmacia y salud; Kinesiología y rehabilitación |
+| Servicios profesionales | Ingeniería y cálculo |
+
+### La vidriera · productos y comercios
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-comercios)
+
+**Para qué:** ver qué se ofrece y qué comercios hay, con filtros simples.
+
+**Cómo se comporta:**
+
+- Tiene dos vistas, productos y comercios. El lugar y la búsqueda se conservan al pasar de una a otra.
+- Los filtros se aplican al tocarlos y el botón dice cuántos hay puestos.
+- Una oferta que lleva 15 días sin confirmarse sigue a la vista y lo dice.
+- La búsqueda no distingue acentos ni mayúsculas.
+
+**Aceptación:**
+
+- No existe ordenar por precio, por cercanía ni por cantidad de ventas.
+- Una búsqueda sin resultados ofrece anotar que hace falta.
+- La lista de compras no se pierde si la vidriera no carga.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+La vidriera
+[ Mi lista · 3 ] → Mi lista
+Lugar: Centro
+[ Ver todo Capital ]
+[ Productos y servicios ]
+[ Comercios ]
+Buscá por nombre
+(campo)
+[ Filtrar ]
+7 ofertas en Centro
+5 de 7 dicen que se hacen en San Juan. Lo declara cada comercio.
+[ Arreglo de cámaras · $ 3.000 cada una · Taller de bicicletas de ejemplo · Disponible ] → Un oficio
+[ Budín de naranja · A consultar · Panadería de ejemplo · A pedido ] → Un producto
+[ Cajón de tomate · $ 9.000 por cajón · Verdulería de ejemplo · Sin confirmar hace 15 días ] → Un producto
+[ Facturas surtidas · $ 3.200 la docena · Panadería de ejemplo · Sin confirmar hace 15 días ] → Un producto
+[ Instalación de enchufes · A convenir · Electricista de ejemplo · Disponible ] → Un oficio
+[ Pan casero · $ 2.800 por kilo · Panadería de ejemplo · Disponible ] → Un producto
+[ Semitas · $ 1.500 la docena · Panadería de ejemplo · Disponible ] → Un producto
+En orden alfabético. No ordenamos por precio, ni comparamos, ni recomendamos.
+[ Sumar un comercio ] → Sumar un comercio o un oficio
+
+(si la búsqueda no encuentra nada)
+No hay nada con esa búsqueda.
+Si es algo que hace falta acá, lo podés dejar anotado.
+[ Sacar los filtros ]
+[ Anotar que hace falta ] → Lo que hace falta
+
+(al tocar «Ver todo Capital»)
+Lugar: Todo Capital
+[ Ver solo Centro ]
+12 ofertas en Capital
+8 de 12 dicen que se hacen en San Juan. Lo declara cada comercio.
+[ Aceite de oliva · $ 8.500 por litro · Cooperativa de ejemplo · Disponible ] → Un producto
+[ Clase de guitarra · $ 4.000 por clase · Taller de música de ejemplo · Disponible ] → Un oficio
+[ Dulce de membrillo · $ 4.200 por frasco · Dulces caseros de ejemplo · Disponible ] → Un producto
+[ Plantines de aromáticas · Sin cargo · Huerta comunitaria de ejemplo · Disponible ] → Un producto
+[ Ruedos y cierres · A consultar · Taller de costura de ejemplo · Hoy no hay ] → Un oficio
+
+(al tocar «Comercios»)
+4 comercios en Centro
+[ Electricista de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
+[ Panadería de ejemplo · Alimentación y bebidas · Centro · Habilitación comprobada ] → La vidriera de un comercio
+[ Taller de bicicletas de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
+[ Verdulería de ejemplo · Alimentación y bebidas · Centro · Habilitación en trámite ] → La vidriera de un comercio
+
+(al tocar «Filtrar»)
+[ Cerrar los filtros ]
+Rubro
+(lista: Todos los rubros / Alimentación y bebidas / Comercio / Cultura, arte y recreación / Economía social y solidaria / Educación y formación / Espacios y alquileres / Hogar y servicios técnicos / Instituciones y organizaciones / Producción y emprendimientos / Salud y bienestar / Servicios profesionales)
+Cómo se consigue
+[ Todas ]
+[ En el local ]
+[ Con envío ]
+[ Por encargo ]
+[ Con turno ]
+[ En conjunto ]
+Dónde se hace
+[ Todo ]
+[ En Capital ]
+[ En San Juan ]
+[ ] Solo lo que está disponible
+[ ] Solo lo que es sin cargo
+[ Ver los resultados ]
+[ Sacar todos los filtros ]
+
+(con un filtro puesto)
+[ Cerrar los filtros · 1 puesto ]
+6 ofertas en Centro
+5 de 6 dicen que se hacen en San Juan. Lo declara cada comercio.
+
+(al tocar «Ver los resultados»)
+[ Filtrar · 1 puesto ]
+
+(al tocar «Comercios», con todo Capital)
+[ Filtrar ]
+9 comercios en Capital
+[ Cooperativa de ejemplo · Economía social y solidaria · Concepción · Sello de economía social · Habilitación comprobada ] → La vidriera de un comercio
+[ Dulces caseros de ejemplo · Producción y emprendimientos · Concepción · Habilitación en trámite ] → La vidriera de un comercio
+[ Electricista de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
+[ Huerta comunitaria de ejemplo · Economía social y solidaria · Desamparados · Sello de economía social · Sin dato de habilitación ] → La vidriera de un comercio
+[ Panadería de ejemplo · Alimentación y bebidas · Centro · Habilitación comprobada ] → La vidriera de un comercio
+[ Taller de bicicletas de ejemplo · Hogar y servicios técnicos · Centro · Sin dato de habilitación ] → Un oficio
+[ Taller de costura de ejemplo · Producción y emprendimientos · Desamparados · Habilitada: el municipio no contestó en plazo ] → Un oficio
+[ Taller de música de ejemplo · Cultura, arte y recreación · Trinidad · Sin dato de habilitación ] → Un oficio
+[ Verdulería de ejemplo · Alimentación y bebidas · Centro · Habilitación en trámite ] → La vidriera de un comercio
+
+(al tocar «Filtrar», en «Comercios»)
+[ Cerrar los filtros ]
+Rubro
+(lista: Todos los rubros / Alimentación y bebidas / Comercio / Cultura, arte y recreación / Economía social y solidaria / Educación y formación / Espacios y alquileres / Hogar y servicios técnicos / Instituciones y organizaciones / Producción y emprendimientos / Salud y bienestar / Servicios profesionales)
+[ ] Solo economía social con sello
+[ Ver los resultados ]
+[ Sacar todos los filtros ]
+
+(si la vidriera no carga)
+No pudimos traer la vidriera. Tu lista sigue guardada en este teléfono. · [ Probar de nuevo ]
+```
+
+### Un producto
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-producto)
+
+**Para qué:** decidir si conviene ir a buscar algo y sumarlo a la lista.
+
+**Cómo se comporta:**
+
+- Cada dato dice de quién viene: el precio y el origen los declara el comercio, y la disponibilidad lleva la fecha en que la confirmó.
+- Las formas de conseguirlo son las que cargó el comercio. Las que no ofrece no aparecen.
+- Agregar a la lista no reserva ni avisa al comercio.
+- Mientras no haya fotos se ve un dibujo del rubro.
+- Un aviso de «Algo de esto no es así» le llega al comercio. No cambia el dato solo.
+
+**Aceptación:**
+
+- La suma es precio por cantidad y se anuncia al cambiar.
+- Con el precio a consultar no hay suma.
+- No hay botón de pago.
+
+**Textos, en orden:**
+
+```text
+[ La vidriera ] → La vidriera
+Pan casero
+$ 2.800 por kilo
+Precio puesto por el comercio el 12 dic.
+Disponible | Hecho en Capital
+El comercio lo confirmó hace 2 días. El origen lo declara el comercio.
+Pan de harina común, horneado a la mañana. Entero o en rodajas.
+Cómo lo querés
+Forma de conseguirlo
+( ) Paso por el local (viene elegida)
+( ) Que me lo lleven
+( ) Lo encargo para otro día
+Pasás por el local cuando está abierto y pagás ahí.
+Kilos
+[ Uno menos ]
+1
+[ Uno más ]
+Suma | $ 2.800
+[ Agregar a mi lista ]
+No se paga acá. Pagás en el comercio: efectivo, QR o débito.
+Cuándo hay
+E · F · M · A · M · J · J · A · S · O · N · D
+Todo el año, de lunes a sábado. Encargos con un día de anticipación.
+Quién lo hace
+[ Panadería de ejemplo · Centro, Capital · ✓ Habilitación comprobada ] → La vidriera de un comercio
+Del mismo comercio
+[ Budín de naranja · A consultar · A pedido ] → Un producto
+[ Semitas · $ 1.500 la docena · Disponible ] → Un producto
+[ Algo de esto no es así ]
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué cambió.
+
+(al tocar «Agregar a mi lista»)
+✓ Está en tu lista
+[ Ver mi lista ] → Mi lista
+
+(al elegir «Que me lo lleven»)
+Lo lleva el comercio dentro de Centro. El costo del envío lo arreglás con el comercio.
+
+(al elegir «Lo encargo para otro día»)
+Lo dejás pedido y el comercio te confirma. Avisá con un día de anticipación.
+
+(al tocar «Uno más»)
+2
+Suma | $ 5.600
+
+(al abrir «Algo de esto no es así»)
+¿Qué cambió?
+( ) El precio es otro
+( ) Ya no lo tienen
+( ) No se hace donde dice
+( ) Otra cosa
+[ Avisarle al comercio ]
+
+(al avisar)
+✓ Le avisamos al comercio. Gracias.
+```
+
+### Un producto que hoy no hay
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-agotado)
+
+**Para qué:** saber qué pasa con algo que hoy no se consigue.
+
+**Cómo se comporta:**
+
+- Es la misma pantalla del producto en cuatro estados: hoy no hay, a pedido, sin confirmar y retirado.
+- A los 15 días sin confirmar, el estado cambia solo.
+- Lo retirado se puede abrir desde una lista guardada, pero ya no está en la vidriera.
+
+**Aceptación:**
+
+- En ningún estado se puede agregar a la lista, salvo «A pedido», que se encarga.
+- La fecha del último dato está siempre a la vista.
+
+**Textos, en orden:**
+
+```text
+[ La vidriera ] → La vidriera
+Budín de naranja
+Precio a consultar
+Hoy no hay
+El comercio lo dijo ayer.
+Cuándo hay
+De mayo a octubre, cuando hay naranja.
+[ Ver qué más tiene la panadería ] → La vidriera de un comercio
+Del mismo comercio
+[ Pan casero · $ 2.800 por kilo · Disponible ] → Un producto
+[ Semitas · $ 1.500 la docena · Disponible ] → Un producto
+
+(si es a pedido)
+A pedido
+Lo hacen cuando lo encargás. Avisá con 2 días.
+[ Encargarlo ] → Mi encargo
+
+(si pasaron 15 días sin confirmar)
+Sin confirmar hace 15 días
+No sabemos si sigue.
+Pasaron 15 días sin que el comercio lo confirme. Puede ser que ya no esté.
+[ Preguntarle al comercio ] → La vidriera de un comercio
+
+(si el comercio la retiró)
+Ya no se ofrece
+Esta oferta se retiró el 10 dic.
+El comercio la sacó. Lo que tenías en tu lista queda marcado.
+[ Ver mi lista ] → Mi lista
+```
+
+### La vidriera de un comercio
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-comercio)
+
+**Para qué:** conocer un comercio por lo que se puede comprobar y escribirle.
+
+**Cómo se comporta:**
+
+- Separa lo comprobado de lo que cuenta el comercio.
+- El mensaje pasa por el filtro de datos personales antes de salir. Si no pasa, no se manda.
+- Los mensajes van en un solo sentido: el comercio los lee y no contesta por acá.
+- Si no hay titular, no se puede escribir ni encargar.
+- Hasta 3 productos elegidos por el comercio van primero en su propia ficha. En la vidriera del lugar no cambia nada.
+
+**Aceptación:**
+
+- El comercio no recibe el nombre, el alias ni el correo de quien escribe.
+- No hay estrellas, comentarios públicos ni cantidad de ventas.
+- La habilitación dice su fuente y su fecha, o «Sin dato de habilitación».
+
+**Textos, en orden:**
+
+```text
+[ La vidriera ] → La vidriera
+Panadería de ejemplo
+Panadería y elaborados · Centro, Capital
+✓ Habilitación comprobada
+Dice el comercio: esta semana hay facturas de membrillo.
+En la vidriera | 4 ofertas
+[ Budín de naranja · A consultar · A pedido ] → Un producto
+[ Facturas surtidas · $ 3.200 la docena · Sin confirmar hace 15 días ] → Un producto
+[ Pan casero · $ 2.800 por kilo · Disponible ] → Un producto
+[ Semitas · $ 1.500 la docena · Disponible ] → Un producto
+El precio lo pone el comercio. 4 de 4 dicen que se hacen en Capital.
+Cómo atiende
+Lo cuenta el comercio. La plataforma no lo comprueba.
+Horario | Lun a sáb, 8 a 13 y 17 a 21
+En el local | Sí
+Envíos | Sí, en Centro
+Encargos | Con un día
+Se paga con | Efectivo, QR y débito
+Entrada accesible | Dice que sí
+Para saber con quién tratás
+- Titular: confirmado el 12 dic.
+- Habilitación: municipal. Fuente: [fuente] · al 2 dic 2026.
+- Precios: los pone el comercio y dicen de cuándo son.
+- Si hay un problema: primero en el local; después, los lugares de reclamo.
+No hay estrellas ni comentarios: mirá los hechos.
+[ Dónde reclamar ] → Cómo funciona el mercado
+Escribirle al comercio
+Para preguntar algo. Si querés pedir, agregá las cosas a tu lista y mandá el encargo.
+Tu mensaje
+No escribas teléfonos ni direcciones: el mensaje no sale.
+(campo)
+[ Enviar mensaje ]
+Hace falta una cuenta. El comercio no ve tu nombre ni tu correo, y todavía no puede contestarte por acá.
+[ Historial de esta ficha · Qué cambió y por qué ] → Historial de una ficha
+[ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio
+
+(si falta algo o hay un error, uno por vez)
+Escribí al menos 10 letras.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(si el comercio no tiene titular, en lugar de «Tu mensaje»)
+Este comercio todavía no tiene a nadie que lea los mensajes ni los encargos.
+Cuando su titular lo reclame, vas a poder escribirle.
+
+(al enviar)
+✓ Mensaje enviado
+El comercio lo va a encontrar en su bandeja.
+[ Escribir otro ]
+```
+
+### Oficios y servicios
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-oficios)
+
+**Para qué:** encontrar quién arregla, enseña o hace un trabajo.
+
+**Cómo se comporta:**
+
+- Son las ofertas de personas que trabajan solas. Comparten la vidriera con los comercios.
+- El filtro separa arreglos y trabajos de clases.
+
+**Aceptación:**
+
+- El orden es alfabético y no se destaca a nadie.
+- Desde acá se puede anotar algo que falta o sumar el propio oficio.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Oficios y servicios
+Arreglos, clases y trabajos. El precio y el día se arreglan entre las dos partes.
+Mostrar
+[ Todo ]
+[ Arreglos y trabajos ]
+[ Clases ]
+4 ofertas en Capital
+[ Arreglo de cámaras · Taller de bicicletas de ejemplo · Centro · $ 3.000 cada una ] → Un oficio
+[ Clase de guitarra · Taller de música de ejemplo · Trinidad · $ 4.000 por clase ] → Un oficio
+[ Instalación de enchufes · Electricista de ejemplo · Centro · A convenir ] → Un oficio
+[ Ruedos y cierres · Taller de costura de ejemplo · Desamparados · A consultar ] → Un oficio
+En orden alfabético. No recomendamos a nadie.
+¿Buscás algo que no está?
+Contá qué hace falta. Si alguien del lugar lo hace, lo puede ofrecer.
+[ Anotar que hace falta ] → Lo que hace falta
+¿Sabés hacer algo?
+[ Sumar mi oficio ] → Sumar un comercio o un oficio
+[ Ofrecerlo por horas, sin plata ] → Lo que sé hacer
+
+(al tocar «Arreglos y trabajos»)
+3 ofertas en Capital
+
+(al tocar «Clases»)
+1 oferta en Capital
+```
+
+### Un oficio
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-oficio)
+
+**Para qué:** pedir un presupuesto sin dar datos de más.
+
+**Cómo se comporta:**
+
+- El pedido lleva qué se necesita, para cuándo y en qué zona. No pide dirección ni teléfono.
+- La respuesta llega a «Mi encargo» con el precio y hasta cuándo vale.
+- El pedido no lleva la dirección. Cómo la da después de aceptar el presupuesto está sin decidir (sección 3).
+
+**Aceptación:**
+
+- Un texto con un teléfono o un correo no se envía.
+- Sin habilitación cargada dice «Sin dato de habilitación», nunca «sin habilitación».
+
+**Textos, en orden:**
+
+```text
+[ Oficios y servicios ] → Oficios y servicios
+Electricista de ejemplo
+Electricidad · trabaja en Centro y Trinidad
+Sin dato de habilitación
+No quiere decir que no la tenga. Si te importa, pedile que te muestre la matrícula.
+Qué hace
+Cambio de térmica | A convenir
+Instalación de enchufes | A convenir
+Visita y presupuesto | $ 6.000
+Los precios los pone quien hace el trabajo.
+Pedir un presupuesto
+¿Qué necesitás?
+No escribas tu dirección ni tu teléfono.
+(campo: «Ej.: poner dos enchufes en una cocina»)
+¿Para cuándo?
+[ Esta semana ]
+[ Este mes ]
+[ Sin apuro ]
+¿En qué zona?
+[ Centro ]
+[ Trinidad ]
+[ Pedir presupuesto ]
+Hace falta una cuenta. No ve tu nombre ni tu correo.
+Antes de empezar
+- Pedí el presupuesto por escrito.
+- Arreglen el día, el precio y quién compra los materiales.
+- La plataforma no contrata, no cobra y no responde por el trabajo.
+[ Historial de esta ficha ] → Historial de una ficha
+
+(si falta algo o hay un error, uno por vez)
+Contá qué necesitás, con al menos 10 letras.
+Elegí para cuándo y en qué zona.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al enviar)
+✓ Pedido enviado
+Cuando conteste, lo vas a ver en tus encargos.
+[ Ver mis encargos ] → Mi encargo
+```
+
+### Mi lista
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-lista)
+
+**Para qué:** juntar lo que se quiere comprar, comercio por comercio.
+
+**Cómo se comporta:**
+
+- Se guarda en el teléfono y sirve sin cuenta y sin conexión.
+- Cada comercio tiene su suma y su encargo. No hay un total general.
+- Mandar un encargo pide cuenta. Si el comercio no recibe encargos, la lista sirve para llevarla.
+- Lo que ya no se ofrece queda marcado y no suma.
+
+**Aceptación:**
+
+- Poner cero saca la cosa de la lista.
+- «Mostrar la lista en grande» se lee sin conexión.
+- La lista no se manda a ningún lado hasta tocar «Mandar el encargo».
+
+**Textos, en orden:**
+
+```text
+[ La vidriera ] → La vidriera
+Mi lista
+Está guardada en este teléfono. Ponés cero para sacar algo.
+Panadería de ejemplo
+Centro
+Pan casero | $ 5.600
+$ 2.800 por kilo
+[ Uno menos ]
+2
+[ Uno más ]
+Semitas | $ 1.500
+$ 1.500 la docena
+[ Uno menos ]
+1
+[ Uno más ]
+Suma | $ 7.100
+¿Cómo lo querés?
+( ) Paso a buscarlo (viene elegida)
+( ) Que me lo lleven
+¿Para cuándo?
+[ Mañana ]
+[ El sábado ]
+[ Cuando se pueda ]
+[ Mandar el encargo ] → Mi encargo
+El comercio te contesta si puede. Hasta que acepte, no está reservado.
+Verdulería de ejemplo
+Centro
+Cajón de tomate | $ 9.000
+$ 9.000 por cajón
+[ Uno menos ]
+1
+[ Uno más ]
+Este comercio no recibe encargos todavía. Llevá la lista y comprá allá.
+[ Mostrar la lista en grande ]
+No se paga acá. Las sumas usan los precios que puso cada comercio: pueden cambiar. El total final lo dice el comercio.
+[ Vaciar la lista ]
+
+(al tocar «Uno menos»)
+Pan casero | $ 2.800
+Suma | $ 4.300
+1
+
+(al tocar «Mostrar la lista en grande»)
+Verdulería de ejemplo
+1 × Cajón de tomate
+[ Cerrar ]
+
+(al tocar «Vaciar la lista»)
+[ La vidriera ] → La vidriera
+Mi lista
+Está guardada en este teléfono. Ponés cero para sacar algo.
+Tu lista está vacía.
+[ Ir a la vidriera ] → La vidriera
+```
+
+### Mi encargo
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-encargo)
+
+**Para qué:** saber en qué quedó un encargo o un presupuesto.
+
+**Cómo se comporta:**
+
+- El comercio contesta con respuestas cerradas: acepta, no puede y por qué, o está listo. No hay chat.
+- Hasta que el comercio acepta, no está reservado. Se puede cancelar hasta que esté listo.
+- Un oficio contesta con un precio, si incluye materiales y hasta cuándo vale.
+- La plataforma no cobra, no guarda el pago y no decide quién tiene razón si hay un problema.
+
+**Aceptación:**
+
+- Solo lo ven quien encargó y el comercio.
+- Cancelar pide confirmación y le avisa al comercio.
+- El paso actual se entiende sin el color: lleva signo y palabra.
+
+**Textos, en orden:**
+
+```text
+[ Mi lista ] → Mi lista
+Mi encargo
+Panadería de ejemplo · para el sábado
+Enviado
+Todavía no está reservado. Vas a ver la respuesta acá.
+Cómo va
+- ✓ Enviado · Listo · 14 dic
+- ● Aceptado por el comercio · Ahora
+- ○ Listo para retirar · Falta
+- ○ Retirado · Falta
+Qué pediste
+2 × Pan casero | $ 5.600
+1 × Semitas | $ 1.500
+Suma | $ 7.100
+Se paga al retirar.
+[ Cancelar el encargo ]
+
+(al tocar «Cancelar el encargo»)
+¿Cancelamos el encargo? El comercio se entera.
+[ Sí, cancelar ]
+[ Volver ]
+
+(al confirmar)
+Cancelado
+Se canceló. No hay nada para pagar.
+- ○ Aceptado por el comercio · No sigue
+- ○ Listo para retirar · No sigue
+- ○ Retirado · No sigue
+Tu encargo no aparece en ningún lado público.
+[ Volver al mercado ] → Mercado
+
+(cuando el comercio acepta)
+Aceptado
+Lo tiene para el sábado, desde las 9.
+- ✓ Aceptado por el comercio · Listo · 14 dic
+- ● Listo para retirar · Ahora
+
+(cuando está listo)
+Listo para retirar
+Ya podés pasar a buscarlo.
+- ✓ Aceptado por el comercio · Listo · 14 dic
+- ✓ Listo para retirar · Listo · sábado
+- ● Retirado · Ahora
+[ Ya lo retiré ]
+[ Hubo un problema ]
+
+(al tocar «Ya lo retiré»)
+Entregado
+Lo retiraste el sábado.
+- ✓ Retirado · Listo
+✓ Listo. Gracias por comprar cerca.
+Tu encargo no aparece en ningún lado público.
+[ Volver al mercado ] → Mercado
+
+(al tocar «Hubo un problema»)
+Con un problema
+Lamentamos que no haya salido bien.
+Qué podés hacer
+- Hablalo primero en el local.
+- Si no se arregla, hay lugares donde reclamar.
+La plataforma no decide quién tiene razón. Guardá el ticket.
+[ Dónde reclamar ] → Cómo funciona el mercado
+
+(si el comercio no puede)
+No puede
+Motivo: el sábado cierran al mediodía. Podés pedirlo para otro día.
+- ○ Aceptado por el comercio · No sigue
+- ○ Listo para retirar · No sigue
+- ○ Retirado · No sigue
+[ Escribirle al comercio ] → La vidriera de un comercio
+[ Buscar en otro lado ] → La vidriera
+
+(si es un pedido a un oficio y ya contestó)
+[ Mi lista ] → Mi lista
+Mi encargo
+Electricista de ejemplo
+Te contestó
+El electricista te pasó un presupuesto.
+Cómo va
+- ✓ Pediste el presupuesto · Listo · 14 dic
+- ● Lo aceptaste · Ahora
+- ○ Trabajo hecho · Falta
+El presupuesto
+Poner dos enchufes | $ 18.000
+Incluye | materiales
+Vale hasta | 30 dic
+El precio lo puso quien hace el trabajo.
+[ Aceptar el presupuesto ]
+[ No, gracias ]
+
+(al tocar «Aceptar el presupuesto»)
+[ Mi lista ] → Mi lista
+Mi encargo
+Electricista de ejemplo
+Aceptaste el presupuesto
+Lo que sigue lo arreglan entre ustedes: el día y la dirección.
+Cómo va
+- ✓ Pediste el presupuesto · Listo · 14 dic
+- ✓ Lo aceptaste · Listo
+- ● Trabajo hecho · Ahora
+
+(al tocar «No, gracias»)
+[ Mi lista ] → Mi lista
+Mi encargo
+Electricista de ejemplo
+No lo aceptaste
+Le avisamos que no seguís. No hay nada para pagar.
+Cómo va
+- ✓ Pediste el presupuesto · Listo · 14 dic
+- ○ Lo aceptaste · No sigue
+- ○ Trabajo hecho · No sigue
+Tu encargo no aparece en ningún lado público.
+[ Volver al mercado ] → Mercado
+```
+
+### Cómo funciona el mercado
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-comofunciona)
+
+**Para qué:** entender en una página cómo funciona cada forma de comprar y dónde reclamar.
+
+**Cómo se comporta:**
+
+- Es texto fijo. Las seis formas usan las mismas tres preguntas.
+- Los teléfonos y direcciones para reclamar no se publican hasta comprobarlos.
+
+**Aceptación:**
+
+- Lo que dice que no se hace no existe en ninguna pantalla: ni cobros, ni comisiones, ni estrellas, ni comparación de precios.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Cómo funciona el mercado
+La plataforma muestra qué hay y junta a las partes. No vende, no cobra y no reparte.
+Ir al comercio
+El precio | lo pone el comercio
+Se paga | en el local
+Sirve para | ver antes de ir
+Encargar
+El precio | lo pone el comercio
+Se paga | al retirar o al recibir
+Queda firme | cuando el comercio acepta
+Comprar entre varios
+El precio | lo pone quien produce
+Se paga | al retirar
+Se retira | un día, en un lugar
+Pedidos de instituciones
+El precio | va en tu propuesta
+Elige | una persona, y dice por qué
+Si no contesta | se ve
+Oficios y servicios
+El precio | se arregla antes
+Se paga | a quien hace el trabajo
+Conviene | un presupuesto escrito
+Cambiar por horas
+Vale | una hora por una hora
+Se paga | con horas, nunca con plata
+Queda firme | cuando aceptan las dos partes
+Lo que no hacemos
+- Cobrar, ni guardar tarjetas.
+- Pedir comisión.
+- Poner a alguien primero porque paga.
+- Poner estrellas o puntajes.
+- Comparar precios.
+- Hacer envíos.
+Cómo leer cada dato
+✓ Comprobado
+Lo vimos en una fuente, y decimos cuál.
+Lo dice el comercio
+No lo comprobamos.
+Sin dato
+Nadie lo cargó. No quiere decir que no.
+Si algo sale mal
+- Hablalo con el comercio · Guardá el ticket.
+- Andá a la oficina de consumidores del municipio
+- Pedí ayuda a una asociación de consumidores
+- Hacé el reclamo en Defensa del Consumidor
+Los teléfonos y direcciones se publican cuando estén comprobados, con su fuente.
+[ El sello de economía social ] → Sello de economía social
+[ Sumar un comercio o un oficio ] → Sumar un comercio o un oficio
+[ Ir al mercado ] → Mercado
+```
+
+### Comprar entre varios
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-compras)
+
+**Para qué:** encontrar una compra entre varios para sumarse.
+
+**Cómo se comporta:**
+
+- Las abiertas van por fecha de cierre. Las demás quedan a la vista con cómo terminaron.
+- Una compra cancelada muestra el motivo.
+
+**Aceptación:**
+
+- Una compra pasa a cerrada el día que vence, aunque la organización no haga nada.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Comprar entre varios
+Una organización junta los pedidos, compra a quien produce y se retira todo en un solo lugar.
+[ Abiertas ]
+[ Cerradas y anteriores ]
+[ Verdura de la semana · Cooperativa de ejemplo · Concepción · Abierta · Podés anotarte hasta el 17 dic. Se retira el 19. ] → Una compra entre varios
+[ Aceite de la cosecha · Cooperativa de ejemplo · Concepción · Abierta · Podés anotarte hasta el 22 dic. Se retira el 26. ] → Una compra entre varios
+Cómo funciona
+- Se arma · La organización dice qué, dónde y cuándo.
+- Se abre · Cada persona anota lo suyo.
+- Se cierra · Se compra todo junto a quien produce.
+- Se retira · Un día y un lugar para todos.
+¿Tu organización quiere armar una?
+Puede hacerlo una cooperativa, un centro vecinal o una escuela.
+[ Armar una compra ] → Organizar una compra
+
+(al tocar «Cerradas y anteriores»)
+[ Mercadería del mes · Centro vecinal de ejemplo · Centro · Cerrada · Ya se juntaron los pedidos. Se retira el 16 dic. ] → Una compra entre varios
+[ Verdura de noviembre · Cooperativa de ejemplo · Concepción · Entregada · Se retiró el 28 nov. ] → Una compra entre varios
+[ Tela para guardapolvos · Escuela de ejemplo · Trinidad · Cancelada · Motivo: no se llegó a juntar para el flete. ] → Una compra entre varios
+```
+
+### Una compra entre varios
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-compra)
+
+**Para qué:** anotarse en una compra, cambiar el pedido o salir.
+
+**Cómo se comporta:**
+
+- Se paga al retirar. La plataforma no junta la plata.
+- La cantidad de gente se muestra desde 5.
+- Las horas de ayuda se anotan aparte. No se convierten en plata ni bajan el precio.
+- El pedido se puede cambiar hasta el cierre.
+
+**Aceptación:**
+
+- La organización ve el alias y el pedido. No ve el nombre ni el correo.
+- Después del cierre no se puede cambiar ni salir desde acá.
+
+**Textos, en orden:**
+
+```text
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+La organiza la Cooperativa de ejemplo
+Abierta | Sello de economía social
+Anotarse | hasta el jueves 17 dic
+Se retira | sábado 19, de 9 a 12
+Dónde | Centro vecinal de ejemplo
+Se paga | al retirar, en efectivo o QR
+Qué querés
+El precio lo pone quien produce.
+Bolsón de verdura
+$ 6.000 · 5 kilos
+[ Uno menos ]
+1
+[ Uno más ]
+Aromáticas
+$ 800 el atado
+[ Uno menos ]
+0
+[ Uno más ]
+Dulce de tomate
+$ 3.500 el frasco
+[ Uno menos ]
+0
+[ Uno más ]
+Suma | $ 6.000
+¿Cómo lo pagás?
+( ) Todo con plata (viene elegida)
+( ) Una parte con horas de ayuda
+[ Anotarme ]
+Hace falta una cuenta. La organización ve tu alias, no tu nombre.
+Cuántos se sumaron
+Pocos pedidos todavía.
+Mostramos la cantidad desde 5, para que no se sepa quién pidió qué.
+Si no se llega
+La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
+[ Qué es el sello de economía social ] → Sello de economía social
+
+(si falta algo o hay un error, uno por vez)
+Decí cuántas horas ponés.
+Elegí al menos una cosa.
+
+(al anotarse)
+✓ Estás en la compra
+1 × Bolsón de verdura · $ 6.000
+Lo podés cambiar hasta el jueves 17. Después se cierra y se compra.
+[ Cambiar mi pedido ]
+[ Salir de la compra ]
+
+(al tocar «Uno más»)
+2
+Suma | $ 12.000
+
+(al elegir «Una parte con horas de ayuda»)
+¿Cuántas horas ponés?
+(lista: Elegí / 1 hora / 2 horas / … / 24 horas)
+Por ejemplo, ayudar a armar los bolsones. Las horas van aparte: no se convierten en plata ni bajan el precio solas; lo acordás con la organización.
+
+(al elegir las horas)
+Suma | $ 6.000 y 2 horas
+```
+
+### Organizar una compra
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-organizar)
+
+**Para qué:** armar una compra, cerrarla y anotar las entregas.
+
+**Cómo se comporta:**
+
+- Solo la pueden armar organizaciones cargadas en la plataforma.
+- Pasa por cuatro momentos: borrador, abierta, cerrada y entregada. Mientras está abierta se puede cancelar, con un motivo.
+- Lo que hay que comprar se suma solo.
+- Cómo quedó anotado el pago es un texto de la organización. La plataforma no recibe plata.
+
+**Aceptación:**
+
+- El motivo de una cancelación lo leen todos los que se anotaron.
+- La fecha de retiro es siempre posterior al cierre.
+- El lugar de retiro es uno solo y no es una casa.
+
+**Textos, en orden:**
+
+```text
+[ Comprar entre varios ] → Comprar entre varios
+Armar una compra
+Cooperativa de ejemplo
+¿Qué van a comprar?
+(campo)
+Contalo en pocas palabras
+De quién se compra, cuánto conviene juntar. Sin teléfonos ni direcciones de casas.
+(campo)
+Anotarse hasta
+(campo: fecha)
+Se retira el
+(campo: fecha)
+Lugar de retiro
+(campo)
+Un lugar público o de la organización. Es uno solo para todos.
+[ Abrir la compra ]
+[ Guardar sin abrir ]
+Solo pueden armarla las organizaciones, no las personas sueltas.
+
+(si falta algo o hay un error, uno por vez)
+Decí qué van a comprar.
+Poné hasta cuándo se anotan y cuándo se retira.
+La fecha de retiro tiene que ser después del cierre.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+Contá cómo quedó anotado el pago.
+Contá por qué, con al menos 10 letras.
+Decí dónde se retira.
+
+(al tocar «Guardar sin abrir»)
+[ Comprar entre varios ] → Comprar entre varios
+✓ Quedó guardada. Todavía no la ve nadie.
+[ Seguir editando ]
+
+(cuando está abierta)
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+Cooperativa de ejemplo
+Abierta
+12 pedidos. Se cierra el 17 dic.
+Qué hay que comprar
+Bolsón de verdura | 14
+Aromáticas | 9 atados
+Dulce de tomate | 6 frascos
+Se suma solo a medida que se anotan.
+[ Cerrar y comprar ]
+[ Cancelar la compra ]
+
+(al tocar «Cerrar y comprar»)
+[ Comprar entre varios ] → Comprar entre varios
+Verdura de la semana
+Cooperativa de ejemplo
+Cerrada
+Entregas del sábado 19
+[ ] luna_centro · 2 bolsones, 1 dulce
+[ ] pedro_h · 1 bolsón
+[ ] vecina_7 · 3 aromáticas, 1 bolsón
+Aparece el alias de cada persona, no su nombre.
+Cómo quedó anotado el pago
+(campo)
+Ej.: recibo de la cooperativa número 12. La plataforma no recibe plata.
+[ Marcar como entregada ]
+
+(al tocar «Marcar como entregada», con el pago anotado)
+[ Comprar entre varios ] → Comprar entre varios
+✓ Listo. La compra quedó entregada.
+[ Volver a las compras ] → Comprar entre varios
+[ Armar otra ]
+
+(al tocar «Cancelar la compra»)
+[ Comprar entre varios ] → Comprar entre varios
+Cancelar la compra
+¿Por qué?
+Lo leen quienes se anotaron. Mínimo 10 letras.
+(campo)
+[ Cancelar la compra ]
+[ Volver ]
+
+(al cancelar, con el motivo)
+✓ La compra quedó cancelada, con tu motivo a la vista.
+[ Volver a las compras ] → Comprar entre varios
+[ Armar otra ]
+```
+
+### Pedidos de instituciones
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-instituciones)
+
+**Para qué:** ver qué necesitan las escuelas, los hospitales y los municipios.
+
+**Cómo se comporta:**
+
+- Primero va lo que vence antes.
+- Un pedido vencido y sin respuesta pasa solo a «La institución no contestó».
+
+**Aceptación:**
+
+- Los tres filtros muestran todos los pedidos entre los tres, sin repetir.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Pedidos de instituciones
+Escuelas, hospitales y municipios dicen qué necesitan y hasta cuándo. Puede ofrecerse cualquiera del lugar.
+[ Abiertos ]
+[ Esperando ]
+[ Terminados ]
+[ Pan para la merienda · Escuela de ejemplo · Centro · Recibe ofrecimientos · Hasta el 18 dic · 2 ofrecimientos ] → Un pedido de una institución
+[ Arreglo de 30 bancos · Escuela de ejemplo · Trinidad · Nadie ofreció todavía · Hasta el 28 dic ] → Un pedido de una institución
+Primero el que vence antes. Cuando una institución no contesta, lo decimos.
+¿Trabajás en una institución?
+[ Publicar un pedido ] → Publicar un pedido
+
+(al tocar «Esperando»)
+[ Verdura para el comedor · Hospital de ejemplo · Concepción · La institución no contestó · El plazo venció el 5 dic y hay 3 ofrecimientos esperando ] → Un pedido de una institución
+[ Guardapolvos · Municipio de ejemplo · Ya eligió · Eligió el 9 dic. Falta la entrega. ] → Un pedido de una institución
+
+(al tocar «Terminados»)
+[ Pintura del patio · Escuela de ejemplo · Centro · Cumplido · Se entregó el 30 nov ] → Un pedido de una institución
+[ Mesas para el taller · Centro de día de ejemplo · Cancelado · Motivo: se consiguieron por donación. ] → Un pedido de una institución
+```
+
+### Un pedido de una institución
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-institucion)
+
+**Para qué:** ofrecerse para un pedido y saber qué se decidió.
+
+**Cómo se comporta:**
+
+- Para ofrecerse hace falta un comercio o un oficio con titular confirmado.
+- La propuesta la lee la institución. No se publica.
+- Quien elige es una persona de la institución y escribe por qué.
+- La plataforma no firma contratos ni reemplaza las reglas de compra pública.
+
+**Aceptación:**
+
+- El motivo lo puede leer cualquiera y no nombra a quien no fue elegido.
+- Se puede retirar la propuesta hasta que venza el plazo.
+
+**Textos, en orden:**
+
+```text
+[ Pedidos de instituciones ] → Pedidos de instituciones
+Pan para la merienda
+Escuela de ejemplo · Centro, Capital
+Recibe ofrecimientos
+Qué necesitan
+Pan fresco para 120 meriendas, de lunes a viernes, durante marzo.
+Para ofrecerse | hasta el 18 dic
+Ofrecimientos | 2
+Referencia | Expediente [número]
+Ofrecerme
+Tu propuesta
+La lee la institución. No escribas teléfonos ni direcciones.
+(campo: «Qué ofrecés, cuánto, a qué precio y desde cuándo»)
+[ ] Lo hago junto con otros comercios u oficios
+[ Enviar mi propuesta ]
+Hace falta tener un comercio o un oficio en la plataforma.
+[ Ir a Mi comercio ] → Mi comercio
+Cómo se elige
+- Elige una persona de la institución, no la plataforma.
+- Tiene que decir por qué.
+- Las compras públicas siguen además sus propias reglas.
+
+(si falta algo o hay un error, uno por vez)
+Contá un poco más: qué ofrecés, cuánto y a qué precio.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al enviar)
+✓ Enviada
+La institución elige después del 18 dic. Vas a ver qué decidió y por qué.
+[ Retirar mi propuesta ]
+
+(si la eligieron)
+Ya eligió
+Te eligieron
+Motivo: puede entregar todos los días y está a tres cuadras.
+Lo que sigue lo arreglan entre ustedes. La plataforma no cobra ni firma contratos.
+
+(si eligieron otra)
+Ya eligió
+Eligieron otra propuesta
+Motivo: podía empezar la primera semana de marzo.
+[ Ver otros pedidos ] → Pedidos de instituciones
+
+(si venció el plazo y no contestaron)
+La institución no contestó
+Para ofrecerse | venció el 5 dic
+El plazo venció hace 9 días y la institución no contestó. Queda a la vista hasta que conteste.
+```
+
+### Publicar un pedido
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-publicarpedido)
+
+**Para qué:** publicar lo que una institución necesita y elegir con un motivo.
+
+**Cómo se comporta:**
+
+- Solo para instituciones cargadas en la plataforma.
+- Recién publicado no tiene propuestas y dice «Nadie ofreció todavía», como en la lista de pedidos.
+- Las propuestas van por orden de llegada, sin puntaje ni comparación de precios.
+- Elegir y cancelar piden un motivo de 10 letras como mínimo.
+
+**Aceptación:**
+
+- No se puede elegir sin motivo.
+- Al vencer el plazo sin elegir, el pedido lo dice solo.
+
+**Textos, en orden:**
+
+```text
+[ Pedidos de instituciones ] → Pedidos de instituciones
+Publicar un pedido
+Escuela de ejemplo
+¿Qué necesitan?
+(campo)
+Cuánto, para cuándo y para qué
+Sin nombres, teléfonos ni datos de alumnos o pacientes.
+(campo)
+Reciben propuestas hasta
+(campo: fecha)
+Expediente o referencia (opcional)
+(campo)
+[ Publicar ]
+Si vence el plazo y no contestan, el pedido va a decir «La institución no contestó».
+
+(si falta algo o hay un error, uno por vez)
+Decí qué necesitan.
+Poné hasta cuándo reciben propuestas.
+Contá por qué, con al menos 10 letras.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+Elegí una propuesta.
+
+(cuando llegan propuestas)
+[ Pedidos de instituciones ] → Pedidos de instituciones
+Pan para la merienda
+Escuela de ejemplo
+Recibe ofrecimientos
+2 propuestas, en orden de llegada.
+( ) Panadería de ejemplo · Pan todos los días a las 8. $ 2.600 el kilo.
+( ) Cooperativa de ejemplo · Pan y semitas, tres veces por semana. $ 2.400 el kilo.
+¿Por qué la eligen?
+Lo lee cualquiera. Mínimo 10 letras.
+(campo)
+[ Elegir esta propuesta ]
+[ Cancelar el pedido ]
+
+(al elegir una)
+[ Pedidos de instituciones ] → Pedidos de instituciones
+Pan para la merienda
+Escuela de ejemplo
+Ya eligieron
+Cuando reciban todo, márquenlo como cumplido.
+[ Marcar como cumplido ]
+
+(al tocar «Cancelar el pedido»)
+[ Pedidos de instituciones ] → Pedidos de instituciones
+Cancelar el pedido
+¿Por qué?
+Lo leen quienes se ofrecieron. Mínimo 10 letras.
+(campo)
+[ Cancelar el pedido ]
+[ Volver ]
+
+(al tocar «Marcar como cumplido»)
+[ Pedidos de instituciones ] → Pedidos de instituciones
+✓ Listo. El pedido quedó cumplido.
+[ Volver a los pedidos ] → Pedidos de instituciones
+
+(al cancelar, con el motivo)
+✓ El pedido quedó cancelado, con el motivo a la vista.
+[ Volver a los pedidos ] → Pedidos de instituciones
+```
+
+### Cambiar por horas
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-usarhoras)
+
+**Para qué:** conseguir algo con las horas que uno dio.
+
+**Cómo se comporta:**
+
+- Una hora vale una hora. No hay equivalencia con plata en ningún lado.
+- Las horas se descuentan cuando la otra parte acepta.
+- «Completo» lo decide quien ofrece, y esa fila no se puede tocar.
+
+**Aceptación:**
+
+- Con 6 horas no se puede pedir 7.
+- Cancelar un pedido sin aceptar no mueve el saldo.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Cambiar por horas
+Conseguís algo con las horas que diste. Sin plata.
+Tenés 6 horas
+[ Ver mis horas ] → Mis horas
+[ Arreglo de ropa · Taller de costura de ejemplo · 2 horas · Recibe pedidos ]
+[ Clase de guitarra · Taller de música de ejemplo · 1 hora · Recibe pedidos ]
+[ Corte de pelo · Peluquería de ejemplo · 1 hora · Completo ]
+[ Taller de huerta · Huerta comunitaria de ejemplo · 1 hora · Recibe pedidos ]
+En orden alfabético. «Completo» lo dice quien ofrece.
+
+(si falta algo o hay un error, uno por vez)
+Pedís más horas de las que tenés.
+
+(al tocar algo que recibe pedidos)
+[ Arreglo de ropa · Taller de costura de ejemplo · 2 horas · Recibe pedidos · ✓ ]
+Arreglo de ropa
+Horas
+[ Una menos ]
+2
+[ Una más ]
+Te quedarían 4 horas.
+[ Pedir el cambio ]
+Se descuenta cuando la otra parte acepta.
+
+(al tocar «Pedir el cambio»)
+[ Mercado ] → Mercado
+Pedido enviado
+Arreglo de ropa · 2 horas
+Falta que acepte la otra parte.
+Hasta entonces no se descuenta nada. Lo ves en «Mis horas».
+[ Cancelar el pedido ]
+[ Ir a mis horas ] → Mis horas
+
+(si pide más horas de las que tiene)
+7
+No te alcanzan: tenés 6.
+```
+
+### Sello de economía social
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-sello)
+
+**Para qué:** entender qué dice el sello de economía social y pedirlo.
+
+**Cómo se comporta:**
+
+- Lo piden organizaciones, no personas. Dura un año.
+- Lo revisa alguien de otra organización, desde Gestión.
+- También se ve quién lo perdió y por qué.
+- El sello es un filtro. No cambia el orden en ninguna lista.
+
+**Aceptación:**
+
+- Un sello vencido deja de verse el mismo día en todas las pantallas.
+- Quien pidió el sello no lo puede decidir.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+El sello de economía social
+Dice que una organización trabaja con estos cuatro principios. No la hace mejor que otra, ni la muestra primero.
+Los cuatro principios
+- Reciprocidad: devuelve algo a su comunidad.
+- Trabajo digno: cuida a quienes trabajan.
+- Precios de quien produce: los pone quien hace el producto.
+- Sin descarte: aprovecha y no tira.
+Quién lo tiene
+Cooperativa de ejemplo | Hasta dic 2027
+Huerta comunitaria de ejemplo | Hasta ene 2027
+En orden alfabético. Se renueva todos los años.
+Quién lo perdió
+Textil de ejemplo | 3 nov 2026
+Motivo: no renovó la revisión anual.
+Pedir el sello
+Es para organizaciones, no para personas.
+[ Pedirlo para mi organización ]
+El sello no reemplaza la habilitación.
+
+(si falta algo o hay un error, uno por vez)
+Escribí el nombre de la organización.
+El sello pide los cuatro principios.
+
+(al tocar «Pedirlo para mi organización»)
+Nombre de la organización
+(campo)
+Declaramos que cumplimos con
+[ ] Reciprocidad
+[ ] Trabajo digno
+[ ] Precios puestos por quien produce
+[ ] Sin descarte
+[ Enviar ]
+[ Cancelar ]
+
+(al enviar)
+✓ Enviado. Lo revisa una persona de otra organización.
+```
+
+### Lo que hace falta
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-oportunidades)
+
+**Para qué:** anotar lo que no se consigue cerca y encontrar qué se podría hacer.
+
+**Cómo se comporta:**
+
+- Lo que se anota pasa por revisión y no dice quién lo anotó.
+- Cada cosa dice cómo se sabe y en qué está.
+
+**Aceptación:**
+
+- El orden es alfabético por título. No es un ranking de necesidades.
+- Un texto con datos de personas no se envía.
+
+**Textos, en orden:**
+
+```text
+[ Mercado ] → Mercado
+Lo que hace falta
+Cosas que no se consiguen cerca, o que se podrían hacer acá.
+No se consigue acá · Desamparados
+Alguien que arregle bombas de agua
+En revisión
+Entró el 8 dic
+Lo pide mucha gente · Centro
+Pan para celíacos
+Comprobada
+3 fuentes · 2 dic
+Se podría hacer acá · Trinidad
+Un taller de costura para guardapolvos
+En marcha
+La lleva la Cooperativa de ejemplo
+En orden alfabético por título. No es un ranking de necesidades.
+Anotar algo que falta
+¿Qué es?
+( ) No se consigue acá
+( ) Lo necesita mucha gente
+( ) Se podría hacer acá
+¿Qué hace falta?
+(campo)
+Contá un poco más
+Por qué hace falta y desde cuándo. Sin nombres ni teléfonos.
+(campo)
+¿Cómo lo sabés?
+(campo)
+Ej.: lo preguntaron varios vecinos en la verdulería.
+[ Enviar a revisión ]
+Hace falta una cuenta. No se muestra quién lo anotó.
+[ Yo lo hago: sumar mi comercio u oficio ] → Sumar un comercio o un oficio
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué es.
+Decí qué hace falta.
+Contá un poco más, con al menos 10 letras.
+Decí cómo lo sabés.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al enviar)
+✓ Quedó en revisión
+Si se publica, cualquiera del lugar puede ofrecer una solución.
+[ Anotar otra ]
+```
+
+## 3. Qué falta antes de programarlas
+
+- **Cómo se hablan después de aceptar.** Cuando se acepta un encargo con envío, un presupuesto, un cambio por horas o una propuesta a una institución, las dos partes tienen que arreglar el día y el lugar, y la plataforma no muestra teléfonos ni direcciones. Lo decide la DH. Hasta entonces no se programan «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
+- Las rutas del servidor para encargos, presupuestos y sus respuestas. Hoy no existen: solo hay mensajes del vecino al comercio.
+- Que las compras entre varios y los pedidos de instituciones sirvan en los 19 departamentos. Las rutas existen (`/api/mercado/ciclos`, `/api/mercado/anclas`) y aceptan solo Capital, Caucete e Iglesia. En las compras falta, además, que el vecino pueda anotarse: hoy el pedido lo declara quien produce.
+- Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.
+- D-AR-12 (sumar comercios en los 19 departamentos) y D-AR-13 (mostrar la oferta del lugar junto a un reporte o una propuesta): las decide la DH.
+- El aviso que saca de la lista de «confirmados» una oferta a los 15 días, calculado en el servidor.
+- Los teléfonos y direcciones de Defensa del Consumidor, del municipio y de las asociaciones: hay que comprobarlos antes de publicarlos.
+- Guardar fotos y sacarles la ubicación (D-MK-7).

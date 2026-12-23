@@ -10,6 +10,8 @@
 | Qué no cubre | Las fichas F-1 a F-8 de la Ola 3 (ya están en `ESPECIFICACION_OLA3_EXPEDIENTE.md`), las olas 4 a 6 y lo que no es pantalla (§16) |
 | No toca | `App.tsx`, servidor, contratos, openapi ni migraciones |
 
+**Actualización, 23-dic-2026:** la DH aprobó dibujos nuevos de las pantallas de §8.2, §8.4, §9 y §11 a §15. Los textos exactos y el comportamiento están en `../pantallas/FICHAS_PANTALLAS_CUENTA_Y_GESTION.md` (§9 y §12 a §14) y `../pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` (§8.2, §8.4, §11 y §15); donde difieren, valen esas fichas. Las medidas de §1 y los componentes de §2 siguen vigentes para todas.
+
 ## 0. Cómo leer este documento
 
 - Cada ficha usa los rótulos de la plantilla del `INVENTARIO_PANTALLAS_PRE_OLA3.md` §8. Lo que no aplica dice «No aplica» y por qué.
