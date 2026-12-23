@@ -1,6 +1,5 @@
 
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import {
@@ -23,7 +22,13 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — los writes
+// que este archivo hacía sueltos quedan atómicos.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M6-S1 (#513, épica #459): dominio voluntariado
@@ -115,23 +120,6 @@ function fechaMasDias(d: Date, dias: number): string {
   return fechaIso(new Date(d.getTime() + dias * 24 * 60 * 60 * 1000));
 }
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 // POST /convocatorias — alta de la convocatoria (organización con sesión).
 router.post('/convocatorias', requireJwt, async (req: Request, res: Response) => {
   let parsed: z.infer<typeof VoluntariadoConvocatoriaAltaSchema>;
@@ -154,38 +142,52 @@ router.post('/convocatorias', requireJwt, async (req: Request, res: Response) =>
   try {
     const session = res.locals.usuario as { id: string };
     const publicador = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.convocatoria|' +
-          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, cupo: parsed.cupo }) +
-          '|' +
-          publicador,
-      )
-      .digest('hex');
-
-    const convocatoria = await prisma.voluntariado_convocatorias.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        organizacion_nombre: parsed.organizacion_nombre,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? null,
-        cupo: parsed.cupo,
-        plazo_fecha: parsed.plazo_fecha ?? null,
-        estado: 'publicada',
-        publicador_hash: publicador,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // convocatoria repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.convocatoria|' +
+        JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, cupo: parsed.cupo }) +
+        '|' +
+        publicador,
+    );
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay convocatoria acreditada y sin convocatoria no hay sello
+    // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const convocatoria = await tx.voluntariado_convocatorias.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            organizacion_nombre: parsed.organizacion_nombre,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? null,
+            cupo: parsed.cupo,
+            plazo_fecha: parsed.plazo_fecha ?? null,
+            estado: 'publicada',
+            publicador_hash: publicador,
+            hash,
+          },
+        });
+        return convocatoria;
       },
+      sello: (convocatoria) => ({
+        tipo: 'voluntariado.convocatoria_publicada',
+        payload: { convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, cupo: convocatoria.cupo, estado: convocatoria.estado },
+      }),
     });
-
-    await sellar('voluntariado.convocatoria_publicada', { convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, cupo: convocatoria.cupo, estado: convocatoria.estado });
-
-    res.status(201).json({ success: true, data: { id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, organizacion_nombre: convocatoria.organizacion_nombre, titulo: convocatoria.titulo, descripcion: convocatoria.descripcion, cupo: convocatoria.cupo, plazo_fecha: convocatoria.plazo_fecha, estado: convocatoria.estado, postulaciones: 0, aceptados: 0, en_espera: 0, created_at: convocatoria.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la convocatoria es la compuerta de idempotencia:
+      // un P2002 (en el hash del dominio o del sello) es el reintento de
+      // la misma convocatoria — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'la convocatoria ya está publicada (idempotencia)' });
       return;
     }
+    const convocatoria = r.fila;
+
+    res.status(201).json({ success: true, data: { id: convocatoria.id, nodo_key: convocatoria.nodo_key, subnodo_key: convocatoria.subnodo_key, organizacion_nombre: convocatoria.organizacion_nombre, titulo: convocatoria.titulo, descripcion: convocatoria.descripcion, cupo: convocatoria.cupo, plazo_fecha: convocatoria.plazo_fecha, estado: convocatoria.estado, postulaciones: 0, aceptados: 0, en_espera: 0, created_at: convocatoria.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -232,28 +234,44 @@ router.post('/convocatorias/:id/postulaciones', requireJwt, async (req: Request,
       return;
     }
 
-    const hash = createHash('sha256').update('social.postulacion|' + convocatoria.id + '|' + postulante).digest('hex');
-
-    const postulacion = await prisma.voluntariado_postulaciones.create({
-      data: {
-        convocatoria_id: convocatoria.id,
-        nodo_key: convocatoria.nodo_key,
-        mensaje: parsed.mensaje ?? null,
-        base_comun_version: BASE_COMUN_VERSION,
-        estado: 'postulada',
-        postulante_hash: postulante,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // postulación repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.postulacion|' + convocatoria.id + '|' + postulante);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay postulación acreditada y sin postulación no hay sello
+    // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const postulacion = await tx.voluntariado_postulaciones.create({
+          data: {
+            convocatoria_id: convocatoria.id,
+            nodo_key: convocatoria.nodo_key,
+            mensaje: parsed.mensaje ?? null,
+            base_comun_version: BASE_COMUN_VERSION,
+            estado: 'postulada',
+            postulante_hash: postulante,
+            hash,
+          },
+        });
+        return postulacion;
       },
+      sello: (postulacion) => ({
+        tipo: 'voluntariado.postulacion_recibida',
+        payload: { convocatoria_id: convocatoria.id, postulacion_id: postulacion.id, nodo_key: convocatoria.nodo_key, base_comun_version: BASE_COMUN_VERSION },
+      }),
     });
-
-    await sellar('voluntariado.postulacion_recibida', { convocatoria_id: convocatoria.id, postulacion_id: postulacion.id, nodo_key: convocatoria.nodo_key, base_comun_version: BASE_COMUN_VERSION });
-
-    res.status(201).json({ success: true, data: { id: postulacion.id, convocatoria_id: convocatoria.id, estado: postulacion.estado, base_comun_version: postulacion.base_comun_version, created_at: postulacion.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la postulación es la compuerta de idempotencia:
+      // un P2002 (en el hash del dominio o del sello) es el reintento de
+      // la misma postulación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya te postulaste a esta convocatoria (idempotencia)' });
       return;
     }
+    const postulacion = r.fila;
+
+    res.status(201).json({ success: true, data: { id: postulacion.id, convocatoria_id: convocatoria.id, estado: postulacion.estado, base_comun_version: postulacion.base_comun_version, created_at: postulacion.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -324,29 +342,65 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
       }
     }
 
-    const actualizado = await prisma.voluntariado_postulaciones.update({
-      where: { id: postulacion.id },
-      data: {
-        estado: parsed.estado,
-        referente: parsed.estado === 'acreditada' ? (parsed.referente ?? null) : postulacion.referente,
-        motivo_resolucion: parsed.estado === 'rechazada' ? (parsed.motivo ?? null) : null,
+    // WP-1.3: transición y sello 'voluntariado.postulacion_estado' en la
+    // misma transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — estos
+    // writes iban sueltos y el sello podía quedar atrás; ahora son
+    // atómicos. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.voluntariado_postulaciones.update({
+          where: { id: postulacion.id },
+          data: {
+            estado: parsed.estado,
+            referente: parsed.estado === 'acreditada' ? (parsed.referente ?? null) : postulacion.referente,
+            motivo_resolucion: parsed.estado === 'rechazada' ? (parsed.motivo ?? null) : null,
+          },
+        });
+        return actualizado;
       },
+      sello: (actualizado) => ({
+        tipo: 'voluntariado.postulacion_estado',
+        payload: { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, motivo: parsed.estado === 'rechazada' ? actualizado.motivo_resolucion : null },
+      }),
     });
-
-    await sellar('voluntariado.postulacion_estado', { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, motivo: parsed.estado === 'rechazada' ? actualizado.motivo_resolucion : null });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[voluntariado] resolución postulación: P2002 inesperado en la transición');
+      throw new Error('[voluntariado] resolución postulación: P2002 inesperado en la transición');
+    }
+    const actualizado = r.fila;
 
     if (parsed.estado === 'acreditada') {
-      await sellar('voluntariado.trabajo_acreditado', { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, tipo: 'trabajo_comunitario' });
-      // M6-S3 #515 (ADR-072): revisiones_sosten cada 30 días (patrón M4) — nace al acreditar
-      await prisma.voluntariado_revisiones_sosten.create({
-        data: {
-          postulacion_id: actualizado.id,
-          resultado: 'continua',
-          realizada_por_hash: publicador,
-          proxima_revision_fecha: fechaMasDias(new Date(), REVISION_SOSTEN_DIAS),
-          hash: createHash('sha256').update('social.sosten|' + actualizado.id + '|' + fechaIso(new Date()) + '|continua').digest('hex'),
+      // WP-1.3: el segundo sello ('voluntariado.trabajo_acreditado') y la
+      // primera revisión de sosten nacen JUNTOS en un segundo registrar()
+      // (nucleo.registrar escribe un sello por transacción): mismo orden
+      // de eventos que hoy y el hash de la revisión conserva el texto
+      // exacto que armaba la ruta.
+      const rSosten = await registrar({
+        escribir: async (tx) => {
+          const revision = await tx.voluntariado_revisiones_sosten.create({
+            data: {
+              postulacion_id: actualizado.id,
+              resultado: 'continua',
+              realizada_por_hash: publicador,
+              proxima_revision_fecha: fechaMasDias(new Date(), REVISION_SOSTEN_DIAS),
+              hash: hashContenido('social.sosten|' + actualizado.id + '|' + fechaIso(new Date()) + '|continua'),
+            },
+          });
+          return revision;
         },
+        sello: () => ({
+          tipo: 'voluntariado.trabajo_acreditado',
+          payload: { postulacion_id: actualizado.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key, tipo: 'trabajo_comunitario' },
+        }),
       });
+      if (rSosten.estado === 'duplicado') {
+        console.error('[voluntariado] acreditación: P2002 inesperado en la revisión de sosten inicial');
+        throw new Error('[voluntariado] acreditación: P2002 inesperado en la revisión de sosten inicial');
+      }
     }
 
     res.status(200).json({ success: true, data: { id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, referente: actualizado.referente, motivo_resolucion: actualizado.motivo_resolucion } });
@@ -453,26 +507,42 @@ router.post('/convocatorias/:id/abc', requireJwt, async (req: Request, res: Resp
       return;
     }
 
-    const hash = createHash('sha256').update('social.abc_aceptado|' + convocatoria.id + '|' + persona + '|' + parsed.version).digest('hex');
-
-    const aceptacion = await prisma.voluntariado_aceptaciones_abc.create({
-      data: {
-        convocatoria_id: convocatoria.id,
-        nodo_key: convocatoria.nodo_key,
-        version: parsed.version,
-        persona_hash: persona,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // aceptación repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.abc_aceptado|' + convocatoria.id + '|' + persona + '|' + parsed.version);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay aceptación acreditada y sin aceptación no hay sello
+    // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const aceptacion = await tx.voluntariado_aceptaciones_abc.create({
+          data: {
+            convocatoria_id: convocatoria.id,
+            nodo_key: convocatoria.nodo_key,
+            version: parsed.version,
+            persona_hash: persona,
+            hash,
+          },
+        });
+        return aceptacion;
       },
+      sello: (aceptacion) => ({
+        tipo: 'voluntariado.abc_aceptado',
+        payload: { convocatoria_id: convocatoria.id, version: aceptacion.version, nodo_key: convocatoria.nodo_key },
+      }),
     });
-
-    await sellar('voluntariado.abc_aceptado', { convocatoria_id: convocatoria.id, version: aceptacion.version, nodo_key: convocatoria.nodo_key });
-
-    res.status(201).json({ success: true, data: { id: aceptacion.id, convocatoria_id: aceptacion.convocatoria_id, version: aceptacion.version, created_at: aceptacion.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la aceptación es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma aceptación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya registraste tu aceptación de esta versión para esta convocatoria (idempotencia)' });
       return;
     }
+    const aceptacion = r.fila;
+
+    res.status(201).json({ success: true, data: { id: aceptacion.id, convocatoria_id: aceptacion.convocatoria_id, version: aceptacion.version, created_at: aceptacion.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -521,31 +591,48 @@ router.patch('/convocatorias/:id/postulaciones/:pid/sosten', requireJwt, async (
     }
 
     const hoy = fechaIso(new Date());
-    const hash = createHash('sha256').update('social.sosten|' + postulacion.id + '|' + hoy + '|' + parsed.resultado).digest('hex');
-
-    const revision = await prisma.voluntariado_revisiones_sosten.create({
-      data: {
-        postulacion_id: postulacion.id,
-        resultado: parsed.resultado,
-        motivo: parsed.motivo ?? null,
-        realizada_por_hash: publicador,
-        proxima_revision_fecha: parsed.resultado === 'continua' ? fechaMasDias(new Date(), REVISION_SOSTEN_DIAS) : null,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // revisión repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.sosten|' + postulacion.id + '|' + hoy + '|' + parsed.resultado);
+    // WP-1.3: revisión, cierre por 'finaliza' y sello en la misma
+    // transacción (nucleo.registrar): sin sello no hay revisión acreditada
+    // y sin revisión no hay sello huérfano (R4/R15) — estos writes iban
+    // sueltos; ahora son atómicos. El payload del sello es NO-PII por
+    // construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const revision = await tx.voluntariado_revisiones_sosten.create({
+          data: {
+            postulacion_id: postulacion.id,
+            resultado: parsed.resultado,
+            motivo: parsed.motivo ?? null,
+            realizada_por_hash: publicador,
+            proxima_revision_fecha: parsed.resultado === 'continua' ? fechaMasDias(new Date(), REVISION_SOSTEN_DIAS) : null,
+            hash,
+          },
+        });
+        if (parsed.resultado === 'finaliza') {
+          await tx.voluntariado_postulaciones.update({ where: { id: postulacion.id }, data: { estado: 'finalizada', motivo_resolucion: parsed.motivo ?? null } });
+        }
+        return revision;
       },
+      sello: (revision) => ({
+        tipo: 'voluntariado.sosten_revision',
+        payload: { postulacion_id: postulacion.id, convocatoria_id: convocatoria.id, resultado: parsed.resultado, proxima_revision_fecha: revision.proxima_revision_fecha },
+      }),
     });
-
-    if (parsed.resultado === 'finaliza') {
-      await prisma.voluntariado_postulaciones.update({ where: { id: postulacion.id }, data: { estado: 'finalizada', motivo_resolucion: parsed.motivo ?? null } });
-    }
-
-    await sellar('voluntariado.sosten_revision', { postulacion_id: postulacion.id, convocatoria_id: convocatoria.id, resultado: parsed.resultado, proxima_revision_fecha: revision.proxima_revision_fecha });
-
-    res.status(200).json({ success: true, data: { id: revision.id, postulacion_id: postulacion.id, resultado: revision.resultado, motivo: revision.motivo, proxima_revision_fecha: revision.proxima_revision_fecha, penalizacion: false } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la revisión (postulación|hoy|resultado) es la
+      // compuerta de idempotencia: un P2002 (en el hash del dominio o del
+      // sello) es el reintento de la misma revisión — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya existe una revisión de sosten con ese resultado para hoy (idempotencia)' });
       return;
     }
+    const revision = r.fila;
+
+    res.status(200).json({ success: true, data: { id: revision.id, postulacion_id: postulacion.id, resultado: revision.resultado, motivo: revision.motivo, proxima_revision_fecha: revision.proxima_revision_fecha, penalizacion: false } });
+  } catch (error) {
     throw error;
   }
 });
@@ -587,26 +674,45 @@ router.post('/convocatorias/:id/postulaciones/:pid/confirmacion', requireJwt, as
       return;
     }
 
-    const participacion = await prisma.voluntariado_participaciones.create({
-      data: {
-        convocatoria_id: convocatoria.id,
-        postulacion_id: postulacion.id,
-        nodo_key: convocatoria.nodo_key,
-        persona_hash: persona,
-        organizacion_hash: convocatoria.publicador_hash,
-        estado: 'activa',
-        hash: createHash('sha256').update('social.participacion|' + postulacion.id).digest('hex'),
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // confirmación repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.participacion|' + postulacion.id);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay participación acreditada y sin participación no hay
+    // sello huérfano (R4/R15). El payload del sello es NO-PII por
+    // construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const participacion = await tx.voluntariado_participaciones.create({
+          data: {
+            convocatoria_id: convocatoria.id,
+            postulacion_id: postulacion.id,
+            nodo_key: convocatoria.nodo_key,
+            persona_hash: persona,
+            organizacion_hash: convocatoria.publicador_hash,
+            estado: 'activa',
+            hash,
+          },
+        });
+        return participacion;
       },
+      sello: (participacion) => ({
+        tipo: 'voluntariado.participacion_activa',
+        payload: { participacion_id: participacion.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key },
+      }),
     });
-
-    await sellar('voluntariado.participacion_activa', { participacion_id: participacion.id, convocatoria_id: convocatoria.id, nodo_key: convocatoria.nodo_key });
-
-    res.status(201).json({ success: true, data: { id: participacion.id, convocatoria_id: participacion.convocatoria_id, estado: participacion.estado, created_at: participacion.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la participación es la compuerta de idempotencia:
+      // un P2002 (en el hash del dominio o del sello) es el reintento de
+      // la misma confirmación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'esa participación ya está confirmada (idempotencia)' });
       return;
     }
+    const participacion = r.fila;
+
+    res.status(201).json({ success: true, data: { id: participacion.id, convocatoria_id: participacion.convocatoria_id, estado: participacion.estado, created_at: participacion.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -656,15 +762,35 @@ router.patch('/participaciones/:id/evaluacion', requireJwt, async (req: Request,
       return;
     }
 
-    const actualizada = await prisma.voluntariado_participaciones.update({
-      where: { id: participacion.id },
-      data:
-        parsed.rol === 'persona'
-          ? { evaluacion_persona: parsed.valoracion, comentario_persona: parsed.comentario ?? null }
-          : { evaluacion_organizacion: parsed.valoracion, comentario_organizacion: parsed.comentario ?? null },
+    // WP-1.3: evaluación y sello 'voluntariado.participacion_evaluada' en
+    // la misma transacción (nucleo.registrar): sin sello no hay evaluación
+    // acreditada y sin evaluación no hay sello huérfano (R4/R15) — el
+    // write iba suelto; ahora es atómico. El payload del sello es NO-PII
+    // por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizada = await tx.voluntariado_participaciones.update({
+          where: { id: participacion.id },
+          data:
+            parsed.rol === 'persona'
+              ? { evaluacion_persona: parsed.valoracion, comentario_persona: parsed.comentario ?? null }
+              : { evaluacion_organizacion: parsed.valoracion, comentario_organizacion: parsed.comentario ?? null },
+        });
+        return actualizada;
+      },
+      sello: () => ({
+        tipo: 'voluntariado.participacion_evaluada',
+        payload: { participacion_id: participacion.id, rol: parsed.rol, valoracion: parsed.valoracion },
+      }),
     });
-
-    await sellar('voluntariado.participacion_evaluada', { participacion_id: participacion.id, rol: parsed.rol, valoracion: parsed.valoracion });
+    if (r.estado === 'duplicado') {
+      // La evaluación no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[voluntariado] evaluación: P2002 inesperado en la transición');
+      throw new Error('[voluntariado] evaluación: P2002 inesperado en la transición');
+    }
+    const actualizada = r.fila;
 
     res.status(200).json({
       success: true,
@@ -749,28 +875,44 @@ router.post('/fondo/horas', requireJwt, async (req: Request, res: Response) => {
     const session = res.locals.usuario as { id: string };
     const donante = seudonimo(session.id);
 
-    const hash = createHash('sha256').update('social.fondo_entrada|' + donante + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.nota ?? '')).digest('hex');
-
-    const movimiento = await prisma.voluntariado_fondo_movimientos.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        tipo: 'entrada_donacion',
-        horas: parsed.horas,
-        nota: parsed.nota ?? null,
-        quien_hash: donante,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // donación repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.fondo_entrada|' + donante + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.nota ?? ''));
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay donación acreditada y sin donación no hay sello
+    // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const movimiento = await tx.voluntariado_fondo_movimientos.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            tipo: 'entrada_donacion',
+            horas: parsed.horas,
+            nota: parsed.nota ?? null,
+            quien_hash: donante,
+            hash,
+          },
+        });
+        return movimiento;
       },
+      sello: (movimiento) => ({
+        tipo: 'voluntariado.fondo_donacion',
+        payload: { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas },
+      }),
     });
-
-    await sellar('voluntariado.fondo_donacion', { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas });
-
-    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, created_at: movimiento.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del movimiento es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma donación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'esa donación ya quedó registrada (idempotencia)' });
       return;
     }
+    const movimiento = r.fila;
+
+    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, created_at: movimiento.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -813,30 +955,46 @@ router.post('/fondo/asignaciones', requireJwt, async (req: Request, res: Respons
       return;
     }
 
-    const hash = createHash('sha256').update('social.fondo_salida|' + parsed.referente + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.motivo ?? '')).digest('hex');
-
-    const movimiento = await prisma.voluntariado_fondo_movimientos.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        tipo: 'salida_asignacion',
-        horas: parsed.horas,
-        nota: parsed.motivo ?? null,
-        referente: parsed.referente,
-        reglas_version: parsed.reglas_version,
-        quien_hash: registrante,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // asignación repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.fondo_salida|' + parsed.referente + '|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.horas + '|' + (parsed.motivo ?? ''));
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay asignación acreditada y sin asignación no hay sello
+    // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const movimiento = await tx.voluntariado_fondo_movimientos.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            tipo: 'salida_asignacion',
+            horas: parsed.horas,
+            nota: parsed.motivo ?? null,
+            referente: parsed.referente,
+            reglas_version: parsed.reglas_version,
+            quien_hash: registrante,
+            hash,
+          },
+        });
+        return movimiento;
       },
+      sello: (movimiento) => ({
+        tipo: 'voluntariado.fondo_asignacion',
+        payload: { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas, reglas_version: movimiento.reglas_version, referente_declarado: true },
+      }),
     });
-
-    await sellar('voluntariado.fondo_asignacion', { movimiento_id: movimiento.id, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, horas: movimiento.horas, reglas_version: movimiento.reglas_version, referente_declarado: true });
-
-    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, referente: movimiento.referente, saldo_restante: saldo - parsed.horas, created_at: movimiento.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del movimiento es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma asignación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'esa asignación ya quedó registrada (idempotencia)' });
       return;
     }
+    const movimiento = r.fila;
+
+    res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, referente: movimiento.referente, saldo_restante: saldo - parsed.horas, created_at: movimiento.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
