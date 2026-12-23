@@ -423,13 +423,19 @@ export function ReportarDestino({ nodoKey = 'capital', onElegirDepartamento }: P
   }, []);
 
   /* Cada departamento tiene su vocabulario y sus reportes: al cambiarlo se
-     vuelve a elegir la categoría; la descripción y el punto se conservan. */
+     vuelve a elegir la categoría y el punto, que era de otro lugar (sin esto
+     salía un reporte de Iglesia con el punto en Caucete). La descripción se
+     conserva. */
   const elegirDepartamento = useCallback(
     (clave: string) => {
       pedidoBandeja.current += 1;
       pedidoCategorias.current += 1;
       setDepartamento(clave);
       setCategoria('');
+      setLat('');
+      setLng('');
+      setOrigenPunto(null);
+      setSinUbicacion(false);
       setCategoriasNodo(null);
       setCargandoCategorias(false);
       setErrorCategorias(null);

@@ -1,10 +1,13 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ProyectoPpsAltaSchema, ProyectoPpsTransicionSchema, TRANSICIONES_PPS } from '@delocalsoy/contracts';
 import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio: PPS — OBJE-CAMPUS RFC-009 (#579, épica #531). Lado estudiante
@@ -15,10 +18,11 @@ import { detectaPII } from '../lib/anti-pii.js';
  *                       jamás score — R5/ADR-036), paginación limit/offset.
  * POST  /api/pps      — alta SOLO admin (curaduría institucional, patrón
  *                       /api/salud/agregados) con idempotencia sha256 → 409
- *                       y sello pps.proyecto_declarado SIN PII + rollback.
+ *                       y sello pps.proyecto_declarado SIN PII, en la misma
+ *                       transacción que la ficha.
  * PATCH /api/pps/:id  — transición de estado SOLO admin según la matriz
  *                       DECLARADA (TRANSICIONES_PPS: estados, jamás puntajes)
- *                       con sello pps.estado_cambiado + rollback.
+ *                       con sello pps.estado_cambiado en la misma transacción.
  *
  * Institución = actor GENÉRICO; anti-PII (Ley 25.326/ADR-027) antes de
  * persistir, sin eco del valor. Sin convenio = 'sin_instrumento' honesto
@@ -26,10 +30,6 @@ import { detectaPII } from '../lib/anti-pii.js';
  * h) entra como CONTENIDO declarado de la ficha, jamás como lógica (ECO-5).
  */
 const router: Router = Router();
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
 
 type ProyectoRow = {
   id: string;
@@ -134,72 +134,56 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
     }
 
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'pps.proyecto_declarado|' +
-          JSON.stringify({
-            titulo: parsed.titulo,
-            descripcion: parsed.descripcion ?? null,
-            convenio_id: parsed.convenio_id ?? null,
-            institucion: parsed.institucion,
-            horas_declaradas: parsed.horas_declaradas ?? null,
-            referencia_corpus: parsed.referencia_corpus ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
+    // Idempotencia por contenido: el texto es el mismo de siempre.
+    const hash = hashContenido(
+      'pps.proyecto_declarado|' +
+        JSON.stringify({
+          titulo: parsed.titulo,
+          descripcion: parsed.descripcion ?? null,
+          convenio_id: parsed.convenio_id ?? null,
+          institucion: parsed.institucion,
+          horas_declaradas: parsed.horas_declaradas ?? null,
+          referencia_corpus: parsed.referencia_corpus ?? null,
+        }) +
+        '|' +
+        autor,
+    );
 
-    const proyecto = (await prisma.proyectos_pps.create({
-      data: {
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? null,
-        convenio_id: parsed.convenio_id ?? null,
-        institucion_nombre: parsed.institucion.nombre,
-        institucion_rol: parsed.institucion.rol,
-        horas_declaradas: parsed.horas_declaradas ?? null,
-        referencia_corpus: parsed.referencia_corpus ?? null,
-        estado: 'propuesto',
-        created_by_hash: autor,
-        hash,
-      },
-    })) as ProyectoRow;
-
-    // Sello en events_raw SIN PII: {proyecto_id, institucion_rol, estado, created_by_hash}.
-    const occurredAt = new Date();
-    const payloadSello = { proyecto_id: proyecto.id, institucion_rol: proyecto.institucion_rol, estado: proyecto.estado, created_by_hash: autor };
-    try {
-      await prisma.events_raw.create({
+    const r = await registrar({
+      escribir: async (tx) => (await tx.proyectos_pps.create({
         data: {
-          type: 'pps.proyecto_declarado',
-          payload: payloadSello as object,
-          hash: createHash('sha256')
-            .update('pps.proyecto_declarado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello))
-            .digest('hex'),
-          occurred_at: occurredAt,
+          titulo: parsed.titulo,
+          descripcion: parsed.descripcion ?? null,
+          convenio_id: parsed.convenio_id ?? null,
+          institucion_nombre: parsed.institucion.nombre,
+          institucion_rol: parsed.institucion.rol,
+          horas_declaradas: parsed.horas_declaradas ?? null,
+          referencia_corpus: parsed.referencia_corpus ?? null,
+          estado: 'propuesto',
+          created_by_hash: autor,
+          hash,
         },
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay proyecto acreditado.
-      await prisma.proyectos_pps.delete({ where: { id: proyecto.id } }).catch(() => undefined);
-      console.error('[pps] sello alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar el proyecto declarado' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(proyecto) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      })) as ProyectoRow,
+      // Sello SIN PII: {proyecto_id, institucion_rol, estado, created_by_hash}.
+      sello: (fila) => ({
+        tipo: 'pps.proyecto_declarado',
+        payload: { proyecto_id: fila.id, institucion_rol: fila.institucion_rol, estado: fila.estado, created_by_hash: autor },
+      }),
+    });
+    if (r.estado === 'duplicado') {
       res.status(409).json({ success: false, error: 'el proyecto ya fue declarado (idempotencia sha256)' });
       return;
     }
+
+    res.status(201).json({ success: true, data: filaPublica(r.fila) });
+  } catch (err) {
     console.error('[pps] alta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar el proyecto de práctica' });
   }
 });
 
 // PATCH /api/pps/:id — SOLO admin. Transiciones según la matriz DECLARADA
-// (TRANSICIONES_PPS) con sello pps.estado_cambiado + rollback. Anti-ranking:
+// (TRANSICIONES_PPS) con sello pps.estado_cambiado. Anti-ranking:
 // estados, jamás puntajes — la evaluación de PPS está fuera de alcance v1.
 router.patch('/:id', requireJwt, requireRole('admin'), async (req: Request, res: Response) => {
   let parsed: z.infer<typeof ProyectoPpsTransicionSchema>;
@@ -227,29 +211,15 @@ router.patch('/:id', requireJwt, requireRole('admin'), async (req: Request, res:
       });
       return;
     }
-    await prisma.proyectos_pps.update({ where: { id: proyecto.id }, data: { estado: parsed.estado } });
-
-    const autor = seudonimo(session.id);
-    const occurredAt = new Date();
-    const payloadSello = { proyecto_id: proyecto.id, desde: proyecto.estado, hacia: parsed.estado, created_by_hash: autor };
-    try {
-      await prisma.events_raw.create({
-        data: {
-          type: 'pps.estado_cambiado',
-          payload: payloadSello as object,
-          hash: createHash('sha256')
-            .update('pps.estado_cambiado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello))
-            .digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay transición acreditada.
-      await prisma.proyectos_pps.update({ where: { id: proyecto.id }, data: { estado: proyecto.estado } }).catch(() => undefined);
-      console.error('[pps] sello transición:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la transición de estado' });
-      return;
-    }
+    const r = await registrar({
+      escribir: (tx) => tx.proyectos_pps.update({ where: { id: proyecto.id }, data: { estado: parsed.estado } }),
+      sello: () => ({
+        tipo: 'pps.estado_cambiado',
+        payload: { proyecto_id: proyecto.id, desde: proyecto.estado, hacia: parsed.estado, created_by_hash: seudonimo(session.id) },
+      }),
+    });
+    // Sin hash propio: un P2002 acá es un error de base, no un reintento.
+    if (r.estado === 'duplicado') throw new Error('P2002 inesperado en la transición de estado');
 
     res.json({ success: true, data: { id: proyecto.id, estado: parsed.estado, desde: proyecto.estado } });
   } catch (err) {
