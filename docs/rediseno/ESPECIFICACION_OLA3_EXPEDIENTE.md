@@ -10,6 +10,8 @@
 | Pantallas | Regla del 19-dic: cada paquete con cambio visible trae su ficha. Componentes compartidos en el §5, fichas en el §6 |
 | Ventana | La fecha ya no traba: las pantallas de la Ola 3 se montan cuando se cierren sus dependencias (WP-1.5 a WP-1.7, la Ola 2 completa y D-O3-1 a D-O3-7), una por una y con veredicto de la DH (destrabe DH 19-dic-2026; nota del ADR-094 en `docs/DECISIONES.md`) |
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas del expediente con sus seis pestañas. Los textos exactos y el comportamiento de F-2 y F-3 están en `../pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md`; donde difieren, vale esa ficha. Este documento conserva los contratos, los paquetes y las decisiones de origen.
+
 ## 1. Qué cambia para la persona
 
 Cada lugar, del departamento al paraje, tiene la misma pantalla: su expediente. Responde tres preguntas (qué hay, qué pasa y quién lo cuida), dice de dónde sale cada dato y cuánto cubre, y cuando el lugar es chico muestra el dato del lugar de arriba con su nombre. Quien pasa por el lugar de un reporte puede contar cómo está, quien modera cierra con esas respuestas a la vista, y quien reportó, corroboró o confirmó se entera del cierre en Mi cuenta.

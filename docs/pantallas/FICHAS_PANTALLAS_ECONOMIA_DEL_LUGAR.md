@@ -1,0 +1,486 @@
+# Fichas de las pantallas de la economía del lugar
+
+Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
+
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 6 pantallas. Se entra por «Qué circula», de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md`. El voluntariado parte de lo que ya hace el servidor (`/api/voluntariado`). Las demás no tienen documento de origen. Donde los textos difieren, vale esta ficha.
+
+## 1. Reglas
+
+Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
+
+- Nada de esto se paga en la plataforma.
+- Lo que cuenta quien organiza o quien produce se muestra como dicho por esa persona, no como comprobado.
+- Una feria, un aviso y un producto de temporada pasan por revisión antes de verse.
+- Lo que se da se entrega en un lugar público. No se muestran nombres, teléfonos ni casas.
+- El voluntariado no reemplaza un empleo. Convocan organizaciones, nunca una persona. Rige el Acuerdo Básico Común de la ley 25.855.
+- Cada persona puede estar en 2 convocatorias a la vez, y se le pregunta cada 30 días si sigue. Son las dos reglas que ya aplica el servidor.
+
+## 2. Pantallas
+
+En los textos:
+
+- `[ … ]` es un botón o un enlace y `→` dice qué pantalla abre. `( )` es una opción única y `[ ]`, una que se suma a otras. «(viene elegida)» y «(viene marcada)» dicen cómo se abre la pantalla.
+- `|` separa lo que va en la misma línea. «(acá)» es la pestaña abierta.
+- Primero va la pantalla como se abre. Después de cada línea en blanco va lo que cambia, y entre paréntesis, cuándo. Lo que no se nombra queda igual.
+- `{…}` se completa con el dato. `{…}` solo en una línea quiere decir que la lista sigue con los demás datos.
+
+Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma salen de los datos. No se copian los avisos de «diseño propuesto» ni los «atajos del prototipo».
+
+### Ferias
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-ferias)
+
+**Para qué:** saber qué ferias hay, qué día y si están confirmadas.
+
+**Cómo se comporta:**
+
+- Van por fecha, la más cercana primero.
+- Cualquiera con cuenta puede sumar una. La revisa una persona antes de publicarla.
+
+**Aceptación:**
+
+- Una feria que ya pasó deja de verse en la lista.
+- Una sin confirmar lo dice al lado de la fecha.
+
+**Textos, en orden:**
+
+```text
+[ Qué circula ] → Qué circula
+Ferias
+En Capital. Primero la que está más cerca en el tiempo.
+[ Todas ]
+[ Diciembre ]
+[ Enero ]
+[ Feria de la plaza de ejemplo · Centro · Capital · Sábado 19 dic, de 18 a 23 · 18 puestos · Confirmada ] → Una feria
+[ Feria de productores de ejemplo · Desamparados · Capital · Domingo 20 dic, de 9 a 13 · 12 puestos · Confirmada ] → Una feria
+[ Trueque del barrio de ejemplo · Trinidad · Capital · Sábado 9 ene, de 17 a 20 · Sin dato de puestos · Falta confirmar ] → Una feria
+¿Organizás una?
+[ Sumar una feria ]
+
+(si falta algo o hay un error, uno por vez)
+Poné qué día es.
+Revisá el horario.
+Decí cómo se llama.
+
+(al tocar «Sumar una feria»)
+¿Cómo se llama?
+(campo)
+¿Qué día?
+(campo: fecha)
+Desde
+(campo)
+Hasta
+(campo)
+¿Dónde?
+(campo)
+Una plaza, un club o una calle.
+[ ] La municipalidad la autorizó o el lugar es de una organización.
+[ Mandar a revisión ]
+
+(al mandarla)
+✓ Mandada. La revisa una persona antes de publicarla.
+```
+
+### Una feria
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-feria)
+
+**Para qué:** ver una feria antes de ir y pedir un puesto.
+
+**Cómo se comporta:**
+
+- Los puestos se cuentan por tipo. No hay una lista de personas.
+- El puesto queda firme cuando la organización lo acepta.
+- Si se suspende, el motivo y la hora del aviso van arriba de todo.
+
+**Aceptación:**
+
+- No se aceptan más puestos que lugares.
+- A quien tenía un puesto se le avisa si se suspende.
+
+**Textos, en orden:**
+
+```text
+[ Ferias ] → Ferias
+Feria de la plaza de ejemplo
+Centro · Capital
+Confirmada
+Cuándo | sábado 19 dic, de 18 a 23
+Dónde | plaza del barrio
+Organiza | Unión vecinal de ejemplo
+Si llueve | pasa al domingo
+Entrada accesible | dice que sí
+Se paga con | lo que diga cada puesto
+Qué vas a encontrar
+Comida y dulces | 7 puestos
+Artesanías | 6 puestos
+Plantas y semillas | 3 puestos
+Ropa usada | 2 puestos
+Lo cuenta quien organiza.
+[ Ver comercios que van ] → La vidriera
+Quiero un puesto
+Quedan 4 de 22 lugares. Sin cargo.
+¿Qué llevás?
+[ Comida ]
+[ Artesanías ]
+[ Plantas ]
+[ Ropa usada ]
+[ Otra cosa ]
+[ ] Llevo mesa y gazebo
+[ ] Necesito electricidad
+[ Pedir un puesto ]
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué llevás.
+
+(al tocar «Pedir un puesto»)
+✓ Pediste un puesto
+Queda firme cuando la unión vecinal te acepta. Si vendés comida, te va a pedir el carnet.
+[ Ya no quiero ir ]
+[ Ver mis pedidos ] → Mis pedidos
+
+(si se suspende)
+Suspendida
+No se hace el sábado
+Motivo: anuncian viento Zonda.
+Avisó quien la organiza, hoy a las 10. La nueva fecha todavía no está.
+```
+
+### Qué hay este mes
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-temporada)
+
+**Para qué:** saber qué producen en San Juan este mes.
+
+**Cómo se comporta:**
+
+- Es lo que dicen los productores que lo cargaron. No es un calendario oficial.
+- Lo que suma un productor pasa por revisión.
+- Cada cosa abre la vidriera con esa búsqueda.
+
+**Aceptación:**
+
+- Que algo falte no se muestra como que no hay.
+- No aparece un precio ni un pronóstico de cosecha.
+
+**Textos, en orden:**
+
+```text
+[ Qué circula ] → Qué circula
+Qué hay este mes
+Lo que dicen que tienen quienes producen en San Juan.
+[ Diciembre ]
+[ Enero ]
+[ Febrero ]
+[ Marzo ]
+4 cosas en diciembre
+[ Acelga · Lo dice 1 productor ] → La vidriera
+[ Albahaca · Lo dicen 2 productores ] → La vidriera
+[ Dulce de membrillo · Lo dice 1 productor ] → La vidriera
+[ Tomate · Lo dicen 3 productores ] → La vidriera
+Que algo no esté no quiere decir que no haya: nadie lo cargó. Una helada o el granizo cambian las fechas.
+Para comprar en cantidad
+Cuando hay mucho, conviene juntarse.
+[ Comprar entre varios ] → Comprar entre varios
+[ Ver las ferias ] → Ferias
+¿Producís algo?
+¿Qué tenés?
+(campo)
+¿En qué meses?
+[ Diciembre ]
+[ Enero ]
+[ Febrero ]
+[ Marzo ]
+[ Sumarlo ]
+
+(si falta algo o hay un error, uno por vez)
+Decí qué tenés.
+Elegí al menos un mes.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al sumarlo)
+✓ Mandado. Se ve cuando lo revisan.
+[ Sumar otra cosa ]
+```
+
+### Dar y reusar
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-dar)
+
+**Para qué:** dar algo que ya no se usa o pedir algo que hace falta, sin plata.
+
+**Cómo se comporta:**
+
+- Va lo más nuevo primero y cada aviso dura 30 días.
+- La entrega es en un lugar público de una lista. No se muestran nombres ni teléfonos.
+- Los avisos pasan por revisión.
+
+**Aceptación:**
+
+- No se puede publicar comida abierta, remedios, armas ni algo peligroso.
+- No hay ningún campo para un precio.
+- El lugar de entrega nunca es una casa.
+
+**Textos, en orden:**
+
+```text
+[ Qué circula ] → Qué circula
+Dar y reusar
+Cosas que ya no usás y a alguien le sirven. Sin plata.
+[ Se da ]
+[ Hace falta ]
+Cuna de madera · Usada, en buen estado · Trinidad
+[ Lo quiero ]
+Frascos de vidrio · Unos 20, limpios · Centro
+[ Lo quiero ]
+Lo más nuevo primero. Cada aviso dura 30 días.
+[ Publicar algo ]
+¿Se puede arreglar?
+Antes de tirarlo, fijate quién lo arregla cerca.
+[ Ver arreglos ] → Oficios y servicios
+Cómo se entrega
+- Se elige un lugar público y un horario de una lista.
+- No se muestran nombres ni teléfonos.
+- Si alguien pide plata, avisá: el aviso se saca.
+[ Anotar que hace falta otra cosa ] → Lo que hace falta
+
+(si falta algo o hay un error, uno por vez)
+Marcá que no es algo peligroso.
+Decí qué es, con al menos 3 letras.
+
+(al tocar «Publicar algo»)
+[ Qué circula ] → Qué circula
+Publicar algo
+[ Lo doy ]
+[ Me hace falta ]
+¿Qué es?
+(campo)
+Ej.: cuna de madera.
+¿Cómo está?
+[ Anda bien ]
+[ Hay que arreglarlo ]
+[ Sirve para repuesto ]
+¿Dónde se entrega?
+[ Plaza del barrio ]
+[ Centro vecinal ]
+[ Biblioteca ]
+[ ] No es comida abierta, remedios, armas ni algo peligroso.
+[ Publicar ]
+[ Volver ]
+Cómo se entrega
+- Se elige un lugar público y un horario de una lista.
+- No se muestran nombres ni teléfonos.
+- Si alguien pide plata, avisá: el aviso se saca.
+[ Anotar que hace falta otra cosa ] → Lo que hace falta
+
+(al publicar)
+[ Qué circula ] → Qué circula
+✓ Listo. «{qué es}» se ve cuando lo revisan.
+[ Publicar otra cosa ]
+[ Ver los avisos ]
+Cómo se entrega
+- Se elige un lugar público y un horario de una lista.
+- No se muestran nombres ni teléfonos.
+- Si alguien pide plata, avisá: el aviso se saca.
+[ Anotar que hace falta otra cosa ] → Lo que hace falta
+
+(al tocar «Hace falta»)
+Silla de ruedas · Hace falta por 2 meses · Concepción
+[ Yo tengo ]
+Libros de primaria · De 3.º y 4.º grado · Centro
+[ Yo tengo ]
+
+(al tocar «Yo tengo», después de «Hace falta»)
+✓ Avisado. Falta que te contesten.
+```
+
+### Voluntariado
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-voluntariado)
+
+**Para qué:** encontrar dónde dar una mano y publicar una convocatoria.
+
+**Cómo se comporta:**
+
+- Convocan solo organizaciones.
+- Cada persona puede estar en 2 convocatorias a la vez.
+- La organización acepta a cada persona. Si se completa, el resto queda en espera.
+
+**Aceptación:**
+
+- No se publica sin marcar que no reemplaza un trabajo que se paga.
+- La tercera convocatoria no se puede tomar, tampoco pidiéndosela directo al servidor.
+- No hay lista de voluntarios ni de quién hizo más.
+
+**Textos, en orden:**
+
+```text
+[ Qué circula ] → Qué circula
+Voluntariado
+Organizaciones de Capital que piden una mano.
+[ Plantar árboles en la plaza · Unión vecinal de ejemplo · Sábado 19 dic, de 8 a 11 · Quedan 6 de 15 lugares ] → Una convocatoria
+[ Apoyo escolar de verano · Biblioteca popular de ejemplo · Martes y jueves de enero · Completo · hay lista de espera ] → Una convocatoria
+Convocan solo organizaciones, nunca una persona.
+Lo mío
+Estás en 1 convocatoria.
+Podés tener hasta 2 a la vez, para que no se haga pesado.
+¿Son una organización?
+[ Publicar una convocatoria ]
+
+(si falta algo o hay un error, uno por vez)
+Decí para qué es.
+Decí cuántas personas hacen falta.
+Poné hasta cuándo se anotan.
+Marcá que no reemplaza un trabajo pago.
+Poné el nombre de la organización.
+
+(al tocar «Publicar una convocatoria»)
+[ Qué circula ] → Qué circula
+Publicar una convocatoria
+Organización
+(campo)
+¿Para qué?
+(campo)
+Ej.: plantar árboles en la plaza.
+¿Cuántas personas?
+(campo: número)
+Se anotan hasta el
+(campo: fecha)
+[ ] No reemplaza un trabajo que se paga.
+[ Publicar ]
+[ Volver ]
+
+(al publicarla)
+[ Qué circula ] → Qué circula
+✓ Publicada.
+Vos aceptás a cada persona. Si se completa, el resto queda en espera.
+[ Ver las convocatorias ]
+```
+
+### Una convocatoria
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-convocatoria)
+
+**Para qué:** anotarse sabiendo a qué, y poder bajarse sin explicar.
+
+**Cómo se comporta:**
+
+- Antes de anotarse se acepta el Acuerdo Básico Común de la ley 25.855.
+- En las que duran se pregunta cada 30 días si sigue.
+- Al terminar, la participación queda en la cuenta y la ve solo la persona.
+
+**Aceptación:**
+
+- La casilla del acuerdo no viene marcada.
+- Bajarse no pide motivo y libera el lugar.
+- Si se libera un lugar, se avisa por orden de espera.
+
+**Textos, en orden:**
+
+```text
+[ Voluntariado ] → Voluntariado
+Plantar árboles en la plaza
+Unión vecinal de ejemplo · Centro, Capital
+Hay lugares
+Cuándo | sábado 19 dic, de 8 a 11
+Lugares | quedan 6 de 15
+Se anotan hasta | el 17 dic
+Llevar | agua y sombrero
+Antes de anotarte
+- Es libre: te podés bajar cuando quieras, sin explicar.
+- No es un empleo ni lo reemplaza.
+- No hay premios ni listas de quién hizo más.
+- No se publican tus datos.
+Es el Acuerdo Básico Común, de la ley 25.855.
+[ ] Lo leí y estoy de acuerdo.
+[ Anotarme ]
+
+(si falta algo o hay un error, uno por vez)
+Marcá que leíste el acuerdo.
+
+(al anotarse)
+[ Voluntariado ] → Voluntariado
+Plantar árboles en la plaza
+Unión vecinal de ejemplo · Centro, Capital
+Falta que te acepten
+Cuándo | sábado 19 dic, de 8 a 11
+Lugares | quedan 6 de 15
+Se anotan hasta | el 17 dic
+Llevar | agua y sombrero
+Te anotaste
+Queda firme cuando la organización te acepta.
+[ Bajarme ]
+
+(si está completa)
+Completa
+Lugares | 15 de 15 ocupados
+[ Anotarme en la espera ]
+
+(al anotarse en la espera)
+[ Voluntariado ] → Voluntariado
+Plantar árboles en la plaza
+Unión vecinal de ejemplo · Centro, Capital
+En lista de espera
+Cuándo | sábado 19 dic, de 8 a 11
+Lugares | 15 de 15 ocupados
+Se anotan hasta | el 17 dic
+Llevar | agua y sombrero
+Te anotaste
+Sos la segunda persona en la espera. Te avisamos si se libera un lugar.
+[ Bajarme ]
+
+(cuando la aceptan)
+[ Voluntariado ] → Voluntariado
+Plantar árboles en la plaza
+Unión vecinal de ejemplo · Centro, Capital
+Te aceptaron
+Cuándo | sábado 19 dic, de 8 a 11
+Lugares | quedan 6 de 15
+Se anotan hasta | el 17 dic
+Llevar | agua y sombrero
+Te aceptaron
+Nos vemos el sábado a las 8 en la plaza.
+Pueden pasar imprevistos: si no vas, avisá así llaman a otra persona.
+¿Seguís?
+En las que duran, te preguntamos cada 30 días.
+[ Sigo ]
+[ Hago una pausa ]
+[ Bajarme ]
+
+(al tocar «Sigo»)
+Anotado: seguís.
+
+(al tocar «Hago una pausa»)
+Anotado: en pausa. Volvés cuando quieras.
+
+(al tocar «Bajarme»)
+¿Te bajás? No tenés que explicar nada.
+[ Sí, cancelar ]
+[ Volver ]
+
+(cuando termina)
+[ Voluntariado ] → Voluntariado
+Plantar árboles en la plaza
+Unión vecinal de ejemplo · Centro, Capital
+Terminada
+Cuándo | sábado 19 dic, de 8 a 11
+Lugares | quedan 6 de 15
+Se anotan hasta | el 17 dic
+Llevar | agua y sombrero
+✓ Listo, gracias.
+La unión vecinal confirmó que participaste.
+Queda en tu cuenta como trabajo comunitario. Lo ves solo vos.
+[ Ver mis horas ] → Mis horas
+
+(al confirmar)
+Te bajaste
+✓ Te bajaste.
+[ Ver otras convocatorias ] → Voluntariado
+```
+
+## 3. Qué falta antes de programarlas
+
+- Las rutas del servidor para ferias y puestos, para lo que hay cada mes y para dar y reusar. Hoy no existen.
+- El voluntariado tiene sus rutas: publicar, anotarse, aceptar el acuerdo, revisar cada 30 días y confirmar. Falta que una persona pueda leer sus propias participaciones, y guardar el día, el horario y qué llevar: hoy la convocatoria tiene título, descripción, cupo y plazo.
+- La lista de lugares públicos de entrega de cada barrio, acordada con quien los cuida.
+- Quién revisa las ferias, los avisos y lo de temporada, y en cuánto tiempo.

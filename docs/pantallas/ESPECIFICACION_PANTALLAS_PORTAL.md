@@ -3,6 +3,8 @@
 Estado: diseño. Fecha original 2026-12-09 · Revisión 2026-12-10 (sesión 1 del acople Claude, docs-only). Base: `PortalPanel.tsx` (RFC-059 #597, OBJE-CAMPUS #531), leído en main @ 910c2e3. Frontend puro, 0 rutas nuevas. Implementación posterior al 30/12.
 Vigencia: aterrizado 2026-12-11 sobre main @ `7fa2abc` (#950; veredicto DH 11/12: Portal 5.º par de la barra).
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas, que ahora son 12. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_PORTAL.md`; donde difieren, vale esa ficha. Este documento conserva las decisiones de origen.
+
 ## Navegación vigente (tras #950, veredicto DH 11/12)
 **Portal es el 5.º par de la barra** (Inicio · Mapa · Preguntar · Más · Portal), con Reportar como ACCION_PRIMARIA de TopBarHeader. Portal NO va dentro de «Más». La portada del Portal es la pantalla a la que lleva ese par.
 

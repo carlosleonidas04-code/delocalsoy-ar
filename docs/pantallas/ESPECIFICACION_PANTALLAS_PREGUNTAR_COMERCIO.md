@@ -2,6 +2,8 @@
 
 Estado: diseño. Fecha original 2026-12-09 · Revisión 2026-12-10 (sesión 1 del acople Claude, docs-only). Implementación posterior al go/no-go del 30/12 (decisión del DH del 8-dic). Canvas "territorio", tableros Preguntar, Respuesta, Abstencion, MiComercio, Reclamar, Mensajes. No toca App.tsx ni contratos.
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas de «Mi comercio» (§B), que ahora son 10. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_MI_COMERCIO.md`; donde difieren, vale esa ficha. Las de «Preguntar» (§A) siguen como están acá.
+
 ## Navegación vigente (tras #950, veredicto DH 11/12)
 Barra de 5 pares: Inicio · Mapa · Preguntar · Más · Portal, con Reportar como ACCION_PRIMARIA de TopBarHeader. «Preguntar» es un par de la barra; «Mi comercio» cuelga de Más.
 
