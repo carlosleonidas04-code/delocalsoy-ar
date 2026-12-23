@@ -120,7 +120,10 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
   it('ratificación DH — rodeo: Dique Cuesta del Viento, Paso del Agua Negra (RN 150) y Colola', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?parent=sj_iglesia_rodeo');
     const body: any = await res.json();
-    expect(body.count).toBe(3);
+    // 3 parajes ratificados por la DH + 7 barrios con distrito asignado por
+    // la carga del 22-dic-2026 (BARRIOS_DISTRITO_CARGA.csv, PR #1119/#1120):
+    // el distrito rodeo también es padre de sus barrios.
+    expect(body.count).toBe(10);
     const keys: string[] = body.data.map((s: any) => s.key);
     for (const k of [
       'sj_iglesia_p_dique_cuesta_del_viento',
@@ -183,9 +186,10 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     const res = await fetch(base + '/api/nodos/iglesia/subnodos');
     const body: any = await res.json();
     // la carga de distritos marca los barrios GSN como
-    // nearest_district_provisional: este conteo sigue siendo de parajes
-    // (type='paraje'), como dice el título
-    const provisional = body.data.filter((s: any) => s.type === 'paraje' && s.assignment_status === 'nearest_district_provisional');
+    // nearest_district_provisional: este conteo sigue siendo de la jerarquía
+    // territorial (paraje/subparaje — el subparaje Malimán de Arriba, A33, ya
+    // contaba entre los 25 de main), como dice el título
+    const provisional = body.data.filter((s: any) => (s.type === 'paraje' || s.type === 'subparaje') && s.assignment_status === 'nearest_district_provisional');
     expect(provisional.length).toBe(25);
     for (const s of provisional) {
       expect(s.boundary_status).toBe('provisional');
