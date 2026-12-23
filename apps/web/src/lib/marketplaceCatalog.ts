@@ -6,6 +6,8 @@
  *   (verified, community_validated, pending) con sus etiquetas honestas, sin
  *   excluir comercios por estado ni mezclar ejemplos sintéticos (R15).
  * - Cascada territorial Nodo -> Subnodo sobre el catálogo canónico de San Juan.
+ *   WP-2.3a: los lugares llegan por parámetro (lib/catalogoLugares.ts), así el
+ *   mercado y la cuenta, que está en la misma pantalla, abren sin esperarlos.
  * - 15 rubros completos de proximidad barrial y orden alfabético sin ranking.
  * - Detector anti-PII en textos y modelo de productos ofrecidos con estado
  *   inequívoco cuando vive solo en este dispositivo (R15).
@@ -14,11 +16,10 @@
 import { esOrigenSintetico, type ComercioItem } from './comercios';
 import {
   NODOS_NAV_ITEMS,
-  SUBNODOS_NAV_CATALOG,
   type NodoCanonicoId,
   type NodoNavItem,
   type SubnodoNavItem,
-} from './nodosSubnodosCatalog';
+} from './departamentosNav';
 
 export const MARKETPLACE_RUBROS_15 = [
   'Almacén y alimentos',
@@ -67,10 +68,13 @@ export function toNodoShortKey(nodoKeyOrId: string): NodoNavItem['slug'] | null 
   return NODOS_NAV_ITEMS.find((n) => n.id === canonico)?.slug ?? null;
 }
 
-export function getSubnodosParaMercado(nodoKeyOrId: string): readonly SubnodoNavItem[] {
+export function getSubnodosParaMercado(
+  nodoKeyOrId: string,
+  lugares: readonly SubnodoNavItem[]
+): readonly SubnodoNavItem[] {
   const canonico = toNodoCanonicoId(nodoKeyOrId);
   if (!canonico) return [];
-  return SUBNODOS_NAV_CATALOG.filter((s) => s.nodoId === canonico);
+  return lugares.filter((s) => s.nodoId === canonico);
 }
 
 function normalizarTextoPlano(valor: string): string {
@@ -91,9 +95,13 @@ export function filtrarComerciosRealesMK1(comercios: readonly ComercioItem[]): C
     .sort((a, b) => a.titulo.localeCompare(b.titulo, 'es-AR'));
 }
 
-export function matchComercioConSubnodo(comercio: ComercioItem, subnodoId: string): boolean {
+export function matchComercioConSubnodo(
+  comercio: ComercioItem,
+  subnodoId: string,
+  lugares: readonly SubnodoNavItem[]
+): boolean {
   if (subnodoId === 'all' || subnodoId === '') return true;
-  const sub = SUBNODOS_NAV_CATALOG.find(
+  const sub = lugares.find(
     (s) => s.id === subnodoId || s.matchIds.includes(subnodoId) || s.slug === subnodoId
   );
   if (!sub) return false;
@@ -155,6 +163,7 @@ export function filtrarComerciosMarketplace(
   filtros: {
     nodoKey: string;
     subnodoId: string;
+    lugares: readonly SubnodoNavItem[];
     categoria: MarketplaceCategoria;
     busqueda: string;
   }
@@ -171,7 +180,7 @@ export function filtrarComerciosMarketplace(
       return false;
     }
     if (filtros.subnodoId !== 'all' && filtros.subnodoId !== '') {
-      if (!matchComercioConSubnodo(c, filtros.subnodoId)) return false;
+      if (!matchComercioConSubnodo(c, filtros.subnodoId, filtros.lugares)) return false;
     }
     if (!matchComercioConRubro(c, filtros.categoria)) {
       return false;
