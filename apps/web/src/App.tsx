@@ -5,10 +5,9 @@
  * en hooks/. El laboratorio es otra entrada (lab.html → lab/AppLaboratorio.tsx)
  * y este archivo no lo importa.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FallaEnPalabras, FallaEnPalabrasBoundary, type CausaFalla } from './components/FallaEnPalabras';
 import { FranjaTerritorial } from './components/FranjaTerritorial';
-import { GmpQuotaBanner } from './components/GmpQuotaBanner';
 import { NavDestinos } from './components/NavDestinos';
 import { PieProducto } from './components/PieProducto';
 import { SyntheticModeWarningBanner } from './components/SyntheticModeWarningBanner';
@@ -45,28 +44,15 @@ function CarcasaFalla({ destinoActivo, causa }: { destinoActivo: DestinoIA; caus
   );
 }
 
-/** true desde que Google Maps avisa que se agotó la cuota. */
-function useCuotaMapasAgotada(): boolean {
-  const [agotada, setAgotada] = useState(false);
-  useEffect(() => {
-    const alAgotarse = () => setAgotada(true);
-    window.addEventListener('gmp-quota-exceeded', alAgotarse);
-    return () => window.removeEventListener('gmp-quota-exceeded', alAgotarse);
-  }, []);
-  return agotada;
-}
-
 export function App() {
   const [sintetico] = useState(sinteticoPorEntorno);
   const [tema, setTema] = useTema();
   const datos = useDatosTerritorio(sintetico);
   const foco = useFocoMapa();
   const { ruta, nodoKey, elegido, aLaVista, elegirLugar, elegirNodo } = useLugarElegido();
-  const cuotaAgotada = useCuotaMapasAgotada();
 
   return (
     <FallaEnPalabrasBoundary fallback={(causa) => <CarcasaFalla destinoActivo={ruta.destino} causa={causa} />}>
-      {cuotaAgotada && <GmpQuotaBanner />}
       {(datos.runtimeMode === 'synthetic' || sintetico) && (
         <SyntheticModeWarningBanner activeDataSourceName={datos.activeDataSource.name} />
       )}

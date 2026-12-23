@@ -3,6 +3,8 @@ import { FederatedNodeDetailModal } from '../components/FederatedNodeDetailModal
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import { useFederatedMutationHandlers } from '../hooks/useFederatedMutationHandlers';
 import type { FocoMapa } from '../hooks/useFocoMapa';
+import { llevarA } from '../lib/llevarA';
+import { hashDeLugar } from '../lib/lugarElegido';
 import { alternarSoberaniaNodo } from '../lib/soberaniaNodo';
 
 export interface PropsDetalleNodo {
@@ -11,9 +13,17 @@ export interface PropsDetalleNodo {
   onElegirNodo: (nodeKey: string) => void;
   /** El laboratorio pasa la suya para mostrar la última alerta. */
   onToggleNodeSovereignty?: (nodeKey: string) => Promise<void>;
+  /** El laboratorio no tiene la pantalla Mapa: pasa la suya. */
+  onVerEnMapa?: (territorioId: string) => void;
 }
 
-export default function DetalleNodo({ datos, foco, onElegirNodo, onToggleNodeSovereignty }: PropsDetalleNodo) {
+/** Abre el Mapa en ese departamento, en el momento: no queda nada guardado que lo reabra después. */
+function verEnMapa(clave: string): void {
+  window.location.hash = hashDeLugar(clave);
+  window.setTimeout(() => llevarA('cartografia-entrada'));
+}
+
+export default function DetalleNodo({ datos, foco, onElegirNodo, onToggleNodeSovereignty, onVerEnMapa }: PropsDetalleNodo) {
   const acciones = useFederatedMutationHandlers({ reloadModel: datos.cargarModeloFederado, eventsRaw: datos.eventsRaw });
   const clave = foco.inspectedNodeKey;
   if (clave === null) return null;
@@ -39,7 +49,7 @@ export default function DetalleNodo({ datos, foco, onElegirNodo, onToggleNodeSov
         onElegirNodo(nodeKey);
         document.getElementById('nodos-federados')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }}
-      onFocusOnGoogleMap={foco.enfocarTerritorio}
+      onVerEnMapa={onVerEnMapa ?? (() => verEnMapa(clave))}
       onVisualValidateAsset={acciones.handleVisualValidateAsset}
       onExportVerified={acciones.handleWorkspaceExportVerified}
     />

@@ -22,6 +22,11 @@ const siYaEstaAhi = (hash: string, id: string) => (e: MouseEvent) => {
   llevarA(id);
 };
 
+/** La dirección abre el lugar arriba, en el mapa: el recorrido está más abajo. */
+const irAlRecorrido = () => {
+  window.setTimeout(() => llevarA('itinerario-nodo'), 0);
+};
+
 export function MigasTerritoriales({ elegido, botonCambiar, onCambiar }: PropsLugarActual) {
   const tramos = tramosDe(elegido);
   const ultimo = tramos.at(-1);
@@ -51,7 +56,7 @@ export function MigasTerritoriales({ elegido, botonCambiar, onCambiar }: PropsLu
             Cambiar lugar
           </button>
           {ultimo !== undefined && (
-            <a className="lugar-actual__boton" href={ultimo.hash} onClick={siYaEstaAhi(ultimo.hash, 'itinerario-nodo')}>
+            <a className="lugar-actual__boton" href={ultimo.hash} onClick={irAlRecorrido}>
               Recorrido del lugar
             </a>
           )}

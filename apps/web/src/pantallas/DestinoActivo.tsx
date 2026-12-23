@@ -51,8 +51,8 @@ export function DestinoActivo({
         <PantallaMapa
           datos={datos}
           foco={foco}
-          rutaNodoKey={ruta.rutaNodoKey}
-          subInexistente={ruta.subInexistente}
+          lugar={ruta.rutaNodoKey === null ? elegido : ruta.deLaRuta}
+          noExiste={ruta.subInexistente || (ruta.rutaNodoKey !== null && ruta.deLaRuta === null)}
           reintentarLugares={ruta.reintentarLugares}
           abrirComparacion={ruta.abrirComparacion}
           onElegirNodo={onElegirNodo}
