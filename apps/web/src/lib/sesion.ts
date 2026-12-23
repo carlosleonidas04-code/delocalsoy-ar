@@ -98,7 +98,12 @@ export type EstadoSesion =
 
 export type ModoSesion = 'jwt' | 'synthetic';
 
-export type CodigoErrorSesion = 'credenciales' | 'email_existente' | 'datos' | 'no_disponible';
+export type CodigoErrorSesion =
+  | 'credenciales'
+  | 'email_existente'
+  | 'datos'
+  | 'demasiados_intentos'
+  | 'no_disponible';
 
 export class SesionError extends Error {
   codigo: CodigoErrorSesion;
@@ -261,7 +266,7 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       throw new SesionError('datos', 'datos invalidos');
     }
     if (res.status === 429) {
-      throw new SesionError('no_disponible', 'demasiados intentos; espera un momento');
+      throw new SesionError('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };
@@ -304,7 +309,7 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       throw new SesionError('datos', 'datos invalidos');
     }
     if (res.status === 429) {
-      throw new SesionError('no_disponible', 'demasiados intentos; espera un momento');
+      throw new SesionError('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };
@@ -332,7 +337,7 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       throw new SesionError('datos', 'datos invalidos');
     }
     if (res.status === 429) {
-      throw new SesionError('no_disponible', 'demasiados intentos; espera un momento');
+      throw new SesionError('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };

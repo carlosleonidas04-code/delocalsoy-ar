@@ -28,6 +28,7 @@ import {
   TEXTO_BOTON_VOLVER,
   TEXTO_CONSENTIMIENTO,
   TEXTO_CONSENTIMIENTO_VISITANTE,
+  TEXTO_NOTA_CLAVE,
   TEXTO_NOTA_CORREO,
   TEXTO_NOTA_VISITANTE,
   TITULO_INGRESO,
@@ -189,7 +190,11 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
           autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
           value={clave}
           onChange={(ev) => setClave(ev.target.value)}
+          aria-describedby={modo === 'entrar' ? undefined : 'ingreso-clave-nota'}
         />
+        {modo !== 'entrar' && (
+          <p id="ingreso-clave-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CLAVE}</p>
+        )}
         {modo === 'visitante' && (
           <>
             <label htmlFor="ingreso-nodo-transito">{ETIQUETA_NODO_TRANSITO}</label>

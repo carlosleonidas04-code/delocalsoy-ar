@@ -2054,7 +2054,7 @@ export function App({ modoLab = false }: { modoLab?: boolean }) {
         {(destinoIA === 'reportar' || destinoIA === 'preguntar' || destinoIA === 'mas') && (
           <SesionProvider>
             {destinoIA === 'reportar' && (
-              <ReportarDestino nodoKey={selectedNodeKey ?? 'capital'} />
+              <ReportarDestino nodoKey={selectedNodeKey ?? 'capital'} onElegirDepartamento={setSelectedNodeKey} />
             )}
             {destinoIA === 'preguntar' && (
               <PreguntarDestino nodoKey={selectedNodeKey ?? 'capital'} />

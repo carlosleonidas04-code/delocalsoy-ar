@@ -188,12 +188,18 @@ export type CodigoErrorA1 =
   | 'no_encontrado'
   | 'no_disponible';
 
+/** Cómo terminó el pedido: lo que hace falta para decirlo en palabras sin
+ * mostrar el mensaje del servidor (FallaEnPalabras, ficha §2.2). */
+export type MotivoErrorA1 = 'sinConexion' | 'respuestaIlegible' | { estado: number };
+
 export class ErrorA1 extends Error {
   codigo: CodigoErrorA1;
-  constructor(codigo: CodigoErrorA1, mensaje: string) {
+  motivo: MotivoErrorA1 | null;
+  constructor(codigo: CodigoErrorA1, mensaje: string, motivo: MotivoErrorA1 | null = null) {
     super(mensaje);
     this.name = 'ErrorA1';
     this.codigo = codigo;
+    this.motivo = motivo;
   }
 }
 
@@ -951,7 +957,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     try {
       return await opts.transporte(ruta, init);
     } catch {
-      throw new ErrorA1('no_disponible', 'no se pudo contactar la plataforma');
+      throw new ErrorA1('no_disponible', 'no se pudo contactar la plataforma', 'sinConexion');
     }
   };
 
@@ -963,7 +969,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
       }
       return cuerpo;
     } catch {
-      throw new ErrorA1('no_disponible', 'respuesta malformada de la plataforma');
+      throw new ErrorA1('no_disponible', 'respuesta malformada de la plataforma', 'respuestaIlegible');
     }
   };
 
@@ -992,7 +998,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     const cuerpo = await leerJson(res);
     if (res.status === 201 || res.status === 200) {
       if (!cuerpo.data) {
-        throw new ErrorA1('no_disponible', 'respuesta malformada del alta');
+        throw new ErrorA1('no_disponible', 'respuesta malformada del alta', 'respuestaIlegible');
       }
       return { res, cuerpo, idempotente: res.status === 200 || cuerpo.idempotente === true, status: res.status };
     }
@@ -1018,9 +1024,9 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
       throw new ErrorA1('no_encontrado', mensaje || 'no encontrado');
     }
     if (res.status === 429) {
-      throw new ErrorA1('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)');
+      throw new ErrorA1('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)', { estado: 429 });
     }
-    throw new ErrorA1('no_disponible', mensaje || 'HTTP ' + res.status);
+    throw new ErrorA1('no_disponible', mensaje || 'HTTP ' + res.status, { estado: res.status });
   };
 
   const lectura = async (ruta: string, sobre404: () => ErrorA1): Promise<Envelope> => {

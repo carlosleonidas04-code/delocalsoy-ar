@@ -133,7 +133,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(7); // carga de distritos (tabla DH, PR de carga): los 141 barrios de la lista cuelgan de su distrito provisional; quedan los 4 distritos + 3 barrios fuera de la lista (regla 9: repetidos)
+    expect(bodyDirectos.count).toBe(7); // carga de distritos (tabla DH, PR de carga): los 141 barrios de la lista cuelgan de su distrito provisional; quedan los 4 distritos + 3 barrios fuera de la lista (Barrio San Martín, repetido; Barrio Del Bono y Villa Mallea, sin dato en la tabla)
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
