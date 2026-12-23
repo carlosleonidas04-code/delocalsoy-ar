@@ -151,7 +151,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const directos = await fetch(base + '/api/nodos/caucete/subnodos?parent=none');
     expect(directos.status).toBe(200);
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(11); // 9 previos (ciudad + 7 localidades + Las Liebres) + 2 barrios fuera de la lista (regla 9: repetidos); los 55 barrios de la tabla cuelgan de su distrito o localidad (carga de distritos, PR de carga)
+    expect(bodyDirectos.count).toBe(11); // 9 previos (ciudad + 7 localidades + Las Liebres) + 2 barrios fuera de la lista (Barrio Felipe Cobas y Barrio San Martín, sin dato en la tabla); los 55 barrios de la tabla cuelgan de su distrito o localidad (carga de distritos, PR de carga)
     for (const s of bodyDirectos.data) {
       expect(s.parent_key).toBeNull(); // hijos directos del nodo
     }
