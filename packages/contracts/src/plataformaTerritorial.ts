@@ -9,6 +9,10 @@
 import { z } from 'zod';
 import { EstadoHonestoNCAPSchema, CoordenadaWGS84Schema } from './nodoCapital.js';
 
+// ADR-088 S2 (WP-1.5): los ids canónicos `nodo-…` del protocolo NCAP-R2 son un
+// namespace PROPIO, distinto de los slugs del vocabulario único
+// (vocabularioNodos.ts). Quedan con sus valores intactos: alinear los dos
+// namespaces es una decisión de la DH que no forma parte de este paquete.
 export const NodoIdCanónicoSchema = z.enum([
   'nodo-capital-san-juan',
   'nodo-valle-de-iglesia',

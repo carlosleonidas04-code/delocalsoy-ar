@@ -9,6 +9,7 @@
 // honesta (DL-5); JAMÁS ranking entre nodos, cursos ni personas (ADR-036/R5).
 
 import { z } from "zod";
+import { SanJuanNodeSlugSchema as NodoKeyAtlasSchema } from "./vocabularioNodos.js";
 
 // Ciclo de vida del curso en el catálogo (estados en inglés sobre columnas
 // reales — corrección transversal #2 del contraste OBJE-000): declarado al
@@ -215,9 +216,11 @@ export const BloqueAtlasSchema = z.object({
 });
 export type BloqueAtlas = z.infer<typeof BloqueAtlasSchema>;
 
-// nodo_key: vocabulario canónico de los 3 nodos (SanJuanNodeSlugSchema en
-// index.ts — declarado local para evitar el ciclo de import del barrel).
-export const NodoKeyAtlasSchema = z.enum(["capital", "caucete", "iglesia"]);
+// nodo_key: vocabulario único de nodos (ADR-088 S2 · WP-1.5): alias de
+// SanJuanNodeSlugSchema (vocabularioNodos.ts, archivo hoja). La copia local
+// que evitaba el ciclo de import del barrel queda retirada; hoy los 19
+// departamentos (expansion #1014).
+export { NodoKeyAtlasSchema };
 export type NodoKeyAtlas = z.infer<typeof NodoKeyAtlasSchema>;
 
 export const AtlasNodoResponseSchema = z.object({
