@@ -5,8 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 if [ ! -f .env ]; then
-  # El secreto de las sesiones se inventa acá y no sale de este Codespace.
+  # Los secretos se inventan acá y no salen de este Codespace.
   sed -e "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" \
+    -e "s|^SEGUNDO_PASO_KEY=.*|SEGUNDO_PASO_KEY=$(openssl rand -hex 32)|" \
     -e 's|^VITE_REAL_API=.*|VITE_REAL_API=1|' .env.example > .env
   chmod 600 .env
 fi

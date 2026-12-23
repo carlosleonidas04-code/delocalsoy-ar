@@ -71,6 +71,7 @@ import reportesRouter from './routes/reportes.js';
 import respuestasRouter from './routes/respuestas.js';
 import saludRouter from './routes/salud.js';
 import scoringSocialRouter from './routes/scoringSocial.js';
+import segundoPasoRouter from './routes/segundoPaso.js';
 import sellosRouter from './routes/sellos.js';
 import showcaseRouter from './routes/showcase.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
@@ -108,6 +109,13 @@ export const MODULOS: Modulo[] = [
     plano: 'cuenta',
     modulo: 'auth',
     nota: 'CORE-004 R3 (ADR-031): registro/login/me con JWT HS256 y roles. Fail-closed sin JWT_SECRET. La API key R8 subsiste para operaciones de sistema.',
+  },
+  {
+    prefijo: '/api/auth/segundo-paso',
+    router: segundoPasoRouter,
+    plano: 'cuenta',
+    modulo: 'segundo-paso',
+    nota: 'Código de una aplicación para entrar (TOTP, RFC 6238). Obligatorio para moderar y administrar: sin él, el pase sale de ciudadano. Cerrado sin SEGUNDO_PASO_KEY.',
   },
   {
     prefijo: '/api/me',

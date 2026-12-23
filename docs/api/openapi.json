@@ -649,13 +649,13 @@
         "summary": "CORE-004 R3: login → access token JWT HS256 (15 min); sella system.user_session sin PII",
         "responses": {
           "200": {
-            "description": "Token + usuario"
+            "description": "Token + usuario (con el rol del token). segundo_paso configurar: modera o administra sin segundo paso, el token es de ciudadano. dispositivo: teléfono reconocido por 12 horas"
           },
           "400": {
             "description": "Datos inválidos"
           },
           "401": {
-            "description": "Credenciales inválidas (genérico — mismo costo scrypt exista o no el email, R5a #99)"
+            "description": "Credenciales inválidas (genérico — mismo costo scrypt exista o no el email, R5a #99). Con la contraseña correcta y el segundo paso activo: segundo_paso 'pedir' (falta el código) o 'mal'"
           },
           "429": {
             "description": "Demasiados intentos: rate limit por IP+hash(email), reintentar según Retry-After (R5a, #101)"
@@ -665,6 +665,116 @@
           },
           "503": {
             "description": "Sin JWT_SECRET o sin base para sellar"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso": {
+      "get": {
+        "summary": "Segundo paso de la propia cuenta: si está activo, repuestos que quedan y si el rol lo exige",
+        "responses": {
+          "200": {
+            "description": "Estado del segundo paso"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      },
+      "post": {
+        "summary": "Prepara la clave del segundo paso (pide la contraseña). No cambia nada hasta activarla",
+        "responses": {
+          "201": {
+            "description": "Clave en base32 y enlace otpauth:// (se muestra una vez)"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "La contraseña no coincide"
+          },
+          "409": {
+            "description": "No corresponde al estado actual (ya activo, o sin preparar)"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso/activar": {
+      "post": {
+        "summary": "Activa el segundo paso con un código de la aplicación (y, si la cuenta modera o administra, el permiso de un solo uso que da el servidor); cierra las demás sesiones y sella system.segundo_paso",
+        "responses": {
+          "200": {
+            "description": "Ocho códigos de repuesto (única vez) y un token nuevo con el rol de la cuenta"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Modera o administra y falta el permiso, o venció"
+          },
+          "409": {
+            "description": "No corresponde al estado actual (ya activo, o sin preparar)"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso/desactivar": {
+      "post": {
+        "summary": "Quita el segundo paso (contraseña y código); cierra todas las sesiones y sella system.segundo_paso",
+        "responses": {
+          "200": {
+            "description": "Segundo paso quitado"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "La contraseña no coincide"
+          },
+          "409": {
+            "description": "No corresponde al estado actual (ya activo, o sin preparar)"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
           }
         }
       }
