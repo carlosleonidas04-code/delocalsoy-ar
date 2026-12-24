@@ -161,6 +161,9 @@ export function perfilDeCuenta(usuario: UsuarioSesion): PerfilCuenta {
   return usuario.residencia_subnodo_key != null ? 'vecino' : 'ciudadano';
 }
 
+/** Al ingresar se pregunta una sola vez, y nunca a una cuenta de visitante: no puede declararlo. */
+export const faltaDecirDondeVive = (usuario: UsuarioSesion): boolean => perfilDeCuenta(usuario) === 'ciudadano';
+
 /* ------------------------------------------------------------------ */
 /* Cliente (transporte y token inyectados — patrón sesion.ts)          */
 /* ------------------------------------------------------------------ */

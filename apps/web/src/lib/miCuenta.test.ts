@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   crearClienteMiCuenta,
+  faltaDecirDondeVive,
   perfilDeCuenta,
   NODOS,
   type TransporteMiCuenta,
@@ -45,6 +46,11 @@ function usuario(over: Partial<UsuarioSesion> = {}): UsuarioSesion {
 }
 
 describe('miCuenta AR1 — perfilDeCuenta (atributo, NO rol)', () => {
+  it('al ingresar, dónde vive se pregunta solo a quien puede declararlo y no lo hizo', () => {
+    expect(faltaDecirDondeVive(usuario())).toBe(true);
+    expect(faltaDecirDondeVive(usuario({ residencia_subnodo_key: 'capital/centro' }))).toBe(false);
+    expect(faltaDecirDondeVive(usuario({ rol: 'visitante' }))).toBe(false);
+  });
   it('ciudadano sin residencia declarada → perfil ciudadano', () => {
     expect(perfilDeCuenta(usuario())).toBe('ciudadano');
   });

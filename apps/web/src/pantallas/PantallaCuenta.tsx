@@ -72,7 +72,7 @@ function LaCuenta({
       <p>Entraste como {usuario.display_name ?? usuario.email}.</p>
       <p>{fraseDePerfil(usuario, zona === null ? null : nombreDeZona(zona))}</p>
       {usuario.falta_segundo_paso === true && <FaltaSegundoPaso enLaCuenta />}
-      {!esVisitante && <MisReportes cuenta={usuario.id} />}
+      {!esVisitante && <MisReportes cuenta={usuario.id} alVencerse={alVencerse} />}
       <DondeVivis
         esVisitante={esVisitante}
         tieneZona={clave !== null}
@@ -107,13 +107,17 @@ export default function PantallaCuenta({ temaActivo, onElegirTema }: PropsAparie
   }, [sinSesion]);
 
   const usuario = estado.tipo === 'sesion' ? estado.usuario : null;
+  // Lo que se dijo al cerrar la sesión deja de valer cuando se abre otra.
+  const haySesion = usuario !== null;
+  useEffect(() => {
+    if (haySesion) setAviso('');
+  }, [haySesion]);
   const salir = (texto: string) => {
     cerrar();
     setAviso(texto);
     alTitulo();
   };
   const entrar = () => {
-    setAviso('');
     alTitulo();
     void refrescar()
       .catch(() => undefined)

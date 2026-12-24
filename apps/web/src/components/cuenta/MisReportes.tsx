@@ -53,7 +53,7 @@ function UnReporte({ reporte, vocabularios }: { reporte: ReporteMio; vocabulario
   );
 }
 
-export function MisReportes({ cuenta }: { cuenta: string }) {
+export function MisReportes({ cuenta, alVencerse }: { cuenta: string; alVencerse: () => void }) {
   const lectura = useLectura(leerMisReportes, cuenta);
   const [vocabularios, setVocabularios] = useState<Vocabularios | null>(null);
   const reportes = lectura.datos;
@@ -75,6 +75,7 @@ export function MisReportes({ cuenta }: { cuenta: string }) {
       id="cuenta-reportes"
       titulo="Mis reportes"
       lectura={lectura}
+      alVencerse={alVencerse}
       espera="Cargando tus reportes…"
       vacio="Todavía no reportaste nada."
       fila={(r) => ({ clave: r.id, contenido: <UnReporte reporte={r} vocabularios={vocabularios} /> })}

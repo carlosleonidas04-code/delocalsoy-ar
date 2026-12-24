@@ -142,6 +142,11 @@ describe('Mis reportes', () => {
     expect(texto).toContain('Dónde vivís');
   });
 
+  it('con la sesión vencida, ofrece ingresar ahí mismo', () => {
+    mundo.reportes = { estado: 'falla', datos: null, falla: new FallaLectura('sesionVencida', '/api/reportes/mios', '401') };
+    expect(dibujar()).toMatch(/<button[^>]*>Ingresar<\/button>/);
+  });
+
   it('se piden con la sesión, y una vencida se dice como tal', async () => {
     const pedido = vi.fn(async (_ruta: string, _init?: RequestInit) => new Response('{"success":false}', { status: 401 }));
     vi.stubGlobal('fetch', pedido);

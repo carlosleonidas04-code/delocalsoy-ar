@@ -33,6 +33,7 @@ import {
 import {
   crearClienteMiCuenta,
   ETIQUETAS_NODO_CUENTA as ETIQUETAS_NODO,
+  faltaDecirDondeVive,
   NODOS,
   type NodoCuenta,
   type SubnodoPublico,
@@ -183,8 +184,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
       const quien = await sesion.quienSoy();
       await refrescar();
-      // Quien ya dijo dónde vive vuelve directo al reporte: no se le pregunta otra vez.
-      if (quien.tipo === 'sesion' && quien.usuario.residencia_subnodo_key) {
+      if (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario)) {
         onCuentaLista();
         return;
       }
