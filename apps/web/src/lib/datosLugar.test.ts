@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FallaLectura,
   armarItems,
   capaDe,
   estadoEnPalabras,
@@ -10,6 +9,7 @@ import {
   pieDeCapa,
   type Registro,
 } from './datosLugar';
+import { FallaLectura } from './lectura';
 
 const registro = (mas: Partial<Registro>): Registro => ({
   id: 'r1',

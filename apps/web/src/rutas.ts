@@ -28,6 +28,7 @@ export type RutaId =
   | 'subnodo'
   | 'comercio'
   | 'lugar'
+  | 'datos'
   | 'lab'
   | 'demo';
 
@@ -64,6 +65,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'subnodo', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
   { id: 'comercio', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
+  { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'lab', patron: /^#lab$/, destino: 'lab' },
   { id: 'demo', patron: /^#demo$/, destino: null },
 ] as const;

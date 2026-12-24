@@ -103,7 +103,7 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
   // Si una pantalla lo importa de forma fija y no baja, la pantalla entera no abre:
   // en Más eso dejaba sin formulario de cuenta (auditoría del #1130).
   it('WP-2.3a: ninguna pantalla depende del catálogo para abrir', () => {
-    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
+    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
     pantallas.push('components/artefactos/ReportarDestino.tsx', 'components/artefactos/PreguntarDestino.tsx', 'components/PortalPanel.tsx', 'components/ProductosOfrecidosPanel.tsx');
     for (const pantalla of pantallas) {
       expect([...cierreEstatico(pantalla)].filter((p) => p.includes('nodosSubnodosCatalog')), pantalla).toEqual([]);
@@ -145,6 +145,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['preguntar', 'preguntar-destino'],
     ['mas', 'apariencia-panel-titulo'],
     ['portal', 'portal'],
+    ['datos', 'datos-fuentes'],
   ];
   it.each(casos)('%s', async (destino, marca) => {
     // «Más» lee la sesión guardada al dibujarse (MiCuenta).

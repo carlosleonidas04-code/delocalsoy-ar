@@ -7,10 +7,11 @@
  * sin punto no se dibuja; un estado desconocido no muestra su código.
  */
 import type { MapGeometryLayerKey } from './capasMapa';
-import { deducirCausa, type CausaFalla } from '../components/FallaEnPalabras';
 import type { CategoriaNodo } from './artefactoA1';
 import { nombreCategoria } from './categoriasReporte';
 import { vozEstadoReporte } from './estadosReporteVecino';
+import { fechaLarga } from './fechas';
+import { leerLista, pedir, type Transporte } from './lectura';
 import { enSanJuan, type PuntoMapa } from './puntoMapa';
 
 export interface CapaLugar {
@@ -115,32 +116,6 @@ export function armarItems(
   ].sort((a, b) => compare(a.nombre, b.nombre) || compare(a.id, b.id));
 }
 
-/** Lo que no se pudo leer, ya dicho como causa de FallaEnPalabras. */
-export class FallaLectura extends Error {
-  constructor(readonly causa: CausaFalla, readonly camino: string, readonly codigo?: string) {
-    super(causa);
-  }
-}
-
-export type Transporte = (ruta: string) => Promise<Response>;
-
-async function leerLista<T>(camino: string, transporte: Transporte): Promise<T[]> {
-  let respuesta: Response;
-  try {
-    respuesta = await transporte(camino);
-  } catch {
-    throw new FallaLectura('sinConexion', camino);
-  }
-  if (!respuesta.ok) {
-    throw new FallaLectura(deducirCausa({ estado: respuesta.status }), camino, String(respuesta.status));
-  }
-  const cuerpo = (await respuesta.json().catch(() => null)) as { data?: unknown } | null;
-  if (!Array.isArray(cuerpo?.data)) throw new FallaLectura('ilegible', camino, String(respuesta.status));
-  return cuerpo.data as T[];
-}
-
-const pedir: Transporte = (ruta) => fetch(ruta);
-
 export async function leerItems(departamento: string, transporte: Transporte = pedir): Promise<ItemMapa[]> {
   const base = `/api/nodos/${departamento}`;
   const [registros, reportes, capas, categorias] = await Promise.all([
@@ -180,19 +155,6 @@ export async function leerCabeceras(transporte: Transporte = pedir): Promise<Map
     if (punto !== null) cabeceras.set(n.key, punto);
   }
   return cabeceras;
-}
-
-/** «5 de noviembre de 2026», o null si no hay fecha. */
-export function fechaLarga(fecha: string | null): string | null {
-  const dia = fecha === null ? new Date(NaN) : new Date(fecha);
-  return Number.isNaN(dia.getTime())
-    ? null
-    : dia.toLocaleDateString('es-AR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'America/Argentina/Buenos_Aires',
-      });
 }
 
 /** De dónde sale una capa y de cuándo es lo último, para el pie de cada una. */

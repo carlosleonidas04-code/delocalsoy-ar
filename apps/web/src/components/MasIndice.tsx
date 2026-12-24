@@ -1,11 +1,12 @@
 /**
  * DELocalSoy.AR — Índice de «Más» (F6). Lista de botones que llevan a cada
- * sección de la pantalla, en el orden en que aparecen. No cambia la URL (el
- * hash de destino sigue siendo #mas). Si la sección no está en pantalla
+ * sección de la pantalla, en el orden en que aparecen, sin cambiar la URL, y
+ * de enlaces a las pantallas aparte (WP-2.10). Si la sección no está en pantalla
  * (otra vista elegida, carga pendiente) lo dice: R15, jamás finge el salto.
  * Textos y orden: lib/masIndice.ts. Foco al llegar; objetivos de 44 px.
  */
 import { useState } from 'react';
+import './MasIndice.css';
 import { ENTRADAS_MAS, MENSAJE_SECCION_NO_DISPONIBLE, NOTA_INDICE_MAS, TITULO_INDICE_MAS } from '../lib/masIndice';
 
 export function MasIndice() {
@@ -29,10 +30,16 @@ export function MasIndice() {
       <p className="crear-cuenta-vecino__nota">{NOTA_INDICE_MAS}</p>
       <ul>
         {ENTRADAS_MAS.map((e) => (
-          <li key={e.destinoId}>
-            <button type="button" className="crear-cuenta-vecino__boton" onClick={() => ir(e.destinoId)}>
-              {e.titulo}
-            </button>
+          <li key={e.titulo}>
+            {'hash' in e ? (
+              <a className="mas-indice__enlace" href={e.hash}>
+                {e.titulo}
+              </a>
+            ) : (
+              <button type="button" className="crear-cuenta-vecino__boton" onClick={() => ir(e.destinoId)}>
+                {e.titulo}
+              </button>
+            )}
             <span className="crear-cuenta-vecino__nota"> {e.descripcion}</span>
           </li>
         ))}
