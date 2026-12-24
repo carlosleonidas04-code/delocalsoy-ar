@@ -35,6 +35,7 @@ import {
   type NodoPatrimonio,
 } from '../lib/patrimonio';
 import * as T from '../lib/patrimonioTexto';
+import { enlaceWeb } from '../lib/enlaceWeb';
 
 type ListaState =
   | { status: 'loading' }
@@ -353,10 +354,10 @@ export function PatrimonioPublicoPanel({ lugarId }: { lugarId: string | null }) 
                     {o.nota !== null && o.nota !== '' && <span>Nota: {o.nota}</span>}
                     <span className="lugares__texto">
                       {T.etiquetaEvidencia(o.evidencia.evidence_type)}: {o.evidencia.descripcion}
-                      {o.evidencia.reference_url !== null && (
+                      {enlaceWeb(o.evidencia.reference_url) !== undefined && (
                         <>
                           {' '}
-                          <a href={o.evidencia.reference_url}>Ver referencia</a>
+                          <a href={enlaceWeb(o.evidencia.reference_url)}>Ver referencia</a>
                         </>
                       )}
                     </span>

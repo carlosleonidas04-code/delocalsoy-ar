@@ -20,7 +20,7 @@ import {
   REGLAS_FONDO_VERSION,
   REGLAS_FONDO_TEXTO,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
@@ -919,9 +919,10 @@ router.post('/fondo/horas', requireJwt, async (req: Request, res: Response) => {
 
 // POST /fondo/asignaciones — SALIDA del fondo: horas asignadas a hogares que
 // aún no pueden reciprocar; decisión CON REFERENTE (jamás algorítmica, ADR-073)
-// bajo las reglas públicas versionadas (ADR-057); saldo es tope duro →
+// bajo las reglas públicas versionadas (ADR-057). La registra la moderación:
+// las horas son de la comunidad y el libro no se corrige. Saldo es tope duro →
 // 'agotado' honesto; sello voluntariado.fondo_asignacion.
-router.post('/fondo/asignaciones', requireJwt, async (req: Request, res: Response) => {
+router.post('/fondo/asignaciones', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   let parsed: z.infer<typeof VoluntariadoFondoAsignacionSchema>;
   try {
     parsed = VoluntariadoFondoAsignacionSchema.parse(req.body ?? {});

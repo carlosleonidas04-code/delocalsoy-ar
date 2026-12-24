@@ -8,7 +8,7 @@
  * un error explícito. Nada se simula (R15).
  */
 
-import type { User } from 'firebase/auth';
+import type { User } from '../lib/usuarioGoogle';
 import type { Territorio } from '../App';
 import {
   REPORT_STATUS_META,

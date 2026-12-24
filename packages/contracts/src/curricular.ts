@@ -9,6 +9,7 @@
 // honesta (DL-5); JAMÁS ranking entre nodos, cursos ni personas (ADR-036/R5).
 
 import { z } from "zod";
+import { enlaceWeb } from './enlace.js';
 import { SanJuanNodeSlugSchema as NodoKeyAtlasSchema } from "./vocabularioNodos.js";
 
 // Ciclo de vida del curso en el catálogo (estados en inglés sobre columnas
@@ -59,7 +60,7 @@ export const FuenteCurricularSchema = z.object({
     .regex(/^[a-z0-9_-]+$/, "fuente_key: slug de la fuente autorizada (p.ej. corpus_dului_it)")
     .min(3)
     .max(96),
-  fuente_url: z.string().url().optional(),
+  fuente_url: enlaceWeb().optional(),
   fecha_corte: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_corte: YYYY-MM-DD (fuente + fecha + certeza, regla 13)"),
 });
 export type FuenteCurricular = z.infer<typeof FuenteCurricularSchema>;

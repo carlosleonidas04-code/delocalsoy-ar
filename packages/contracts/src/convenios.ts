@@ -9,6 +9,7 @@
 // genérico, sin contrapartes nombradas de la UNSJ.
 
 import { z } from "zod";
+import { enlaceWeb } from './enlace.js';
 
 // Ciclo de vida del convenio + estado honesto del vacío (R15): un convenio
 // buscado y no encontrado se DECLARA con sin_instrumento_encontrado — el
@@ -54,7 +55,7 @@ export const FuenteConvenioSchema = z.object({
     .regex(/^[a-z0-9_-]+$/, "fuente_key: slug de la fuente oficial (p.ej. municipio-caucete, inaes)")
     .min(3)
     .max(96),
-  fuente_url: z.string().url().optional(),
+  fuente_url: enlaceWeb().optional(),
   fecha_corte: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_corte: YYYY-MM-DD (fuente + fecha + certeza, regla 13)"),
 });
 export type FuenteConvenio = z.infer<typeof FuenteConvenioSchema>;

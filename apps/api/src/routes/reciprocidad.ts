@@ -11,7 +11,7 @@ import {
   TOPE_SALDO_MAX_HORAS,
   TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { esGestion, requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
 // D-AR-3): la función local de seudónimo, la de sello y los createHash
@@ -101,9 +101,12 @@ function filaPropia(a: AcreditacionRow) {
 // único dominio aterrizado con revisión vigente comprobable; los demás
 // motivos de la enum quedan a la espera de sus dominios (M2/M6) y se
 // rechazan con motivo visible — jamás emitir contra nada.
+const PERIODO_DE_REVISION_MS = 30 * 24 * 60 * 60 * 1000;
+
 async function verificarActividad(
   actividad: string,
   actividadRef: string,
+  titular: string,
 ): Promise<{ verificada: boolean; motivo: string | null }> {
   if (actividad === 'cuidado_vinculo') {
     const vinculo = await prisma.cuidado_vinculos.findUnique({ where: { id: actividadRef } });
@@ -112,6 +115,18 @@ async function verificarActividad(
     }
     if (vinculo.estado !== 'activo' || !vinculo.proxima_revision_at || vinculo.proxima_revision_at.getTime() <= Date.now()) {
       return { verificada: false, motivo: 'ADR-055: el cuidado_vinculo referido no está activo con revisión a 30 días vigente' };
+    }
+    if (titular !== vinculo.propuesto_por_hash && titular !== vinculo.aceptado_por_hash) {
+      return { verificada: false, motivo: 'ADR-055: el cuidado_vinculo referido es de otras personas' };
+    }
+    // Cada persona acredita un vínculo una vez por período de revisión: sin
+    // esto, el mismo cuidado sumaba horas de nuevo con solo cambiar el número.
+    const inicioDelPeriodo = new Date(vinculo.proxima_revision_at.getTime() - PERIODO_DE_REVISION_MS);
+    const yaAcreditado = await prisma.tiempo_acreditaciones.count({
+      where: { actividad, actividad_ref: actividadRef, titular_hash: titular, estado: 'registrada', created_at: { gte: inicioDelPeriodo } },
+    });
+    if (yaAcreditado > 0) {
+      return { verificada: false, motivo: 'ADR-055: este cuidado_vinculo ya fue acreditado en el período de revisión vigente' };
     }
     return { verificada: true, motivo: null };
   }
@@ -143,7 +158,7 @@ router.post('/acreditaciones', requireJwt, async (req: Request, res: Response) =
   try {
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
-    const verificacion = await verificarActividad(parsed.actividad, parsed.actividad_ref);
+    const verificacion = await verificarActividad(parsed.actividad, parsed.actividad_ref, titular);
     let estado = verificacion.verificada ? 'registrada' : 'rechazada';
     let motivo = verificacion.motivo;
     // Tope de saldo (M3-S3 — #497, ADR-054): el saldo SIEMPRE se deriva del
@@ -725,6 +740,7 @@ router.get('/saldos/resumen', async (_req: Request, res: Response) => {
 // expone en lectura pública.
 
 type SumideroRow = {
+  publicado_por_hash: string;
   id: string;
   nodo_key: string;
   subnodo_key: string | null;
@@ -860,6 +876,11 @@ router.patch('/sumideros/:id/estado', requireJwt, async (req: Request, res: Resp
     const existente = (await prisma.tiempo_sumideros.findUnique({ where: { id: req.params.id } })) as SumideroRow | null;
     if (!existente) {
       res.status(404).json({ success: false, error: 'sumidero no encontrado' });
+      return;
+    }
+    const usuario = res.locals.usuario as { id: string; rol: string };
+    if (existente.publicado_por_hash !== seudonimo(usuario.id) && !esGestion(usuario)) {
+      res.status(403).json({ success: false, error: 'solo quien publicó el sumidero o la moderación puede cambiar su estado' });
       return;
     }
     // WP-1.3: transición y sello 'reciprocidad.sumidero_estado' en la misma

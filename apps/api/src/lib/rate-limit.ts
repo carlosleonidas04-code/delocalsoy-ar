@@ -3,6 +3,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { redisCommand } from '@delocalsoy/redis';
 
 /**
+ * Límites de uso: la entrada (registro y login) y las escrituras por cuenta.
+ *
  * Rate limiting de identidad — CORE-004 R5a (AUD-05, #101).
  *
  * POST /api/auth/{register,login} limitan intentos por IP + hash del email:
@@ -15,6 +17,11 @@ import { redisCommand } from '@delocalsoy/redis';
  * disponibilidad del login no puede depender del transporte — igual que la
  * verdad (events_raw) nunca dependió de él (ADR-032).
  *
+ * La IP es la real solo si TRUST_PROXY dice cuántos proxies hay adelante (ver
+ * app.ts). Sin eso, detrás de un proxy todos llegan con la misma: el límite
+ * por cuenta sigue andando, y el que es por IP no se aplica a la IP local,
+ * porque frenaría a todos juntos.
+ *
  * El email NUNCA va crudo a Redis (Ley 25.326): solo su sha256 truncado.
  */
 
@@ -26,23 +33,38 @@ function enteroEnv(nombre: string, defecto: number): number {
 // Defaults: 5 intentos por ventana de 300 s (login y register, por clave).
 const MAX_INTENTOS = enteroEnv('RATE_LIMIT_MAX', 5);
 const VENTANA_SEG = enteroEnv('RATE_LIMIT_WINDOW_SEG', 300);
+// Por IP, sumando todas las cuentas: frena a quien prueba una contraseña en
+// muchos correos o crea cuentas en serie. Es alto porque los celulares de una
+// misma empresa, o los de un taller, salen por la misma IP.
+const MAX_POR_IP = enteroEnv('RATE_LIMIT_IP_MAX', 60);
+// Escrituras por cuenta y por minuto: nadie carga a mano a ese ritmo.
+const MAX_ESCRITURAS = enteroEnv('RATE_LIMIT_ESCRITURAS_MAX', 60);
+const VENTANA_ESCRITURAS_SEG = 60;
 
 type Veredicto = { permitido: boolean; reintentoSeg: number };
 
 // Fallback en memoria (fail-open): una ventana deslizante por clave.
 const memoria = new Map<string, { intentos: number; reiniciaEnMs: number }>();
+const MAX_CLAVES_EN_MEMORIA = 10_000;
+
+function olvidarVencidas(ahora: number): void {
+  if (memoria.size < MAX_CLAVES_EN_MEMORIA) return;
+  for (const [clave, entrada] of memoria) if (entrada.reiniciaEnMs <= ahora) memoria.delete(clave);
+}
 
 // Exportado para verificación directa del fallback en pruebas (R5a).
-export async function consumirIntentos(clave: string): Promise<Veredicto> {
+export async function consumirIntentos(clave: string, maximo = MAX_INTENTOS, ventanaSeg = VENTANA_SEG): Promise<Veredicto> {
   const bucket = 'rl:auth:' + clave;
   try {
     const n = await redisCommand(['INCR', bucket]);
     if (typeof n === 'number' && n === 1) {
-      await redisCommand(['EXPIRE', bucket, String(VENTANA_SEG)]);
+      await redisCommand(['EXPIRE', bucket, String(ventanaSeg)]);
     }
-    if (typeof n === 'number' && n > MAX_INTENTOS) {
+    if (typeof n === 'number' && n > maximo) {
       const ttl = await redisCommand(['TTL', bucket]);
-      const reintentoSeg = typeof ttl === 'number' && ttl > 0 ? ttl : VENTANA_SEG;
+      // Sin vencimiento (el EXPIRE no llegó a correr), el bloqueo sería para siempre.
+      if (ttl === -1) await redisCommand(['EXPIRE', bucket, String(ventanaSeg)]);
+      const reintentoSeg = typeof ttl === 'number' && ttl > 0 ? ttl : ventanaSeg;
       return { permitido: false, reintentoSeg };
     }
     return { permitido: true, reintentoSeg: 0 };
@@ -50,20 +72,44 @@ export async function consumirIntentos(clave: string): Promise<Veredicto> {
     const ahora = Date.now();
     const entrada = memoria.get(clave);
     if (!entrada || entrada.reiniciaEnMs <= ahora) {
-      memoria.set(clave, { intentos: 1, reiniciaEnMs: ahora + VENTANA_SEG * 1000 });
+      olvidarVencidas(ahora);
+      memoria.set(clave, { intentos: 1, reiniciaEnMs: ahora + ventanaSeg * 1000 });
       return { permitido: true, reintentoSeg: 0 };
     }
     entrada.intentos += 1;
-    if (entrada.intentos > MAX_INTENTOS) {
+    if (entrada.intentos > maximo) {
       return { permitido: false, reintentoSeg: Math.ceil((entrada.reiniciaEnMs - ahora) / 1000) };
     }
     return { permitido: true, reintentoSeg: 0 };
   }
 }
 
+function responder429(res: Response, reintentoSeg: number): void {
+  res
+    .status(429)
+    .set('Retry-After', String(reintentoSeg))
+    .json({ success: false, error: 'demasiados intentos: reintentá en ' + reintentoSeg + 's' });
+}
+
+const esLocal = (ip: string): boolean => ip === '::1' || /^(::ffff:)?127\./.test(ip);
+
+// Escrituras con sesión, por cuenta (lo llama requireJwt).
+export async function frenarEscrituras(usuarioId: string, res: Response, next: NextFunction): Promise<void> {
+  const veredicto = await consumirIntentos('escrituras:' + usuarioId, MAX_ESCRITURAS, VENTANA_ESCRITURAS_SEG);
+  if (veredicto.permitido) next();
+  else responder429(res, veredicto.reintentoSeg);
+}
+
 // Middleware de las rutas de identidad (register/login — #101).
 export async function rateLimitAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const ip = req.ip ?? 'sin-ip';
+  if (!esLocal(ip)) {
+    const porIp = await consumirIntentos('ip:' + ip, MAX_POR_IP);
+    if (!porIp.permitido) {
+      responder429(res, porIp.reintentoSeg);
+      return;
+    }
+  }
   const email =
     typeof (req.body as { email?: unknown } | undefined)?.email === 'string'
       ? (req.body as { email: string }).email.trim().toLowerCase()
@@ -73,13 +119,7 @@ export async function rateLimitAuth(req: Request, res: Response, next: NextFunct
     : 'sin-email';
   const veredicto = await consumirIntentos(ip + ':' + huella);
   if (!veredicto.permitido) {
-    res
-      .status(429)
-      .set('Retry-After', String(veredicto.reintentoSeg))
-      .json({
-        success: false,
-        error: 'demasiados intentos: reintentá en ' + veredicto.reintentoSeg + 's',
-      });
+    responder429(res, veredicto.reintentoSeg);
     return;
   }
   next();

@@ -10,7 +10,7 @@
  * muestran su camino de «sin sesión» existente.
  */
 
-import type { User } from 'firebase/auth';
+import type { User } from './usuarioGoogle';
 
 /** @deprecated Deshabilitado (decisión DH 2026-11-03): sin scopes OAuth de Google. */
 export const SCOPES: string[] = [];

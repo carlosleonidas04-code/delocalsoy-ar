@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import prisma from './prisma.js';
+import { frenarEscrituras } from './rate-limit.js';
 
 /**
  * Identidad por etapas — CORE-004 R3 (ADR-031, #87).
@@ -114,6 +115,28 @@ export function dispositivoReconocido(pase: string, usuarioId: string, ses: numb
   return claims?.uso === USO_DISPOSITIVO && claims.sub === usuarioId && claims.ses === ses;
 }
 
+/** Quien modera o administra. */
+export const esGestion = (usuario: { rol: string }): boolean => usuario.rol === 'moderador' || usuario.rol === 'admin';
+
+const SOLO_LECTURA = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+// Con el pase ya validado. El visitante solo lee (ADR-031): se controla acá, y
+// no ruta por ruta, para que una ruta nueva no se lo olvide. Lo único que
+// escribe es el cierre de sus propias sesiones.
+function admitir(req: Request, res: Response, next: NextFunction, user: UsuarioJWT): void {
+  res.setHeader('Cache-Control', 'no-store');
+  res.locals.usuario = user;
+  if (SOLO_LECTURA.has(req.method)) {
+    next();
+    return;
+  }
+  if (user.rol === 'visitante' && req.originalUrl.split('?')[0].replace(/\/+$/, '') !== '/api/me/logout-all') {
+    res.status(403).json({ success: false, error: 'la cuenta de visitante es de solo lectura' });
+    return;
+  }
+  void frenarEscrituras(user.id, res, next);
+}
+
 // Guard de sesión (R8): sin JWT_SECRET la identidad queda cerrada (503).
 export function requireJwt(req: Request, res: Response, next: NextFunction): void {
   const s = process.env.JWT_SECRET;
@@ -137,8 +160,8 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
   // la columna no se puede consultar → 503, la sesión queda cerrada.
   if (typeof user.ses === 'number') {
     prisma.usuarios
-      .findUnique({ where: { id: user.id }, select: { session_epoch: true } })
-      .then((u: { session_epoch: number } | null) => {
+      .findUnique({ where: { id: user.id }, select: { session_epoch: true, rol: true } })
+      .then((u: { session_epoch: number; rol: string } | null) => {
         if (u === null) {
           res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
           return;
@@ -147,16 +170,20 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
           res.status(401).json({ success: false, error: 'sesión revocada: volvé a iniciar sesión' });
           return;
         }
-        res.locals.usuario = user;
-        next();
+        // Un pase no conserva un rol de gestión que la cuenta ya perdió. Al
+        // revés sí vale: un pase con menos permisos que la cuenta es legítimo.
+        if (esGestion(user) && u.rol !== user.rol) {
+          res.status(401).json({ success: false, error: 'el rol de la cuenta cambió: volvé a iniciar sesión' });
+          return;
+        }
+        admitir(req, res, next, user);
       })
       .catch(() => {
         res.status(503).json({ success: false, error: 'identidad no disponible: no se pudo validar la sesión' });
       });
     return;
   }
-  res.locals.usuario = user;
-  next();
+  admitir(req, res, next, user);
 }
 
 // Autorización por rol (ADR-031). R5/R6 la usan en las escrituras reales;

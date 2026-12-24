@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ConsultaAsistenteSchema, RespuestaAsistenteSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
@@ -90,7 +90,7 @@ router.post('/consultas', requireJwt, async (req: Request, res: Response) => {
 });
 
 // POST /consultas/:id/respuestas — acreditar salida: respuesta con citas o abstención explícita
-router.post('/consultas/:id/respuestas', requireJwt, async (req: Request, res: Response) => {
+router.post('/consultas/:id/respuestas', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   const parsed = parseO400(RespuestaAsistenteSchema, req, res);
   if (parsed === null) return;
   const pii = detectaPII(parsed.texto + ' ' + (parsed.derivacion_referente ?? '') + ' ' + parsed.responsable_humano);

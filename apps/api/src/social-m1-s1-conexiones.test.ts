@@ -25,6 +25,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m1-s1-487';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { signToken } = await import('./lib/auth.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -58,11 +59,12 @@ describe.skipIf(!dbUp)('Conexiones (M1-S1 — #487, épica #459)', () => {
   const jsonHeaders = { 'content-type': 'application/json' };
   const PASSWORD = 'contrasena-muy-secreta-8+chars';
   let tokenUsuario = '';
+  const tokenOtraParte = signToken({ id: 'm1s1-otra-parte-' + ts, rol: 'ciudadano' });
 
-  async function crearActor(nombre: string, tipo = 'cooperativa'): Promise<string> {
+  async function crearActor(nombre: string, tipo = 'cooperativa', token = tokenUsuario): Promise<string> {
     const res = await fetch(base + '/api/actores-sociales', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenUsuario },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
       body: JSON.stringify({ tipo, nombre_publico: nombre, nodo_key: 'caucete', descripcion: 'Actor de prueba del slice M1-S1' }),
     });
     expect(res.status, 'alta actor ' + nombre).toBe(201);
@@ -132,7 +134,7 @@ describe.skipIf(!dbUp)('Conexiones (M1-S1 — #487, épica #459)', () => {
 
   it('propuesta → 201 estado propuesta (R15) + sello social.conexion_propuesta SIN PII; re-post → 409; par inverso → 409 (un vínculo por par)', async () => {
     const a = await crearActor('coop-m1s1-aa-' + ts);
-    const b = await crearActor('coop-m1s1-bb-' + ts);
+    const b = await crearActor('coop-m1s1-bb-' + ts, 'cooperativa', tokenOtraParte);
     const payload = { actor_a_id: a, actor_b_id: b, descripcion: 'Intercambio de semillas y formación del Bloque 9' };
     const res = await fetch(base + '/api/conexiones', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenUsuario }, body: JSON.stringify(payload) });
     expect(res.status).toBe(201);
@@ -150,8 +152,14 @@ describe.skipIf(!dbUp)('Conexiones (M1-S1 — #487, épica #459)', () => {
     const resInv = await fetch(base + '/api/conexiones', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenUsuario }, body: JSON.stringify({ actor_a_id: b, actor_b_id: a }) });
     expect(resInv.status).toBe(409);
 
+    // Ni quien la propuso ni un tercero la aceptan.
+    const aceptar = (token: string) =>
+      fetch(base + '/api/conexiones/' + id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + token } });
+    expect((await aceptar(tokenUsuario)).status).toBe(409);
+    expect((await aceptar(signToken({ id: 'm1s1-tercero', rol: 'ciudadano' }))).status).toBe(403);
+
     // aceptación humana bilateral (paso 2) + sello; re-aceptar → 409
-    const acc = await fetch(base + '/api/conexiones/' + id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenUsuario } });
+    const acc = await aceptar(tokenOtraParte);
     expect(acc.status).toBe(200);
     const ab = (await acc.json()) as any;
     expect(ab.data.estado).toBe('aceptada');
@@ -159,7 +167,7 @@ describe.skipIf(!dbUp)('Conexiones (M1-S1 — #487, épica #459)', () => {
       where: { type: 'social.conexion_aceptada', payload: { path: ['conexion_id'], equals: id } },
     });
     expect(selloAcc).not.toBeNull();
-    const re = await fetch(base + '/api/conexiones/' + id + '/aceptar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenUsuario } });
+    const re = await aceptar(tokenOtraParte);
     expect(re.status).toBe(409);
   });
 
