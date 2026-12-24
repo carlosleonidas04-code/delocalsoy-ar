@@ -135,7 +135,7 @@ La ruta de hoy, `POST /:id/titular`, se retira en la parte C, cuando ninguna pan
 - Un cambio se muestra cuando se cumplen las dos cosas: está `comprobada` y pasó `visible_desde`. Se calcula al leer; no hace falta una tarea programada.
 - Durante un cambio no se muestra ninguna de las dos. La de antes conserva su valor hasta que la nueva se ve, por si se frena.
 - Frenar cierra todas las sesiones (`session_epoch`) y pide cambiar la contraseña.
-- **El aviso.** La ficha dice «avisamos al teléfono que ya tenías». La plataforma no manda mensajes de texto. El aviso va adentro de la plataforma y al correo de la cuenta. El correo depende de la ola 8: hasta que exista, el 5.7 deja el aviso escrito y la pantalla no dice que mandó un correo.
+- **El aviso.** La ficha dice «avisamos al teléfono que ya tenías». La plataforma no manda mensajes de texto. El aviso va adentro de la plataforma y al correo de la cuenta. El correo depende de la ola 8: hasta que exista, el 5.7 deja el aviso con `avisar()` (`ESPECIFICACION_5_19_AVISOS.md` §5) y la pantalla no dice que mandó un correo.
 
 ### Pasar el comercio (D-MA-32)
 
@@ -247,7 +247,7 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 
 | Orden | Paquete | Por qué en ese lugar | Qué falta saber antes |
 |---|---|---|---|
-| 1 | 5.7, partes A y B | Todo lo demás pregunta si el comercio puede vender | Nada |
+| 1 | 5.7, partes A y B, con la parte A del 5.19 (`ESPECIFICACION_5_19_AVISOS.md`) | Todo lo demás pregunta si el comercio puede vender, y los dos paquetes tienen que avisar | Nada |
 | 2 | 5.13, frenos | Los frenos se suman a las dos preguntas del §5. Conviene tenerlos antes de que alguien publique al instante. Está en `ESPECIFICACION_5_13_FRENOS.md` | Nada |
 | 3 | 5.9, fotos | Agrega el QR de la cuenta. No depende de nadie, puede ir en paralelo | Dónde se guardan: servidor, 11-ene |
 | 4 | 5.12, lo legal en pantalla | Usa «quién vende» y escribe los textos | Revisión del abogado, 15-feb |
