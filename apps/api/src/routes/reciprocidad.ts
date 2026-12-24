@@ -21,7 +21,10 @@ import { detectaPII } from '../lib/anti-pii.js';
 // deshaceres a mano de este archivo se retiran. El eslabonado del ledger
 // (hash chain, ECO-9) se conserva: hash_previo/hash_propio se arman con
 // nucleo.hashContenido, mismo texto que armaba la ruta.
-import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { hashContenido, Rechazo, registrar, seudonimo, turno, type Tx } from '../nucleo/index.js';
+
+// Un solo turno para los dos libros: comparten el saldo, y cada fila eslabona con la anterior.
+const TURNO_LIBROS = 'libros del banco de tiempo';
 
 /**
  * Plataforma Social León XIV — M3-S1 (#493, épica #459): dominio
@@ -104,12 +107,13 @@ function filaPropia(a: AcreditacionRow) {
 const PERIODO_DE_REVISION_MS = 30 * 24 * 60 * 60 * 1000;
 
 async function verificarActividad(
+  tx: Tx,
   actividad: string,
   actividadRef: string,
   titular: string,
 ): Promise<{ verificada: boolean; motivo: string | null }> {
   if (actividad === 'cuidado_vinculo') {
-    const vinculo = await prisma.cuidado_vinculos.findUnique({ where: { id: actividadRef } });
+    const vinculo = await tx.cuidado_vinculos.findUnique({ where: { id: actividadRef } });
     if (!vinculo) {
       return { verificada: false, motivo: 'ADR-055: la actividad referida no existe — nunca se emite contra nada' };
     }
@@ -122,7 +126,7 @@ async function verificarActividad(
     // Cada persona acredita un vínculo una vez por período de revisión: sin
     // esto, el mismo cuidado sumaba horas de nuevo con solo cambiar el número.
     const inicioDelPeriodo = new Date(vinculo.proxima_revision_at.getTime() - PERIODO_DE_REVISION_MS);
-    const yaAcreditado = await prisma.tiempo_acreditaciones.count({
+    const yaAcreditado = await tx.tiempo_acreditaciones.count({
       where: { actividad, actividad_ref: actividadRef, titular_hash: titular, estado: 'registrada', created_at: { gte: inicioDelPeriodo } },
     });
     if (yaAcreditado > 0) {
@@ -158,32 +162,11 @@ router.post('/acreditaciones', requireJwt, async (req: Request, res: Response) =
   try {
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
-    const verificacion = await verificarActividad(parsed.actividad, parsed.actividad_ref, titular);
-    let estado = verificacion.verificada ? 'registrada' : 'rechazada';
-    let motivo = verificacion.motivo;
-    // Tope de saldo (M3-S3 — #497, ADR-054): el saldo SIEMPRE se deriva del
-    // ledger (nunca escritura directa); la emisión que excedería
-    // tope_saldo_max (200 h) se rechaza con motivo visible (R15) — fila
-    // append-only como cualquier otro rechazo.
-    if (estado === 'registrada') {
-      const saldoPrevio = await saldoDerivadoDe(titular);
-      if (saldoPrevio + parsed.horas > TOPE_SALDO_MAX_HORAS) {
-        estado = 'rechazada';
-        motivo = 'ADR-054: tope_saldo_max (' + TOPE_SALDO_MAX_HORAS + ' h) alcanzado — el saldo derivado del ledger no puede exceder el tope (una hora = una hora)';
-      }
-    }
-
-    const previa = (await prisma.tiempo_acreditaciones.findFirst({
-      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
-    })) as AcreditacionRow | null;
-    const hashPrevio = previa ? previa.hash_propio : null;
-
     // Idempotencia honesta (payload|titular) — hash chain aparte (ECO-9).
     // WP-1.3: hashes de contenido sin fecha (nucleo.hashContenido), con el
     // mismo texto que armaba la ruta: cambia la composición y una
     // acreditación repetida dejaría de eslabonar.
     const hash = hashContenido('reciprocidad.acreditacion|' + parsed.actividad + '|' + parsed.actividad_ref + '|' + String(parsed.horas) + '|' + titular);
-    const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + titular);
 
     // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
     // sello no hay acreditación acreditada y sin acreditación no hay sello
@@ -191,8 +174,30 @@ router.post('/acreditaciones', requireJwt, async (req: Request, res: Response) =
     // sello es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        await turno(tx, TURNO_LIBROS);
+        const verificacion = await verificarActividad(tx, parsed.actividad, parsed.actividad_ref, titular);
+        let estado = verificacion.verificada ? 'registrada' : 'rechazada';
+        let motivo = verificacion.motivo;
+        // Tope de saldo (M3-S3 — #497, ADR-054): el saldo SIEMPRE se deriva del
+        // ledger (nunca escritura directa); la emisión que excedería
+        // tope_saldo_max (200 h) se rechaza con motivo visible (R15) — fila
+        // append-only como cualquier otro rechazo.
+        if (estado === 'registrada') {
+          const saldoPrevio = await saldoDerivadoDe(tx, titular);
+          if (saldoPrevio + parsed.horas > TOPE_SALDO_MAX_HORAS) {
+            estado = 'rechazada';
+            motivo = 'ADR-054: tope_saldo_max (' + TOPE_SALDO_MAX_HORAS + ' h) alcanzado — el saldo derivado del ledger no puede exceder el tope (una hora = una hora)';
+          }
+        }
+
+        const previa = (await tx.tiempo_acreditaciones.findFirst({
+          orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+        })) as AcreditacionRow | null;
+        const hashPrevio = previa ? previa.hash_propio : null;
+        const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + titular);
         const fila = await tx.tiempo_acreditaciones.create({
           data: {
+            created_at: new Date(),
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
             actividad: parsed.actividad,
@@ -358,8 +363,8 @@ function inicioDeMes(): Date {
 
 // excluirId: al aceptar, el gasto en decisión no se cuenta dos veces —
 // su horas ya está incluida en la operación que se está validando.
-async function horasTransferidasEnElMes(hogarOrigenId: string, excluirId?: string): Promise<number> {
-  const usadas = await prisma.tiempo_gastos.aggregate({
+async function horasTransferidasEnElMes(tx: Tx, hogarOrigenId: string, excluirId?: string): Promise<number> {
+  const usadas = await tx.tiempo_gastos.aggregate({
     _sum: { horas: true },
     where: {
       tipo: 'transferencia_familiar',
@@ -408,20 +413,10 @@ router.post('/gastos', requireJwt, async (req: Request, res: Response) => {
         res.status(400).json({ success: false, error: 'ADR-056: el hogar origen o destino no existe — la transferencia familiar se registra solo entre hogares reales' });
         return;
       }
-      const usadas = await horasTransferidasEnElMes(parsed.hogar_origen_id as string);
-      if (usadas + parsed.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
-        res.status(400).json({ success: false, error: 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h — default propuesto, a ratificar con piloto)' });
-        return;
-      }
     }
-    const previa = (await prisma.tiempo_gastos.findFirst({
-      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
-    })) as GastoRow | null;
-    const hashPrevio = previa ? previa.hash_propio : null;
     // WP-1.3: hashes de contenido sin fecha (nucleo.hashContenido), con el
     // mismo texto que armaba la ruta (idempotencia y hash chain, ECO-9).
     const hash = hashContenido('reciprocidad.gasto|' + parsed.tipo + '|' + contraparte + '|' + String(parsed.horas) + '|' + parsed.motivo + '|' + emisor);
-    const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + emisor);
 
     // WP-1.3: fila y sello 'reciprocidad.gasto_propuesto' en la misma
     // transacción (nucleo.registrar): sin sello no hay propuesta acreditada
@@ -429,8 +424,21 @@ router.post('/gastos', requireJwt, async (req: Request, res: Response) => {
     // se retira. El payload del sello es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        await turno(tx, TURNO_LIBROS);
+        if (esTransferencia) {
+          const usadas = await horasTransferidasEnElMes(tx, parsed.hogar_origen_id as string);
+          if (usadas + parsed.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
+            throw new Rechazo(400, 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h — default propuesto, a ratificar con piloto)');
+          }
+        }
+        const previa = (await tx.tiempo_gastos.findFirst({
+          orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+        })) as GastoRow | null;
+        const hashPrevio = previa ? previa.hash_propio : null;
+        const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + emisor);
         const fila = await tx.tiempo_gastos.create({
           data: {
+            created_at: new Date(),
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
             tipo: parsed.tipo,
@@ -463,6 +471,10 @@ router.post('/gastos', requireJwt, async (req: Request, res: Response) => {
     const fila = r.fila as GastoRow;
     res.status(201).json({ success: true, data: filaGastoPropia(fila, emisor) });
   } catch (err) {
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
     console.error('[reciprocidad] propuesta gasto:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la propuesta de gasto' });
   }
@@ -500,13 +512,6 @@ async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 
       }
       motivoRechazo = motivo;
     }
-    if (decision === 'aceptada' && fila.tipo === 'transferencia_familiar' && fila.hogar_origen_id !== null) {
-      const usadas = await horasTransferidasEnElMes(fila.hogar_origen_id, id);
-      if (usadas + fila.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
-        res.status(400).json({ success: false, error: 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado al aceptar (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h)' });
-        return;
-      }
-    }
     const decididoAt = new Date();
     // WP-1.3: decisión y sello en la misma transacción (nucleo.registrar):
     // sin sello no hay decisión acreditada y sin decisión no hay sello
@@ -514,6 +519,17 @@ async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 
     // es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        await turno(tx, TURNO_LIBROS);
+        const actual = await tx.tiempo_gastos.findUniqueOrThrow({ where: { id } });
+        if (actual.estado !== 'propuesta') {
+          throw new Rechazo(409, 'el gasto ya fue decidido (' + actual.estado + ') — estado honesto, sin doble decisión');
+        }
+        if (decision === 'aceptada' && actual.tipo === 'transferencia_familiar' && actual.hogar_origen_id !== null) {
+          const usadas = await horasTransferidasEnElMes(tx, actual.hogar_origen_id, id);
+          if (usadas + actual.horas > TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS) {
+            throw new Rechazo(400, 'ADR-056: tope mensual de transferencia familiar por hogar alcanzado al aceptar (' + usadas + ' h usadas de ' + TOPE_TRANSFERENCIA_FAMILIAR_MENSUAL_HORAS + ' h)');
+          }
+        }
         const actualizada = await tx.tiempo_gastos.update({
           where: { id },
           data: { estado: decision, motivo_rechazo: motivoRechazo, decidido_at: decididoAt },
@@ -536,6 +552,10 @@ async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 
     const actualizada = r.fila as GastoRow;
     res.json({ success: true, data: filaGastoPropia(actualizada, titular) });
   } catch (err) {
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
     console.error('[reciprocidad] decisión gasto:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la decisión del gasto' });
   }
@@ -612,16 +632,16 @@ router.get('/ledger/verificacion/gastos', async (_req: Request, res: Response) =
 // públicos: el agregado público exige k≥5 (ADR-069) y debajo es
 // insuficiente_datos (null honesto, jamás 0 — R15).
 
-async function saldoDerivadoDe(titular: string): Promise<number> {
-  const acred = await prisma.tiempo_acreditaciones.aggregate({
+async function saldoDerivadoDe(tx: Tx, titular: string): Promise<number> {
+  const acred = await tx.tiempo_acreditaciones.aggregate({
     _sum: { horas: true },
     where: { titular_hash: titular, estado: 'registrada' },
   });
-  const gastadas = await prisma.tiempo_gastos.aggregate({
+  const gastadas = await tx.tiempo_gastos.aggregate({
     _sum: { horas: true },
     where: { emisor_hash: titular, estado: 'aceptada' },
   });
-  const recibidas = await prisma.tiempo_gastos.aggregate({
+  const recibidas = await tx.tiempo_gastos.aggregate({
     _sum: { horas: true },
     where: { contraparte_hash: titular, estado: 'aceptada' },
   });

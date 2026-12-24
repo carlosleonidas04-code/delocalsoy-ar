@@ -3,6 +3,7 @@
 // la migración empieza en WP-1.2. Imports relativos con .js (lección #1052).
 export { hashSello, hashContenido, seudonimo } from './hash.js';
 export { registrar } from './registrar.js';
+export { Rechazo, turno } from './turno.js';
 export { transicionar } from './transicionar.js';
 export { corregir } from './corregir.js';
 export { cobertura, K_ANON_MINIMO, agregadoK } from './cobertura.js';
