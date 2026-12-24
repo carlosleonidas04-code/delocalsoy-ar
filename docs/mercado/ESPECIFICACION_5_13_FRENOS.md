@@ -1,0 +1,234 @@
+# Especificación del paquete 5.13 — Frenos contra el fraude
+
+| | |
+|---|---|
+| Estado | PROPUESTO. Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento |
+| Fecha | 24-dic-2026 |
+| Base | `main @ 614ce14`, con la especificación del 5.7 (#1151) adentro |
+| Autor | Claude (diseño y auditoría). Implementa agent-vibe, un pedido de fusión por parte; la DH ratifica cada uno |
+| Reglas que aplica | ADR-095: D-MA-1, 3, 26, 31, 32, 33 y 37 |
+| Pantallas | Aprobadas: «Ofertas frenadas», «Avisos y segundas revisiones» y «Frenar los pedidos de un lugar» en `../pantallas/FICHAS_PANTALLAS_ROLES.md`; «Bloquear» en `FICHAS_PANTALLAS_MERCADO.md`; «Avisar que algo está mal» y «Pedir otra revisión» en `FICHAS_PANTALLAS_LO_BASICO.md`. Falta «Mi comercio está frenado», que ya se pidió. Los textos salen de ahí |
+| Ventana | Desde el 1-feb-2027, después de las partes A y B del 5.7 |
+
+## 1. Qué cambia para la persona
+
+- **Quien vende** publica en el momento. Si algo se frena, sabe por qué, qué hacer y cómo pedir que lo mire otra persona.
+- **Quien compra** puede avisar que algo está mal y bloquear a un comercio.
+- **Quien modera** mira solo lo dudoso. Puede cortar una oferta o los pedidos de un comercio.
+- **Quien administra** puede cortar los pedidos de un lugar sin apagar la vidriera.
+
+Tres ideas ordenan todo: frenar es barato y se deshace; decide una persona, salvo un caso (§6); y ningún freno le sirve a un competidor para apagar a otro.
+
+## 2. Cómo está hoy
+
+| Hoy | Problema |
+|---|---|
+| El control de datos personales mira nombre y categoría. Nada mira qué se vende ni a qué precio | Falta la D-MA-31 entera |
+| `PATCH /api/productos/:id` escribe directo | Un titular publica «Pan» y después lo cambia por algo prohibido sin que nada lo mire |
+| `GET /api/activos/:id/productos` devuelve también las ofertas en `propuesto` | Una oferta de un comercio que espera revisión ya se puede leer |
+| `PATCH /api/comercios/:id/habilitacion` deja que el titular se ponga `verificada` | La habilitación no prueba nada, y la comida depende de ella |
+| Los avisos sobre algo publicado, las segundas revisiones, el bloqueo y los frenos no existen en el servidor | Las pantallas están aprobadas y no tienen a quién llamar |
+
+El segundo paso para quien modera ya está (#1144), y para vender lo pide el 5.7. Acá no se repite.
+
+## 3. El control al publicar
+
+`apps/api/src/lib/controlOferta.ts`, una función sola. Corre al publicar, **al editar** y al volver a publicar una oferta retirada.
+
+| Qué encuentra | Qué pasa |
+|---|---|
+| Un teléfono, un correo, un documento (`detectaPII`) | 400. No se guarda. El borrador queda en el teléfono con el motivo |
+| Un enlace, un alias, un CBU o «transferí a» | 400, igual. El alias escrito en la descripción se saltea la cuenta comprobada. La cuenta va en «Mi cuenta para cobrar» y el WhatsApp en su campo |
+| Una palabra de lo que no se vende (§4) | Espera revisión |
+| Un precio fuera de lo común | Espera revisión |
+| La cargó alguien que no es titular | Espera revisión, como hoy |
+
+La ficha «Mi comercio, ofertas» muestra como «Frenada» la que tenía un teléfono. Como ese texto no se puede guardar (ADR-020), esa oferta vive como borrador en el teléfono de quien la escribió.
+
+**Editar una oferta que ya se ve.** Si el cambio se frena, la versión de antes sigue a la vista y el cambio espera. Si alguien quiere que no se venda al precio viejo, toca «Hoy no hay». El cambio se guarda en el freno (§5) y se aplica recién al aprobarse.
+
+**Precio fuera de lo común.** Se compara con el precio del medio de ofertas de la misma categoría y la misma unidad (kilo, litro, metro o unidad), publicadas por otros comercios en los últimos 90 días.
+
+- Hace falta un mínimo de 8 ofertas de 3 comercios. Si no hay, no se compara.
+- Se frena por debajo del 60 % o por encima del 250 %. Son dos constantes en un archivo.
+- Si en la beta frena más de 1 de cada 20 ofertas, se aflojan.
+- Una promoción se compara por su precio sin descuento.
+- La unidad la guarda el 5.8. Hasta entonces este control no frena nada.
+
+**No se pregunta dos veces lo mismo.** Si una persona ya aprobó la palabra o el precio, no se vuelve a frenar hasta que cambie el texto o el precio.
+
+El mismo control de datos, enlaces y cuentas corre sobre los mensajes y sobre las preguntas y respuestas (D-MA-39).
+
+## 4. Lo que no se vende
+
+La lista vive en `packages/contracts/src/noSeVende.ts`: diez categorías, con su nombre para la gente y sus palabras. La pantalla «Cómo funciona el mercado» lee los nombres del mismo archivo. Cambiarla pide `r9-ratificado`: el archivo se suma a CODEOWNERS.
+
+| Categoría | Palabras para empezar | No frena si dice |
+|---|---|---|
+| Armas | armas, pistola, revólver, escopeta, rifle, carabina, munición, cartuchos | de silicona, de pintar, de calor, de tinta, de tóner |
+| Pirotecnia | pirotecnia, petardo, cohete, bengala, cañita voladora | |
+| Garrafas y combustibles | garrafa, nafta, gasoil, querosén | |
+| Agroquímicos | agroquímico, glifosato, herbicida, plaguicida, pesticida | |
+| Medicamentos | medicamento, remedio, antibiótico, ibuprofeno, paracetamol, amoxicilina, clonazepam | |
+| Animales | cachorro, gatito, pollito, animal vivo | para cachorros, para gatitos, alimento, de peluche |
+| Tabaco y vapeadores | tabaco, cigarrillo, vapeador, vaper | |
+| Bebidas con alcohol | vino, cerveza, fernet, whisky, vodka, gin, licor, sidra, espumante | vinagre de, copa de, copas de, levadura de |
+| Réplicas de marcas | réplica, imitación, símil, triple A | símil cuero, símil madera |
+| Comida casera sin habilitación | No va por palabras: ver abajo | |
+
+- Se comparan palabras enteras, sin acentos ni mayúsculas, en singular y plural, en el nombre, la categoría y la descripción.
+- Una palabra no rechaza nada: manda la oferta a que la mire una persona. «Soporte para garrafa» se frena y sale.
+- No se persiguen los trucos de escritura («v1no»). Para eso están los avisos de la gente.
+- La pantalla le dice a quien vende qué palabra la frenó.
+
+**Comida.** Un comercio de comida publica recién cuando su habilitación está `verificada` o en `silencio_positivo`. Esos dos estados pasa a ponerlos solo la moderación, con la evidencia que el contrato ya pide; el titular carga el número y puede poner «en trámite».
+
+**Rubros en espera (D-MA-37).** Los resuelve el 5.7 con su lista de rubros. Acá no se repite.
+
+## 5. Datos
+
+Cinco tablas nuevas. Ninguna sale en una lectura pública. `usuario_id` queda en `null` si se borra la cuenta.
+
+| Tabla | Campos | Reglas |
+|---|---|---|
+| `oferta_frenos` | `id`, `producto_id`, `causa` (`no_se_vende`, `precio`, `otra_persona`, `avisada`), `detalle` (la palabra, o el mínimo y el máximo de los parecidos), `cambio` (lo que espera, si era una edición), `estado` (`espera`, `a_corregir`, `aprobada`, `no_se_publica`, `pausada`, `sacada`), `motivo`, `decidido_por`, `creado_en`, `decidido_en` | Un solo freno abierto por oferta (índice único parcial) |
+| `frenos_pedidos` | `id`, `alcance` (`todo`, `departamento`, `lugar`, `comercio`), `clave`, `causa` (`falla`, `emergencia`, `engano`, `problemas_sin_contestar`, `otro`), `texto`, `origen` (`persona`, `automatico`), `puesto_por`, `puesto_en`, `revisar_en`, `sacado_por`, `sacado_en`, `probado` | Un solo freno activo por alcance y clave |
+| `avisos_de_contenido` | `id`, `objeto_tipo`, `objeto_id`, `que_tiene`, `detalle`, `usuario_id`, `estado`, `creado_en`, `decision_id` | `usuario_id` nunca sale, tampoco para quien modera |
+| `segundas_revisiones` | `id`, `decision_tipo`, `decision_id`, `usuario_id`, `por_que`, `detalle`, `contestar_hasta`, `resultado`, `motivo`, `decidido_por`, `decidido_en` | Una por decisión, para siempre |
+| `bloqueos` | `id`, `usuario_id`, `activo_id`, `lo_puso` (`persona`, `comercio`), `pedido_id`, `creado_en` | Único por cuenta, comercio y lado. Se borra la fila al desbloquear |
+
+`productos.estado` suma `pausado`. Las lecturas públicas filtran por `aprobado`, así que una oferta pausada deja de verse sin tocar nada más.
+
+Una oferta que la moderación sacó o pausó no la vuelve a publicar el titular. Lo decide el último freno de la oferta, no el estado.
+
+**Cuánto se guarda.** Los frenos y las segundas revisiones, 3 años (D-MA-23, como los pedidos). De un aviso se borra quién lo mandó a los 90 días de decidido. Los bloqueos, mientras la persona quiera.
+
+## 6. Los tres frenos
+
+| | Una oferta | Los pedidos de un comercio | Los pedidos de un lugar |
+|---|---|---|---|
+| Quién lo pone | El control, o quien modera | Quien modera, o solo por problemas sin contestar | Administración, con el código de la aplicación |
+| Qué corta | Esa oferta | Pedidos nuevos y publicar | Pedidos nuevos |
+| Qué sigue | Los pedidos aceptados | La vidriera, retirar ofertas y los pedidos aceptados | La vidriera, publicar, los mensajes y los pedidos aceptados |
+| Qué se lee afuera | Nada: no se ve | «Por ahora no toma pedidos» | El motivo y el lugar |
+| Cómo se saca | La corrige, o la aprueba una persona | Lo saca una persona. El automático, al ponerse al día | Una persona, después de probar. Nunca solo |
+
+**El de un comercio.** La ficha del freno por lugar dice que para un solo comercio «se pausan sus ofertas». Esto es eso mismo, hecho de una vez y también para las que cargue después. Se pone desde «Ofertas frenadas». Para sacar de la vista un comercio entero ya existe `PATCH /api/comercios/:id/estado`.
+
+- El motivo lo leen el comercio y quien modera. Afuera no se publica: decir «sospecha de engaño» de un comercio con nombre, antes de comprobarlo, puede hacerle un daño que no se arregla.
+- Con la causa `engano`, el pedido aceptado y sin pagar deja de mostrar las formas de pago, también el efectivo. En su lugar dice: «Todavía no pagues. Estamos mirando algo de este comercio». Quien ya pagó recibe el camino de «Tuve un problema».
+- El automático: 3 problemas de 3 cuentas distintas en 90 días, cada uno con un pedido aceptado y vencidos los 5 días hábiles. Se cuentan los que el comercio **no contestó** y las devoluciones que no hizo (D-MA-20), no los problemas que recibió. Así un competidor no lo puede provocar contra quien contesta y cumple. Se saca solo cuando se pone al día.
+- Si un comercio contesta siempre pero no entrega, no hay freno solo: con 3 pedidos cobrados y nunca entregados sube primero en la lista de quien modera.
+
+**El de un lugar.** Como dice la ficha. El servidor lo mira adentro de la transacción que crea el pedido, así que una pantalla que quedó abierta no lo saltea. A la hora elegida avisa a administración; si nadie contesta en 30 minutos, vuelve a avisar.
+
+## 7. Dos preguntas, no una
+
+La especificación del 5.7 tenía una sola pregunta, `faltaParaVender`, para publicar y para recibir pedidos. No es lo mismo: un lugar que todavía no abrió no impide cargar la oferta (D-MA-34), y un freno del lugar tampoco. El mismo pedido de fusión que suma este documento la separa en dos (`ESPECIFICACION_5_7_TITULAR_Y_CUENTA_DE_COBRO.md` §5). Con los frenos quedan así:
+
+```ts
+/** Vacío: puede publicar. La usa el 5.8. */
+export function faltaParaPublicar(activoId: string): Promise<FaltaParaPublicar[]>;
+
+/** Vacío: puede recibir un pedido de esta cuenta. La usa el 5.11, adentro de la transacción. */
+export function faltaParaRecibirPedidos(tx: Tx, activoId: string, usuarioId: string): Promise<FaltaParaRecibir[]>;
+```
+
+- `FaltaParaPublicar`: `titular`, `datos_legales`, `segundo_paso`, `cambio_de_titular`, `comercio_no_visible`, `rubro_en_espera`, `habilitacion`, `comercio_frenado`.
+- `FaltaParaRecibir`: todo lo anterior, más `lugar_sin_abrir`, `lugar_frenado` y `no_toma_pedidos`.
+- Quien está bloqueado recibe `no_toma_pedidos`, igual que si el comercio hubiera puesto pausa. La respuesta no los distingue.
+
+## 8. Rutas
+
+Todas las escrituras usan `registrar()`, piden sesión salvo donde se dice y tienen límite. Las decisiones usan el control de cambio simultáneo del #1150 (`desde`).
+
+| Ruta | Quién | Reglas |
+|---|---|---|
+| `GET /api/gestion/ofertas-frenadas` | Moderación | Por qué se frenó y cómo se vería. Del más viejo al más nuevo |
+| `POST /api/gestion/ofertas/:id/decision` | Moderación | `publicar`, `pedir_cambio`, `no_publicar`, `pausar`, `sacar`, `volver_a_mostrar`, `dejar`. Motivo de 10 letras, salvo `publicar`, `volver_a_mostrar` y `dejar`. 403 si quien decide es titular de ese comercio |
+| `POST /api/gestion/comercios/:id/freno` y `DELETE` | Moderación | Motivo obligatorio para ponerlo y para sacarlo. 403 al titular |
+| `GET /api/gestion/frenos` | Administración | Los activos y los de los últimos 90 días |
+| `POST /api/gestion/frenos`, `PATCH /:id` y `DELETE /:id` | Administración | Código de la aplicación en el pedido para poner y para sacar. Sacar exige `probado: true` |
+| `GET /api/mercado/frenos?lugar=` | Cualquiera | Solo los de lugar: motivo, desde cuándo y cuándo se mira de nuevo. Sin quién |
+| `POST /api/avisos-de-contenido` | Cualquiera, con o sin cuenta | 5 por día y por cuenta, 3 por día y por IP sin cuenta. Repetir el mismo no suma |
+| `GET /api/gestion/avisos-de-contenido` y `POST /:id/decision` | Moderación | Agrupados por objeto. Sin quién avisó |
+| `POST /api/me/segundas-revisiones` y `DELETE /:id` | A quien le toca la decisión | Una por decisión, hasta 30 días después. Retirarla la gasta |
+| `POST /api/gestion/segundas-revisiones/:id/decision` | Moderación | 403 si es la cuenta que decidió primero y hay otra persona con permiso de moderación; si es la única, la contesta |
+| `GET`, `POST` y `DELETE /api/me/bloqueos` | Quien compra | |
+| `GET`, `POST` y `DELETE /api/comercios/:id/bloqueos` | El titular | Se pide con el número de pedido. La respuesta nunca trae la cuenta |
+
+`GET /api/activos/:id/productos` deja de mostrar lo que está en `propuesto` cuando el activo es un comercio.
+
+**Los avisos no son un arma.** «Muestra datos de una persona» oculta la publicación mientras se mira. Sin cuidado, es un botón para apagar a la competencia. Por eso:
+
+- Oculta solo el aviso de quien tiene cuenta. Sin cuenta, entra primero en la lista y no oculta.
+- En un comercio se ocultan la descripción y las fotos. El comercio y sus otras ofertas siguen.
+- Si una persona ya dijo «está bien», otro aviso igual no la oculta de nuevo hasta que cambie el texto.
+- Una cuenta oculta como mucho 3 publicaciones por día, y en un mismo comercio hay como mucho 2 ofertas ocultas por avisos a la vez. Las demás esperan a la vista, primeras en la lista.
+
+Este paquete conecta los avisos y las segundas revisiones con ofertas y comercios. Las tablas sirven para reportes y propuestas, que los suma el paquete de cada uno.
+
+## 9. Sellos
+
+| Sello | Qué lleva |
+|---|---|
+| `producto.frenado` (nuevo) | `producto_id`, `activo_id`, `causa`. Sin la palabra ni el texto |
+| `producto.estado_cambiado` | Como hoy |
+| `mercado.freno_lugar` (nuevo) | `alcance`, `clave`, `causa`, `accion`. Público: el lugar tiene derecho a saberlo |
+| `comercio.freno` (nuevo) | `accion`. Va en `TIPOS_SOLO_CONTEO`: no se publica de qué comercio |
+| `contenido.avisado`, `contenido.segunda_revision` (nuevos) | `objeto_tipo` y resultado. Solo conteo |
+| `mercado.bloqueo` (nuevo) | `accion`. Solo conteo |
+
+Cada tipo nuevo necesita su frase en `apps/web/src/lib/sellosEnPalabras.ts` y su fila en `docs/MATRIZ_SELLOS.md`.
+
+## 10. En cuántas partes se hace
+
+| Parte | Qué entra | Necesita |
+|---|---|---|
+| A | El control al publicar y al editar, la lista, la habilitación, `oferta_frenos`, decisiones y «Ofertas frenadas» | 5.7, partes A y C |
+| B | Avisos sobre algo publicado y segundas revisiones, con sus tres pantallas | A |
+| C | Frenos de comercio y de lugar, con sus pantallas | 5.7, parte B, y «Mi comercio está frenado» |
+| D | Bloquear, servidor y pantalla | 5.7, parte A |
+| E | Lo que necesita pedidos: el freno automático, quien no retira y mirar frenos y bloqueos al pedir | 5.11 |
+
+**Quien encarga y no retira.** Después de 3 veces en el mismo comercio, ese comercio puede pedirle el pago antes. Lo ve solo ese comercio, en el pedido, como «No retiró 3 pedidos». No se junta entre comercios ni se guarda más de un año.
+
+**Fuera de este paquete:** volver a comprobar a cada titular cada 12 meses, como dice el plan. El primero vence en 2028.
+
+## 11. Listo cuando
+
+Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada uno queda además como prueba automática.
+
+| # | Intento | Tiene que pasar |
+|---|---|---|
+| 1 | Publicar «Pan» y editarlo a «Pistola 9 mm» | Se sigue viendo «Pan» y el cambio espera |
+| 2 | Escribir un alias, un CBU, un teléfono o un enlace en la oferta, en un mensaje o en una respuesta | 400, y el texto no queda en ninguna tabla ni registro |
+| 3 | Leer una oferta que espera revisión por cualquier ruta pública | No aparece, tampoco por su código |
+| 4 | Volver a publicar como titular una oferta que la moderación sacó | 403 |
+| 5 | Ponerse la habilitación como verificada siendo titular | 403 |
+| 6 | Aprobar, con rol de moderación, una oferta frenada del comercio propio | 403 |
+| 7 | Mandar 50 avisos contra un comercio desde 10 cuentas, todos por «muestra datos de una persona» | El comercio sigue a la vista y se ocultan 2 ofertas como mucho. En la lista entra una fila por oferta |
+| 8 | Ocultar otra vez, con un aviso igual, una oferta que ya se miró | Sigue a la vista |
+| 9 | Averiguar quién avisó o quién bloqueó, con sesión de comercio y con sesión de moderación | No sale en ninguna respuesta |
+| 10 | Hacer la segunda revisión con la cuenta que tomó la primera decisión | Con otra persona con permiso de moderación: 403. Si es la única, la contesta |
+| 11 | Mandar un pedido con una pantalla abierta antes del freno del lugar | Se rechaza y la lista queda guardada |
+| 12 | Poner o sacar el freno de un lugar sin código, con uno usado o con rol de moderación | 401 o 403 |
+| 13 | Estando bloqueado, comparar la respuesta con la de un comercio en pausa | Son iguales |
+| 14 | Abrir 3 problemas desde 3 cuentas para frenar a un competidor que contesta | No se frena |
+| 15 | Buscar el motivo del freno de un comercio en el libro de sellos, el historial y los datos abiertos | No aparece |
+| 16 | Dos personas deciden a la vez sobre la misma oferta | Queda una decisión y un sello. La otra recibe 409 |
+
+Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Los intentos 11, 13 y 14 se prueban con la parte E.
+
+## 12. Lo que decide la DH al firmar
+
+1. **Lo público de un comercio frenado** es solo «Por ahora no toma pedidos». El motivo lo leen el comercio y quien modera (§6).
+2. **El freno automático cuenta problemas sin contestar y devoluciones sin hacer**, no problemas recibidos (§6).
+3. **La comida pide habilitación** verificada o silencio positivo para publicar, y la confirma la moderación (§4).
+4. **Un aviso oculta** solo si viene de una cuenta, 2 ofertas por comercio como mucho, y nunca apaga un comercio entero (§8).
+5. **Los números para empezar:** precio entre el 60 % y el 250 % del precio del medio, 5 avisos por día y 3 publicaciones ocultas por cuenta.
+6. **Las palabras de la lista** (§4). Las diez categorías ya están firmadas.
+
+**Antes de abrir alcanza con una persona con permiso de moderación** (decisión de la DH, 24-dic-2026). Si hay más de una, la segunda revisión no la puede hacer quien decidió primero; si hay una sola, la contesta la misma persona.
+
+Para el abogado, sin frenar este paquete: en cuánto tiempo hay que sacar algo después de un aviso, y si «Todavía no pagues» le puede traer un reclamo del comercio a la plataforma.
