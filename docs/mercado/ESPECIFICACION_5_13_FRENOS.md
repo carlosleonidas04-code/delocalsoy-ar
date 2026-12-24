@@ -118,9 +118,9 @@ Una oferta que la moderación sacó o pausó no la vuelve a publicar el titular.
 - El motivo lo leen el comercio y quien modera. Afuera no se publica: decir «sospecha de engaño» de un comercio con nombre, antes de comprobarlo, puede hacerle un daño que no se arregla.
 - Con la causa `engano`, el pedido aceptado y sin pagar deja de mostrar las formas de pago, también el efectivo. En su lugar dice: «Todavía no pagues. Estamos mirando algo de este comercio». Quien ya pagó recibe el camino de «Tuve un problema».
 - El automático: 3 problemas de 3 cuentas distintas en 90 días, cada uno con un pedido aceptado y vencidos los 5 días hábiles. Se cuentan los que el comercio **no contestó** y las devoluciones que no hizo (D-MA-20), no los problemas que recibió. Así un competidor no lo puede provocar contra quien contesta y cumple. Se saca solo cuando se pone al día.
-- **Una devolución sin hacer en 7 días frena sola** (decisión de la DH, 24-dic-2026). Alcanza con una.
+- **Tres devoluciones sin hacer frenan solas** (decisión de la DH, 24-dic-2026). Cada una cuenta sus 7 días; alcanza con tres.
   - Los 7 días son corridos y empiezan cuando corresponde devolver: el comercio canceló o aceptó devolver, quien compró eligió la plata en un pedido atrasado, o se arrepintió y el producto ya volvió o nunca salió. Si por los feriados los 5 días hábiles de la D-MA-20 terminan después, el freno espera a ese día.
-  - Cuenta solo si el comercio había marcado que recibió el pago. Si no lo marcó, dice que nunca lo recibió o no está de acuerdo, no frena sola: lo mira una persona.
+  - Cuentan solo si el comercio había marcado que recibió el pago. Si no lo marcó, dice que nunca lo recibió o no está de acuerdo, no frenan solas: lo mira una persona.
   - Dos días antes le llega «Te quedan 2 días para devolver una plata», con el pedido y el monto adentro de la plataforma.
   - Se saca solo cuando marca que devolvió. Si quien compró dice que no le llegó, no se vuelve a frenar solo: lo mira una persona, con el comprobante. Así nadie frena a un competidor diciendo que no le devolvieron.
 - Si un comercio contesta siempre pero no entrega, no hay freno solo: con 3 pedidos cobrados y nunca entregados sube primero en la lista de quien modera.
@@ -222,7 +222,7 @@ Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada
 | 14 | Abrir 3 problemas desde 3 cuentas para frenar a un competidor que contesta | No se frena |
 | 15 | Buscar el motivo del freno de un comercio en el libro de sellos, el historial y los datos abiertos | No aparece |
 | 16 | Dos personas deciden a la vez sobre la misma oferta | Queda una decisión y un sello. La otra recibe 409 |
-| 17 | Dejar una sola devolución sin hacer y pasar los 7 días | Se frenan los pedidos nuevos. Al marcar que devolvió, se saca |
+| 17 | Dejar tres devoluciones sin hacer y pasar los 7 días | Se frenan los pedidos nuevos. Al marcar que devolvió, se saca |
 | 18 | Decir «no me llegó» desde la cuenta de un competidor, con la devolución ya marcada | No se frena. Entra a la lista de quien modera |
 
 Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Los intentos 11, 13, 14, 17 y 18 se prueban con la parte E.
@@ -230,7 +230,7 @@ Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Lo
 ## 12. Lo que decide la DH al firmar
 
 1. **Lo público de un comercio frenado** es solo «Por ahora no toma pedidos». El motivo lo leen el comercio y quien modera (§6).
-2. **El freno automático cuenta problemas sin contestar y devoluciones sin hacer**, no problemas recibidos (§6). Una sola devolución sin hacer en 7 días alcanza (decisión de la DH, 24-dic-2026).
+2. **El freno automático cuenta problemas sin contestar y devoluciones sin hacer**, no problemas recibidos (§6). Tres devoluciones sin hacer en 7 días frenan (decisión de la DH, 24-dic-2026).
 3. **La comida pide habilitación** verificada o silencio positivo para publicar, y la confirma la moderación (§4).
 4. **Un aviso oculta** solo si viene de una cuenta, 2 ofertas por comercio como mucho, y nunca apaga un comercio entero (§8).
 5. **Los números para empezar:** precio entre el 60 % y el 250 % del precio del medio, 5 avisos por día y 3 publicaciones ocultas por cuenta.
