@@ -33,8 +33,8 @@
  *     contable con ?nodo= ?type= y paginación limit/offset) y
  *     GET /api/sellos/tipos (cobertura). Los derivados siguen existiendo
  *     (health modeSource, historiales con moderador_hash, KPIs). POST
- *     /api/events sigue siendo ingesta pública (append-only, anti-PII) y
- *     JAMÁS se cablea acá: el auditor no muta.
+ *     /api/events es de operación (pide clave) y JAMÁS se cablea acá: el
+ *     auditor no muta.
  *  3. /api/health y /api/evidencias responden SIN envelope {success,data} —
  *     los parsers son directos (el resto de la API sí usa envelope).
  *  4. El modo del sistema (real|synthetic|degraded) se resuelve desde el
