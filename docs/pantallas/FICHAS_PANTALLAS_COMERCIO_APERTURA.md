@@ -423,6 +423,7 @@ Si alguien no retira 3 pedidos en tu comercio, le podés pedir que pague antes. 
 - Del lado de quien compró: «¿Te llegó?». Si dice que no, se abre un problema en el pedido.
 - El efectivo se devuelve en mano. Una transferencia, a la cuenta desde la que pagó.
 - Se entra desde «Mi negocio hoy» (comercio) y desde «Mis pedidos» (quien compró).
+- Cada devolución vence a los 7 días y avisa dos días antes («Te quedan 2 días»), en un aviso que no se apaga. Con tres vencidas el comercio deja de recibir pedidos. A quien compró no se le promete eso: si a los 7 días no le llegó, sigue por «Tuve un problema».
 
 **Aceptación:**
 
@@ -435,24 +436,24 @@ Si alguien no retira 3 pedidos en tu comercio, le podés pedir que pague antes. 
 [ ‹ Mi negocio hoy ] → Mi negocio hoy
 Plata para devolver
 Lo que tenés que devolver, y hasta cuándo.
-[ Falta devolver · Encargo 117 · $ 9.000 · Lo cancelaste · hasta el 23 dic ] [ Falta devolver · Pedido 109 · $ 7.300 · Se arrepintió y te devolvió la taza · hasta el 23 dic ] [ Falta devolver · Encargo 115 · $ 1.200 · Bajó el total: faltaba algo · hasta el 26 dic ] [ Le llegó · Encargo 104 · $ 800 · La entrega salió mal: el envío · el 12 dic ]
+[ Falta devolver · Encargo 117 · $ 9.000 · Lo cancelaste · hasta el 23 dic · te quedan 2 días ] [ Falta devolver · Pedido 109 · $ 7.300 · Se arrepintió y te devolvió la taza · hasta el 23 dic ] [ Falta devolver · Encargo 115 · $ 1.200 · Bajó el total: faltaba algo · hasta el 26 dic ] [ Le llegó · Encargo 104 · $ 800 · La entrega salió mal: el envío · el 12 dic ]
 Cómo se devuelve
 Por el mismo medio con que te pagó, desde tu cuenta.
 Tenés 5 días hábiles.
 La plataforma no recibe ni devuelve plata.
-Si pasa la fecha sin devolverla, cuenta como un problema sin contestar. Con 3, de personas distintas y en 90 días, se frenan tus pedidos.
+Cada una vence a los 7 días. Con tres devoluciones vencidas dejás de recibir pedidos hasta que las hagas. Si no la cobraste, avisalo en el pedido: lo mira una persona y no cuenta.
 
 (en el estado «Quien compró»)
 [ ‹ Mis pedidos ] → Mis pedidos
 Plata que te devuelven
 Lo que un comercio te tiene que devolver.
 [ Dice que la mandó · Encargo 117 · Panadería de ejemplo · Cancelaron el encargo · $ 9.000 · hasta el 23 dic ] [ Todavía no la mandó · Encargo 120 · Verdulería de ejemplo · Bajó el total · $ 1.200 · hasta el 26 dic ]
-La devuelve el comercio, por el mismo medio con que pagaste. La plataforma no toca la plata.
+La devuelve el comercio, por el mismo medio con que pagaste, en 5 días hábiles. Si a los 7 días no te llegó, contalo en «Tuve un problema». La plataforma no toca la plata.
 
 (al tocar «Encargo 117»)
 [ ‹ Mi negocio hoy ] → Mi negocio hoy
 Encargo 117 · $ 9.000
-Lo cancelaste · hasta el 23 dic
+Lo cancelaste · hasta el 23 dic · te quedan 2 días
 Cuánto y cómo
 Monto
 $ 9.000
@@ -464,7 +465,7 @@ Hasta
 el 23 dic · 5 días hábiles
 Transferile a la cuenta desde la que te pagó: está en el comprobante de tu banco.
 [ Ya la devolví ] [ Volver ]
-Quien compró confirma que le llegó. Hasta entonces sigue en esta lista.
+A los 7 días queda vencida. Con tres vencidas dejás de recibir pedidos hasta que las hagas. Quien compró confirma que le llegó; hasta entonces sigue en esta lista.
 
 (al tocar «Encargo 117»)
 [ ‹ Mis pedidos ] → Mis pedidos
@@ -486,7 +487,7 @@ Plata que te devuelven
 Lo que un comercio te tiene que devolver.
 Esperamos hasta el 23 dic
 Son 5 días hábiles desde que cancelaron.
-Si para ese día no llegó, queda como un problema sin resolver y te mostramos dónde reclamar.
+Si a los 7 días no te llegó, contalo en «Tuve un problema»: queda escrito y te decimos dónde reclamar.
 [ Contarlo ahora como un problema ] → Tuve un problema [ Ya me llegó ]
 ```
 
@@ -501,6 +502,7 @@ Si para ese día no llegó, queda como un problema sin resolver y te mostramos d
 - Freno por moderación: dice la causa y que se puede pedir otra revisión en 30 días. Si modera más de una persona, la hace otra, no la que decidió; si modera una sola, la hace esa misma (decisión de la DH del 24-dic, comentario del #1153).
 - Freno automático: 3 cosas vencidas de 3 personas en 90 días. Se levanta solo al ponerse al día.
 - Lo público dice solo «Por ahora no toma pedidos». Con causa de engaño, quien tiene un pedido pendiente ve «Todavía no pagues».
+- Freno por devolución (decisión de la DH del 24-dic, tarjeta: «Tres, como quedó en el PR 1154»): con tres devoluciones vencidas, cada una pasados sus 7 días, deja de recibir pedidos. Muestra cada pago con «Ya la devolví». **Regla propuesta por el diseño.** se saca solo cuando marcó las tres. Si el comercio dice que no cobró, o quien compró que no le llegó, lo mira una persona y no cuenta.
 - El comercio no puede volver a recibir pedidos por su cuenta.
 
 **Aceptación:**
@@ -590,6 +592,31 @@ mañana, de 9 a 12
 Contalo como un problema. Así queda escrito y te ayudamos a seguirlo.
 [ Ya pagué: contarlo ] → Tuve un problema
 [ Volver a mis pedidos ] → Mis pedidos
+
+(en el estado «Faltan devolver tres pagos»)
+[ ‹ Avisos para mí ] → Avisos para mí
+Tu comercio está frenado
+Panadería de ejemplo · desde hoy
+Por qué
+Faltan devolver tres pagos, y los tres pasaron sus 7 días.
+Es automático. Con una o dos vencidas seguís vendiendo.
+Los tres pagos
+Encargo 117 · $ 9.000
+cancelaste el encargo · venció hace 1 días
+[ Ya la devolví ]
+Pedido 109 · $ 7.300
+se arrepintió · venció hace 2 días
+[ Ya la devolví ]
+Encargo 115 · $ 1.200
+faltaba algo al preparar · venció hace 3 días
+[ Ya la devolví ]
+Regla propuesta por el diseño: se saca solo cuando marcaste las tres. Quien compró confirma que le llegó; si dice que no, lo mira una persona.
+¿No la cobraste?
+Contalo en ese pedido. Lo mira una persona y, mientras tanto, no cuenta.
+[ No la cobré ] → Tuve un problema
+Qué ven los demás
+«Por ahora no toma pedidos.»
+No decimos por qué.
 ```
 
 ### Quién del lugar puede ayudar
