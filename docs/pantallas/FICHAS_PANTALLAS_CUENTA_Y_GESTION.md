@@ -511,7 +511,7 @@ Mostrando 11 a 12 de 12
 - Sin ninguno de los dos, una persona comprueba quién es y saca el segundo paso.
 - La misma pantalla confirma un cambio importante: la cuenta para cobrar, el WhatsApp, el equipo o bajar los datos.
 - Cada entrada desde un teléfono nuevo se avisa. «No fui yo» cierra todas las sesiones.
-- Quien perdió el teléfono y los códigos escribe al correo de ayuda. **Regla propuesta por el diseño:** antes de sacar el segundo paso se avisa y se esperan 24 horas. El otro lado está en «Recuperar una cuenta».
+- Quien perdió el teléfono y los códigos escribe al correo de ayuda. **Regla ratificada por la DH (24-dic-2026):** antes de sacar el segundo paso se avisa y se esperan 24 horas. El otro lado está en «Recuperar una cuenta».
 
 **Aceptación:**
 

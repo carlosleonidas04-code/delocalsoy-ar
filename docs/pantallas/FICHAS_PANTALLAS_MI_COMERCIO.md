@@ -2489,7 +2489,7 @@ No lleva: pasás a buscarlo
 - Hay tres caminos: unos días, a otra persona o del todo. El primero lleva a los horarios.
 - Del todo no se puede con pedidos, problemas o devoluciones sin terminar. Cada uno lleva a donde se resuelve, y mientras tanto se pueden dejar de recibir pedidos.
 - Antes de cerrar ofrece bajar las ventas, las cajas y el stock en una planilla, y dice qué se borra y cuándo.
-- Para pasarlo se crea un código. **Regla propuesta por el diseño:** vale 7 días y para una sola persona, que entra con su cuenta.
+- Para pasarlo se crea un código. **Regla ratificada por la DH (24-dic-2026):** vale 7 días y para una sola persona, que entra con su cuenta.
 
 **Aceptación:**
 

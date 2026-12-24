@@ -1006,7 +1006,7 @@ Si dice que sí, el pedido vuelve a tus entregas.
 - Se llega desde el arrepentimiento y desde un problema.
 - El comercio ofrece una o más formas: pasarla a buscar, que la lleven al local o un punto de encuentro. Elige quien compró.
 - La vuelta la paga el comercio.
-- **Regla propuesta por el diseño:** el código de vuelta lo da quien recibe el producto, y lo escribe quien lo devuelve. Le queda como prueba.
+- **Regla ratificada por la DH (24-dic-2026):** el código de vuelta lo da quien recibe el producto, y lo escribe quien lo devuelve. Le queda como prueba.
 - Si no le dan el código, lo avisa. Queda anotado con día y hora, y el comercio tiene que confirmarlo.
 - Si lo devuelto no está como salió, el comercio no da el código y lo cuenta como un problema.
 
