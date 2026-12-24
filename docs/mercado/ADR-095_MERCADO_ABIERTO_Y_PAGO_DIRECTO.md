@@ -179,7 +179,7 @@ D-MA-23 a 26 rigen para todas las cuentas de la plataforma, no solo para el merc
 
 ### Precisiones de cada una
 
-- **D-MA-20.** El pedido pasa solo a «Atrasado» y muestra las tres opciones. La plata la devuelve el comercio por el mismo medio, y quien compró confirma que le llegó. Si en 5 días hábiles no está, cuenta como problema sin resolver. El comercio puede proponer otra franja antes de que venza; vale solo si quien compró la acepta.
+- **D-MA-20.** El pedido pasa solo a «Atrasado» y muestra las tres opciones. La plata la devuelve el comercio por el mismo medio, y quien compró confirma que le llegó. Si en 5 días hábiles no está, cuenta como problema sin resolver. A los 7 días sin devolver, el comercio deja de recibir pedidos hasta que devuelva (decisión de la DH, 24-dic-2026). El comercio puede proponer otra franja antes de que venza; vale solo si quien compró la acepta.
 - **D-MA-20, reclamos.** El lugar de cumplimiento es donde se recibió la compra, y ahí se reclama ([Código Civil y Comercial, artículo 1109](https://www.conceptosjuridicos.com/?p=201205)). Los términos no pueden mandar el reclamo a otra ciudad.
 - **D-MA-21.** El código aparece recién cuando el pedido sale, sirve una vez y para un solo pedido, y se bloquea a los 5 intentos. Se ve sin conexión y se puede leer en voz alta o pasar a quien reciba. Nadie de la plataforma lo pide nunca por teléfono, y la pantalla lo dice. Las fotos de un problema las ven solo las dos partes y quien media.
 - **D-MA-22.** El comercio que reparte comida declara cómo la lleva y que quien reparte tiene el carnet de manipulación. Se muestra como «declarado». Quien reparte no entra a la casa. Quien compró ve solo su nombre de pila.

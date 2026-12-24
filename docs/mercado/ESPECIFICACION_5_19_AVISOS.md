@@ -47,6 +47,7 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | Dice que pagó | Titular | No | **Sí** | 5.11 |
 | Un problema con un pedido | Titular | No | **Sí** | 5.11 |
 | Un arrepentimiento | Titular | No | **Sí** | 5.11 |
+| Te quedan 2 días para devolver una plata | Titular | No | No | 5.11 |
 | Tus pedidos quedaron en pausa | Titular | No | No | 5.17 |
 | Aceptado, o no puede | Quien compra | Sí | **Sí** | 5.11 |
 | Salió | Quien compra | Sí | **Sí** | 5.17 |
