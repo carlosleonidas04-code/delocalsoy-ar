@@ -34,8 +34,13 @@
   - `reciprocidad.ts`: acredita horas de un vínculo solo quien lo forma, una vez
     por período de revisión; cambia un sumidero quien lo publicó, o moderación.
   - `voluntariado.ts`: asigna horas del fondo moderador o admin.
-  - `fuentesAutorizadas.ts` y `asistente.ts`: publica una versión o evalúa una
-    capacidad quien la registró, o moderación.
+  - `asistente.ts`: evalúa una capacidad quien la registró, o moderación.
+- **Lo que se lee como dicho por la plataforma** (decisión de la DH del
+  24-dic-2026; reemplaza el «cualquier rol» de las notas de abajo): solo
+  moderador o admin verifica o retira un sello de economía social
+  (`mercado.ts`; sigue sin poder verificar el propio), carga una fuente
+  autorizada o una versión (`fuentesAutorizadas.ts`), publica un informe
+  (`visibilizacion.ts`) y responde una consulta (`respuestas.ts`).
 - **Límites de uso**: 60 escrituras por minuto y por cuenta; en registro y
   login, 5 intentos por correo e IP y 60 por IP cada 5 minutos.
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
@@ -67,7 +72,7 @@
 | `evidencias.ts` | 1 | público | — |
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
-| `fuentesAutorizadas.ts` | 3 | `requireJwt` | — |
+| `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
 | `hogares.ts` | 2 | `requireJwt` | — |
@@ -75,7 +80,7 @@
 | `lecturaFacil.ts` | 3 | `requireJwt` | — |
 | `me.ts` | 3 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
-| `mercado.ts` | 14 | `requireJwt` | — |
+| `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `modeloFederado.ts` | 1 | público | — |
 | `nodos.ts` | 12 | público | — |
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
@@ -90,14 +95,14 @@
 | `referenciasExternas.ts` | 2 | `requireJwt` | — |
 | `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `reportes.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `respuestas.ts` | 3 | `requireJwt` | — |
+| `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorios.ts` | 5 | público | — |
-| `visibilizacion.ts` | 6 | `requireJwt` | — |
+| `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |
 
 ## Notas por archivo

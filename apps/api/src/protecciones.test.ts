@@ -135,14 +135,7 @@ describe.skipIf(!dbUp)('permisos', () => {
     expect((await cambiar(pase('modera', 'moderador'))).status).toBe(200);
   });
 
-  it('una fuente autorizada y una capacidad del asistente solo las toca quien las registró o la moderación', async () => {
-    const fuente = await prisma.fuentes_autorizadas.create({
-      data: { nodo_key: 'caucete', dominio: 'prot', titulo: 'Fuente ' + marca, descripcion: 'x', registrada_por_hash: seudonimo(idDe('registra')), hash: 'prot-f-' + marca },
-    });
-    const version = { version: 2, nota_cambio: 'Se actualizó el documento de origen' };
-    expect((await pedir('POST', `/api/asistente/fuentes/${fuente.id}/versiones`, pase('ajena'), version)).status).toBe(403);
-    expect((await pedir('POST', `/api/asistente/fuentes/${fuente.id}/versiones`, pase('registra'), version)).status).toBe(201);
-
+  it('una capacidad del asistente la evalúa quien la registró o la moderación', async () => {
     const capacidad = await prisma.capacidades_asistente.create({
       data: { nodo_key: 'caucete', modulo_capacidad: 'rag_consultas', descripcion: 'x', mandato_resolucion: 'prot', registrada_por_hash: seudonimo(idDe('registra')), hash: 'prot-c-' + marca },
     });
@@ -150,6 +143,20 @@ describe.skipIf(!dbUp)('permisos', () => {
     expect((await pedir('POST', `/api/asistente/capacidades/${capacidad.id}/evaluaciones`, pase('ajena'), evaluacion)).status).toBe(403);
     expect((await prisma.capacidades_asistente.findUnique({ where: { id: capacidad.id } })).estado).toBe('activa');
     expect((await pedir('POST', `/api/asistente/capacidades/${capacidad.id}/evaluaciones`, pase('modera', 'moderador'), evaluacion)).status).toBe(201);
+  });
+
+  it('sellos, fuentes, informes y respuestas salen solo de la moderación', async () => {
+    for (const [metodo, ruta] of [
+      ['PATCH', '/api/mercado/sellos-ess/x/estado'],
+      ['POST', '/api/asistente/fuentes'],
+      ['POST', '/api/asistente/fuentes/x/versiones'],
+      ['POST', '/api/visibilizacion/informes'],
+      ['POST', '/api/asistente/consultas/x/respuestas'],
+    ]) {
+      expect((await pedir(metodo, ruta, pase('vecina'), {})).status, ruta).toBe(403);
+      // La moderación pasa el control y llega a la revisión de los datos.
+      expect((await pedir(metodo, ruta, pase('modera2', 'moderador'), {})).status, ruta).toBe(400);
+    }
   });
 
   it('un enlace que ejecuta código no se guarda', async () => {

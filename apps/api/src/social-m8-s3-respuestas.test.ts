@@ -63,6 +63,7 @@ describe.skipIf(!dbUp)('Asistente — respuestas con grounding (M8-S3 — #525, 
         body: JSON.stringify({ email, password: PASSWORD }),
       });
       expect(reg.status).toBe(201);
+      await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
       const login = await fetch(base + '/api/auth/login', {
         method: 'POST',
         headers: jsonHeaders,

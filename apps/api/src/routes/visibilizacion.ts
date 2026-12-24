@@ -9,7 +9,7 @@ import {
   ASAMBLEA_DIAS_PROPUESTAS,
   FUENTES_FEDERADAS,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
@@ -78,7 +78,7 @@ async function agregadosDeHoras(nodoKey: string) {
 }
 
 // POST /informes — publicación versionada (cada informe agrega una versión)
-router.post('/informes', requireJwt, async (req: Request, res: Response) => {
+router.post('/informes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   let parsed: z.infer<typeof InformeVisibilizacionAltaSchema>;
   try {
     parsed = InformeVisibilizacionAltaSchema.parse(req.body ?? {});
