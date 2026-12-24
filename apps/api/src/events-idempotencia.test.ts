@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 
+process.env.EVENTS_API_KEY = 'clave-de-prueba-events';
+
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 
@@ -30,7 +32,7 @@ beforeAll(async () => {
   for (const p of ['/api/events', '/events']) {
     const res = await fetch(base + p, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
       body: '{}',
     });
     await res.arrayBuffer();
@@ -64,7 +66,7 @@ describe.skipIf(!dbUp)('POST events — idempotencia SHA-256 (EV-005, riesgo #59
   it('la primera ingesta crea (o es duplicado de un run previo — mismo hash)', async () => {
     const res = await fetch(base + eventsPath, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
       body: JSON.stringify(evento),
     });
     expect([200, 201]).toContain(res.status);
@@ -77,7 +79,7 @@ describe.skipIf(!dbUp)('POST events — idempotencia SHA-256 (EV-005, riesgo #59
     const post = () =>
       fetch(base + eventsPath, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
         body: JSON.stringify(evento),
       }).then(async (r) => ({ status: r.status, body: (await r.json()) as any }));
 
