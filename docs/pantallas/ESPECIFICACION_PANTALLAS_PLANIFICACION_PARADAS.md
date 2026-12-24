@@ -30,7 +30,7 @@ Estado: diseño, 18-dic-2026. PROPUESTO: nada de esto está en main. Canvas Desi
 | 9 | Seguimiento | Línea de tiempo de hitos con fecha y comprobante, «sin registro» no es rechazo, tiempo neutro desde el último hito, sugerir reiterar tras 30 días | D-PL-21 a 26 | Hitos inmutables: a pedir; vínculo con «pedido a organismo» no existe (creencia de la DH, sin verificar) |
 | 10 | Verificar en el lugar | Confirmación con foto fechada, «pocas confirmaciones», 3 personas y revisión; si hay contra, «observada» | D-PL-24 | Confirmaciones: a pedir |
 | 11 | Borrador asistido por IA | Marca, nivel, fuentes, poca evidencia, aceptar/editar/descartar, qué no hace | D-PL-27 a 32 | Registro de lo producido por IA y quién lo aceptó: a pedir |
-| 12 | Revisión y elevación | Filtros neutros, orden A–Z o cercanía, cobertura, «Elevar» deshabilitado hasta definir mandato | D-PL-15, 19, 21 | Roles S1/S2 sin definir |
+| 12 | Revisión y elevación | Filtros neutros, orden A–Z o cercanía, cobertura, «Elevar» lo hace quien armó la propuesta (DH, 24-dic-2026) | D-PL-15, 19, 21 | Roles S1/S2 sin definir |
 
 ## 2. Supuestos que deben contrastarse con el repo (los verifica agent-vibe, R12)
 1. Existencia de una unidad parada (o activo de tipo parada) con punto público y procedencia. Hoy no consta.
@@ -50,7 +50,7 @@ Estado: diseño, 18-dic-2026. PROPUESTO: nada de esto está en main. Canvas Desi
 ## 4. Decisiones abiertas que condicionan las pantallas
 - D-PL-2: fuente del listado de paradas. Hasta resolverse, el tablero 1 solo se alimenta con el relevamiento propio.
 - D-PL-4 y D-PL-33: radio de 30 m y confirmación humana, provisionales hasta validar en terreno (afecta el tablero 4).
-- Quién tiene mandato para elevar (tablero 12) y revisor técnico del catálogo (tablero 5): sin ellos, «Elevar» queda deshabilitado y las fichas siguen en borrador.
+- Decidido por la DH el 24-dic-2026: eleva quien armó la propuesta (tablero 12) y revisa el catálogo el área técnica del municipio (tablero 5). Hasta que cada municipio designe a alguien, las fichas siguen en borrador.
 - Convocatoria de personas usuarias para la revisión de accesibilidad (tablero 5).
 - Plazo y alcance de la verificación nocturna, solo para la vertical de iluminación (no está en estos tableros).
 

@@ -367,8 +367,8 @@ Si no hay peligro, elegí qué ves
 ( ) Una estructura está rota o abandonada
 Contá lo que tapa o estorba, no a quién es el cartel. No nombramos comercios ni evaluamos el cartel de un negocio concreto.
 ¿Es un mural o un grafiti?
-No se reporta como problema: la plataforma no distingue arte de vandalismo ni recibe pedidos de borrar o tapar. Si querés que figure como parte del barrio, podés sumarlo a la capa de murales, si está disponible.
-Dónde se van a ver los murales todavía no está definido.
+No se reporta como problema: la plataforma no distingue arte de vandalismo ni recibe pedidos de borrar o tapar. Si querés que figure como parte del barrio, sumalo a «Murales y arte», en «Qué hay» del lugar. Su artista decide si se ve la foto.
+[ Sumar un mural ] → Sumar un mural
 (si señala a un comercio o a una persona) El texto señala a un comercio o a una persona. Describí lo que tapa y probá de nuevo. Nunca repetimos lo que escribiste.
 [ Siguiente: dónde ] → V4 (cuando no falta nada)
 [ Cancelar ] → C1
@@ -587,4 +587,4 @@ Sumarte es una señal de apoyo, no un voto. Podés retirarte cuando quieras. Es 
 - Las rutas del servidor de `ESPECIFICACION_PANTALLAS_PLANIFICACION_VERTICALES_3_A_7.md` §4, y las categorías «Ruido» y «Carteles, cables y señales» (ítem P3 de `PEDIDO_COLA_SERVIDOR_PLANIFICACION.md`).
 - Que el filtro de datos personales reconozca nombres de comercios (ítem P11).
 - Que la DH averigüe las normas municipales de ruido y de carteles y quién puede mediar.
-- Que la DH defina dónde se ven los murales.
+- Las pantallas de «Murales y arte» (la DH decidió el 24-dic-2026 que se ven en «Qué hay» del lugar y como capa del mapa). Están dibujadas y esperan el visto de la DH para tener su ficha.

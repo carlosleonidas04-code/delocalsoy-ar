@@ -427,7 +427,7 @@ Reparación del piso | Borrador
 Rampa o vado accesible en esquina | Borrador
 Falta revisar la norma
 Una persona técnica todavía no revisó qué norma se aplica a la rampa. Podés publicar igual, con ese aviso a la vista.
-Todavía no se puede presentar a un organismo. Se podrá cuando se confirme la norma, o si quien tiene mandato asume por escrito presentarla sin esa confirmación. Eso queda registrado.
+Todavía no se puede presentar a un organismo. Se podrá cuando se confirme la norma, o si quien la armó asume por escrito presentarla sin esa confirmación. Eso queda registrado.
 Por qué lo proponés
 (campo: «Contá el problema del tramo y cómo ayudaría la opción»)
 {n} de 500 letras
