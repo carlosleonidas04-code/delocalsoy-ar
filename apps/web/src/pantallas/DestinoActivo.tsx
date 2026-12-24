@@ -10,6 +10,7 @@ import type { LugarElegido } from '../lib/lugarElegido';
 import { defaultDataSource } from '../lib/territorioTypes';
 import type { TemaMode } from '../lib/tema';
 import {
+  PantallaDatos,
   PantallaInicio,
   PantallaMapa,
   PantallaMas,
@@ -61,6 +62,7 @@ export function DestinoActivo({
       {destino === 'portal' && <PantallaPortal dataSource={defaultDataSource} lugarId={ruta.lugarId} />}
       {destino === 'reportar' && <PantallaReportar elegido={elegido} onElegirLugar={onElegirLugar} />}
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
+      {destino === 'datos' && <PantallaDatos departamento={elegido?.departamento ?? null} />}
       {destino === 'mas' && (
         <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} temaActivo={tema} onElegirTema={onElegirTema} />
       )}

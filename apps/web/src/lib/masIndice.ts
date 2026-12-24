@@ -9,14 +9,18 @@
  * Puro y sin React: se prueba sin DOM (OP-R1: sin siglas ni inglés).
  */
 
-export interface EntradaMas {
-  /** id del elemento al que se lleva (título o contenedor de la sección). */
-  destinoId: string;
-  titulo: string;
-  descripcion: string;
-}
+export type EntradaMas = { titulo: string; descripcion: string } & (
+  | {
+      /** id del elemento al que se lleva (título o contenedor de la sección). */
+      destinoId: string;
+    }
+  | {
+      /** Dirección de una pantalla aparte (ficha §1.15): va al final hasta que Más se ordene por planos. */
+      hash: string;
+    }
+);
 
-/** Orden = orden de aparición en pantalla. */
+/** Orden = orden de aparición en pantalla; al final, las que abren otra pantalla. */
 export const ENTRADAS_MAS: readonly EntradaMas[] = [
   { destinoId: 'showcase-recorrido', titulo: 'Recorrido por los nodos', descripcion: 'de Caucete a Capital y al Valle de Iglesia' },
   { destinoId: 'servicio-informativo-caucete-titulo', titulo: 'Información de Caucete', descripcion: 'avisos y datos del nodo con su fuente' },
@@ -28,10 +32,11 @@ export const ENTRADAS_MAS: readonly EntradaMas[] = [
   { destinoId: 'artefactos', titulo: 'Herramientas por rol', descripcion: 'para quien gestiona, modera o audita' },
   { destinoId: 'relevamiento-lectura', titulo: 'Relevamiento', descripcion: 'lo relevado en el territorio, para leer' },
   { destinoId: 'apariencia-panel-titulo', titulo: 'Apariencia', descripcion: 'tema claro, oscuro o automático' },
+  { hash: '#/datos', titulo: 'Datos abiertos', descripcion: 'de dónde salen los datos, con qué licencia y de qué fecha' },
 ] as const;
 
 export const TITULO_INDICE_MAS = 'En esta pantalla';
-export const NOTA_INDICE_MAS = 'Elegí una sección para ir directo. Están en el mismo orden en que aparecen abajo.';
+export const NOTA_INDICE_MAS = 'Elegí una sección para ir directo o abrir otra pantalla.';
 export const MENSAJE_SECCION_NO_DISPONIBLE =
   'Esa sección no está disponible ahora. Puede que no se muestre con la vista elegida o que todavía no haya cargado.';
 export const TITULO_HERRAMIENTAS_POR_ROL = 'Herramientas por rol';

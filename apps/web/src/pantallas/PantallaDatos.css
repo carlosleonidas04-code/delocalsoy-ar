@@ -1,0 +1,61 @@
+/* WP-2.10 (ficha §10): Datos abiertos. Se descarga con ella. Colores del tema. */
+@media (max-width: 480px) {
+  .card.pantalla-datos { padding: 16px; }
+}
+.pantalla-datos { overflow-wrap: anywhere; }
+.pantalla-datos h1 { font-size: 1.75rem; }
+.pantalla-datos h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+.pantalla-datos h3 { margin: 12px 0 0; font-size: 1rem; line-height: 1.3; }
+.pantalla-datos h1:focus,
+.pantalla-datos h2:focus,
+.pantalla-datos h3:focus { outline: none; }
+.pantalla-datos p { margin: 8px 0; line-height: 1.45; }
+.pantalla-datos .datos-nota { font-size: 0.875rem; color: var(--color-text-secondary); }
+.pantalla-datos label { display: block; margin: 12px 0 6px; font-weight: 600; }
+.pantalla-datos select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  font: 400 1rem/1.2 var(--font-sans);
+}
+.datos-seccion { margin-top: 20px; }
+.datos-seccion ul { margin: 0; padding: 0; list-style: none; }
+.datos-seccion li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-border-default);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.datos-seccion li strong { font-size: 1rem; }
+.datos-enlace {
+  min-height: var(--touch-target-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.datos-boton {
+  box-sizing: border-box;
+  min-height: var(--touch-target-min);
+  padding: 8px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 600 0.9375rem/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.datos-boton:disabled { opacity: 0.5; cursor: default; }
+.datos-paginas { display: flex; justify-content: space-between; gap: 12px; }
+.datos-audita { margin: 24px 0 12px; font-size: 0.875rem; color: var(--color-text-secondary); }
+.datos-audita > summary { min-height: var(--touch-target-min); align-content: center; cursor: pointer; }
+.datos-audita .datos-seccion li { font-size: 0.875rem; }
