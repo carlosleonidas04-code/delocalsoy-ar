@@ -341,6 +341,7 @@ Libros de primaria · De 3.º y 4.º grado · Centro
 - Cada persona puede estar en 2 convocatorias a la vez.
 - La organización acepta a cada persona. Si se completa, el resto queda en espera.
 - Quien publicó llega desde acá a quienes se anotaron.
+- Lleva a «Gastos cubiertos».
 
 **Aceptación:**
 
@@ -360,6 +361,7 @@ Convocan solo organizaciones, nunca una persona.
 Lo mío
 Estás en 1 convocatoria.
 Podés tener hasta 2 a la vez, para que no se haga pesado.
+[ Gastos cubiertos ] → Gastos cubiertos
 ¿Son una organización?
 [ Publicar una convocatoria ]
 [ Ver quiénes se anotaron ] → Mi convocatoria
@@ -406,6 +408,7 @@ Vos aceptás a cada persona. Si se completa, el resto queda en espera.
 - Antes de anotarse se acepta el Acuerdo Básico Común de la ley 25.855.
 - En las que duran se pregunta cada 30 días si sigue.
 - Al terminar, la participación queda en la cuenta y la ve solo la persona.
+- Dice que, si la organización lo acordó antes, devuelve el boleto o los materiales, y que no es un pago.
 
 **Aceptación:**
 
@@ -427,6 +430,7 @@ Llevar | agua y sombrero
 Antes de anotarte
 - Es libre: te podés bajar cuando quieras, sin explicar.
 - No es un empleo ni lo reemplaza.
+- Si la organización lo acordó antes, te devuelve el boleto o los materiales. No es un pago.
 - No hay premios ni listas de quién hizo más.
 - No se publican tus datos.
 Es el Acuerdo Básico Común, de la ley 25.855.

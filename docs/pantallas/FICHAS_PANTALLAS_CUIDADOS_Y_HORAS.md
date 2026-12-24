@@ -332,6 +332,7 @@ Aparece como «En pausa».
 - Se suma con un apoyo aceptado y revisado, o cuando otra persona pasa horas suyas. Por ahora ninguna otra actividad crea horas nuevas.
 - Lleva al fondo del barrio, y cada pedido contestado abre cómo sigue.
 - Lleva a «Mi hogar», para compartir horas en la misma casa.
+- Lleva a «Lo que ya cuidé», para mostrar las horas al cobrar por cuidar.
 
 **Aceptación:**
 
@@ -352,6 +353,7 @@ Solo lo ves vos. Se pueden juntar hasta 200.
 [ Usar mis horas ] → Cambiar por horas
 [ Ofrecer lo que sé hacer ] → Lo que sé hacer
 [ Dar horas al fondo del barrio ] → Fondo de horas
+[ Lo que ya cuidé ] → Lo que ya cuidé
 [ Compartir horas en mi hogar ] → Mi hogar
 Para contestar
 Centro vecinal de ejemplo te pide 2 horas de huerta, el sábado a la mañana.

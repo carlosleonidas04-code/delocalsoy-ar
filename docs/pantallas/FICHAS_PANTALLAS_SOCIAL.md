@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Es el paquete 5.6: se prende después de la apertura de agosto de 2027 y no cambia esa fecha.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 8 pantallas. Parten de ADR-041 a ADR-081 y de lo que ya hace el servidor. El módulo cumple un rol social y ayuda a que la gente viva de lo que sabe: así lo pidió la DH el 24-dic-2026. Las pantallas de cuidados y horas están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; el camino, lo que sabe hacer el lugar y el trabajo entre varios, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`; proponer y ratificar referentes, en `FICHAS_PANTALLAS_ROLES.md`.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 12 pantallas. Parten de ADR-041 a ADR-081 y de lo que ya hace el servidor. El módulo cumple un rol social y ayuda a que la gente viva de lo que sabe: así lo pidió la DH el 24-dic-2026. Las pantallas de cuidados y horas están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; el camino, lo que sabe hacer el lugar y el trabajo entre varios, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`; proponer y ratificar referentes, en `FICHAS_PANTALLAS_ROLES.md`.
 
 ## 1. Reglas
 
@@ -10,6 +10,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 
 - **Dos circuitos que no se mezclan.** Las horas son para cuidarse y no se pasan a plata (ADR-067). El trabajo se paga directo, sin comisión.
 - **Decisión de la DH del 24-dic-2026: el fondo del lugar en pesos queda para más adelante**, cuando haya un lugar funcionando. No se dibuja ni se programa ahora.
+- **Decisión de la DH del 24-dic-2026: las horas no se pasan a plata, ni con reglas.** El cuidado que se cobra va aparte y se paga directo, con el mínimo legal a la vista. Las horas sirven de antecedente para que contraten a la persona, si ella quiere. Y una organización devuelve gastos si lo acordó antes (ley 25.855, art. 6).
 - Se mide a la red y al lugar, nunca a una persona.
 - Una cifra se muestra desde 5 personas o casos. Sin dato no es cero.
 - Los lugares no se comparan ni se ordenan.
@@ -40,6 +41,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - Explica que las horas y el trabajo no se mezclan.
 - Muestra qué está activo en el lugar, y lleva a cómo recibe el lugar y a lo que se cuidó.
 - No es para urgencias, y lo dice.
+- En «Necesito algo» está «Contratar a alguien que cuide», y en «Vivir de lo que sé», «Cobrar por cuidar».
 
 **Aceptación:**
 
@@ -62,6 +64,7 @@ Nadie se arregla solo. Acá pedís, das y te hacés un camino.
 [ Pedir horas al fondo · Si todavía no podés devolverlas ] → Fondo de horas
 [ Trabajar con alguien al lado · Para sostener un trabajo ] → Mi trabajo con apoyo
 [ Algo usado que me sirva · Lo que otra persona ya no usa ] → Dar y reusar
+[ Contratar a alguien que cuide · Un trabajo pago, aparte de las horas ] → Contratar a alguien que cuide
 Dos cosas que no se mezclan
 Las horas
 Son para cuidarse y ayudarse. No se compran, no se venden y no se pasan a plata.
@@ -88,6 +91,7 @@ Esto no es para urgencias. Si hay peligro, llamá al número de emergencias.
 [ Lo que hace falta acá · Qué se pide y no se consigue ] → Lo que sabe hacer este lugar
 [ Trabajar entre varios · Armar un grupo y repartir claro ] → Trabajar entre varios
 [ Lo que compran las instituciones · Escuelas, hospital y municipio ] → Pedidos de instituciones
+[ Cobrar por cuidar · Con el mínimo legal a la vista ] → Cobrar por cuidar
 ```
 
 ### Mi hogar
@@ -748,6 +752,341 @@ Lo ven todos en «Decidir juntos». Pedirlo no lo activa: se vota.
 [ Volver ]
 ```
 
+### Contratar a alguien que cuide
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-cuidadopago)
+
+**Para qué:** encontrar a alguien que cuide por un pago, con el mínimo legal y lo que hay que hacer a la vista.
+
+**Cómo se comporta:**
+
+- Es un trabajo pago, aparte de las horas, y lo dice arriba.
+- Lista a quienes cobran por cuidar en el lugar, con cómo trabajan, cuánto cobran y si muestran lo que ya cuidaron con horas.
+- Muestra el mínimo de «Asistencia y cuidado de personas» de casas particulares: con retiro y sin retiro, con su mes.
+- Dice qué hace quien contrata: registrar en ARCA desde el primer día, dar recibo y pagar ART, aportes y aguinaldo. Con una cooperativa, factura ella.
+- Dice lo que no hace quien cuida: no da medicación, no hace curaciones y no maneja plata ni claves.
+- Desde cada persona se pide un presupuesto con cuántas horas por semana y qué hace falta.
+- Al enviarlo dice que, antes de empezar, arreglen por escrito las horas, el precio y quién registra.
+- Si lo que se busca es compañía sin pagar, lleva a «Pedir apoyo».
+
+**Aceptación:**
+
+- Se paga directo a quien cuida o a su cooperativa. No se paga con horas y la plataforma no cobra nada.
+- Las horas no se pasan a plata (ADR-067). Lo decidió de nuevo la DH el 24-dic-2026.
+- **Regla propuesta por el diseño:** nadie publica un precio menor que el mínimo legal del mes.
+- El teléfono de quien cuida se ve recién cuando acepta el presupuesto.
+- El pedido tiene 10 letras o más y no admite teléfonos ni correos.
+
+**Textos, en orden:**
+
+```text
+[ Lo social en tu lugar ] → Lo social en tu lugar
+Contratar a alguien que cuide
+Capital. Es un trabajo pago, aparte de las horas.
+Esto es un trabajo
+Se contrata y se paga directo a quien cuida o a su cooperativa. No se paga con horas. La plataforma no cobra nada.
+¿Para qué?
+[ Todo ]
+[ Compañía en casa ]
+[ Salidas y trámites ]
+[ Muestra lo que cuidó · Cuidados de ejemplo · Cooperativa · Capital · factura ]
+[ Sin antecedente a la vista · cuida_lila · Por su cuenta · Centro y Trinidad ]
+[ Muestra lo que cuidó · acompana_sol · Por su cuenta · Concepción ]
+Cuánto se paga, como mínimo
+Una hora, con retiro | $ 4.522
+Una hora, sin retiro | $ 5.002
+Es el mínimo de «Asistencia y cuidado de personas», en casas particulares. Diciembre de 2026. Se puede pagar más, nunca menos.
+Si la contratás vos
+- La registrás en ARCA desde el primer día, aunque sean pocas horas.
+- Le das recibo cada mes, y le pagás ART, aportes y aguinaldo.
+- Si es de una cooperativa, la cooperativa factura y la registra.
+Si no sabés cómo, preguntá en la municipalidad o en la oficina de ARCA.
+Lo que no hace
+- No da medicación ni hace curaciones. Eso es de enfermería.
+- No maneja la plata ni las claves de nadie.
+Si lo que buscás es compañía sin pagar, se pide en «Pedir apoyo».
+[ Pedir apoyo ] → Pedir apoyo
+
+(si falta algo o hay un error, uno por vez)
+Elegí cuántas horas por semana.
+Contalo en al menos 10 letras.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al abrir a una persona)
+Cuidados de ejemplo
+Cooperativa · Capital · factura
+Quién es
+Cooperativa · Capital · factura
+Cobra | $ 5.400 la hora
+Atiende | De lunes a sábado, de 8 a 20
+Cómo trabaja | La cooperativa la registra y factura.
+Lo que ya cuidó
+Lleva 640 horas de compañía en dos organizaciones, desde 2025.
+Lo confirman las organizaciones con las que acompañó. No dice a quién.
+Pedirle un presupuesto
+¿Cuántas horas por semana?
+[ Hasta 8 ]
+[ De 8 a 24 ]
+[ Más de 24 ]
+¿Qué necesitás?
+Sin nombres, teléfonos ni datos de salud.
+(campo)
+[ Pedir presupuesto ]
+Si aceptás el presupuesto, ves su teléfono. El tuyo no se muestra.
+[ Volver ]
+
+(una que no muestra lo que cuidó)
+cuida_lila
+Por su cuenta · Centro y Trinidad
+Quién es
+Por su cuenta · Centro y Trinidad
+Cobra | $ 4.800 la hora
+Atiende | Tardes y noches
+Cómo trabaja | La registrás vos en ARCA.
+Lo que ya cuidó
+No eligió mostrarlo. No quiere decir que no tenga experiencia.
+Pedirle un presupuesto
+¿Cuántas horas por semana?
+[ Hasta 8 ]
+[ De 8 a 24 ]
+[ Más de 24 ]
+¿Qué necesitás?
+Sin nombres, teléfonos ni datos de salud.
+(campo)
+[ Pedir presupuesto ]
+Si aceptás el presupuesto, ves su teléfono. El tuyo no se muestra.
+[ Volver ]
+
+(al mandar el pedido)
+Capital
+✓ Pedido enviado.
+Cuando conteste lo ves en «Mis pedidos». Antes de empezar, arreglen por escrito las horas, el precio y quién registra.
+[ Ver mis pedidos ] → Mis pedidos
+[ Volver ]
+```
+
+### Cobrar por cuidar
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-ofrezcocuidado)
+
+**Para qué:** publicar que uno cobra por cuidar, sin quedar por debajo del mínimo legal.
+
+**Cómo se comporta:**
+
+- Antes de publicar explica que es un trabajo pago, aparte de las horas, y que se cobra directo.
+- Se elige cómo se trabaja: con una cooperativa, con monotributo o registrada por quien contrata.
+- Pide cuánto se cobra la hora, dónde, qué días y horarios, y qué se hace.
+- Se puede sumar lo que uno ya cuidó con horas: el total, desde cuándo y con cuántas organizaciones.
+- Al publicar muestra cómo se ve.
+
+**Aceptación:**
+
+- **Regla propuesta por el diseño:** no deja publicar menos que el mínimo legal: hoy $ 4.522 la hora, con retiro. El valor se actualiza cuando cambia la escala.
+- **Regla propuesta por el diseño:** hay que marcar «No doy medicación ni hago curaciones». Eso es de enfermería.
+- Lo que se hace no admite nombres, teléfonos ni correos, y tiene 10 letras o más.
+- Nunca se muestra a quién se acompañó.
+- El teléfono lo ve solo quien acepte el presupuesto.
+
+**Textos, en orden:**
+
+```text
+[ Lo social en tu lugar ] → Lo social en tu lugar
+Cobrar por cuidar
+Publicá lo que ofrecés. Lo ven quienes buscan cuidado.
+Antes de publicar
+- Es un trabajo pago, aparte de tus horas. Las horas no se cambian por plata.
+- Cobrás directo. La plataforma no cobra nada.
+- Si no tenés cooperativa, podés trabajar con monotributo o registrada por quien te contrata.
+¿Cómo trabajás?
+( ) Con una cooperativa
+( ) Con monotributo
+( ) Que me registre quien me contrata
+¿Cuánto cobrás la hora?
+(campo)
+Sin puntos. El mínimo de diciembre es $ 4.522.
+¿Dónde?
+[ Centro ]
+[ Concepción ]
+[ Trinidad ]
+¿Qué días y horarios?
+(campo)
+Ej.: tardes, de lunes a viernes.
+¿Qué hacés?
+Ej.: compañía, salidas, ayudar a comer. Sin nombres ni teléfonos.
+(campo)
+[ ] No doy medicación ni hago curaciones.
+[ ] Quiero mostrar lo que ya cuidé con horas.
+[ Publicarlo ]
+
+(si falta algo o hay un error, uno por vez)
+Elegí cómo trabajás.
+Poné cuánto cobrás la hora.
+Elegí dónde.
+Contá qué días y horarios.
+Contalo en al menos 10 letras.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+Es menos que el mínimo legal: $ 4.522 la hora. Poné ese valor o más.
+Marcá que no das medicación ni hacés curaciones.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al marcar «Quiero mostrar lo que ya cuidé con horas»)
+Se ve el total de horas, desde cuándo y con cuántas organizaciones. Nunca a quién.
+
+(al publicarlo)
+Capital
+✓ Publicado.
+Lo ven quienes buscan cuidado en Capital. Tu teléfono lo ve solo quien acepte tu presupuesto.
+Así se ve
+Cobra | $ 5.000 la hora
+Cómo trabaja | con monotributo
+Lo que ya cuidó | 640 horas, desde 2025
+[ Ver mi antecedente ] → Lo que ya cuidé
+[ Ponerme en regla ] → Ponerme en regla
+[ Cambiar algo ]
+```
+
+### Lo que ya cuidé
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-antecedente)
+
+**Para qué:** mostrar lo que uno ya cuidó con horas, para que lo contraten.
+
+**Cómo se comporta:**
+
+- Muestra el total de horas de compañía y cuidado, desde cuándo y de qué organizaciones salen.
+- Se elige qué mostrar: el total, desde cuándo y con cuántas organizaciones. Se puede no mostrar nada.
+- Lo elegido se ve en lo que se publique para cobrar por cuidar.
+
+**Aceptación:**
+
+- Nace cerrado: lo ve solo la persona hasta que elige mostrarlo.
+- Cuenta solo los apoyos con la revisión del mes hecha de los dos lados.
+- Nunca se muestra a quién se acompañó ni qué hicieron.
+- Mostrar las horas no las gasta ni las pasa a plata. Siguen siendo de la persona.
+
+**Textos, en orden:**
+
+```text
+[ Mis horas ] → Mis horas
+Lo que ya cuidé
+Lo ves solo vos, hasta que elijas mostrarlo.
+640
+horas de compañía y cuidado
+Desde marzo de 2025, con dos organizaciones.
+De dónde sale
+Organización de ejemplo | 410 horas
+Centro de jubilados de ejemplo | 230 horas
+Sin revisión todavía | 8 horas
+Cuenta solo apoyos con la revisión del mes hecha de los dos lados.
+Mostrarlo
+Sirve para que te contraten. Se ve en lo que publiques para cobrar por cuidar.
+[ ] El total de horas
+[ ] Desde cuándo
+[ ] Con cuántas organizaciones
+Nunca se muestra a quién acompañaste ni qué hicieron.
+[ Guardar ]
+Una cosa más
+Mostrar tus horas no las gasta ni las cambia por plata. Siguen siendo tuyas para usar.
+[ Cobrar por cuidar ] → Cobrar por cuidar
+
+(al guardar sin marcar nada)
+✓ No se muestra nada.
+
+(al guardar con una marcada)
+✓ Se muestra: una cosa.
+
+(al guardar con dos)
+✓ Se muestra: dos cosas.
+```
+
+### Gastos cubiertos
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-gastos)
+
+**Para qué:** que la organización devuelva lo que uno gastó para participar, si lo acordó antes.
+
+**Cómo se comporta:**
+
+- Muestra lo que acordó la organización: para qué actividad, qué cubre, hasta cuánto por persona y en qué versión.
+- Se pide eligiendo qué se gastó (boleto, materiales o comida del día), cuánto, y marcando que se tiene el comprobante.
+- Lo pedido queda en una lista con su estado.
+- La organización ve lo que hay para revisar y marca «Devuelto» o «No corresponde», con un motivo.
+
+**Aceptación:**
+
+- No es un pago ni un sueldo (ley 25.855, art. 6).
+- **Regla propuesta por el diseño:** sin acuerdo escrito antes de la actividad no se devuelve nada. Lo que pasa del tope tampoco.
+- Lo que la convocatoria no cubre no se puede pedir.
+- La organización devuelve directo. La plataforma no mueve la plata.
+- «No corresponde» pide un motivo de 10 letras o más, que lee quien lo pidió.
+
+**Textos, en orden:**
+
+```text
+[ Voluntariado ] → Voluntariado
+Gastos cubiertos
+Plantar árboles en la plaza · Centro
+Qué es
+- La organización te devuelve lo que gastaste para participar: el boleto, materiales, la comida del día.
+- Lo acordó antes, por escrito, en la convocatoria.
+- No es un pago ni un sueldo. Lo dice la ley 25.855.
+Lo que acordó Unión vecinal de ejemplo
+Plantar árboles | boleto y materiales
+Hasta | $ 10.000 por persona
+Versión 1, del 2 dic. Si no hay acuerdo escrito, no se devuelve nada.
+Pedir que me devuelvan
+¿Qué gastaste?
+( ) Boleto o viaje
+( ) Materiales
+( ) Comida del día
+¿Cuánto?
+(campo)
+Sin puntos.
+[ ] Tengo el ticket o el comprobante.
+[ Pedirlo ]
+Lo que pedí
+[ Devuelto · Boleto de colectivo · $ 1.800 · 5 dic ]
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué gastaste.
+Poné cuánto.
+El acuerdo cubre hasta $ 10.000. Lo que pasa de eso no se devuelve.
+Marcá que tenés el comprobante.
+Esta convocatoria no cubre comida.
+Contalo en al menos 10 letras.
+
+(para la organización)
+Gastos para revisar
+Unión vecinal de ejemplo
+Para revisar
+[ Para revisar · Boleto de colectivo · $ 1.800 · Ida y vuelta a la plaza. ]
+[ Para revisar · Guantes y bolsas · $ 6.500 · Para la limpieza del sábado. ]
+Lo que está fuera del acuerdo no se devuelve como gasto. Si es un trabajo, se paga como trabajo.
+
+(al abrir un pedido)
+Boleto de colectivo
+Monto | $ 1.800
+Para qué | Ida y vuelta a la plaza.
+Pidió el comprobante: sí.
+[ Devuelto ]
+[ No corresponde ]
+
+(al pedirlo)
+Plantar árboles en la plaza · Centro
+✓ Pedido.
+La organización lo mira y te lo devuelve directo. La plataforma no mueve la plata.
+[ Volver ]
+
+(al tocar «No corresponde»)
+¿Por qué no?
+Lo lee quien lo pidió. Mínimo 10 letras.
+(campo)
+[ Mandar ]
+
+(cuando no queda nada para revisar)
+No hay nada para revisar.
+```
+
 ## 3. Qué falta antes de programarlas
 
 - **Quién vive en cada hogar.** Hoy el servidor guarda el hogar, sin sus personas. Una pasada pide el hogar de origen y el de destino sin comprobar que quien la hace viva ahí. Faltan la invitación, aceptarla y salir.
@@ -759,4 +1098,8 @@ Lo ven todos en «Decidir juntos». Pedirlo no lo activa: se vota.
 - **Las propuestas de la revisión anual.** Hoy cualquier cuenta abre la revisión de un lugar y la cierra quien la abrió. Falta que cada persona sume su propuesta, y que la ratifique la Dirección Humana.
 - El registro de qué está activo en cada lugar. Hoy existe solo para el asistente (`/api/asistente/capacidades`). Tiene que salir de «Funciones por lugar» de `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`.
 - La agenda de cada seis meses para volver a mirar una función.
+- **El cuidado pago.** Hoy no existe: falta publicar quién cobra por cuidar, pedir un presupuesto y contestarlo. El mínimo legal se carga a mano cada vez que cambia la escala de casas particulares; sin él cargado, no se publica nada.
+- Lo que ya cuidó una persona se arma con los apoyos que tienen la revisión del mes de los dos lados. Hoy se suman todas las horas.
+- **Los gastos cubiertos.** Falta guardar el acuerdo de la convocatoria (qué cubre, hasta cuánto, su versión), el pedido y la respuesta de la organización.
+- Al abogado: si lo que dicen estas pantallas sobre registrar en ARCA y sobre el voluntariado alcanza, y desde qué monto un gasto devuelto deja de serlo.
 - Que una organización, una comisión y algunas familias prueben estas pantallas antes de abrirlas.
