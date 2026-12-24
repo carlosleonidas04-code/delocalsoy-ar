@@ -1,8 +1,8 @@
 # Fichas de las herramientas por rol
 
-Estado: pantallas aprobadas por la DH el 23-dic-2026, y las del equipo el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construyen junto con lo que usan, entre las olas 2 y 6.
+Estado: pantallas aprobadas por la DH el 23-dic-2026, y las del equipo y de referentes el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construyen junto con lo que usan, entre las olas 2 y 6.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 14 pantallas. Parten de `ESPECIFICACION_PANTALLAS_FALTANTES.md` (F4) y de `../artefactos/ARTEFACTOS_ROLES_VISTA_GENERAL_v0.1.md`. La bandeja de pendientes, las cargas y las funciones están en `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`; organizar una compra y publicar un pedido, en `FICHAS_PANTALLAS_MERCADO.md`; publicar una práctica, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 15 pantallas. Parten de `ESPECIFICACION_PANTALLAS_FALTANTES.md` (F4) y de `../artefactos/ARTEFACTOS_ROLES_VISTA_GENERAL_v0.1.md`. La bandeja de pendientes, las cargas y las funciones están en `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`; organizar una compra y publicar un pedido, en `FICHAS_PANTALLAS_MERCADO.md`; publicar una práctica, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -42,6 +42,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - El rol sale de la cuenta. No se elige en pantalla.
 - Moderación, administración, auditoría y referente ven cada una lo suyo. Administración ve también lo de moderación.
 - Moderación tiene «Comprobar titulares» y «Ofertas frenadas». Administración tiene «Frenar los pedidos de un lugar», «Incidentes con datos» y «Recuperar una cuenta».
+- Administración tiene también «Proponer y ratificar referentes».
 
 **Aceptación:**
 
@@ -70,6 +71,7 @@ Lo que se hace con un rol queda registrado con fecha y motivo. No se publica qui
 Tu rol: | Administración
 Cargás datos, avisos y pedidos, además de moderar.
 Administrar
+[ Proponer y ratificar referentes · Quienes conocen cada lugar ] → Proponer y ratificar referentes
 [ Frenar los pedidos de un lugar · Por una falla o una emergencia ] → Frenar los pedidos de un lugar
 [ Incidentes con datos · Avisar en 72 horas ] → Incidentes con datos
 [ Recuperar una cuenta · Perdió el teléfono y los códigos ] → Recuperar una cuenta
@@ -628,6 +630,130 @@ Qué hace un referente
 - Si no sabés, decí que no sabés. No le resta nada a nadie.
 [ Ver las reglas del fondo ] → Fondo de horas
 [ Quiénes son referentes ] → Quién lo cuida
+```
+
+### Proponer y ratificar referentes
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-rol-referentes)
+
+**Para qué:** sumar a quien conoce el lugar, con dos decisiones distintas.
+
+**Cómo se comporta:**
+
+- Administración propone, con un alias, un tema y un lugar. La Dirección Humana ratifica con el número de acta y el código de la aplicación.
+- Los temas son seis: educación, salud, producción, hábitat, comunicación y cultura.
+- No ratificar exige un motivo, que lee quien propuso.
+
+**Aceptación:**
+
+- Un referente propuesto no puede confirmar nada hasta que lo ratifican.
+- **Regla propuesta por el diseño:** quien propone a alguien no lo ratifica, y tampoco propone a su familia.
+- El acta no se guarda. Queda su huella.
+- No se aceptan nombre y apellido: el alias va sin espacios.
+- Hay que marcar que la persona está de acuerdo.
+
+**Textos, en orden:**
+
+```text
+[ Herramientas por rol ] → Herramientas por rol
+Referentes
+Capital
+[ Propuestos ]
+[ Ratificados ]
+[ Espera respuesta · taller_concepcion · Producción · Concepción · 12 dic ]
+[ Espera respuesta · radio_centro · Comunicación · Centro · 10 dic ]
+[ Proponer a alguien ]
+Qué es un referente
+- Conoce el lugar y dice si algo o alguien es de ahí.
+- Confirma. No decide por otros ni da permisos.
+- No cobra y no representa al municipio.
+
+(si falta algo o hay un error, uno por vez)
+El alias va sin espacios. No pongas nombre y apellido.
+Poné un alias.
+Elegí un tema.
+Contalo en al menos 10 letras.
+Preguntale primero y marcalo.
+Marcá que no es de tu familia. Si lo es, que la proponga otra persona.
+Poné el número de acta.
+Poné los 6 números de tu aplicación.
+Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
+
+(al tocar «Proponer a alguien»)
+Proponer a alguien
+La propone administración.
+Alias
+(campo)
+Nunca el nombre y apellido.
+¿En qué tema?
+( ) Educación
+( ) Salud
+( ) Producción
+( ) Hábitat
+( ) Comunicación
+( ) Cultura
+¿En qué lugar?
+[ Centro ]
+[ Concepción ]
+[ Trinidad ]
+¿Por qué esta persona?
+Lo lee solo quien ratifica. Mínimo 10 letras.
+(campo)
+[ ] Le pregunté y está de acuerdo.
+[ ] No es alguien de mi familia.
+[ Proponer ]
+[ Volver ]
+
+(al elegir «Ratificados»)
+Referentes
+biblio_centro | Educación · Centro
+huerta_trinidad | Hábitat · Trinidad
+Con alias. Así también se ven en «Quién lo cuida».
+
+(al abrir una propuesta)
+taller_concepcion
+Espera respuesta
+La propuesta
+Tema | Producción
+Lugar | Concepción
+Propuesta el | 12 dic
+Lleva seis años en el taller y la conocen las cooperativas.
+Espera a la Dirección Humana. Quien propone no ratifica.
+[ Volver a la lista ]
+
+(la misma, para la Dirección Humana)
+Ratificar
+Lo hace la Dirección Humana.
+Número de acta
+(campo)
+El texto del acta no se guarda acá. Queda solo su huella.
+Código de tu aplicación
+(campo)
+Son 6 números.
+[ Ratificar ]
+[ No ratificar ]
+
+(al proponer)
+feria_centro
+✓ Quedó propuesto.
+Todavía no puede confirmar nada. Lo mira la Dirección Humana.
+[ Volver a la lista ]
+
+(al ratificar)
+taller_concepcion
+✓ Ratificado.
+Desde hoy puede confirmar en su lugar y su tema.
+[ Volver a la lista ]
+
+(al tocar «No ratificar»)
+Motivo
+Lo lee quien propuso. Mínimo 10 letras.
+(campo)
+[ Mandar el motivo ]
+
+(al mandar el motivo)
+✓ No se ratificó.
+Quien propuso lee el motivo.
 ```
 
 ### Frenar los pedidos de un lugar
@@ -1495,3 +1621,4 @@ Al 19 dic 2026. Es lo mismo que puede ver cualquiera en las cifras del lugar.
 - Para el freno: guardar el freno por lugar, revisarlo al recibir cada pedido y avisar a los comercios.
 - Para incidentes: el registro, la cuenta de 72 horas, el aviso por correo, y los nombres de la persona responsable y de quien la reemplaza.
 - Para recuperar una cuenta: el aviso, la espera de 24 horas, «No fui yo» y la confirmación de otra persona. Hoy el PR #1144 lo resuelve con un comando y sin espera. Mientras tanto, la espera se cumple a mano.
+- Para proponer y ratificar referentes: guardar a quien propuso y no dejar que ratifique la misma cuenta. Hoy `POST /api/referentes` y `POST /api/referentes/:id/ratificar` piden solo ser de administración. Faltan también «no ratificar» con su motivo y el código de la aplicación.
