@@ -331,6 +331,7 @@ Aparece como «En pausa».
 - Antes de aceptar un pedido, la pantalla avisa que la otra parte va a ver el teléfono.
 - Se suma con un apoyo aceptado y revisado, o cuando otra persona pasa horas suyas. Por ahora ninguna otra actividad crea horas nuevas.
 - Lleva al fondo del barrio, y cada pedido contestado abre cómo sigue.
+- Lleva a «Mi hogar», para compartir horas en la misma casa.
 
 **Aceptación:**
 
@@ -351,6 +352,7 @@ Solo lo ves vos. Se pueden juntar hasta 200.
 [ Usar mis horas ] → Cambiar por horas
 [ Ofrecer lo que sé hacer ] → Lo que sé hacer
 [ Dar horas al fondo del barrio ] → Fondo de horas
+[ Compartir horas en mi hogar ] → Mi hogar
 Para contestar
 Centro vecinal de ejemplo te pide 2 horas de huerta, el sábado a la mañana.
 Si aceptás y se hace, sumás 2 horas. Al aceptar, ve el teléfono que cargaste para que te llamen.
@@ -748,6 +750,7 @@ Ahora tenés 8.
 - Lo que se pide lo decide una persona referente con las reglas a la vista. Nunca un programa.
 - Las reglas las cambia el barrio en asamblea y dicen qué versión son.
 - Si no quedan horas, lo dice.
+- Lleva a «La comisión de horas», donde están quienes cuidan las reglas y lo que resolvieron.
 
 **Aceptación:**
 
@@ -794,6 +797,7 @@ Las reglas
 - Si no alcanzan, se dice que se terminaron.
 Versión 1. Las cambia el barrio, en asamblea.
 [ Ver qué se está decidiendo ] → Decidir juntos
+[ La comisión de horas ] → La comisión de horas
 
 (si falta algo o hay un error, uno por vez)
 Elegí para qué.
