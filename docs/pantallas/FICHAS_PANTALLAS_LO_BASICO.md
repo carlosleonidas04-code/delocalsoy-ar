@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 5afbc4b08d9df836aad1473d6503653994de4b28)# Fichas de las pantallas de lo básico
+# Fichas de las pantallas de lo básico
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 2. «Avisos para mí» y «Pedir otra revisión» necesitan rutas nuevas y pueden llegar después.
 
