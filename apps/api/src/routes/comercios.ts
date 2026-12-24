@@ -1021,11 +1021,21 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
 // comercio.relay_recibido vive SOLO en el libro contable (decisión DH
 // 2026-11-07): NO entra a COMERCIO_SELLOS_HISTORIAL (F-3 queda en 8 sellos).
 
+// Vacío honesto (null ≠ 0, R15). take 100 = recorte honesto declarado (MK-0 §2.5).
+const mensajesDe = (comercioId: string) =>
+  prisma.comercio_relay.findMany({
+    where: { comercio_id: comercioId },
+    orderBy: { created_at: 'asc' },
+    take: 100,
+    select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
+  });
+
 // GET /api/comercios/relay/mios — bandeja UNIFICADA del titular (decisión DH:
-// ambas formas): todos los comercios donde el usuario tiene titularidad
-// reclamada O verificada, agrupados por comercio con sus mensajes. Leer lo
-// propio no es un permiso: es el canal del propio titular (404 sin eco para
-// restricted/fuera del ciclo público — la bandeja archivada no se publica).
+// ambas formas): los comercios que el usuario reclamó, con sus mensajes. Los
+// textos se leen SOLO con la titularidad verificada (ADR-095 §7, reemplaza a
+// #427): reclamar no prueba nada. Con el reclamo se ve cuántos esperan; con el
+// reclamo rechazado, ni eso. 404 sin eco para restricted/fuera del ciclo
+// público — la bandeja archivada no se publica.
 router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
   const usuario = res.locals.usuario as { id: string };
   try {
@@ -1043,13 +1053,10 @@ router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
       // 404 sin eco (ADR-036): restricted o fuera del ciclo público no tienen
       // bandeja publicable — el titular ya no puede operar el canal público.
       if (!activo || activo.visibilidad === 'restricted' || !['propuesto', 'aprobado'].includes(activo.estado)) continue;
-      const mensajes = await prisma.comercio_relay.findMany({
-        where: { comercio_id: activo.id },
-        orderBy: { created_at: 'asc' },
-        take: 100,
-        select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
-      });
       const titularidad = (ficha.titularidad ?? {}) as { estado?: string };
+      const mensajes = titularidad.estado === 'verificada' ? await mensajesDe(activo.id) : [];
+      const enEspera =
+        titularidad.estado === 'reclamada' ? await prisma.comercio_relay.count({ where: { comercio_id: activo.id } }) : 0;
       bandejas.push({
         comercio_id: activo.id,
         titulo: activo.titulo,
@@ -1057,7 +1064,7 @@ router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
         subnodo_key: activo.subnodo_key ?? null,
         titularidad_estado: titularidad.estado ?? null,
         mensajes,
-        count: mensajes.length,
+        count: mensajes.length + enEspera,
       });
     }
     res.json({ success: true, data: bandejas, count: bandejas.length });
@@ -1155,10 +1162,9 @@ router.post('/:id/relay', requireJwt, async (req: Request, res: Response) => {
 });
 
 // GET /api/comercios/:id/relay — bandeja del titular POR comercio: SOLO quien
-// reclamó (reclamado_por_hash == seudonimo(usuario.id)) con titularidad
-// reclamada O verificada. 403 sin eco del motivo (Ley 25.326: no se revela si
-// existe titular ni quién). Vacío honesto (null ≠ 0, R15). take 100 = recorte
-// honesto declarado (MK-0 §2.5).
+// reclamó (reclamado_por_hash == seudonimo(usuario.id)) y ya fue verificado
+// (ADR-095 §7). 403 sin eco del motivo (Ley 25.326: no se revela si existe
+// titular ni quién).
 router.get('/:id/relay', requireJwt, async (req: Request, res: Response) => {
   const id = req.params.id;
   const usuario = res.locals.usuario as { id: string };
@@ -1173,18 +1179,12 @@ router.get('/:id/relay', requireJwt, async (req: Request, res: Response) => {
       reclamado_por_hash?: string;
     };
     const esTitular =
-      (titularidad.estado === 'reclamada' || titularidad.estado === 'verificada') &&
-      titularidad.reclamado_por_hash === seudonimo(usuario.id);
+      titularidad.estado === 'verificada' && titularidad.reclamado_por_hash === seudonimo(usuario.id);
     if (!esTitular) {
       res.status(403).json({ success: false, error: 'solo el titular puede leer la bandeja' });
       return;
     }
-    const mensajes = await prisma.comercio_relay.findMany({
-      where: { comercio_id: id },
-      orderBy: { created_at: 'asc' },
-      take: 100,
-      select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
-    });
+    const mensajes = await mensajesDe(id);
     res.json({ success: true, data: mensajes, count: mensajes.length });
   } catch (err) {
     console.error('[comercios] bandeja:', err instanceof Error ? err.message : String(err));

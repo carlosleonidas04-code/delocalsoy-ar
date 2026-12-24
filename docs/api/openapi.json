@@ -1076,7 +1076,7 @@
     },
     "/api/comercios/relay/mios": {
       "get": {
-        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja UNIFICADA del titular (requireJwt; decisión DH: ambas formas de bandeja) — todos los comercios donde el usuario tiene titularidad reclamada O verificada (por pseudónimo sha256(usuario_id), ADR-027), cada uno con título, nodo/subnodo, titularidad_estado, mensajes asc take 100 y count propio; restricted/fuera del ciclo público quedan fuera sin eco (ADR-036); quien no reclamó nada recibe count 0 honesto (R15)",
+        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja UNIFICADA del titular (requireJwt; decisión DH: ambas formas de bandeja) — los comercios que el usuario reclamó (por pseudónimo sha256(usuario_id), ADR-027), cada uno con título, nodo/subnodo, titularidad_estado, mensajes asc take 100 y count; los mensajes se leen SOLO con titularidad verificada (ADR-095 §7): reclamada → mensajes vacío y count con los que esperan; rechazada → vacío y count 0; restricted/fuera del ciclo público quedan fuera sin eco (ADR-036); quien no reclamó nada recibe count 0 honesto (R15)",
         "responses": {
           "200": {
             "description": "OK — envelope {success, data: [{comercio_id, titulo, nodo_key, subnodo_key, titularidad_estado, mensajes: [{id, mensaje, creado_por_hash, created_at}], count}], count}"
@@ -1304,7 +1304,7 @@
         }
       },
       "get": {
-        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja del titular POR comercio (requireJwt) — SOLO quien reclamó la titularidad (reclamada O verificada, reclamado_por_hash == pseudónimo del lector, ADR-027) lee los mensajes recibidos; 403 sin eco del motivo (Ley 25.326: no se revela si existe titular ni quién); orden por created_at asc con take 100 = recorte honesto declarado (MK-0 §2.5); vacío honesto (count 0 ≠ null, R15); el remitente de cada mensaje vive SOLO como pseudónimo creado_por_hash",
+        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja del titular POR comercio (requireJwt) — SOLO quien reclamó la titularidad (SOLO verificada, ADR-095 §7; reclamado_por_hash == pseudónimo del lector, ADR-027) lee los mensajes recibidos; 403 sin eco del motivo (Ley 25.326: no se revela si existe titular ni quién); orden por created_at asc con take 100 = recorte honesto declarado (MK-0 §2.5); vacío honesto (count 0 ≠ null, R15); el remitente de cada mensaje vive SOLO como pseudónimo creado_por_hash",
         "parameters": [
           {
             "name": "id",
@@ -3720,7 +3720,7 @@
     },
     "/api/events": {
       "post": {
-        "summary": "Idempotent SHA-256 Event Log (EV-005); anti-PII server-side (ADR-027, Ley 25.326); system.* reservado del sistema (H-01, R3a)",
+        "summary": "Idempotent SHA-256 Event Log (EV-005); requiere x-api-key = EVENTS_API_KEY (cerrada sin la variable: los sellos de la plataforma los escribe el servidor, no esta ruta); anti-PII server-side (ADR-027, Ley 25.326); system.* reservado del sistema (H-01, R3a)",
         "responses": {
           "200": {
             "description": "Duplicate (re-ingesta idempotente: mismo hash, original intacto)"
@@ -3731,8 +3731,11 @@
           "400": {
             "description": "Bad Request (type y occurred_at inválidos, o PII detectada — sin eco del valor)"
           },
+          "401": {
+            "description": "Falta la clave de operación, no coincide o el servidor no la tiene configurada"
+          },
           "403": {
-            "description": "Tipo reservado del sistema: system.* no se acepta por la ingesta pública"
+            "description": "Tipo reservado del sistema: system.* no se acepta por la ingesta"
           }
         }
       }

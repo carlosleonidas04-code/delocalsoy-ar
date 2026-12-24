@@ -1,4 +1,5 @@
-import { Router, type Request, type Response, type NextFunction } from 'express';
+import { Router } from 'express';
+import { exigirClave } from '../lib/claveDeOperacion.js';
 import prisma from '../lib/prisma.js';
 import { Prisma } from '@delocalsoy/db';
 import { BboxStringSchema, TerritorioSchema } from '@delocalsoy/contracts';
@@ -6,21 +7,9 @@ import { z } from 'zod';
 
 const router: Router = Router();
 
-// R8 (issue #63, CORE-002/T1): las escrituras de territorios requieren API key.
-// Mismo patrón que PATCH /api/health/mode: sin TERRITORIOS_API_KEY configurada
-// la ruta queda CERRADA — nunca abierta por defecto. La lectura (GET) es pública.
-function requireApiKey(req: Request, res: Response, next: NextFunction): void {
-  const apiKey = req.get('x-api-key');
-  const expected = process.env.TERRITORIOS_API_KEY;
-  if (!expected || apiKey !== expected) {
-    res.status(401).json({
-      success: false,
-      error: 'no autorizado: se requiere cabecera x-api-key y variable TERRITORIOS_API_KEY',
-    });
-    return;
-  }
-  next();
-}
+// R8 (issue #63, CORE-002/T1): las escrituras de territorios requieren la
+// clave de operación. La lectura (GET) es pública.
+const requireApiKey = exigirClave('TERRITORIOS_API_KEY');
 
 // GET /territorios - Listar todos los territorios (opcional: filtrar por activo)
 // Con ?bbox=minLng,minLat,maxLng,maxLat: recorte espacial sobre índice GiST (PostGIS)

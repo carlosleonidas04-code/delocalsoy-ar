@@ -14,7 +14,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 
 - API detrás de un proxy: `TRUST_PROXY` con la cantidad de proxies propios (casi siempre `1`). Sin ella, los límites por IP no se aplican; con un número de más, cualquiera inventa su IP.
 - Límites de uso, si hiciera falta moverlos: `RATE_LIMIT_MAX` (5 por correo e IP), `RATE_LIMIT_IP_MAX` (60 por IP) y `RATE_LIMIT_WINDOW_SEG` (300) para registro y login; `RATE_LIMIT_ESCRITURAS_MAX` (60 por cuenta y por minuto).
-- El servidor de la web tiene que mandar las cabeceras de `CABECERAS_WEB` (`apps/web/politicaContenido.ts`) y, con HTTPS, `Strict-Transport-Security`. El resto de la política de contenido ya va en el HTML.
+- El servidor de la web tiene que mandar las cabeceras de `CABECERAS_WEB` (`apps/web/politicaContenido.ts`; en Vercel ya las manda `apps/web/vercel.json`) y, con HTTPS, `Strict-Transport-Security`. El resto de la política de contenido ya va en el HTML.
 - Base y Redis escuchan solo en la propia máquina (`docker-compose.yml`). En producción, sin puerto público y con otra clave.
 
 ## 2. Instalación

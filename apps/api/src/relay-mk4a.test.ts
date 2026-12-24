@@ -253,6 +253,11 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
     });
     expect(bandejaAjena.status).toBe(403);
     await bandejaAjena.arrayBuffer();
+
+    // ADR-095 §7: quien solo reclamó tampoco la lee, con el mismo texto
+    const conReclamo = await fetch(url, { headers: { authorization: 'Bearer ' + tokenTitular } });
+    expect(conReclamo.status, 'con el reclamo sin verificar').toBe(403);
+    expect(((await conReclamo.json()) as any).error).toBe('solo el titular puede leer la bandeja');
   });
 
   it('idempotencia por hash (usuario+comercio+mensaje): reenvío → 200 idempotente con una sola fila', async () => {
@@ -281,8 +286,8 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
     expect(await prisma.comercio_relay.count({ where: { comercio_id: comercioId } })).toBe(2);
   });
 
-  it('bandeja unificada /relay/mios: el titular ve su comercio con mensajes; quien no reclamó ve count 0 honesto', async () => {
-    const { comercioId, tokenTitular } = await comercioAprobado(
+  it('bandeja unificada /relay/mios: con el reclamo se ve la cantidad y ningún texto; verificado, los mensajes; rechazado, nada', async () => {
+    const { comercioId, tokenTitular, tokenModerador } = await comercioAprobado(
       'mk4a-' + ts + '-d',
       'Comercio test MK-4a verdulería',
       'food_drink'
@@ -292,17 +297,37 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
     const envio = await enviarRelay(comercioId, tokenSender, 'Quiero reservar una caja de tomates perita');
     expect(envio.status).toBe(202);
 
-    // bandeja unificada del titular: su comercio con el mensaje recibido
-    const mios = await fetch(base + '/api/comercios/relay/mios', {
-      headers: { authorization: 'Bearer ' + tokenTitular },
+    const TEXTO = 'Quiero reservar una caja de tomates perita';
+    const propia = async () => {
+      const mios = await fetch(base + '/api/comercios/relay/mios', {
+        headers: { authorization: 'Bearer ' + tokenTitular },
+      });
+      expect(mios.status).toBe(200);
+      const fila = ((await mios.json()) as any).data.find((b: any) => b.comercio_id === comercioId);
+      expect(fila, 'su comercio en la bandeja unificada').toBeDefined();
+      return fila;
+    };
+
+    // ADR-095 §7: reclamar no prueba nada; el mensaje espera
+    const reclamada = await propia();
+    expect(reclamada.titularidad_estado).toBe('reclamada');
+    expect(reclamada.count).toBe(1);
+    expect(reclamada.mensajes).toEqual([]);
+
+    await verificarTitularidad(comercioId, tokenModerador);
+    const verificada = await propia();
+    expect(verificada.titularidad_estado).toBe('verificada');
+    expect(verificada.count).toBe(1);
+    expect(verificada.mensajes[0].mensaje).toBe(TEXTO);
+
+    // un reclamo rechazado conserva la ficha, pero no muestra ni la cantidad
+    await prisma.comercio_ficha.update({
+      where: { activo_id: comercioId },
+      data: { titularidad: { ...(await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: comercioId } })).titularidad as object, estado: 'rechazada' } },
     });
-    expect(mios.status).toBe(200);
-    const bodyMios: any = await mios.json();
-    const propia = bodyMios.data.find((b: any) => b.comercio_id === comercioId);
-    expect(propia, 'el titular ve su comercio en la bandeja unificada').toBeDefined();
-    expect(propia.titularidad_estado).toBe('reclamada');
-    expect(propia.count).toBe(1);
-    expect(propia.mensajes[0].mensaje).toBe('Quiero reservar una caja de tomates perita');
+    const rechazada = await propia();
+    expect(rechazada.count).toBe(0);
+    expect(rechazada.mensajes).toEqual([]);
 
     // quien NO reclamó titularidad: bandeja honesta VACÍA (count 0, no null)
     const miosSender = await fetch(base + '/api/comercios/relay/mios', {
