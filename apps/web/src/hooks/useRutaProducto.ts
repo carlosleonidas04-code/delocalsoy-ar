@@ -67,6 +67,10 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     abrirComparacion: id === 'comparar',
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     lugarId: id === 'lugar' ? ruta!.parametros.id : null,
+    /** La sección de Más que nombra la dirección (WP-2.15). */
+    anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,
+    /** El bloque de Mi cuenta que nombra la dirección (WP-2.15). */
+    bloqueCuenta: id === 'bloqueCuenta' ? ruta!.parametros.bloque : null,
   };
 }
 

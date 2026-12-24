@@ -17,6 +17,7 @@ import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
 import { FaltaSegundoPaso } from '../components/gestion/FaltaSegundoPaso';
 import { IngresarCuenta } from '../components/IngresarCuenta';
+import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { useArbolLugares } from '../lib/catalogoLugares';
 import { fraseDePerfil, nombreDeZona } from '../lib/cuentaEnPalabras';
@@ -95,7 +96,12 @@ function LaCuenta({
   );
 }
 
-export default function PantallaCuenta({ temaActivo, onElegirTema }: PropsAparienciaPanel) {
+export interface PropsPantallaCuenta extends PropsAparienciaPanel {
+  /** Lo que nombra la dirección: «#/mi/reportes» o «#/mi/apariencia». */
+  bloque: string | null;
+}
+
+export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: PropsPantallaCuenta) {
   const { revision, revisar, refrescar } = useQuienEntra();
   const { estado, cerrar } = useSesion();
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
@@ -112,6 +118,9 @@ export default function PantallaCuenta({ temaActivo, onElegirTema }: PropsAparie
   useEffect(() => {
     if (haySesion) setAviso('');
   }, [haySesion]);
+  // Los reportes están recién con la cuenta abierta: si hubo que ingresar, se llega después.
+  useLlegarA(bloque === 'reportes' ? 'cuenta-reportes' : null, usuario !== null && !enLaPuerta);
+  useLlegarA(bloque === 'apariencia' ? 'apariencia-panel-titulo' : null, revision !== 'pendiente');
   const salir = (texto: string) => {
     cerrar();
     setAviso(texto);

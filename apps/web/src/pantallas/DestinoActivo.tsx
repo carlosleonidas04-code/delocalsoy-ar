@@ -70,8 +70,8 @@ export function DestinoActivo({
       {destino === 'sellos' && <PantallaSellos departamento={elegido?.departamento ?? null} />}
       {destino === 'gestion' && <PantallaGestion />}
       {destino === 'cargas' && <PantallaCargas departamento={elegido?.departamento ?? null} />}
-      {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} />}
-      {destino === 'cuenta' && <PantallaCuenta temaActivo={tema} onElegirTema={onElegirTema} />}
+      {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
+      {destino === 'cuenta' && <PantallaCuenta temaActivo={tema} onElegirTema={onElegirTema} bloque={ruta.bloqueCuenta} />}
     </LimitePantalla>
   );
   // Un solo proveedor por encima de los destinos que usan la cuenta: la

@@ -9,7 +9,7 @@ import { destinoDesdeHash, destinoEnBarra, tituloDeDestino } from './lib/navegac
 import { resolverRuta, RUTAS } from './rutas';
 
 describe('WP-2.1 — la tabla de rutas', () => {
-  it('tiene las 12 filas de la especificación (§WP-2.1), «#comparar» (WP-0.6·7), «#/datos» (WP-2.10) y «#/datos/auditoria» (WP-2.11), en orden fijo', () => {
+  it('tiene las 12 filas de la especificación (§WP-2.1) y las que sumaron las pantallas de la ola 2, en orden fijo', () => {
     expect(RUTAS.map((r) => r.id)).toEqual([
       'inicio',
       'mapa',
@@ -27,6 +27,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'gestion',
       'cargas',
       'cuenta',
+      'bloqueCuenta',
+      'seccionMas',
       'lab',
       'demo',
     ]);
@@ -97,6 +99,15 @@ describe('WP-2.1 — la tabla de rutas', () => {
     for (const h of ['#mi', '#/mi/', '#/Mi', '#/mi/otra']) expect(resolverRuta(h), h).toBeNull();
     expect(destinoEnBarra('cuenta')).toBe('mas');
     expect(tituloDeDestino('cuenta')).toBe('Mi cuenta');
+  });
+
+  it('WP-2.15: Más abre un bloque de Mi cuenta, y dos anclas abren su sección de Más', () => {
+    for (const bloque of ['reportes', 'apariencia']) {
+      expect(resolverRuta(`#/mi/${bloque}`)).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque } });
+    }
+    for (const ancla of ['mercado-proximidad', 'productos-comercio']) {
+      expect(resolverRuta(`#${ancla}`)).toMatchObject({ ruta: { destino: 'mas' }, parametros: { ancla } });
+    }
   });
 
   it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {
