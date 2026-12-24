@@ -82,13 +82,13 @@ Esto precisa la decisión de la DH del 22-dic-2026 de abrir con las diez olas co
 - El servidor distingue quién carga una oferta: la del titular comprobado sale al instante y la de cualquier otra persona espera revisión. Hoy no lo distingue, alcanza con tener una cuenta.
 - Una persona que no programó el mercado intenta romperlo: entrar a otra cuenta, cambiar un alias ajeno, leer pedidos de otros. No queda ningún hallazgo grave abierto.
 - El abogado y el contador revisaron la sección 5.
-- El lugar tiene 15 comercios comprobados de 5 rubros, y 8 de ellos con la cuenta de cobro comprobada.
+- El lugar tiene 5 comercios comprobados, de 2 rubros o más, y 3 de ellos con la cuenta de cobro comprobada. Hasta el 24-dic-2026 eran 15, de 5 rubros, y 8: ver la sección 14.
 
 ## 8. Lo que este documento no decide
 
-- D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Siguen pendientes de la DH.
+- D-AR-12 (comercios en los 19 departamentos) y D-AR-13 (la oferta del lugar junto a un reporte o una propuesta). Las decidió la DH el 24-dic-2026: ver la sección 14.
 - Cuándo se muestra el CUIT lo resuelve la sección 11 (D-MA-15). Lo que falta confirmar con el abogado está al final de esa sección.
-- Quién comprueba titulares en cada lugar y con qué rubros se empieza.
+- Quién comprueba titulares en cada lugar y con qué rubros se empieza. También lo resuelve la sección 14.
 - Las pantallas. Las fichas aprobadas valen hasta que se actualicen; donde contradigan la sección 2, vale este documento.
 
 ## 9. Ajuste: el territorio ordena, no limita
@@ -255,3 +255,22 @@ Pedido de la DH del 23-dic-2026: «hagamos un último repaso por si nos queda al
 No se suman paquetes. D-MA-27 a 30 van en el 5.11 y el 5.17; D-MA-31 en el 5.13; D-MA-32 en el 5.7 y el 5.13; D-MA-33 en el 5.9, 7.4, 7.5, 7.6 y 8.6. Los números de ventas y cajas van con el 5.18, después de abrir.
 
 Quedan para después de abrir, con otra decisión: el punto de retiro común en un comercio, el envío por encomienda y los cadetes del lugar (paquetes 5.14 y 5.15).
+
+## 14. Ajuste: dónde, con quién y con qué se empieza
+
+Decisión de la DH del 24-dic-2026: «Sí, las cuatro», con un cambio pedido en el momento: «Juntar 5 comprobados», en lugar de 15. Cierra lo que la sección 8 dejaba abierto.
+
+| # | Regla nueva | Qué resuelve |
+|---|---|---|
+| D-MA-34 | Se suman comercios de los 19 departamentos. En cada lugar se puede comprar recién cuando se cumplen las condiciones de la sección 7, que piden 5 comercios comprobados | D-AR-12 |
+| D-MA-35 | Junto a un reporte o una propuesta se ve qué comercios y oficios del mismo lugar podrían ayudar, por orden alfabético y sin recomendar a nadie. Si no hay ninguno, se ofrece anotarlo como oportunidad | D-AR-13 |
+| D-MA-36 | Quien visita el comercio mira el documento y la constancia de CUIT. Alguien de moderación lo confirma en la plataforma | Quién comprueba titulares |
+| D-MA-37 | Se empieza con comida de todos los días, oficios de la casa sin matrícula, costura y artesanías, ferretería, librería y bicicletería. Esperan farmacia, gas, alcohol y alojamiento | Con qué rubros |
+
+### Precisiones
+
+- **D-MA-34, el número.** La DH fijó los 5 comercios. Con 5 no se podían sostener los 5 rubros ni las 8 cuentas comprobadas que pedía la sección 7: bajan en la misma proporción, a 2 rubros y 3 cuentas. Esos dos números son una propuesta que se ratifica con esta sección.
+- **D-MA-34.** Antes de que el lugar abra, el comercio ya puede aparecer, comprobarse y cargar su cuenta. Lo que espera es la compra.
+- **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Eso no se preguntó y sigue pendiente de la DH.
+- **D-MA-36.** Quien visita mira y no se lleva nada: ni fotos ni copias del documento o de la constancia. No necesita ver los datos en la plataforma.
+- **D-MA-37.** Los rubros que esperan pueden aparecer en la guía de comercios, sin publicar ofertas ni recibir pedidos. La comida elaborada cumple además lo que pida cada municipio.
