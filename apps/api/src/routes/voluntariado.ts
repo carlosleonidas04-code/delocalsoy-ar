@@ -28,7 +28,7 @@ import { detectaPII } from '../lib/anti-pii.js';
 // la fila y el sello en la MISMA transacción: sin sello no hay escritura
 // acreditada y sin escritura no hay sello huérfano (R4/R15) — los writes
 // que este archivo hacía sueltos quedan atómicos.
-import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { hashContenido, Rechazo, registrar, seudonimo, turno } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M6-S1 (#513, épica #459): dominio voluntariado
@@ -319,29 +319,6 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
       res.status(409).json({ success: false, error: 'transición no permitida desde ' + postulacion.estado });
       return;
     }
-    if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
-      const ocupadas = await prisma.voluntariado_postulaciones.count({ where: { convocatoria_id: convocatoria.id, estado: { in: ['aceptada', 'acreditada'] }, id: { not: postulacion.id } } });
-      if (ocupadas >= convocatoria.cupo) {
-        res.status(409).json({ success: false, error: 'cupo completo: la postulación queda en lista de espera (demanda insatisfecha visible)' });
-        return;
-      }
-    }
-
-    // M6-S3 #515 (ADR-072): tope de convocatorias activas por persona (default 2).
-    if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
-      const convocatoriasPublicadas = await prisma.voluntariado_convocatorias.findMany({ where: { estado: 'publicada' }, select: { id: true } });
-      const idsPublicadas = new Set(convocatoriasPublicadas.map((c: { id: string }) => c.id));
-      const activas = await prisma.voluntariado_postulaciones.findMany({
-        where: { postulante_hash: postulacion.postulante_hash, estado: { in: ['aceptada', 'acreditada'] } },
-        select: { id: true, convocatoria_id: true },
-      });
-      const activasOtras = activas.filter((a: { id: string; convocatoria_id: string }) => a.id !== postulacion.id && idsPublicadas.has(a.convocatoria_id));
-      if (activasOtras.length >= VOLUNTARIADO_TOPE_ACTIVAS) {
-        res.status(409).json({ success: false, error: 'tope de compromiso activo alcanzado (' + VOLUNTARIADO_TOPE_ACTIVAS + ' convocatorias activas): el cuidado de quien participa importa (ADR-072). Puede ponerse en pausa_activa sin penalización o finalizar un compromiso.' });
-        return;
-      }
-    }
-
     // WP-1.3: transición y sello 'voluntariado.postulacion_estado' en la
     // misma transacción (nucleo.registrar): sin sello no hay transición
     // acreditada y sin transición no hay sello huérfano (R4/R15) — estos
@@ -349,6 +326,32 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
     // atómicos. El payload del sello es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        // Un turno para todas: el cupo es de la convocatoria y el tope, de la persona.
+        await turno(tx, 'postulaciones de voluntariado');
+        const actual = await tx.voluntariado_postulaciones.findUniqueOrThrow({ where: { id: postulacion.id } });
+        if (actual.estado !== postulacion.estado) {
+          throw new Rechazo(409, 'transición no permitida desde ' + actual.estado);
+        }
+        if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
+          const ocupadas = await tx.voluntariado_postulaciones.count({ where: { convocatoria_id: convocatoria.id, estado: { in: ['aceptada', 'acreditada'] }, id: { not: postulacion.id } } });
+          if (ocupadas >= convocatoria.cupo) {
+            throw new Rechazo(409, 'cupo completo: la postulación queda en lista de espera (demanda insatisfecha visible)');
+          }
+        }
+
+        // M6-S3 #515 (ADR-072): tope de convocatorias activas por persona (default 2).
+        if (parsed.estado === 'aceptada' || parsed.estado === 'acreditada') {
+          const convocatoriasPublicadas = await tx.voluntariado_convocatorias.findMany({ where: { estado: 'publicada' }, select: { id: true } });
+          const idsPublicadas = new Set(convocatoriasPublicadas.map((c: { id: string }) => c.id));
+          const activas = await tx.voluntariado_postulaciones.findMany({
+            where: { postulante_hash: postulacion.postulante_hash, estado: { in: ['aceptada', 'acreditada'] } },
+            select: { id: true, convocatoria_id: true },
+          });
+          const activasOtras = activas.filter((a: { id: string; convocatoria_id: string }) => a.id !== postulacion.id && idsPublicadas.has(a.convocatoria_id));
+          if (activasOtras.length >= VOLUNTARIADO_TOPE_ACTIVAS) {
+            throw new Rechazo(409, 'tope de compromiso activo alcanzado (' + VOLUNTARIADO_TOPE_ACTIVAS + ' convocatorias activas): el cuidado de quien participa importa (ADR-072). Puede ponerse en pausa_activa sin penalización o finalizar un compromiso.');
+          }
+        }
         const actualizado = await tx.voluntariado_postulaciones.update({
           where: { id: postulacion.id },
           data: {
@@ -405,6 +408,10 @@ router.patch('/convocatorias/:id/postulaciones/:pid', requireJwt, async (req: Re
 
     res.status(200).json({ success: true, data: { id: actualizado.id, convocatoria_id: convocatoria.id, estado: actualizado.estado, referente: actualizado.referente, motivo_resolucion: actualizado.motivo_resolucion } });
   } catch (error) {
+    if (error instanceof Rechazo) {
+      res.status(error.status).json({ success: false, error: error.message });
+      return;
+    }
     throw error;
   }
 });
@@ -942,20 +949,7 @@ router.post('/fondo/asignaciones', requireJwt, requireRole('moderador', 'admin')
     const session = res.locals.usuario as { id: string };
     const registrante = seudonimo(session.id);
 
-    // saldo actual del subnodo (tope duro, estado honesto agotado)
-    const agrupado = await prisma.voluntariado_fondo_movimientos.groupBy({
-      by: ['tipo'],
-      where: { nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null },
-      _sum: { horas: true },
-    });
-    const entradas = agrupado.find((a: { tipo: string }) => a.tipo === 'entrada_donacion')?._sum.horas ?? 0;
-    const salidas = agrupado.find((a: { tipo: string }) => a.tipo === 'salida_asignacion')?._sum.horas ?? 0;
-    const saldo = entradas - salidas;
-    if (parsed.horas > saldo) {
-      res.status(409).json({ success: false, error: 'fondo agotado para asignar ' + parsed.horas + ' h: saldo actual ' + saldo + ' h (estado honesto agotado, ADR-073)' });
-      return;
-    }
-
+    let saldo = 0;
     // Idempotencia por hash de contenido (nucleo.hashContenido), con el
     // mismo texto que armaba la ruta — cambia la composición y una
     // asignación repetida dejaría de detectarse como duplicado.
@@ -965,6 +959,19 @@ router.post('/fondo/asignaciones', requireJwt, requireRole('moderador', 'admin')
     // huérfano (R4/R15). El payload del sello es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        await turno(tx, 'fondo de horas|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? ''));
+        // saldo actual del subnodo (tope duro, estado honesto agotado)
+        const agrupado = await tx.voluntariado_fondo_movimientos.groupBy({
+          by: ['tipo'],
+          where: { nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null },
+          _sum: { horas: true },
+        });
+        const entradas = agrupado.find((a: { tipo: string }) => a.tipo === 'entrada_donacion')?._sum.horas ?? 0;
+        const salidas = agrupado.find((a: { tipo: string }) => a.tipo === 'salida_asignacion')?._sum.horas ?? 0;
+        saldo = entradas - salidas;
+        if (parsed.horas > saldo) {
+          throw new Rechazo(409, 'fondo agotado para asignar ' + parsed.horas + ' h: saldo actual ' + saldo + ' h (estado honesto agotado, ADR-073)');
+        }
         const movimiento = await tx.voluntariado_fondo_movimientos.create({
           data: {
             nodo_key: parsed.nodo_key,
@@ -996,6 +1003,10 @@ router.post('/fondo/asignaciones', requireJwt, requireRole('moderador', 'admin')
 
     res.status(201).json({ success: true, data: { id: movimiento.id, tipo: movimiento.tipo, horas: movimiento.horas, nodo_key: movimiento.nodo_key, subnodo_key: movimiento.subnodo_key, referente: movimiento.referente, saldo_restante: saldo - parsed.horas, created_at: movimiento.created_at.toISOString() } });
   } catch (error) {
+    if (error instanceof Rechazo) {
+      res.status(error.status).json({ success: false, error: error.message });
+      return;
+    }
     throw error;
   }
 });
