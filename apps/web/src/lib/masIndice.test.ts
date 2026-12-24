@@ -1,17 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import { resolverRuta } from '../rutas';
 import * as M from './masIndice';
 
 const JERGA = /\b(a[1-4]|api|http|jwt|token|endpoint|artefactos?|dashboard|widget|toggle|backend)\b|A1–A4/i;
 
 describe('índice de Más', () => {
   it('cada entrada tiene destino único y textos', () => {
-    const ids = M.ENTRADAS_MAS.map((e) => e.destinoId);
+    const ids = M.ENTRADAS_MAS.map((e) => ('hash' in e ? e.hash : e.destinoId));
     expect(new Set(ids).size).toBe(ids.length);
     for (const e of M.ENTRADAS_MAS) {
-      expect(e.destinoId).toMatch(/^[a-z0-9-]+$/);
+      if ('hash' in e) expect(resolverRuta(e.hash)?.ruta.destino, e.hash).toBeTruthy();
+      else expect(e.destinoId).toMatch(/^[a-z0-9-]+$/);
       expect(e.titulo.length).toBeGreaterThan(2);
       expect(e.descripcion.length).toBeGreaterThan(5);
     }
+  });
+  it('las que abren otra pantalla van al final; las diez de antes quedan donde estaban', () => {
+    const aparte = M.ENTRADAS_MAS.map((e) => 'hash' in e);
+    expect(aparte).toEqual([...aparte].sort((a, b) => Number(a) - Number(b)));
+    expect(M.ENTRADAS_MAS.slice(0, 10).map((e) => e.titulo)).toEqual([
+      'Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio',
+      'Cuidados', 'Mi cuenta', 'Herramientas por rol', 'Relevamiento', 'Apariencia',
+    ]);
   });
   it('los títulos no se repiten (sin ranking ni duplicados)', () => {
     const t = M.ENTRADAS_MAS.map((e) => e.titulo);

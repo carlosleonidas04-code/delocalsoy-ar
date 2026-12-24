@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest';
 // ESPECIFICACION_OLA2_CARCASA_MAPA.md), parseo estricto (R15: jamás asume) y
 // anti-ranking (R5/ADR-036).
 
-import { destinoDesdeHash } from './lib/navegacionIA';
+import { destinoDesdeHash, destinoEnBarra, tituloDeDestino } from './lib/navegacionIA';
 import { resolverRuta, RUTAS } from './rutas';
 
 describe('WP-2.1 — la tabla de rutas', () => {
-  it('tiene las 12 filas de la especificación (§WP-2.1) y «#comparar» (WP-0.6·7), en orden fijo', () => {
+  it('tiene las 12 filas de la especificación (§WP-2.1) «#comparar» (WP-0.6·7) y «#/datos» (WP-2.10), en orden fijo', () => {
     expect(RUTAS.map((r) => r.id)).toEqual([
       'inicio',
       'mapa',
@@ -22,6 +22,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'subnodo',
       'comercio',
       'lugar',
+      'datos',
       'lab',
       'demo',
     ]);
@@ -55,6 +56,15 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ruta: { id: 'subnodo', destino: 'mapa' },
       parametros: { nodo: 'sarmiento', sub: 'alto-de-sierra-este' },
     });
+  });
+
+  it('WP-2.10: «#/datos» abre Datos abiertos y en la barra queda marcado Más', () => {
+    expect(resolverRuta('#/datos')).toMatchObject({ ruta: { id: 'datos', destino: 'datos' } });
+    for (const h of ['#datos', '#/datos/', '#/Datos', '#/datos/otra']) expect(resolverRuta(h), h).toBeNull();
+    expect(destinoEnBarra('datos')).toBe('mas');
+    expect(destinoEnBarra('portal')).toBe('portal');
+    expect(destinoEnBarra('reportar')).toBe('reportar');
+    expect(tituloDeDestino('datos')).toBe('Datos abiertos');
   });
 
   it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {

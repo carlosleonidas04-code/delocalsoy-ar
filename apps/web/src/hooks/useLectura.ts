@@ -1,6 +1,6 @@
 /** Una lectura de la API que se repite al cambiar `clave`; con null no se pide nada. */
 import { useCallback, useEffect, useState } from 'react';
-import { FallaLectura } from '../lib/datosLugar';
+import { FallaLectura } from '../lib/lectura';
 
 export type Lectura<T> =
   | { estado: 'cargando'; datos: null; falla: null }

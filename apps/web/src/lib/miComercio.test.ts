@@ -20,6 +20,7 @@ import {
   TEXTO_SIN_MENSAJES,
   TEXTO_SIN_SESION_BANDEJA,
   textoEstadoTitularidad,
+  textoMensajesEnEspera,
   validarReclamo,
   type CodigoErrorMiComercio,
   type DependenciasMiComercio,
@@ -86,6 +87,14 @@ describe('normalizarBandejas', () => {
     }));
     expect(normalizarBandejas({ data: [{ ...FILA, mensajes }] })?.[0].recortada).toBe(true);
     expect(normalizarBandejas({ data: [FILA] })?.[0].recortada).toBe(false);
+  });
+  it('con el reclamo sin comprobar, cuenta los que esperan; verificada, no', () => {
+    const espera = { ...FILA, titularidad_estado: 'reclamada', mensajes: [], count: 3 };
+    expect(normalizarBandejas({ data: [espera] })?.[0]).toMatchObject({ enEspera: 3, mensajes: [] });
+    expect(normalizarBandejas({ data: [{ ...espera, titularidad_estado: 'verificada' }] })?.[0].enEspera).toBe(0);
+    expect(textoMensajesEnEspera(1)).toMatch(/^Tenés 1 mensaje\. Lo vas/);
+    expect(textoMensajesEnEspera(3)).toMatch(/^Tenés 3 mensajes\. Los vas/);
+    expect(textoMensajesEnEspera(3)).not.toMatch(JERGA);
   });
   it('devuelve null si la forma no es la esperada', () => {
     expect(normalizarBandejas(null)).toBeNull();

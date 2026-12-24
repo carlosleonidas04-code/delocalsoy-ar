@@ -126,6 +126,11 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   'Más': [
     'pantallas/PantallaMas.tsx',
     'components/MasIndice.tsx',
+    'pantallas/PantallaDatos.tsx',
+    'components/datos/SeccionDeADiez.tsx',
+    'components/datos/SeccionDeLectura.tsx',
+    'lib/datosAbiertos.ts',
+    'lib/fuentesEnPalabras.ts',
     'lib/masIndice.ts',
     'components/AparienciaPanel.tsx',
     'lib/miCuenta.ts',

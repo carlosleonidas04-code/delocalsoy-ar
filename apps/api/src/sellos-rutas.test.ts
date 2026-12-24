@@ -9,6 +9,8 @@ process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'clave-de-prueba-sellos-publicos';
 
+process.env.EVENTS_API_KEY = 'clave-de-prueba-events';
+
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 
@@ -48,7 +50,7 @@ const NODO_POR_TIPO: Record<string, string> = {
 async function postEvento(type: string) {
   const res = await fetch(base + '/api/events', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
     body: JSON.stringify({
       type,
       payload: { nodo_key: NODO_POR_TIPO[type], suite: 'ar4-sellos' },
@@ -190,7 +192,7 @@ describe.skipIf(!dbUp)('POST /api/events + GET /api/sellos — la compuerta de i
   it('la ingesta rechaza PII (400) ANTES de que exista el sello — la lectura queda limpia por construcción', async () => {
     const res = await fetch(base + '/api/events', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-api-key': 'clave-de-prueba-events' },
       body: JSON.stringify({
         type: 'test.sellos.ar4-pii',
         payload: { nota: 'escribime a juan.perez@ejemplo.com' },
