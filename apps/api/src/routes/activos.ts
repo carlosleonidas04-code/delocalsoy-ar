@@ -12,6 +12,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { yaCambio } from '../lib/decision.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello, la de seudónimo y los createHash sueltos pasan a nucleo/ (§3 de la
 // especificación). registrar() escribe la fila y el sello en la MISMA
@@ -361,6 +362,8 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       res.status(409).json({ success: false, error: `el activo ya está en estado '${parsed.estado}'` });
       return;
     }
+
+    if (yaCambio(res, parsed.desde, existente.estado)) return;
 
     // WP-1.2: cambio de estado y sello en la misma transacción
     // (nucleo.transicionar). La matriz replica la regla de HOY: cualquier

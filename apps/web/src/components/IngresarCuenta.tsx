@@ -17,7 +17,7 @@
  * (GET /api/nodos/:key/subnodos, mostrado POR NOMBRE, jamás por clave) y
  * consentimiento granular exigido ANTES de llamar a la API (ADR-027).
  */
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { crearSesion, SesionError, type SegundoPasoIngreso } from '../lib/sesion';
 import {
   AVISO_SUBNODOS,
@@ -56,6 +56,8 @@ export interface PropsIngresarCuenta {
   onCancelar: () => void;
   /** Para qué se pide ingresar, en palabras de vecino (opcional). */
   motivo?: string;
+  /** Se abrió al tocar algo que ya no está: el foco pasa al título. */
+  tomaElFoco?: boolean;
 }
 
 /** Lugar público del vocabulario (por nombre, jamás por clave — OP-R1). */
@@ -65,7 +67,7 @@ interface SubnodoOpcion {
   type: string;
 }
 
-export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCuenta) {
+export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false }: PropsIngresarCuenta) {
   const sesion = useMemo(
     () =>
       crearSesion({
@@ -88,6 +90,11 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
   const [subnodos, setSubnodos] = useState<SubnodoOpcion[] | null>(null);
   const [cargandoSubnodos, setCargandoSubnodos] = useState(false);
   const [subnodoTransito, setSubnodoTransito] = useState('');
+
+  const titulo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (tomaElFoco) titulo.current?.focus();
+  }, [tomaElFoco]);
 
   const cambiarModo = (m: ModoIngreso) => {
     setModo(m);
@@ -156,7 +163,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="ingreso-titulo">
-      <h3 id="ingreso-titulo">{TITULO_INGRESO[modo]}</h3>
+      <h3 id="ingreso-titulo" ref={titulo} tabIndex={-1}>{TITULO_INGRESO[modo]}</h3>
       {motivo && <p className="crear-cuenta-vecino__nota">{motivo}</p>}
       <div className="crear-cuenta-vecino__modos">
         <button type="button" aria-pressed={modo === 'entrar'} onClick={() => cambiarModo('entrar')}>

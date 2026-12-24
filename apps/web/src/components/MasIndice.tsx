@@ -6,11 +6,16 @@
  * Textos y orden: lib/masIndice.ts. Foco al llegar; objetivos de 44 px.
  */
 import { useState } from 'react';
+import { useSesion } from './artefactos/SesionProvider';
 import './MasIndice.css';
-import { ENTRADAS_MAS, MENSAJE_SECCION_NO_DISPONIBLE, NOTA_INDICE_MAS, TITULO_INDICE_MAS } from '../lib/masIndice';
+import { capacidadesA3 } from '../lib/artefactoA3';
+import { ENTRADA_GESTION, ENTRADAS_MAS, MENSAJE_SECCION_NO_DISPONIBLE, NOTA_INDICE_MAS, TITULO_INDICE_MAS } from '../lib/masIndice';
 
 export function MasIndice() {
   const [aviso, setAviso] = useState<string | null>(null);
+
+  const { estado } = useSesion();
+  const entradas = capacidadesA3(estado).puedeModerar ? [...ENTRADAS_MAS, ENTRADA_GESTION] : ENTRADAS_MAS;
 
   const ir = (destinoId: string) => {
     const el = document.getElementById(destinoId);
@@ -29,7 +34,7 @@ export function MasIndice() {
       <h2 id="mas-indice-titulo">{TITULO_INDICE_MAS}</h2>
       <p className="crear-cuenta-vecino__nota">{NOTA_INDICE_MAS}</p>
       <ul>
-        {ENTRADAS_MAS.map((e) => (
+        {entradas.map((e) => (
           <li key={e.titulo}>
             {'hash' in e ? (
               <a className="mas-indice__enlace" href={e.hash}>

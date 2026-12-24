@@ -24,6 +24,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'lugar',
       'datos',
       'sellos',
+      'gestion',
       'lab',
       'demo',
     ]);
@@ -73,6 +74,13 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(resolverRuta('#/datos/auditoria/x')).toBeNull();
     expect(destinoEnBarra('sellos')).toBe('mas');
     expect(tituloDeDestino('sellos')).toBe('Libro de sellos');
+  });
+
+  it('WP-2.12: «#/gestion» abre Gestión, dentro de Más', () => {
+    expect(resolverRuta('#/gestion')).toMatchObject({ ruta: { id: 'gestion', destino: 'gestion' } });
+    for (const h of ['#gestion', '#/gestion/', '#/Gestion']) expect(resolverRuta(h), h).toBeNull();
+    expect(destinoEnBarra('gestion')).toBe('mas');
+    expect(tituloDeDestino('gestion')).toBe('Gestión');
   });
 
   it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {

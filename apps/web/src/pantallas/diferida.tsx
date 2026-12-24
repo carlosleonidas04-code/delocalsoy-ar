@@ -23,10 +23,13 @@ export function reiniciarFallidas(): void {
 
 export type PantallaDiferida<P> = ComponentType<P> & { precargar: () => void };
 
+/** Lo que recibe la pantalla; nada, si no recibe nada. */
+type Props<C extends Componente> = Parameters<C> extends [] ? object : Parameters<C>[0];
+
 export function pantallaDiferida<C extends Componente>(
   cargar: () => Promise<{ default: C }>,
-): PantallaDiferida<Parameters<C>[0]> {
-  type P = Parameters<C>[0];
+): PantallaDiferida<Props<C>> {
+  type P = Props<C>;
   const reiniciar = () => {
     reinicios.delete(reiniciar);
     Actual = nueva();

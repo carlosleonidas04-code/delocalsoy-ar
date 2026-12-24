@@ -46,6 +46,7 @@ import evidenciasRouter from './routes/evidencias.js';
 import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesAutorizadasRouter from './routes/fuentesAutorizadas.js';
 import fuentesRouter from './routes/fuentes.js';
+import gestionRouter from './routes/gestion.js';
 import healthDetailedRouter from './routes/healthDetailed.js';
 import healthRouter from './routes/health.js';
 import hogaresRouter from './routes/hogares.js';
@@ -116,6 +117,13 @@ export const MODULOS: Modulo[] = [
     plano: 'cuenta',
     modulo: 'segundo-paso',
     nota: 'Código de una aplicación para entrar (TOTP, RFC 6238). Obligatorio para moderar y administrar: sin él, el pase sale de ciudadano. Cerrado sin SEGUNDO_PASO_KEY.',
+  },
+  {
+    prefijo: '/api/gestion',
+    router: gestionRouter,
+    plano: 'decision',
+    modulo: 'gestion',
+    nota: 'WP-2.12: lo que espera una decisión, del más antiguo al más nuevo, y los comercios publicados. Solo lectura, para moderador y admin; cada decisión sigue en la ruta de lo que se decide.',
   },
   {
     prefijo: '/api/me',

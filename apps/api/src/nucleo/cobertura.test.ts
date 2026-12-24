@@ -38,12 +38,12 @@ describe('regla 1 del WP-1.1, actualizada por el WP-1.2 y el WP-1.3 (lotes 1 a 5
   // 28 rutas. El lote 6 · Decisión y Señal migró fichasValoracion, portafolios,
   // pps, practicas y visibilizacion: 33 rutas. El lote 7 · Conocimiento migró
   // asistente, fuentesAutorizadas, indiceAcogida, lecturaFacil y respuestas:
-  // 38 rutas. segundoPaso nació con el núcleo. El resto de routes/
+  // 38 rutas. segundoPaso y gestion nacieron con el núcleo. El resto de routes/
   // sigue sin poder: cada migración nueva (WP-1.3) es un PR declarado que
   // suma su ruta a MIGRADAS. La guarda no se relaja: se vuelve más estricta
   // para las migradas (deben referenciar) y queda igual para el resto
   // (prohibido adoptar nucleo/ sin PR declarado).
-  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'apoyoLaboral.ts', 'asistente.ts', 'capacidades.ts', 'comercios.ts', 'comision.ts', 'comunicacion.ts', 'conexiones.ts', 'convenios.ts', 'cuidados.ts', 'curricular.ts', 'destrezas.ts', 'fichasValoracion.ts', 'fuentes.ts', 'fuentesAutorizadas.ts', 'hogares.ts', 'indiceAcogida.ts', 'lecturaFacil.ts', 'mediadores.ts', 'mercado.ts', 'oportunidades.ts', 'participacion.ts', 'patrimonio.ts', 'pedidos.ts', 'portafolios.ts', 'pps.ts', 'practicas.ts', 'productos.ts', 'reciprocidad.ts', 'referenciasExternas.ts', 'referentes.ts', 'respuestas.ts', 'salud.ts', 'segundoPaso.ts', 'tallerTransito.ts', 'visibilizacion.ts', 'voluntariado.ts'];
+  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'apoyoLaboral.ts', 'asistente.ts', 'capacidades.ts', 'comercios.ts', 'comision.ts', 'comunicacion.ts', 'conexiones.ts', 'convenios.ts', 'cuidados.ts', 'curricular.ts', 'destrezas.ts', 'fichasValoracion.ts', 'fuentes.ts', 'fuentesAutorizadas.ts', 'gestion.ts', 'hogares.ts', 'indiceAcogida.ts', 'lecturaFacil.ts', 'mediadores.ts', 'mercado.ts', 'oportunidades.ts', 'participacion.ts', 'patrimonio.ts', 'pedidos.ts', 'portafolios.ts', 'pps.ts', 'practicas.ts', 'productos.ts', 'reciprocidad.ts', 'referenciasExternas.ts', 'referentes.ts', 'respuestas.ts', 'salud.ts', 'segundoPaso.ts', 'tallerTransito.ts', 'visibilizacion.ts', 'voluntariado.ts'];
   it('routes/ referencia nucleo/ solo en las rutas migradas del WP-1.2/WP-1.3', () => {
     const routesDir = fileURLToPath(new URL('../routes/', import.meta.url));
     const archivos = readdirSync(routesDir).filter((f) => f.endsWith('.ts'));

@@ -1,0 +1,54 @@
+/* WP-2.12: la bandeja de gestión. Se descarga con ella; usa datos.css de base. */
+.gestion-filtros,
+.gestion-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.gestion-filtros { margin-top: 12px; }
+.gestion-botones { gap: 12px; margin-top: 12px; }
+.pantalla-datos #gestion-decidir { margin-top: 12px; }
+.gestion-filtros .datos-boton[aria-pressed='true'],
+.datos-boton.gestion-principal {
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: var(--color-bg-surface);
+}
+.gestion-fila {
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 0.9375rem/1.35 var(--font-sans);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.gestion-fila > * { display: block; }
+.gestion-fila strong { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.gestion-fila .gestion-recorte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantalla-datos .gestion-paso fieldset { margin: 12px 0 0; padding: 0; border: 0; }
+.gestion-paso legend { padding: 0; font-weight: 600; }
+.pantalla-datos .gestion-opcion {
+  min-height: var(--touch-target-min);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+.gestion-opcion input { width: 20px; height: 20px; margin: 0; flex: none; }
+.gestion-campo,
+.gestion-paso textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  font: 400 1rem/1.4 var(--font-sans);
+}
+.gestion-paso textarea { max-width: 100%; resize: vertical; }
+.gestion-falla { margin-top: 12px; padding-left: 12px; border-left: 3px solid var(--state-rechazado-fg); }
+.gestion-paso p:focus { outline: none; }

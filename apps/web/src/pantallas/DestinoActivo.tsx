@@ -11,6 +11,7 @@ import { defaultDataSource } from '../lib/territorioTypes';
 import type { TemaMode } from '../lib/tema';
 import {
   PantallaDatos,
+  PantallaGestion,
   PantallaInicio,
   PantallaMapa,
   PantallaMas,
@@ -65,14 +66,15 @@ export function DestinoActivo({
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
       {destino === 'datos' && <PantallaDatos departamento={elegido?.departamento ?? null} />}
       {destino === 'sellos' && <PantallaSellos departamento={elegido?.departamento ?? null} />}
+      {destino === 'gestion' && <PantallaGestion />}
       {destino === 'mas' && (
         <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} temaActivo={tema} onElegirTema={onElegirTema} />
       )}
     </LimitePantalla>
   );
-  // Un solo proveedor por encima de los tres destinos que usan la cuenta: la
+  // Un solo proveedor por encima de los destinos que usan la cuenta: la
   // sesión no se vuelve a pedir al pasar de uno a otro (hallazgo del 18-dic).
-  return destino === 'reportar' || destino === 'preguntar' || destino === 'mas' ? (
+  return ['reportar', 'preguntar', 'mas', 'gestion'].includes(destino) ? (
     <SesionProvider>{pantalla}</SesionProvider>
   ) : (
     pantalla

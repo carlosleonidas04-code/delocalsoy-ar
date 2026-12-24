@@ -15,17 +15,17 @@ export function useLectura<T>(
   clave: string | null,
 ): Lectura<T> & { reintentar: () => void } {
   const [intento, setIntento] = useState(0);
-  const [leida, setLeida] = useState<{ de: string; lectura: Lectura<T> } | null>(null);
+  const [leida, setLeida] = useState<{ de: string; intento: number; lectura: Lectura<T> } | null>(null);
 
   useEffect(() => {
     if (clave === null) return;
     let vivo = true;
     setLeida(null);
     leer(clave).then(
-      (datos) => vivo && setLeida({ de: clave, lectura: { estado: 'listo', datos, falla: null } }),
+      (datos) => vivo && setLeida({ de: clave, intento, lectura: { estado: 'listo', datos, falla: null } }),
       (error: unknown) => {
         const falla = error instanceof FallaLectura ? error : new FallaLectura('otra', '');
-        if (vivo) setLeida({ de: clave, lectura: { estado: 'falla', datos: null, falla } });
+        if (vivo) setLeida({ de: clave, intento, lectura: { estado: 'falla', datos: null, falla } });
       },
     );
     return () => {
@@ -34,7 +34,7 @@ export function useLectura<T>(
   }, [leer, clave, intento]);
 
   const reintentar = useCallback(() => setIntento((n) => n + 1), []);
-  // Lo leído de otro lugar no se muestra ni un instante con el nombre de este.
-  const lectura = leida !== null && leida.de === clave ? leida.lectura : CARGANDO;
+  // Lo leído de otro lugar, o antes de reintentar, no se muestra ni un instante como lo de ahora.
+  const lectura = leida !== null && leida.de === clave && leida.intento === intento ? leida.lectura : CARGANDO;
   return { ...lectura, reintentar };
 }
