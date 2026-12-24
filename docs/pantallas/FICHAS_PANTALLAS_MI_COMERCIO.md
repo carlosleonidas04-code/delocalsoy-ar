@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 0d2412b562e4380f031c5ea2a34bc89febfa6bd2)# Fichas de las pantallas de Mi comercio
+# Fichas de las pantallas de Mi comercio
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
