@@ -6,13 +6,14 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 
 ## En corto
 
-- Las 341 pantallas tienen paquete: 15 ya están programadas, 241 van en paquetes del tablero y 85 en 15 paquetes nuevos que propongo (§7).
+- Las 341 pantallas tienen paquete: 15 ya están programadas, 243 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 83 en 14 paquetes nuevos que propongo (§7).
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 1-feb-2027**: el resto de la Ola 2, las cuentas de la Ola 8 y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main). La Ola 3 empieza cuando la DH decida D-O3-1 a 3 (11-ene).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
 - **Después de abrir** (2-ago-2027): 5.6, 5.14, 5.15, 5.16, 5.18 y tres de los nuevos: Organizaciones, Dar y reusar, y Trabajo y estudio.
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
-- Dos cosas del orden que no estaban escritas: «Avisos para mí» (2.18) va antes del mercado, porque los pedidos mandan avisos; y los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
+- Las dos decisiones de la DH del 24-dic sobre el mercado, avisos al teléfono y preguntas a la vista, son los paquetes 5.19 y 5.20 del PR #1153: van para abrir. La parte de adentro de los avisos va con el 5.7.
+- Una cosa del orden que no estaba escrita: los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
 
 ## 1. Cómo se lee
 
@@ -64,7 +65,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 - «Gestión · Pendientes» · Cuenta y gestión · `ola2-gestion-lista`
 - «Gestión · Decidir con motivo público» · Cuenta y gestión · `ola2-gestion-decision`
 
-Comparar, la lista y el Libro de sellos se programaron con las fichas de `../rediseno/`. Las de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` son posteriores y valen donde difieren: el 2.20 propone un PR chico para ponerlas al día.
+Comparar, la lista y el Libro de sellos se programaron con las fichas de `../rediseno/`. Las de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` son posteriores y valen donde difieren: el 2.19 propone un PR chico para ponerlas al día.
 
 ## 3. Ahora, hasta el 31-ene-2027
 
@@ -111,23 +112,13 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 - «Ayuda» · Lo básico · `ola2-ayuda`
 - «Cómo se ve» · Lo básico · `ola2-accesibilidad`
 
-### 2.18 · Avisos para mí (propuesto)
-
-**Estado:** Propuesto, espera la firma de la DH. Necesita las rutas de los avisos de cada cuenta. Va antes del 5.11 y del 5.17, que mandan avisos.
-
-- «Avisos para mí» · Lo básico · `ola2-avisos`
-- «Qué avisos veo» · Lo básico · `ola2-avisoselegir`
-- **Por dibujar:**
-  - «Avisos para mí» y «Qué avisos veo» con los avisos al teléfono: el permiso, los pasos en iPhone y el permiso bloqueado (DH, 24-dic).
-  - El aviso de una pregunta contestada (DH, 24-dic).
-
-### 2.19 · Comprobar un registro (propuesto)
+### 2.18 · Comprobar un registro (propuesto)
 
 **Estado:** Propuesto, espera la firma de la DH. Va después del 2.11. Necesita las rutas para seguir algo por su código y buscar un sello por su huella. La parte del rol de auditoría espera que ese rol exista en el servidor.
 
 - «Comprobar un registro» · Roles · `rol-auditoria`
 
-### 2.20 · Poner al día lo ya programado con sus fichas nuevas (propuesto)
+### 2.19 · Poner al día lo ya programado con sus fichas nuevas (propuesto)
 
 **Estado:** Propuesto, espera la firma de la DH. Comparar, la lista y el Libro de sellos se programaron con `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §8.2, §8.4 y §11. Sus fichas de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` son del 23-dic y valen donde difieren. Un PR chico que compare y corrija lo que no coincida, sin pantallas nuevas.
 
@@ -182,9 +173,19 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 - «Mi cuenta para cobrar» · Mi comercio · `ola5-cuentacobro`
 - «Cerrar o pasar el comercio» · Mi comercio · `ola5-cerrar`
 - **Por dibujar:**
-  - Qué te falta para vender.
-  - Recibir un comercio.
-  - Mis datos de quien vende.
+  - «Qué te falta para vender».
+  - «Recibir un comercio».
+  - «Mis datos de quien vende».
+
+### 5.19 · Avisos: adentro y en el teléfono
+
+**Estado:** Propuesto en el PR #1153. Espera la firma de la DH y es para abrir. La parte de adentro se programa con el 5.7, que ya deja avisos, y le sirve también al 5.13. La del teléfono la eligió la DH el 24-dic para quien vende «y también para quien compra» (D-MA-38) y va antes de abrir.
+
+- «Avisos para mí» · Lo básico · `ola2-avisos`
+- «Qué avisos veo» · Lo básico · `ola2-avisoselegir`
+- **Por dibujar:**
+  - «Avisos para mí» y «Qué avisos veo» con los avisos al teléfono: el permiso, los pasos en iPhone y el permiso bloqueado.
+  - Pedir el permiso cuando sirve: al comercio cuando empieza a recibir pedidos, y a quien compra después de confirmar el suyo.
 
 ### 5.1 · Comercios en los 19 departamentos
 
@@ -194,7 +195,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 5.13 · Frenos contra el fraude
 
-**Estado:** Sigue. Va después de las partes A y B del 5.7. Las pantallas las nombra su especificación, que ya está escrita y espera la firma de la DH. «Avisar que algo está mal» y «Pedir otra revisión» sirven para todo lo publicado, no solo para el mercado: necesitan al menos dos personas que moderen en cada lugar (8.7).
+**Estado:** Sigue. Va después de las partes A y B del 5.7. Las pantallas las nombra su especificación, en el PR #1153, que espera la firma de la DH. «Avisar que algo está mal» y «Pedir otra revisión» sirven para todo lo publicado, no solo para el mercado: necesitan al menos dos personas que moderen en cada lugar (8.7).
 
 - «Frenar los pedidos de un lugar» · Roles · `rol-freno`
 - «Bloquear» · Mercado · `ola5-bloquear`
@@ -203,8 +204,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 - «Pedir otra revisión» · Lo básico · `ola2-otrarevision`
 - «Avisos y segundas revisiones» · Roles · `rol-denuncias`
 - **Por dibujar:**
-  - Mi comercio está frenado.
-  - Una pregunta contestada también se puede avisar (DH, 24-dic).
+  - «Mi comercio está frenado».
 
 ### 5.9 · Fotos
 
@@ -278,7 +278,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.7 · Portal: portada y tableros públicos (propuesto)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 3.2: la portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.21.
+**Estado:** Propuesto, espera la firma de la DH. Va después del 3.2: la portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
 
 - «Portal · portada» · Portal · `portal-inicio`
 - «Qué cubre y qué no» · Portal · `portal-cubre`
@@ -301,7 +301,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.9 · Referentes del lugar (propuesto)
 
-**Estado:** Propuesto, espera la firma de la DH. «Proponer y ratificar referentes» se aprobó con el módulo Social, que es el 5.6. Las propongo antes porque las necesitan Decidir juntos (4.7, para votar) y Organizaciones (5.20). Necesitan unir el padrón de referentes a una cuenta.
+**Estado:** Propuesto, espera la firma de la DH. «Proponer y ratificar referentes» se aprobó con el módulo Social, que es el 5.6. Las propongo antes porque las necesitan Decidir juntos (4.7, para votar) y Organizaciones (5.21). Necesitan unir el padrón de referentes a una cuenta.
 
 - «Proponer y ratificar referentes» · Roles · `rol-referentes`
 - «Lo que confirma un referente» · Roles · `rol-referente`
@@ -498,8 +498,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Una promoción» · Mi comercio · `ola5-promocion`
 - «Mi comercio · mensajes» · Mi comercio · `ola5-mensajes`
 - **Por dibujar:**
-  - Mis comercios.
-  - «Mi comercio · mensajes» pasa a «Preguntas», sin contestar y contestadas (DH, 24-dic).
+  - «Mis comercios».
 
 ### 5.10 · Portada, buscador, filtros y página propia
 
@@ -512,12 +511,10 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Un producto que hoy no hay» · Mercado · `ola5-agotado`
 - «La vidriera de un comercio» · Mercado · `ola5-comercio`
 - «Oficios y servicios» · Mercado · `ola5-oficios`
-- **Por dibujar:**
-  - Preguntas y respuestas a la vista en «Un producto» y en la vidriera (DH, 24-dic).
 
 ### 5.11 · Encargos y pago directo
 
-**Estado:** Sigue. Va después del 5.10 y del 2.18. Reparto propuesto.
+**Estado:** Sigue. Va después del 5.10 y de la parte de adentro del 5.19. Reparto propuesto.
 
 - «Mi lista» · Mercado · `ola5-lista`
 - «Un oficio» · Mercado · `ola5-oficio`
@@ -530,8 +527,8 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Dónde entrego» · Mi comercio · `ola5-zonas`
 - «Cómo me fue» · Mi comercio · `ola5-comomefue`
 - **Por dibujar:**
-  - Cambiar o cancelar un pedido aceptado (el comercio).
-  - Plata para devolver (los dos lados).
+  - «Cambiar o cancelar un pedido aceptado», del lado del comercio.
+  - «Plata para devolver», de los dos lados.
 
 ### 5.17 · Comercio abierto: horarios, entrega y cobro al entregar
 
@@ -549,8 +546,16 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «La vuelta de una compra» · Comercio abierto · `ola5-vuelta`
 - «Hoy no reparto» · Comercio abierto · `ola5-hoynoreparto`
 - «Falta algo al preparar» · Comercio abierto · `ola5-faltapreparar`
+
+### 5.20 · Preguntas a la vista
+
+**Estado:** Propuesto en el PR #1153. Espera la firma de la DH y es para abrir: la DH eligió el 24-dic «Sí, pregunta y respuesta a la vista» (D-MA-39). Reemplaza a «Dejarle un mensaje». Va después del 5.10.
+
+- **También toca:** «Un producto» (`ola5-producto`, del 5.10), «La vidriera de un comercio» (`ola5-comercio`, del 5.10), «Mi comercio · mensajes» (`ola5-mensajes`, del 5.8), «Avisos y segundas revisiones» (`rol-denuncias`, del 5.13).
 - **Por dibujar:**
-  - Pedir el permiso de avisar al teléfono cuando sirve: al comercio cuando empieza a recibir pedidos y a quien compra después de confirmar (DH, 24-dic).
+  - La pregunta y su respuesta en «Un producto» y en «La vidriera de un comercio».
+  - «Mi comercio · mensajes» pasa a «Preguntas», sin contestar y contestadas, y cambian las pestañas de Mi comercio.
+  - El aviso de una pregunta contestada, y que una pregunta también se pueda avisar.
 
 ### 5.3 · Vitrina por lugar
 
@@ -577,7 +582,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Lo que hace falta» · Mercado · `ola5-oportunidades`
 - «Lo que hace falta: una ficha» · Mercado · `ola5-falta`
 - **Por dibujar:**
-  - Quién del lugar puede ayudar.
+  - «Quién del lugar puede ayudar».
 
 **Ola 6, inteligencia**
 
@@ -603,7 +608,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 **Ola 2, lo que necesita lo anterior**
 
-### 2.21 · Buscar en toda la plataforma (propuesto)
+### 2.20 · Buscar en toda la plataforma (propuesto)
 
 **Estado:** Propuesto, espera la firma de la DH. Necesita una ruta que junte lugares, reportes, propuestas y mercado: va cuando existan las cuatro partes (3.3, 4.2 y 5.10).
 
@@ -613,7 +618,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaciones va primero porque las demás la usan.
 
-### 5.20 · Organizaciones (propuesto)
+### 5.21 · Organizaciones (propuesto)
 
 **Estado:** Propuesto, espera la firma de la DH. La ficha dice «al principio de la Ola 5». Ninguno de los paquetes para abrir las usa, así que las pongo primero entre los de después de abrir: las ferias, las compras, el voluntariado, los talleres y los apoyos las necesitan. Va después del 3.9.
 
@@ -639,11 +644,11 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - «Movimientos del stock» · Comercio abierto · `ola5-movimientos`
 - «Quien compra · no alcanza» · Comercio abierto · `ola5-noalcanza`
 - **Por dibujar:**
-  - Entrar al equipo, para encargado y mostrador.
+  - «Entrar al equipo», para encargado y mostrador.
 
 ### 5.14 · Pago integrado, avisos, envíos y turnos
 
-**Estado:** Después de abrir. Las clases no están en ningún paquete: las sumo acá con los turnos, porque las dos reservan un horario (propuesto). Los avisos al teléfono del mercado se adelantan para abrir, al 2.18 y al 5.17 (DH, 24-dic).
+**Estado:** Después de abrir. Las clases no están en ningún paquete: las sumo acá con los turnos, porque las dos reservan un horario (propuesto). Los avisos al teléfono del mercado se adelantan para abrir, en el 5.19 (DH, 24-dic).
 
 - «Pedir un turno» · Mercado · `ola5-turno`
 - «Turnos y horarios» · Mi comercio · `ola5-agenda`
@@ -652,7 +657,7 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 
 ### 5.15 · Compras entre varios y ferias
 
-**Estado:** Después de abrir. Va después del 5.20. Sumo, como propuesta, «Qué hay este mes», el sello de economía social y la compra por cantidad entre comercios, que no están en ningún paquete.
+**Estado:** Después de abrir. Va después del 5.21. Sumo, como propuesta, «Qué hay este mes», el sello de economía social y la compra por cantidad entre comercios, que no están en ningún paquete.
 
 - «Comprar entre varios» · Mercado · `ola5-compras`
 - «Una compra entre varios» · Mercado · `ola5-compra`
@@ -734,16 +739,16 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
   - «Lo que se cuidó» · Social · `soc-informe`
   - «Revisar cómo se mide» · Social · `soc-revision`
 
-### 5.19 · Dar y reusar (propuesto)
+### 5.22 · Dar y reusar (propuesto)
 
 **Estado:** Propuesto, espera la firma de la DH. Sin plata. No está en ningún paquete. Va después de abrir.
 
 - «Dar y reusar» · Economía del lugar · `ola5-dar`
 - «Una entrega» · Economía del lugar · `ola5-entrega`
 
-### 5.21 · Trabajo y estudio (propuesto)
+### 5.23 · Trabajo y estudio (propuesto)
 
-**Estado:** Propuesto, espera la firma de la DH. La ficha lo pone después de Organizaciones (5.20). Los cursos y las prácticas ya tienen sus datos en el servidor y pueden ir antes, si la DH quiere.
+**Estado:** Propuesto, espera la firma de la DH. La ficha lo pone después de Organizaciones (5.21). Los cursos y las prácticas ya tienen sus datos en el servidor y pueden ir antes, si la DH quiere.
 
 - «Trabajo y estudio» · Trabajo y estudio · `est-inicio`
 - «Cursos y recorridos» · Trabajo y estudio · `est-cursos`
@@ -764,20 +769,19 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | Paquete | Pantallas | Cuándo |
 |---|---|---|
 | 2.17 · Lo básico: bienvenida, ayuda y cómo se ve | 3 | Desde el 1-feb |
-| 2.18 · Avisos para mí | 2 | Desde el 1-feb |
-| 2.19 · Comprobar un registro | 1 | Desde el 1-feb |
-| 2.20 · Poner al día lo ya programado con sus fichas nuevas | 0 | Desde el 1-feb |
+| 2.18 · Comprobar un registro | 1 | Desde el 1-feb |
+| 2.19 · Poner al día lo ya programado con sus fichas nuevas | 0 | Desde el 1-feb |
 | 3.7 · Portal: portada y tableros públicos | 11 | 22-mar a 16-may |
 | 3.8 · Un lugar público y sumar uno que falta | 2 | 22-mar a 16-may |
 | 3.9 · Referentes del lugar | 2 | 22-mar a 16-may |
 | 4.5 · Los otros temas, un PR por tema | 25 | 22-mar a 16-may |
 | 4.6 · El lugar en la planificación: localidad, barrio, cuadra y corredor | 7 | 22-mar a 16-may |
 | 4.7 · Decidir juntos | 7 | 22-mar a 16-may |
-| 2.21 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
+| 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
-| 5.20 · Organizaciones | 5 | Después de abrir |
-| 5.19 · Dar y reusar | 2 | Después de abrir |
-| 5.21 · Trabajo y estudio | 11 | Después de abrir |
+| 5.21 · Organizaciones | 5 | Después de abrir |
+| 5.22 · Dar y reusar | 2 | Después de abrir |
+| 5.23 · Trabajo y estudio | 11 | Después de abrir |
 
 Además propongo, dentro de paquetes del tablero: «Herramientas por rol» en el 2.15; el segundo paso y recuperar una cuenta en el 8.1; los incidentes en el 7.6; las clases en el 5.14; «Qué hay este mes», el sello y la compra entre comercios en el 5.15; Plaza por sector con los espacios verdes del 4.4, y el reparto de las pantallas dentro del 4.1 a 4.3, del 5.8, 5.10, 5.11 y 5.12, y en partes del 5.6 y el 5.16.
 
@@ -788,21 +792,20 @@ Pedido el 24-dic-2026, después de este orden. Cuando estén dibujadas y aprobad
 | Qué | Paquete | Para abrir |
 |---|---|---|
 | Sumar «Compras», con las condiciones para abrir a la vista | 2.14 | Sí |
-| «Avisos para mí» y «Qué avisos veo» con los avisos al teléfono: el permiso, los pasos en iPhone y el permiso bloqueado (DH, 24-dic) | 2.18 | Sí |
-| El aviso de una pregunta contestada (DH, 24-dic) | 2.18 | Sí |
-| Qué te falta para vender | 5.7 | Sí |
-| Recibir un comercio | 5.7 | Sí |
-| Mis datos de quien vende | 5.7 | Sí |
-| Mi comercio está frenado | 5.13 | Sí |
-| Una pregunta contestada también se puede avisar (DH, 24-dic) | 5.13 | Sí |
-| Mis comercios | 5.8 | Sí |
-| «Mi comercio · mensajes» pasa a «Preguntas», sin contestar y contestadas (DH, 24-dic) | 5.8 | Sí |
-| Preguntas y respuestas a la vista en «Un producto» y en la vidriera (DH, 24-dic) | 5.10 | Sí |
-| Cambiar o cancelar un pedido aceptado (el comercio) | 5.11 | Sí |
-| Plata para devolver (los dos lados) | 5.11 | Sí |
-| Pedir el permiso de avisar al teléfono cuando sirve: al comercio cuando empieza a recibir pedidos y a quien compra después de confirmar (DH, 24-dic) | 5.17 | Sí |
-| Quién del lugar puede ayudar | 5.4 | Sí |
-| Entrar al equipo, para encargado y mostrador | 5.18 | No |
+| «Qué te falta para vender» | 5.7 | Sí |
+| «Recibir un comercio» | 5.7 | Sí |
+| «Mis datos de quien vende» | 5.7 | Sí |
+| «Avisos para mí» y «Qué avisos veo» con los avisos al teléfono: el permiso, los pasos en iPhone y el permiso bloqueado | 5.19 | Sí |
+| Pedir el permiso cuando sirve: al comercio cuando empieza a recibir pedidos, y a quien compra después de confirmar el suyo | 5.19 | Sí |
+| «Mi comercio está frenado» | 5.13 | Sí |
+| «Mis comercios» | 5.8 | Sí |
+| «Cambiar o cancelar un pedido aceptado», del lado del comercio | 5.11 | Sí |
+| «Plata para devolver», de los dos lados | 5.11 | Sí |
+| La pregunta y su respuesta en «Un producto» y en «La vidriera de un comercio» | 5.20 | Sí |
+| «Mi comercio · mensajes» pasa a «Preguntas», sin contestar y contestadas, y cambian las pestañas de Mi comercio | 5.20 | Sí |
+| El aviso de una pregunta contestada, y que una pregunta también se pueda avisar | 5.20 | Sí |
+| «Quién del lugar puede ayudar» | 5.4 | Sí |
+| «Entrar al equipo», para encargado y mostrador | 5.18 | No |
 | Murales y arte del lugar: las fichas, después del visto de la DH | 3.10 | No |
 
 Lo del comercio sale de un repaso de las fichas contra las reglas D-MA-1 a 37, del 24-dic. Las reglas nuevas que traen esos dibujos van marcadas como propuestas hasta que la DH las firme.
@@ -824,4 +827,4 @@ Reglas:
 
 ## 10. Comprobación
 
-Un programa cruzó las 341 pantallas del lienzo (versión 1798141455-97dc) con las 317 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero: 241. En paquetes propuestos: 85. Hay 4 paquetes en partes y 11 pantallas que otro paquete también toca.
+Un programa cruzó las 341 pantallas del lienzo (versión 1798141455-97dc) con las 317 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 243. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
