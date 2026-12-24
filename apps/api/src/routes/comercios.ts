@@ -14,6 +14,7 @@ import {
   ComercioReclamoTitularSchema,
   ComercioTitularidadDesistimientoSchema,
   ComercioTitularidadRechazoSchema,
+  ComercioTitularidadVerificacionSchema,
   RelayMensajeSchema,
   TAXONOMIA_CANONICA_DELOCALSOY,
   TAXONOMIA_DIRECTORIO_CANONICA,
@@ -22,6 +23,7 @@ import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { yaCambio } from '../lib/decision.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
 // alta, hash de relay, hash del identificador de titularidad) pasan a
@@ -664,7 +666,7 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
           // SIN identificador_hash y SIN reclamado_por_hash (DH §7.2, H1).
           return [{ type: s.type, metodo: p.metodo, occurred_at }];
         case 'comercio.titularidad_verificada':
-          return [{ type: s.type, metodo: p.metodo, verificado_por_hash: p.verificado_por_hash, occurred_at }];
+          return [{ type: s.type, metodo: p.metodo, ...(typeof p.motivo === 'string' ? { motivo: p.motivo } : {}), verificado_por_hash: p.verificado_por_hash, occurred_at }];
         case 'comercio.titularidad_rechazada':
           return [{ type: s.type, metodo: p.metodo, motivo: p.motivo, rechazado_por_hash: p.rechazado_por_hash, occurred_at }];
         case 'comercio.titularidad_desistida':
@@ -723,6 +725,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       res.status(409).json({ success: false, error: "el comercio ya está en estado '" + parsed.estado + "'" });
       return;
     }
+    if (yaCambio(res, parsed.desde, activo.estado)) return;
     if (!(COMERCIO_TRANSICIONES[activo.estado] ?? []).includes(parsed.estado)) {
       res.status(400).json({ success: false, error: 'transición inválida (matriz COMERCIO_TRANSICIONES, #243)' });
       return;
@@ -863,6 +866,20 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
         res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
         return;
       }
+      // Con motivo público si viene de la bandeja (WP-2.12); sin cuerpo, como siempre.
+      const verificar = cuerpo.accion === undefined ? null : ComercioTitularidadVerificacionSchema.safeParse(req.body);
+      if (verificar !== null && !verificar.success) {
+        res.status(400).json({ success: false, error: 'datos inválidos', details: verificar.error.issues });
+        return;
+      }
+      const motivo = verificar?.data.motivo;
+      const piiMotivo = motivo === undefined ? null : detectaPII(motivo);
+      if (piiMotivo) {
+        res.status(400).json({
+          error: 'payload rechazado: contiene datos personales identificables (' + piiMotivo + ') — ADR-020 cond. 1, Ley 25.326',
+        });
+        return;
+      }
       const verificadoAt = new Date().toISOString().slice(0, 10);
       const titularidadNueva = { ...titularidad, estado: 'verificada', verificado_at: verificadoAt };
       const rVerificacion = await registrar({
@@ -876,6 +893,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
           payload: {
             comercio_id: id,
             metodo: titularidad.metodo ?? null,
+            motivo: motivo ?? null,
             verificado_por_hash: seudonimo(usuario.id),
           },
         }),

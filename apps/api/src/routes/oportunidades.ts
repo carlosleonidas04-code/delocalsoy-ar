@@ -14,6 +14,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
 // createHash sueltos pasan a nucleo/ (§3 de la especificación).
@@ -710,6 +711,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       res.status(409).json({ success: false, error: "la oportunidad ya está en estado '" + parsed.estado + "'" });
       return;
     }
+    if (yaCambio(res, parsed.desde, existente.estado)) return;
     const permitidas = TRANSICIONES[existente.estado] ?? [];
     if (!permitidas.includes(parsed.estado)) {
       res.status(400).json({
@@ -745,7 +747,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     const r = await registrar({
       escribir: async (tx) => {
         const actualizada = (await tx.oportunidades.update({
-          where: { id },
+          where: { id, estado: existente.estado },
           data: { estado: parsed.estado },
         })) as OportunidadRow;
         return actualizada;
@@ -774,6 +776,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     res.json({ success: true, data: actualizada });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    if (perdioLaCarrera(res, err)) return;
     console.error('[oportunidades] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
   }

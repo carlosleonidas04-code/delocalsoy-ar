@@ -4,6 +4,7 @@ import { prisma } from '@delocalsoy/db';
 import { ProductoAltaSchema, ProductoEdicionSchema, ProductoEstadoCambioSchema, ProductoFiltroSchema, TAXONOMIA_CANONICA_DELOCALSOY, TAXONOMIA_DIRECTORIO_CANONICA } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
 // createHash sueltos pasan a nucleo/ (§3 de la especificación).
@@ -196,6 +197,8 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
       return;
     }
 
+    if (yaCambio(res, parsed.desde, producto.estado)) return;
+
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
     // WP-1.3: transición y sello 'producto.estado_cambiado' en la misma
     // transacción (nucleo.registrar): sin sello no hay transición
@@ -205,7 +208,7 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
     const r = await registrar({
       escribir: async (tx) => {
         const actualizado = await tx.productos.update({
-          where: { id: productoId },
+          where: { id: productoId, estado: producto.estado },
           data: { estado: parsed.estado },
         });
         return actualizado;
@@ -238,6 +241,7 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
 
     res.json({ success: true, data: actualizado });
   } catch (err) {
+    if (perdioLaCarrera(res, err)) return;
     console.error('[productos] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
   }

@@ -23,6 +23,11 @@ describe('índice de Más', () => {
       'Cuidados', 'Mi cuenta', 'Herramientas por rol', 'Relevamiento', 'Apariencia',
     ]);
   });
+  it('Gestión no está en la lista que ven todos (WP-2.12)', () => {
+    expect(M.ENTRADAS_MAS).not.toContain(M.ENTRADA_GESTION);
+    expect(JSON.stringify(M.ENTRADAS_MAS)).not.toContain('gestion"');
+    expect(M.ENTRADA_GESTION).toMatchObject({ hash: '#/gestion', titulo: 'Gestión' });
+  });
   it('los títulos no se repiten (sin ranking ni duplicados)', () => {
     const t = M.ENTRADAS_MAS.map((e) => e.titulo);
     expect(new Set(t).size).toBe(t.length);

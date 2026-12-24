@@ -122,6 +122,8 @@ export const COMERCIO_TRANSICIONES: Record<string, string[]> = {
 };
 
 export const ComercioEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: z.enum(['propuesto', 'aprobado', 'rechazado', 'archivado']),
   justificacion: z.string().min(10, 'ADR-038: justificacion publica obligatoria'), // anti-PII en la ruta
 });
@@ -180,6 +182,12 @@ export const ComercioTitularidadRechazoSchema = z.object({
 }).strict();
 export type ComercioTitularidadRechazo = z.infer<typeof ComercioTitularidadRechazoSchema>;
 
+/** Verificar con motivo público (WP-2.12). Sin cuerpo también verifica, como antes. */
+export const ComercioTitularidadVerificacionSchema = z.object({
+  accion: z.literal('verificar'),
+  motivo: z.string().trim().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)').max(500),
+}).strict();
+
 // MK-2: titularidad pública (sin hash del reclamante, DH §7.2)
 export const ComercioTitularidadPublicaSchema = z.object({
   estado: ComercioTitularidadSchema.shape.estado,
@@ -216,6 +224,7 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('comercio.titularidad_verificada'),
     metodo: z.string(),
+    motivo: z.string().optional(), // desde el WP-2.12
     verificado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),

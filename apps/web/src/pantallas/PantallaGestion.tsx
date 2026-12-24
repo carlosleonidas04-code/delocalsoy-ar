@@ -1,0 +1,368 @@
+/**
+ * Gestión (WP-2.12): lo que espera una decisión, del más antiguo al más nuevo,
+ * y decidirlo con un motivo público sin salir de la página. Solo para quienes
+ * moderan: el permiso lo controla el servidor en cada pedido.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSesion } from '../components/artefactos/SesionProvider';
+import { Paginador } from '../components/datos/Paginador';
+import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
+import { TituloDePantalla } from '../components/datos/TituloDePantalla';
+import '../components/datos/datos.css';
+import { Esperando } from '../components/Esperando';
+import { FallaEnPalabras } from '../components/FallaEnPalabras';
+import { FormularioDecision } from '../components/gestion/FormularioDecision';
+import '../components/gestion/gestion.css';
+import { IngresarCuenta } from '../components/IngresarCuenta';
+import { useLectura } from '../hooks/useLectura';
+import { capacidadesA3 } from '../lib/artefactoA3';
+import {
+  DE_COMERCIO_NUEVO,
+  FILTROS,
+  TIPOS,
+  caminoDeGestion,
+  cuandoEntro,
+  estadoEnPalabras,
+  guardarDecision,
+  leerGestion,
+  lugarDelPendiente,
+  nombreDelTipo,
+  opcionesDe,
+  type ClaveFiltro,
+  type Pendiente,
+} from '../lib/gestion';
+
+const leer = (camino: string) => leerGestion(camino);
+const AVISO = 'Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.';
+const AVISO_POR_CODIGO = 'Lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.';
+
+function Estado({ p }: { p: Pendiente }) {
+  const { glifo, texto } = estadoEnPalabras(p.tipo, p.estado);
+  return (
+    <>
+      {glifo !== null && <span aria-hidden="true">{glifo} · </span>}
+      {texto}
+    </>
+  );
+}
+
+function Fila({ p, alAbrir }: { p: Pendiente; alAbrir: () => void }) {
+  const publicado = p.tipo === 'comercio' && p.estado === 'aprobado';
+  const donde = p.comercio ?? lugarDelPendiente(p);
+  return (
+    <button type="button" className="gestion-fila" onClick={alAbrir}>
+      <span className="datos-nota">
+        {nombreDelTipo(p)}
+        {!publicado && ` · ${cuandoEntro(p)}`}
+      </span>
+      <strong>{p.titulo}</strong>
+      {p.tipo === 'reporte' && p.texto !== null && <span className="gestion-recorte">{p.texto}</span>}
+      <span>
+        {donde !== null && `${donde} · `}
+        <Estado p={p} />
+      </span>
+      {p.demostracion && <span className="datos-nota">Dato de demostración</span>}
+    </button>
+  );
+}
+
+function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGuardar: () => void; alVolver: () => void; alActualizar: () => void }) {
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const [guardado, setGuardado] = useState(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    titulo.current?.focus({ preventScroll: true });
+  }, []);
+  const donde = p.comercio ?? lugarDelPendiente(p);
+  return (
+    <section className="datos-seccion" aria-labelledby="gestion-decidir">
+      <button type="button" className="datos-boton" onClick={alVolver}>
+        Volver a la lista
+      </button>
+      <h2 id="gestion-decidir" ref={titulo} tabIndex={-1}>
+        Decidir
+      </h2>
+      <p className="datos-nota">
+        {nombreDelTipo(p)}
+        {donde !== null && ` · ${donde}`}
+      </p>
+      <h3>{p.titulo}</h3>
+      {p.texto !== null && p.texto !== '' && <p>«{p.texto}»</p>}
+      {p.demostracion && <p className="datos-nota">Dato de demostración</p>}
+      {!guardado && (
+        <p>
+          Estado ahora:{' '}
+          <strong>
+            <Estado p={p} />
+          </strong>
+        </p>
+      )}
+      <FormularioDecision
+        que={TIPOS[p.tipo].conArticulo}
+        opciones={opcionesDe(p)}
+        aviso={AVISO}
+        guardar={(elegida, motivo) => guardarDecision(elegida, p.id, motivo, p.estado)}
+        alGuardar={() => {
+          setGuardado(true);
+          alGuardar();
+        }}
+        despues="Volver a la lista"
+        alTerminar={alVolver}
+        alActualizar={alActualizar}
+        alCancelar={alVolver}
+      />
+    </section>
+  );
+}
+
+function ComercioPorCodigo({ alGuardar }: { alGuardar: () => void }) {
+  const [codigo, setCodigo] = useState('');
+  const [vuelta, setVuelta] = useState(0);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const deNuevo = () => {
+    setCodigo('');
+    setVuelta(vuelta + 1);
+    titulo.current?.focus();
+  };
+  return (
+    <section className="datos-seccion" aria-labelledby="gestion-por-codigo">
+      <h2 id="gestion-por-codigo" ref={titulo} tabIndex={-1}>
+        Un comercio por código
+      </h2>
+      <p>Si tenés el código de un comercio, podés ir directo y decidir acá.</p>
+      <FormularioDecision
+        key={vuelta}
+        que={TIPOS.comercio.conArticulo}
+        opciones={DE_COMERCIO_NUEVO}
+        aviso={AVISO_POR_CODIGO}
+        antes={
+          <>
+            <label htmlFor="gestion-codigo">Código del comercio</label>
+            <input
+              id="gestion-codigo"
+              className="gestion-campo"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+            />
+          </>
+        }
+        faltaAntes={() => (codigo.trim() === '' ? 'Escribí el código del comercio.' : null)}
+        guardar={(elegida, motivo) => guardarDecision(elegida, codigo.trim(), motivo, null)}
+        alGuardar={alGuardar}
+        despues="Decidir otro"
+        alTerminar={deNuevo}
+        alActualizar={deNuevo}
+      />
+    </section>
+  );
+}
+
+function Bandeja({ alIngresar }: { alIngresar: () => void }) {
+  const [filtro, setFiltro] = useState<ClaveFiltro>('todo');
+  const [pagina, setPagina] = useState(1);
+  const [escrito, setEscrito] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [abierto, setAbierto] = useState<{ p: Pendiente; lugar: number } | null>(null);
+  // Al volver, el foco va a la fila que quedó en ese lugar: la siguiente, si se decidió.
+  const [volverA, setVolverA] = useState<number | null>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  const lectura = useLectura(leer, caminoDeGestion(filtro, pagina, nombre));
+  const { estado, datos, falla, reintentar } = lectura;
+
+  useEffect(() => {
+    if (escrito === nombre) return;
+    const espera = window.setTimeout(() => {
+      setNombre(escrito);
+      setPagina(1);
+    }, 400);
+    return () => window.clearTimeout(espera);
+  }, [escrito, nombre]);
+
+  // Se decidió lo último de la última página: se muestra la anterior.
+  useEffect(() => {
+    if (datos !== null && datos.data.length === 0 && pagina > 1) setPagina(pagina - 1);
+  }, [datos, pagina]);
+
+  useEffect(() => {
+    if (abierto !== null || volverA === null || estado === 'cargando') return;
+    if (datos !== null && datos.data.length === 0 && pagina > 1) return;
+    const filas = lista.current?.querySelectorAll('button') ?? [];
+    const destino = filas[Math.min(volverA, filas.length - 1)] ?? document.getElementById('gestion-lista');
+    (destino as HTMLElement | null)?.focus();
+    setVolverA(null);
+  }, [abierto, volverA, estado, datos, pagina]);
+
+  const cerrar = () => {
+    setVolverA(abierto?.lugar ?? null);
+    setAbierto(null);
+  };
+
+  if (abierto !== null) {
+    return (
+      <Decidir
+        key={abierto.p.tipo + abierto.p.id}
+        p={abierto.p}
+        alGuardar={reintentar}
+        alVolver={cerrar}
+        alActualizar={() => {
+          reintentar();
+          cerrar();
+        }}
+      />
+    );
+  }
+
+  if (falla?.causa === 'sesionVencida') {
+    return (
+      <IngresarCuenta
+        motivo="Tu sesión se venció. Ingresá de nuevo para seguir."
+        onListo={() => {
+          reintentar();
+          alIngresar();
+        }}
+        onCancelar={() => {
+          window.location.hash = '#mas';
+        }}
+      />
+    );
+  }
+
+  const deComercios = filtro === 'comercios';
+  return (
+    <>
+      <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
+        {FILTROS.map((f) => (
+          <button
+            key={f.clave}
+            type="button"
+            className="datos-boton"
+            aria-pressed={filtro === f.clave}
+            onClick={() => {
+              setFiltro(f.clave);
+              setPagina(1);
+            }}
+          >
+            {f.texto}
+          </button>
+        ))}
+      </div>
+      <SeccionDeLectura
+        id="gestion-lista"
+        titulo={deComercios ? 'Comercios publicados · en orden alfabético' : 'Pendientes · del más antiguo al más nuevo'}
+        lectura={lectura}
+        espera={deComercios ? 'Cargando los comercios…' : 'Cargando los pendientes…'}
+        vacio={
+          !deComercios
+            ? filtro === 'todo'
+              ? 'No hay pendientes. Todo lo que llegó ya tiene decisión.'
+              : 'No hay pendientes de este tipo.'
+            : nombre.trim() === ''
+              ? 'Todavía no hay comercios publicados.'
+              : 'No hay comercios publicados con ese nombre.'
+        }
+        estaVacia={({ data }) => data.length === 0}
+        antes={
+          deComercios && (
+            <>
+              <label htmlFor="gestion-nombre">Buscá un comercio por nombre</label>
+              <input
+                id="gestion-nombre"
+                type="search"
+                className="gestion-campo"
+                maxLength={80}
+                value={escrito}
+                onChange={(e) => setEscrito(e.target.value)}
+              />
+            </>
+          )
+        }
+        lleno={({ data, total, por_pagina }, encabezado) => (
+          <>
+            <ul ref={lista}>
+              {data.map((p, lugar) => (
+                <li key={p.tipo + p.id}>
+                  <Fila p={p} alAbrir={() => setAbierto({ p, lugar })} />
+                </li>
+              ))}
+            </ul>
+            <Paginador
+              titulo={deComercios ? 'Comercios publicados' : 'Pendientes'}
+              pagina={pagina}
+              porPagina={por_pagina}
+              total={total}
+              onPasar={(nueva) => {
+                encabezado.current?.focus();
+                setPagina(nueva);
+              }}
+            />
+          </>
+        )}
+      />
+      <ComercioPorCodigo alGuardar={reintentar} />
+    </>
+  );
+}
+
+export default function PantallaGestion() {
+  const { estado, refrescar } = useSesion();
+  const [revision, setRevision] = useState<'pendiente' | 'lista' | 'falla'>('pendiente');
+  const [ingresando, setIngresando] = useState(false);
+
+  // Se puede llegar directo por la dirección: hay que preguntar quién es.
+  const revisar = useCallback(() => {
+    setRevision('pendiente');
+    refrescar().then(
+      () => setRevision('lista'),
+      () => setRevision('falla'),
+    );
+  }, [refrescar]);
+  useEffect(revisar, [revisar]);
+
+  const modera = capacidadesA3(estado).puedeModerar;
+  const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
+  return (
+    <div className="card pantalla-datos">
+      <TituloDePantalla>Gestión</TituloDePantalla>
+      {modera ? (
+        <Bandeja
+          alIngresar={() => {
+            alTitulo();
+            void refrescar().catch(() => undefined);
+          }}
+        />
+      ) : revision === 'pendiente' ? (
+        <Esperando texto="Cargando los pendientes…" onReintentar={revisar} />
+      ) : revision === 'falla' ? (
+        <FallaEnPalabras causa="sinConexion" onReintentar={revisar} />
+      ) : (
+        <>
+          <p>Esta parte es solo para quienes moderan.</p>
+          {ingresando ? (
+            <IngresarCuenta
+              onListo={() => {
+                alTitulo();
+                setIngresando(false);
+                revisar();
+              }}
+              onCancelar={() => setIngresando(false)}
+            />
+          ) : (
+            <div className="gestion-botones">
+              {estado.tipo === 'sin_sesion' && (
+                <button type="button" className="datos-boton" onClick={() => setIngresando(true)}>
+                  Ingresar
+                </button>
+              )}
+              <a className="datos-enlace" href="#mas">
+                Volver a Más
+              </a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

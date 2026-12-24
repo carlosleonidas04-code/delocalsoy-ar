@@ -30,6 +30,7 @@ export type RutaId =
   | 'lugar'
   | 'datos'
   | 'sellos'
+  | 'gestion'
   | 'lab'
   | 'demo';
 
@@ -68,6 +69,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
+  { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
   { id: 'lab', patron: /^#lab$/, destino: 'lab' },
   { id: 'demo', patron: /^#demo$/, destino: null },
 ] as const;

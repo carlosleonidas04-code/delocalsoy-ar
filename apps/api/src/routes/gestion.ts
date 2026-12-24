@@ -1,0 +1,139 @@
+import { Router, type Request, type Response } from 'express';
+import { prisma, Prisma } from '@delocalsoy/db';
+import { GestionComerciosQuerySchema, GestionPendientesQuerySchema, PENDIENTE_TIPOS } from '@delocalsoy/contracts';
+
+import { requireJwt, requireRole } from '../lib/auth.js';
+import { seudonimo } from '../nucleo/index.js';
+
+/**
+ * Bandeja de gestión (WP-2.12): lo que espera una decisión, junto y del más
+ * antiguo al más nuevo, sin urgencias ni puntajes. Solo lectura: cada decisión
+ * sigue en la ruta de lo que se decide, con su motivo y su sello.
+ *
+ * No devuelve hashes ni alias de personas. Lo de visibilidad 'restricted' no
+ * entra (ADR-036). Nadie ve su propio pedido de sello: no lo puede decidir.
+ */
+const router: Router = Router();
+const POR_PAGINA = 10;
+
+// Lo que espera decisión, por tipo. Todas las partes tienen las mismas columnas.
+const pendientes = (quienDecide: string) => Prisma.sql`
+  SELECT 'reporte' AS tipo, r.id, COALESCE(c.label, 'Reporte') AS titulo, r.descripcion AS texto, r.estado,
+         n.key AS nodo_key, r.subnodo_key, r.created_at AS entro, r.is_synthetic AS demostracion,
+         NULL::text AS comercio, NULL::boolean AS evidencia_revisada
+    FROM reportes r
+    JOIN nodos n ON n.id = r.nodo_id
+    LEFT JOIN categorias c ON c.nodo_id = r.nodo_id AND c.code = r.categoria
+   WHERE r.estado IN ('received', 'evaluating', 'in_progress')
+  UNION ALL
+  SELECT CASE WHEN cf.activo_id IS NULL THEN 'recurso' ELSE 'comercio' END, a.id, a.titulo, a.descripcion, a.estado,
+         a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL
+    FROM activos a
+    LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
+   WHERE a.estado = 'propuesto' AND a.visibilidad <> 'restricted'
+  UNION ALL
+  SELECT 'titularidad', a.id, a.titulo, a.descripcion, 'reclamada',
+         a.nodo_key, a.subnodo_key,
+         COALESCE((SELECT max(e.occurred_at) FROM events_raw e
+                    WHERE e.type = 'comercio.titularidad_reclamada' AND e.payload ->> 'comercio_id' = a.id), cf.updated_at),
+         a.is_synthetic, NULL, NULL
+    FROM comercio_ficha cf
+    JOIN activos a ON a.id = cf.activo_id
+   WHERE cf.titularidad ->> 'estado' = 'reclamada' AND a.visibilidad <> 'restricted'
+  UNION ALL
+  SELECT 'oferta', p.id, p.nombre, NULL, p.estado,
+         a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL
+    FROM productos p
+    JOIN activos a ON a.id = p.activo_id
+   WHERE p.estado = 'propuesto' AND a.visibilidad <> 'restricted'
+  UNION ALL
+  SELECT 'oportunidad', o.id, o.titulo, o.descripcion, o.estado,
+         o.nodo_key, o.subnodo_key, o.created_at, false, NULL,
+         COALESCE(o.evidencia ->> 'validationStatus', '') IN ('corroborated', 'reviewed')
+    FROM oportunidades o
+   WHERE o.estado IN ('detected', 'under_review')
+  UNION ALL
+  SELECT 'ficha', f.id, COALESCE(ft.titulo, 'Espacio público'), f.respuestas -> 'usos_vitalidad' ->> 'observaciones', f.estado,
+         f.nodo_key, NULL, f.created_at, COALESCE(ft.is_synthetic, false), NULL, NULL
+    FROM fichas_valoracion f
+    LEFT JOIN features ft ON ft.id = f.feature_id
+   WHERE f.estado = 'testimonio'
+  UNION ALL
+  SELECT 'sello', s.id, s.organizacion_nombre, s.descripcion, s.estado,
+         s.nodo_key, s.subnodo_key, s.created_at, false, NULL, NULL
+    FROM sellos_ess s
+   WHERE s.estado = 'solicitado' AND s.solicitante_hash <> ${quienDecide}`;
+
+// GET /api/gestion/pendientes?tipo=comercio,titularidad&pagina=1
+router.get('/pendientes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  const consulta = GestionPendientesQuerySchema.safeParse(req.query);
+  if (!consulta.success) {
+    res.status(400).json({ success: false, error: 'consulta inválida', details: consulta.error.issues });
+    return;
+  }
+  const { pagina, tipo = [...PENDIENTE_TIPOS] } = consulta.data;
+  const todos = pendientes(seudonimo((res.locals.usuario as { id: string }).id));
+  const elegidos = Prisma.sql`FROM (${todos}) t WHERE t.tipo IN (${Prisma.join(tipo)})`;
+  try {
+    const [data, [cuenta]] = (await Promise.all([
+      prisma.$queryRaw`
+        SELECT t.*, s.label AS lugar
+          FROM (SELECT * ${elegidos} ORDER BY t.entro, t.id LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}) t
+          LEFT JOIN subnodos s ON s.key = t.subnodo_key
+         ORDER BY t.entro, t.id`,
+      prisma.$queryRaw`SELECT count(*)::int AS total ${elegidos}`,
+    ])) as [unknown[], [{ total: number }]];
+    res.json({ success: true, data, total: cuenta.total, pagina, por_pagina: POR_PAGINA });
+  } catch (err) {
+    console.error('[gestion] pendientes:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener los pendientes' });
+  }
+});
+
+// GET /api/gestion/comercios?q=&pagina=1: los publicados, por orden alfabético,
+// para poder retirar uno. El directorio público corta en los 100 más nuevos.
+router.get('/comercios', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  const consulta = GestionComerciosQuerySchema.safeParse(req.query);
+  if (!consulta.success) {
+    res.status(400).json({ success: false, error: 'consulta inválida', details: consulta.error.issues });
+    return;
+  }
+  const { pagina, q } = consulta.data;
+  const where = {
+    estado: 'aprobado',
+    visibilidad: { not: 'restricted' },
+    comercio_ficha: { isNot: null },
+    ...(q === undefined ? {} : { titulo: { contains: q, mode: 'insensitive' as const } }),
+  };
+  try {
+    const [filas, total] = await Promise.all([
+      prisma.activos.findMany({
+        where,
+        select: { id: true, titulo: true, descripcion: true, estado: true, nodo_key: true, subnodo_key: true, created_at: true, is_synthetic: true },
+        orderBy: [{ titulo: 'asc' }, { id: 'asc' }],
+        take: POR_PAGINA,
+        skip: (pagina - 1) * POR_PAGINA,
+      }),
+      prisma.activos.count({ where }),
+    ]);
+    const claves = filas.flatMap((f: { subnodo_key: string | null }) => (f.subnodo_key === null ? [] : [f.subnodo_key]));
+    const lugares = await prisma.subnodos.findMany({ where: { key: { in: claves } }, select: { key: true, label: true } });
+    const nombre = new Map<string, string>(lugares.map((l: { key: string; label: string }) => [l.key, l.label]));
+    const data = filas.map(({ created_at, is_synthetic, descripcion, ...f }: any) => ({
+      ...f,
+      tipo: 'comercio',
+      texto: descripcion,
+      entro: created_at,
+      demostracion: is_synthetic,
+      lugar: nombre.get(f.subnodo_key) ?? null,
+      comercio: null,
+      evidencia_revisada: null,
+    }));
+    res.json({ success: true, data, total, pagina, por_pagina: POR_PAGINA });
+  } catch (err) {
+    console.error('[gestion] comercios:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener los comercios' });
+  }
+});
+
+export default router;

@@ -132,7 +132,7 @@
             "description": "Activo no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El activo ya está en ese estado (sin transición no hay evento)"
+            "description": "El activo ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -1295,7 +1295,7 @@
             "description": "Comercio no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El comercio ya está en ese estado (sin transición no hay evento)"
+            "description": "El comercio ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -1449,7 +1449,7 @@
     },
     "/api/comercios/{id}/titular": {
       "post": {
-        "summary": "MARKET-CAP MK-1 (#243): reclamo de titularidad ciudadano (requireJwt — la titularidad nace reclamada con método declarado y pseudónimo del reclamante) o verificación de moderación (moderador|admin sobre un reclamo pendiente) — el identificador (expediente/cuit) es PII POR DISEÑO: no pasa el anti-PII de texto libre, se hashea ANTES de persistir y nunca sale en claro (Ley 25.326; solo su hash vive en el sello); relay por plataforma sin contacto en v1; sellos comercio.titularidad_reclamada y comercio.titularidad_verificada con rollback; la titularidad verificada habilita la edición del titular (PATCH /api/comercios/{id})",
+        "summary": "MARKET-CAP MK-1 (#243): reclamo de titularidad ciudadano (requireJwt — la titularidad nace reclamada con método declarado y pseudónimo del reclamante) o verificación de moderación (moderador|admin sobre un reclamo pendiente) — el identificador (expediente/cuit) es PII POR DISEÑO: no pasa el anti-PII de texto libre, se hashea ANTES de persistir y nunca sale en claro (Ley 25.326; solo su hash vive en el sello); relay por plataforma sin contacto en v1; sellos comercio.titularidad_reclamada y comercio.titularidad_verificada con rollback; la titularidad verificada habilita la edición del titular (PATCH /api/comercios/{id}) — la verificación acepta un motivo público de 10 a 500 caracteres, que se lee en el historial (WP-2.12)",
         "parameters": [
           {
             "name": "id",
@@ -3955,7 +3955,7 @@
             "description": "Ficha no encontrada (honesto, R15)"
           },
           "409": {
-            "description": "La ficha ya está en ese estado (sin transición no hay evento)"
+            "description": "La ficha ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -4058,6 +4058,104 @@
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
+    "/api/gestion/pendientes": {
+      "get": {
+        "summary": "Lo que espera una decisión, del más antiguo al más nuevo (WP-2.12) — requireRole moderador|admin",
+        "description": "Junta reportes abiertos, comercios nuevos, reclamos de titularidad, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada}], total, pagina, por_pagina}.",
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "description": "Uno o varios separados por coma: reporte, titularidad, oferta, comercio, recurso, oportunidad, sello, ficha. Sin él, todos.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página de pendientes, con el total"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/gestion/comercios": {
+      "get": {
+        "summary": "Comercios publicados, por orden alfabético y con búsqueda por nombre (WP-2.12) — requireRole moderador|admin",
+        "description": "Para poder retirar uno de la vista pública. Mismas columnas que /api/gestion/pendientes.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Parte del nombre (1 a 80 caracteres).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página de comercios, con el total"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
           }
         }
       }
@@ -5028,7 +5126,7 @@
             "description": "Oportunidad no encontrada (honesto, R15)"
           },
           "409": {
-            "description": "La oportunidad ya está en ese estado (sin transición no hay evento)"
+            "description": "La oportunidad ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -6056,7 +6154,7 @@
             "description": "Producto no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El producto ya está en ese estado (sin transición no hay evento)"
+            "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -6923,7 +7021,7 @@
             "description": "Reporte no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El reporte ya está en ese estado (sin transición no hay evento)"
+            "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -8766,7 +8864,7 @@
     },
     "/api/mercado/sellos-ess/{id}/estado": {
       "patch": {
-        "summary": "M2-S5: verificación humana del sello (matriz CERRADA ADR-065: solicitado → verificado/retirado; verificado → retirado o revalidación anual verificado → verificado) — JAMÁS auto (409 si el verificador es quien declaró); retirado EXIGE resolución citada; sello mercado.sello_ess_estado sin PII con rollback.",
+        "summary": "M2-S5: verificación humana del sello (matriz CERRADA ADR-065: solicitado → verificado/retirado; verificado → retirado o revalidación anual verificado → verificado) — JAMÁS auto (409 si el verificador es quien declaró); retirado EXIGE resolución citada; sello mercado.sello_ess_estado sin PII con rollback. — acepta motivo público (10 a 500) al dar el sello y `desde`, el estado que se miraba: si ya es otro, 409 y codigo cambio_concurrente (WP-2.12)",
         "parameters": [
           {
             "name": "id",

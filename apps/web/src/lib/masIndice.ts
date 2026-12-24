@@ -36,6 +36,13 @@ export const ENTRADAS_MAS: readonly EntradaMas[] = [
   { hash: '#/datos/auditoria', titulo: 'Libro de sellos', descripcion: 'el registro de lo que pasó en la plataforma' },
 ] as const;
 
+/** Solo la ve quien modera (WP-2.12, ficha §12): va al final y nunca en la navegación pública. */
+export const ENTRADA_GESTION: EntradaMas = {
+  hash: '#/gestion',
+  titulo: 'Gestión',
+  descripcion: 'lo que espera una decisión, para quienes moderan',
+};
+
 export const TITULO_INDICE_MAS = 'En esta pantalla';
 export const NOTA_INDICE_MAS = 'Elegí una sección para ir directo o abrir otra pantalla.';
 export const MENSAJE_SECCION_NO_DISPONIBLE =
