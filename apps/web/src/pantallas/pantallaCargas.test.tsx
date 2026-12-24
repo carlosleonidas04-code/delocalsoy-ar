@@ -101,6 +101,13 @@ describe('Cargas en palabras', () => {
 });
 
 describe('Avanzar una carga', () => {
+  it('avisa que el motivo es público junto al campo, antes de escribirlo', () => {
+    mundo.rol = 'admin';
+    const html = renderToStaticMarkup(createElement(PantallaCargas, { departamento: null }));
+    expect(html).toMatch(/<p id="carga-aviso"[^>]*>Este motivo lo puede leer cualquiera/);
+    expect(html).toContain('aria-describedby="carga-aviso"');
+  });
+
   const responde = (status: number, error = '') => async () => new Response(JSON.stringify({ error }), { status });
   const avanzar = (escribir: () => Promise<Response>, motivo = '') => avanzarCarga('c/1', PASOS[2], motivo, escribir, () => ({}));
 

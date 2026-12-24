@@ -84,6 +84,8 @@ export function AvanzarCarga({ alPublicar }: { alPublicar: () => void }) {
         <p ref={falla === null ? foco : undefined} tabIndex={-1}>
           Vas a pasar la carga a «{paso.nombre}». Una carga solo avanza: no vuelve al paso anterior.
         </p>
+        <p>Código: {codigo.trim()}</p>
+        <p>{motivo.trim() === '' ? 'Sin motivo escrito.' : `Motivo, que puede leer cualquiera: ${motivo.trim()}`}</p>
         {paso.estado === 'publicado' && <p>Desde ese momento la puede ver cualquiera.</p>}
         {queFallo}
         {ingresando ? (
@@ -138,7 +140,8 @@ export function AvanzarCarga({ alPublicar }: { alPublicar: () => void }) {
       </select>
       <label htmlFor="carga-motivo">Motivo (opcional)</label>
       <p id="carga-aviso" className="datos-nota">
-        Hasta 500 caracteres. No escribas datos de personas.
+        Este motivo lo puede leer cualquiera, también si la carga no se publicó. Hasta 500 caracteres. No escribas
+        datos de personas.
       </p>
       <textarea
         id="carga-motivo"
