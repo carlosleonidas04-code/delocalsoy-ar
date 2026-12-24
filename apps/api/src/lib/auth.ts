@@ -52,22 +52,31 @@ function jwtSecret(): string | null {
 // no se especula infraestructura antes de que exista el producto (R15).
 const TOKEN_TTL_SEG = 15 * 60;
 
-export function signToken(user: { id: string; rol: Rol; ses?: number }): string {
+function firmar(datos: Record<string, unknown>, duracionSeg: number): string {
   const s = jwtSecret();
   if (!s) throw new Error('JWT_SECRET no configurada (>= 16 chars)');
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-  const claims: Record<string, unknown> = { sub: user.id, rol: user.rol, iat: now, exp: now + TOKEN_TTL_SEG };
-  // RFC-006 (#577): epoch de sesión — login lo pasa; logout-all lo invalida.
-  if (typeof user.ses === 'number') claims.ses = user.ses;
+  const claims = { ...datos, iat: now, exp: now + duracionSeg };
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
   const sig = createHmac('sha256', s).update(header + '.' + payload).digest('base64url');
   return header + '.' + payload + '.' + sig;
 }
 
+export function signToken(user: { id: string; rol: Rol; ses?: number }): string {
+  // RFC-006 (#577): epoch de sesión — login lo pasa; logout-all lo invalida.
+  return firmar(
+    { sub: user.id, rol: user.rol, ...(typeof user.ses === 'number' ? { ses: user.ses } : {}) },
+    TOKEN_TTL_SEG,
+  );
+}
+
 export type UsuarioJWT = { id: string; rol: Rol; ses?: number };
 
-export function verifyToken(token: string): UsuarioJWT | null {
+type Claims = { sub?: string; rol?: Rol; exp?: number; ses?: number; uso?: string };
+
+/** Los datos de un pase con firma buena y sin vencer; null si no. */
+function leerFirmado(token: string): Claims | null {
   const s = jwtSecret();
   if (!s) return null;
   const parts = token.split('.');
@@ -77,19 +86,33 @@ export function verifyToken(token: string): UsuarioJWT | null {
   const got = Buffer.from(sig, 'base64url');
   if (got.length !== expected.length || !timingSafeEqual(got, expected)) return null;
   try {
-    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
-      sub?: string;
-      rol?: Rol;
-      exp?: number;
-      ses?: number;
-    };
-    if (!claims.sub || !claims.rol || !(ROLES as readonly string[]).includes(claims.rol)) return null;
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Claims;
     if (typeof claims.exp !== 'number' || claims.exp * 1000 < Date.now()) return null;
-    if (claims.ses !== undefined && typeof claims.ses !== 'number') return null;
-    return claims.ses !== undefined ? { id: claims.sub, rol: claims.rol, ses: claims.ses } : { id: claims.sub, rol: claims.rol };
+    return claims;
   } catch {
     return null;
   }
+}
+
+export function verifyToken(token: string): UsuarioJWT | null {
+  const claims = leerFirmado(token);
+  if (!claims?.sub || !claims.rol || !(ROLES as readonly string[]).includes(claims.rol)) return null;
+  if (claims.ses !== undefined && typeof claims.ses !== 'number') return null;
+  return claims.ses !== undefined ? { id: claims.sub, rol: claims.rol, ses: claims.ses } : { id: claims.sub, rol: claims.rol };
+}
+
+// Teléfono reconocido: evita el código por 12 horas, nunca la contraseña. No
+// lleva rol, así que no sirve como pase de entrada; y un pase de entrada no
+// lleva este uso. Atado a session_epoch: cerrar las sesiones lo anula.
+const USO_DISPOSITIVO = 'telefono-reconocido';
+const DISPOSITIVO_TTL_SEG = 12 * 60 * 60;
+
+export const firmarDispositivo = (usuarioId: string, ses: number): string =>
+  firmar({ sub: usuarioId, ses, uso: USO_DISPOSITIVO }, DISPOSITIVO_TTL_SEG);
+
+export function dispositivoReconocido(pase: string, usuarioId: string, ses: number): boolean {
+  const claims = leerFirmado(pase);
+  return claims?.uso === USO_DISPOSITIVO && claims.sub === usuarioId && claims.ses === ses;
 }
 
 /** Quien modera o administra. */

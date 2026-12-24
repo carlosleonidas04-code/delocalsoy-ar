@@ -2,8 +2,17 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import prisma from '../lib/prisma.js';
 import { UsuarioLoginSchema, UsuarioRegistroSchema, VisitanteRegistroSchema } from '@delocalsoy/contracts';
-import { hashPassword, requireJwt, signToken, verifyPassword, type Rol } from '../lib/auth.js';
+import {
+  dispositivoReconocido,
+  firmarDispositivo,
+  hashPassword,
+  requireJwt,
+  signToken,
+  verifyPassword,
+  type Rol,
+} from '../lib/auth.js';
 import { rateLimitAuth } from '../lib/rate-limit.js';
+import { comprobarCodigo, rolExigeSegundoPaso, segundoPasoDisponible } from '../lib/segundoPaso.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { z } from 'zod';
 
@@ -15,6 +24,8 @@ import { z } from 'zod';
  * POST /api/auth/register-visitante — ARTEFACTOS-ROLES AR1 (#400, épica #399): cuenta
  *                                      ligera visitante (rol real 'visitante', SOLO LECTURA v0.2).
  * POST /api/auth/login              — credenciales + access token JWT (HS256, 15 min).
+ *                                      Con el segundo paso activo pide además el código; sin
+ *                                      activarlo, moderador y admin reciben un pase de ciudadano.
  * GET  /api/auth/me                 — identidad de la sesión (guard requireJwt) con el
  *                                      atributo de residencia AR1 y el tránsito del visitante.
  *
@@ -189,7 +200,7 @@ router.post('/register-visitante', rateLimitAuth, async (req: Request, res: Resp
 router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
   try {
     const body = UsuarioLoginSchema.parse(req.body ?? {});
-    const usuario = await prisma.usuarios.findUnique({ where: { email: body.email } });
+    const usuario = await prisma.usuarios.findUnique({ where: { email: body.email }, include: { segundo_paso: true } });
     // AUD-04 (#99): mismo trabajo de scrypt exista o no el email — la
     // respuesta ya no delata registros por diferencia de tiempo.
     const passwordOk = verifyPassword(body.password, usuario?.password_hash ?? HASH_SENALUELO);
@@ -198,7 +209,36 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
       res.status(401).json({ success: false, error: 'credenciales inválidas' });
       return;
     }
-    const rol = usuario.rol as Rol;
+    // Segundo paso. Se dice recién con la contraseña correcta.
+    const paso = usuario.segundo_paso;
+    const activo = paso !== null && paso.activo_en !== null;
+    let dispositivo: string | null = null;
+    if (activo && !dispositivoReconocido(body.dispositivo ?? '', usuario.id, usuario.session_epoch)) {
+      if (!segundoPasoDisponible()) {
+        res.status(503).json({ success: false, error: 'segundo paso no disponible: falta SEGUNDO_PASO_KEY' });
+        return;
+      }
+      const comprobado = body.codigo === undefined ? 'falta' : await comprobarCodigo(paso, body.codigo);
+      if (typeof comprobado === 'object') {
+        res
+          .status(429)
+          .set('Retry-After', String(comprobado.esperar))
+          .json({ success: false, error: 'demasiados intentos: reintentá en ' + comprobado.esperar + 's' });
+        return;
+      }
+      if (comprobado !== 'bien') {
+        res.status(401).json({
+          success: false,
+          error: comprobado === 'falta' ? 'falta el código del segundo paso' : 'el código no coincide',
+          segundo_paso: comprobado === 'falta' ? 'pedir' : 'mal',
+        });
+        return;
+      }
+      if (body.recordar === true) dispositivo = firmarDispositivo(usuario.id, usuario.session_epoch);
+    }
+    // Quien modera o administra y no lo activó entra como ciudadano, para poder activarlo.
+    const sinActivar = !activo && rolExigeSegundoPaso(usuario.rol as Rol);
+    const rol: Rol = sinActivar ? 'ciudadano' : (usuario.rol as Rol);
     let token: string;
     try {
       // RFC-006 (#577): el epoch de sesión viaja en el JWT (claim ses) —
@@ -219,7 +259,9 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
       success: true,
       data: {
         token,
-        usuario: { id: usuario.id, email: usuario.email, rol: usuario.rol, display_name: usuario.display_name },
+        // El rol del pase, que es el que miran las rutas.
+        usuario: { id: usuario.id, email: usuario.email, rol, display_name: usuario.display_name, ...(sinActivar ? { segundo_paso: 'configurar' } : {}) },
+        ...(dispositivo !== null ? { dispositivo } : {}),
       },
     });
   } catch (error) {
@@ -237,7 +279,7 @@ router.get('/me', requireJwt, async (req: Request, res: Response) => {
   // AUD-08 (#102): sin try/catch, un fallo de base dejaba la promesa sin
   // manejar (Express 4 no atrapa async) — colgaba el request.
   try {
-    const usuario = await prisma.usuarios.findUnique({ where: { id: session.id } });
+    const usuario = await prisma.usuarios.findUnique({ where: { id: session.id }, include: { segundo_paso: true } });
     if (!usuario) {
       res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
       return;
@@ -247,7 +289,11 @@ router.get('/me', requireJwt, async (req: Request, res: Response) => {
       data: {
         id: usuario.id,
         email: usuario.email,
-        rol: usuario.rol,
+        // El del pase: sin segundo paso, quien modera entró como ciudadano.
+        rol: session.rol,
+        ...(rolExigeSegundoPaso(usuario.rol as Rol) && usuario.segundo_paso?.activo_en == null
+          ? { segundo_paso: 'configurar' }
+          : {}),
         display_name: usuario.display_name,
         created_at: usuario.created_at,
         // ARTEFACTOS-ROLES AR1 (#400, épica #399): el perfil se DERIVA en el

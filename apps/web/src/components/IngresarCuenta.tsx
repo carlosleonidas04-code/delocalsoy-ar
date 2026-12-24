@@ -18,13 +18,14 @@
  * consentimiento granular exigido ANTES de llamar a la API (ADR-027).
  */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { crearSesion, SesionError } from '../lib/sesion';
+import { crearSesion, SesionError, type SegundoPasoIngreso } from '../lib/sesion';
 import {
   AVISO_SUBNODOS,
   ETIQUETA_ALIAS,
   ETIQUETA_NODO_TRANSITO,
   ETIQUETA_SUBNODO_TRANSITO,
   mensajeErrorIngreso,
+  pideCodigo,
   TEXTO_BOTON_VOLVER,
   TEXTO_CONSENTIMIENTO,
   TEXTO_CONSENTIMIENTO_VISITANTE,
@@ -36,6 +37,7 @@ import {
   type ModoIngreso,
 } from '../lib/ingresoCuenta';
 import { NODOS_NAV_ITEMS } from '../lib/departamentosNav';
+import { CodigoParaEntrar } from './CodigoParaEntrar';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -79,6 +81,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
   const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [segundoPaso, setSegundoPaso] = useState<SegundoPasoIngreso | null>(null);
   // Modo visitante (AR1): alias público + tránsito DECLARADO (no geolocalizado).
   const [alias, setAlias] = useState('');
   const [nodoTransito, setNodoTransito] = useState('');
@@ -89,6 +92,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
   const cambiarModo = (m: ModoIngreso) => {
     setModo(m);
     setError(null);
+    setSegundoPaso(null);
   };
 
   // Vocabulario de 19 nodos: los lugares de tránsito se eligen POR NOMBRE
@@ -136,12 +140,15 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
         await sesion.iniciar(correo.trim(), clave);
       } else {
         if (modo === 'crear') await sesion.registrar(correo.trim(), clave);
-        await sesion.iniciar(correo.trim(), clave);
+        await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
       }
       onListo();
     } catch (err) {
       setError(mensajeErrorIngreso(err instanceof SesionError ? err.codigo : 'desconocido', modo));
       if (err instanceof SesionError && err.codigo === 'email_existente') setModo('entrar');
+      if (err instanceof SesionError && pideCodigo(err.codigo)) {
+        setSegundoPaso({ codigo: '', recordar: segundoPaso?.recordar ?? false });
+      }
     } finally {
       setCargando(false);
     }
@@ -195,6 +202,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo }: PropsIngresarCue
         {modo !== 'entrar' && (
           <p id="ingreso-clave-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CLAVE}</p>
         )}
+        {segundoPaso && <CodigoParaEntrar id="ingreso-codigo" valor={segundoPaso} onCambio={setSegundoPaso} />}
         {modo === 'visitante' && (
           <>
             <label htmlFor="ingreso-nodo-transito">{ETIQUETA_NODO_TRANSITO}</label>

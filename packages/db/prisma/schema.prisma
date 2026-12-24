@@ -240,7 +240,24 @@ model usuarios {
   // OBJE-CAMPUS RFC-002 (#573, épica #531): portafolios de la cuenta.
   portafolios portafolios[]
 
+  segundo_paso segundo_paso?
+
   @@map("usuarios")
+}
+
+/// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna
+/// lectura de la cuenta la trae de arrastre. Sin activo_en, la clave está
+/// preparada pero todavía no se pide.
+model segundo_paso {
+  usuario_id       String    @id @map("usuario_id")
+  clave_cifrada    String    @map("clave_cifrada") // AES-256-GCM con SEGUNDO_PASO_KEY
+  activo_en        DateTime? @map("activo_en")
+  ultimo_intervalo Int       @default(0) @map("ultimo_intervalo") // cada código sirve una vez
+  repuestos        String[]  @default([]) @map("repuestos") // sha256; el usado se borra
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@map("segundo_paso")
 }
 
 // ─── CORE-004 R4b: proyección del worker (ADR-032, #87) ───

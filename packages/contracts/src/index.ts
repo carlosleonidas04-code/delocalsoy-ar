@@ -72,6 +72,23 @@ export * from './sensibilidad.js';
 export const UsuarioLoginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Email inválido"),
   password: z.string().min(1, "La contraseña es requerida"),
+  /** Segundo paso: 6 cifras de la aplicación o un código de repuesto. */
+  codigo: z.string().trim().min(6).max(20).optional(),
+  /** Con un código bueno, no pedirlo por 12 horas en este teléfono. */
+  recordar: z.boolean().optional(),
+  /** El pase de teléfono reconocido que devolvió un ingreso anterior. */
+  dispositivo: z.string().max(600).optional(),
+});
+
+export const SegundoPasoClaveSchema = z.object({ password: z.string().min(1) });
+export const SegundoPasoActivarSchema = z.object({
+  codigo: z.string().trim().regex(/^\d{3}\s?\d{3}$/),
+  /** El que da el servidor a quien modera o administra (scripts/segundo-paso.ts). */
+  permiso: z.string().max(40).optional(),
+});
+export const SegundoPasoDesactivarSchema = z.object({
+  password: z.string().min(1),
+  codigo: z.string().trim().min(6).max(20),
 });
 
 // ─── ARTEFACTOS-ROLES AR1 (#400, épica #399): residencia y visitante ───

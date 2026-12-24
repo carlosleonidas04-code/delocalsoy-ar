@@ -387,6 +387,7 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 
 const PREFIJOS_FIJADOS: string[] = [
   '/api/auth',
+  '/api/auth/segundo-paso',
   '/api/me',
   '/api/health/detailed',
   '/api/health',
@@ -706,6 +707,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/asistente/fuentes',
   'GET /api/atlas/:nodo',
   'GET /api/auth/me',
+  'GET /api/auth/segundo-paso',
   'GET /api/capacidades/agregado',
   'GET /api/capacidades/perfil/mi',
   'GET /api/comercios',
@@ -863,6 +865,9 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/auth/login',
   'POST /api/auth/register',
   'POST /api/auth/register-visitante',
+  'POST /api/auth/segundo-paso',
+  'POST /api/auth/segundo-paso/activar',
+  'POST /api/auth/segundo-paso/desactivar',
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
@@ -948,8 +953,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 54 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(54);
+  it('la tabla tiene los 55 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(55);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

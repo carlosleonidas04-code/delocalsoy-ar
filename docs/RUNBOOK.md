@@ -5,7 +5,9 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 ## 1. Prerrequisitos
 
 - Node + pnpm; PostgreSQL con PostGIS; Redis.
-- Variables de entorno mínimas: `DATABASE_URL`, `JWT_SECRET` (sin él, las rutas de escritura responden 503 — fail-closed, R15).
+- Variables de entorno mínimas: `DATABASE_URL`, `JWT_SECRET` (sin él, las rutas de escritura responden 503 — fail-closed, R15), `SEGUNDO_PASO_KEY` (32 caracteres o más; no cambiarla con cuentas activadas).
+- Segundo paso para entrar: moderar y administrar lo exige. Al dar el rol, correr `pnpm --filter @delocalsoy/api segundo-paso permiso <id de la cuenta>` y pasarle a la persona el código que sale, por un medio que no sea su correo. Sirve una vez, vence a los tres días y lo pide «Mi cuenta» al activarlo: con la contraseña sola nadie lo activa en su lugar. Si contesta que la cuenta ya lo tiene activo, confirmar con la persona, antes de darle el rol, que lo activó ella; si no fue ella, `segundo-paso quitar`.
+- Teléfono perdido y sin códigos de repuesto: comprobar por otro medio quién lo pide y correr `pnpm --filter @delocalsoy/api segundo-paso quitar <id de la cuenta>`. Cierra las sesiones, deja sello y da un código nuevo. Los dos usan `DATABASE_URL` y el mismo `JWT_SECRET` que la API.
 - Web: `VITE_DATA_SOURCE=synthetic|api` (ADR-029).
 - Flags acreditadas: `REPORTES_DUPLICADOS_RADIO_M` (default 100 m); live-ws: `LIVE_WS_TOKEN`, `LIVE_WS_ALLOWED_ORIGINS`, `LIVE_WS_MAX_CLIENTS_PER_IP`, `LIVE_WS_MAX_FRAMES_PER_MIN`, `LIVE_WS_MAX_FRAME_BYTES` (superficie cerrada por defecto: sin token → 503).
 - La lista completa de scripts/flags vive en los `package.json` de cada paquete y en los workflows (`.github/workflows/ci.yml`, `verify.yml`).
