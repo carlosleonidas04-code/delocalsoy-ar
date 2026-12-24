@@ -1,4 +1,4 @@
-/**
+successfully downloaded text file (SHA: 4afbb61d265bd2344b608c9bfc7da96a653182c9)/**
  * DELocalSoy.AR — Los 19 departamentos: clave, nombre y región.
  *
  * WP-2.3a (Ola 2): salieron de nodosSubnodosCatalog.ts sin cambios. Pesan muy
@@ -64,7 +64,7 @@ export const NODOS_NAV_ITEMS: readonly NodoNavItem[] = [
   {
     id: 'nodo-valle-de-iglesia',
     slug: 'iglesia',
-    label: 'Valle de Iglesia',
+    label: 'Iglesia',
     region: 'Cordillera y RN 150',
   },
   // --- 16 nodos nuevos (expansión 19 departamentos, mandato DH 14/12/2026, orden alfabético) ---
