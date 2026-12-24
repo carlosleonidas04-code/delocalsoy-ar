@@ -1474,7 +1474,7 @@
             "description": "Comercio no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "La titularidad ya está reclamada o verificada (reclamo) / no está reclamada (verificación)"
+            "description": "La titularidad ya está reclamada o verificada (reclamo) / no está reclamada (verificación) / el reclamo cambió mientras se decidía o no es el que se miraba (entro)"
           },
           "500": {
             "description": "Fallo al sellar el reclamo o la verificación"

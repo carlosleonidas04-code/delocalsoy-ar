@@ -240,25 +240,28 @@ export type Resultado =
 
 export type Escritura = (camino: string, init: RequestInit) => Promise<Response>;
 
-/** Guarda la decisión. `desde` es el estado que se tenía a la vista: si ya es otro, no se pisa. */
+/** Alguien decidió antes. */
+export const YA_SE_DECIDIO = 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.';
+
+/** Guarda la decisión. `visto` es lo que se tenía a la vista: si ya cambió, no se pisa. */
 export async function guardarDecision(
   elegida: Opcion,
   id: string,
   motivo: string,
-  desde: string | null,
+  visto: Pick<Pendiente, 'estado' | 'entro'>,
   escribir: Escritura = (camino, init) => fetch(camino, init),
   permiso: () => Record<string, string> = conPermiso,
 ): Promise<Resultado> {
   const { metodo, camino, cuerpo } = elegida.pedido(id, motivo.trim());
-  // El reclamo de titularidad no lleva `desde`: el servidor solo decide sobre uno pendiente.
-  const conDesde = desde === null || metodo === 'POST' ? cuerpo : { ...cuerpo, desde };
+  // Un reclamo de titularidad se reconoce por cuándo entró: el estado es el mismo si ahora lo pide otra persona.
+  const conLoVisto = { ...cuerpo, ...(metodo === 'POST' ? { entro: visto.entro } : { desde: visto.estado }) };
   const no = (que: 'motivo' | 'cambio' | 'sesion' | 'otra', texto: string): Resultado => ({ ok: false, que, texto });
   let respuesta: Response;
   try {
     respuesta = await escribir(camino, {
       method: metodo,
       headers: { 'Content-Type': 'application/json', ...permiso() },
-      body: JSON.stringify(conDesde),
+      body: JSON.stringify(conLoVisto),
     });
   } catch {
     return no('cambio', 'Se cortó la conexión y no sabemos si se guardó. Actualizá para ver cómo está.');
@@ -284,7 +287,7 @@ export async function guardarDecision(
     case 409:
       return error.includes('ya está en estado')
         ? no('cambio', 'Ya estaba en ese estado.')
-        : no('cambio', 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.');
+        : no('cambio', YA_SE_DECIDIO);
     case 429:
       return no('otra', 'Hiciste muchos pedidos seguidos y no se guardó nada. Esperá un minuto y probá de nuevo.');
     default:

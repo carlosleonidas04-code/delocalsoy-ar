@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import { prisma } from '@delocalsoy/db';
 
 /**
  * Dos personas deciden sobre lo mismo (WP-2.12): la segunda no pisa a la
@@ -21,6 +22,29 @@ export function yaCambio(res: Response, desde: string | undefined, actual: strin
 /** Prisma no encontró la fila en el estado leído: otra decisión llegó primero. */
 export function perdioLaCarrera(res: Response, err: unknown): boolean {
   if ((err as { code?: unknown } | null)?.code !== 'P2025') return false;
+  res.status(409).json(CAMBIO_MIENTRAS_TANTO);
+  return true;
+}
+
+/**
+ * Quien decide sobre un reclamo de titularidad manda en `entro` la fecha del que
+ * miraba, la misma que le dio la bandeja: alcanza para saber si ahora hay otro,
+ * sin nombrar a la persona. Si es otro, responde 409 y devuelve true.
+ */
+export async function esOtroReclamo(
+  res: Response,
+  entro: string | undefined,
+  comercioId: string,
+  siNoHaySello: Date,
+): Promise<boolean> {
+  if (entro === undefined) return false;
+  const reclamo = await prisma.events_raw.findFirst({
+    where: { type: 'comercio.titularidad_reclamada', payload: { path: ['comercio_id'], equals: comercioId } },
+    orderBy: { occurred_at: 'desc' },
+    select: { occurred_at: true },
+  });
+  const actual: Date = reclamo?.occurred_at ?? siNoHaySello;
+  if (actual.getTime() === Date.parse(entro)) return false;
   res.status(409).json(CAMBIO_MIENTRAS_TANTO);
   return true;
 }

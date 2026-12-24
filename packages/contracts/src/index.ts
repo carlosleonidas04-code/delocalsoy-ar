@@ -2498,6 +2498,7 @@ export const GestionPendientesQuerySchema = z.object({
 });
 
 export const GestionComerciosQuerySchema = z.object({
-  q: z.string().trim().min(1).max(80).optional(),
+  // Postgres no guarda el carácter nulo: buscarlo es un pedido inválido.
+  q: z.string().trim().min(1).max(80).refine((q) => !q.includes('\0')).optional(),
   pagina: PaginaSchema,
 });

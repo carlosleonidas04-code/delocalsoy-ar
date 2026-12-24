@@ -20,6 +20,7 @@ import {
   DE_COMERCIO_NUEVO,
   FILTROS,
   TIPOS,
+  YA_SE_DECIDIO,
   caminoDeGestion,
   cuandoEntro,
   estadoEnPalabras,
@@ -34,6 +35,7 @@ import {
 
 const leer = (camino: string) => leerGestion(camino);
 const AVISO = 'Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.';
+const YA_NO_ESTA_PENDIENTE = 'Ese comercio ya tiene una decisión. Si está publicado, buscalo en «Comercios».';
 const AVISO_POR_CODIGO = 'Lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.';
 
 function Estado({ p }: { p: Pendiente }) {
@@ -101,7 +103,7 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
         que={TIPOS[p.tipo].conArticulo}
         opciones={opcionesDe(p)}
         aviso={AVISO}
-        guardar={(elegida, motivo) => guardarDecision(elegida, p.id, motivo, p.estado)}
+        guardar={(elegida, motivo) => guardarDecision(elegida, p.id, motivo, p)}
         alGuardar={() => {
           setGuardado(true);
           alGuardar();
@@ -150,7 +152,10 @@ function ComercioPorCodigo({ alGuardar }: { alGuardar: () => void }) {
           </>
         }
         faltaAntes={() => (codigo.trim() === '' ? 'Escribí el código del comercio.' : null)}
-        guardar={(elegida, motivo) => guardarDecision(elegida, codigo.trim(), motivo, null)}
+        guardar={async (elegida, motivo) => {
+          const r = await guardarDecision(elegida, codigo.trim(), motivo, { estado: 'propuesto', entro: '' });
+          return !r.ok && r.texto === YA_SE_DECIDIO ? { ...r, que: 'otra', texto: YA_NO_ESTA_PENDIENTE } : r;
+        }}
         alGuardar={alGuardar}
         despues="Decidir otro"
         alTerminar={deNuevo}
@@ -219,6 +224,7 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
     return (
       <IngresarCuenta
         motivo="Tu sesión se venció. Ingresá de nuevo para seguir."
+        tomaElFoco
         onListo={() => {
           reintentar();
           alIngresar();
@@ -340,8 +346,15 @@ export default function PantallaGestion() {
       ) : (
         <>
           <p>Esta parte es solo para quienes moderan.</p>
+          {estado.tipo === 'sesion' && estado.usuario.falta_segundo_paso === true && (
+            <p>
+              <strong>Para moderar o administrar, activá el segundo paso en «Mi cuenta», dentro de Más.</strong> Hasta
+              entonces entrás como cualquier vecino.
+            </p>
+          )}
           {ingresando ? (
             <IngresarCuenta
+              tomaElFoco
               onListo={() => {
                 alTitulo();
                 setIngresando(false);

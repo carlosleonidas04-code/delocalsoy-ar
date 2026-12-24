@@ -137,6 +137,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     expect(total).toBe(1);
     expect(data[0]).toMatchObject({ id: id.reclamado, tipo: 'comercio', estado: 'aprobado', titulo: `${marca} panadería` });
     expect(JSON.stringify(data)).not.toMatch(/secreto|_hash/);
+    expect((await pedir('GET', '/api/gestion/comercios?q=%00')).status).toBe(400);
   });
 
   it('una decisión no pisa a otra: con el estado viejo, 409 y nada cambia', async () => {
@@ -180,5 +181,74 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     const quedan = (await bandeja('?tipo=titularidad,sello')).map((f) => f.id);
     expect(quedan).not.toContain(id.reclamado);
     expect(quedan).not.toContain(id.sello);
+  });
+
+  describe('un reclamo de titularidad', () => {
+    const A = signToken({ id: marca + '-a', rol: 'ciudadano' });
+    const B = signToken({ id: marca + '-b', rol: 'ciudadano' });
+    const nuevo = async (n: number) => {
+      const comercio = await activo(`reclamo ${n}`, 20 + n, { estado: 'aprobado' }, { estado: 'sin_reclamo' });
+      const ruta = `/api/comercios/${comercio}/titular`;
+      return {
+        comercio,
+        reclamar: (quien: string) => pedir('POST', ruta, { metodo: 'cuit', identificador: `${marca}-${n}`, declaracion_consentimiento: true }, quien),
+        desistir: (quien: string) => pedir('POST', ruta, { accion: 'desistir', declaracion_consentimiento: true }, quien),
+        decidir: (accion: string, entro?: string) => pedir('POST', ruta, { accion, motivo: MOTIVO, entro }),
+        estado: async () => ((await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: comercio } })).titularidad as { estado: string }).estado,
+        sellos: async (): Promise<string[]> =>
+          (await prisma.events_raw.findMany({ where: { payload: { path: ['comercio_id'], equals: comercio } }, orderBy: { occurred_at: 'asc' } }))
+            .map((e: { type: string }) => e.type.replace('comercio.titularidad_', '')),
+      };
+    };
+
+    it('confirmar y rechazar a la vez: vale una sola, con su único sello', async () => {
+      for (let n = 0; n < 8; n += 1) {
+        const r = await nuevo(n);
+        expect((await r.reclamar(A)).status).toBe(201);
+        const estados = (await Promise.all([r.decidir('verificar'), r.decidir('rechazar')])).map((x) => x.status);
+        expect(estados.sort()).toEqual([200, 409]);
+        expect(await r.sellos()).toEqual(['reclamada', await r.estado()]);
+      }
+    });
+
+    it('desistir y confirmar a la vez: el sello dice lo mismo que la ficha', async () => {
+      for (let n = 10; n < 18; n += 1) {
+        const r = await nuevo(n);
+        await r.reclamar(A);
+        const estados = (await Promise.all([r.desistir(A), r.decidir('verificar')])).map((x) => x.status);
+        expect(estados.filter((e) => e === 200)).toHaveLength(1);
+        expect(await r.sellos()).toEqual(['reclamada', await r.estado()]);
+      }
+    });
+
+    it('dos personas reclaman a la vez: queda una sola', async () => {
+      const r = await nuevo(20);
+      expect((await Promise.all([r.reclamar(A), r.reclamar(B)])).map((x) => x.status).sort()).toEqual([201, 409]);
+      expect(await r.sellos()).toEqual(['reclamada']);
+    });
+
+    it('si se miraba el de una persona y ahora reclama otra, no se le aplica', async () => {
+      const r = await nuevo(21);
+      await r.reclamar(A);
+      // La fecha que manda la pantalla es la que le dio la bandeja.
+      const visto = async (): Promise<string> => {
+        for (let pagina = 1; ; pagina += 1) {
+          const filas = await bandeja(`?tipo=titularidad&pagina=${pagina}`);
+          const mio = filas.find((f) => f.id === r.comercio);
+          if (mio !== undefined || filas.length === 0) return mio?.entro;
+        }
+      };
+      const deA = await visto();
+      expect(deA).toMatch(/^\d{4}-/);
+      await r.desistir(A);
+      expect((await r.reclamar(B)).status).toBe(201);
+      for (const accion of ['verificar', 'rechazar']) {
+        expect(await r.decidir(accion, deA)).toMatchObject({ status: 409, body: { codigo: 'cambio_concurrente' } });
+      }
+      expect(await r.estado()).toBe('reclamada');
+      expect((await r.decidir('verificar', 'ayer')).status).toBe(400);
+      expect((await r.decidir('verificar', await visto())).status).toBe(200);
+      expect(await r.sellos()).toEqual(['reclamada', 'desistida', 'reclamada', 'verificada']);
+    });
   });
 });

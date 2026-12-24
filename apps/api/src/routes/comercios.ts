@@ -23,7 +23,7 @@ import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { yaCambio } from '../lib/decision.js';
+import { esOtroReclamo, perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
 // alta, hash de relay, hash del identificador de titularidad) pasan a
@@ -802,6 +802,13 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       reclamado_por_hash?: string;
     };
 
+    // WP-2.12: se escribe solo si el reclamo sigue siendo el que se leyó. Dos
+    // respuestas a la vez dan un solo cambio y un solo sello; la otra, 409.
+    const elQueSeLeyo = {
+      activo_id: id,
+      titularidad: { equals: (activo.comercio_ficha as ComercioFichaRow).titularidad as object },
+    };
+
     if (usuario.rol === 'moderador' || usuario.rol === 'admin') {
       // M-A (Hilo B): rechazo del reclamo con motivo público (ADR-038, min 10,
       // anti-PII ADR-020 cond. 1). Con accion:'rechazar' el cuerpo se valida
@@ -818,6 +825,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
           res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
           return;
         }
+        if (await esOtroReclamo(res, rechazo.data.entro, id, activo.comercio_ficha.updated_at)) return;
         const piiRechazo = detectaPII(rechazo.data.motivo);
         if (piiRechazo) {
           res.status(400).json({
@@ -838,7 +846,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
         const rRechazo = await registrar({
           escribir: (tx) =>
             tx.comercio_ficha.update({
-              where: { activo_id: id },
+              where: elQueSeLeyo,
               data: { titularidad: titularidadRechazada as object },
             }),
           sello: () => ({
@@ -872,6 +880,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
         res.status(400).json({ success: false, error: 'datos inválidos', details: verificar.error.issues });
         return;
       }
+      if (await esOtroReclamo(res, verificar?.data.entro, id, activo.comercio_ficha.updated_at)) return;
       const motivo = verificar?.data.motivo;
       const piiMotivo = motivo === undefined ? null : detectaPII(motivo);
       if (piiMotivo) {
@@ -885,7 +894,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       const rVerificacion = await registrar({
         escribir: (tx) =>
           tx.comercio_ficha.update({
-            where: { activo_id: id },
+            where: elQueSeLeyo,
             data: { titularidad: titularidadNueva as object },
           }),
         sello: () => ({
@@ -915,7 +924,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       const titularidadNueva = { estado: 'desistida', metodo: titularidad.metodo ?? null };
       const rDesisto = await registrar({
         escribir: (tx) =>
-          tx.comercio_ficha.update({ where: { activo_id: id }, data: { titularidad: titularidadNueva as object } }),
+          tx.comercio_ficha.update({ where: elQueSeLeyo, data: { titularidad: titularidadNueva as object } }),
         sello: () => ({
           tipo: 'comercio.titularidad_desistida',
           payload: {
@@ -960,7 +969,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
     const rReclamo = await registrar({
       escribir: (tx) =>
         tx.comercio_ficha.update({
-          where: { activo_id: id },
+          where: elQueSeLeyo,
           data: { titularidad: titularidadNueva as object },
         }),
       sello: () => ({
@@ -978,6 +987,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
     }
     res.status(201).json({ success: true, data: { activo_id: id, titularidad: titularidadNueva } });
   } catch (err) {
+    if (perdioLaCarrera(res, err)) return;
     console.error('[comercios] titularidad:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al procesar la titularidad' });
   }

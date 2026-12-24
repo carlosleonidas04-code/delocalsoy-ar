@@ -84,7 +84,7 @@ describe('guardar', () => {
   const guardar = async (p: Pendiente, texto: string, status = 200, error = '') => {
     const pedidos: { camino: string; metodo?: string; cuerpo: unknown }[] = [];
     const elegida = opcionesDe(p).find((o) => o.texto === texto)!;
-    const resultado = await guardarDecision(elegida, p.id, MOTIVO, p.estado, async (camino, init) => {
+    const resultado = await guardarDecision(elegida, p.id, MOTIVO, p, async (camino, init) => {
       pedidos.push({ camino, metodo: init.method, cuerpo: JSON.parse(String(init.body)) });
       return new Response(JSON.stringify({ error }), { status });
     }, permiso);
@@ -108,7 +108,7 @@ describe('guardar', () => {
       expect(pedidos).toEqual([{ camino, metodo: 'PATCH', cuerpo }]);
     }
     expect((await guardar(pendiente('titularidad', 'reclamada'), 'Confirmar que es titular')).pedidos).toEqual([
-      { camino: '/api/comercios/x%2F1/titular', metodo: 'POST', cuerpo: { accion: 'verificar', motivo } },
+      { camino: '/api/comercios/x%2F1/titular', metodo: 'POST', cuerpo: { accion: 'verificar', motivo, entro: '2026-12-04T02:00:00.000Z' } },
     ]);
   });
 
@@ -133,7 +133,7 @@ describe('guardar', () => {
 
   it('si se corta la conexión no dice que no se guardó: no se sabe', async () => {
     const [elegida] = opcionesDe(pendiente('recurso', 'propuesto'));
-    const resultado = await guardarDecision(elegida, 'x', MOTIVO, 'propuesto', async () => { throw new TypeError('red'); }, permiso);
+    const resultado = await guardarDecision(elegida, 'x', MOTIVO, pendiente('recurso', 'propuesto'), async () => { throw new TypeError('red'); }, permiso);
     expect(resultado).toMatchObject({ ok: false, que: 'cambio' });
     expect(resultado).toHaveProperty('texto', expect.stringContaining('no sabemos si se guardó'));
   });

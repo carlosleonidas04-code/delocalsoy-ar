@@ -129,6 +129,7 @@ export function FormularioDecision({
         {queFallo}
         {ingresando ? (
           <IngresarCuenta
+            tomaElFoco
             onListo={() => {
               setIngresando(false);
               setFalla(null);
