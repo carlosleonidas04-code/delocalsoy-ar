@@ -18,6 +18,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { perdioLaCarrera } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
 // sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
@@ -378,7 +379,8 @@ router.patch('/ingestas/:id/estado', requireJwt, requireRole('admin'), async (re
     const r = await registrar({
       escribir: (tx) =>
         tx.ingestas.update({
-          where: { id },
+          // WP-2.13: dos avances a la vez dan un solo cambio y un solo sello.
+          where: { id, estado: existente.estado },
           data: { estado: parsed.estado },
         }),
       sello: () => ({
@@ -404,6 +406,7 @@ router.patch('/ingestas/:id/estado', requireJwt, requireRole('admin'), async (re
 
     res.json({ success: true, data: actualizada });
   } catch (err) {
+    if (perdioLaCarrera(res, err)) return;
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[fuentes] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });

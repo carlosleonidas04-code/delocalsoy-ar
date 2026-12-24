@@ -3,8 +3,7 @@
  * y decidirlo con un motivo público sin salir de la página. Solo para quienes
  * moderan: el permiso lo controla el servidor en cada pedido.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSesion } from '../components/artefactos/SesionProvider';
+import { useEffect, useRef, useState } from 'react';
 import { Paginador } from '../components/datos/Paginador';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
@@ -12,10 +11,11 @@ import '../components/datos/datos.css';
 import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
 import { FormularioDecision } from '../components/gestion/FormularioDecision';
+import { FaltaSegundoPaso } from '../components/gestion/FaltaSegundoPaso';
 import '../components/gestion/gestion.css';
 import { IngresarCuenta } from '../components/IngresarCuenta';
 import { useLectura } from '../hooks/useLectura';
-import { capacidadesA3 } from '../lib/artefactoA3';
+import { useQuienEntra } from '../hooks/useQuienEntra';
 import {
   DE_COMERCIO_NUEVO,
   FILTROS,
@@ -239,6 +239,11 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
   const deComercios = filtro === 'comercios';
   return (
     <>
+      <p>
+        <a className="datos-enlace" href="#/gestion/fuentes">
+          Cargas de datos
+        </a>
+      </p>
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
         {FILTROS.map((f) => (
           <button
@@ -313,26 +318,14 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
 }
 
 export default function PantallaGestion() {
-  const { estado, refrescar } = useSesion();
-  const [revision, setRevision] = useState<'pendiente' | 'lista' | 'falla'>('pendiente');
+  const { revision, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
   const [ingresando, setIngresando] = useState(false);
 
-  // Se puede llegar directo por la dirección: hay que preguntar quién es.
-  const revisar = useCallback(() => {
-    setRevision('pendiente');
-    refrescar().then(
-      () => setRevision('lista'),
-      () => setRevision('falla'),
-    );
-  }, [refrescar]);
-  useEffect(revisar, [revisar]);
-
-  const modera = capacidadesA3(estado).puedeModerar;
   const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
   return (
     <div className="card pantalla-datos">
       <TituloDePantalla>Gestión</TituloDePantalla>
-      {modera ? (
+      {puedeModerar ? (
         <Bandeja
           alIngresar={() => {
             alTitulo();
@@ -346,12 +339,7 @@ export default function PantallaGestion() {
       ) : (
         <>
           <p>Esta parte es solo para quienes moderan.</p>
-          {estado.tipo === 'sesion' && estado.usuario.falta_segundo_paso === true && (
-            <p>
-              <strong>Para moderar o administrar, activá el segundo paso en «Mi cuenta», dentro de Más.</strong> Hasta
-              entonces entrás como cualquier vecino.
-            </p>
-          )}
+          {faltaSegundoPaso && <FaltaSegundoPaso />}
           {ingresando ? (
             <IngresarCuenta
               tomaElFoco
@@ -364,7 +352,7 @@ export default function PantallaGestion() {
             />
           ) : (
             <div className="gestion-botones">
-              {estado.tipo === 'sin_sesion' && (
+              {sinSesion && (
                 <button type="button" className="datos-boton" onClick={() => setIngresando(true)}>
                   Ingresar
                 </button>

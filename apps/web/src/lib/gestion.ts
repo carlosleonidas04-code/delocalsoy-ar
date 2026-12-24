@@ -81,7 +81,7 @@ export function caminoDeGestion(filtro: ClaveFiltro, pagina: number, nombre = ''
   return `/api/gestion/pendientes?${consulta}`;
 }
 
-const conPermiso = (): Record<string, string> => ({
+export const conPermiso = (): Record<string, string> => ({
   Authorization: `Bearer ${window.localStorage.getItem(CLAVE_TOKEN_SESION) ?? ''}`,
 });
 const pedirConPermiso: Transporte = (ruta) => fetch(ruta, { headers: conPermiso() });

@@ -308,8 +308,27 @@ describe.skipIf(!dbUp)('fuentes espaciales + procedencia (NODO-CAU R2 — regist
     expect(intentoModerador.status).toBe(403);
     await intentoModerador.arrayBuffer();
 
-    // Paso a paso: recibido → validado_tecnicamente → validado_territorialmente → publicado.
-    const pasos = ['validado_tecnicamente', 'validado_territorialmente', 'publicado'];
+    // WP-2.13: dos avances a la vez dan un solo cambio y un solo sello.
+    const juntos = await Promise.all(
+      [1, 2, 3].map(async () => {
+        const r = await fetch(base + '/api/ingestas/' + ingestaId + '/estado', {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ estado: 'validado_tecnicamente' }),
+        });
+        await r.arrayBuffer();
+        return r.status;
+      })
+    );
+    expect(juntos.sort()).toEqual([200, 409, 409]);
+    expect(
+      await prisma.events_raw.count({
+        where: { type: 'ingesta.estado_cambiado', payload: { path: ['ingesta_id'], equals: ingestaId } },
+      })
+    ).toBe(1);
+
+    // Paso a paso: → validado_territorialmente → publicado.
+    const pasos = ['validado_territorialmente', 'publicado'];
     for (const estado of pasos) {
       const paso = await fetch(base + '/api/ingestas/' + ingestaId + '/estado', {
         method: 'PATCH',
