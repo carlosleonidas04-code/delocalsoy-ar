@@ -2,22 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { ErrorA4, MATRIZ_SELLOS_V0_2, coberturaSellos, crearClienteA4 } from './artefactoA4';
 
 // Suite A4 (AR4 #403 — la primera del artefacto): transporte programado,
-// nada de red. Se verifica la matriz v0.2, la cobertura, el query exacto de
-// los métodos del libro contable y los errores R5 (visibles, jamás []).
+// nada de red. Se verifica la matriz v0.2, la cobertura y los errores
+// R5 (visibles, jamás []). El libro de sellos se lee en lib/libroSellos.ts.
 
 interface RespuestaFake {
   status: number;
   json: () => Promise<unknown>;
-  headers?: { get: (n: string) => string | null };
 }
 
-function clienteCon(respuesta: (ruta: string) => RespuestaFake, rutasVistas: string[] = []) {
-  return crearClienteA4({
-    transporte: (async (ruta: string) => {
-      rutasVistas.push(ruta);
-      return respuesta(ruta) as never;
-    }) as never,
-  });
+function clienteCon(respuesta: () => RespuestaFake) {
+  return crearClienteA4({ transporte: (async () => respuesta()) as never });
 }
 
 describe('ARTEFACTOS-ROLES AR4 — matriz de sellos v0.2 (#403)', () => {
@@ -60,88 +54,25 @@ describe('ARTEFACTOS-ROLES AR4 — cobertura de la matriz (#403)', () => {
   });
 });
 
-describe('ARTEFACTOS-ROLES AR4 — cliente del libro contable (#403)', () => {
-  it('sellos() arma el query exacto y parsea el envelope con total del body', async () => {
-    const rutas: string[] = [];
-    const cliente = clienteCon(
-      () => ({
-        status: 200,
-        json: async () => ({
-          success: true,
-          data: [
-            {
-              id: 'evt-1',
-              type: 'reporte.recibido',
-              hash: 'a'.repeat(64),
-              occurred_at: '2026-11-07T01:00:00.000Z',
-              payload: { nodo_key: 'iglesia' },
-            },
-          ],
-          count: 1,
-          total: 7,
-          limit: 50,
-          offset: 0,
-        }),
-      }),
-      rutas
-    );
-    const r = await cliente.sellos({ nodo: 'iglesia', type: 'reporte.recibido', limit: 50, offset: 0 });
-    expect(r.total).toBe(7);
-    expect(r.sellos).toHaveLength(1);
-    expect(r.sellos[0].id).toBe('evt-1');
-    expect(r.sellos[0].type).toBe('reporte.recibido');
-    expect(r.sellos[0].hash).toBe('a'.repeat(64));
-    expect(r.sellos[0].occurred_at).toBe('2026-11-07T01:00:00.000Z');
-    expect(r.sellos[0].payload.nodo_key).toBe('iglesia');
-    // query exacto: filtros + paginación serializados
-    expect(rutas[0]).toBe('/api/sellos?nodo=iglesia&type=reporte.recibido&limit=50&offset=0');
-  });
-
-  it('sellos() sin params usa la ruta limpia y lee el total del header cuando el body no lo trae', async () => {
-    const rutas: string[] = [];
-    const cliente = clienteCon(
-      () => ({
-        status: 200,
-        headers: { get: (n: string) => (n === 'x-delocalsoy-total-count' ? '42' : null) },
-        json: async () => ({ success: true, data: [], count: 0, limit: 50, offset: 0 }),
-      }),
-      rutas
-    );
-    const r = await cliente.sellos();
-    expect(rutas[0]).toBe('/api/sellos');
-    expect(r.total).toBe(42);
-    expect(r.sellos).toEqual([]);
-  });
-
-  it('sellosTipos() parsea el conteo por type', async () => {
-    const cliente = clienteCon(() => ({
-      status: 200,
-      json: async () => ({ success: true, data: [{ type: 'reporte.recibido', count: 5 }], count: 1, total: 5 }),
-    }));
-    const tipos = await cliente.sellosTipos();
-    expect(tipos).toEqual([{ type: 'reporte.recibido', count: 5 }]);
-  });
-});
-
-describe('ARTEFACTOS-ROLES AR4 — errores R5 del libro contable (#403)', () => {
+describe('ARTEFACTOS-ROLES AR4 — errores R5 del cliente (#403)', () => {
   it('400 → ErrorA4 datos; 404 → no_encontrado; red caída → no_disponible', async () => {
     const c400 = clienteCon(() => ({ status: 400, json: async () => ({ success: false, error: 'datos inválidos' }) }));
-    await expect(c400.sellos()).rejects.toMatchObject({ codigo: 'datos' });
+    await expect(c400.kpis('capital')).rejects.toMatchObject({ codigo: 'datos' });
     const c404 = clienteCon(() => ({ status: 404, json: async () => ({ success: false, error: 'no encontrado' }) }));
-    await expect(c404.sellos()).rejects.toMatchObject({ codigo: 'no_encontrado' });
+    await expect(c404.kpis('capital')).rejects.toMatchObject({ codigo: 'no_encontrado' });
     const cCaida = crearClienteA4({
       transporte: (async () => {
         throw new Error('red caída');
       }) as never,
     });
-    await expect(cCaida.sellos()).rejects.toMatchObject({ codigo: 'no_disponible' });
+    await expect(cCaida.kpis('capital')).rejects.toMatchObject({ codigo: 'no_disponible' });
   });
 
   it('respuesta malformada es error visible, JAMÁS una lista vacía silenciosa', async () => {
     const cMal = clienteCon(() => ({ status: 200, json: async () => ({ success: true }) }));
-    await expect(cMal.sellos()).rejects.toBeInstanceOf(ErrorA4);
+    await expect(cMal.kpis('capital')).rejects.toBeInstanceOf(ErrorA4);
     const cNoLista = clienteCon(() => ({ status: 200, json: async () => ({ success: true, data: { x: 1 } }) }));
-    await expect(cNoLista.sellosTipos()).rejects.toBeInstanceOf(ErrorA4);
+    await expect(cNoLista.kpis('capital')).rejects.toBeInstanceOf(ErrorA4);
   });
 });
 

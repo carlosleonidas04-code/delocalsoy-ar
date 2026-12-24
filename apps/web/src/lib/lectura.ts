@@ -11,12 +11,12 @@ export class FallaLectura extends Error {
 export type Transporte = (ruta: string) => Promise<Response>;
 export const pedir: Transporte = (ruta) => fetch(ruta);
 
-/** La lista que devuelve una ruta pública; `campo` es dónde viene, si no es en `data`. */
-export async function leerLista<T>(
+/** El cuerpo de una respuesta pública, con sus listas ya comprobadas: `listas` son los campos que tienen que serlo. */
+export async function leerCuerpo<T>(
   camino: string,
+  listas: readonly (keyof T & string)[],
   transporte: Transporte = pedir,
-  campo: string = 'data',
-): Promise<T[]> {
+): Promise<T> {
   let respuesta: Response;
   try {
     respuesta = await transporte(camino);
@@ -27,7 +27,12 @@ export async function leerLista<T>(
     throw new FallaLectura(deducirCausa({ estado: respuesta.status }), camino, String(respuesta.status));
   }
   const cuerpo = (await respuesta.json().catch(() => null)) as Record<string, unknown> | null;
-  const lista = cuerpo?.[campo];
-  if (!Array.isArray(lista)) throw new FallaLectura('ilegible', camino, String(respuesta.status));
-  return lista as T[];
+  if (!listas.every((campo) => Array.isArray(cuerpo?.[campo]))) {
+    throw new FallaLectura('ilegible', camino, String(respuesta.status));
+  }
+  return cuerpo as T;
 }
+
+/** La lista que devuelve una ruta pública en `data`. */
+export const leerLista = async <T>(camino: string, transporte?: Transporte): Promise<T[]> =>
+  (await leerCuerpo<{ data: T[] }>(camino, ['data'], transporte)).data;

@@ -10,6 +10,7 @@ export const PantallaMapa = pantallaDiferida(() => import('./PantallaMapa'));
 export const DetalleNodo = pantallaDiferida(() => import('./DetalleNodo'));
 export const PantallaMas = pantallaDiferida(() => import('./PantallaMas'));
 export const PantallaDatos = pantallaDiferida(() => import('./PantallaDatos'));
+export const PantallaSellos = pantallaDiferida(() => import('./PantallaSellos'));
 export const PantallaPortal = pantallaDiferida(() =>
   import('../components/PortalPanel').then((m) => ({ default: m.PortalPanel })),
 );
@@ -25,6 +26,7 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   mapa: PantallaMapa,
   mas: PantallaMas,
   datos: PantallaDatos,
+  sellos: PantallaSellos,
   portal: PantallaPortal,
   reportar: PantallaReportar,
   preguntar: PantallaPreguntar,

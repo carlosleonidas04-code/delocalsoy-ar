@@ -9,28 +9,37 @@ import type { Lectura } from '../../hooks/useLectura';
 import { Esperando } from '../Esperando';
 import { FallaEnPalabras } from '../FallaEnPalabras';
 
-export type Leida<T> = Lectura<readonly T[]> & { reintentar: () => void };
+export type Leida<D> = Lectura<D> & { reintentar: () => void };
 
-export interface PropsSeccionDeLectura<T> {
+export interface PropsSeccionDeLectura<D> {
   id: string;
   titulo: string;
   nivel?: 2 | 3;
-  lectura: Leida<T>;
+  lectura: Leida<D>;
+  /** Qué se dice mientras se lee. */
+  espera?: string;
+  /** Qué se dice si no hay nada, y cómo se sabe. */
   vacio: string;
+  estaVacia: (datos: D) => boolean;
   /** Lo leído, si hay algo; recibe el título para devolverle el foco. */
-  lleno: (datos: readonly T[], encabezado: RefObject<HTMLHeadingElement>) => ReactNode;
+  lleno: (datos: D, encabezado: RefObject<HTMLHeadingElement>) => ReactNode;
+  /** Lo que va entre el título y lo leído, como los filtros. */
+  antes?: ReactNode;
   children?: ReactNode;
 }
 
-export function SeccionDeLectura<T>({
+export function SeccionDeLectura<D>({
   id,
   titulo,
   nivel = 2,
   lectura: { estado, datos, falla, reintentar },
+  espera = 'Cargando los datos…',
   vacio,
+  estaVacia,
   lleno,
+  antes,
   children,
-}: PropsSeccionDeLectura<T>) {
+}: PropsSeccionDeLectura<D>) {
   const encabezado = useRef<HTMLHeadingElement>(null);
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   const volverAPedir = () => {
@@ -42,7 +51,8 @@ export function SeccionDeLectura<T>({
       <Titulo id={id} ref={encabezado} tabIndex={-1}>
         {titulo}
       </Titulo>
-      {estado === 'cargando' && <Esperando texto="Cargando los datos…" onReintentar={volverAPedir} />}
+      {antes}
+      {estado === 'cargando' && <Esperando texto={espera} onReintentar={volverAPedir} />}
       {estado === 'falla' && (
         <FallaEnPalabras
           causa={falla.causa}
@@ -51,7 +61,7 @@ export function SeccionDeLectura<T>({
           onReintentar={volverAPedir}
         />
       )}
-      {estado === 'listo' && (datos.length === 0 ? <p>{vacio}</p> : lleno(datos, encabezado))}
+      {estado === 'listo' && (estaVacia(datos) ? <p>{vacio}</p> : lleno(datos, encabezado))}
       {children}
     </section>
   );

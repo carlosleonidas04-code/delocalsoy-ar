@@ -13,7 +13,7 @@
  *   GET  /api/ingestas?nodo=      (público) SOLO estado='publicado' (#200)
  *   GET  /api/nodos/:key/kpis     (público) valor null != 0 (R15)
  *   GET  /api/patrimonio/:activoId (público) ficha SIN sensible/sensible_nota (ADR-036)
- *   GET  /api/sellos?nodo=&type=    (público) libro contable AR4 (#403): sellos YA emitidos
+ *   GET  /api/sellos?nodo=&type=    (público) libro contable AR4 (#403): lo lee lib/libroSellos.ts (WP-2.11)
  *   GET  /api/sellos/tipos          (público) conteo por type (cobertura vs MATRIZ_SELLOS v0.2)
  *
  * Reglas vivas: R5 (errores tipados, jamás []) · R15 (sin simulación: el
@@ -59,7 +59,6 @@ export type { FichaPatrimonio } from './artefactoA3';
 /* ------------------------------------------------------------------ */
 
 export type ComponenteA4Id =
-  | 'libro_contable'
   | 'historiales_publicos'
   | 'kpis_publicos'
   | 'ficha_patrimonial_publica'
@@ -76,14 +75,6 @@ export interface ComponenteA4 {
 }
 
 export const COMPONENTES_A4: readonly ComponenteA4[] = [
-  {
-    id: 'libro_contable',
-    titulo: 'Libro contable (events_raw)',
-    resumen:
-      'Sellos inmutables 1:1 con cada transición, append-only con hash único idempotente (ADR-032). AR4 (#403): lectura pública directa — GET /api/sellos con filtros ?nodo= ?type= y paginación, GET /api/sellos/tipos para la cobertura contra docs/MATRIZ_SELLOS.md v0.2 (41 sellos).',
-    estado: 'en_main',
-    traza: 'ADR-032 · #213 · EV-054 · AR4 #403 (épica #399)',
-  },
   {
     id: 'historiales_publicos',
     titulo: 'Historiales públicos derivados de sellos',
@@ -138,7 +129,6 @@ export interface ColumnasPermisoA4 {
 }
 
 export const MATRIZ_PERMISOS_A4: Record<ComponenteA4Id, ColumnasPermisoA4> = {
-  libro_contable: { publico: 'leer', auditor: 'verificar' },
   historiales_publicos: { publico: 'leer', auditor: 'verificar' },
   kpis_publicos: { publico: 'leer', auditor: 'verificar' },
   ficha_patrimonial_publica: { publico: 'leer', auditor: 'leer' },
@@ -246,17 +236,6 @@ export interface HealthSnapshot {
   timestamp: string;
 }
 
-/** GET /api/evidencias — registro de evidencias ejecutables (EV-xxx). */
-export interface Evidencia {
-  id: string;
-  code: string;
-  /** pendiente | ok | fallido. */
-  status: string;
-  title: string;
-  result: Record<string, unknown> | null;
-  verified_at: string | null;
-}
-
 /* ------------------------------------------------------------------ */
 /* Huella de verificación (export/verificación por hashes)             */
 /* ------------------------------------------------------------------ */
@@ -309,14 +288,6 @@ function numeroOnulo(crudo: unknown): number | null {
   return typeof crudo === 'number' ? crudo : null;
 }
 
-function query(params: Record<string, string | undefined>): string {
-  const pares = Object.entries(params).filter(([, v]) => v !== undefined && v !== '');
-  if (pares.length === 0) {
-    return '';
-  }
-  return '?' + pares.map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v as string)).join('&');
-}
-
 /* Parsers locales: los tipos compartidos viven en artefactoA1/artefactoA3;
    los parsers de A4 son propios para no acoplar los clientes entre sí. */
 
@@ -334,20 +305,6 @@ function parseSalud(crudo: Record<string, unknown>): HealthSnapshot {
     branchProtection: crudo.branchProtection === true,
     evidencias: numeroOnulo(crudo.evidencias),
     timestamp: texto(crudo.timestamp),
-  };
-}
-
-function parseEvidencia(crudo: Record<string, unknown>): Evidencia {
-  return {
-    id: texto(crudo.id),
-    code: texto(crudo.code),
-    status: texto(crudo.status),
-    title: texto(crudo.title),
-    result:
-      crudo.result === null || crudo.result === undefined
-        ? null
-        : (crudo.result as Record<string, unknown>),
-    verified_at: textoOnulo(crudo.verified_at),
   };
 }
 
@@ -411,20 +368,16 @@ export interface OpcionesClienteA4 {
   baseNodos?: string;
   basePatrimonio?: string;
   baseHealth?: string;
-  baseEvidencias?: string;
-  baseSellos?: string;
 }
 
 /**
- * Cliente A4: 10 métodos, TODOS de lectura pública. Sin token, sin
+ * Cliente A4: 5 métodos, TODOS de lectura pública. Sin token, sin
  * Authorization: ninguna superficie A4 exige sesión (datos abiertos) y el
  * auditor no muta — no existe método de escritura por diseño (spec §4).
  */
 export interface ClienteA4 {
   // Estado honesto del sistema (SIN envelope) — pieza de auditoría (R7).
   salud(): Promise<HealthSnapshot>;
-  // Cadena de acreditación EV-xxx (SIN envelope {count, evidencias}).
-  evidencias(): Promise<{ count: number; evidencias: Evidencia[] }>;
   // Libro contable, derivado 1: bandeja pública SIN descartado.
   reportesDeNodo(nodoKey: string): Promise<ReportePublico[]>;
   // Libro contable, derivado 2: ciclo sellado con moderador_hash (ADR-038).
@@ -433,10 +386,6 @@ export interface ClienteA4 {
   kpis(nodoKey: string): Promise<KpiSnapshot[]>;
   // Ficha pública patrimonial SIN sensible/sensible_nota (ADR-036).
   fichaPatrimonio(activoId: string): Promise<FichaPatrimonio>;
-  // AR4 (#403): libro contable — sellos YA emitidos con filtros y paginación.
-  sellos(params?: { nodo?: string; type?: string; limit?: number; offset?: number }): Promise<{ sellos: SelloPublico[]; total: number }>;
-  // AR4 (#403): conteo por type — base de la cobertura contra la matriz.
-  sellosTipos(): Promise<SelloTipoCount[]>;
 }
 
 interface Envelope {
@@ -450,8 +399,6 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
   const baseNodos: string = opts.baseNodos ?? '/api/nodos';
   const basePatrimonio: string = opts.basePatrimonio ?? '/api/patrimonio';
   const baseHealth: string = opts.baseHealth ?? '/api/health';
-  const baseEvidencias: string = opts.baseEvidencias ?? '/api/evidencias';
-  const baseSellos: string = opts.baseSellos ?? '/api/sellos';
 
   const llamar = async (
     ruta: string,
@@ -503,7 +450,7 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
     throw errorDe(res.status, texto(cuerpo.error));
   };
 
-  /** Lectura SIN envelope (health, evidencias): el cuerpo ES el dato. */
+  /** Lectura SIN envelope (health): el cuerpo ES el dato. */
   const lecturaDirecta = async (ruta: string): Promise<Record<string, unknown>> => {
     const res = await llamar(ruta);
     const cuerpo = await leerJson(res);
@@ -525,14 +472,6 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
   const salud = async (): Promise<HealthSnapshot> => {
     const crudo = await lecturaDirecta(baseHealth);
     return parseSalud(crudo);
-  };
-
-  const evidencias = async (): Promise<{ count: number; evidencias: Evidencia[] }> => {
-    const crudo = await lecturaDirecta(baseEvidencias);
-    if (typeof crudo.count !== 'number') {
-      throw new ErrorA4('no_disponible', 'respuesta malformada (count ausente en /api/evidencias)');
-    }
-    return { count: crudo.count, evidencias: lista(crudo.evidencias).map(parseEvidencia) };
   };
 
   const reportesDeNodo = async (nodoKey: string): Promise<ReportePublico[]> => {
@@ -559,58 +498,12 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
     return parseFichaPatrimonio(data as Record<string, unknown>);
   };
 
-  // AR4 (#403): libro contable — lectura pública de los sellos YA emitidos.
-  // El total llega en el body y, como respaldo, en el header
-  // X-DELocalSoy-Total-Count (patrón #165): si el transporte no expone
-  // headers, total 0 declarado (honesto — se muestra lo listado).
-  const sellos = async (
-    params: { nodo?: string; type?: string; limit?: number; offset?: number } = {}
-  ): Promise<{ sellos: SelloPublico[]; total: number }> => {
-    const res = await llamar(
-      baseSellos +
-        query({
-          nodo: params.nodo,
-          type: params.type,
-          limit: params.limit !== undefined ? String(params.limit) : undefined,
-          offset: params.offset !== undefined ? String(params.offset) : undefined,
-        })
-    );
-    const cuerpo = (await leerJson(res)) as Envelope & { total?: unknown };
-    if (res.status !== 200) {
-      throw errorDe(res.status, texto(cuerpo.error));
-    }
-    if (cuerpo.data === undefined) {
-      throw new ErrorA4('no_disponible', 'respuesta malformada (HTTP 200 sin data)');
-    }
-    let total = 0;
-    if (typeof cuerpo.total === 'number') {
-      total = cuerpo.total;
-    } else {
-      const h = (res as unknown as { headers?: { get?: (n: string) => string | null } }).headers;
-      const crudo = h && typeof h.get === 'function' ? h.get('x-delocalsoy-total-count') : null;
-      if (crudo !== null && Number.isFinite(Number(crudo))) total = Number(crudo);
-    }
-    return { sellos: lista(cuerpo.data).map(parseSello), total };
-  };
-
-  // AR4 (#403): conteo de sellos por type (GET /api/sellos/tipos).
-  const sellosTipos = async (): Promise<SelloTipoCount[]> => {
-    const data = await lectura(baseSellos + '/tipos');
-    return lista(data).map((r) => ({
-      type: texto(r.type),
-      count: typeof r.count === 'number' ? r.count : 0,
-    }));
-  };
-
   return {
     salud,
-    evidencias,
     reportesDeNodo,
     historialReporte,
     kpis,
     fichaPatrimonio,
-    sellos,
-    sellosTipos,
   };
 }
 
@@ -618,16 +511,6 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
 /* ------------------------------------------------------------------ */
 /* AR4 (#403, épica #399): libro contable de sellos — tipos y cobertura */
 /* ------------------------------------------------------------------ */
-
-/** Sello público del libro contable: el de events_raw sin lo que identifica a la persona. */
-export interface SelloPublico {
-  id: string;
-  type: string;
-  /** null si el sello lleva datos de una persona: la API no lo publica. */
-  hash: string | null;
-  occurred_at: string;
-  payload: Record<string, unknown>;
-}
 
 /** Conteo por type (GET /api/sellos/tipos). */
 export interface SelloTipoCount {
@@ -786,21 +669,6 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
 { sello: 'lectura_facil.evaluacion_antiadversarial', dominio: 'evaluaciones_antiadversariales', origen: 'M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081)' },
 ];
 
-/** Parser local del sello (mismo patrón que los parsers A4). */
-function parseSello(crudo: Record<string, unknown>): SelloPublico {
-  const payload = crudo.payload;
-  return {
-    id: texto(crudo.id),
-    type: texto(crudo.type),
-    hash: typeof crudo.hash === 'string' ? crudo.hash : null,
-    occurred_at: texto(crudo.occurred_at),
-    payload:
-      payload !== null && typeof payload === 'object' && !Array.isArray(payload)
-        ? (payload as Record<string, unknown>)
-        : {},
-  };
-}
-
 /**
  * Cobertura de la matriz v0.2 contra los types vistos en el libro contable
  * (GET /api/sellos/tipos). Hallazgo honesto (R15): los types SIN fila en la
@@ -836,5 +704,3 @@ export function coberturaSellos(tipos: readonly SelloTipoCount[]): CoberturaSell
   }
   return { documentados, sinFilaEnMatriz, sinEventosAun };
 }
-
-

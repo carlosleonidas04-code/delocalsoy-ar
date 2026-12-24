@@ -10,9 +10,9 @@ import { SeccionDeADiez } from './SeccionDeADiez';
 import type { Leida } from './SeccionDeLectura';
 
 export interface PropsDetalleParaAuditar {
-  fuentes: Leida<Fuente>;
-  cargas: Leida<Carga>;
-  controles: Leida<Control>;
+  fuentes: Leida<Fuente[]>;
+  cargas: Leida<Carga[]>;
+  controles: Leida<Control[]>;
   lugar: string;
 }
 

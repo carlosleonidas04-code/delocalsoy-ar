@@ -146,6 +146,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['mas', 'apariencia-panel-titulo'],
     ['portal', 'portal'],
     ['datos', 'datos-fuentes'],
+    ['sellos', 'sellos-ultimos'],
   ];
   it.each(casos)('%s', async (destino, marca) => {
     // «Más» lee la sesión guardada al dibujarse (MiCuenta).
