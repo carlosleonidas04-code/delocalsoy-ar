@@ -41,6 +41,7 @@ El segundo paso para quien modera ya está (#1144), y para vender lo pide el 5.7
 | Un enlace, un alias, un CBU o «transferí a» | 400, igual. El alias escrito en la descripción se saltea la cuenta comprobada. La cuenta va en «Mi cuenta para cobrar» y el WhatsApp en su campo |
 | Una palabra de lo que no se vende (§4) | Espera revisión |
 | Un precio fuera de lo común | Espera revisión |
+| «Sin TACC», «sin gluten», «libre de gluten» o «apto celíacos», si la oferta no lo tiene comprobado | Espera revisión (`ESPECIFICACION_5_20_PREGUNTAS.md` §5) |
 | La cargó alguien que no es titular | Espera revisión, como hoy |
 
 La ficha «Mi comercio, ofertas» muestra como «Frenada» la que tenía un teléfono. Como ese texto no se puede guardar (ADR-020), esa oferta vive como borrador en el teléfono de quien la escribió.
@@ -91,7 +92,7 @@ Cinco tablas nuevas. Ninguna sale en una lectura pública. `usuario_id` queda en
 
 | Tabla | Campos | Reglas |
 |---|---|---|
-| `oferta_frenos` | `id`, `producto_id`, `causa` (`no_se_vende`, `precio`, `otra_persona`, `avisada`), `detalle` (la palabra, o el mínimo y el máximo de los parecidos), `cambio` (lo que espera, si era una edición), `estado` (`espera`, `a_corregir`, `aprobada`, `no_se_publica`, `pausada`, `sacada`), `motivo`, `decidido_por`, `creado_en`, `decidido_en` | Un solo freno abierto por oferta (índice único parcial) |
+| `oferta_frenos` | `id`, `producto_id`, `causa` (`no_se_vende`, `precio`, `sin_comprobar`, `otra_persona`, `avisada`), `detalle` (la palabra, o el mínimo y el máximo de los parecidos), `cambio` (lo que espera, si era una edición), `estado` (`espera`, `a_corregir`, `aprobada`, `no_se_publica`, `pausada`, `sacada`), `motivo`, `decidido_por`, `creado_en`, `decidido_en` | Un solo freno abierto por oferta (índice único parcial) |
 | `frenos_pedidos` | `id`, `alcance` (`todo`, `departamento`, `lugar`, `comercio`), `clave`, `causa` (`falla`, `emergencia`, `engano`, `problemas_sin_contestar`, `devolucion_sin_hacer`, `otro`), `texto`, `origen` (`persona`, `automatico`), `puesto_por`, `puesto_en`, `revisar_en`, `sacado_por`, `sacado_en`, `probado` | Un solo freno activo por alcance y clave |
 | `avisos_de_contenido` | `id`, `objeto_tipo`, `objeto_id`, `que_tiene`, `detalle`, `usuario_id`, `estado`, `creado_en`, `decision_id` | `usuario_id` nunca sale, tampoco para quien modera |
 | `segundas_revisiones` | `id`, `decision_tipo`, `decision_id`, `usuario_id`, `por_que`, `detalle`, `contestar_hasta`, `resultado`, `motivo`, `decidido_por`, `decidido_en` | Una por decisión, para siempre |
@@ -122,7 +123,7 @@ Una oferta que la moderación sacó o pausó no la vuelve a publicar el titular.
   - Los 7 días son corridos y empiezan cuando corresponde devolver: el comercio canceló o aceptó devolver, quien compró eligió la plata en un pedido atrasado, o se arrepintió y el producto ya volvió o nunca salió. Si por los feriados los 5 días hábiles de la D-MA-20 terminan después, el freno espera a ese día.
   - Cuentan solo si el comercio había marcado que recibió el pago. Si no lo marcó, dice que nunca lo recibió o no está de acuerdo, no frenan solas: lo mira una persona.
   - Dos días antes le llega «Te quedan 2 días para devolver una plata», con el pedido y el monto adentro de la plataforma.
-  - Se saca solo cuando marca que devolvió. Si quien compró dice que no le llegó, no se vuelve a frenar solo: lo mira una persona, con el comprobante. Así nadie frena a un competidor diciendo que no le devolvieron.
+  - Se saca solo cuando marca que devolvió todas las vencidas. Si quien compró dice que no le llegó, no se vuelve a frenar solo: lo mira una persona, con el comprobante. Así nadie frena a un competidor diciendo que no le devolvieron.
 - Si un comercio contesta siempre pero no entrega, no hay freno solo: con 3 pedidos cobrados y nunca entregados sube primero en la lista de quien modera.
 
 **El de un lugar.** Como dice la ficha. El servidor lo mira adentro de la transacción que crea el pedido, así que una pantalla que quedó abierta no lo saltea. A la hora elegida avisa a administración; si nadie contesta en 30 minutos, vuelve a avisar.
@@ -222,7 +223,7 @@ Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada
 | 14 | Abrir 3 problemas desde 3 cuentas para frenar a un competidor que contesta | No se frena |
 | 15 | Buscar el motivo del freno de un comercio en el libro de sellos, el historial y los datos abiertos | No aparece |
 | 16 | Dos personas deciden a la vez sobre la misma oferta | Queda una decisión y un sello. La otra recibe 409 |
-| 17 | Dejar tres devoluciones sin hacer y pasar los 7 días | Se frenan los pedidos nuevos. Al marcar que devolvió, se saca |
+| 17 | Dejar tres devoluciones sin hacer y pasar los 7 días | Se frenan los pedidos nuevos. Al marcar que devolvió las tres, se saca; con una sola, no |
 | 18 | Decir «no me llegó» desde la cuenta de un competidor, con la devolución ya marcada | No se frena. Entra a la lista de quien modera |
 
 Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Los intentos 11, 13, 14, 17 y 18 se prueban con la parte E.
