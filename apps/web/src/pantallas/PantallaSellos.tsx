@@ -134,6 +134,11 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
                 </option>
               ))}
             </select>
+            {lugar !== '' && (
+              <p className="datos-nota">
+                Algunos sellos no dicen de qué lugar son. Para verlos, elegí «Todos».
+              </p>
+            )}
             <label htmlFor="sellos-tipo">Tipo</label>
             <select id="sellos-tipo" value={tipo} onChange={(e) => cambiar({ tipo: e.target.value })}>
               <option value="">Todos</option>

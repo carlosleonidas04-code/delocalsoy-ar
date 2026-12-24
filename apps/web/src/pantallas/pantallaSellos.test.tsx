@@ -95,6 +95,14 @@ describe('Libro de sellos', () => {
     expect(lecturas.claves).toContain('nodo=rawson&limit=20&offset=0');
   });
 
+  it('con un lugar elegido avisa que hay sellos que no dicen de dónde son, también si no hay ninguno', () => {
+    const aviso = 'Algunos sellos no dicen de qué lugar son. Para verlos, elegí «Todos».';
+    expect(dibujar()).not.toContain(aviso);
+    expect(dibujar('zonda')).toContain(aviso);
+    lecturas.valores.sellos = libro([]);
+    expect(dibujar('zonda')).toContain(aviso);
+  });
+
   it('vacío, cargando y sin conexión', () => {
     lecturas.valores.sellos = libro([]);
     expect(dibujar('zonda')).toContain('Todavía no hay sellos para este lugar.');
