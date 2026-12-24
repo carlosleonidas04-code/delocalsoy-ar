@@ -2,6 +2,8 @@
 
 Estado: diseño, 18-dic-2026. PROPUESTO: nada de esto está en main. Canvas Design «DELocalSoy.AR — Planificación territorial: paradas y veredas», segunda sección (8 tableros V1 a V8, 390 px, datos de ejemplo). Base: ADR-089, D-PL-33 a 41 (ratificadas el 18-dic; D-PL-33 provisional hasta validar en terreno). No toca App.tsx, servidor, contratos, openapi ni migraciones. Implementación posterior a la ronda alfa y al go/no-go (31-ene-2027). Conformidad técnica R12 pendiente de agent-vibe.
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas, que ahora son 12. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_VEREDAS.md`; donde difieren, vale la ficha. Este documento conserva las decisiones de origen y las rutas a pedir.
+
 Complementa a `ESPECIFICACION_PANTALLAS_PLANIFICACION_PARADAS.md`. Reglas transversales idénticas (sin puntaje ni ranking, mínimo de 5, umbral de 3, «sin dato», «propuesta, no compromiso», IA como borrador, sin vigilancia, sin datos personales, lente de accesibilidad de ocho grupos).
 
 ## 1. Qué se reutiliza de paradas, sin rediseñar

@@ -1,5 +1,4 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import {
@@ -10,7 +9,13 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
+// ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
+// createHash sueltos pasan a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin
+// sello no hay escritura acreditada y sin escritura no hay sello
+// huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M3-S5 (#494, épica #459): comision_emisora
@@ -37,10 +42,6 @@ type DocRow = {
   created_at: Date;
 };
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
 function filaDocumento(d: DocRow) {
   return {
     id: d.id,
@@ -53,19 +54,6 @@ function filaDocumento(d: DocRow) {
     ratificado_at: d.ratificado_at ? d.ratificado_at.toISOString() : null,
     created_at: d.created_at.toISOString(),
   };
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
 }
 
 const router: Router = Router();
@@ -102,38 +90,46 @@ router.post('/mandatos', requireJwt, async (req: Request, res: Response) => {
       res.status(409).json({ success: false, error: 'el nodo ya tiene un mandato de comisión emisora no derogado (ADR-057)' });
       return;
     }
-    const hash = createHash('sha256')
-      .update('comision.mandato|' + parsed.nodo_key + '|' + parsed.titulo + '|' + autor)
-      .digest('hex');
-    const fila = await prisma.comision_emisoras.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        tipo: 'mandato',
-        numero: null,
-        titulo: parsed.titulo,
-        contenido: parsed.contenido ?? null,
-        estado: 'pendiente_ratificacion',
-        created_by_hash: autor,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un mandato
+    // repetido dejaría de caer por P2002.
+    const hash = hashContenido('comision.mandato|' + parsed.nodo_key + '|' + parsed.titulo + '|' + autor);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay mandato acreditado y sin mandato no hay sello huérfano
+    // (R4/R15) — el deshacer manual se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.comision_emisoras.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            tipo: 'mandato',
+            numero: null,
+            titulo: parsed.titulo,
+            contenido: parsed.contenido ?? null,
+            estado: 'pendiente_ratificacion',
+            created_by_hash: autor,
+            hash,
+          },
+        })) as DocRow;
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'comision.mandato_registrado',
+        payload: { mandato_id: fila.id, nodo_key: fila.nodo_key, estado: fila.estado },
+      }),
     });
-
-    try {
-      await sellar('comision.mandato_registrado', { mandato_id: fila.id, nodo_key: fila.nodo_key, estado: fila.estado });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay registro.
-      await prisma.comision_emisoras.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[comision] sello mandato:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el mandato' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaDocumento(fila as DocRow) });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del mandato es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento del
+      // mismo mandato — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'mandato duplicado: la idempotencia (nodo|titulo|autor) ya está registrada' });
       return;
     }
+    const fila = r.fila as DocRow;
+
+    res.status(201).json({ success: true, data: filaDocumento(fila) });
+  } catch (err) {
     console.error('[comision] alta mandato:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar el mandato' });
   }
@@ -154,21 +150,34 @@ router.post('/mandatos/:id/ratificar', requireJwt, async (req: Request, res: Res
       return;
     }
     const ahora = new Date();
-    const actualizado = await prisma.comision_emisoras.update({
-      where: { id: existente.id },
-      data: { estado: 'ratificado', ratificado_at: ahora },
+    // WP-1.3: ratificación y sello 'comision.mandato_ratificado' en la
+    // misma transacción (nucleo.registrar): sin sello no hay ratificación
+    // acreditada y sin ratificación no hay sello huérfano (R4/R15) — el
+    // revert manual se retira (update devuelve la fila actualizada). El
+    // payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.comision_emisoras.update({
+          where: { id: existente.id },
+          data: { estado: 'ratificado', ratificado_at: ahora },
+        })) as DocRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'comision.mandato_ratificado',
+        payload: { mandato_id: existente.id, nodo_key: existente.nodo_key, ratificado_at: ahora.toISOString() },
+      }),
     });
-
-    try {
-      await sellar('comision.mandato_ratificado', { mandato_id: existente.id, nodo_key: existente.nodo_key, ratificado_at: ahora.toISOString() });
-    } catch (err) {
-      await prisma.comision_emisoras.update({ where: { id: existente.id }, data: { estado: existente.estado, ratificado_at: existente.ratificado_at } }).catch(() => undefined);
-      console.error('[comision] sello ratificación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la ratificación' });
+    if (r.estado === 'duplicado') {
+      // La ratificación no declara hash propio: un P2002 acá es un error
+      // de base, no un reintento idempotente (patrón patrimonio del lote
+      // 1) — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[comision] ratificar: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al ratificar el mandato' });
       return;
     }
-
-    res.json({ success: true, data: filaDocumento(actualizado as DocRow) });
+    const actualizado = r.fila as DocRow;
+    res.json({ success: true, data: filaDocumento(actualizado) });
   } catch (err) {
     console.error('[comision] ratificar mandato:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al ratificar el mandato' });
@@ -211,37 +220,46 @@ router.post('/resoluciones', requireJwt, async (req: Request, res: Response) => 
       where: { nodo_key: parsed.nodo_key, tipo: 'resolucion' },
     });
     const numero = (maximo._max.numero ?? 0) + 1;
-    const hash = createHash('sha256')
-      .update('comision.resolucion|' + parsed.nodo_key + '|' + parsed.titulo + '|' + autor)
-      .digest('hex');
-    const fila = await prisma.comision_emisoras.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        tipo: 'resolucion',
-        numero,
-        titulo: parsed.titulo,
-        contenido: parsed.contenido,
-        estado: 'vigente',
-        created_by_hash: autor,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // resolución repetida dejaría de caer por P2002.
+    const hash = hashContenido('comision.resolucion|' + parsed.nodo_key + '|' + parsed.titulo + '|' + autor);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay resolución acreditada y sin resolución no hay sello
+    // huérfano (R4/R15) — el deshacer manual se retira. El payload del
+    // sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.comision_emisoras.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            tipo: 'resolucion',
+            numero,
+            titulo: parsed.titulo,
+            contenido: parsed.contenido,
+            estado: 'vigente',
+            created_by_hash: autor,
+            hash,
+          },
+        })) as DocRow;
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'comision.resolucion_registrada',
+        payload: { resolucion_id: fila.id, nodo_key: fila.nodo_key, numero: fila.numero, estado: fila.estado },
+      }),
     });
-
-    try {
-      await sellar('comision.resolucion_registrada', { resolucion_id: fila.id, nodo_key: fila.nodo_key, numero: fila.numero, estado: fila.estado });
-    } catch (err) {
-      await prisma.comision_emisoras.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[comision] sello resolución:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la resolución' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaDocumento(fila as DocRow) });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la resolución es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma resolución — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'resolución duplicada: la idempotencia (nodo|titulo|autor) ya está registrada' });
       return;
     }
+    const fila = r.fila as DocRow;
+
+    res.status(201).json({ success: true, data: filaDocumento(fila) });
+  } catch (err) {
     console.error('[comision] alta resolución:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la resolución' });
   }
@@ -277,21 +295,34 @@ router.post('/resoluciones/:id/derogar', requireJwt, async (req: Request, res: R
       res.status(409).json({ success: false, error: 'la resolución no está vigente' });
       return;
     }
-    const actualizado = await prisma.comision_emisoras.update({
-      where: { id: existente.id },
-      data: { estado: 'derogada', motivo_estado: parsed.motivo },
+    // WP-1.3: derogación y sello 'comision.resolucion_derogada' en la
+    // misma transacción (nucleo.registrar): sin sello no hay derogación
+    // acreditada y sin derogación no hay sello huérfano (R4/R15) — el
+    // revert manual se retira (update devuelve la fila actualizada). El
+    // payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.comision_emisoras.update({
+          where: { id: existente.id },
+          data: { estado: 'derogada', motivo_estado: parsed.motivo },
+        })) as DocRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'comision.resolucion_derogada',
+        payload: { resolucion_id: existente.id, nodo_key: existente.nodo_key, numero: existente.numero, motivo: parsed.motivo },
+      }),
     });
-
-    try {
-      await sellar('comision.resolucion_derogada', { resolucion_id: existente.id, nodo_key: existente.nodo_key, numero: existente.numero, motivo: parsed.motivo });
-    } catch (err) {
-      await prisma.comision_emisoras.update({ where: { id: existente.id }, data: { estado: existente.estado, motivo_estado: existente.motivo_estado } }).catch(() => undefined);
-      console.error('[comision] sello derogación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la derogación' });
+    if (r.estado === 'duplicado') {
+      // La derogación no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1)
+      // — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[comision] derogar: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al derogar la resolución' });
       return;
     }
-
-    res.json({ success: true, data: filaDocumento(actualizado as DocRow) });
+    const actualizado = r.fila as DocRow;
+    res.json({ success: true, data: filaDocumento(actualizado) });
   } catch (err) {
     console.error('[comision] derogar resolución:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al derogar la resolución' });

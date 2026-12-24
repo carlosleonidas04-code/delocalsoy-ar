@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+
+// WP-2.1 (Ola 2, D-AR-8, ficha §4): la tabla de rutas sustituye a los cuatro
+// patrones de lib/navegacionIA.ts. Orden fijo de la tabla (§WP-2.1 de
+// ESPECIFICACION_OLA2_CARCASA_MAPA.md), parseo estricto (R15: jamás asume) y
+// anti-ranking (R5/ADR-036).
+
+import { destinoDesdeHash, destinoEnBarra, tituloDeDestino } from './lib/navegacionIA';
+import { resolverRuta, RUTAS } from './rutas';
+
+describe('WP-2.1 — la tabla de rutas', () => {
+  it('tiene las 12 filas de la especificación (§WP-2.1) «#comparar» (WP-0.6·7) y «#/datos» (WP-2.10), en orden fijo', () => {
+    expect(RUTAS.map((r) => r.id)).toEqual([
+      'inicio',
+      'mapa',
+      'comparar',
+      'preguntar',
+      'mas',
+      'portal',
+      'reportar',
+      'nodo',
+      'subnodo',
+      'comercio',
+      'lugar',
+      'datos',
+      'lab',
+      'demo',
+    ]);
+  });
+
+  it('inicio: sin hash, «#» y «#inicio» abren Inicio (EV-075/#540)', () => {
+    for (const h of ['', '#', '#inicio']) {
+      const resuelta = resolverRuta(h);
+      expect(resuelta).not.toBeNull();
+      expect(resuelta?.ruta.id).toBe('inicio');
+      expect(resuelta?.ruta.destino).toBe('inicio');
+    }
+  });
+
+  it('la barra: «#mapa», «#preguntar», «#mas» y «#portal» abren su destino', () => {
+    expect(resolverRuta('#mapa')).toMatchObject({ ruta: { id: 'mapa', destino: 'mapa' } });
+    expect(resolverRuta('#preguntar')).toMatchObject({ ruta: { id: 'preguntar', destino: 'preguntar' } });
+    expect(resolverRuta('#mas')).toMatchObject({ ruta: { id: 'mas', destino: 'mas' } });
+    expect(resolverRuta('#portal')).toMatchObject({ ruta: { id: 'portal', destino: 'portal' } });
+  });
+
+  it('«#reportar» abre la acción primaria (no es par de la barra, #945)', () => {
+    expect(resolverRuta('#reportar')).toMatchObject({ ruta: { id: 'reportar', destino: 'reportar' } });
+  });
+
+  it('«#nodo/:clave» y «#nodo/:clave/:sub» abren siempre el Mapa con sus parámetros (IT-R5)', () => {
+    const nodo = resolverRuta('#nodo/capital');
+    expect(nodo).toMatchObject({ ruta: { id: 'nodo', destino: 'mapa' }, parametros: { nodo: 'capital' } });
+    const sub = resolverRuta('#nodo/sarmiento/alto-de-sierra-este');
+    expect(sub).toMatchObject({
+      ruta: { id: 'subnodo', destino: 'mapa' },
+      parametros: { nodo: 'sarmiento', sub: 'alto-de-sierra-este' },
+    });
+  });
+
+  it('WP-2.10: «#/datos» abre Datos abiertos y en la barra queda marcado Más', () => {
+    expect(resolverRuta('#/datos')).toMatchObject({ ruta: { id: 'datos', destino: 'datos' } });
+    for (const h of ['#datos', '#/datos/', '#/Datos', '#/datos/otra']) expect(resolverRuta(h), h).toBeNull();
+    expect(destinoEnBarra('datos')).toBe('mas');
+    expect(destinoEnBarra('portal')).toBe('portal');
+    expect(destinoEnBarra('reportar')).toBe('reportar');
+    expect(tituloDeDestino('datos')).toBe('Datos abiertos');
+  });
+
+  it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {
+    expect(resolverRuta('#comercio/ABC_9')).toMatchObject({
+      ruta: { id: 'comercio', destino: 'mas' },
+      parametros: { id: 'ABC_9' },
+    });
+    expect(resolverRuta('#lugar/xyz-9')).toMatchObject({
+      ruta: { id: 'lugar', destino: 'portal' },
+      parametros: { id: 'xyz-9' },
+    });
+  });
+
+  it('«#lab» abre Transparencia y «#demo» no abre producto (destino null)', () => {
+    expect(resolverRuta('#lab')).toMatchObject({ ruta: { id: 'lab', destino: 'lab' } });
+    const demo = resolverRuta('#demo');
+    expect(demo).not.toBeNull();
+    expect(demo?.ruta.id).toBe('demo');
+    expect(demo?.ruta.destino).toBeNull();
+  });
+
+  it('parseo estricto: formas no reconocidas y bordes no cambian nada (R15)', () => {
+    for (const h of [
+      '#nodo',
+      '#nodo/',
+      '#nodo/Capital',
+      '#nodo/capital/',
+      '#nodo/capital//centro',
+      '#nodo/capital/centro/extra',
+      '#comercio/',
+      '#comercio/a/b',
+      '#comercio/a b',
+      '#lugar/',
+      '#COMERCIO/a',
+      '#Demo',
+      '#mapas',
+      'mapa',
+      '#inicio/extra',
+      '#lab/extra',
+      '#demo/extra',
+    ]) {
+      expect(resolverRuta(h)).toBeNull();
+    }
+    expect(resolverRuta('#comercio/' + 'a'.repeat(64))).not.toBeNull();
+    expect(resolverRuta('#comercio/' + 'a'.repeat(65))).toBeNull();
+  });
+
+  it('equivalencia con la API pública de lib/navegacionIA.ts (delegación sin cambio)', () => {
+    const hashes = [
+      '',
+      '#',
+      '#inicio',
+      '#mapa',
+      '#preguntar',
+      '#mas',
+      '#portal',
+      '#reportar',
+      '#lab',
+      '#demo',
+      '#nodo/capital',
+      '#nodo/capital/centro',
+      '#comercio/ABC_9',
+      '#lugar/xyz',
+      '#Desconocido',
+    ];
+    for (const h of hashes) {
+      expect(resolverRuta(h)?.ruta.destino ?? null).toBe(destinoDesdeHash(h));
+    }
+  });
+
+  it('anti-ranking: la tabla no serializa puntaje, ranking ni comparación (R5/ADR-036)', () => {
+    const serializado = JSON.stringify(RUTAS).toLowerCase();
+    expect(serializado).not.toMatch(/puntaje|ranking|score|posicion|mejor|peor/);
+  });
+});

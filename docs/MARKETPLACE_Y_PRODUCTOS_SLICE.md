@@ -11,6 +11,9 @@
 - **Mensajería:** se eliminó el almacenamiento local que simulaba respuestas bidireccionales; el canal activo vuelve a ser estrictamente MK-4a (`POST /api/comercios/:id/relay` + `GET /api/comercios/relay/mios`).
 
 ## 3. Propuesta para veredicto DH — WhatsApp comercial opt-in (`wa.me`) frente a ADR-027
+
+> **Resuelta por ADR-095 (D-MA-6), 23-dic-2026:** se adopta. El comercio comprobado elige si muestra su WhatsApp y lo puede sacar cuando quiera.
+
 Con el fin de someterlo a decisión expresa de la DH **antes** de implementarlo en producción, este slice retira cualquier enlace `wa.me` o teléfono comercial del código y deja documentado el contrato propuesto:
 1. **Consentimiento expreso (opt-in):** el titular verificado (`titularidad_estado === 'verificada'`) elige de forma no pre-marcada publicar un número comercial en `PATCH /api/comercios/:id/canal-whatsapp`.
 2. **Normalización y resguardo:** el servidor valida formato E.164 argentino (`549...`) sin mezclar el teléfono con el identificador personal del titular (Ley 25.326 / ADR-027).

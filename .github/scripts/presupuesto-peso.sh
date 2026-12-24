@@ -15,9 +15,9 @@
 # compartidos que la entrada importa estáticamente: el cierre los suma y el
 # presupuesto sigue midiendo la carga real del producto.
 #
-# Topes escalonados (D-AR-9): 380 KB ya (que no crezca), 300 KB cuando el
-# catálogo salga del chunk, 220 KB con la carga diferida por pantalla y
-# 170 KB como meta. El tope vigente se fija con TOPE_KB (abajo) o por
+# Topes escalonados (D-AR-9): 380 KB (que no crezca), 300 KB cuando el
+# catálogo salga del chunk, 220 KB con la carga diferida por pantalla (WP-2.2) y
+# 170 KB como meta (vigente desde el WP-2.3a). El tope vigente se fija con TOPE_KB (abajo) o por
 # parámetro en `presupuesto` y `medir`. El tope del CSS (WP-2.6b) se fija
 # con TOPE_CSS_KB (abajo) o por parámetro en `presupuesto-css`.
 #
@@ -32,7 +32,7 @@
 set -euo pipefail
 
 # Tope vigente del escalonado D-AR-9 (KB, 1 KB = 1024 bytes, medido con gzip -9).
-TOPE_KB="${TOPE_KB:-380}"
+TOPE_KB="${TOPE_KB:-170}"
 
 # Tope del CSS de la primera carga, WP-2.6b (KB, gzip -9): lo que index.html
 # referencia en <link rel="stylesheet"> bloquea el primer dibujo.

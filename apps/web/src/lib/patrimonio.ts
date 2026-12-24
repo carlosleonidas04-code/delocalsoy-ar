@@ -88,7 +88,6 @@ export interface ObservacionPatrimonio {
   checklist: ChecklistObservacion;
   nota: string | null;
   evidencia: EvidenciaObservacion;
-  created_by_hash: string;
   created_at: string;
 }
 
@@ -262,7 +261,6 @@ export function normalizarObservaciones(payload: unknown): BandejaObservaciones 
     checklist: checklistDe(o.checklist),
     nota: comoTextoNulo(o.nota),
     evidencia: evidenciaDe(o.evidencia),
-    created_by_hash: comoTexto(o.created_by_hash),
     created_at: comoTexto(o.created_at),
   }));
   const envuelto = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;

@@ -1,0 +1,97 @@
+/* Marco de los dos mapas (WP-0.13 y WP-2.5). Va con el mapa, no con la primera
+   pantalla. Solo tokens; botones de 44 px; el foco visible lo da la regla global. */
+.marco-mapa {
+  margin: 0.5rem 0;
+}
+
+/* isolation: las capas del mapa llegan a z-index 1000 y no tienen que tapar
+   la barra de arriba ni la de abajo. */
+.marco-mapa__marco {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+}
+/* Acá y no en la hoja de la pantalla: con el mismo peso, gana la que baja última. */
+.marco-mapa__marco--pantalla {
+  height: 360px;
+}
+
+.marco-mapa__lienzo {
+  position: absolute;
+  inset: 0;
+}
+
+.marco-mapa__lienzo:focus-visible {
+  outline-offset: -3px;
+}
+
+.marco-mapa__cargando,
+.marco-mapa__aviso {
+  position: absolute;
+  z-index: 1000;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+
+.marco-mapa__cargando {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-elevated);
+}
+
+.marco-mapa__aviso {
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  text-align: center;
+}
+
+.marco-mapa__aviso--teclado {
+  display: none;
+}
+
+.marco-mapa__lienzo:focus-visible ~ .marco-mapa__aviso--teclado {
+  display: block;
+}
+
+.marco-mapa__zoom {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1001;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.marco-mapa__zoom button {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.marco-mapa__fuente {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.marco-mapa__fuente a {
+  color: inherit;
+}

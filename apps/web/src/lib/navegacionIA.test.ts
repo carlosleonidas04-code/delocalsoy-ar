@@ -14,6 +14,7 @@ import {
   hashDeDestino,
   hashDeLugar,
   lugarIdDesdeHash,
+  rutaNodoDesdeHash,
   tituloDeDestino,
 } from './navegacionIA';
 
@@ -30,12 +31,19 @@ describe('carcasa #945 — 5 destinos equivalentes + Reportar como acción prima
     expect(destinoDesdeHash('#lab')).toBe('lab');
   });
 
-  it('itinerario de nodo: #nodo/:key resuelve al destino Mapa (IT-R5, épica #607)', () => {
+  it('itinerario de nodo: #nodo/:key y #nodo/:key/:sub resuelven al destino Mapa (IT-R5, WP-0.6·2)', () => {
     expect(destinoDesdeHash('#nodo/capital')).toBe('mapa');
     expect(destinoDesdeHash('#nodo/sj_capital_centro')).toBe('mapa');
+    expect(destinoDesdeHash('#nodo/capital/centro')).toBe('mapa');
+    // La FORMA con subnodo es válida aunque «extra» no esté en el catálogo:
+    // la EXISTENCIA la valida App contra el catálogo (R15), no el parseo.
+    expect(destinoDesdeHash('#nodo/capital/extra')).toBe('mapa');
     expect(destinoDesdeHash('#nodo/Capital')).toBeNull();
     expect(destinoDesdeHash('#nodo/')).toBeNull();
-    expect(destinoDesdeHash('#nodo/capital/extra')).toBeNull();
+    expect(destinoDesdeHash('#nodo/capital/')).toBeNull();
+    expect(destinoDesdeHash('#nodo/capital/centro/extra')).toBeNull();
+    expect(destinoDesdeHash('#nodo/Capital/centro')).toBeNull();
+    expect(destinoDesdeHash('#nodo/capital/Centro')).toBeNull();
   });
 
   it('hash desconocido → null: el destino NO cambia (R15: jamás asume)', () => {
@@ -102,5 +110,61 @@ describe('F5 — enlaces a fichas concretas', () => {
     expect(comercioIdDesdeHash(hashDeComercio('Ab-1') ?? '')).toBe('Ab-1');
     expect(hashDeComercio('a/b')).toBeNull();
     expect(hashDeLugar('')).toBeNull();
+  });
+});
+
+describe('WP-0.6·2 — un solo parseo de #nodo/:clave/:sub (H-2, ficha §3.1)', () => {
+  it('rutaNodoDesdeHash: la misma forma que decide el destino alimenta la ruta de App', () => {
+    expect(rutaNodoDesdeHash('#nodo/capital')).toEqual({ nodo: 'capital', sub: null });
+    expect(rutaNodoDesdeHash('#nodo/capital/centro')).toEqual({ nodo: 'capital', sub: 'centro' });
+    expect(rutaNodoDesdeHash('#nodo/sarmiento/alto-de-sierra-este')).toEqual({
+      nodo: 'sarmiento',
+      sub: 'alto-de-sierra-este',
+    });
+  });
+
+  it('rutaNodoDesdeHash: parseo estricto, cualquier otra forma da null (R15)', () => {
+    for (const h of [
+      '',
+      '#',
+      '#mapa',
+      '#lab',
+      '#demo',
+      '#nodo',
+      '#nodo/',
+      '#nodo/Capital',
+      '#nodo/capital/',
+      '#nodo/capital//centro',
+      '#nodo/capital/centro/extra',
+      'mapa',
+    ]) {
+      expect(rutaNodoDesdeHash(h)).toBeNull();
+    }
+    expect(rutaNodoDesdeHash(null)).toBeNull();
+    expect(rutaNodoDesdeHash(undefined)).toBeNull();
+  });
+
+  it('tabla §4 del WP-2.1: cada forma de hash abre la pantalla de la tabla', () => {
+    expect(destinoDesdeHash('')).toBe('inicio');
+    expect(destinoDesdeHash('#')).toBe('inicio');
+    expect(destinoDesdeHash('#inicio')).toBe('inicio');
+    expect(destinoDesdeHash('#mapa')).toBe('mapa');
+    expect(destinoDesdeHash('#preguntar')).toBe('preguntar');
+    expect(destinoDesdeHash('#mas')).toBe('mas');
+    expect(destinoDesdeHash('#portal')).toBe('portal');
+    expect(destinoDesdeHash('#reportar')).toBe('reportar');
+    expect(destinoDesdeHash('#nodo/capital')).toBe('mapa');
+    expect(destinoDesdeHash('#nodo/capital/centro')).toBe('mapa');
+    expect(destinoDesdeHash('#comercio/abc-123')).toBe('mas');
+    expect(destinoDesdeHash('#lugar/xyz-9')).toBe('portal');
+    expect(destinoDesdeHash('#lab')).toBe('lab');
+    // «#demo» no tiene pantalla hoy: parseo estricto, el destino no cambia.
+    // Su fila de la tabla se monta con el router por tabla (WP-2.1).
+    expect(destinoDesdeHash('#demo')).toBeNull();
+  });
+
+  it('anti-ranking: la ruta parseada no produce puntaje ni comparación', () => {
+    const serializado = JSON.stringify(rutaNodoDesdeHash('#nodo/capital/centro')).toLowerCase();
+    expect(serializado).not.toMatch(/puntaje|ranking|score|posicion|mejor|peor/);
   });
 });

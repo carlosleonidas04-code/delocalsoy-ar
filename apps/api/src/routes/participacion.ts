@@ -1,9 +1,7 @@
 
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   ProcesoParticipacionAltaSchema,
   AfirmacionAltaSchema,
@@ -22,6 +20,15 @@ import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
+// ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
+// createHash sueltos pasan a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin
+// sello no hay escritura acreditada y sin escritura no hay sello
+// huérfano (R4/R15) — este archivo no deshacía a mano: la atomicidad
+// nueva cierra la ventana que dejaba la fila sin sello (divergencia
+// declarada en el PR del lote 5).
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M7-S1 (#518, épica #459): dominio
@@ -81,24 +88,6 @@ import { SORTEO_ALGORITMO_VERSION, sortearEstratificado } from '../lib/sorteo.js
 
 const router: Router = Router();
 
-// Pseudónimo de quien participa (sha256 truncado) — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
     return schema.parse(req.body ?? {});
@@ -123,23 +112,45 @@ router.post('/procesos', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const abiertoPor = seudonimo(session.id);
-    const hash = createHash('sha256').update('social.proceso_participacion|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.asamblea_fecha).digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un proceso
+    // repetido dejaría de detectarse.
+    const hash = hashContenido('social.proceso_participacion|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.asamblea_fecha);
     const existente = await prisma.procesos_participacion.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe un proceso con este título, nodo y asamblea (idempotencia)' });
       return;
     }
-    const fila = await prisma.procesos_participacion.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion,
-        asamblea_fecha: parsed.asamblea_fecha,
-        abierto_por_hash: abiertoPor,
-        hash,
+    // WP-1.3: fila y sello 'participacion.proceso_abierto' en la misma
+    // transacción (nucleo.registrar): sin sello no hay proceso abierto
+    // acreditado (R4/R15).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.procesos_participacion.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion,
+            asamblea_fecha: parsed.asamblea_fecha,
+            abierto_por_hash: abiertoPor,
+            hash,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'participacion.proceso_abierto',
+        payload: { proceso_id: fila.id, nodo_key: fila.nodo_key, asamblea_fecha: fila.asamblea_fecha },
+      }),
     });
-    await sellar('participacion.proceso_abierto', { proceso_id: fila.id, nodo_key: fila.nodo_key, asamblea_fecha: fila.asamblea_fecha });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia: otro request concurrente creó el mismo
+      // proceso entre el findUnique y el create (P2002 en el hash de la
+      // fila o del sello — decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya existe un proceso con este título, nodo y asamblea (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { proceso_id: fila.id, nodo_key: fila.nodo_key, estado: fila.estado, asamblea_fecha: fila.asamblea_fecha } });
   } catch (error) {
     throw error;
@@ -167,16 +178,37 @@ router.post('/procesos/:id/afirmaciones', requireJwt, async (req: Request, res: 
       return;
     }
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.afirmacion|' + id + '|' + parsed.texto).digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // afirmación repetida dejaría de detectarse.
+    const hash = hashContenido('social.afirmacion|' + id + '|' + parsed.texto);
     const existente = await prisma.participacion_afirmaciones.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'afirmación duplicada en este proceso (idempotencia)' });
       return;
     }
-    const fila = await prisma.participacion_afirmaciones.create({
-      data: { proceso_id: id, texto: parsed.texto, agregada_por_hash: seudonimo(session.id), hash },
+    // WP-1.3: fila y sello 'participacion.afirmacion_agregada' en la misma
+    // transacción (nucleo.registrar): sin sello no hay afirmación acreditada
+    // (R4/R15).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.participacion_afirmaciones.create({
+          data: { proceso_id: id, texto: parsed.texto, agregada_por_hash: seudonimo(session.id), hash },
+        });
+        return fila;
+      },
+      sello: (fila) => ({
+        tipo: 'participacion.afirmacion_agregada',
+        payload: { proceso_id: id, afirmacion_id: fila.id },
+      }),
     });
-    await sellar('participacion.afirmacion_agregada', { proceso_id: id, afirmacion_id: fila.id });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el hash de la fila o del sello —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'afirmación duplicada en este proceso (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { afirmacion_id: fila.id, proceso_id: id } });
   } catch (error) {
     throw error;
@@ -210,16 +242,35 @@ router.post('/procesos/:id/votos', requireJwt, async (req: Request, res: Respons
       res.status(409).json({ success: false, error: 'ya votaste esta afirmación: un voto por miembro (ADR-076)' });
       return;
     }
-    await prisma.participacion_votos.create({
-      data: {
-        proceso_id: id,
-        afirmacion_id: parsed.afirmacion_id,
-        votante_hash: votanteHash,
-        posicion: parsed.posicion,
-        hash: createHash('sha256').update('social.voto|' + parsed.afirmacion_id + '|' + votanteHash).digest('hex'),
+    // WP-1.3: voto y sello 'participacion.voto_emitido' en la misma
+    // transacción (nucleo.registrar): sin sello no hay voto acreditado
+    // (R4/R15). El hash de idempotencia arma el mismo texto de siempre
+    // (nucleo.hashContenido): cambia la composición y un voto repetido
+    // dejaría de detectarse.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.participacion_votos.create({
+          data: {
+            proceso_id: id,
+            afirmacion_id: parsed.afirmacion_id,
+            votante_hash: votanteHash,
+            posicion: parsed.posicion,
+            hash: hashContenido('social.voto|' + parsed.afirmacion_id + '|' + votanteHash),
+          },
+        });
+        return fila;
       },
+      sello: () => ({
+        tipo: 'participacion.voto_emitido',
+        payload: { proceso_id: id, afirmacion_id: parsed.afirmacion_id, posicion: parsed.posicion },
+      }),
     });
-    await sellar('participacion.voto_emitido', { proceso_id: id, afirmacion_id: parsed.afirmacion_id, posicion: parsed.posicion });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el hash de la fila o del sello —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya votaste esta afirmación: un voto por miembro (ADR-076)' });
+      return;
+    }
     res.status(201).json({ success: true, data: { registrado: true } });
   } catch (error) {
     throw error;
@@ -257,15 +308,33 @@ router.patch('/procesos/:id/estado', requireJwt, async (req: Request, res: Respo
         return;
       }
     }
-    const fila = await prisma.procesos_participacion.update({
-      where: { id },
-      data: {
-        estado: parsed.estado,
-        resolucion: parsed.estado === 'resuelto' ? (parsed.resolucion ?? null) : undefined,
-        resuelto_at: parsed.estado === 'resuelto' ? new Date() : undefined,
+    // WP-1.3: transición y sello 'participacion.proceso_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición acreditada
+    // (R4/R15). La transición no declara hash propio: un P2002 acá es un
+    // error de base, no un reintento idempotente (patrón patrimonio del
+    // lote 1) — mismo rethrow del catch externo, con la transacción deshecha.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.procesos_participacion.update({
+          where: { id },
+          data: {
+            estado: parsed.estado,
+            resolucion: parsed.estado === 'resuelto' ? (parsed.resolucion ?? null) : undefined,
+            resuelto_at: parsed.estado === 'resuelto' ? new Date() : undefined,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'participacion.proceso_estado',
+        payload: { proceso_id: id, estado: fila.estado },
+      }),
     });
-    await sellar('participacion.proceso_estado', { proceso_id: id, estado: fila.estado });
+    if (r.estado === 'duplicado') {
+      console.error('[participacion] estado: P2002 inesperado en la transacción');
+      throw new Error('P2002 inesperado en la transacción');
+    }
+    const fila = r.fila;
     res.status(200).json({ success: true, data: { proceso_id: id, estado: fila.estado } });
   } catch (error) {
     throw error;
@@ -358,23 +427,44 @@ router.post('/procesos/:id/aportes', requireJwt, async (req: Request, res: Respo
       }
     }
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.aporte|' + id + '|' + parsed.texto).digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un aporte
+    // repetido dejaría de detectarse.
+    const hash = hashContenido('social.aporte|' + id + '|' + parsed.texto);
     const existente = await prisma.participacion_aportes.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'aporte duplicado en este proceso (idempotencia)' });
       return;
     }
-    const fila = await prisma.participacion_aportes.create({
-      data: {
-        proceso_id: id,
-        afirmacion_id: parsed.afirmacion_id ?? null,
-        texto: parsed.texto,
-        tipo: parsed.tipo,
-        aportado_por_hash: seudonimo(session.id),
-        hash,
+    // WP-1.3: fila y sello 'participacion.aporte_agregado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay aporte acreditado
+    // (R4/R15). Los argumentos minoritarios NUNCA se borran.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.participacion_aportes.create({
+          data: {
+            proceso_id: id,
+            afirmacion_id: parsed.afirmacion_id ?? null,
+            texto: parsed.texto,
+            tipo: parsed.tipo,
+            aportado_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'participacion.aporte_agregado',
+        payload: { proceso_id: id, aporte_id: fila.id, tipo: fila.tipo },
+      }),
     });
-    await sellar('participacion.aporte_agregado', { proceso_id: id, aporte_id: fila.id, tipo: fila.tipo });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el hash de la fila o del sello —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'aporte duplicado en este proceso (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { aporte_id: fila.id, proceso_id: id } });
   } catch (error) {
     throw error;
@@ -454,25 +544,46 @@ router.post('/mesas', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.mesa|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.semilla_publica).digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una mesa
+    // repetida dejaría de detectarse.
+    const hash = hashContenido('social.mesa|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.semilla_publica);
     const existente = await prisma.mesas_redactoras.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una mesa con este título, nodo y semilla (idempotencia)' });
       return;
     }
-    const fila = await prisma.mesas_redactoras.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion,
-        cupos: parsed.cupos,
-        cupos_por_estrato: parsed.cupos_por_estrato as object,
-        semilla_publica: parsed.semilla_publica,
-        abierta_por_hash: seudonimo(session.id),
-        hash,
+    // WP-1.3: fila y sello 'participacion.mesa_abierta' en la misma
+    // transacción (nucleo.registrar): sin sello no hay mesa acreditada
+    // (R4/R15). Semilla y cupos PÚBLICOS desde el alta (auditable, ADR-075).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.mesas_redactoras.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion,
+            cupos: parsed.cupos,
+            cupos_por_estrato: parsed.cupos_por_estrato as object,
+            semilla_publica: parsed.semilla_publica,
+            abierta_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'participacion.mesa_abierta',
+        payload: { mesa_id: fila.id, nodo_key: fila.nodo_key, cupos: fila.cupos },
+      }),
     });
-    await sellar('participacion.mesa_abierta', { mesa_id: fila.id, nodo_key: fila.nodo_key, cupos: fila.cupos });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el hash de la fila o del sello —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya existe una mesa con este título, nodo y semilla (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { mesa_id: fila.id, estado: fila.estado, cupos: fila.cupos } });
   } catch (error) {
     throw error;
@@ -501,10 +612,27 @@ router.post('/mesas/:id/postulaciones', requireJwt, async (req: Request, res: Re
       res.status(409).json({ success: false, error: 'ya te postulaste a esta mesa: una postulación por miembro' });
       return;
     }
-    await prisma.mesa_postulaciones.create({
-      data: { mesa_id: id, postulante_hash: postulanteHash, estrato: parsed.estrato },
+    // WP-1.3: fila y sello 'participacion.mesa_postulacion' en la misma
+    // transacción (nucleo.registrar): sin sello no hay postulación acreditada
+    // (R4/R15). Una por miembro, sin métricas de actividad.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.mesa_postulaciones.create({
+          data: { mesa_id: id, postulante_hash: postulanteHash, estrato: parsed.estrato },
+        });
+        return fila;
+      },
+      sello: () => ({
+        tipo: 'participacion.mesa_postulacion',
+        payload: { mesa_id: id, estrato: parsed.estrato },
+      }),
     });
-    await sellar('participacion.mesa_postulacion', { mesa_id: id, estrato: parsed.estrato });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el único de mesa|postulante —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya te postulaste a esta mesa: una postulación por miembro' });
+      return;
+    }
     res.status(201).json({ success: true, data: { postulada: true } });
   } catch (error) {
     throw error;
@@ -537,15 +665,33 @@ router.post('/mesas/:id/sorteo', requireJwt, async (req: Request, res: Response)
     );
     const seleccionadas: string[] = [];
     for (const [, claves] of resultado) seleccionadas.push(...claves);
-    const fila = await prisma.mesas_redactoras.update({
-      where: { id },
-      data: {
-        estado: 'sorteada',
-        resultado_seleccion: { algoritmo: SORTEO_ALGORITMO_VERSION, semilla: mesa.semilla_publica, sillas: seleccionadas } as object,
-        sorteada_at: new Date(),
+    // WP-1.3: sorteo y sello 'participacion.mesa_sorteada' en la misma
+    // transacción (nucleo.registrar): sin sello no hay sorteo acreditado
+    // (R4/R15). El sorteo no declara hash propio: un P2002 acá es un error
+    // de base, no un reintento idempotente (patrón patrimonio del lote 1)
+    // — mismo rethrow del catch externo, con la transacción deshecha.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.mesas_redactoras.update({
+          where: { id },
+          data: {
+            estado: 'sorteada',
+            resultado_seleccion: { algoritmo: SORTEO_ALGORITMO_VERSION, semilla: mesa.semilla_publica, sillas: seleccionadas } as object,
+            sorteada_at: new Date(),
+          },
+        });
+        return fila;
       },
+      sello: () => ({
+        tipo: 'participacion.mesa_sorteada',
+        payload: { mesa_id: id, algoritmo: SORTEO_ALGORITMO_VERSION, sillas: seleccionadas.length },
+      }),
     });
-    await sellar('participacion.mesa_sorteada', { mesa_id: id, algoritmo: SORTEO_ALGORITMO_VERSION, sillas: seleccionadas.length });
+    if (r.estado === 'duplicado') {
+      console.error('[participacion] sorteo: P2002 inesperado en la transacción');
+      throw new Error('P2002 inesperado en la transacción');
+    }
+    const fila = r.fila;
     res.status(200).json({ success: true, data: { mesa_id: id, estado: fila.estado, sillas_cubiertas: seleccionadas.length, algoritmo: SORTEO_ALGORITMO_VERSION } });
   } catch (error) {
     throw error;
@@ -633,27 +779,49 @@ router.post('/decisiones', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.decision|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.cierre).digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // decisión repetida dejaría de detectarse.
+    const hash = hashContenido('social.decision|' + parsed.nodo_key + '|' + parsed.titulo + '|' + parsed.cierre);
     const existente = await prisma.decisiones_ratif.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'ya existe una decisión con este título, nodo y cierre (idempotencia)' });
       return;
     }
-    const fila = await prisma.decisiones_ratif.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion,
-        opciones: parsed.opciones,
-        quorum_minimo: parsed.quorum_minimo,
-        apertura: parsed.apertura,
-        cierre: parsed.cierre,
-        reglas_version: REGLAS_URNA_V1,
-        abierta_por_hash: seudonimo(session.id),
-        hash,
+    // WP-1.3: fila y sello 'participacion.decision_abierta' en la misma
+    // transacción (nucleo.registrar): sin sello no hay decisión acreditada
+    // (R4/R15). Opciones y tiempos PÚBLICOS e INMUTABLES en curso
+    // (ADR-076).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.decisiones_ratif.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion,
+            opciones: parsed.opciones,
+            quorum_minimo: parsed.quorum_minimo,
+            apertura: parsed.apertura,
+            cierre: parsed.cierre,
+            reglas_version: REGLAS_URNA_V1,
+            abierta_por_hash: seudonimo(session.id),
+            hash,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'participacion.decision_abierta',
+        payload: { decision_id: fila.id, nodo_key: fila.nodo_key, opciones: parsed.opciones.length, cierre: fila.cierre },
+      }),
     });
-    await sellar('participacion.decision_abierta', { decision_id: fila.id, nodo_key: fila.nodo_key, opciones: parsed.opciones.length, cierre: fila.cierre });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el hash de la fila o del sello —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya existe una decisión con este título, nodo y cierre (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { decision_id: fila.id, reglas: REGLAS_URNA_V1, opciones: parsed.opciones.length } });
   } catch (error) {
     throw error;
@@ -687,19 +855,37 @@ router.post('/decisiones/:id/votos', requireJwt, async (req: Request, res: Respo
       return;
     }
     const occurredAt = new Date();
-    // Huella AUDITABLE: el emisor puede verificar su voto (mi-voto) sin exponer identidades
-    const huella = createHash('sha256').update('urna|' + id + '|' + votanteHash + '|' + parsed.opcion + '|' + occurredAt.toISOString()).digest('hex');
-    await prisma.decisiones_ratif_votos.create({
-      data: {
-        decision_id: id,
-        votante_hash: votanteHash,
-        opcion: parsed.opcion,
-        aval_referente: true, // autodeclaración SIN KYC invasivo (verificada por la comisión, ADR-076)
-        referente_declarado_hash: createHash('sha256').update(parsed.referente_declarado).digest('hex').slice(0, 32),
-        huella,
+    // Huella AUDITABLE: el emisor puede verificar su voto (mi-voto) sin exponer
+    // identidades. Mismo texto que armaba la ruta (nucleo.hashContenido) y el
+    // referente pasa por nucleo.seudonimo (sha256 truncado, como todo autor).
+    const huella = hashContenido('urna|' + id + '|' + votanteHash + '|' + parsed.opcion + '|' + occurredAt.toISOString());
+    // WP-1.3: voto y sello 'participacion.voto_urna' en la misma transacción
+    // (nucleo.registrar): sin sello no hay voto acreditado (R4/R15).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.decisiones_ratif_votos.create({
+          data: {
+            decision_id: id,
+            votante_hash: votanteHash,
+            opcion: parsed.opcion,
+            aval_referente: true, // autodeclaración SIN KYC invasivo (verificada por la comisión, ADR-076)
+            referente_declarado_hash: seudonimo(parsed.referente_declarado),
+            huella,
+          },
+        });
+        return fila;
       },
+      sello: () => ({
+        tipo: 'participacion.voto_urna',
+        payload: { decision_id: id },
+      }),
     });
-    await sellar('participacion.voto_urna', { decision_id: id });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia (P2002 en el único de decisión|votante —
+      // decisión A3/A4) — mismo 409 del pre-chequeo.
+      res.status(409).json({ success: false, error: 'ya votaste en esta urna: un voto por miembro (ADR-076)' });
+      return;
+    }
     res.status(201).json({ success: true, data: { registrado: true, huella } });
   } catch (error) {
     throw error;

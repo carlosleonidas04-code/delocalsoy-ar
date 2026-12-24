@@ -86,7 +86,9 @@ describe.skipIf(!dbUp)('oportunidades VIG-009 Achango (#241 — seed del sistema
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    const seeds = body.data.filter((o: any) => SEEDS.includes(o.hash));
+    // La API no publica el hash: las semillas se ubican por su id en la base.
+    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } }, select: { id: true } });
+    const seeds = body.data.filter((o: any) => filas.some((f: any) => f.id === o.id));
     expect(seeds.length).toBe(8);
     for (const o of seeds) {
       expect(o.estado).toBe('detected');
@@ -95,11 +97,10 @@ describe.skipIf(!dbUp)('oportunidades VIG-009 Achango (#241 — seed del sistema
   });
 
   it('fichas por id: tipos y evidence_type canónicos, actores sin nombre ni PII', async () => {
-    const res = await fetch(base + '/api/oportunidades?nodo=iglesia');
-    const body: any = await res.json();
+    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } } });
     const ids: Record<string, string> = {};
     for (const h of SEEDS) {
-      const o = body.data.find((x: any) => x.hash === h);
+      const o = filas.find((x: any) => x.hash === h);
       expect(o, 'falta la oportunidad ' + h).toBeDefined();
       ids[h] = o.id;
     }

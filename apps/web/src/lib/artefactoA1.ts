@@ -188,12 +188,18 @@ export type CodigoErrorA1 =
   | 'no_encontrado'
   | 'no_disponible';
 
+/** Cómo terminó el pedido: lo que hace falta para decirlo en palabras sin
+ * mostrar el mensaje del servidor (FallaEnPalabras, ficha §2.2). */
+export type MotivoErrorA1 = 'sinConexion' | 'respuestaIlegible' | { estado: number };
+
 export class ErrorA1 extends Error {
   codigo: CodigoErrorA1;
-  constructor(codigo: CodigoErrorA1, mensaje: string) {
+  motivo: MotivoErrorA1 | null;
+  constructor(codigo: CodigoErrorA1, mensaje: string, motivo: MotivoErrorA1 | null = null) {
     super(mensaje);
     this.name = 'ErrorA1';
     this.codigo = codigo;
+    this.motivo = motivo;
   }
 }
 
@@ -413,7 +419,6 @@ export interface FichaPublica {
   respuestas: Record<string, unknown>;
   estado: string;
   corroboracion: string | null;
-  created_by_hash: string;
   created_at: string;
   updated_at: string;
   feature_titulo: string | null;
@@ -516,7 +521,6 @@ export interface Oportunidad {
   evidencia: Record<string, unknown>;
   actores: Array<Record<string, unknown>>;
   tags: string[];
-  created_by_hash: string;
   created_at: string;
   updated_at: string;
 }
@@ -625,7 +629,6 @@ export interface ProductoCatalogo {
   categoria: string | null;
   temporada_meses: number[];
   estado: string;
-  created_by_hash: string;
   created_at: string;
 }
 
@@ -773,7 +776,6 @@ function parseFicha(crudo: Record<string, unknown>): FichaPublica {
     respuestas: (crudo.respuestas ?? {}) as Record<string, unknown>,
     estado: texto(crudo.estado),
     corroboracion: crudo.corroboracion === null || crudo.corroboracion === undefined ? null : texto(crudo.corroboracion),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
     updated_at: fecha(crudo.updated_at),
     feature_titulo: crudo.feature_titulo === null || crudo.feature_titulo === undefined ? null : texto(crudo.feature_titulo),
@@ -797,7 +799,6 @@ function parseOportunidad(crudo: Record<string, unknown>): Oportunidad {
     evidencia: (crudo.evidencia ?? {}) as Record<string, unknown>,
     actores: Array.isArray(crudo.actores) ? (crudo.actores as Array<Record<string, unknown>>) : [],
     tags: Array.isArray(crudo.tags) ? (crudo.tags as unknown[]).map((t) => texto(t)).filter((t) => t !== '') : [],
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
     updated_at: fecha(crudo.updated_at),
   };
@@ -908,7 +909,6 @@ function parseProducto(crudo: Record<string, unknown>): ProductoCatalogo {
     categoria: crudo.categoria === null || crudo.categoria === undefined ? null : texto(crudo.categoria),
     temporada_meses: Array.isArray(crudo.temporada_meses) ? (crudo.temporada_meses as unknown[]).map((m) => (typeof m === 'number' ? m : 0)).filter((m) => m >= 1 && m <= 12) : [],
     estado: texto(crudo.estado),
-    created_by_hash: texto(crudo.created_by_hash),
     created_at: fecha(crudo.created_at),
   };
 }
@@ -951,7 +951,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     try {
       return await opts.transporte(ruta, init);
     } catch {
-      throw new ErrorA1('no_disponible', 'no se pudo contactar la plataforma');
+      throw new ErrorA1('no_disponible', 'no se pudo contactar la plataforma', 'sinConexion');
     }
   };
 
@@ -963,7 +963,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
       }
       return cuerpo;
     } catch {
-      throw new ErrorA1('no_disponible', 'respuesta malformada de la plataforma');
+      throw new ErrorA1('no_disponible', 'respuesta malformada de la plataforma', 'respuestaIlegible');
     }
   };
 
@@ -992,7 +992,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     const cuerpo = await leerJson(res);
     if (res.status === 201 || res.status === 200) {
       if (!cuerpo.data) {
-        throw new ErrorA1('no_disponible', 'respuesta malformada del alta');
+        throw new ErrorA1('no_disponible', 'respuesta malformada del alta', 'respuestaIlegible');
       }
       return { res, cuerpo, idempotente: res.status === 200 || cuerpo.idempotente === true, status: res.status };
     }
@@ -1018,9 +1018,9 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
       throw new ErrorA1('no_encontrado', mensaje || 'no encontrado');
     }
     if (res.status === 429) {
-      throw new ErrorA1('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)');
+      throw new ErrorA1('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)', { estado: 429 });
     }
-    throw new ErrorA1('no_disponible', mensaje || 'HTTP ' + res.status);
+    throw new ErrorA1('no_disponible', mensaje || 'HTTP ' + res.status, { estado: res.status });
   };
 
   const lectura = async (ruta: string, sobre404: () => ErrorA1): Promise<Envelope> => {

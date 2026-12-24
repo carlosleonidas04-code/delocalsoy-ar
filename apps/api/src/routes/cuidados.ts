@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { CuidadoDemandaAltaSchema, CuidadoOfertaAltaSchema, CuidadoOfertaEstadoCambioSchema, CuidadoPerfilAltaSchema, INDICE_ACOGIDA_V0, VinculoEvaluacionSchema, VinculoPropuestaSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
+// D-AR-3): la función local de seudónimo y los createHash sueltos pasan
+// a nucleo/ (§3 de la especificación). registrar() escribe la fila y el
+// sello en la MISMA transacción: sin sello no hay escritura acreditada
+// y sin escritura no hay sello huérfano (R4/R15) — los deshaceres a
+// mano de este archivo se retiran.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M4-S1 (#491, épica #459): dominio cuidados
@@ -14,8 +19,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  * POST /api/cuidados/perfil           — alta con sesión, anti-PII server-side
  *                                       (ADR-027) ANTES de persistir y sin eco,
  *                                       idempotencia sha256 → 409, sello
- *                                       social.perfil_cuidados_declarado SIN PII
- *                                       + rollback (R4/R15).
+ *                                       social.perfil_cuidados_declarado SIN PII,
+ *                                       fila y sello en la misma transacción (WP-1.3).
  * GET  /api/cuidados/perfil/agregado  — agregado público k-anónimo por categoría
  *                                       de apoyo (ADR-069: gate ≥5; debajo la
  *                                       fila NO se publica y se cuenta en
@@ -31,9 +36,10 @@ const router: Router = Router();
 
 const GATE_K = 5;
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
+// WP-1.3: el seudónimo vive en nucleo/ (mismo formato que la función
+// local de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 router.post('/perfil', requireJwt, async (req: Request, res: Response) => {
   let parsed: z.infer<typeof CuidadoPerfilAltaSchema>;
@@ -56,65 +62,54 @@ router.post('/perfil', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.perfil_cuidados_declarado|' +
-          JSON.stringify({
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta.
+    const hash = hashContenido(
+      'social.perfil_cuidados_declarado|' +
+        JSON.stringify({
+          nodo_key: parsed.nodo_key,
+          subnodo_key: parsed.subnodo_key ?? null,
+          categorias_apoyo: parsed.categorias_apoyo,
+          descripcion: parsed.descripcion ?? null,
+        }) +
+        '|' +
+        titular,
+    );
+
+    // WP-1.3: alta y sello 'social.perfil_cuidados_declarado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay perfil acreditado y
+    // sin perfil no hay sello huérfano (R4/R15) — el deshacer manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.cuidado_perfiles.create({
+          data: {
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
-            categorias_apoyo: parsed.categorias_apoyo,
+            categorias_apoyo: parsed.categorias_apoyo as unknown as object,
             descripcion: parsed.descripcion ?? null,
-          }) +
-          '|' +
-          titular,
-      )
-      .digest('hex');
-
-    const perfil = await prisma.cuidado_perfiles.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        categorias_apoyo: parsed.categorias_apoyo as unknown as object,
-        descripcion: parsed.descripcion ?? null,
-        estado: 'activo',
-        titular_hash: titular,
-        created_by_hash: titular,
-        hash,
-      },
+            estado: 'activo',
+            titular_hash: titular,
+            created_by_hash: titular,
+            hash,
+          },
+        }),
+      sello: (perfil) => ({
+        tipo: 'social.perfil_cuidados_declarado',
+        payload: { perfil_id: perfil.id, nodo_key: perfil.nodo_key, subnodo_key: perfil.subnodo_key, created_by_hash: titular },
+      }),
     });
-
-    const occurredAt = new Date();
-    const payloadSello = { perfil_id: perfil.id, nodo_key: perfil.nodo_key, subnodo_key: perfil.subnodo_key, created_by_hash: titular };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.perfil_cuidados_declarado',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.perfil_cuidados_declarado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      // Referencia al stream (ADR-032, fail-open): events_raw sigue siendo la única fuente de verdad.
-      await xaddEventReference('events:raw', {
-        event_id: event.id,
-        type: event.type,
-        hash: event.hash,
-        occurred_at: event.occurred_at.toISOString(),
-      });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay perfil acreditado.
-      await prisma.cuidado_perfiles.delete({ where: { id: perfil.id } }).catch(() => undefined);
-      console.error('[cuidados] sello alta perfil:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar el perfil de cuidados' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: { id: perfil.id, nodo_key: perfil.nodo_key, subnodo_key: perfil.subnodo_key, estado: perfil.estado, created_at: perfil.created_at } });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del perfil es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // perfil — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el perfil ya fue declarado (idempotencia sha256)' });
       return;
     }
+    const perfil = r.fila;
+
+    res.status(201).json({ success: true, data: { id: perfil.id, nodo_key: perfil.nodo_key, subnodo_key: perfil.subnodo_key, estado: perfil.estado, created_at: perfil.created_at } });
+  } catch (err) {
     console.error('[cuidados] alta perfil:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar el perfil de cuidados' });
   }
@@ -268,10 +263,34 @@ router.post('/ofertas', requireJwt, async (req: Request, res: Response) => {
 
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.cuidado_oferta_publicada|' +
-          JSON.stringify({
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta.
+    const hash = hashContenido(
+      'social.cuidado_oferta_publicada|' +
+        JSON.stringify({
+          actor_social_id: parsed.actor_social_id,
+          nodo_key: parsed.nodo_key,
+          subnodo_key: parsed.subnodo_key ?? null,
+          categoria: parsed.categoria,
+          modalidad: parsed.modalidad,
+          cupo_declarado: parsed.cupo_declarado ?? null,
+          formacion_acreditada: parsed.formacion_acreditada ?? false,
+          formacion_fuente: parsed.formacion_fuente ?? null,
+          referencia_externa_id: parsed.referencia_externa_id ?? null,
+          descripcion: parsed.descripcion ?? null,
+        }) +
+        '|' +
+        autor,
+    );
+
+    // WP-1.3: alta y sello 'social.cuidado_oferta_publicada' en la misma
+    // transacción (nucleo.registrar): sin sello no hay oferta acreditada y
+    // sin oferta no hay sello huérfano (R4/R15) — el deshacer manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const oferta = (await tx.cuidado_ofertas.create({
+          data: {
             actor_social_id: parsed.actor_social_id,
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
@@ -281,56 +300,30 @@ router.post('/ofertas', requireJwt, async (req: Request, res: Response) => {
             formacion_acreditada: parsed.formacion_acreditada ?? false,
             formacion_fuente: parsed.formacion_fuente ?? null,
             referencia_externa_id: parsed.referencia_externa_id ?? null,
+            estado: 'activa',
             descripcion: parsed.descripcion ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
-
-    const oferta = (await prisma.cuidado_ofertas.create({
-      data: {
-        actor_social_id: parsed.actor_social_id,
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        categoria: parsed.categoria,
-        modalidad: parsed.modalidad,
-        cupo_declarado: parsed.cupo_declarado ?? null,
-        formacion_acreditada: parsed.formacion_acreditada ?? false,
-        formacion_fuente: parsed.formacion_fuente ?? null,
-        referencia_externa_id: parsed.referencia_externa_id ?? null,
-        estado: 'activa',
-        descripcion: parsed.descripcion ?? null,
-        created_by_hash: autor,
-        hash,
+            created_by_hash: autor,
+            hash,
+          },
+        })) as OfertaRow;
+        return oferta;
       },
-    })) as OfertaRow;
-
-    const occurredAt = new Date();
-    const payloadSello = { oferta_id: oferta.id, actor_social_id: oferta.actor_social_id, nodo_key: oferta.nodo_key, categoria: oferta.categoria, created_by_hash: autor };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.cuidado_oferta_publicada',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.cuidado_oferta_publicada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_ofertas.delete({ where: { id: oferta.id } }).catch(() => undefined);
-      console.error('[cuidados] sello alta oferta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la oferta de cuidado' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaOfertaPublica(oferta) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      sello: (oferta) => ({
+        tipo: 'social.cuidado_oferta_publicada',
+        payload: { oferta_id: oferta.id, actor_social_id: oferta.actor_social_id, nodo_key: oferta.nodo_key, categoria: oferta.categoria, created_by_hash: autor },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único de la oferta es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma oferta — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'la oferta ya fue publicada (idempotencia sha256)' });
       return;
     }
+    const oferta = r.fila;
+
+    res.status(201).json({ success: true, data: filaOfertaPublica(oferta) });
+  } catch (err) {
     console.error('[cuidados] alta oferta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al publicar la oferta de cuidado' });
   }
@@ -377,25 +370,29 @@ router.post('/ofertas/:id/estado', requireJwt, async (req: Request, res: Respons
       return;
     }
     const previo = o.estado;
-    const actualizada = (await prisma.cuidado_ofertas.update({ where: { id: o.id }, data: { estado: parsed.estado } })) as OfertaRow;
-    const occurredAt = new Date();
-    const payloadSello = { oferta_id: o.id, estado_previo: previo, estado_nuevo: parsed.estado, created_by_hash: autor };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.cuidado_oferta_estado',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.cuidado_oferta_estado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_ofertas.update({ where: { id: o.id }, data: { estado: previo } }).catch(() => undefined);
-      console.error('[cuidados] sello estado oferta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar el cambio de estado de la oferta' });
+    // WP-1.3: transición y sello 'social.cuidado_oferta_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay cambio acreditado y
+    // sin cambio no hay sello huérfano (R4/R15) — el revert manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizada = (await tx.cuidado_ofertas.update({ where: { id: o.id }, data: { estado: parsed.estado } })) as OfertaRow;
+        return actualizada;
+      },
+      sello: () => ({
+        tipo: 'social.cuidado_oferta_estado',
+        payload: { oferta_id: o.id, estado_previo: previo, estado_nuevo: parsed.estado, created_by_hash: autor },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[cuidados] estado oferta: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al actualizar el estado de la oferta' });
       return;
     }
+    const actualizada = r.fila;
     res.json({ success: true, data: filaOfertaPublica(actualizada) });
   } catch (err) {
     console.error('[cuidados] estado oferta:', err instanceof Error ? err.message : String(err));
@@ -450,60 +447,59 @@ router.post('/demandas', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.cuidado_demanda_declarada|' +
-          JSON.stringify({
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta.
+    const hash = hashContenido(
+      'social.cuidado_demanda_declarada|' +
+        JSON.stringify({
+          nodo_key: parsed.nodo_key,
+          subnodo_key: parsed.subnodo_key ?? null,
+          categoria: parsed.categoria,
+          modalidad: parsed.modalidad ?? null,
+          consentimiento_confirmado: true,
+          descripcion: parsed.descripcion ?? null,
+        }) +
+        '|' +
+        autor,
+    );
+
+    // WP-1.3: alta y sello 'social.cuidado_demanda_declarada' en la misma
+    // transacción (nucleo.registrar): sin sello no hay declaración
+    // acreditada y sin declaración no hay sello huérfano (R4/R15) — el
+    // deshacer manual se retira. El payload del sello es NO-PII por
+    // construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const demanda = (await tx.cuidado_demandas.create({
+          data: {
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
             categoria: parsed.categoria,
             modalidad: parsed.modalidad ?? null,
             consentimiento_confirmado: true,
             descripcion: parsed.descripcion ?? null,
-          }) +
-          '|' +
-          autor,
-      )
-      .digest('hex');
-
-    const demanda = (await prisma.cuidado_demandas.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        categoria: parsed.categoria,
-        modalidad: parsed.modalidad ?? null,
-        consentimiento_confirmado: true,
-        descripcion: parsed.descripcion ?? null,
-        created_by_hash: autor,
-        hash,
+            created_by_hash: autor,
+            hash,
+          },
+        })) as DemandaRow;
+        return demanda;
       },
-    })) as DemandaRow;
-
-    const occurredAt = new Date();
-    const payloadSello = { demanda_id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, created_by_hash: autor };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.cuidado_demanda_declarada',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.cuidado_demanda_declarada|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_demandas.delete({ where: { id: demanda.id } }).catch(() => undefined);
-      console.error('[cuidados] sello alta demanda:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la declaración de demanda de cuidado' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: { id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, consentimiento_confirmado: true } });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+      sello: (demanda) => ({
+        tipo: 'social.cuidado_demanda_declarada',
+        payload: { demanda_id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, created_by_hash: autor },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único de la declaración es la compuerta de idempotencia:
+      // un P2002 (en el hash del dominio o del sello) es el reintento de
+      // la misma declaración — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'la declaración ya fue registrada (idempotencia sha256)' });
       return;
     }
+    const demanda = r.fila;
+
+    res.status(201).json({ success: true, data: { id: demanda.id, nodo_key: demanda.nodo_key, categoria: demanda.categoria, consentimiento_confirmado: true } });
+  } catch (err) {
     console.error('[cuidados] alta demanda:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la demanda de cuidado' });
   }
@@ -604,42 +600,42 @@ router.post('/vinculos', requireJwt, async (req: Request, res: Response) => {
     }
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
-    const hash = createHash('sha256').update('social.vinculo_propuesto|' + parsed.oferta_id + '|' + parsed.demanda_id).digest('hex');
-    const vinculo = await prisma.cuidado_vinculos.create({
-      data: {
-        oferta_id: oferta.id,
-        demanda_id: demanda.id,
-        nodo_key: oferta.nodo_key,
-        estado: 'propuesto',
-        propuesto_por_hash: autor,
-        created_by_hash: autor,
-        hash,
-      },
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta: oferta|demanda.
+    const hash = hashContenido('social.vinculo_propuesto|' + parsed.oferta_id + '|' + parsed.demanda_id);
+
+    // WP-1.3: alta y sello 'social.vinculo_propuesto' en la misma
+    // transacción (nucleo.registrar): sin sello no hay propuesta acreditada
+    // y sin propuesta no hay sello huérfano (R4/R15) — el deshacer manual
+    // se retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.cuidado_vinculos.create({
+          data: {
+            oferta_id: oferta.id,
+            demanda_id: demanda.id,
+            nodo_key: oferta.nodo_key,
+            estado: 'propuesto',
+            propuesto_por_hash: autor,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (vinculo) => ({
+        tipo: 'social.vinculo_propuesto',
+        payload: { vinculo_id: vinculo.id, oferta_id: oferta.id, demanda_id: demanda.id, nodo_key: oferta.nodo_key, propuesto_por_hash: autor },
+      }),
     });
-    const occurredAt = new Date();
-    const payloadSello = { vinculo_id: vinculo.id, oferta_id: oferta.id, demanda_id: demanda.id, nodo_key: oferta.nodo_key, propuesto_por_hash: autor };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.vinculo_propuesto',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.vinculo_propuesto|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_vinculos.delete({ where: { id: vinculo.id } }).catch(() => undefined);
-      console.error('[cuidados] sello propuesta vínculo:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la propuesta de vínculo' });
-      return;
-    }
-    res.status(201).json({ success: true, data: filaVinculo(vinculo as never) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único (oferta|demanda) es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento del
+      // mismo vínculo — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el vínculo ya fue propuesto (idempotencia sha256)' });
       return;
     }
+    const vinculo = r.fila;
+    res.status(201).json({ success: true, data: filaVinculo(vinculo as never) });
+  } catch (err) {
     console.error('[cuidados] propuesta vínculo:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al proponer el vínculo de cuidado' });
   }
@@ -664,28 +660,30 @@ router.post('/vinculos/:id/aceptacion', requireJwt, async (req: Request, res: Re
     }
     const ahora = new Date();
     const revision = new Date(ahora.getTime() + TREINTA_DIAS_MS);
-    const actualizado = await prisma.cuidado_vinculos.update({
-      where: { id: v.id },
-      data: { estado: 'activo', aceptado_por_hash: autor, proxima_revision_at: revision },
+    // WP-1.3: aceptación y sello 'social.vinculo_aceptado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay aceptación acreditada
+    // y sin aceptación no hay sello huérfano (R4/R15) — el revert manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.cuidado_vinculos.update({
+          where: { id: v.id },
+          data: { estado: 'activo', aceptado_por_hash: autor, proxima_revision_at: revision },
+        }),
+      sello: () => ({
+        tipo: 'social.vinculo_aceptado',
+        payload: { vinculo_id: v.id, aceptado_por_hash: autor, proxima_revision_at: revision.toISOString() },
+      }),
     });
-    const occurredAt = new Date();
-    const payloadSello = { vinculo_id: v.id, aceptado_por_hash: autor, proxima_revision_at: revision.toISOString() };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.vinculo_aceptado',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.vinculo_aceptado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_vinculos.update({ where: { id: v.id }, data: { estado: 'propuesto', aceptado_por_hash: null, proxima_revision_at: null } }).catch(() => undefined);
-      console.error('[cuidados] sello aceptación vínculo:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la aceptación del vínculo' });
+    if (r.estado === 'duplicado') {
+      // La aceptación no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[cuidados] aceptación vínculo: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al aceptar el vínculo de cuidado' });
       return;
     }
+    const actualizado = r.fila;
     res.json({ success: true, data: filaVinculo(actualizado as never) });
   } catch (err) {
     console.error('[cuidados] aceptación vínculo:', err instanceof Error ? err.message : String(err));
@@ -723,29 +721,30 @@ router.post('/vinculos/:id/evaluacion', requireJwt, async (req: Request, res: Re
     const autor = seudonimo(session.id);
     const ahora = new Date();
     const revision = new Date(ahora.getTime() + TREINTA_DIAS_MS);
-    const previa = { evaluacion_participativa: v.evaluacion_participativa, evaluacion_at: v.evaluacion_at, proxima_revision_at: v.proxima_revision_at };
-    const actualizado = await prisma.cuidado_vinculos.update({
-      where: { id: v.id },
-      data: { evaluacion_participativa: parsed.evaluacion, evaluacion_at: ahora, proxima_revision_at: revision },
+    // WP-1.3: evaluación y sello 'social.vinculo_evaluado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay evaluación acreditada
+    // y sin evaluación no hay sello huérfano (R4/R15) — el revert manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.cuidado_vinculos.update({
+          where: { id: v.id },
+          data: { evaluacion_participativa: parsed.evaluacion, evaluacion_at: ahora, proxima_revision_at: revision },
+        }),
+      sello: () => ({
+        tipo: 'social.vinculo_evaluado',
+        payload: { vinculo_id: v.id, evaluado_por_hash: autor, evaluacion_at: ahora.toISOString(), proxima_revision_at: revision.toISOString() },
+      }),
     });
-    const occurredAt = new Date();
-    const payloadSello = { vinculo_id: v.id, evaluado_por_hash: autor, evaluacion_at: ahora.toISOString(), proxima_revision_at: revision.toISOString() };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: 'social.vinculo_evaluado',
-          payload: payloadSello as object,
-          hash: createHash('sha256').update('social.vinculo_evaluado|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      await prisma.cuidado_vinculos.update({ where: { id: v.id }, data: previa }).catch(() => undefined);
-      console.error('[cuidados] sello evaluación vínculo:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la evaluación del vínculo' });
+    if (r.estado === 'duplicado') {
+      // La evaluación no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[cuidados] evaluación vínculo: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al evaluar el vínculo de cuidado' });
       return;
     }
+    const actualizado = r.fila;
     res.json({ success: true, data: filaVinculo(actualizado as never), evaluado_por_hash: autor, created_by_hash_evaluador: autor, _meta: { revisado: true } });
   } catch (err) {
     console.error('[cuidados] evaluación vínculo:', err instanceof Error ? err.message : String(err));

@@ -1,11 +1,13 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { PracticaAcreditacionSchema } from '@delocalsoy/contracts';
 import { z } from 'zod';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio práctica territorial — LIC-DLUI LIC-R3 (#452, épica #448):
@@ -23,8 +25,8 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  * usuario + sello 'practica.acreditada' en events_raw SIN PII (Ley
  * 25.326/ADR-027): el mandato NUNCA se persiste ni se responde — solo su
  * hash sha256 truncado; el nombre del referente jamás al evento; la
- * referencia externa solo como bandera de presencia. Rollback de los
- * atributos si el sello falla (R4/R15): sin sello no hay práctica
+ * referencia externa solo como bandera de presencia. Atributos y sello van
+ * en la misma transacción (R4/R15): sin sello no hay práctica
  * acreditada. La re-acreditación renueva el atributo y sella de nuevo
  * (patrón residencia AR1).
  *
@@ -34,30 +36,6 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  * declarado en #452).
  */
 const router: Router = Router();
-
-// Pseudónimo del practicante (y del admin que acredita): sha256 truncado —
-// irreversible, sin PII (mismo patrón que CORE-005 R2).
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
 
 router.post('/acreditar', requireJwt, requireRole('admin'), async (req: Request, res: Response) => {
   let parsed: z.infer<typeof PracticaAcreditacionSchema>;
@@ -106,48 +84,36 @@ router.post('/acreditar', requireJwt, requireRole('admin'), async (req: Request,
     }
 
     const acreditadaEn = new Date();
-    const mandatoHash = createHash('sha256').update(parsed.mandato).digest('hex').slice(0, 32);
+    const mandatoHash = hashContenido(parsed.mandato).slice(0, 32);
     const practicanteHash = seudonimo(usuario.id);
-
-    await prisma.usuarios.update({
-      where: { id: usuario.id },
-      data: {
-        practica_acreditada: true,
-        practica_acreditada_en: acreditadaEn,
-        practica_mandato_hash: mandatoHash,
-        practica_referencia_externa: parsed.referencia_externa ?? null,
-      },
-    });
 
     // Sello SIN PII: el mandato jamás al evento (solo su hash), el nombre
     // del referente jamás (solo su rol), la referencia externa solo como
     // bandera de presencia (patrón sello extendido AMC).
-    try {
-      await sellarEvento('practica.acreditada', {
-        practicante_hash: practicanteHash,
-        mandato_hash: mandatoHash,
-        referente_rol: parsed.referente.rol,
-        referencia_externa_presente: parsed.referencia_externa !== undefined,
-        created_by_hash: seudonimo((res.locals.usuario as { id: string }).id),
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay práctica acreditada — los
-      // atributos vuelven al estado previo (incluido null, primera vez).
-      await prisma.usuarios
-        .update({
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.usuarios.update({
           where: { id: usuario.id },
           data: {
-            practica_acreditada: usuario.practica_acreditada,
-            practica_acreditada_en: usuario.practica_acreditada_en,
-            practica_mandato_hash: usuario.practica_mandato_hash,
-            practica_referencia_externa: usuario.practica_referencia_externa,
+            practica_acreditada: true,
+            practica_acreditada_en: acreditadaEn,
+            practica_mandato_hash: mandatoHash,
+            practica_referencia_externa: parsed.referencia_externa ?? null,
           },
-        })
-        .catch(() => undefined);
-      console.error('[practicas] sellar acreditación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la acreditación' });
-      return;
-    }
+        }),
+      sello: () => ({
+        tipo: 'practica.acreditada',
+        payload: {
+          practicante_hash: practicanteHash,
+          mandato_hash: mandatoHash,
+          referente_rol: parsed.referente.rol,
+          referencia_externa_presente: parsed.referencia_externa !== undefined,
+          created_by_hash: seudonimo((res.locals.usuario as { id: string }).id),
+        },
+      }),
+    });
+    // Sin hash propio: un P2002 acá es un error de base, no un reintento.
+    if (r.estado === 'duplicado') throw new Error('P2002 inesperado al acreditar la práctica');
 
     res.status(201).json({
       success: true,

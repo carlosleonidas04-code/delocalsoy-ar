@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Fase 4 (#967) — consultas al asistente con persona responsable (M8-S3,
 // ADR-079). Prueba pura con transporte falso (sin red ni DOM): contrato real
 // del servidor, normalización defensiva (respuesta sin cita NO se muestra como
@@ -207,5 +208,15 @@ describe('Consultas — lenguaje de vecino (OP-R1, R15, ADR-079)', () => {
     expect(T.TEXTO_SIN_RESPUESTA).toBe('Todavía sin respuesta.');
     expect(T.NOTA_ORDEN).toContain('sin ranking');
     expect(T.MENSAJE_LISTA_VACIA).toContain('Todavía no hay');
+  });
+});
+
+describe('de dónde salen las fuentes de las citas', () => {
+  // /api/fuentes es otro catálogo (fuentes espaciales, ADR-035): con esa ruta
+  // ninguna cita mostraba su título ni su enlace (ADR-085 separó las dos).
+  it('la pantalla lee el catálogo del asistente', () => {
+    const pantalla = readFileSync(new URL('../components/artefactos/ConsultaAsistente.tsx', import.meta.url), 'utf8');
+    expect(pantalla).toContain("'/api/asistente/fuentes?nodo='");
+    expect(pantalla).not.toContain("'/api/fuentes");
   });
 });

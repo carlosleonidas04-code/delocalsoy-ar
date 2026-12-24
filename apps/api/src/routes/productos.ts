@@ -1,11 +1,17 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
+import { prisma } from '@delocalsoy/db';
 import { ProductoAltaSchema, ProductoEdicionSchema, ProductoEstadoCambioSchema, ProductoFiltroSchema, TAXONOMIA_CANONICA_DELOCALSOY, TAXONOMIA_DIRECTORIO_CANONICA } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
+// ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
+// createHash sueltos pasan a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin
+// sello no hay escritura acreditada y sin escritura no hay sello
+// huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
+import { registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio producción y turismo — NODO-VIG VIG-005 (NVIG-R7 #174, épica #167).
@@ -31,29 +37,6 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  */
 const router: Router = Router();
 
-// Pseudónimo del autor: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
-
 // GET /api/activos/:id/productos — catálogo del activo (público anónimo).
 // Visible: propuesto|aprobado (la propuesta es registro comunitario);
 // rechazado|archivado nunca se publican.
@@ -70,7 +53,7 @@ router.get('/activos/:id/productos', async (req: Request, res: Response) => {
       where: { activo_id: activo.id, estado: { in: ['propuesto', 'aprobado'] } },
       orderBy: { created_at: 'desc' },
     });
-    res.json({ success: true, data: productos, count: productos.length });
+    res.json({ success: true, data: productos.map(sinAutor), count: productos.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[productos] listar:', err instanceof Error ? err.message : String(err));
@@ -115,47 +98,52 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
       return;
     }
 
-    const producto = await prisma.productos.create({
-      data: {
-        activo_id: activo.id,
-        slug: parsed.slug,
-        nombre: parsed.nombre,
-        categoria: parsed.categoria ?? undefined,
-        // [] = sin_dato honesto (R15): la temporada se declara, no se deduce.
-        temporada_meses: parsed.temporada_meses ?? [],
-        estado: 'propuesto',
-        procedencia: parsed.procedencia ?? undefined, // ADR-035: opcional para el ciudadano
-        created_by_hash: autor,
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay propuesta acreditada y sin propuesta no hay sello huérfano
+    // (R4/R15) — el deshacer manual se retira. Sello del sistema:
+    // 'producto.propuesto' sin PII — el payload lleva ids, claves
+    // territoriales y estados; el texto vive solo en la tabla productos.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.productos.create({
+          data: {
+            activo_id: activo.id,
+            slug: parsed.slug,
+            nombre: parsed.nombre,
+            categoria: parsed.categoria ?? undefined,
+            // [] = sin_dato honesto (R15): la temporada se declara, no se deduce.
+            temporada_meses: parsed.temporada_meses ?? [],
+            estado: 'propuesto',
+            procedencia: parsed.procedencia ?? undefined, // ADR-035: opcional para el ciudadano
+            created_by_hash: autor,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'producto.propuesto',
+        payload: {
+          producto_id: fila.id,
+          activo_id: activo.id,
+          slug: fila.slug,
+          nodo_key: activo.nodo_key,
+          subnodo_key: activo.subnodo_key ?? null,
+          estado: fila.estado,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'producto.propuesto' sin PII — el payload lleva ids,
-    // claves territoriales y estados; el texto vive solo en la tabla productos.
-    try {
-      await sellarEvento('producto.propuesto', {
-        producto_id: producto.id,
-        activo_id: activo.id,
-        slug: producto.slug,
-        nodo_key: activo.nodo_key,
-        subnodo_key: activo.subnodo_key ?? null,
-        estado: producto.estado,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.productos.delete({ where: { id: producto.id } }).catch(() => undefined);
-      console.error('[productos] sellar propuesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la propuesta' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: producto });
-  } catch (err) {
-    // Slug duplicado en el activo (@@unique([activo_id, slug])).
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // Slug duplicado en el activo (@@unique([activo_id, slug])) — el P2002
+      // de la fila o del sello es el reintento idempotente (decisión
+      // A3/A4): mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya existe un producto con ese slug en el activo' });
       return;
     }
+    const producto = r.fila;
+
+    res.status(201).json({ success: true, data: producto });
+  } catch (err) {
     console.error('[productos] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el producto' });
   }
@@ -208,32 +196,45 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
       return;
     }
 
-    const actualizado = await prisma.productos.update({
-      where: { id: productoId },
-      data: { estado: parsed.estado },
-    });
-
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('producto.estado_cambiado', {
-        producto_id: productoId,
-        activo_id: producto.activo_id,
-        slug: producto.slug,
-        // H8 (MK-3a #426): corrección aditiva del disparo — el sello declara
-        // el territorio (mismo patrón que producto.propuesto).
-        nodo_key: activoDelProducto.nodo_key,
-        subnodo_key: activoDelProducto.subnodo_key ?? null,
-        estado: parsed.estado,
-        motivo: parsed.motivo ?? null,
-        moderador_hash: moderadorHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay transición acreditada.
-      await prisma.productos.update({ where: { id: productoId }, data: { estado: producto.estado } }).catch(() => undefined);
-      console.error('[productos] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
+    // WP-1.3: transición y sello 'producto.estado_cambiado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual se retira (update devuelve la fila actualizada). El
+    // payload es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.productos.update({
+          where: { id: productoId },
+          data: { estado: parsed.estado },
+        });
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'producto.estado_cambiado',
+        payload: {
+          producto_id: productoId,
+          activo_id: producto.activo_id,
+          slug: producto.slug,
+          // H8 (MK-3a #426): corrección aditiva del disparo — el sello declara
+          // el territorio (mismo patrón que producto.propuesto).
+          nodo_key: activoDelProducto.nodo_key,
+          subnodo_key: activoDelProducto.subnodo_key ?? null,
+          estado: parsed.estado,
+          motivo: parsed.motivo ?? null,
+          moderador_hash: moderadorHash,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1)
+      // — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[productos] cambiar estado: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
       return;
     }
+    const actualizado = r.fila;
 
     res.json({ success: true, data: actualizado });
   } catch (err) {
@@ -422,8 +423,8 @@ router.get('/productos/:productoId', async (req: Request, res: Response) => {
 // mercado no existe titular: solo moderación puede editarlos (frontera
 // declarada, R15 — no se inventa un titular que no existe). Justificación
 // pública >=10 con anti-PII (ADR-038, ADR-020 cond. 1); precio en centavos
-// AR ENTEROS jamás float (MK-3 D2); sello producto.atributos_editados con
-// rollback (R4/R15): sin sello no hay edición acreditada.
+// AR ENTEROS jamás float (MK-3 D2); sello producto.atributos_editados en la
+// MISMA transacción (WP-1.3): sin sello no hay edición acreditada.
 router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Response) => {
   const productoId = req.params.productoId;
   const usuario = res.locals.usuario as { id: string; rol: string };
@@ -489,42 +490,41 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
       campos.push('vigencia_hasta');
     }
 
-    await prisma.productos.update({ where: { id: productoId }, data: data as never });
-
-    try {
-      await sellarEvento('producto.atributos_editados', {
-        producto_id: productoId,
-        activo_id: producto.activo_id,
-        slug: producto.slug,
-        // H8 (MK-3a #426): el sello declara el territorio — mismo patrón que
-        // producto.estado_cambiado / producto.propuesto.
-        nodo_key: activo.nodo_key,
-        subnodo_key: activo.subnodo_key ?? null,
-        campos_editados: campos,
-        justificacion: parsed.justificacion,
-        actualizado_por_hash: seudonimo(usuario.id),
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay edición acreditada.
-      await prisma.productos
-        .update({
-          where: { id: productoId },
-          data: {
-            nombre: producto.nombre,
-            categoria: producto.categoria,
-            temporada_meses: producto.temporada_meses as never,
-            precio_centavos: producto.precio_centavos ?? null,
-            vigencia_desde: producto.vigencia_desde ?? null,
-            vigencia_hasta: producto.vigencia_hasta ?? null,
-          } as never,
-        })
-        .catch(() => undefined);
-      console.error('[productos] sellar edición de oferta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la edición de la oferta' });
+    // WP-1.3: edición y sello 'producto.atributos_editados' en la misma
+    // transacción (nucleo.registrar): sin sello no hay edición acreditada
+    // y sin edición no hay sello huérfano (R4/R15) — el revert manual y
+    // la re-lectura se retiran (update devuelve la fila actualizada). El
+    // payload es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.productos.update({ where: { id: productoId }, data: data as never });
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'producto.atributos_editados',
+        payload: {
+          producto_id: productoId,
+          activo_id: producto.activo_id,
+          slug: producto.slug,
+          // H8 (MK-3a #426): el sello declara el territorio — mismo patrón que
+          // producto.estado_cambiado / producto.propuesto.
+          nodo_key: activo.nodo_key,
+          subnodo_key: activo.subnodo_key ?? null,
+          campos_editados: campos,
+          justificacion: parsed.justificacion,
+          actualizado_por_hash: seudonimo(usuario.id),
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La edición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1)
+      // — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[productos] editar oferta: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al editar la oferta' });
       return;
     }
-
-    const actualizado = await prisma.productos.findUnique({ where: { id: productoId } });
+    const actualizado = r.fila;
     res.json({ success: true, data: actualizado, campos_editados: campos });
   } catch (err) {
     console.error('[productos] editar oferta:', err instanceof Error ? err.message : String(err));

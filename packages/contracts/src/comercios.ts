@@ -14,16 +14,19 @@
  * habilitacion COMERCIAL vive aqui; la del prestador turistico (Ley 2400-T)
  * vive en activos_operativa.habilitacion (VIG-005).
  *
- * Nota de circularidad: ComercioNodoKeySchema espeja SanJuanNodeSlugSchema
- * (index.ts) sin importarlo - index.ts re-exporta este modulo. Unificar si los
- * contratos se reorganizan en modulos sin indice-cascara (deuda documentada).
+ * Vocabulario de nodos (ADR-088 S2 · WP-1.5): ComercioNodoKeySchema es alias
+ * del vocabulario único en el archivo hoja vocabularioNodos.ts; la nota de
+ * circularidad queda resuelta: index.ts re-exporta este modulo y el archivo
+ * hoja rompe el ciclo sin tocar el índice-cáscara (deuda documentada cerrada).
  */
 
 import { z } from 'zod';
+import { SanJuanNodeSlugSchema as ComercioNodoKeySchema } from './vocabularioNodos.js';
 
-// Espejo de SanJuanNodeSlugSchema (index.ts) - ver nota de circularidad arriba.
-// Multinodo desde dia 1 (decision DH ratificada 2026-10-17, traza #243).
-export const ComercioNodoKeySchema = z.enum(['capital', 'caucete', 'iglesia']);
+// Vocabulario único de nodos (ADR-088 S2 · WP-1.5): alias del MISMO objeto que
+// SanJuanNodeSlugSchema, sin copia local. Multinodo desde dia 1 (decision DH
+// ratificada 2026-10-17, traza #243); hoy los 19 departamentos (expansion #1014).
+export { ComercioNodoKeySchema };
 
 // ─── Habilitacion comercial (epistemica - ADR-035) ───
 
@@ -238,7 +241,6 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
   }).strict(),
   z.object({
     type: z.literal('comercio.atributos_editados'),
-    titular_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
 ]);

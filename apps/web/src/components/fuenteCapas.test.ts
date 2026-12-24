@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { fuenteCapas, FUENTE_CAPAS } from './fuenteCapas';
-import { MAP_GEOMETRY_LAYER_GROUPS } from './TerritoriosMap';
+import { MAP_GEOMETRY_LAYER_GROUPS } from '../lib/capasMapa';
 import type { SpatialGeometryRecord } from '../data/federatedModel';
 
 function geom(parcial: Partial<SpatialGeometryRecord>): SpatialGeometryRecord {

@@ -394,8 +394,8 @@ model subnodos {
   zone             String?  @map("zone") // SubnodoZoneSchema — null = sin clasificación aún
   lat              Float?
   lng              Float?
-  external_id      String?  @map("external_id") // BAHRA cod_ase | Georef id
-  external_source  String?  @map("external_source") // bahra | georef
+  external_id      String?  @map("external_id") // BAHRA cod_ase | Georef id | título de la ficha GEOSanJuan (D-LR-2)
+  external_source  String?  @map("external_source") // bahra | georef | wikipedia_es | geosanjuan
   created_at       DateTime @default(now()) @map("created_at")
   updated_at       DateTime @updatedAt @map("updated_at")
 
@@ -2269,4 +2269,39 @@ model evaluaciones_antiadversariales {
   @@unique([periodo, modulo])
   @@index([modulo])
   @@map("evaluaciones_antiadversariales")
+}
+
+// ─── Carril C · C3: callejero INDEC San Juan (D-C2-1..4 ratificadas 21-dic-2026) ───
+
+/// Callejero del recorte INDEC San Juan (C0: 7.257 entidades). Carga
+/// idempotente por external_id: scripts/cargar-calles.mjs (post-veredicto;
+/// el seed NO la ejecuta). `hash_geometria` = sha256 canónico del C1 (JSON
+/// de la geometría, claves ordenadas, separadores compactos): llave de la
+/// deduplicación D-C2-1 (39 pares replicados entre departamentos, resuelta
+/// en la vista calles_unicas). D-C2-2: el nombre fuente se conserva tal
+/// cual; la etiqueta legible vive en la vista calles_etiquetas. D-C2-4:
+/// pertenencia departamental por campo del dataset.
+model calles {
+  id                       String       @id @default(cuid())
+  external_id              String       @unique @map("external_id") // id INDEC de 15 dígitos
+  nombre                   String       @map("nombre")
+  categoria                String       @map("categoria") // CALLE | PASAJE | RUTA | AV | CJON | ACC
+  departamento_id          String       @map("departamento_id")
+  departamento_nombre       String       @map("departamento_nombre")
+  localidad_censal_id      String       @map("localidad_censal_id")
+  localidad_censal_nombre  String       @map("localidad_censal_nombre")
+  altura_inicio_derecha    Int             @default(0) @map("altura_inicio_derecha") // 7.255/7.257 en cero (C0)
+  altura_fin_derecha       Int             @default(0) @map("altura_fin_derecha")
+  altura_inicio_izquierda  Int             @default(0) @map("altura_inicio_izquierda")
+  altura_fin_izquierda     Int             @default(0) @map("altura_fin_izquierda")
+  geometria                Unsupported("geometry(MultiLineString,4326)") // Prisma no tipa geometry: se administra vía SQL (patrón territorios, Aterrizaje PR 2 #21)
+  hash_geometria           String       @map("hash_geometria")
+  fuente                   String       @map("fuente") // INDEC
+  etl_version              String       @map("etl_version") // 13.0.0 del recorte
+  fecha_carga              DateTime   @default(now()) @map("fecha_carga")
+
+  @@index([hash_geometria])
+  @@index([departamento_id])
+  @@index([localidad_censal_id])
+  @@map("calles")
 }

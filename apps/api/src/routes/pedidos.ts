@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
+import { prisma } from '@delocalsoy/db';
 import { PEDIDOS_DPV_ESPERADOS, PedidoAltaSchema, PedidoRespuestaSchema } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
+// ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
+// createHash sueltos pasan a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin
+// sello no hay escritura acreditada y sin escritura no hay sello
+// huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Dominio pedidos — NODO-VIG-3 VIG-012 (#379, épica #377): pedidos
@@ -33,32 +38,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  * Presentar y responder son actos INSTITUCIONALES del nodo: solo admin
  * (ADR-031) — la DH ratifica. Autor = pseudónimo sha256(usuario_id)
  * truncado — sin PII (Ley 25.326, ADR-027). Sellos en events_raw (R4/R15)
- * sin tema ni nota del vecino: si el sello falla, la escritura se revierte
- * (nunca una fila sin evento).
+ * sin tema ni nota del vecino: fila y sello en la MISMA transacción
+ * (WP-1.3, nucleo.registrar) — nunca una fila sin evento.
  */
 const router: Router = Router();
-
-// Sello idempotente en events_raw + referencia al stream (patrón reportes).
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
-
-// Pseudónimo del admin que registra (ADR-027, Ley 25.326).
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
 
 type PedidoRow = {
   id: string;
@@ -199,73 +182,73 @@ router.post('/', requireJwt, requireRole('admin'), async (req: Request, res: Res
       }
     }
 
-    // Idempotencia por hash: re-registrar el mismo pedido → 200 sin sello.
-    const hash = createHash('sha256')
-      .update(
-        usuario.id +
-          '|' +
-          parsed.nodo_key +
-          '|' +
-          parsed.key +
-          '|' +
-          parsed.bloque +
-          '|' +
-          parsed.tema +
-          '|' +
-          parsed.fecha_presentacion
-      )
-      .digest('hex');
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un pedido
+    // repetido dejaría de detectarse: re-registrar el mismo pedido → 200
+    // sin sello.
+    const hash = hashContenido(
+      usuario.id +
+        '|' +
+        parsed.nodo_key +
+        '|' +
+        parsed.key +
+        '|' +
+        parsed.bloque +
+        '|' +
+        parsed.tema +
+        '|' +
+        parsed.fecha_presentacion
+    );
     const existente = await prisma.pedidos.findUnique({ where: { hash } });
     if (existente) {
       res.status(200).json({ success: true, data: publico(existente), idempotente: true });
       return;
     }
 
-    let pedido;
-    try {
-      pedido = await prisma.pedidos.create({
-        data: {
-          nodo_key: parsed.nodo_key,
-          key: parsed.key,
-          bloque: parsed.bloque,
-          tema: parsed.tema,
-          destinatario: parsed.destinatario,
-          fecha_presentacion: fechaUtc(parsed.fecha_presentacion),
-          plazo_dias: parsed.plazo_dias,
-          estado: 'presentado',
-          evidencia_cluster_keys: parsed.evidencia_cluster_keys ?? [],
-          created_by_hash: seudonimo(usuario.id),
-          hash,
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay presentación acreditada y sin presentación no hay sello
+    // huérfano (R4/R15) — el deshacer manual se retira. El sello es SIN PII
+    // y SIN tema (patrón VIG-011: el texto nunca al evento).
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.pedidos.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            key: parsed.key,
+            bloque: parsed.bloque,
+            tema: parsed.tema,
+            destinatario: parsed.destinatario,
+            fecha_presentacion: fechaUtc(parsed.fecha_presentacion),
+            plazo_dias: parsed.plazo_dias,
+            estado: 'presentado',
+            evidencia_cluster_keys: parsed.evidencia_cluster_keys ?? [],
+            created_by_hash: seudonimo(usuario.id),
+            hash,
+          },
+        })) as PedidoRow;
+        return fila;
+      },
+      sello: (fila) => ({
+        tipo: 'pedido.presentado',
+        payload: {
+          pedido_id: fila.id,
+          key: fila.key,
+          nodo_key: fila.nodo_key,
+          bloque: fila.bloque,
+          destinatario: fila.destinatario,
+          fecha_presentacion: parsed.fecha_presentacion,
+          plazo_dias: fila.plazo_dias,
+          evidencia_cluster_keys: fila.evidencia_cluster_keys,
         },
-      });
-    } catch (err) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        // 409 honesto: la key del pedido es única.
-        res.status(409).json({ success: false, error: 'ya existe un pedido con esa key' });
-        return;
-      }
-      throw err;
-    }
-
-    try {
-      // Sello SIN PII y SIN tema (patrón VIG-011: el texto nunca al evento).
-      await sellarEvento('pedido.presentado', {
-        pedido_id: pedido.id,
-        key: pedido.key,
-        nodo_key: pedido.nodo_key,
-        bloque: pedido.bloque,
-        destinatario: pedido.destinatario,
-        fecha_presentacion: parsed.fecha_presentacion,
-        plazo_dias: pedido.plazo_dias,
-        evidencia_cluster_keys: pedido.evidencia_cluster_keys,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay presentación acreditada.
-      await prisma.pedidos.delete({ where: { id: pedido.id } }).catch(() => undefined);
-      console.error('[pedidos] sellar presentación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el pedido' });
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // 409 honesto: la key del pedido es única (P2002 en el hash del
+      // dominio o del sello — decisión A3/A4: reintento idempotente).
+      res.status(409).json({ success: false, error: 'ya existe un pedido con esa key' });
       return;
     }
+    const pedido = r.fila as PedidoRow;
 
     res.status(201).json({ success: true, data: publico(pedido) });
   } catch (err) {
@@ -319,31 +302,39 @@ router.post('/:key/respuesta', requireJwt, requireRole('admin'), async (req: Req
         ? 'respondido_en_plazo'
         : 'respondido_tardio';
 
-    const actualizado = await prisma.pedidos.update({
-      where: { id: pedido.id },
-      data: { estado: estadoNuevo, respondido_en: fechaRespuesta, nota_respuesta: parsed.nota ?? null },
-    });
-
-    try {
-      await sellarEvento('pedido.respondido', {
-        pedido_id: actualizado.id,
-        key: actualizado.key,
-        estado_nuevo: estadoNuevo,
-        fecha_respuesta: parsed.fecha_respuesta,
-        plazo_dias: actualizado.plazo_dias,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay respuesta acreditada.
-      await prisma.pedidos
-        .update({
+    // WP-1.3: respuesta y sello 'pedido.respondido' en la misma transacción
+    // (nucleo.registrar): sin sello no hay respuesta acreditada y sin
+    // respuesta no hay sello huérfano (R4/R15) — el revert manual se
+    // retira (update devuelve la fila actualizada). El sello es SIN PII y
+    // SIN nota del vecino.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.pedidos.update({
           where: { id: pedido.id },
-          data: { estado: 'presentado', respondido_en: null, nota_respuesta: null },
-        })
-        .catch(() => undefined);
-      console.error('[pedidos] sellar respuesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la respuesta' });
+          data: { estado: estadoNuevo, respondido_en: fechaRespuesta, nota_respuesta: parsed.nota ?? null },
+        })) as PedidoRow;
+        return actualizado;
+      },
+      sello: (fila) => ({
+        tipo: 'pedido.respondido',
+        payload: {
+          pedido_id: fila.id,
+          key: fila.key,
+          estado_nuevo: estadoNuevo,
+          fecha_respuesta: parsed.fecha_respuesta,
+          plazo_dias: fila.plazo_dias,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La respuesta no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1)
+      // — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[pedidos] responder: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al registrar la respuesta' });
       return;
     }
+    const actualizado = r.fila as PedidoRow;
 
     res.status(201).json({ success: true, data: publico(actualizado) });
   } catch (err) {

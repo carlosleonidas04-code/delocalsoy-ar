@@ -36,7 +36,7 @@ const ENTRADAS_7 = [
     actualizado_por_hash: 'tit-ghi789',
     occurred_at: '2026-10-06T10:00:00.000Z',
   },
-  { type: 'comercio.atributos_editados', titular_hash: 'tit-ghi789', occurred_at: '2026-10-07T10:00:00.000Z' },
+  { type: 'comercio.atributos_editados', occurred_at: '2026-10-07T10:00:00.000Z' },
 ];
 
 describe('normalizarComercioHistorial (MK-2 #254 — lista blanca espejo)', () => {

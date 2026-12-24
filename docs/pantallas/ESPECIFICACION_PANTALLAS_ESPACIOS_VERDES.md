@@ -9,6 +9,8 @@
 | Mismo formato que | `ESPECIFICACION_PANTALLAS_PLANIFICACION_ADR090_091.md` |
 | Visual | No hay tablero visual. Si la DH lo quiere, se arma aparte y con datos de ejemplo rotulados como tales |
 
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas, ya dibujadas. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_PLAZAS_Y_PARQUES.md`, y el aviso de riesgo (E9), en `FICHAS_PANTALLAS_PLANIFICACION_COMUNES.md`; donde difieren, vale la ficha. Este documento conserva las decisiones de origen y las rutas a pedir.
+
 **Lo esencial.** Diez tableros recorren la cadena reporte → problema → solución en un espacio verde. El perfil de ocho dimensiones se muestra **sin número, sin color de calificación y sin orden entre espacios**. Todo lo que falta se dice con frases fijas («sin dato», «pocos vecinos», «sin relevar»). El primer corte funciona aunque no haya lista de espacios (D-EV-14).
 
 ## 1. Qué ya existe y se reusa (leído en `main @ bb885ef`)

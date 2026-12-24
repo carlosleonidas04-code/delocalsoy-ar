@@ -1,0 +1,22 @@
+// Entorno de la prueba alfa en GitHub Codespaces (OP-ENV, #944): la API real
+// con un enlace para el celular. Cómo se usa: LEEME.md, en esta carpeta.
+// No es el entorno de desarrollo: ese espera la D-AR-14 (WP-2.7).
+{
+  "name": "Alfa de DELocalSoy.AR",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "hostRequirements": { "cpus": 2, "memory": "8gb", "storage": "32gb" },
+  "features": {
+    // gh hace público el enlace.
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Alfa", "protocol": "http", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postCreateCommand": "bash .devcontainer/alfa/preparar.sh",
+  "postStartCommand": "bash .devcontainer/alfa/arrancar.sh",
+  "postAttachCommand": "bash .devcontainer/alfa/mirar.sh"
+}

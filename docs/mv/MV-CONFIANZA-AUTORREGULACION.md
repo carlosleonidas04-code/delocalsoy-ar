@@ -21,6 +21,7 @@ Estas señales son **descripciones** en la ficha, jamás ranking, orden ni recom
 
 - El **sello** (correlato ADR-038) es un estado derivado de verificación con aval: visible, legible, sin puntaje.
 - La **ficha pública** reúne las cinco señales; nunca prueba social fabricada (contadores, estrellas, reseñas).
+  - *Ajuste del 23-dic-2026 (DH, «con hechos, sin estrellas»):* se admite la suma de respuestas cerradas de pedidos terminados, desde 5. Ver `../pantallas/FICHAS_PANTALLAS_MERCADO.md` §1.
 - Lo verificable se ancla a entradas del registro; lo declarado se etiqueta como declarado (REGLA_DATOS).
 
 ## 4. Mediación y reclamos

@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ApoyoLaboralAltaSchema, ApoyoLaboralEstadoCambioSchema, ApoyoLaboralRevisionSchema, ApoyoLaboralPreparadorSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M5-S2 (#496, épica #459): apoyo_laboral —
@@ -16,7 +21,9 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                           apoyo (autodeterminación: nada
  *                                           sobre ella sin ella); nace
  *                                           'ofrecida' (R15); sello
- *                                           apoyo_laboral.ofrecida + rollback.
+ *                                           apoyo_laboral.ofrecida, fila y
+ *                                           sello en la misma transacción
+ *                                           (WP-1.3).
  * PATCH /api/apoyo-laboral/:id/estado     — matriz CERRADA: ofrecida →
  *                                           en_prueba → acompañada →
  *                                           consolidada, con
@@ -24,7 +31,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                           FINAL DIGNO desde acompañada
  *                                           (el apoyo se sostiene, no se
  *                                           retira); SOLO el titular; sello
- *                                           apoyo_laboral.estado + rollback.
+ *                                           apoyo_laboral.estado, misma
+ *                                           transacción (WP-1.3).
  * PATCH /api/apoyo-laboral/:id/preparador — el preparador laboral (extensión
  *                                           de referentes R9/D4) se
  *                                           autodeclara acompañante con
@@ -104,23 +112,6 @@ function filaPublica(a: ApoyoRow) {
   };
 }
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 // POST / — alta de la inserción laboral con apoyo (la persona con sesión,
 // autodeterminación — ADR-059). Idempotencia por hash (titular|puesto|nodo).
 router.post('/', requireJwt, async (req: Request, res: Response) => {
@@ -155,38 +146,46 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
         return;
       }
     }
-    const hash = createHash('sha256')
-      .update('apoyo_laboral|' + titular + '|' + parsed.puesto + '|' + parsed.nodo_key)
-      .digest('hex');
-    const fila = (await prisma.apoyo_laborales.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        puesto: parsed.puesto,
-        actor_social_id: parsed.actor_social_id ?? null,
-        estado: 'ofrecida',
-        titular_hash: titular,
-        created_by_hash: titular,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // inserción repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('apoyo_laboral|' + titular + '|' + parsed.puesto + '|' + parsed.nodo_key);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay alta acreditada y sin alta no hay sello huérfano
+    // (R4/R15) — el deshacer manual se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.apoyo_laborales.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            puesto: parsed.puesto,
+            actor_social_id: parsed.actor_social_id ?? null,
+            estado: 'ofrecida',
+            titular_hash: titular,
+            created_by_hash: titular,
+            hash,
+          },
+        })) as ApoyoRow;
+        return fila;
       },
-    })) as ApoyoRow;
-
-    try {
-      await sellar('apoyo_laboral.ofrecida', { insercion_id: fila.id, nodo_key: fila.nodo_key });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay alta.
-      await prisma.apoyo_laborales.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[apoyo-laboral] sello alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la inserción laboral con apoyo' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(fila) });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+      sello: (fila) => ({
+        tipo: 'apoyo_laboral.ofrecida',
+        payload: { insercion_id: fila.id, nodo_key: fila.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único de la inserción es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma inserción — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'inserción duplicada: la idempotencia (titular|puesto|nodo) ya está registrada' });
       return;
     }
+    const fila = r.fila as ApoyoRow;
+
+    res.status(201).json({ success: true, data: filaPublica(fila) });
+  } catch (err) {
     console.error('[apoyo-laboral] alta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar la inserción laboral con apoyo' });
   }
@@ -223,18 +222,30 @@ router.patch('/:id/estado', requireJwt, async (req: Request, res: Response) => {
       res.status(409).json({ success: false, error: 'transición no permitida por la matriz cerrada (ADR-059): ofrecida → en_prueba → acompañada → consolidada | con_apoyos_permanentes (final digno)' });
       return;
     }
-    await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { estado: parsed.estado } });
-
-    try {
-      await sellar('apoyo_laboral.estado', { insercion_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado });
-    } catch (err) {
-      await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { estado: existente.estado } }).catch(() => undefined);
-      console.error('[apoyo-laboral] sello estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
+    // WP-1.3: transición y sello 'apoyo_laboral.estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual y la re-lectura se retiran (update devuelve la fila
+    // actualizada). El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.apoyo_laborales.update({ where: { id: existente.id }, data: { estado: parsed.estado } })) as ApoyoRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'apoyo_laboral.estado',
+        payload: { insercion_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[apoyo-laboral] estado: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado de la inserción' });
       return;
     }
-
-    const actualizado = (await prisma.apoyo_laborales.findUnique({ where: { id: existente.id } })) as ApoyoRow;
+    const actualizado = r.fila as ApoyoRow;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[apoyo-laboral] estado:', err instanceof Error ? err.message : String(err));
@@ -274,18 +285,30 @@ router.patch('/:id/preparador', requireJwt, async (req: Request, res: Response) 
       res.status(409).json({ success: false, error: 'ese preparador ya acompaña esta inserción' });
       return;
     }
-    await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { preparador_hash: quien } });
-
-    try {
-      await sellar('apoyo_laboral.preparador', { insercion_id: existente.id, nodo_key: existente.nodo_key });
-    } catch (err) {
-      await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { preparador_hash: existente.preparador_hash } }).catch(() => undefined);
-      console.error('[apoyo-laboral] sello preparador:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el acompañamiento del preparador' });
+    // WP-1.3: fila y sello 'apoyo_laboral.preparador' en la misma
+    // transacción (nucleo.registrar): sin sello no hay acompañamiento
+    // acreditado y sin acompañamiento no hay sello huérfano (R4/R15) — el
+    // revert manual y la re-lectura se retiran. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.apoyo_laborales.update({ where: { id: existente.id }, data: { preparador_hash: quien } })) as ApoyoRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'apoyo_laboral.preparador',
+        payload: { insercion_id: existente.id, nodo_key: existente.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El acompañamiento no declara hash propio: un P2002 acá es un error
+      // de base, no un reintento idempotente (patrón patrimonio del lote
+      // 1) — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[apoyo-laboral] preparador: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al declarar el acompañamiento del preparador' });
       return;
     }
-
-    const actualizado = (await prisma.apoyo_laborales.findUnique({ where: { id: existente.id } })) as ApoyoRow;
+    const actualizado = r.fila as ApoyoRow;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[apoyo-laboral] preparador:', err instanceof Error ? err.message : String(err));
@@ -324,18 +347,30 @@ router.patch('/:id/revision', requireJwt, async (req: Request, res: Response) =>
       return;
     }
     const ahora = new Date();
-    await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { ultima_revision_at: ahora } });
-
-    try {
-      await sellar('apoyo_laboral.revision', { insercion_id: existente.id, nodo_key: existente.nodo_key });
-    } catch (err) {
-      await prisma.apoyo_laborales.update({ where: { id: existente.id }, data: { ultima_revision_at: existente.ultima_revision_at } }).catch(() => undefined);
-      console.error('[apoyo-laboral] sello revisión:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la revisión' });
+    // WP-1.3: fila y sello 'apoyo_laboral.revision' en la misma transacción
+    // (nucleo.registrar): sin sello no hay revisión acreditada y sin
+    // revisión no hay sello huérfano (R4/R15) — el revert manual y la
+    // re-lectura se retiran. El payload del sello es NO-PII por
+    // construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.apoyo_laborales.update({ where: { id: existente.id }, data: { ultima_revision_at: ahora } })) as ApoyoRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'apoyo_laboral.revision',
+        payload: { insercion_id: existente.id, nodo_key: existente.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La revisión no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[apoyo-laboral] revisión: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al registrar la revisión' });
       return;
     }
-
-    const actualizado = (await prisma.apoyo_laborales.findUnique({ where: { id: existente.id } })) as ApoyoRow;
+    const actualizado = r.fila as ApoyoRow;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[apoyo-laboral] revisión:', err instanceof Error ? err.message : String(err));

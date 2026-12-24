@@ -8,11 +8,12 @@ import {
   METADATOS_BLOQUE,
   NODOS_ATLAS,
   procedenciaBloque,
+  DETALLE_AUDITA_ATLAS,
   SUPERFICIES_BLOQUE,
   type AtlasNodoUI,
   type NodoAtlasKey,
 } from '../lib/atlasTerritorial';
-import { MAP_GEOMETRY_LAYER_GROUPS } from './TerritoriosMap';
+import { MAP_GEOMETRY_LAYER_GROUPS } from '../lib/capasMapa';
 
 /**
  * Atlas Territorial por nodo — MVP-1 (RFC-021, #532, épica OBJE-CAMPUS #531).
@@ -73,11 +74,11 @@ export function AtlasTerritorialPanel({ dataSource }: { dataSource: DataSource }
 
   return (
     <section className="card" data-state={state.status === 'ok' ? 'ok' : state.status} id="atlas-territorial-mvp1">
-      <h2>Atlas Territorial — MVP-1 «Atlas Territorial» [RFC-021 · composición solo-lectura, ADR-084]</h2>
+      <h2>Atlas Territorial — todo lo acreditado del nodo, para leer</h2>
       <p>
         Composición de superficies ya acreditadas bajo una única vista por nodo: sin nueva
         escritura territorial, sin geometrías de dominios sensibles (patrón Iglesia) y jamás ranking
-        entre nodos (R5/ADR-036). Cada bloque declara su estado honesto — si la fuente no tiene datos,
+        entre nodos. Cada bloque declara su estado honesto — si la fuente no tiene datos,
         el bloque se declara vacío, nada se fabrica.
       </p>
 
@@ -97,7 +98,7 @@ export function AtlasTerritorialPanel({ dataSource }: { dataSource: DataSource }
         </select>
         <p id="atlas-nodo-ayuda" className="atlas-ayuda">
           Elegí el nodo del vocabulario canónico (capital, caucete o iglesia). La selección navega la
-          vista: no compara ni puntúa nodos (R5/ADR-036).
+          vista: no compara ni puntúa nodos.
         </p>
       </div>
 
@@ -148,6 +149,18 @@ export function AtlasTerritorialPanel({ dataSource }: { dataSource: DataSource }
           })}
         </ul>
       )}
+      <details className="atlas-detalle-audita">
+        <summary
+          style={{ cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center' }}
+        >
+          Detalle para quien audita
+        </summary>
+        <ul>
+          {DETALLE_AUDITA_ATLAS.map((linea) => (
+            <li key={linea}>{linea}</li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

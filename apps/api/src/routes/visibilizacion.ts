@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   InformeVisibilizacionAltaSchema,
   AsambleaSesionAltaSchema,
@@ -14,6 +12,10 @@ import {
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * ADR-069: todos los agregados públicos de este router pasan por el gate de
@@ -51,23 +53,6 @@ import { auditarPrivacidad } from '../lib/kanon.js';
  */
 
 const router: Router = Router();
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
 
 async function agregadosDeHoras(nodoKey: string) {
   const acreditadas = await prisma.tiempo_acreditaciones.aggregate({
@@ -122,28 +107,35 @@ router.post('/informes', requireJwt, async (req: Request, res: Response) => {
       select: { version: true },
     });
     const version = (ultima?.version ?? 0) + 1;
-    const hash = createHash('sha256')
-      .update('social.informe|' + parsed.nodo_key + '|' + version + '|' + parsed.titulo + '|' + parsed.teoria_cambio)
-      .digest('hex');
+    const hash = hashContenido('social.informe|' + parsed.nodo_key + '|' + version + '|' + parsed.titulo + '|' + parsed.teoria_cambio);
 
-    const fila = await prisma.informes_visibilizacion.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        version,
-        titulo: parsed.titulo,
-        teoria_cambio: parsed.teoria_cambio,
-        horas_acreditadas: agregados.horas_acreditadas,
-        horas_gastadas: agregados.horas_gastadas,
-        acreditaciones: agregados.acreditaciones,
-        gastos: agregados.gastos,
-        participaciones_activas: agregados.participaciones_activas,
-        convocatorias_abiertas: agregados.convocatorias_abiertas,
-        publicado_por_hash: publicadoPor,
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) => tx.informes_visibilizacion.create({
+        data: {
+          nodo_key: parsed.nodo_key,
+          version,
+          titulo: parsed.titulo,
+          teoria_cambio: parsed.teoria_cambio,
+          horas_acreditadas: agregados.horas_acreditadas,
+          horas_gastadas: agregados.horas_gastadas,
+          acreditaciones: agregados.acreditaciones,
+          gastos: agregados.gastos,
+          participaciones_activas: agregados.participaciones_activas,
+          convocatorias_abiertas: agregados.convocatorias_abiertas,
+          publicado_por_hash: publicadoPor,
+          hash,
+        },
+      }),
+      sello: (creada) => ({
+        tipo: 'visibilizacion.informe_publicado',
+        payload: { nodo_key: creada.nodo_key, version, horas_acreditadas: creada.horas_acreditadas, horas_gastadas: creada.horas_gastadas },
+      }),
     });
-
-    await sellar('visibilizacion.informe_publicado', { nodo_key: fila.nodo_key, version, horas_acreditadas: fila.horas_acreditadas, horas_gastadas: fila.horas_gastadas });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'ese informe ya quedó registrado (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
 
     res.status(201).json({
       success: true,
@@ -162,11 +154,7 @@ router.post('/informes', requireJwt, async (req: Request, res: Response) => {
         created_at: fila.created_at.toISOString(),
       },
     });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
-      res.status(409).json({ success: false, error: 'ese informe ya quedó registrado (idempotencia)' });
-      return;
-    }
+  } catch (error) {
     throw error;
   }
 });
@@ -226,28 +214,33 @@ router.post('/asambleas', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const abridora = seudonimo(session.id);
-    const hash = createHash('sha256').update('social.asamblea|' + parsed.nodo_key + '|' + parsed.anio).digest('hex');
+    const hash = hashContenido('social.asamblea|' + parsed.nodo_key + '|' + parsed.anio);
 
-    const sesion = await prisma.asamblea_metrica_sesiones.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        anio: parsed.anio,
-        sesion_fecha: parsed.sesion_fecha,
-        propuesta: parsed.propuesta,
-        estado: 'propuestas_abiertas',
-        abierta_por_hash: abridora,
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) => tx.asamblea_metrica_sesiones.create({
+        data: {
+          nodo_key: parsed.nodo_key,
+          anio: parsed.anio,
+          sesion_fecha: parsed.sesion_fecha,
+          propuesta: parsed.propuesta,
+          estado: 'propuestas_abiertas',
+          abierta_por_hash: abridora,
+          hash,
+        },
+      }),
+      sello: (creada) => ({
+        tipo: 'asamblea.sesion_abierta',
+        payload: { sesion_id: creada.id, nodo_key: creada.nodo_key, anio: creada.anio, sesion_fecha: creada.sesion_fecha },
+      }),
     });
-
-    await sellar('asamblea.sesion_abierta', { sesion_id: sesion.id, nodo_key: sesion.nodo_key, anio: sesion.anio, sesion_fecha: sesion.sesion_fecha });
-
-    res.status(201).json({ success: true, data: { id: sesion.id, nodo_key: sesion.nodo_key, anio: sesion.anio, estado: sesion.estado, sesion_fecha: sesion.sesion_fecha, propuesta: sesion.propuesta, dias_minimos_propuestas: ASAMBLEA_DIAS_PROPUESTAS } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
       res.status(409).json({ success: false, error: 'ya existe una sesión de revisión para ese nodo y año (una revisión anual por nodo, ADR-068)' });
       return;
     }
+    const sesion = r.fila;
+
+    res.status(201).json({ success: true, data: { id: sesion.id, nodo_key: sesion.nodo_key, anio: sesion.anio, estado: sesion.estado, sesion_fecha: sesion.sesion_fecha, propuesta: sesion.propuesta, dias_minimos_propuestas: ASAMBLEA_DIAS_PROPUESTAS } });
+  } catch (error) {
     throw error;
   }
 });
@@ -291,18 +284,25 @@ router.patch('/asambleas/:id/estado', requireJwt, async (req: Request, res: Resp
       return;
     }
 
-    const actualizada = await prisma.asamblea_metrica_sesiones.update({
-      where: { id: sesion.id },
-      data: {
-        estado: parsed.estado,
-        resolucion_numero: parsed.resolucion_numero ?? null,
-        formula_version: parsed.formula_version ?? null,
-        resolucion: parsed.resolucion ?? null,
-        resuelta_at: parsed.estado === 'resuelta' ? new Date() : null,
-      },
+    const r = await registrar({
+      escribir: (tx) => tx.asamblea_metrica_sesiones.update({
+        where: { id: sesion.id },
+        data: {
+          estado: parsed.estado,
+          resolucion_numero: parsed.resolucion_numero ?? null,
+          formula_version: parsed.formula_version ?? null,
+          resolucion: parsed.resolucion ?? null,
+          resuelta_at: parsed.estado === 'resuelta' ? new Date() : null,
+        },
+      }),
+      sello: () => ({
+        tipo: 'asamblea.sesion_estado',
+        payload: { sesion_id: sesion.id, estado: parsed.estado, resolucion_numero: parsed.resolucion_numero ?? null, formula_version: parsed.formula_version ?? null },
+      }),
     });
-
-    await sellar('asamblea.sesion_estado', { sesion_id: sesion.id, estado: parsed.estado, resolucion_numero: parsed.resolucion_numero ?? null, formula_version: parsed.formula_version ?? null });
+    // Sin hash propio: un P2002 acá es un error de base, no un reintento.
+    if (r.estado === 'duplicado') throw new Error('P2002 inesperado al mover la sesión');
+    const actualizada = r.fila;
 
     res.status(200).json({ success: true, data: { id: actualizada.id, estado: actualizada.estado, resolucion_numero: actualizada.resolucion_numero, formula_version: actualizada.formula_version } });
   } catch (error) {

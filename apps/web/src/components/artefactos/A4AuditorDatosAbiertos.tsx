@@ -17,6 +17,9 @@
  * admin}; el registro público solo crea 'ciudadano'). Toda la lectura A4 es
  * pública: la sesión no agrega datos, solo techo.
  *
+ * WP-2.10: las fuentes, las cargas publicadas y los controles pasaron a la
+ * pantalla «Datos abiertos» (pantallas/PantallaDatos.tsx).
+ *
  * Montaje único en ART-R5 (ArtefactosRoot): este archivo NO toca App.tsx
  * ni main.tsx (regla M0).
  */
@@ -33,11 +36,8 @@ import {
   ErrorA4,
   type CapacidadesA4,
   type ClienteA4,
-  type Evidencia,
   type FichaPatrimonio,
-  type FuenteEspacial,
   type HealthSnapshot,
-  type Ingesta,
   type KpiSnapshot,
   type ReportePublico,
   type SelloPublico,
@@ -53,12 +53,6 @@ const ETIQUETA_ESTADO_REPORTE: Record<string, string> = {
   in_progress: 'en progreso',
   resolved: 'resuelto',
   descartado: 'descartado',
-};
-
-const ETIQUETA_EVIDENCIA: Record<string, string> = {
-  pendiente: 'pendiente',
-  ok: 'ok',
-  fallido: 'fallido',
 };
 
 function mensajeError(e: unknown): string {
@@ -98,8 +92,8 @@ function A4AuditorDatosAbiertos() {
         </p>
         <p>
           <strong>Qué ve:</strong> todo lo publicado con procedencia, historiales sellados con
-          justificaciones y moderador_hash, KPIs con estados honestos, la cadena de acreditación
-          EV-xxx. <strong>Qué jamás ve:</strong> PII en claro (los sellos viven sin PII),
+          justificaciones y moderador_hash, KPIs con estados honestos. Las fuentes, las cargas
+          publicadas y los controles están en <a href="#/datos">Datos abiertos</a>. <strong>Qué jamás ve:</strong> PII en claro (los sellos viven sin PII),
           las notas sensibles (gestión interna), geometría exacta de sitios protegidos, registros
           descartados de terceros, identidades detrás de los pseudónimos. Y{' '}
           <strong>jamás escribe</strong>: el auditor no muta (sus hallazgos van a GitHub, R12).
@@ -120,9 +114,7 @@ function A4AuditorDatosAbiertos() {
       </ul>
 
       <SaludSistema cliente={cliente} />
-      <CadenaAcreditacion cliente={cliente} />
       <HistorialesPublicos cliente={cliente} />
-      <FuentesEIngestas cliente={cliente} />
       <KpisPublicos cliente={cliente} />
       <FichaPatrimonial cliente={cliente} />
       <VerificacionHuella cliente={cliente} />
@@ -196,65 +188,6 @@ function SaludSistema({ cliente }: PropsSeccion) {
           </li>
         </ul>
       )}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: cadena de acreditación EV-xxx                               */
-/* ------------------------------------------------------------------ */
-
-function CadenaAcreditacion({ cliente }: PropsSeccion) {
-  const [registro, setRegistro] = useState<{ count: number; evidencias: Evidencia[] } | null>(null);
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cargar = async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      setRegistro(await cliente.evidencias());
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Cadena de acreditación">
-      <h3>Cadena de acreditación (EV-xxx)</h3>
-      <p>
-        GitHub acredita: issue, PR, evidencia y SHA enlazados, con compuerta de registro y etiqueta{' '}
-        <code>r9-ratificado</code>.
-      </p>
-      <p>
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'consultando…' : 'ver registro de evidencias'}
-        </button>
-      </p>
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      {registro !== null &&
-        (registro.count === 0 ? (
-          <p>sin evidencias registradas (count 0 honesto).</p>
-        ) : (
-          <details>
-            <summary>
-              {registro.count} evidencia(s) — código, estado y verificación
-            </summary>
-            <ul>
-              {registro.evidencias.map((ev) => (
-                <li key={ev.id}>
-                  <strong>{ev.code}</strong> — {ev.title} ·{' '}
-                  {ETIQUETA_EVIDENCIA[ev.status] ?? ev.status} ·{' '}
-                  {ev.verified_at === null
-                    ? 'sin fecha de verificación'
-                    : 'verificada ' + ev.verified_at}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
     </section>
   );
 }
@@ -358,79 +291,6 @@ function HistorialesPublicos({ cliente }: PropsSeccion) {
             </ul>
           </details>
         ))}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: fuentes e ingestas publicadas (procedencia ADR-035)         */
-/* ------------------------------------------------------------------ */
-
-function FuentesEIngestas({ cliente }: PropsSeccion) {
-  const [fuentes, setFuentes] = useState<FuenteEspacial[] | null>(null);
-  const [ingestas, setIngestas] = useState<Ingesta[] | null>(null);
-  const [nodo, setNodo] = useState('');
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cargar = async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      const [fs, ins] = await Promise.allSettled([
-        cliente.fuentes(),
-        cliente.ingestasPublicadas(nodo === '' ? undefined : nodo),
-      ]);
-      if (fs.status === 'fulfilled') setFuentes(fs.value);
-      else setError('fuentes: ' + mensajeError(fs.reason));
-      if (ins.status === 'fulfilled') setIngestas(ins.value);
-      else setError((previo) => (previo === null ? '' : previo + ' · ') + 'ingestas: ' + mensajeError(ins.reason));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Fuentes e ingestas publicadas">
-      <h3>Fuentes e ingestas publicadas</h3>
-      <p>
-        <select value={nodo} onChange={(e) => setNodo(e.target.value)} aria-label="nodo de las ingestas">
-          <option value="">todos los nodos</option>
-          {NODOS.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>{' '}
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'consultando…' : 'ver procedencia publicada'}
-        </button>
-      </p>
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      {fuentes !== null &&
-        (fuentes.length === 0 ? (
-          <p>catálogo vacío (honesto).</p>
-        ) : (
-          <details>
-            <summary>catálogo de fuentes ({fuentes.length}) con cautelas</summary>
-            <ul>
-              {fuentes.map((f) => (
-                <li key={f.key}>
-                  <strong>{f.key}</strong> — {f.organismo} · {f.nombre} · estado {f.estado} ·
-                  cautela: {f.cautela}
-                  {f.licencia === null ? ' · sin licencia declarada aún' : ' · licencia ' + f.licencia}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
-      {ingestas !== null && (
-        <p>
-          ingestas <strong>publicadas</strong>: {ingestas.length}. El pipeline en curso NO es
-          listable (solo lectura pública expone lo publicado): la auditoría de lo en curso se hace por
-          identificador, cuando el administrador lo publica.
-        </p>
-      )}
     </section>
   );
 }
@@ -678,7 +538,14 @@ function LibroContable({ cliente }: PropsSeccion) {
           <ul>
             {sellos.map((s) => (
               <li key={s.id}>
-                <code>{s.type}</code> · {s.occurred_at} · hash <code>{s.hash.slice(0, 16)}…</code>
+                <code>{s.type}</code> · {s.occurred_at} ·{' '}
+                {s.hash !== null ? (
+                  <>
+                    hash <code>{s.hash.slice(0, 16)}…</code>
+                  </>
+                ) : (
+                  'sin hash público: lleva datos de una persona, que no se muestran'
+                )}
                 <details>
                   <summary>payload</summary>
                   <pre>{JSON.stringify(s.payload, null, 2)}</pre>

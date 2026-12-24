@@ -1,5 +1,4 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import {
@@ -16,8 +15,13 @@ import {
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
-import { xaddEventReference } from '@delocalsoy/redis';
-import { acreditarORevertir } from '../lib/acreditar.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo, los createHash
+// sueltos y acreditarORevertir pasan a nucleo/ (§3 de la especificación).
+// registrar() escribe la fila y el sello en la MISMA transacción: sin
+// sello no hay escritura acreditada y sin escritura no hay sello huérfano
+// (R4/R15) — el deshacer a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M2-S1 (#503, épica #459): dominio mercado —
@@ -26,14 +30,16 @@ import { acreditarORevertir } from '../lib/acreditar.js';
  * POST /api/mercado/ciclos            — el ciclo lo declara un actor
  *                                       organizacional con sesión (ADR-041:
  *                                       JAMÁS persona); nace 'borrador'
- *                                       (R15); sello mercado.ciclo_declarado
- *                                       + rollback.
+ *                                       (R15); sello mercado.ciclo_declarado,
+ *                                       fila y sello en la misma
+ *                                       transacción (WP-1.3).
  * PATCH /api/mercado/ciclos/:id/estado — matriz CERRADA: borrador → abierto →
  *                                       cerrado → entregado; 'cancelado' con
  *                                       motivo EXIGIDO desde borrador/abierto
  *                                       (la deuda se declara, no se maquilla
  *                                       — ADR-062/D23); SOLO quien declaró;
- *                                       sello mercado.ciclo_estado + rollback.
+ *                                       sello mercado.ciclo_estado, misma
+ *                                       transacción (WP-1.3).
  * GET  /api/mercado/ciclos            — catálogo público honesto: filas sin
  *                                       hashes + resumen por nodo (los ciclos
  *                                       son RECURSOS agregados, no personas:
@@ -84,23 +90,6 @@ function filaPublica(c: CicloRow) {
   };
 }
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 // POST / — alta del ciclo (actor organizacional con sesión — ADR-041).
 // Idempotencia por hash (nombre|nodo|subnodo|titular).
 router.post('/ciclos', requireJwt, async (req: Request, res: Response) => {
@@ -124,46 +113,54 @@ router.post('/ciclos', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const titular = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.ciclo_mercado|' +
-          JSON.stringify({
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un ciclo
+    // repetido dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.ciclo_mercado|' +
+        JSON.stringify({
+          nodo_key: parsed.nodo_key,
+          subnodo_key: parsed.subnodo_key ?? null,
+          nombre: parsed.nombre,
+        }) +
+        '|' +
+        titular,
+    );
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay ciclo acreditado y sin ciclo no hay sello huérfano
+    // (R4/R15) — acreditarORevertir se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const ciclo = await tx.ciclos_pedidos.create({
+          data: {
             nodo_key: parsed.nodo_key,
             subnodo_key: parsed.subnodo_key ?? null,
             nombre: parsed.nombre,
-          }) +
-          '|' +
-          titular,
-      )
-      .digest('hex');
-
-    const ciclo = await prisma.ciclos_pedidos.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        nombre: parsed.nombre,
-        descripcion: parsed.descripcion ?? null,
-        estado: 'borrador',
-        titular_hash: titular,
-        hash,
+            descripcion: parsed.descripcion ?? null,
+            estado: 'borrador',
+            titular_hash: titular,
+            hash,
+          },
+        });
+        return ciclo;
       },
+      sello: (ciclo) => ({
+        tipo: 'mercado.ciclo_declarado',
+        payload: { ciclo_id: ciclo.id, nodo_key: ciclo.nodo_key, subnodo_key: ciclo.subnodo_key, estado: ciclo.estado },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.ciclo_declarado', { ciclo_id: ciclo.id, nodo_key: ciclo.nodo_key, subnodo_key: ciclo.subnodo_key, estado: ciclo.estado }),
-      () => prisma.ciclos_pedidos.delete({ where: { id: ciclo.id } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el ciclo' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(ciclo as unknown as CicloRow) });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del ciclo es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // ciclo — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el ciclo ya está declarado (idempotencia)' });
       return;
     }
+    const ciclo = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublica(ciclo as unknown as CicloRow) });
+  } catch (error) {
     throw error;
   }
 });
@@ -207,22 +204,35 @@ router.patch('/ciclos/:id/estado', requireJwt, async (req: Request, res: Respons
       return;
     }
 
-    const actualizado = await prisma.ciclos_pedidos.update({
-      where: { id: ciclo.id },
-      data: {
-        estado: parsed.estado,
-        motivo_cancelacion: parsed.estado === 'cancelado' ? (parsed.motivo ?? null) : null,
+    // WP-1.3: transición y sello 'mercado.ciclo_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual de acreditarORevertir se retira. El payload del sello
+    // es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.ciclos_pedidos.update({
+          where: { id: ciclo.id },
+          data: {
+            estado: parsed.estado,
+            motivo_cancelacion: parsed.estado === 'cancelado' ? (parsed.motivo ?? null) : null,
+          },
+        });
+        return actualizado;
       },
+      sello: (actualizado) => ({
+        tipo: 'mercado.ciclo_estado',
+        payload: { ciclo_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.ciclo_estado', { ciclo_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null }),
-      () => prisma.ciclos_pedidos.update({ where: { id: ciclo.id }, data: { estado: ciclo.estado, motivo_cancelacion: ciclo.motivo_cancelacion } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del ciclo' });
-      return;
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[mercado] estado ciclo: P2002 inesperado en la transición');
+      throw new Error('[mercado] estado ciclo: P2002 inesperado en la transición');
     }
+    const actualizado = r.fila;
 
     res.status(200).json({ success: true, data: filaPublica(actualizado as unknown as CicloRow) });
   } catch (error) {
@@ -348,50 +358,58 @@ router.post('/pedidos', requireJwt, async (req: Request, res: Response) => {
       return;
     }
 
-    const hash = createHash('sha256')
-      .update(
-        'social.pedido_mercado|' +
-          JSON.stringify({
-            ciclo_id: parsed.ciclo_id,
-            titulo: parsed.titulo,
-            modo: parsed.modo,
-          }) +
-          '|' +
-          productor,
-      )
-      .digest('hex');
-
-    const pedido = await prisma.mercado_pedidos.create({
-      data: {
-        ciclo_id: ciclo.id,
-        nodo_key: ciclo.nodo_key,
-        subnodo_key: ciclo.subnodo_key,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? null,
-        modo: parsed.modo,
-        precio_declarado: parsed.precio_declarado ?? null,
-        horas_comprometidas: parsed.horas_comprometidas ?? null,
-        estado: 'declarado',
-        productor_hash: productor,
-        hash,
-      },
-    });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.pedido_declarado', { pedido_id: pedido.id, ciclo_id: ciclo.id, nodo_key: pedido.nodo_key, subnodo_key: pedido.subnodo_key, modo: pedido.modo, estado: pedido.estado }),
-      () => prisma.mercado_pedidos.delete({ where: { id: pedido.id } }),
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un pedido
+    // repetido dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.pedido_mercado|' +
+        JSON.stringify({
+          ciclo_id: parsed.ciclo_id,
+          titulo: parsed.titulo,
+          modo: parsed.modo,
+        }) +
+        '|' +
+        productor,
     );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el pedido' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublicaPedido(pedido as unknown as PedidoRow) });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay pedido acreditado y sin pedido no hay sello huérfano
+    // (R4/R15) — acreditarORevertir se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const pedido = await tx.mercado_pedidos.create({
+          data: {
+            ciclo_id: ciclo.id,
+            nodo_key: ciclo.nodo_key,
+            subnodo_key: ciclo.subnodo_key,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? null,
+            modo: parsed.modo,
+            precio_declarado: parsed.precio_declarado ?? null,
+            horas_comprometidas: parsed.horas_comprometidas ?? null,
+            estado: 'declarado',
+            productor_hash: productor,
+            hash,
+          },
+        });
+        return pedido;
+      },
+      sello: (pedido) => ({
+        tipo: 'mercado.pedido_declarado',
+        payload: { pedido_id: pedido.id, ciclo_id: ciclo.id, nodo_key: pedido.nodo_key, subnodo_key: pedido.subnodo_key, modo: pedido.modo, estado: pedido.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único del pedido es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // pedido — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el pedido ya está declarado (idempotencia)' });
       return;
     }
+    const pedido = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublicaPedido(pedido as unknown as PedidoRow) });
+  } catch (error) {
     throw error;
   }
 });
@@ -436,23 +454,36 @@ router.patch('/pedidos/:id/estado', requireJwt, async (req: Request, res: Respon
       return;
     }
 
-    const actualizado = await prisma.mercado_pedidos.update({
-      where: { id: pedido.id },
-      data: {
-        estado: parsed.estado,
-        motivo_cancelacion: parsed.estado === 'cancelado' ? (parsed.motivo ?? null) : null,
-        evidencia_liquidacion: parsed.estado === 'entregado' ? (parsed.evidencia_liquidacion ?? null) : null,
+    // WP-1.3: transición y sello 'mercado.pedido_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual de acreditarORevertir se retira. El payload del sello
+    // es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.mercado_pedidos.update({
+          where: { id: pedido.id },
+          data: {
+            estado: parsed.estado,
+            motivo_cancelacion: parsed.estado === 'cancelado' ? (parsed.motivo ?? null) : null,
+            evidencia_liquidacion: parsed.estado === 'entregado' ? (parsed.evidencia_liquidacion ?? null) : null,
+          },
+        });
+        return actualizado;
       },
+      sello: (actualizado) => ({
+        tipo: 'mercado.pedido_estado',
+        payload: { pedido_id: actualizado.id, ciclo_id: actualizado.ciclo_id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.pedido_estado', { pedido_id: actualizado.id, ciclo_id: actualizado.ciclo_id, estado: actualizado.estado, motivo: parsed.estado === 'cancelado' ? actualizado.motivo_cancelacion : null }),
-      () => prisma.mercado_pedidos.update({ where: { id: pedido.id }, data: { estado: pedido.estado, motivo_cancelacion: pedido.motivo_cancelacion, evidencia_liquidacion: pedido.evidencia_liquidacion } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del pedido' });
-      return;
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[mercado] estado pedido: P2002 inesperado en la transición');
+      throw new Error('[mercado] estado pedido: P2002 inesperado en la transición');
     }
+    const actualizado = r.fila;
 
     res.status(200).json({ success: true, data: filaPublicaPedido(actualizado as unknown as PedidoRow) });
   } catch (error) {
@@ -574,44 +605,52 @@ router.post('/anclas', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const publicador = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.ancla_mercado|' +
-          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, plazo_fecha: parsed.plazo_fecha }) +
-          '|' +
-          publicador,
-      )
-      .digest('hex');
-
-    const ancla = await prisma.mercado_anclas.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        titulo: parsed.titulo,
-        descripcion: parsed.descripcion ?? null,
-        plazo_fecha: parsed.plazo_fecha,
-        referencia_externa: parsed.referencia_externa ?? null,
-        estado: 'publicada',
-        publicador_hash: publicador,
-        hash,
-      },
-    });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.ancla_publicada', { ancla_id: ancla.id, nodo_key: ancla.nodo_key, subnodo_key: ancla.subnodo_key, estado: ancla.estado }),
-      () => prisma.mercado_anclas.delete({ where: { id: ancla.id } }),
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una ancla
+    // repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.ancla_mercado|' +
+        JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, titulo: parsed.titulo, plazo_fecha: parsed.plazo_fecha }) +
+        '|' +
+        publicador,
     );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar la ancla' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublicaAncla(ancla as unknown as AnclaRow, 0, 'sin_ofertas') });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay ancla acreditada y sin ancla no hay sello huérfano
+    // (R4/R15) — acreditarORevertir se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const ancla = await tx.mercado_anclas.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            titulo: parsed.titulo,
+            descripcion: parsed.descripcion ?? null,
+            plazo_fecha: parsed.plazo_fecha,
+            referencia_externa: parsed.referencia_externa ?? null,
+            estado: 'publicada',
+            publicador_hash: publicador,
+            hash,
+          },
+        });
+        return ancla;
+      },
+      sello: (ancla) => ({
+        tipo: 'mercado.ancla_publicada',
+        payload: { ancla_id: ancla.id, nodo_key: ancla.nodo_key, subnodo_key: ancla.subnodo_key, estado: ancla.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único del ancla es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento de la misma
+      // ancla — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'la ancla ya está publicada (idempotencia)' });
       return;
     }
+    const ancla = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublicaAncla(ancla as unknown as AnclaRow, 0, 'sin_ofertas') });
+  } catch (error) {
     throw error;
   }
 });
@@ -650,33 +689,43 @@ router.post('/anclas/:id/respuestas', requireJwt, async (req: Request, res: Resp
       return;
     }
 
-    const hash = createHash('sha256').update('social.ancla_respuesta|' + ancla.id + '|' + respondedor).digest('hex');
-
-    const respuesta = await prisma.mercado_anclas_respuestas.create({
-      data: {
-        ancla_id: ancla.id,
-        nodo_key: ancla.nodo_key,
-        propuesta: parsed.propuesta,
-        respondedor_hash: respondedor,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y una
+    // respuesta repetida dejaría de detectarse como duplicado.
+    const hash = hashContenido('social.ancla_respuesta|' + ancla.id + '|' + respondedor);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay respuesta acreditada y sin respuesta no hay sello
+    // huérfano (R4/R15) — acreditarORevertir se retira. El payload del
+    // sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const respuesta = await tx.mercado_anclas_respuestas.create({
+          data: {
+            ancla_id: ancla.id,
+            nodo_key: ancla.nodo_key,
+            propuesta: parsed.propuesta,
+            respondedor_hash: respondedor,
+            hash,
+          },
+        });
+        return respuesta;
       },
+      sello: (respuesta) => ({
+        tipo: 'mercado.ancla_respuesta',
+        payload: { ancla_id: ancla.id, respuesta_id: respuesta.id, nodo_key: ancla.nodo_key },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.ancla_respuesta', { ancla_id: ancla.id, respuesta_id: respuesta.id, nodo_key: ancla.nodo_key }),
-      () => prisma.mercado_anclas_respuestas.delete({ where: { id: respuesta.id } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar la respuesta' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: { id: respuesta.id, ancla_id: ancla.id, propuesta: respuesta.propuesta, created_at: respuesta.created_at.toISOString() } });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la respuesta es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento de la
+      // misma respuesta — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'ya respondiste a esta ancla (idempotencia)' });
       return;
     }
+    const respuesta = r.fila;
+
+    res.status(201).json({ success: true, data: { id: respuesta.id, ancla_id: ancla.id, propuesta: respuesta.propuesta, created_at: respuesta.created_at.toISOString() } });
+  } catch (error) {
     throw error;
   }
 });
@@ -728,23 +777,36 @@ router.patch('/anclas/:id/estado', requireJwt, async (req: Request, res: Respons
       }
     }
 
-    const actualizado = await prisma.mercado_anclas.update({
-      where: { id: ancla.id },
-      data: {
-        estado: parsed.estado,
-        motivo_cancelacion: parsed.estado === 'cancelada' ? (parsed.motivo ?? null) : null,
-        respuesta_adjudicada_id: parsed.estado === 'adjudicada' ? (parsed.respuesta_id ?? null) : ancla.respuesta_adjudicada_id,
+    // WP-1.3: transición y sello 'mercado.ancla_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual de acreditarORevertir se retira. El payload del sello
+    // es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.mercado_anclas.update({
+          where: { id: ancla.id },
+          data: {
+            estado: parsed.estado,
+            motivo_cancelacion: parsed.estado === 'cancelada' ? (parsed.motivo ?? null) : null,
+            respuesta_adjudicada_id: parsed.estado === 'adjudicada' ? (parsed.respuesta_id ?? null) : ancla.respuesta_adjudicada_id,
+          },
+        });
+        return actualizado;
       },
+      sello: (actualizado) => ({
+        tipo: 'mercado.ancla_estado',
+        payload: { ancla_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelada' ? actualizado.motivo_cancelacion : null, respuesta_id: parsed.estado === 'adjudicada' ? actualizado.respuesta_adjudicada_id : null },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.ancla_estado', { ancla_id: actualizado.id, estado: actualizado.estado, motivo: parsed.estado === 'cancelada' ? actualizado.motivo_cancelacion : null, respuesta_id: parsed.estado === 'adjudicada' ? actualizado.respuesta_adjudicada_id : null }),
-      () => prisma.mercado_anclas.update({ where: { id: ancla.id }, data: { estado: ancla.estado, motivo_cancelacion: ancla.motivo_cancelacion, respuesta_adjudicada_id: ancla.respuesta_adjudicada_id } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado de la ancla' });
-      return;
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[mercado] estado ancla: P2002 inesperado en la transición');
+      throw new Error('[mercado] estado ancla: P2002 inesperado en la transición');
     }
+    const actualizado = r.fila;
 
     const nRespuestas = await prisma.mercado_anclas_respuestas.count({ where: { ancla_id: ancla.id } });
     res.status(200).json({ success: true, data: filaPublicaAncla(actualizado as unknown as AnclaRow, nRespuestas, deudaDe(actualizado.estado, nRespuestas)) });
@@ -948,46 +1010,54 @@ router.post('/sellos-ess', requireJwt, async (req: Request, res: Response) => {
   try {
     const session = res.locals.usuario as { id: string };
     const solicitante = seudonimo(session.id);
-    const hash = createHash('sha256')
-      .update(
-        'social.sello_ess|' +
-          JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, organizacion_nombre: parsed.organizacion_nombre }) +
-          '|' +
-          solicitante,
-      )
-      .digest('hex');
-
-    const sello = await prisma.sellos_ess.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        organizacion_nombre: parsed.organizacion_nombre,
-        descripcion: parsed.descripcion ?? null,
-        reciprocidad: parsed.principios.reciprocidad,
-        trabajo_digno: parsed.principios.trabajo_digno,
-        precios_declarados: parsed.principios.precios_declarados,
-        sin_descarte: parsed.principios.sin_descarte,
-        estado: 'solicitado',
-        solicitante_hash: solicitante,
-        hash,
-      },
-    });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.sello_ess_solicitado', { sello_id: sello.id, nodo_key: sello.nodo_key, subnodo_key: sello.subnodo_key, estado: sello.estado }),
-      () => prisma.sellos_ess.delete({ where: { id: sello.id } }),
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un sello
+    // repetido dejaría de detectarse como duplicado.
+    const hash = hashContenido(
+      'social.sello_ess|' +
+        JSON.stringify({ nodo_key: parsed.nodo_key, subnodo_key: parsed.subnodo_key ?? null, organizacion_nombre: parsed.organizacion_nombre }) +
+        '|' +
+        solicitante,
     );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el sello' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublicaSelloEss(sello as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
-  } catch (error: any) {
-    if (error?.code === 'P2002') {
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay sello ESS acreditado y sin sello ESS no hay sello
+    // huérfano (R4/R15) — acreditarORevertir se retira. El payload del
+    // sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const sello = await tx.sellos_ess.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            organizacion_nombre: parsed.organizacion_nombre,
+            descripcion: parsed.descripcion ?? null,
+            reciprocidad: parsed.principios.reciprocidad,
+            trabajo_digno: parsed.principios.trabajo_digno,
+            precios_declarados: parsed.principios.precios_declarados,
+            sin_descarte: parsed.principios.sin_descarte,
+            estado: 'solicitado',
+            solicitante_hash: solicitante,
+            hash,
+          },
+        });
+        return sello;
+      },
+      sello: (sello) => ({
+        tipo: 'mercado.sello_ess_solicitado',
+        payload: { sello_id: sello.id, nodo_key: sello.nodo_key, subnodo_key: sello.subnodo_key, estado: sello.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único del sello ESS es la compuerta de idempotencia: un
+      // P2002 (en el hash del dominio o del sello) es el reintento del
+      // mismo sello — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el sello ya está declarado (idempotencia)' });
       return;
     }
+    const sello = r.fila;
+
+    res.status(201).json({ success: true, data: filaPublicaSelloEss(sello as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
+  } catch (error) {
     throw error;
   }
 });
@@ -1035,23 +1105,36 @@ router.patch('/sellos-ess/:id/estado', requireJwt, async (req: Request, res: Res
     const esRevalidacion = sello.estado === 'verificado' && parsed.estado === 'verificado';
     const revalidadoHasta = parsed.estado === 'verificado' ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) : sello.revalidado_hasta;
 
-    const actualizado = await prisma.sellos_ess.update({
-      where: { id: sello.id },
-      data: {
-        estado: parsed.estado,
-        revalidado_hasta: revalidadoHasta,
-        resolucion: parsed.estado === 'retirado' ? (parsed.resolucion ?? null) : null,
+    // WP-1.3: transición y sello 'mercado.sello_ess_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual de acreditarORevertir se retira. El payload del sello
+    // es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.sellos_ess.update({
+          where: { id: sello.id },
+          data: {
+            estado: parsed.estado,
+            revalidado_hasta: revalidadoHasta,
+            resolucion: parsed.estado === 'retirado' ? (parsed.resolucion ?? null) : null,
+          },
+        });
+        return actualizado;
       },
+      sello: (actualizado) => ({
+        tipo: 'mercado.sello_ess_estado',
+        payload: { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null },
+      }),
     });
-
-    const acreditado = await acreditarORevertir(
-      () => sellar('mercado.sello_ess_estado', { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null }),
-      () => prisma.sellos_ess.update({ where: { id: sello.id }, data: { estado: sello.estado, revalidado_hasta: sello.revalidado_hasta, resolucion: sello.resolucion } }),
-    );
-    if (!acreditado) {
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado del sello' });
-      return;
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del manejador de errores, con la transacción deshecha.
+      console.error('[mercado] estado sello ESS: P2002 inesperado en la transición');
+      throw new Error('[mercado] estado sello ESS: P2002 inesperado en la transición');
     }
+    const actualizado = r.fila;
 
     res.status(200).json({ success: true, data: filaPublicaSelloEss(actualizado as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
   } catch (error) {

@@ -1,12 +1,15 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import { ConsultaAsistenteSchema, RespuestaAsistenteSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15). Si dos pedidos iguales
+// llegan juntos, el segundo recibe el mismo 409 que si llegara después.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M8-S3 (#525, épica #459): respuestas_asistente
@@ -31,23 +34,6 @@ import { auditarPrivacidad } from '../lib/kanon.js';
 
 const router: Router = Router();
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
   try {
     return schema.parse(req.body ?? {});
@@ -71,21 +57,32 @@ router.post('/consultas', requireJwt, async (req: Request, res: Response) => {
   }
   try {
     const session = res.locals.usuario as { id: string };
-    const hash = createHash('sha256').update('social.consulta|' + parsed.nodo_key + '|' + parsed.pregunta).digest('hex');
+    const hash = hashContenido('social.consulta|' + parsed.nodo_key + '|' + parsed.pregunta);
     const existente = await prisma.consultas_asistente.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'consulta ya registrada (idempotencia)' });
       return;
     }
-    const fila = await prisma.consultas_asistente.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        pregunta: parsed.pregunta,
-        consultada_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.consultas_asistente.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            pregunta: parsed.pregunta,
+            consultada_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'respuestas.consulta_registrada',
+        payload: { consulta_id: fila.id, nodo_key: fila.nodo_key },
+      }),
     });
-    await sellar('respuestas.consulta_registrada', { consulta_id: fila.id, nodo_key: fila.nodo_key });
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'consulta ya registrada (idempotencia)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { consulta_id: fila.id, estado: 'sin_salida' } });
   } catch (error) {
     throw error;
@@ -108,7 +105,7 @@ router.post('/consultas/:id/respuestas', requireJwt, async (req: Request, res: R
       res.status(404).json({ success: false, error: 'consulta no encontrada' });
       return;
     }
-    const hash = createHash('sha256').update('social.respuesta|' + id).digest('hex');
+    const hash = hashContenido('social.respuesta|' + id);
     const existente = await prisma.respuestas_asistente.findUnique({ where: { hash } });
     if (existente !== null) {
       res.status(409).json({ success: false, error: 'la consulta ya tiene una salida acreditada (una por consulta, ADR-079)' });
@@ -118,7 +115,7 @@ router.post('/consultas/:id/respuestas', requireJwt, async (req: Request, res: R
     if (parsed.tipo === 'respuesta' && parsed.citas) {
       for (const cita of parsed.citas) {
         const version = await prisma.fuentes_versiones.findUnique({
-          where: { hash: createHash('sha256').update('social.fuente_version|' + cita.fuente_id + '|' + cita.version).digest('hex') },
+          where: { hash: hashContenido('social.fuente_version|' + cita.fuente_id + '|' + cita.version) },
         });
         if (version === null) {
           res.status(400).json({ success: false, error: 'cita sin ancla: la fuente o versión citada no existe en el catálogo de fuentes_autorizadas (M8-S2)' });
@@ -127,22 +124,30 @@ router.post('/consultas/:id/respuestas', requireJwt, async (req: Request, res: R
       }
     }
     const session = res.locals.usuario as { id: string };
-    const fila = await prisma.respuestas_asistente.create({
-      data: {
-        consulta_id: id,
-        tipo: parsed.tipo,
-        texto: parsed.texto,
-        citas: (parsed.citas ?? null) as object | null,
-        responsable_humano: parsed.responsable_humano,
-        derivacion_referente: parsed.derivacion_referente ?? null,
-        respondida_por_hash: seudonimo(session.id),
-        hash,
-      },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.respuestas_asistente.create({
+          data: {
+            consulta_id: id,
+            tipo: parsed.tipo,
+            texto: parsed.texto,
+            citas: (parsed.citas ?? null) as unknown as object,
+            responsable_humano: parsed.responsable_humano,
+            derivacion_referente: parsed.derivacion_referente ?? null,
+            respondida_por_hash: seudonimo(session.id),
+            hash,
+          },
+        }),
+      sello: () => ({
+        tipo: parsed.tipo === 'respuesta' ? 'respuestas.respuesta_acreditada' : 'respuestas.abstencion_declarada',
+        payload: { consulta_id: id, citas: parsed.tipo === 'respuesta' ? (parsed.citas ?? []).length : 0 },
+      }),
     });
-    await sellar(
-      parsed.tipo === 'respuesta' ? 'respuestas.respuesta_acreditada' : 'respuestas.abstencion_declarada',
-      { consulta_id: id, citas: parsed.tipo === 'respuesta' ? (parsed.citas ?? []).length : 0 },
-    );
+    if (r.estado === 'duplicado') {
+      res.status(409).json({ success: false, error: 'la consulta ya tiene una salida acreditada (una por consulta, ADR-079)' });
+      return;
+    }
+    const fila = r.fila;
     res.status(201).json({ success: true, data: { salida_id: fila.id, tipo: fila.tipo, responsable_visible: fila.responsable_humano } });
   } catch (error) {
     throw error;
@@ -159,7 +164,7 @@ router.get('/consultas', async (req: Request, res: Response) => {
     });
     const datos = await Promise.all(
       consultas.map(async (c: any) => {
-        const salida = await prisma.respuestas_asistente.findUnique({ where: { hash: createHash('sha256').update('social.respuesta|' + c.id).digest('hex') } });
+        const salida = await prisma.respuestas_asistente.findUnique({ where: { hash: hashContenido('social.respuesta|' + c.id) } });
         return {
           consulta_id: c.id,
           nodo_key: c.nodo_key,

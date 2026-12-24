@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   AvisoAltaSchema,
   AvisoSchema,
@@ -12,6 +10,13 @@ import {
   TipoAvisoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Comunicación pública honesta — LIC-DLUI LIC-R8 (LIC-08 #451, épica #448).
@@ -50,28 +55,10 @@ const REGLA =
 const CAUTELA =
   'El aviso cita la fuente oficial (SMN, Hidráulica, Vialidad, municipio) con fecha de corte y certeza declaradas; NUNCA reemplaza el sistema de alerta operativa (no sirena); el vencido se expone caducado, jamás borrado (ADR-038); el desmentido se publica con certeza rumor_descartado; cobertura «X de N» — jamás ranking entre nodos (R5/ADR-036)';
 
-// Pseudónimo del admin: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 type AvisoRow = {
   id: string;
@@ -231,9 +218,10 @@ router.post('/avisos', requireJwt, requireRole('admin'), async (req: Request, re
   const autor = seudonimo(usuario.id);
   // Idempotencia: mismo aviso (título+nodo+fuente+fecha de corte) = una sola
   // fila. El hash único es la compuerta → 409 (no duplica, DL-13).
-  const hash = createHash('sha256')
-    .update(parsed.titulo + '|' + parsed.nodo_key + '|' + parsed.fuente_key + '|' + parsed.fecha_corte)
-    .digest('hex');
+  // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el mismo
+  // texto que armaba la ruta — cambia la composición y un aviso repetido
+  // dejaría de detectarse como duplicado.
+  const hash = hashContenido(parsed.titulo + '|' + parsed.nodo_key + '|' + parsed.fuente_key + '|' + parsed.fecha_corte);
 
   try {
     const existente = await prisma.avisos.findUnique({ where: { hash } });
@@ -242,53 +230,53 @@ router.post('/avisos', requireJwt, requireRole('admin'), async (req: Request, re
       return;
     }
 
-    const aviso = await prisma.avisos.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        titulo: parsed.titulo,
-        cuerpo: parsed.cuerpo,
-        tipo: parsed.tipo,
-        estado: 'publicado',
-        fuente_key: parsed.fuente_key,
-        fuente_url: parsed.fuente_url ?? null,
-        fecha_corte: parsed.fecha_corte,
-        certeza: parsed.certeza,
-        caduca_en: parsed.caduca_en ?? null,
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'comunicacion.aviso_publicado' en la misma
+    // transacción (nucleo.registrar). El payload del sello es NO-PII por
+    // construcción: claves de procedencia; el detalle vive en avisos.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.avisos.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            titulo: parsed.titulo,
+            cuerpo: parsed.cuerpo,
+            tipo: parsed.tipo,
+            estado: 'publicado',
+            fuente_key: parsed.fuente_key,
+            fuente_url: parsed.fuente_url ?? null,
+            fecha_corte: parsed.fecha_corte,
+            certeza: parsed.certeza,
+            caduca_en: parsed.caduca_en ?? null,
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (aviso) => ({
+        tipo: 'comunicacion.aviso_publicado',
+        payload: {
+          aviso_id: aviso.id,
+          nodo_key: aviso.nodo_key,
+          tipo: aviso.tipo,
+          fuente_key: aviso.fuente_key,
+          fecha_corte: aviso.fecha_corte,
+          certeza: aviso.certeza,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'comunicacion.aviso_publicado' sin PII — el payload
-    // lleva claves de procedencia; el detalle vive en avisos.
-    try {
-      await sellarEvento('comunicacion.aviso_publicado', {
-        aviso_id: aviso.id,
-        nodo_key: aviso.nodo_key,
-        tipo: aviso.tipo,
-        fuente_key: aviso.fuente_key,
-        fecha_corte: aviso.fecha_corte,
-        certeza: aviso.certeza,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.avisos.delete({ where: { id: aviso.id } }).catch(() => undefined);
-      console.error('[comunicacion] sellar aviso:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el aviso' });
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash): mismo 409 de
+      // idempotencia, nada escrito dos veces (la transacción se deshizo
+      // sola: sin sello no hay escritura acreditada).
+      res.status(409).json({ success: false, error: 'aviso ya publicado con esa fuente y fecha de corte (idempotencia por hash — DL-13)' });
       return;
     }
+    const aviso = r.fila;
 
     const fila = aFilaPublica(aviso as unknown as AvisoRow);
     AvisoSchema.parse(fila);
     res.status(201).json({ success: true, data: fila });
   } catch (err) {
-    // Carrera de idempotencia (P2002 en hash) → 409.
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      res.status(409).json({ success: false, error: 'aviso ya publicado con esa fuente y fecha de corte (idempotencia por hash — DL-13)' });
-      return;
-    }
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[comunicacion] crear aviso:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el aviso' });

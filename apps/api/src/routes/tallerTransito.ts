@@ -1,11 +1,16 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { TallerTransitoAltaSchema, TallerTransitoEstadoCambioSchema, TallerTransitoPlanSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M5-S3 (#500, épica #459): taller_transito
@@ -18,18 +23,21 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                            ADR-041); nace 'en_taller' con
  *                                            plan null → 'sin_plan_transito'
  *                                            VISIBLE (R15); sello
- *                                            taller_transito.alta + rollback.
+ *                                            taller_transito.alta, fila y
+ *                                            sello en la misma transacción
+ *                                            (WP-1.3).
  * PATCH /api/talleres-transito/:id/plan    — declara/reemplaza el plan de
  *                                            tránsito (SOLO quien publicó,
  *                                            403 si no); sello
- *                                            taller_transito.plan_declarado
- *                                            + rollback.
+ *                                            taller_transito.plan_declarado,
+ *                                            misma transacción (WP-1.3).
  * POST /api/talleres-transito/:id/estado   — transición por matriz CERRADA:
  *                                            en_taller→en_transito,
  *                                            en_transito→insercion_inclusiva
  *                                            (409 honesto si no); SOLO quien
  *                                            publicó; sello
- *                                            taller_transito.estado + rollback.
+ *                                            taller_transito.estado, misma
+ *                                            transacción (WP-1.3).
  * GET  /api/talleres-transito              — catálogo público sin PII (jamás
  *                                            created_by_hash; plan_estado
  *                                            COMPUTADO en lectura — R15).
@@ -81,19 +89,6 @@ function filaPublica(t: TallerRow) {
   };
 }
 
-async function sellar(tipoSello: string, payloadSello: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payloadSello as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
-
 // POST / — alta del taller (organización, jamás persona — ADR-041).
 router.post('/talleres', requireJwt, async (req: Request, res: Response) => {
   let parsed: z.infer<typeof TallerTransitoAltaSchema>;
@@ -132,47 +127,51 @@ router.post('/talleres', requireJwt, async (req: Request, res: Response) => {
         return;
       }
     }
-    const hash = createHash('sha256')
-      .update('taller_transito|' + parsed.actor_social_id + '|' + parsed.nodo_key + '|' + parsed.nombre + '|' + publicador)
-      .digest('hex');
-    const fila = (await prisma.taller_transitos.create({
-      data: {
-        actor_social_id: parsed.actor_social_id,
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        nombre: parsed.nombre,
-        descripcion: parsed.descripcion ?? null,
-        estado: 'en_taller',
-        referencia_externa_id: parsed.referencia_externa_id ?? null,
-        created_by_hash: publicador,
-        hash,
+    // Idempotencia por hash de contenido (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta — cambia la composición y un taller
+    // repetido dejaría de detectarse como duplicado.
+    const hash = hashContenido('taller_transito|' + parsed.actor_social_id + '|' + parsed.nodo_key + '|' + parsed.nombre + '|' + publicador);
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay alta acreditada y sin alta no hay sello huérfano
+    // (R4/R15) — el deshacer manual se retira. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = (await tx.taller_transitos.create({
+          data: {
+            actor_social_id: parsed.actor_social_id,
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            nombre: parsed.nombre,
+            descripcion: parsed.descripcion ?? null,
+            estado: 'en_taller',
+            referencia_externa_id: parsed.referencia_externa_id ?? null,
+            created_by_hash: publicador,
+            hash,
+          },
+        })) as TallerRow;
+        return fila;
       },
-    })) as TallerRow;
-
-    try {
-      await sellar('taller_transito.alta', { taller_id: fila.id, nodo_key: fila.nodo_key, estado: fila.estado });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay alta.
-      await prisma.taller_transitos.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[taller-transito] sello alta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el alta del taller' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPublica(fila) });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+      sello: (fila) => ({
+        tipo: 'taller_transito.alta',
+        payload: { taller_id: fila.id, nodo_key: fila.nodo_key, estado: fila.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El hash único del taller es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // taller — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'taller duplicado: la idempotencia (actor|nodo|nombre|publicador) ya está registrada' });
       return;
     }
+    const fila = r.fila as TallerRow;
+
+    res.status(201).json({ success: true, data: filaPublica(fila) });
+  } catch (err) {
     console.error('[taller-transito] alta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al declarar el taller de tránsito' });
   }
 });
-
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
 
 // PATCH /:id/plan — declara o reemplaza el plan de tránsito (SOLO quien
 // publicó, 403 si no). El plan null previo era 'sin_plan_transito' VISIBLE;
@@ -208,18 +207,30 @@ router.patch('/talleres/:id/plan', requireJwt, async (req: Request, res: Respons
       return;
     }
     const ahora = new Date();
-    await prisma.taller_transitos.update({ where: { id: existente.id }, data: { plan_transito: parsed.plan, plan_declarado_at: ahora } });
-
-    try {
-      await sellar('taller_transito.plan_declarado', { taller_id: existente.id, nodo_key: existente.nodo_key });
-    } catch (err) {
-      await prisma.taller_transitos.update({ where: { id: existente.id }, data: { plan_transito: existente.plan_transito, plan_declarado_at: existente.plan_declarado_at } }).catch(() => undefined);
-      console.error('[taller-transito] sello plan:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el plan de tránsito' });
+    // WP-1.3: fila y sello 'taller_transito.plan_declarado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay plan acreditado y
+    // sin plan no hay sello huérfano (R4/R15) — el revert manual y la
+    // re-lectura se retiran (update devuelve la fila actualizada). El
+    // payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.taller_transitos.update({ where: { id: existente.id }, data: { plan_transito: parsed.plan, plan_declarado_at: ahora } })) as TallerRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'taller_transito.plan_declarado',
+        payload: { taller_id: existente.id, nodo_key: existente.nodo_key },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // El plan no declara hash propio: un P2002 acá es un error de base,
+      // no un reintento idempotente (patrón patrimonio del lote 1) — mismo
+      // 500 del catch externo, con la transacción deshecha.
+      console.error('[taller-transito] plan: P2002 inesperado en la transacción');
+      res.status(500).json({ success: false, error: 'fallo al declarar el plan de tránsito' });
       return;
     }
-
-    const actualizado = (await prisma.taller_transitos.findUnique({ where: { id: existente.id } })) as TallerRow;
+    const actualizado = r.fila as TallerRow;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[taller-transito] plan:', err instanceof Error ? err.message : String(err));
@@ -264,18 +275,30 @@ router.post('/talleres/:id/estado', requireJwt, async (req: Request, res: Respon
       res.status(409).json({ success: false, error: 'transición no permitida por la matriz cerrada (ADR-060): en_taller → en_transito → insercion_inclusiva' });
       return;
     }
-    await prisma.taller_transitos.update({ where: { id: existente.id }, data: { estado: parsed.estado } });
-
-    try {
-      await sellar('taller_transito.estado', { taller_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado });
-    } catch (err) {
-      await prisma.taller_transitos.update({ where: { id: existente.id }, data: { estado: existente.estado } }).catch(() => undefined);
-      console.error('[taller-transito] sello estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
+    // WP-1.3: transición y sello 'taller_transito.estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición
+    // acreditada y sin transición no hay sello huérfano (R4/R15) — el
+    // revert manual y la re-lectura se retiran. El payload del sello es
+    // NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = (await tx.taller_transitos.update({ where: { id: existente.id }, data: { estado: parsed.estado } })) as TallerRow;
+        return actualizado;
+      },
+      sello: () => ({
+        tipo: 'taller_transito.estado',
+        payload: { taller_id: existente.id, nodo_key: existente.nodo_key, desde: existente.estado, hasta: parsed.estado },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[taller-transito] estado: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado del taller' });
       return;
     }
-
-    const actualizado = (await prisma.taller_transitos.findUnique({ where: { id: existente.id } })) as TallerRow;
+    const actualizado = r.fila as TallerRow;
     res.json({ success: true, data: filaPublica(actualizado) });
   } catch (err) {
     console.error('[taller-transito] estado:', err instanceof Error ? err.message : String(err));

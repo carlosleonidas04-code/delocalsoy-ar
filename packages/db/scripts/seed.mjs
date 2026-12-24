@@ -14,7 +14,7 @@
 // visible del log de CI no alcanza al statement exacto; se declara lo
 // verificado y lo no observable.
 //
-// FIX ESTRUCTURAL: los 30 SQL canónicos (mismo orden que la cadena
+// FIX ESTRUCTURAL: los 34 SQL canónicos (mismo orden que la cadena
 // histórica) se componen en UN lote
 // `BEGIN; SELECT pg_advisory_xact_lock(<key>); ...; COMMIT;`
 // ejecutado con UNA sola invocación de `prisma db execute --stdin`.
@@ -42,7 +42,7 @@ const pkgDir = fileURLToPath(new URL('..', import.meta.url));
 const prismaDir = path.join(pkgDir, 'prisma');
 const schema = path.join(prismaDir, 'schema.prisma');
 
-// Orden canónico: cadena histórica de db:seed + anexos por lote (30 archivos).
+// Orden canónico: cadena histórica de db:seed + anexos por lote (34 archivos).
 const SEED_FILES = [
   'seed.sql',
   'seed-subnodos.sql',
@@ -66,6 +66,7 @@ const SEED_FILES = [
   'seed-vocabulario-vial-iglesia.sql',
   'seed-lic-r4-amenaza-sismica.sql',
   'seed-nodos-codase-alto-sierra.sql',
+  'seed-centros-departamentos.sql',
   'seed-subnodos-barrios-gsn-t1.sql',
   'seed-subnodos-barrios-gsn-t2.sql',
   'seed-subnodos-barrios-gsn-t3.sql',
@@ -74,6 +75,9 @@ const SEED_FILES = [
   'seed-subnodos-barrios-gsn-t6.sql',
   'seed-subnodos-capital-lote4.sql',
   'seed-subnodos-capital-lote4-labels.sql',
+  'seed-subnodos-barrios-distrito.sql',
+  'seed-subnodos-puntos-geosanjuan.sql',
+  'seed-vocabulario-base.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin

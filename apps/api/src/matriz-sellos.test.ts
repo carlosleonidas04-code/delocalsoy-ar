@@ -109,10 +109,19 @@ for (const entrada of readdirSync(DIR_API, { withFileTypes: true })) {
   }
 }
 
+// Formas en que una ruta nombra un sello. nucleo/registrar() lo recibe con la
+// clave «tipo», y cada ruta que migró (WP-1.2 y WP-1.3) dejó de estar a la
+// vista del escaneo: de 59 sellos se bajó a 34 y nadie se enteró, porque el
+// piso era 20. Ahora se leen todas las formas, incluidas las rutas que
+// todavía usan «sellar(…)» propio y los sellos que elige una condición
+// (cuentan las dos salidas).
 const SELLO = '[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+';
 const RES_EMISION = [
-  new RegExp("sellarEvento\\(\\s*'(" + SELLO + ")'", 'g'),
+  new RegExp("sellar(?:Evento)?\\(\\s*'(" + SELLO + ")'", 'g'),
   new RegExp("type:\\s*'(" + SELLO + ")'", 'g'),
+  new RegExp("tipo:\\s*'(" + SELLO + ")'", 'g'),
+  new RegExp("\\?\\s*'(" + SELLO + ")'\\s*:\\s*'" + SELLO + "'", 'g'),
+  new RegExp("\\?\\s*'" + SELLO + "'\\s*:\\s*'(" + SELLO + ")'", 'g'),
   new RegExp("=\\s*'(" + SELLO + ")';", 'g'),
 ];
 
@@ -131,8 +140,8 @@ for (const rel of archivosApi) {
 }
 
 describe('C5 (#412) — diente 3: todo sello emitido en apps/api/src tiene fila', () => {
-  it('el escaneo encuentra emisores (guard anti-regex-podrido: >= 20)', () => {
-    expect(emisores.size).toBeGreaterThanOrEqual(20);
+  it('el escaneo encuentra emisores (guard anti-regex-podrido: >= 100)', () => {
+    expect(emisores.size).toBeGreaterThanOrEqual(100);
   });
 
   for (const [sello, archivos] of emisores) {

@@ -8,7 +8,9 @@
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
 | Decisiones de la DH que aplica | ADR-088 ratificado (D-LR-1 a D-LR-4) y respuestas P-0 a P-5 al inventario de pantallas (19-dic-2026) |
 | Pantallas | Regla del 19-dic: cada paquete con cambio visible trae su ficha. Componentes compartidos en el §5, fichas en el §6 |
-| Ventana | Todo va después del go/no-go del 31-ene y después de la Ola 2 |
+| Ventana | La fecha ya no traba: las pantallas de la Ola 3 se montan cuando se cierren sus dependencias (WP-1.5 a WP-1.7, la Ola 2 completa y D-O3-1 a D-O3-7), una por una y con veredicto de la DH (destrabe DH 19-dic-2026; nota del ADR-094 en `docs/DECISIONES.md`) |
+
+**Actualización, 23-dic-2026:** la DH aprobó las pantallas del expediente con sus seis pestañas. Los textos exactos y el comportamiento de F-2 y F-3 están en `../pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md`; donde difieren, vale esa ficha. Este documento conserva los contratos, los paquetes y las decisiones de origen.
 
 ## 1. Qué cambia para la persona
 

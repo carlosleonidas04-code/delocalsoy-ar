@@ -32,7 +32,7 @@ interface FilaCount {
 
 const FILAS: FilaCount[] = [
   { campo: 'subnodos', label: 'Subnodos' },
-  { campo: 'kpis', label: 'KPIs materializados' },
+  { campo: 'kpis', label: 'Indicadores cargados' },
   { campo: 'activos_aprobados', label: 'Activos aprobados' },
   { campo: 'fichas_patrimoniales', label: 'Fichas patrimoniales' },
   { campo: 'operativas', label: 'Operativas' },
@@ -48,7 +48,7 @@ export function ShowcaseRecorridoPanel() {
     fetch('/api/showcase')
       .then(async (res) => {
         if (!res.ok) {
-          throw new Error('HTTP ' + String(res.status));
+          throw new Error('el servidor respondió algo inesperado (código ' + String(res.status) + ')');
         }
         const json = (await res.json()) as { success?: boolean; data?: unknown };
         if (json.success !== true || json.data === undefined) {
@@ -73,16 +73,16 @@ export function ShowcaseRecorridoPanel() {
 
   return (
     <section id="showcase-recorrido" className="card" data-state={state.status}>
-      <h3>Recorrido del Showcase — Demo final (VIG-007)</h3>
+      <h3>Recorrido por los tres nodos</h3>
       <p className="territory-meta">
-        Caucete → Capital → Valle de Iglesia. Estado REAL de cada nodo: un 0 es un dato
-        honesto — sin materializar aún (R15), nunca fabricado.
+        Caucete → Capital → Valle de Iglesia. Estado real de cada nodo: un 0 es un dato
+        honesto — cuando todavía no hay datos, lo decimos; nunca lo inventamos.
       </p>
       {state.status === 'loading' && (
-        <p className="territory-meta">Cargando el recorrido del showcase…</p>
+        <p className="territory-meta">Cargando el recorrido…</p>
       )}
       {state.status === 'error' && (
-        <p className="territory-meta">Error al obtener el recorrido: {state.message}</p>
+        <p className="territory-meta">No pudimos traer el recorrido: {state.message}</p>
       )}
       {state.status === 'ok' && (
         <>
@@ -115,14 +115,14 @@ export function ShowcaseRecorridoPanel() {
                     return (
                       <li key={fila.campo}>
                         {fila.label}: {String(valor)}
-                        {valor === 0 ? ' — sin materializar aún (R15)' : ''}
+                        {valor === 0 ? ' — todavía no hay datos' : ''}
                       </li>
                     );
                   })}
                 </ul>
                 {nodo.kpis_detalle.length > 0 && (
                   <p className="territory-meta" style={{ fontSize: '0.68rem' }}>
-                    KPIs: {nodo.kpis_detalle.map((k) => k.kpi_key).join(', ')}
+                    Indicadores: {nodo.kpis_detalle.map((k) => k.kpi_key).join(', ')}
                   </p>
                 )}
               </div>

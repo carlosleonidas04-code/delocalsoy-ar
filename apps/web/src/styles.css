@@ -48,6 +48,18 @@ anclajes bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   box-sizing: border-box;
 }
 
+/* ===== WP-0.6·5 (ficha §3.3 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): `button { font: inherit; }` — el selector «San Juan ▼»
+   y otros botones dejan de salir en Arial (H-10): la hoja de user agent
+   aplica a los button su propia fuente (13,33 px) en vez de heredar la
+   del documento (15,5 px, --text-base). Los `font: inherit` puntuales de
+   los componentes siguen mandando por especificidad. Al heredar una
+   fuente más grande, ningún botón queda más chico que antes: el objetivo
+   táctil de 44 px (ADR-061) no puede quedar por debajo con este cambio. ===== */
+button {
+  font: inherit;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -3279,11 +3291,18 @@ code {
   font-size: 0.875rem;
 }
 
+/* 1rem: con letra más chica, el iPhone agranda la página al tocar el campo. */
 .reportar-destino__cuerpo input,
+.reportar-destino__cuerpo select,
 .reportar-destino__cuerpo textarea {
   width: 100%;
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
+}
+
+.reportar-destino__cuerpo input,
+.reportar-destino__cuerpo select {
+  min-height: var(--touch-target-min);
 }
 
 .reportar-destino__acciones {
@@ -3306,6 +3325,10 @@ code {
   font-size: 0.875rem;
 }
 
+.reportar-destino__aviso p {
+  margin: 0.5rem 0;
+}
+
 .reportar-destino__resumen {
   margin: 0.5rem 0 1rem;
   padding-left: 1.25rem;
@@ -3319,6 +3342,7 @@ code {
 
 .reportar-destino__exito {
   margin-top: 0.85rem;
+  scroll-margin-top: 6rem; /* la barra de arriba queda fija al desplazar */
 }
 
 .preguntar-destino {
@@ -4377,21 +4401,31 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   margin: 0.5rem 0;
 }
 
+/* Sin display: flex, que le saca la flecha: así se ve que se abre. */
 .reportar-destino__avanzado summary {
   min-height: var(--touch-target-min);
+  padding: 0.75rem 0;
   font-size: 0.875rem;
-  display: flex;
-  align-items: center;
   cursor: pointer;
 }
 
-.reportar-destino__mapa {
+/* Ocupa lo mismo que el mapa que llega: el resto del paso no salta. */
+.reportar-destino__espera-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
   margin: 0.5rem 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  font-size: 0.875rem;
 }
 
+/* El dorado es el mismo en los dos temas y su tinta también: con la del tema,
+   en oscuro el texto quedaba en 1,38:1 (WCAG 1.4.3 pide 4,5:1). */
 .reportar-destino__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
@@ -4425,7 +4459,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 .crear-cuenta-vecino select {
   width: 100%;
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   min-height: var(--touch-target-min);
   padding: 0.25rem 0.5rem;
 }
@@ -4482,7 +4516,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 
 .crear-cuenta-vecino__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
@@ -4543,7 +4577,7 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
 
 .mis-reportes__boton--primario {
   background: var(--delocal-dorado);
-  color: var(--color-text-primary);
+  color: var(--delocal-bg);
   border-color: var(--delocal-dorado);
   font-weight: 600;
 }
@@ -4649,4 +4683,117 @@ observatorio (BI v0.1) bajo #lab. SOLO tokens REF-R2 (R15: sin hex crudos). */
   .reporte-estado__boton {
     transition: none;
   }
+}
+
+/* ===== WP-0.6·1 (ficha §2.1 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): «Esperando» — estado de paso honesto mientras un panel
+   diferido (lazy) carga. Alto reservado (mínimo 320 px) para que nada
+   salte; sin animación (quien pidió menos movimiento no recibe movimiento);
+   botones con objetivo táctil de 44 px (ADR-061); solo tokens existentes
+   (R15, sin hex crudos); el foco visible lo da la regla global
+   :focus-visible. ===== */
+.esperando {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.esperando__texto,
+.esperando__detalle {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.esperando__detalle {
+  color: var(--color-text-muted);
+}
+
+.esperando__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.esperando__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+/* ===== WP-0.6·4 (ficha §2.2 del destrabe de pantallas, ratificada por la
+   DH 20-dic-2026): «FallaEnPalabras» — estado de error en palabras para
+   todas las pantallas. Espejo de «Esperando»: alto reservado para que nada
+   salte, sin animación, botones con objetivo táctil de 44 px (ADR-061) y
+   solo tokens existentes (R15, sin hex crudos); el foco visible lo da la
+   regla global :focus-visible. ===== */
+.falla {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Dentro de Reportar la falla va debajo de lo escrito, no en pantalla completa. */
+.reportar-destino .falla {
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+
+.falla__linea,
+.falla__guardado,
+.falla__que-hacer {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.falla__guardado {
+  color: var(--color-text-muted);
+}
+
+.falla__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.falla__boton {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.falla__detalle-audita {
+  margin-top: 0.5rem;
+}
+
+.falla__detalle-audita summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.falla__detalle-audita p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }

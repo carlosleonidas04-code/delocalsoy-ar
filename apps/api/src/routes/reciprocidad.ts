@@ -1,5 +1,4 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import {
@@ -14,7 +13,15 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
-import { xaddEventReference } from '@delocalsoy/redis';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
+// D-AR-3): la función local de seudónimo, la de sello y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — los
+// deshaceres a mano de este archivo se retiran. El eslabonado del ledger
+// (hash chain, ECO-9) se conserva: hash_previo/hash_propio se arman con
+// nucleo.hashContenido, mismo texto que armaba la ruta.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
 
 /**
  * Plataforma Social León XIV — M3-S1 (#493, épica #459): dominio
@@ -36,7 +43,8 @@ import { xaddEventReference } from '@delocalsoy/redis';
  *                                        409, sellos
  *                                        reciprocidad.acreditacion_registrada /
  *                                        reciprocidad.acreditacion_rechazada
- *                                        SIN PII + rollback (R4/R15).
+ *                                        SIN PII, fila y sello en la misma transacción
+ *                                        (WP-1.3, R4/R15).
  * GET  /api/reciprocidad/acreditaciones/mias — solo el titular (pseudónimo
  *                                        sha32): jamás saldos de otras
  *                                        personas (k-anonimato ADR-069
@@ -54,9 +62,10 @@ const router: Router = Router();
 
 const GENESIS = 'GENESIS-RECIPROCIDAD';
 
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
+// WP-1.3: el seudónimo vive en nucleo/ (mismo formato que la función
+// local de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después
+// del commit, fail-open (ADR-032).
 
 type AcreditacionRow = {
   id: string;
@@ -155,58 +164,53 @@ router.post('/acreditaciones', requireJwt, async (req: Request, res: Response) =
     const hashPrevio = previa ? previa.hash_propio : null;
 
     // Idempotencia honesta (payload|titular) — hash chain aparte (ECO-9).
-    const hash = createHash('sha256')
-      .update('reciprocidad.acreditacion|' + parsed.actividad + '|' + parsed.actividad_ref + '|' + String(parsed.horas) + '|' + titular)
-      .digest('hex');
-    const hashPropio = createHash('sha256')
-      .update((hashPrevio ?? GENESIS) + '|' + hash + '|' + titular)
-      .digest('hex');
+    // WP-1.3: hashes de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta: cambia la composición y una
+    // acreditación repetida dejaría de eslabonar.
+    const hash = hashContenido('reciprocidad.acreditacion|' + parsed.actividad + '|' + parsed.actividad_ref + '|' + String(parsed.horas) + '|' + titular);
+    const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + titular);
 
-    const fila = await prisma.tiempo_acreditaciones.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        actividad: parsed.actividad,
-        actividad_ref: parsed.actividad_ref,
-        horas: parsed.horas,
-        evidencia: parsed.evidencia,
-        estado,
-        motivo_rechazo: motivo,
-        titular_hash: titular,
-        created_by_hash: titular,
-        hash,
-        hash_previo: hashPrevio,
-        hash_propio: hashPropio,
+    // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay acreditación acreditada y sin acreditación no hay sello
+    // huérfano (R4/R15) — el deshacer manual se retira. El payload del
+    // sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.tiempo_acreditaciones.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            actividad: parsed.actividad,
+            actividad_ref: parsed.actividad_ref,
+            horas: parsed.horas,
+            evidencia: parsed.evidencia,
+            estado,
+            motivo_rechazo: motivo,
+            titular_hash: titular,
+            created_by_hash: titular,
+            hash,
+            hash_previo: hashPrevio,
+            hash_propio: hashPropio,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: (fila as AcreditacionRow).estado === 'registrada' ? 'reciprocidad.acreditacion_registrada' : 'reciprocidad.acreditacion_rechazada',
+        payload: { acreditacion_id: fila.id, nodo_key: fila.nodo_key, actividad: fila.actividad, estado: fila.estado, titular_hash: titular },
+      }),
     });
-
-    const occurredAt = new Date();
-    const tipoSello = estado === 'registrada' ? 'reciprocidad.acreditacion_registrada' : 'reciprocidad.acreditacion_rechazada';
-    const payloadSello = { acreditacion_id: fila.id, nodo_key: fila.nodo_key, actividad: fila.actividad, estado: fila.estado, titular_hash: titular };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: tipoSello,
-          payload: payloadSello as object,
-          hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay acreditación acreditada.
-      await prisma.tiempo_acreditaciones.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[reciprocidad] sello acreditación:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la acreditación del banco de tiempo' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: filaPropia(fila as AcreditacionRow) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único de la acreditación es la compuerta de idempotencia:
+      // un P2002 (en el hash del dominio o del sello) es el reintento de
+      // la misma acreditación — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'la acreditación ya fue registrada (idempotencia sha256)' });
       return;
     }
+    const fila = r.fila as AcreditacionRow;
+
+    res.status(201).json({ success: true, data: filaPropia(fila) });
+  } catch (err) {
     console.error('[reciprocidad] emisión:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al emitir la acreditación del banco de tiempo' });
   }
@@ -327,18 +331,8 @@ function filaGastoPropia(g: GastoRow, titular: string) {
   };
 }
 
-async function selloGasto(tipoSello: string, payload: object): Promise<void> {
-  const occurredAt = new Date();
-  const event = await prisma.events_raw.create({
-    data: {
-      type: tipoSello,
-      payload: payload as object,
-      hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload)).digest('hex'),
-      occurred_at: occurredAt,
-    },
-  });
-  await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-}
+// WP-1.3: el sello del gasto vive en nucleo.registrar (mismo formato que
+// selloGasto; el WP-1.1 lo acredita con pruebas de compatibilidad).
 
 // Inicio del mes corriente: el tope mensual (ADR-056) se computa por mes
 // calendario sobre propuestas + aceptadas (reserva honesta del cupo).
@@ -409,44 +403,51 @@ router.post('/gastos', requireJwt, async (req: Request, res: Response) => {
       orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
     })) as GastoRow | null;
     const hashPrevio = previa ? previa.hash_propio : null;
-    const hash = createHash('sha256')
-      .update('reciprocidad.gasto|' + parsed.tipo + '|' + contraparte + '|' + String(parsed.horas) + '|' + parsed.motivo + '|' + emisor)
-      .digest('hex');
-    const hashPropio = createHash('sha256')
-      .update((hashPrevio ?? GENESIS) + '|' + hash + '|' + emisor)
-      .digest('hex');
-    const fila = await prisma.tiempo_gastos.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        tipo: parsed.tipo,
-        horas: parsed.horas,
-        motivo: parsed.motivo,
-        estado: 'propuesta',
-        emisor_hash: emisor,
-        contraparte_hash: contraparte,
-        hogar_origen_id: parsed.hogar_origen_id ?? null,
-        hogar_destino_id: parsed.hogar_destino_id ?? null,
-        hash,
-        hash_previo: hashPrevio,
-        hash_propio: hashPropio,
+    // WP-1.3: hashes de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta (idempotencia y hash chain, ECO-9).
+    const hash = hashContenido('reciprocidad.gasto|' + parsed.tipo + '|' + contraparte + '|' + String(parsed.horas) + '|' + parsed.motivo + '|' + emisor);
+    const hashPropio = hashContenido((hashPrevio ?? GENESIS) + '|' + hash + '|' + emisor);
+
+    // WP-1.3: fila y sello 'reciprocidad.gasto_propuesto' en la misma
+    // transacción (nucleo.registrar): sin sello no hay propuesta acreditada
+    // y sin propuesta no hay sello huérfano (R4/R15) — el deshacer manual
+    // se retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const fila = await tx.tiempo_gastos.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            tipo: parsed.tipo,
+            horas: parsed.horas,
+            motivo: parsed.motivo,
+            estado: 'propuesta',
+            emisor_hash: emisor,
+            contraparte_hash: contraparte,
+            hogar_origen_id: parsed.hogar_origen_id ?? null,
+            hogar_destino_id: parsed.hogar_destino_id ?? null,
+            hash,
+            hash_previo: hashPrevio,
+            hash_propio: hashPropio,
+          },
+        });
+        return fila;
       },
+      sello: (fila) => ({
+        tipo: 'reciprocidad.gasto_propuesto',
+        payload: { gasto_id: fila.id, nodo_key: fila.nodo_key, tipo: fila.tipo, horas: fila.horas, estado: fila.estado, emisor_hash: emisor },
+      }),
     });
-    try {
-      await selloGasto('reciprocidad.gasto_propuesto', { gasto_id: fila.id, nodo_key: fila.nodo_key, tipo: fila.tipo, horas: fila.horas, estado: fila.estado, emisor_hash: emisor });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay propuesta registrada.
-      await prisma.tiempo_gastos.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[reciprocidad] sello gasto propuesto:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la propuesta de gasto' });
-      return;
-    }
-    res.status(201).json({ success: true, data: filaGastoPropia(fila as GastoRow, emisor) });
-  } catch (err) {
-    if ((err as { code?: string })?.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único del gasto es la compuerta de idempotencia: un P2002
+      // (en el hash del dominio o del sello) es el reintento del mismo
+      // gasto — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'el gasto ya fue propuesto (idempotencia sha256)' });
       return;
     }
+    const fila = r.fila as GastoRow;
+    res.status(201).json({ success: true, data: filaGastoPropia(fila, emisor) });
+  } catch (err) {
     console.error('[reciprocidad] propuesta gasto:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la propuesta de gasto' });
   }
@@ -492,20 +493,33 @@ async function decidirGasto(req: Request, res: Response, decision: 'aceptada' | 
       }
     }
     const decididoAt = new Date();
-    const actualizada = await prisma.tiempo_gastos.update({
-      where: { id },
-      data: { estado: decision, motivo_rechazo: motivoRechazo, decidido_at: decididoAt },
+    // WP-1.3: decisión y sello en la misma transacción (nucleo.registrar):
+    // sin sello no hay decisión acreditada y sin decisión no hay sello
+    // huérfano (R4/R15) — el revert manual se retira. El payload del sello
+    // es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizada = await tx.tiempo_gastos.update({
+          where: { id },
+          data: { estado: decision, motivo_rechazo: motivoRechazo, decidido_at: decididoAt },
+        });
+        return actualizada;
+      },
+      sello: (actualizada) => ({
+        tipo: decision === 'aceptada' ? 'reciprocidad.gasto_aceptado' : 'reciprocidad.gasto_rechazado',
+        payload: { gasto_id: id, nodo_key: actualizada.nodo_key, tipo: actualizada.tipo, horas: actualizada.horas, estado: decision, emisor_hash: actualizada.emisor_hash },
+      }),
     });
-    const tipoSello = decision === 'aceptada' ? 'reciprocidad.gasto_aceptado' : 'reciprocidad.gasto_rechazado';
-    try {
-      await selloGasto(tipoSello, { gasto_id: id, nodo_key: actualizada.nodo_key, tipo: actualizada.tipo, horas: actualizada.horas, estado: decision, emisor_hash: actualizada.emisor_hash });
-    } catch (err) {
-      await prisma.tiempo_gastos.update({ where: { id }, data: { estado: 'propuesta', motivo_rechazo: null, decidido_at: null } }).catch(() => undefined);
-      console.error('[reciprocidad] sello decisión gasto:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'no se pudo sellar la decisión del gasto' });
+    if (r.estado === 'duplicado') {
+      // La decisión no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[reciprocidad] decisión gasto: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al registrar la decisión del gasto' });
       return;
     }
-    res.json({ success: true, data: filaGastoPropia(actualizada as GastoRow, titular) });
+    const actualizada = r.fila as GastoRow;
+    res.json({ success: true, data: filaGastoPropia(actualizada, titular) });
   } catch (err) {
     console.error('[reciprocidad] decisión gasto:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar la decisión del gasto' });
@@ -740,49 +754,44 @@ router.post('/sumideros', requireJwt, async (req: Request, res: Response) => {
     const session = res.locals.usuario as { id: string };
     const publicador = seudonimo(session.id);
     // Idempotencia honesta (nodo|subnodo|nombre|publicador) → 409.
-    const hash = createHash('sha256')
-      .update('reciprocidad.sumidero|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.nombre + '|' + publicador)
-      .digest('hex');
-    const fila = await prisma.tiempo_sumideros.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        subnodo_key: parsed.subnodo_key ?? null,
-        nombre: parsed.nombre,
-        descripcion: parsed.descripcion ?? null,
-        costo_horas: parsed.costo_horas ?? null,
-        estado: 'activo',
-        publicado_por_hash: publicador,
-        hash,
-      },
+    // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el
+    // mismo texto que armaba la ruta.
+    const hash = hashContenido('reciprocidad.sumidero|' + parsed.nodo_key + '|' + (parsed.subnodo_key ?? '') + '|' + parsed.nombre + '|' + publicador);
+
+    // WP-1.3: alta y sello 'reciprocidad.sumidero_publicado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay alta acreditada y sin
+    // alta no hay sello huérfano (R4/R15) — el deshacer manual se retira.
+    // El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.tiempo_sumideros.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            subnodo_key: parsed.subnodo_key ?? null,
+            nombre: parsed.nombre,
+            descripcion: parsed.descripcion ?? null,
+            costo_horas: parsed.costo_horas ?? null,
+            estado: 'activo',
+            publicado_por_hash: publicador,
+            hash,
+          },
+        }),
+      sello: (fila) => ({
+        tipo: 'reciprocidad.sumidero_publicado',
+        payload: { sumidero_id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, estado: fila.estado },
+      }),
     });
-
-    const occurredAt = new Date();
-    const tipoSello = 'reciprocidad.sumidero_publicado';
-    const payloadSello = { sumidero_id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, estado: fila.estado };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: tipoSello,
-          payload: payloadSello as object,
-          hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay alta.
-      await prisma.tiempo_sumideros.delete({ where: { id: fila.id } }).catch(() => undefined);
-      console.error('[reciprocidad] sello sumidero:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el sumidero' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: { id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, nombre: fila.nombre, descripcion: fila.descripcion, costo_horas: fila.costo_horas, estado: fila.estado } });
-  } catch (err: any) {
-    if (err && err.code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // El hash único (nodo|subnodo|nombre|publicador) es la compuerta de
+      // idempotencia: un P2002 (en el hash del dominio o del sello) es el
+      // reintento del mismo sumidero — mismo 409 de siempre.
       res.status(409).json({ success: false, error: 'sumidero duplicado: la idempotencia (nodo|subnodo|nombre|publicador) ya está registrada' });
       return;
     }
+    const fila = r.fila;
+
+    res.status(201).json({ success: true, data: { id: fila.id, nodo_key: fila.nodo_key, subnodo_key: fila.subnodo_key, nombre: fila.nombre, descripcion: fila.descripcion, costo_horas: fila.costo_horas, estado: fila.estado } });
+  } catch (err) {
     console.error('[reciprocidad] alta sumidero:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al registrar el sumidero' });
   }
@@ -853,31 +862,32 @@ router.patch('/sumideros/:id/estado', requireJwt, async (req: Request, res: Resp
       res.status(404).json({ success: false, error: 'sumidero no encontrado' });
       return;
     }
-    const actualizado = await prisma.tiempo_sumideros.update({
-      where: { id: existente.id },
-      data: { estado: parsed.estado, motivo_estado: parsed.motivo },
+    // WP-1.3: transición y sello 'reciprocidad.sumidero_estado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición acreditada
+    // y sin transición no hay sello huérfano (R4/R15) — el revert manual se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: async (tx) => {
+        const actualizado = await tx.tiempo_sumideros.update({
+          where: { id: existente.id },
+          data: { estado: parsed.estado, motivo_estado: parsed.motivo },
+        });
+        return actualizado;
+      },
+      sello: (actualizado) => ({
+        tipo: 'reciprocidad.sumidero_estado',
+        payload: { sumidero_id: existente.id, estado_previo: existente.estado, estado: actualizado.estado, motivo: parsed.motivo },
+      }),
     });
-
-    const occurredAt = new Date();
-    const tipoSello = 'reciprocidad.sumidero_estado';
-    const payloadSello = { sumidero_id: existente.id, estado_previo: existente.estado, estado: actualizado.estado, motivo: parsed.motivo };
-    try {
-      const event = await prisma.events_raw.create({
-        data: {
-          type: tipoSello,
-          payload: payloadSello as object,
-          hash: createHash('sha256').update(tipoSello + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payloadSello)).digest('hex'),
-          occurred_at: occurredAt,
-        },
-      });
-      await xaddEventReference('events:raw', { event_id: event.id, type: event.type, hash: event.hash, occurred_at: event.occurred_at.toISOString() });
-    } catch (err) {
-      // Rollback honesto (R4/R15): sin sello no hay transición.
-      await prisma.tiempo_sumideros.update({ where: { id: existente.id }, data: { estado: existente.estado, motivo_estado: existente.motivo_estado } }).catch(() => undefined);
-      console.error('[reciprocidad] sello estado sumidero:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la transición del sumidero' });
+    if (r.estado === 'duplicado') {
+      // La transición no declara hash propio: un P2002 acá es un error de
+      // base, no un reintento idempotente (patrón patrimonio del lote 1) —
+      // mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[reciprocidad] transición sumidero: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al actualizar el estado del sumidero' });
       return;
     }
+    const actualizado = r.fila;
 
     res.json({ success: true, data: { id: actualizado.id, estado: actualizado.estado, motivo_estado: actualizado.motivo_estado } });
   } catch (err) {

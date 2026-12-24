@@ -125,7 +125,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     }
   });
 
-  it('filtros honestos: parajes → 0, hijos directos (parent=none) → 2, nodo inexistente → 404', async () => {
+  it('filtros honestos: parajes → 0, hijos directos (parent=none) → 7, nodo inexistente → 404', async () => {
     const parajes = await fetch(base + '/api/nodos/capital/subnodos?type=paraje');
     expect(parajes.status).toBe(200);
     const bodyParajes: any = await parajes.json();
@@ -133,7 +133,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
 
     const directos = await fetch(base + '/api/nodos/capital/subnodos?parent=none');
     const bodyDirectos: any = await directos.json();
-    expect(bodyDirectos.count).toBe(148); // distritos y barrios, todos hijos directos del nodo
+    expect(bodyDirectos.count).toBe(7); // carga de distritos (tabla DH, PR de carga): los 141 barrios de la lista cuelgan de su distrito provisional; quedan los 4 distritos + 3 barrios fuera de la lista (Barrio San Martín, repetido; Barrio Del Bono y Villa Mallea, sin dato en la tabla)
 
     const missing = await fetch(base + '/api/nodos/no-existe/subnodos');
     expect(missing.status).toBe(404);
@@ -185,7 +185,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(trinidadSello.payload.source).toBe('seed-capital-lote4-dh');
   });
 
-  it('altas Tanda 1 (barrios GSN): identidad en DB con lat/lng NULL honestos (ADR-036); el punto se publica solo en el catálogo web con ficha citada', async () => {
+  it('altas Tanda 1 (barrios): el punto de GEOSanJuan está en la base con su ficha (WP-1.6, D-LR-2); sin ficha, NULL honesto', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=barrio');
     expect(res.status).toBe(200);
     const body: any = await res.json();
@@ -193,14 +193,21 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     for (const b of body.data) {
       expect(b.key.startsWith('sj_capital_b_'), b.key).toBe(true);
       expect(b.type, b.key).toBe('barrio');
-      expect(b.lat, b.key + ' ADR-036').toBeNull(); // sin centroide oficial de barrio: punto GEOSanJuan solo en catálogo
-      expect(b.lng, b.key + ' ADR-036').toBeNull();
-      expect(b.external_source, b.key).toBeNull();
+      const conPunto = b.lat !== null;
+      expect(b.lng !== null, b.key).toBe(conPunto);
+      expect(b.external_source, b.key).toBe(conPunto ? 'geosanjuan' : null);
+      expect(b.external_id !== null, b.key + ' cita su ficha').toBe(conPunto);
     }
     const doce: any = body.data.find((s: any) => s.key === 'sj_capital_b_barrio_12_de_octubre');
     expect(doce, 'falta alta Tanda 1: 12 de Octubre').toBeDefined();
     expect(doce.label).toBe('Barrio 12 de Octubre');
-    expect(doce.boundary_status).toBe('provisional');
-    expect(doce.assignment_status).toBe('unverified');
+    expect(doce.boundary_status).toBe('provisional'); // punto medio del directorio, no un límite
+    expect(doce.lat).toBeCloseTo(-31.558464, 5);
+    expect(doce.lng).toBeCloseTo(-68.520665, 5);
+    expect(doce.external_id).toBe('Barrio 12 de Octubre');
+    // carga de distritos (tabla DH 22-dic-2026): agrupado por cercanía a
+    // Trinidad, provisional hasta confirmación (regla 7 de la carga)
+    expect(doce.parent_key).toBe('sj_capital_trinidad');
+    expect(doce.assignment_status).toBe('nearest_district_provisional');
   });
 });

@@ -49,6 +49,8 @@ import {
   type ProductUnidadVenta,
   type ProductVariantItem,
 } from '../lib/marketplaceCatalog';
+import { useCatalogoLugares } from '../lib/catalogoLugares';
+import { FallaLugares } from './FallaLugares';
 import {
   adjustMerchantProductStock,
   loadMerchantProducts,
@@ -435,7 +437,11 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
     }
   }, [confirmDeleteId]);
 
-  const subnodosDraft = useMemo(() => getSubnodosParaMercado(draftNodoKey), [draftNodoKey]);
+  const { estado: estadoLugares, catalogo, reintentar } = useCatalogoLugares(true);
+  const subnodosDraft = useMemo(
+    () => getSubnodosParaMercado(draftNodoKey, catalogo?.SUBNODOS_NAV_CATALOG ?? []),
+    [draftNodoKey, catalogo],
+  );
 
   const activeComercio: ComercioManagedOption | null = useMemo(() => {
     if (managedComercios.length > 0) {
@@ -1054,13 +1060,16 @@ export function ProductosOfrecidosPanel({ dataSource }: { dataSource: DataSource
                 onChange={(e) => setDraftSubnodoId(e.target.value)}
                 style={inputStyle}
               >
-                <option value="">Sin subnodo específico</option>
+                <option value="">
+                  {estadoLugares === 'cargando' ? 'Cargando los lugares…' : 'Sin subnodo específico'}
+                </option>
                 {subnodosDraft.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.nombreCorto}
                   </option>
                 ))}
               </select>
+              {estadoLugares === 'falla' && <FallaLugares onReintentar={reintentar} />}
             </div>
           </div>
         </div>

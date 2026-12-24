@@ -157,8 +157,14 @@ export type OperationalOriginLabel =
   | 'API sintética'
   | 'Demo local';
 
+// WP-0.6·6 (ficha §3.4 del destrabe de pantallas, ratificada por la DH
+// 20-dic-2026): el aviso del modo de prueba se dice en palabras — texto
+// nuevo EXACTO de la ficha, sin «sintético», sin DataSource y sin VITE_
+// a la vista. Fuente única: la consumen el banner
+// (SyntheticModeWarningBanner), los paneles que declaran el origen de sus
+// datos y el warning de salud del DataSource.
 export const SYNTHETIC_MODE_WARNING_TEXT =
-  'Modo sintético: los datos no provienen de la API real.';
+  'Estás viendo datos de prueba. Lo que hagas acá no se guarda.';
 
 // Limpieza de jerga (slice posterior de OP-R1, #733): las etiquetas visibles
 // del modo sintético viven acá como fuente única para que el gate de

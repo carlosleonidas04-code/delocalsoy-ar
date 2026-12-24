@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import prisma from '../lib/prisma.js';
+import { REPORTE_PUBLICO } from '../lib/fila-publica.js';
 import { Prisma } from '@delocalsoy/db';
 import {
   AskPreguntaSchema,
@@ -142,6 +143,7 @@ router.get('/:key/reportes', async (req: Request, res: Response) => {
       // 'descartado' nunca es publicable (CORE-005 R4, ADR-038): el listado
       // publico lo excluye; el reportero lo ve en GET /api/reportes/mios.
       where: { nodo_id: nodo.id, estado: { not: 'descartado' } },
+      select: REPORTE_PUBLICO,
       orderBy: { created_at: 'desc' },
     });
     res.json({ success: true, data: rows, count: rows.length });
@@ -156,7 +158,8 @@ router.get('/:key/reportes', async (req: Request, res: Response) => {
 // épica #167): distritos → parajes → subparajes + localidades INDEC. Lectura
 // pública con filtros ?type= (district|paraje|subparaje|locality) y
 // ?parent=<key>|none (none = hijos directos del nodo, p.ej. alta cordillera).
-// lat/lng solo cuando hay punto público (BAHRA/Georef) — null es honesto (R15).
+// lat/lng solo cuando hay punto público con su fuente (BAHRA, Georef o, en los
+// barrios, GEOSanJuan: D-LR-2) — null es honesto (R15).
 router.get('/:key/subnodos', async (req: Request, res: Response) => {
   try {
     const nodo = await nodoPorKey(req.params.key);

@@ -140,7 +140,6 @@ describe('normalizarObservaciones (Tablero 9 #778 — GET …/observaciones)', (
           descripcion: 'fotografía del observador en visita pública',
           reference_url: null,
         },
-        created_by_hash: 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8',
         created_at: '2026-11-20T15:00:00.000Z',
       },
     ],
@@ -149,13 +148,12 @@ describe('normalizarObservaciones (Tablero 9 #778 — GET …/observaciones)', (
     estado_conservacion_nota: 'estado global no verificado: requiere informe técnico oficial (R15, VIG-009 R1)',
   };
 
-  it('normaliza la bandeja con checklist mixto y hash del observador', () => {
+  it('normaliza la bandeja con checklist mixto', () => {
     const b = normalizarObservaciones(BANDEJA);
     expect(b).not.toBeNull();
     expect(b?.count).toBe(1);
     expect(b?.observaciones[0]?.checklist.grietas).toBe(true);
     expect(b?.observaciones[0]?.checklist.cornisas).toBe(false);
-    expect(b?.observaciones[0]?.created_by_hash).toHaveLength(32);
     expect(b?.observaciones[0]?.evidencia.evidence_type).toBe('field_observation');
   });
 

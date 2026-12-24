@@ -40,6 +40,8 @@ export interface BandejaComercio {
   titulo: string;
   titularidadEstado: string;
   mensajes: MensajeBandeja[];
+  /** Mensajes que esperan a que se compruebe la titularidad: se cuentan, no se leen (ADR-095 §7). */
+  enEspera: number;
   /** true si llegó al tope del servidor: puede haber mensajes que no se ven. */
   recortada: boolean;
 }
@@ -95,7 +97,7 @@ export function mensajeErrorMiComercio(codigo: CodigoErrorMiComercio): string {
 
 export const TITULO_MI_COMERCIO = 'Mi comercio';
 export const INTRO_MI_COMERCIO =
-  'Acá ves los mensajes que los vecinos le mandan a los comercios que reclamaste. Solo los ves vos.';
+  'Acá ves los mensajes que los vecinos le mandan a tus comercios. Los podés leer cuando se comprueba que el comercio es tuyo.';
 export const TEXTO_CANAL_UNA_VIA =
   'Por ahora el canal es de una sola vía: podés leer lo que te escriben, pero no responder desde acá, y el vecino no ve una respuesta. Los mensajes no traen datos de contacto.';
 export const TEXTO_SIN_SESION_BANDEJA = 'Para ver tu bandeja necesitás ingresar con tu cuenta.';
@@ -116,7 +118,7 @@ export const TEXTO_AYUDA_RECLAMO =
 export const TEXTO_CONSENTIMIENTO_RECLAMO =
   'Declaro que soy quien está a cargo de este comercio y acepto que se guarde una versión cifrada de ese dato (ley de datos personales 25.326).';
 export const TEXTO_RECLAMO_LISTO =
-  'Listo: quedó registrado tu reclamo. Desde ahora los vecinos pueden escribirle a este comercio y vas a ver sus mensajes en «Mi comercio». Quien modera puede verificarlo más adelante.';
+  'Listo: quedó registrado tu reclamo. Desde ahora los vecinos pueden escribirle a este comercio. Vas a poder leer los mensajes en «Mi comercio» cuando se compruebe que es tuyo.';
 
 export const ETIQUETA_METODO: Record<MetodoReclamo, string> = {
   expediente: 'Número de expediente de habilitación',
@@ -129,6 +131,12 @@ export function textoEstadoTitularidad(estado: string): string {
   if (estado === 'reclamada') return 'Titularidad reclamada, todavía sin verificar';
   if (estado === 'rechazada') return 'Titularidad rechazada por moderación';
   return 'Titularidad sin definir';
+}
+
+/** Con el reclamo sin comprobar, cuántos mensajes esperan. */
+export function textoMensajesEnEspera(cuantos: number): string {
+  if (cuantos === 1) return 'Tenés 1 mensaje. Lo vas a poder leer cuando se compruebe que el comercio es tuyo.';
+  return `Tenés ${cuantos} mensajes. Los vas a poder leer cuando se compruebe que el comercio es tuyo.`;
 }
 
 /** null = válido. Sin eco de lo escrito. */
@@ -187,6 +195,7 @@ export function normalizarBandejas(cuerpo: unknown): BandejaComercio[] | null {
       titulo: titulo.trim(),
       titularidadEstado: typeof fila['titularidad_estado'] === 'string' ? fila['titularidad_estado'] : '',
       mensajes,
+      enEspera: fila['titularidad_estado'] === 'reclamada' && typeof fila['count'] === 'number' ? fila['count'] : 0,
       recortada: crudos.length >= BANDEJA_TOPE_POR_COMERCIO,
     });
   }

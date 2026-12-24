@@ -9,10 +9,8 @@
  * rutas.test.ts en el CI de main @ 752d493.
  */
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   IngestaAltaSchema,
   IngestaEstadoCambioSchema,
@@ -20,6 +18,14 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
+// D-AR-3): la función local de sello, la de seudónimo y los createHash
+// sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
+// la fila y el sello en la MISMA transacción: sin sello no hay escritura
+// acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
+// a mano de este archivo se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio fuentes espaciales + procedencia — NODO-CAU R2 (#138/#147,
@@ -49,28 +55,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  */
 const router: Router = Router();
 
-// Pseudónimo del admin: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
+// WP-1.3: seudónimo y sello viven en nucleo/ (mismos formatos que las
+// funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
+// compatibilidad). La publicación al stream la hace registrar() después del
+// commit, fail-open (ADR-032).
 
 // Matriz del pipeline de procedencia (#147): solo hacia adelante —
 // recibido → validado_tecnicamente → validado_territorialmente → publicado.
@@ -216,11 +204,12 @@ router.post('/ingestas', requireJwt, requireRole('admin'), async (req: Request, 
   const autor = seudonimo(usuario.id);
   // Idempotencia: mismo conjunto (fuente+source_id) con mismo contenido =
   // una sola ingesta. El hash único de ingestas es la compuerta.
-  const hash = createHash('sha256')
-    .update(
-      parsed.source_id + '|' + parsed.fuente_key + '|' + parsed.nodo_key + '|' + parsed.capa_servicio + '|' + parsed.fecha_acceso
-    )
-    .digest('hex');
+  // WP-1.3: hash de contenido sin fecha (nucleo.hashContenido), con el mismo
+  // texto que armaba la ruta — cambia la composición y una ingesta repetida
+  // dejaría de detectarse como duplicada.
+  const hash = hashContenido(
+    parsed.source_id + '|' + parsed.fuente_key + '|' + parsed.nodo_key + '|' + parsed.capa_servicio + '|' + parsed.fecha_acceso
+  );
 
   try {
     const existente = await prisma.ingestas.findUnique({ where: { hash } });
@@ -229,56 +218,58 @@ router.post('/ingestas', requireJwt, requireRole('admin'), async (req: Request, 
       return;
     }
 
-    const ingesta = await prisma.ingestas.create({
-      data: {
-        source_id: parsed.source_id,
-        fuente_key: parsed.fuente_key,
-        nodo_key: parsed.nodo_key,
-        capa_servicio: parsed.capa_servicio,
-        fecha_acceso: parsed.fecha_acceso,
-        fecha_corte: parsed.fecha_corte,
-        licencia: parsed.licencia ?? null,
-        crs_origen: parsed.crs_origen,
-        crs_normalizado: parsed.crs_normalizado,
-        escala_precision: parsed.escala_precision,
-        external_id: parsed.external_id ?? null,
-        transformaciones: parsed.transformaciones ?? null,
-        estado: 'recibido',
-        created_by_hash: autor,
-        hash,
-      },
+    // WP-1.3: alta y sello 'ingesta.creada' en la misma transacción
+    // (nucleo.registrar). El payload del sello es NO-PII por construcción:
+    // claves de procedencia y estado; el detalle vive solo en ingestas.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.ingestas.create({
+          data: {
+            source_id: parsed.source_id,
+            fuente_key: parsed.fuente_key,
+            nodo_key: parsed.nodo_key,
+            capa_servicio: parsed.capa_servicio,
+            fecha_acceso: parsed.fecha_acceso,
+            fecha_corte: parsed.fecha_corte,
+            licencia: parsed.licencia ?? null,
+            crs_origen: parsed.crs_origen,
+            crs_normalizado: parsed.crs_normalizado,
+            escala_precision: parsed.escala_precision,
+            external_id: parsed.external_id ?? null,
+            transformaciones: parsed.transformaciones ?? null,
+            estado: 'recibido',
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (ingesta) => ({
+        tipo: 'ingesta.creada',
+        payload: {
+          ingesta_id: ingesta.id,
+          source_id: ingesta.source_id,
+          fuente_key: ingesta.fuente_key,
+          nodo_key: ingesta.nodo_key,
+          estado: ingesta.estado,
+          created_by_hash: autor,
+        },
+      }),
     });
-
-    // Sello del sistema: 'ingesta.creada' sin PII — el payload lleva claves
-    // de procedencia y estado; el detalle vive solo en la tabla ingestas.
-    try {
-      await sellarEvento('ingesta.creada', {
-        ingesta_id: ingesta.id,
-        source_id: ingesta.source_id,
-        fuente_key: ingesta.fuente_key,
-        nodo_key: ingesta.nodo_key,
-        estado: ingesta.estado,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.ingestas.delete({ where: { id: ingesta.id } }).catch(() => undefined);
-      console.error('[fuentes] sellar ingesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la ingesta' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: ingesta });
-  } catch (err) {
-    // Carrera de idempotencia (P2002 en hash o en fuente_key+source_id).
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
+    if (r.estado === 'duplicado') {
+      // Carrera con el findUnique de arriba (P2002 en hash o fuente_key+
+      // source_id): mismo 200 idempotente con la fila existente, nada
+      // escrito dos veces (la transacción se deshizo sola).
       const existente = await prisma.ingestas.findUnique({ where: { hash } });
       if (existente) {
         res.status(200).json({ success: true, data: existente, idempotente: true });
         return;
       }
+      res.status(409).json({ success: false, error: 'colisión de hash de idempotencia' });
+      return;
     }
+    const ingesta = r.fila;
+
+    res.status(201).json({ success: true, data: ingesta });
+  } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[fuentes] crear ingesta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear la ingesta' });
@@ -307,7 +298,7 @@ router.get('/ingestas', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' },
       take: 100,
     })) as IngestaRow[];
-    res.json({ success: true, data: ingestas, count: ingestas.length });
+    res.json({ success: true, data: ingestas.map(sinAutor), count: ingestas.length });
   } catch (err) {
     console.error('[fuentes] listar ingestas:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las ingestas' });
@@ -325,7 +316,7 @@ router.get('/ingestas/:id', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'ingesta no encontrada o no publicada' });
       return;
     }
-    res.json({ success: true, data: ingesta });
+    res.json({ success: true, data: sinAutor(ingesta) });
   } catch (err) {
     console.error('[fuentes] leer ingesta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener la ingesta' });
@@ -379,27 +370,37 @@ router.patch('/ingestas/:id/estado', requireJwt, requireRole('admin'), async (re
       return;
     }
 
-    const actualizada = await prisma.ingestas.update({
-      where: { id },
-      data: { estado: parsed.estado },
-    });
-
     const adminHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('ingesta.estado_cambiado', {
-        ingesta_id: id,
-        estado_anterior: existente.estado,
-        estado: parsed.estado,
-        motivo: parsed.motivo ?? null,
-        admin_hash: adminHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay transición acreditada.
-      await prisma.ingestas.update({ where: { id }, data: { estado: existente.estado } }).catch(() => undefined);
-      console.error('[fuentes] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
+    // WP-1.3: transición y sello 'ingesta.estado_cambiado' en la misma
+    // transacción (nucleo.registrar): sin sello no hay transición acreditada
+    // y sin transición no hay sello huérfano (R4/R15) — el revert a mano se
+    // retira. El payload del sello es NO-PII por construcción.
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.ingestas.update({
+          where: { id },
+          data: { estado: parsed.estado },
+        }),
+      sello: () => ({
+        tipo: 'ingesta.estado_cambiado',
+        payload: {
+          ingesta_id: id,
+          estado_anterior: existente.estado,
+          estado: parsed.estado,
+          motivo: parsed.motivo ?? null,
+          admin_hash: adminHash,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // La transición de estado no declara hash propio: un P2002 acá es un
+      // error de base, no un reintento idempotente (patrón activos del
+      // WP-1.2) — mismo 500 del catch externo, con la transacción deshecha.
+      console.error('[fuentes] cambiar estado: P2002 inesperado en la transición');
+      res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
       return;
     }
+    const actualizada = r.fila;
 
     res.json({ success: true, data: actualizada });
   } catch (err) {

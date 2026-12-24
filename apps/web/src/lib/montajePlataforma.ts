@@ -32,7 +32,7 @@ export const miles = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\
 /** Conteos LEÍDOS del catálogo web real (no copiados a mano). */
 const SUBNODOS_CON_PUNTO = SUBNODOS_NAV_CATALOG.filter((s) => s.lat != null && s.lng != null).length;
 const SUBNODOS_SIN_PUNTO = SUBNODOS_NAV_CATALOG.length - SUBNODOS_CON_PUNTO;
-const BARRIOS_GSN = SUBNODOS_NAV_CATALOG.filter((s) => s.tipoLabel.startsWith('Barrio GSN')).length;
+const BARRIOS_GSN = SUBNODOS_NAV_CATALOG.filter((s) => s.tipoLabel.startsWith('Barrio o asentamiento')).length;
 
 export type EstadoEpistemico =
   | 'verified'

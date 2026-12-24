@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
-import { xaddEventReference } from '@delocalsoy/redis';
 import {
   BboxStringSchema,
   FichaEstadoPublicoFiltroSchema,
@@ -12,6 +10,11 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+// WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
+// D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
+// fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
+import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { sinAutor } from '../lib/fila-publica.js';
 
 /**
  * Dominio fichas de valoración — NODO-CAU R4 (#149): testimonio comunitario
@@ -28,33 +31,10 @@ import { requireJwt, requireRole } from '../lib/auth.js';
  * del espacio ancla). 'descartada' nunca se publica.
  *
  * Pseudonimización (Ley 25.326, ADR-027) y anti-PII (ADR-020 cond. 1):
- * mismo criterio que activos. Sello en events_raw (R4/R15) con rollback —
- * nunca un estado persistido sin su evento.
+ * mismo criterio que activos. Sello en events_raw en la misma transacción
+ * (R4/R15) — nunca un estado persistido sin su evento.
  */
 const router: Router = Router();
-
-// Pseudónimo del autor: sha256(usuario_id) truncado — irreversible, sin PII.
-function seudonimo(usuarioId: string): string {
-  return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
-}
-
-// Sello idempotente en events_raw (fuente de verdad) + referencia al stream
-// (transporte ADR-032, fail-open). El payload es NO-PII por construcción.
-async function sellarEvento(type: string, payload: Record<string, unknown>): Promise<void> {
-  const occurredAt = new Date();
-  const hash = createHash('sha256')
-    .update(type + '|' + occurredAt.toISOString() + '|' + JSON.stringify(payload))
-    .digest('hex');
-  const event = await prisma.events_raw.create({
-    data: { type, payload: payload as object, hash, occurred_at: occurredAt },
-  });
-  await xaddEventReference('events:raw', {
-    event_id: event.id,
-    type: event.type,
-    hash: event.hash,
-    occurred_at: event.occurred_at.toISOString(),
-  });
-}
 
 // Estado público derivado (lectura anónima): la ficha corroborada se publica
 // como 'validado'; el resto vive como 'testimonio' honesto (ADR-036: el
@@ -130,9 +110,9 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   const autor = seudonimo(usuario.id);
   // Idempotencia (R4): mismo ciudadano + espacio + versión + respuestas =
   // una sola ficha. El hash único de fichas_valoracion es la compuerta.
-  const hash = createHash('sha256')
-    .update(usuario.id + '|' + parsed.feature_id + '|' + parsed.version + '|' + JSON.stringify(parsed.respuestas))
-    .digest('hex');
+  const hash = hashContenido(
+    usuario.id + '|' + parsed.feature_id + '|' + parsed.version + '|' + JSON.stringify(parsed.respuestas),
+  );
 
   try {
     const existente = await prisma.fichas_valoracion.findUnique({ where: { hash } });
@@ -141,49 +121,46 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
       return;
     }
 
-    const ficha = await prisma.fichas_valoracion.create({
-      data: {
-        nodo_key: parsed.nodo_key,
-        feature_id: parsed.feature_id,
-        version: parsed.version,
-        respuestas: parsed.respuestas as object,
-        estado: 'testimonio',
-        created_by_hash: autor,
-        hash,
-      },
-    });
-
     // Sello del sistema: 'ficha_valoracion.propuesta' sin PII — el payload
     // lleva ids y estados; el texto del ciudadano vive solo en la ficha.
-    try {
-      await sellarEvento('ficha_valoracion.propuesta', {
-        ficha_id: ficha.id,
-        nodo_key: ficha.nodo_key,
-        feature_id: ficha.feature_id,
-        version: ficha.version,
-        estado: ficha.estado,
-        created_by_hash: autor,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay escritura acreditada.
-      await prisma.fichas_valoracion.delete({ where: { id: ficha.id } }).catch(() => undefined);
-      console.error('[fichas-valoracion] sellar propuesta:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar la ficha' });
-      return;
-    }
-
-    res.status(201).json({ success: true, data: ficha });
-  } catch (err) {
-    // Carrera de idempotencia: otro request concurrente creó la misma ficha
-    // entre el findUnique y el create (P2002) — responder idempotente.
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'P2002') {
-      const existente = await prisma.fichas_valoracion.findUnique({ where: { hash } });
-      if (existente) {
-        res.status(200).json({ success: true, data: existente, idempotente: true });
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.fichas_valoracion.create({
+          data: {
+            nodo_key: parsed.nodo_key,
+            feature_id: parsed.feature_id,
+            version: parsed.version,
+            respuestas: parsed.respuestas as object,
+            estado: 'testimonio',
+            created_by_hash: autor,
+            hash,
+          },
+        }),
+      sello: (ficha) => ({
+        tipo: 'ficha_valoracion.propuesta',
+        payload: {
+          ficha_id: ficha.id,
+          nodo_key: ficha.nodo_key,
+          feature_id: ficha.feature_id,
+          version: ficha.version,
+          estado: ficha.estado,
+          created_by_hash: autor,
+        },
+      }),
+    });
+    if (r.estado === 'duplicado') {
+      // Carrera de idempotencia: otro request concurrente creó la misma ficha
+      // entre el findUnique y el create (P2002) — responder idempotente.
+      const ganadora = await prisma.fichas_valoracion.findUnique({ where: { hash } });
+      if (ganadora) {
+        res.status(200).json({ success: true, data: ganadora, idempotente: true });
         return;
       }
+      throw new Error('P2002 inesperado al crear la ficha');
     }
+
+    res.status(201).json({ success: true, data: r.fila });
+  } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[fichas-valoracion] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear la ficha' });
@@ -232,7 +209,7 @@ router.get('/', async (req: Request, res: Response) => {
 
       const rows = await prisma.$queryRaw`
         SELECT f.id, f.nodo_key, f.feature_id, f.version, f.respuestas, f.estado,
-               f.corroboracion, f.created_by_hash, f.created_at, f.updated_at,
+               f.corroboracion, f.created_at, f.updated_at,
                feat.titulo AS feature_titulo, feat.lat AS feature_lat,
                feat.lng AS feature_lng, feat.is_synthetic AS feature_is_synthetic,
                feat.fuente_label AS feature_fuente_label,
@@ -280,7 +257,7 @@ router.get('/', async (req: Request, res: Response) => {
     const data = fichas.map((f: any) => {
       const espacio = espacioPorId.get(f.feature_id);
       return {
-        ...f,
+        ...sinAutor(f),
         feature_titulo: espacio?.titulo ?? null,
         feature_lat: espacio?.lat ?? null,
         feature_lng: espacio?.lng ?? null,
@@ -338,31 +315,27 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     }
 
     const corroboracion = parsed.estado === 'corroborada' ? parsed.corroboracion : null;
-    const actualizada = await prisma.fichas_valoracion.update({
-      where: { id },
-      data: { estado: parsed.estado, corroboracion },
+    const r = await registrar({
+      escribir: (tx) =>
+        tx.fichas_valoracion.update({
+          where: { id },
+          data: { estado: parsed.estado, corroboracion },
+        }),
+      sello: () => ({
+        tipo: 'ficha_valoracion.estado_cambiado',
+        payload: {
+          ficha_id: id,
+          estado: parsed.estado,
+          corroboracion,
+          motivo: parsed.motivo ?? null,
+          moderador_hash: seudonimo((res.locals.usuario as { id: string }).id),
+        },
+      }),
     });
+    // Sin hash propio: un P2002 acá es un error de base, no un reintento.
+    if (r.estado === 'duplicado') throw new Error('P2002 inesperado al cambiar el estado');
 
-    const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      await sellarEvento('ficha_valoracion.estado_cambiado', {
-        ficha_id: id,
-        estado: parsed.estado,
-        corroboracion,
-        motivo: parsed.motivo ?? null,
-        moderador_hash: moderadorHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin sello no hay transición acreditada.
-      await prisma.fichas_valoracion
-        .update({ where: { id }, data: { estado: existente.estado, corroboracion: existente.corroboracion } })
-        .catch(() => undefined);
-      console.error('[fichas-valoracion] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
-      return;
-    }
-
-    res.json({ success: true, data: actualizada });
+    res.json({ success: true, data: r.fila });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[fichas-valoracion] cambiar estado:', err instanceof Error ? err.message : String(err));
