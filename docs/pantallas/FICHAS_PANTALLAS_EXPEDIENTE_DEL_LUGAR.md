@@ -458,6 +458,7 @@ Decimos qué hay y de dónde sale. No comparamos comercios ni lugares.
 - Cada cosa pública dice «A confirmar» hasta que haya una fuente que diga quién la mantiene.
 - Si el lugar no tiene a nadie propio, se muestra quién cuida el departamento, aparte y con su nombre.
 - Lleva a las organizaciones del lugar.
+- Lleva a «Cómo recibe este lugar».
 
 **Aceptación:**
 
@@ -489,6 +490,7 @@ Cada decisión lleva un motivo que puede leer cualquiera.
 Organizaciones
 Uniones vecinales, clubes, cooperativas y escuelas de acá.
 [ Ver las organizaciones ] → Organizaciones
+[ Cómo recibe este lugar ] → Cómo recibe este lugar
 Quién mantiene cada cosa
 Acequias y desagües | A confirmar
 Árboles de la vereda | A confirmar
@@ -942,6 +944,7 @@ No hay sellos con estos filtros.
 - Una fila aparece recién cuando su pantalla está programada.
 - «Buscar», «Ayuda» y «Privacidad y condiciones» están en «Encontrar y entender».
 - Suma «Organizaciones», «Mi organización» y «Trabajo y estudio».
+- «Lo social en tu lugar» va antes de «Cuidados».
 
 **Aceptación:**
 
@@ -976,6 +979,7 @@ Economía
 [ Mi comercio ] → Mi comercio
 [ Comprar entre varios ] → Comprar entre varios
 [ Pedidos de instituciones ] → Pedidos de instituciones
+[ Lo social en tu lugar ] → Lo social en tu lugar
 [ Cuidados ] → Cuidados
 [ Dónde quedarse ] → Dónde quedarse
 [ Ferias ] → Ferias
