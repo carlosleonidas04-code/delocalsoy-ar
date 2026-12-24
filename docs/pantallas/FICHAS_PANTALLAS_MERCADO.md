@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 3d5bb081d1d972da6ebe5a0b26a2300638f3a380)# Fichas de las pantallas del mercado
+# Fichas de las pantallas del mercado
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
