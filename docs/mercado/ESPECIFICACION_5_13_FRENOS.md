@@ -153,7 +153,7 @@ Todas las escrituras usan `registrar()`, piden sesión salvo donde se dice y tie
 | `POST /api/avisos-de-contenido` | Cualquiera, con o sin cuenta | 5 por día y por cuenta, 3 por día y por IP sin cuenta. Repetir el mismo no suma |
 | `GET /api/gestion/avisos-de-contenido` y `POST /:id/decision` | Moderación | Agrupados por objeto. Sin quién avisó |
 | `POST /api/me/segundas-revisiones` y `DELETE /:id` | A quien le toca la decisión | Una por decisión, hasta 30 días después. Retirarla la gasta |
-| `POST /api/gestion/segundas-revisiones/:id/decision` | Moderación | 403 si es la cuenta que decidió primero |
+| `POST /api/gestion/segundas-revisiones/:id/decision` | Moderación | 403 si es la cuenta que decidió primero y hay otra persona con permiso de moderación; si es la única, la contesta |
 | `GET`, `POST` y `DELETE /api/me/bloqueos` | Quien compra | |
 | `GET`, `POST` y `DELETE /api/comercios/:id/bloqueos` | El titular | Se pide con el número de pedido. La respuesta nunca trae la cuenta |
 
@@ -210,7 +210,7 @@ Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada
 | 7 | Mandar 50 avisos contra un comercio desde 10 cuentas, todos por «muestra datos de una persona» | El comercio sigue a la vista y se ocultan 2 ofertas como mucho. En la lista entra una fila por oferta |
 | 8 | Ocultar otra vez, con un aviso igual, una oferta que ya se miró | Sigue a la vista |
 | 9 | Averiguar quién avisó o quién bloqueó, con sesión de comercio y con sesión de moderación | No sale en ninguna respuesta |
-| 10 | Hacer la segunda revisión con la cuenta que tomó la primera decisión | 403 |
+| 10 | Hacer la segunda revisión con la cuenta que tomó la primera decisión | Con otra persona con permiso de moderación: 403. Si es la única, la contesta |
 | 11 | Mandar un pedido con una pantalla abierta antes del freno del lugar | Se rechaza y la lista queda guardada |
 | 12 | Poner o sacar el freno de un lugar sin código, con uno usado o con rol de moderación | 401 o 403 |
 | 13 | Estando bloqueado, comparar la respuesta con la de un comercio en pausa | Son iguales |
@@ -229,6 +229,6 @@ Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Lo
 5. **Los números para empezar:** precio entre el 60 % y el 250 % del precio del medio, 5 avisos por día y 3 publicaciones ocultas por cuenta.
 6. **Las palabras de la lista** (§4). Las diez categorías ya están firmadas.
 
-**Hacen falta dos personas con permiso de moderación antes de abrir.** Una segunda revisión no la puede hacer quien decidió primero. Con una sola persona, nadie la puede contestar.
+**Antes de abrir alcanza con una persona con permiso de moderación** (decisión de la DH, 24-dic-2026). Si hay más de una, la segunda revisión no la puede hacer quien decidió primero; si hay una sola, la contesta la misma persona.
 
 Para el abogado, sin frenar este paquete: en cuánto tiempo hay que sacar algo después de un aviso, y si «Todavía no pagues» le puede traer un reclamo del comercio a la plataforma.
