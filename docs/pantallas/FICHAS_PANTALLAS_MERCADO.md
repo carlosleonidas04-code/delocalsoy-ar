@@ -2202,6 +2202,7 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 - Lo que espera una respuesta de la persona va primero. El resto va por fecha, la más cercana arriba.
 - Cada renglón abre la pantalla de ese pedido.
 - Un encargo aceptado y sin pagar dice cuánto falta pagar y va entre lo que espera a la persona.
+- El presupuesto de un cuidado pago aparece entre los que esperan algo, y lleva a «El presupuesto que te mandaron».
 
 **Aceptación:**
 
@@ -2219,6 +2220,7 @@ Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
 [ Terminados ]
 Esperan algo tuyo
 [ Presupuesto · Poner dos enchufes · Electricista de ejemplo · Te toca contestar · Te pasó un precio. Vale hasta el 30 dic. ] → Mi encargo
+[ Presupuesto de cuidado · Compañía en casa · Cuidados de ejemplo · Te toca contestar · Te pasó $ 5.400 la hora. Vale hasta el 31 dic. ] → El presupuesto que te mandaron
 [ Encargo · 2 × Pan casero, 1 × Semitas · Panadería de ejemplo · Te toca pagar · Te lo aceptaron. Falta que pagues $ 7.100. ] → Mi encargo
 [ Precio por cantidad · 50 kilos de harina · Para tu comercio · Te toca elegir · Dos te pasaron su precio. ] → Precios que me pasaron
 En marcha

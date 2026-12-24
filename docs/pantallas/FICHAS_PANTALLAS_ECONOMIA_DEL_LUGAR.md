@@ -761,6 +761,7 @@ Falta confirmar
 - Después de marcar quién vino, lo confirma un referente del lugar.
 - «No vino» no se muestra a nadie ni le resta nada.
 - Al cerrarla se le avisa a quien estaba esperando.
+- Lleva a «Acuerdo de gastos».
 
 **Aceptación:**
 
@@ -797,6 +798,7 @@ Se anotó el 13 dic
 No ves nombres. El sábado cada persona dice su número.
 La convocatoria
 [ Cerrarla ]
+[ Acuerdo de gastos ] → Acuerdo de gastos
 [ Verla como la ven ] → Una convocatoria
 Es voluntario: no reemplaza un trabajo que se paga.
 

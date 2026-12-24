@@ -2,7 +2,7 @@
 
 Estado: pantallas aprobadas por la DH el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Es el paquete 5.6: se prende después de la apertura de agosto de 2027 y no cambia esa fecha.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 12 pantallas. Parten de ADR-041 a ADR-081 y de lo que ya hace el servidor. El módulo cumple un rol social y ayuda a que la gente viva de lo que sabe: así lo pidió la DH el 24-dic-2026. Las pantallas de cuidados y horas están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; el camino, lo que sabe hacer el lugar y el trabajo entre varios, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`; proponer y ratificar referentes, en `FICHAS_PANTALLAS_ROLES.md`.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 15 pantallas. Parten de ADR-041 a ADR-081 y de lo que ya hace el servidor. El módulo cumple un rol social y ayuda a que la gente viva de lo que sabe: así lo pidió la DH el 24-dic-2026. Las pantallas de cuidados y horas están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; el camino, lo que sabe hacer el lugar y el trabajo entre varios, en `FICHAS_PANTALLAS_TRABAJO_Y_ESTUDIO.md`; proponer y ratificar referentes, en `FICHAS_PANTALLAS_ROLES.md`.
 
 ## 1. Reglas
 
@@ -878,6 +878,7 @@ Cuando conteste lo ves en «Mis pedidos». Antes de empezar, arreglen por escrit
 - Pide cuánto se cobra la hora, dónde, qué días y horarios, y qué se hace.
 - Se puede sumar lo que uno ya cuidó con horas: el total, desde cuándo y con cuántas organizaciones.
 - Al publicar muestra cómo se ve.
+- Al publicar lleva a «Pedidos de presupuesto».
 
 **Aceptación:**
 
@@ -940,6 +941,7 @@ Así se ve
 Cobra | $ 5.000 la hora
 Cómo trabaja | con monotributo
 Lo que ya cuidó | 640 horas, desde 2025
+[ Pedidos de presupuesto ] → Pedidos de presupuesto
 [ Ver mi antecedente ] → Lo que ya cuidé
 [ Ponerme en regla ] → Ponerme en regla
 [ Cambiar algo ]
@@ -1011,6 +1013,7 @@ Mostrar tus horas no las gasta ni las cambia por plata. Siguen siendo tuyas para
 - Se pide eligiendo qué se gastó (boleto, materiales o comida del día), cuánto, y marcando que se tiene el comprobante.
 - Lo pedido queda en una lista con su estado.
 - La organización ve lo que hay para revisar y marca «Devuelto» o «No corresponde», con un motivo.
+- La organización tiene «Cambiar el acuerdo».
 
 **Aceptación:**
 
@@ -1062,6 +1065,7 @@ Para revisar
 [ Para revisar · Boleto de colectivo · $ 1.800 · Ida y vuelta a la plaza. ]
 [ Para revisar · Guantes y bolsas · $ 6.500 · Para la limpieza del sábado. ]
 Lo que está fuera del acuerdo no se devuelve como gasto. Si es un trabajo, se paga como trabajo.
+[ Cambiar el acuerdo ] → Acuerdo de gastos
 
 (al abrir un pedido)
 Boleto de colectivo
@@ -1087,6 +1091,224 @@ Lo lee quien lo pidió. Mínimo 10 letras.
 No hay nada para revisar.
 ```
 
+### Pedidos de presupuesto
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-presupuestos)
+
+**Para qué:** que quien cobra por cuidar reciba los pedidos y conteste con su precio.
+
+**Cómo se comporta:**
+
+- Lista los pedidos que le llegaron, con qué necesitan, dónde y cuántas horas por semana. Los que esperan respuesta dicen «Te toca contestar».
+- Al abrir uno se ve lo que escribió quien pide, sin su nombre.
+- Se contesta con el precio de la hora, los días y horarios que puede y algo más que tenga que saber.
+- «No puedo tomarlo» avisa sin pedir el motivo.
+- Al mandarlo dice cuánto vale y lleva a «Ponerme en regla».
+
+**Aceptación:**
+
+- No deja mandar un precio menor que el mínimo legal del mes.
+- **Regla propuesta por el diseño:** el presupuesto vale 7 días.
+- Si lo aceptan, quien pidió ve el teléfono de quien cuida. El de quien pide no se muestra.
+- No contestar no baja a nadie en la lista.
+- El texto tiene 10 letras o más y no admite teléfonos ni correos.
+
+**Textos, en orden:**
+
+```text
+[ Cobrar por cuidar ] → Cobrar por cuidar
+Pedidos de presupuesto
+Te los mandan quienes buscan cuidado en Capital.
+[ Te toca contestar · Compañía en casa · Centro · De 8 a 24 horas por semana ]
+[ Te toca contestar · Salidas y trámites · Trinidad · Hasta 8 horas por semana ]
+[ Le mandaste tu precio · Compañía en casa · Centro · Más de 24 horas por semana ]
+Antes de contestar
+- Tu precio no puede ser menos que el mínimo legal: $ 4.522 la hora.
+- Si te aceptan, ven tu teléfono y te llaman. El de quien pide no se muestra.
+- No contestar no te baja en la lista.
+
+(si falta algo o hay un error, uno por vez)
+Poné cuánto cobrás la hora.
+Es menos que el mínimo legal: $ 4.522 la hora. Poné ese valor o más.
+Contá qué días y horarios podés.
+Contalo en al menos 10 letras.
+
+(al abrir un pedido)
+Compañía en casa
+Pedido de alguien de Centro
+Lo que necesita
+Para | Compañía en casa
+Dónde y cuánto | Centro · De 8 a 24 horas por semana
+Para mi mamá, que vive sola. Tardes de lunes a viernes.
+Tu presupuesto
+¿Cuánto cobrás la hora?
+(campo)
+Sin puntos. El mínimo de diciembre es $ 4.522.
+¿Qué días y horarios podés?
+(campo)
+Ej.: lunes, miércoles y viernes, de 9 a 13.
+¿Algo que tenga que saber?
+Sin teléfonos ni correos. Mínimo 10 letras.
+(campo)
+[ Mandar el presupuesto ]
+[ No puedo tomarlo ]
+[ Volver ]
+
+(al tocar «No puedo tomarlo»)
+Capital
+✓ Le avisamos que no podés.
+No hace falta explicar por qué.
+[ Volver ]
+
+(otro pedido)
+Salidas y trámites
+Pedido de alguien de Trinidad
+Lo que necesita
+Para | Salidas y trámites
+Dónde y cuánto | Trinidad · Hasta 8 horas por semana
+Ir al banco y al médico una vez por semana.
+Tu presupuesto
+¿Cuánto cobrás la hora?
+(campo)
+Sin puntos. El mínimo de diciembre es $ 4.522.
+¿Qué días y horarios podés?
+(campo)
+Ej.: lunes, miércoles y viernes, de 9 a 13.
+¿Algo que tenga que saber?
+Sin teléfonos ni correos. Mínimo 10 letras.
+(campo)
+[ Mandar el presupuesto ]
+[ No puedo tomarlo ]
+[ Volver ]
+
+(al mandarlo)
+Capital
+✓ Presupuesto mandado.
+Vale 7 días. Si lo acepta, ve tu teléfono y te llama. Antes de empezar, arreglen por escrito las horas, el precio y quién registra.
+[ Ponerme en regla ] → Ponerme en regla
+[ Volver ]
+```
+
+### El presupuesto que te mandaron
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-presupuesto)
+
+**Para qué:** ver el presupuesto de cuidado que te mandaron y decidir.
+
+**Cómo se comporta:**
+
+- Se llega desde «Mis pedidos».
+- Muestra el precio de la hora, las horas, cuánto da por semana, cuándo y hasta qué día vale, y lo que escribió quien cuida.
+- Antes de aceptar dice qué pasa: se ve el teléfono, quién registra y factura, y que la plataforma no cobra.
+- Al aceptar muestra el teléfono y lo que hay que arreglar antes de empezar.
+- «No, gracias» avisa sin decir el motivo y lleva a buscar a otra persona.
+
+**Aceptación:**
+
+- El teléfono aparece recién al aceptar.
+- Muestra que el precio está por encima del mínimo legal.
+- Se le paga directo a quien cuida o a su cooperativa.
+- Pasada la fecha, el presupuesto ya no se puede aceptar.
+
+**Textos, en orden:**
+
+```text
+[ Mis pedidos ] → Mis pedidos
+Presupuesto de cuidado
+Cuidados de ejemplo · Compañía en casa
+Lo que te pasó
+Cobra | $ 5.400 la hora
+Horas | 12 por semana
+Por semana | $ 64.800
+Cuándo | Lunes, miércoles y viernes, de 9 a 13
+Vale hasta | el 31 dic
+Tenemos dos personas que pueden ir. Una de ellas hizo el curso de cuidados.
+Si aceptás
+- Ves su teléfono y la llamás. El tuyo no se muestra.
+- La cooperativa factura y la registra. Le pagás directo a ella.
+- La plataforma no cobra nada.
+Está por encima del mínimo legal: $ 4.522 la hora.
+[ Aceptar ]
+[ No, gracias ]
+
+(al aceptar)
+Cuidados de ejemplo
+✓ Aceptaste.
+Ya le avisamos a Cuidados de ejemplo.
+Su teléfono
+264 000-0000
+Es de ejemplo.
+Antes de empezar
+- Arreglen por escrito las horas, el precio y lo que hace.
+- No da medicación ni hace curaciones.
+- Si algo sale mal, lo contás en «Mis pedidos».
+[ Volver a mis pedidos ] → Mis pedidos
+
+(al tocar «No, gracias»)
+Cuidados de ejemplo
+✓ Le avisamos que no.
+No se le dice por qué.
+[ Buscar a otra persona ] → Contratar a alguien que cuide
+[ Volver a mis pedidos ] → Mis pedidos
+```
+
+### Acuerdo de gastos
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-soc-acuerdogastos)
+
+**Para qué:** que la organización diga antes qué gastos devuelve y hasta cuánto.
+
+**Cómo se comporta:**
+
+- Se llega desde la convocatoria y desde los gastos para revisar.
+- Muestra el acuerdo que vale hoy: qué cubre, hasta cuánto por persona y su versión.
+- Para cambiarlo se marcan los gastos que cubre (boleto, materiales, comida del día) y el tope por persona.
+- Al guardar dice qué versión quedó y quién la ve.
+
+**Aceptación:**
+
+- Sin acuerdo escrito no se devuelve nada (ley 25.855, art. 6).
+- Hay que marcar al menos un gasto y poner el tope.
+- **Regla propuesta por el diseño:** el cambio vale para lo que se gaste desde ese día. Lo pedido antes sigue con su versión.
+- Cada versión queda guardada, con su fecha, y la ven quienes se anotaron.
+- No es un pago. Si es un trabajo, se paga como trabajo.
+
+**Textos, en orden:**
+
+```text
+[ La convocatoria ] → Mi convocatoria
+Acuerdo de gastos
+Plantar árboles en la plaza
+Qué es
+- Decís antes qué gastos le devolvés a quien participa.
+- Sin acuerdo escrito no se devuelve nada.
+- No es un pago ni un sueldo. Lo dice la ley 25.855.
+El que vale hoy
+Cubre | boleto y materiales
+Hasta | $ 10.000 por persona
+Versión | 1, del 2 dic
+Cambiarlo
+[ ] Boleto o viaje
+[ ] Materiales
+[ ] Comida del día
+¿Hasta cuánto por persona?
+(campo)
+Sin puntos. Para toda la actividad.
+El cambio vale para lo que se gaste desde hoy. Lo pedido antes sigue con su versión.
+[ Guardar el acuerdo ]
+[ Ver gastos para revisar ] → Gastos cubiertos
+
+(si falta algo o hay un error, uno por vez)
+Marcá al menos un gasto.
+Poné hasta cuánto.
+
+(al guardarlo)
+Plantar árboles en la plaza
+✓ Guardado.
+Es la versión 2. Lo ven quienes se anotaron y quienes miran la convocatoria.
+[ Volver ]
+```
+
 ## 3. Qué falta antes de programarlas
 
 - **Quién vive en cada hogar.** Hoy el servidor guarda el hogar, sin sus personas. Una pasada pide el hogar de origen y el de destino sin comprobar que quien la hace viva ahí. Faltan la invitación, aceptarla y salir.
@@ -1098,8 +1320,8 @@ No hay nada para revisar.
 - **Las propuestas de la revisión anual.** Hoy cualquier cuenta abre la revisión de un lugar y la cierra quien la abrió. Falta que cada persona sume su propuesta, y que la ratifique la Dirección Humana.
 - El registro de qué está activo en cada lugar. Hoy existe solo para el asistente (`/api/asistente/capacidades`). Tiene que salir de «Funciones por lugar» de `FICHAS_PANTALLAS_CUENTA_Y_GESTION.md`.
 - La agenda de cada seis meses para volver a mirar una función.
-- **El cuidado pago.** Hoy no existe: falta publicar quién cobra por cuidar, pedir un presupuesto y contestarlo. El mínimo legal se carga a mano cada vez que cambia la escala de casas particulares; sin él cargado, no se publica nada.
+- **El cuidado pago.** Hoy no existe: falta publicar quién cobra por cuidar, pedir un presupuesto, contestarlo, aceptarlo y su vencimiento. El mínimo legal se carga a mano cada vez que cambia la escala de casas particulares; sin él cargado, no se publica nada.
 - Lo que ya cuidó una persona se arma con los apoyos que tienen la revisión del mes de los dos lados. Hoy se suman todas las horas.
-- **Los gastos cubiertos.** Falta guardar el acuerdo de la convocatoria (qué cubre, hasta cuánto, su versión), el pedido y la respuesta de la organización.
+- **Los gastos cubiertos.** Falta guardar el acuerdo de la convocatoria con sus versiones (qué cubre, hasta cuánto, desde cuándo), el pedido con la versión que le toca y la respuesta de la organización.
 - Al abogado: si lo que dicen estas pantallas sobre registrar en ARCA y sobre el voluntariado alcanza, y desde qué monto un gasto devuelto deja de serlo.
 - Que una organización, una comisión y algunas familias prueben estas pantallas antes de abrirlas.
