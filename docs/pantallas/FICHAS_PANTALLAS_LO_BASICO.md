@@ -96,7 +96,8 @@ La ves la primera vez. Después está en «Ayuda».
 
 **Cómo se comporta:**
 
-- Los avisos se ven solo dentro de la plataforma. No se mandan correos, mensajes ni avisos al teléfono.
+- Los avisos se ven solo dentro de la plataforma. No llegan por correo ni al teléfono. Por correo se escribe solo para recuperar la cuenta o si hay un problema de seguridad con los datos (como en «Elegir una contraseña nueva» y en «Incidentes con datos»).
+- Cuando algo tuyo no se publica, el aviso dice el motivo y lleva a «Pedir otra revisión».
 - Los que piden una respuesta dicen «Te toca contestar» y llevan a la pantalla donde se contesta.
 - Lo más nuevo va primero. Se borran a los 90 días.
 - Abrir un aviso lo marca como visto.
@@ -139,9 +140,13 @@ Decisiones · 18 dic
 Hay asamblea en tu barrio
 Qué arreglar primero · sábado 16 ene
 [ Ver ] → La asamblea
+Tus reportes · 18 dic
+Tu reporte no se publicó
+Basura · Si no estás de acuerdo, podés pedir otra revisión.
+[ Ver ] → Pedir otra revisión
 [ Marcar todos como vistos ]
 [ Elegir qué avisos veo ] → Qué avisos veo
-No mandamos correos, mensajes ni avisos al teléfono. Los avisos se borran a los 90 días.
+Los avisos no llegan por correo ni al teléfono. Por correo te escribimos solo para recuperar tu cuenta o si hay un problema de seguridad con tus datos. Los avisos se borran a los 90 días.
 
 (al tocar «Marcar todos como vistos»)
 No hay avisos nuevos
@@ -163,7 +168,7 @@ No hay avisos nuevos
 No hay avisos de esto.
 Cuando algo tuyo cambie, va a aparecer acá.
 [ Elegir qué avisos veo ] → Qué avisos veo
-No mandamos correos, mensajes ni avisos al teléfono. Los avisos se borran a los 90 días.
+Los avisos no llegan por correo ni al teléfono. Por correo te escribimos solo para recuperar tu cuenta o si hay un problema de seguridad con tus datos. Los avisos se borran a los 90 días.
 ```
 
 ### Qué avisos veo

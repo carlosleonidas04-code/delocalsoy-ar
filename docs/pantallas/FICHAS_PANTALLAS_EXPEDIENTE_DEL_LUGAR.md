@@ -945,6 +945,7 @@ No hay sellos con estos filtros.
 - «Buscar», «Ayuda» y «Privacidad y condiciones» están en «Encontrar y entender».
 - Suma «Organizaciones», «Mi organización» y «Trabajo y estudio».
 - «Lo social en tu lugar» va antes de «Cuidados».
+- «Repartir para un comercio» va después de «Mi comercio»: ahí pone su código quien reparte.
 
 **Aceptación:**
 
@@ -977,6 +978,7 @@ Economía
 [ Mi lista ] → Mi lista
 [ Mis pedidos ] → Mis pedidos
 [ Mi comercio ] → Mi comercio
+[ Repartir para un comercio ] → Quien reparte · entrar
 [ Comprar entre varios ] → Comprar entre varios
 [ Pedidos de instituciones ] → Pedidos de instituciones
 [ Lo social en tu lugar ] → Lo social en tu lugar

@@ -264,6 +264,7 @@ Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
 [ Precios que me piden · De otros comercios ] → Precios que me piden
 [ Mis propuestas a instituciones · 1 elegida ] → Mis propuestas
 [ Quiénes se anotaron · Si das clases ] → Quiénes se anotaron
+[ Turnos y horarios · Si atendés con turno ] → Turnos y horarios
 [ Lo que alquilo · Reservas y devoluciones ] → Lo que alquilo
 [ Segundo paso para entrar · Obligatorio para vender ] → Activar el segundo paso
 [ Cerrar o pasar el comercio · Unos días, del todo o a otra persona ] → Cerrar o pasar el comercio

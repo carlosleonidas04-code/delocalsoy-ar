@@ -119,7 +119,7 @@ Orden
 [ Precio ]
 Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
 [ Mi lista · 3 ] → Mi lista
-[ Mis pedidos · 11 ] → Mis pedidos
+[ Mis pedidos · 14 ] → Mis pedidos
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 ¿O buscás otra cosa?
 [ Los 11 rubros ] → Los rubros
@@ -1490,7 +1490,7 @@ Puede hacerlo una cooperativa, un centro vecinal o una escuela.
 
 - Se paga al retirar. La plataforma no junta la plata.
 - La cantidad de gente se muestra desde 5.
-- Las horas de ayuda se anotan aparte. No se convierten en plata ni bajan el precio.
+- Se paga todo con plata. Dar una mano, como armar los bolsones, es opcional y va aparte: no cambia el precio, porque las horas no se cambian por plata (ADR-067).
 - El pedido se puede cambiar hasta el cierre.
 - Pasa por abierta, cerrada, para retirar y terminada, o se cancela con motivo.
 - Quien no puede ir avisa, y otra persona lo retira con el número.
@@ -1499,6 +1499,7 @@ Puede hacerlo una cooperativa, un centro vecinal o una escuela.
 
 - La organización ve el alias y el pedido. No ve el nombre ni el correo.
 - Después del cierre no se puede cambiar el pedido ni salir.
+- Lo que se paga no depende de dar una mano: el servidor no descuenta horas de ningún precio.
 
 **Textos, en orden:**
 
@@ -1529,9 +1530,8 @@ $ 3.500 el frasco
 0
 [ Uno más ]
 Suma | $ 6.000
-¿Cómo lo pagás?
-( ) Todo con plata (viene elegida)
-( ) Una parte con horas de ayuda
+¿Querés dar una mano? Es opcional.
+[ ] Puedo ayudar a armar los bolsones
 [ Anotarme ]
 Hace falta una cuenta. La organización ve tu alias, no tu nombre.
 Cuántos se sumaron
@@ -1542,7 +1542,7 @@ La organización puede cancelarla y tiene que decir por qué. Como no se paga an
 [ Qué es el sello de economía social ] → Sello de economía social
 
 (si falta algo o hay un error, uno por vez)
-Decí cuántas horas ponés.
+Decí cuántas horas podés.
 Elegí al menos una cosa.
 
 (al anotarse)
@@ -1556,10 +1556,11 @@ Lo podés cambiar hasta el jueves 17. Después se cierra y se compra.
 2
 Suma | $ 12.000
 
-(al elegir «Una parte con horas de ayuda»)
-¿Cuántas horas ponés?
+(al marcar «Puedo ayudar a armar los bolsones»)
+[x] Puedo ayudar a armar los bolsones
+¿Cuántas horas podés?
 (lista: Elegí / 1 hora / 2 horas / … / 24 horas)
-Por ejemplo, ayudar a armar los bolsones. Las horas van aparte: no se convierten en plata ni bajan el precio solas; lo acordás con la organización.
+Es aparte del pago: no cambia lo que pagás. El día lo arreglás con la organización.
 
 (con la compra cerrada)
 [ Comprar entre varios ] → Comprar entre varios
@@ -1638,8 +1639,13 @@ Si no se llega
 La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
 [ Qué es el sello de economía social ] → Sello de economía social
 
-(al elegir las horas)
-Suma | $ 6.000 y 2 horas
+(al anotarse dando una mano)
+✓ Estás en la compra
+1 × Bolsón de verdura · $ 6.000
+Además das una mano: 2 horas, armando los bolsones.
+Lo podés cambiar hasta el jueves 17. Después se cierra y se compra.
+[ Cambiar mi pedido ]
+[ Salir de la compra ]
 ```
 
 ### Organizar una compra
@@ -2060,7 +2066,7 @@ No te alcanzan: tenés 6.
 **Textos, en orden:**
 
 ```text
-[ Mercado ] → Mercado
+[ Cómo funciona ] → Cómo funciona el mercado
 El sello de economía social
 Dice que una organización trabaja con estos cuatro principios. No la hace mejor que otra, ni la muestra primero.
 Los cuatro principios
@@ -2203,6 +2209,8 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 - Cada renglón abre la pantalla de ese pedido.
 - Un encargo aceptado y sin pagar dice cuánto falta pagar y va entre lo que espera a la persona.
 - El presupuesto de un cuidado pago aparece entre los que esperan algo, y lleva a «El presupuesto que te mandaron».
+- Un encargo con envío dice «En camino» mientras viaja y lleva a «Quien compra · en camino».
+- Un problema contado sigue en «En marcha» hasta que se cierra, y lleva a «Tuve un problema».
 
 **Aceptación:**
 
@@ -2224,10 +2232,12 @@ Esperan algo tuyo
 [ Encargo · 2 × Pan casero, 1 × Semitas · Panadería de ejemplo · Te toca pagar · Te lo aceptaron. Falta que pagues $ 7.100. ] → Mi encargo
 [ Precio por cantidad · 50 kilos de harina · Para tu comercio · Te toca elegir · Dos te pasaron su precio. ] → Precios que me pasaron
 En marcha
+[ Encargo con envío · Pedido 114 · Panadería de ejemplo · En camino · Salió del local. Llega entre las 18 y las 21. ] → Quien compra · en camino
 [ Dar y reusar · Cuna de madera · De alguien del lugar · Entrega arreglada · Viernes 18 dic, a las 18, en la plaza. ] → Una entrega
 [ Turno · Corte de pelo · Peluquería de ejemplo · Confirmado · Jueves 17 dic, a las 10:30. ] → Pedir un turno
 [ Compra entre varios · Verdura de la semana · Cooperativa de ejemplo · Anotado · Se retira el sábado 19 dic. ] → Una compra entre varios
 [ Feria · Un puesto de comida · Unión vecinal de ejemplo · Falta que te acepten · Sábado 19 dic, desde las 17. ] → Una feria
+[ Problema · Un problema con el encargo 118 · Panadería de ejemplo · Esperando respuesta · Contesta hasta el 22 dic. ] → Tuve un problema
 [ Clase · Clase de guitarra · Taller de música de ejemplo · Te aceptaron · Martes 5 ene, a las 18. ] → Una clase
 [ Alquiler · Salón para reuniones · Centro vecinal de ejemplo · Falta que acepten · Sábado 26 dic, de 16 a 19. ] → Alquilar algo
 [ Alojamiento · Cabaña en Rodeo · Cabañas de ejemplo · Aceptada · Del 8 al 11 ene. Ya podés llamar. ] → Mi estadía

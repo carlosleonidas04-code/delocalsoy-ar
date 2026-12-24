@@ -331,6 +331,7 @@ Aparece como «En pausa».
 - Antes de aceptar un pedido, la pantalla avisa que la otra parte va a ver el teléfono.
 - Se suma con un apoyo aceptado y revisado, o cuando otra persona pasa horas suyas. Por ahora ninguna otra actividad crea horas nuevas.
 - Lleva al fondo del barrio, y cada pedido contestado abre cómo sigue.
+- Lleva a «El apoyo que doy», para anotar las horas de un apoyo en marcha.
 - Lleva a «Mi hogar», para compartir horas en la misma casa.
 - Lleva a «Lo que ya cuidé», para mostrar las horas al cobrar por cuidar.
 
@@ -352,6 +353,7 @@ horas para usar
 Solo lo ves vos. Se pueden juntar hasta 200.
 [ Usar mis horas ] → Cambiar por horas
 [ Ofrecer lo que sé hacer ] → Lo que sé hacer
+[ El apoyo que doy ] → El apoyo que doy
 [ Dar horas al fondo del barrio ] → Fondo de horas
 [ Lo que ya cuidé ] → Lo que ya cuidé
 [ Compartir horas en mi hogar ] → Mi hogar

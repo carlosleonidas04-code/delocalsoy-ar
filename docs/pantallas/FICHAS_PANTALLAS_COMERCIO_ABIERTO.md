@@ -557,6 +557,7 @@ Tu lista queda guardada.
 - Si no encuentran la casa, se contesta con un toque o se llama al comercio.
 - Si nadie recibió, se elige: que lo traigan de nuevo, pasar a buscarlo o cancelar.
 - Si pasó la hora, lleva a «Pedido atrasado».
+- Se llega desde «Mis pedidos», donde el pedido dice «En camino», y se vuelve ahí.
 - Dar el código dice que llegó, no que está bien. «Tuve un problema» sigue abierto.
 
 **Aceptación:**
@@ -573,7 +574,7 @@ Tu lista queda guardada.
 **Textos, en orden:**
 
 ```text
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 Salió del local. Llega entre las 18 y las 21.
@@ -603,7 +604,7 @@ Elegí qué preferís.
 Lo estás escuchando: cuatro, ocho, dos, siete.
 
 (al recibirlo)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 ✓ Entregado.
@@ -638,7 +639,7 @@ No encuentran la casa
 Se abre la llamada en tu teléfono.
 
 (si nadie recibió)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 No pudieron entregarlo
@@ -651,7 +652,7 @@ Pasaron a las 19:10 y esperaron 10 minutos.
 [ No fue así: contar un problema ] → Tuve un problema
 
 (al pedir que lo traigan de nuevo)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 ✓ Le pedimos que lo traiga de nuevo.
