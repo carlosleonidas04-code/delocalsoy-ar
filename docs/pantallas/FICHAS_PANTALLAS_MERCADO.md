@@ -1,4 +1,4 @@
-# Fichas de las pantallas del mercado
+successfully downloaded text file (SHA: 3d5bb081d1d972da6ebe5a0b26a2300638f3a380)# Fichas de las pantallas del mercado
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
@@ -8,10 +8,10 @@ Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiV
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
 
-- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2 y 9. Esta versión pone al día las fichas anteriores con esas reglas.
+- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2, 9 y 10. Cómo se recibe, los avisos y la entrega están en `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md`. Esta versión pone al día las fichas anteriores con esas reglas.
 - La plataforma no vende, no recibe plata ajena, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
 - **Se paga directo al comercio, con el pedido aceptado** (D-MA-3): alias, QR, enlace de pago o efectivo. Siempre se ve a nombre de quién está la cuenta. El pedido avanza cuando el comercio dice que la plata entró. No se suben capturas.
-- **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda completo y se muestra a quien compró, tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche: mayor seguridad para quien compra).
+- **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda completo y se muestra antes de confirmar la compra, y sigue a la vista de quien compró tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche, adelantado por la D-MA-15: antes de confirmar, no después de aceptado).
 - **Promociones** (D-MA-2 y D-MA-4). Las pone el comercio, con su nombre, fecha de fin y el precio que la oferta tuvo de verdad. No hay sorteos atados a una compra.
 - No hay estrellas, puntajes, comentarios, «más vendidos» ni avisos pagos.
 - **Decisión de la DH del 23-dic-2026: se valora «con hechos, sin estrellas».** Al terminar un pedido se contesta si se dio lo pedido, a ese precio y ese día. Se muestra la suma, por ejemplo «11 de 12», desde 5 respuestas y de los últimos 12 meses. Ajusta `../mv/MV-CONFIANZA-AUTORREGULACION.md` §3, que no admite contadores: este se admite porque cuenta respuestas a preguntas cerradas de pedidos que se hicieron, no opiniones. Sigue en pie «v1 sin estrellas» (#243).
@@ -668,10 +668,11 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 
 **Cómo se comporta:**
 
+- Arriba dice si está abierto y si toma pedidos. Son dos cosas distintas, y la frase es la misma que en la lista y el encargo.
 - Arriba va lo que hace falta para comprar: si está abierto, cómo llegar, WhatsApp y cuánto sale el envío al lugar elegido.
 - Lo demás está en cuatro opciones: lo que hay, cómo atiende, quién vende y dejarle un mensaje.
 - «Quién vende» separa lo comprobado, con su fecha, de lo que cuenta el comercio.
-- Dice que el CUIT está comprobado. El número se le muestra a quien compró al aceptarse su pedido.
+- Dice que el CUIT está comprobado. El número se ve a un toque, antes de confirmar la compra (D-MA-15).
 - WhatsApp aparece solo si el comercio eligió mostrarlo.
 - El mensaje pasa por el filtro de datos personales antes de salir. Si no pasa, no se manda. Va en un solo sentido.
 - Si no hay titular, no se puede escribir ni encargar.
@@ -682,7 +683,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 **Aceptación:**
 
 - El comercio no recibe el nombre, el alias ni el correo de quien escribe un mensaje.
-- El número de CUIT y el alias de cobro no llegan al navegador en esta pantalla: el CUIT se ve recién al aceptarse el pedido.
+- El número de CUIT y el alias de cobro no llegan al navegador en esta pantalla: el CUIT se ve a un toque desde el comercio, antes de confirmar (D-MA-15).
 - Al sacar el permiso de WhatsApp, el número deja de verse en ese momento.
 - No hay estrellas, comentarios públicos ni cantidad de ventas. Tampoco dice cuántos problemas tuvo.
 - La habilitación dice su fecha, o «Sin dato de habilitación».
@@ -693,6 +694,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 Abierto hasta las 13
 Panadería de ejemplo
 Centro, Capital
+Pedí o pasá
 [ WhatsApp ]
 [ Cómo llegar ] → Mapa
 [ Compartir ]
@@ -743,7 +745,7 @@ Lo cuenta el comercio. La plataforma no lo comprueba.
 (al tocar «Quién vende»)
 Quién vende
 Titular | comprobado el 12 dic
-CUIT | comprobado, se muestra a quien compró al aceptarse el pedido
+CUIT | comprobado, se ve antes de confirmar la compra (D-MA-15)
 Cuenta para cobrar | a nombre de quien vende
 Habilitación | municipal, al 2 dic
 Los precios y las promociones los pone el comercio.
@@ -930,9 +932,10 @@ Se abre WhatsApp en tu teléfono. Quien hace el trabajo ve tu número, como en c
 - Cada comercio tiene su suma y su encargo. No hay un total general.
 - Mandar un encargo pide cuenta. Si el comercio no recibe encargos, la lista sirve para llevarla.
 - «Que me lo lleven» dice adónde y cuánto cuesta, según las zonas del comercio. Si no llega a ese lugar, la opción no aparece.
-- La dirección se da por teléfono cuando el comercio acepta. No se escribe en el encargo.
+- La dirección no se escribe acá. Se pide en «Elegir cómo lo recibo», solo si hay entrega.
 - Lo que ya no se ofrece queda marcado y no suma.
 - Se paga recién cuando el comercio acepta, y la pantalla lo dice.
+- «Elegir cómo lo recibo» lleva a las formas de entrega y de pago de ese comercio.
 
 **Aceptación:**
 
@@ -967,6 +970,7 @@ Suma | $ 7.100
 [ El sábado ]
 [ Cuando se pueda ]
 [ Mandar el encargo ] → Mi encargo
+[ Elegir cómo lo recibo ] → Quien compra · cómo lo recibís
 El comercio te contesta si puede. Hasta que acepte, no está reservado.
 Verdulería de ejemplo
 Centro
@@ -1020,6 +1024,7 @@ Tu lista está vacía.
 - El precio queda como estaba al hacer el encargo, aunque la promoción termine.
 - Si se cancela con el pago hecho, la plata la devuelve el comercio.
 - Si salió mal, «Hubo un problema» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
+- Antes de confirmar se ve quién vende, con su CUIT, y sigue a la vista después de recibirlo (D-MA-8 y D-MA-15).
 
 **Aceptación:**
 
@@ -1029,6 +1034,7 @@ Tu lista está vacía.
 - Un enlace de cobro fuera de la lista de medios conocidos no se muestra.
 - Cancelar pide confirmación y le avisa al comercio.
 - El paso actual se entiende sin el color: lleva signo y palabra.
+- El CUIT llega antes de confirmar: está a un toque desde el comercio y en cada oferta (D-MA-15). En los listados no aparece.
 
 **Textos, en orden:**
 
@@ -1085,6 +1091,10 @@ Antes de confirmar, mirá que tu banco o billetera muestre ese mismo nombre.
 [ Ya pagué ]
 No subas ni mandes la captura: el comercio mira su propia cuenta.
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1132,6 +1142,10 @@ Ya podés pasar a buscarlo.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1173,6 +1187,10 @@ Fijate en tu banco si salió y a nombre de quién. A veces tarda.
 [ Avisarle de nuevo ]
 [ Contar un problema ] → Tuve un problema
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1190,6 +1208,10 @@ Lo tiene para el sábado, desde las 9. Ya está pago.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1206,6 +1228,10 @@ Lo tiene para el sábado, desde las 9. Falta el pago.
 Cómo pagar
 El comercio cambió su cuenta. La nueva se muestra mañana a las 10.
 Esperamos un día por seguridad. Mientras tanto podés pagar en efectivo al retirar.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -3155,12 +3181,12 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 - Los motivos: el servidor pide 5 letras para cancelar una compra o un pedido de institución. Esta ficha pide 10, como en el resto de la plataforma.
 - D-AR-12 (sumar comercios en los 19 departamentos) y D-AR-13 (mostrar la oferta del lugar junto a un reporte o una propuesta): las decide la DH.
 - El orden por cercanía, el escalón donde empieza y las cantidades de cada uno, calculados en el servidor.
-- Los horarios guardados como datos, para saber qué está abierto. Hoy son un texto. Las reglas de comercio abierto, los turnos y las entregas (D-MA-10 a D-MA-13) se tratan aparte y no están en estas fichas.
+- Los horarios guardados como datos, para saber qué está abierto. Hoy son un texto. Ver `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md` §3.
 - Las promociones, las zonas de entrega y el historial de precios en el servidor. El precio anterior sale de ahí.
 - El paso «la plata entró» de cada pedido, con la cuenta que valía en ese momento.
 - El arrepentimiento sin cuenta: el código, el aviso al comercio y la consulta por código.
 - El precio sin impuestos nacionales: quién lo calcula lo define el contador.
-- Que el abogado confirme que mostrar el CUIT al aceptarse el pedido (D-MA-8) cumple la resolución Mercosur 37/19 (ADR-095 §8).
+- Que el abogado confirme que mostrar el CUIT antes de confirmar la compra (D-MA-8 y D-MA-15) cumple la resolución Mercosur 37/19 (ADR-095 §11).
 - Las cantidades del dibujo son de ejemplo y difieren entre la portada y la vidriera. En la plataforma tienen que coincidir.
 - El aviso que saca de la lista de «confirmados» una oferta a los 15 días, calculado en el servidor.
 - Los teléfonos y direcciones de Defensa del Consumidor, del municipio y de las asociaciones: hay que comprobarlos antes de publicarlos.

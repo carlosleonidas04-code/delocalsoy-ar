@@ -1,4 +1,4 @@
-# Fichas de las pantallas de Mi comercio
+successfully downloaded text file (SHA: 0d2412b562e4380f031c5ea2a34bc89febfa6bd2)# Fichas de las pantallas de Mi comercio
 
 Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
@@ -13,7 +13,7 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - **El titular comprobado publica y cambia en el momento** (D-MA-1), sin escribir un motivo. Un control automático frena lo que tiene datos personales, un precio fuera de lo común o algo que no se puede vender. Lo que carga otra persona espera revisión.
 - El historial anota qué cambió y cuándo, y no se borra. Cuando la moderación frena o retira algo, el motivo es obligatorio.
 - **La cuenta para cobrar** está a nombre del titular. Cambiarla pide un código, avisa al teléfono anterior y tarda 24 horas en mostrarse (D-MA-3). Se ve solo en un pedido aceptado.
-- El CUIT se guarda completo y se muestra a quien compró, tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche).
+- El CUIT se guarda completo y se muestra antes de confirmar la compra, y sigue a la vista de quien compró tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche, adelantado por la D-MA-15).
 - La vidriera propia cambia cómo se ve la ficha del comercio. No cambia su lugar en ninguna lista.
 - Las cinco pestañas van siempre en este orden: Resumen, Encargos, Mensajes, Ofertas, Ficha.
 - Las cifras propias las ve solo el titular. No hay comparación con otros comercios.
@@ -149,7 +149,7 @@ Si no es, seguí.
 
 **Cómo se comporta:**
 
-- Se comprueba con el expediente o con el CUIT. Del CUIT se guarda el número completo, para mostrarlo a quien compró tras aceptarse el pedido (D-MA-8, DH 23-dic-2026, noche); del expediente, solo una huella.
+- Se comprueba con el expediente o con el CUIT. Del CUIT se guarda el número completo, para mostrarlo antes de confirmar la compra (D-MA-8 y D-MA-15, DH 23-dic-2026); del expediente, solo una huella.
 - La casilla no viene marcada.
 - Si dos personas reclaman el mismo comercio, lo decide la moderación.
 - Dice qué se puede hacer con el titular comprobado, antes de pedir ningún dato.
@@ -158,7 +158,7 @@ Si no es, seguí.
 
 - Del expediente, el número no queda guardado en ningún lado, ni en los registros del servidor. Del CUIT, se guarda completo (D-MA-8).
 - La respuesta, con su motivo, llega a «Mi comercio».
-- El CUIT se muestra a quien compró, tras aceptarse el pedido, siempre. En las demás pantallas no se muestra.
+- El CUIT se muestra antes de confirmar la compra y sigue a la vista de quien compró, siempre. En los listados no se muestra (D-MA-15).
 
 **Textos, en orden:**
 
@@ -172,7 +172,7 @@ Con el titular comprobado publicás en el momento, ponés promociones, mostrás 
 ( ) CUIT del comercio
 Número de expediente
 (campo)
-Del CUIT guardamos el número completo y se lo mostramos a quien te compre, al aceptarse su pedido. Del expediente guardamos solo una huella, para compararlo: no lo ve nadie ni aparece en la ficha.
+Del CUIT guardamos el número completo y se lo mostramos a quien te compre, antes de confirmar su compra. Del expediente guardamos solo una huella, para compararlo: no lo ve nadie ni aparece en la ficha.
 [ ] Soy titular de este comercio y acepto que comprueben el número.
 [ Enviar el reclamo ]
 [ Cancelar ] → La vidriera de un comercio
@@ -205,6 +205,7 @@ CUIT
 
 **Cómo se comporta:**
 
+- Arriba está «Mi negocio hoy», para abrir, cerrar, entregar y cobrar.
 - Cada tarjeta dice cuántas cosas esperan y lleva a su pestaña. Lo primero son los pagos para confirmar y los encargos sin contestar.
 - Dice qué está comprobado: el titular y la cuenta para cobrar.
 - Desde acá se llega a las promociones, a dónde entrega y a la cuenta para cobrar.
@@ -226,6 +227,7 @@ Mi comercio
 Panadería de ejemplo · Centro, Capital
 ✓ Titular comprobado | ✓ Cobra por acá
 Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
+[ Mi negocio hoy · Abrir, cerrar, entregar y cobrar ] → Mi negocio hoy
 [ 1 pago para confirmar · Encargo 112 · $ 8.400 ] → Mi comercio, encargos
 [ 2 encargos sin contestar · Uno es para mañana ] → Mi comercio, encargos
 [ 1 problema para contestar · Hasta el 22 dic ] → Contestar un problema
@@ -2416,5 +2418,5 @@ No lleva: pasás a buscarlo
 - Que quien se ofreció para un pedido de una institución pueda leer sus propias propuestas y retirarlas. Hoy el servidor las recibe (`/api/mercado/anclas`) y no se las devuelve.
 - Comprobar, con fuente y fecha, qué pide cada oficina, cuánto sale y dónde queda. Hasta entonces «Ponerme en regla» nombra el trámite y la oficina, sin costos, plazos ni direcciones.
 - Definir quién comprueba una matrícula y el «Sin TACC».
-- Que el servidor guarde el CUIT completo para mostrarlo a quien compró al aceptarse el pedido (D-MA-8, DH 23-dic-2026, noche) y siga sin guardar el número de expediente.
+- Que el servidor guarde el CUIT completo para mostrarlo antes de confirmar la compra (D-MA-8 y D-MA-15, DH 23-dic-2026) y siga sin guardar el número de expediente.
 - Guardar fotos y sacarles la ubicación (D-MA-7). Hasta entonces no aparece el botón de la foto.
