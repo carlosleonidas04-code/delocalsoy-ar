@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -44,6 +44,14 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
   descripcion: 'contar un hecho observable del territorio',
 };
 
+/** Pantallas que se abren desde Más y no tienen lugar propio en la barra (WP-2.10). */
+const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = { datos: 'Datos abiertos' };
+
+/** El destino de la barra que queda marcado: el de una pantalla de adentro es Más. */
+export function destinoEnBarra(d: DestinoIA): DestinoIA {
+  return DENTRO_DE_MAS[d] === undefined ? d : 'mas';
+}
+
 // WP-2.1 (Ola 2, D-AR-8): los cuatro patrones (RE_DESTINO, RE_NODO, RE_COMERCIO,
 // RE_LUGAR) pasan a la tabla de rutas (rutas.ts) — un solo lugar define la
 // forma del hash (H-2) y este módulo solo delega en resolverRuta.
@@ -53,6 +61,7 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
  * - '' o '#' → 'inicio' (el producto abre sin hash, EV-075/#540).
  * - '#inicio'/'#mapa'/'#preguntar'/'#mas'/'#portal' → destino de la barra.
  * - '#reportar' → la acción primaria (vista real, no ítem de la barra).
+ * - '#/datos' → 'datos' (WP-2.10; en la barra se marca Más).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).
@@ -99,7 +108,7 @@ export function hashDeDestino(d: DestinoIA): string {
 export function tituloDeDestino(d: DestinoIA): string {
   if (d === 'lab') return 'Transparencia';
   if (d === ACCION_PRIMARIA.id) return ACCION_PRIMARIA.titulo;
-  return DESTINOS_IA.find((item) => item.id === d)?.titulo ?? d;
+  return DENTRO_DE_MAS[d] ?? DESTINOS_IA.find((item) => item.id === d)?.titulo ?? d;
 }
 
 /** Id de comercio de un hash «#comercio/:id», o null si el hash no es de ese tipo. */
