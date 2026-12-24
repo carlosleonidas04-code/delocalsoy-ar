@@ -97,11 +97,19 @@ export function validarIngreso(d: DatosIngreso): string | null {
   return null;
 }
 
+/** La contraseña está bien y hay que mostrar el campo del código. */
+export const pideCodigo = (codigo: CodigoErrorSesion): boolean =>
+  codigo === 'falta_codigo' || codigo === 'codigo_malo';
+
 /** Mensaje genérico por código de error de sesión (sin eco del servidor). */
 export function mensajeErrorIngreso(codigo: CodigoErrorSesion | 'desconocido', modo: ModoIngreso): string {
   switch (codigo) {
     case 'credenciales':
       return 'No pudimos entrar con esos datos. Revisalos y probá de nuevo.';
+    case 'falta_codigo':
+      return 'Tu contraseña está bien. Ahora escribí el código de 6 números de tu aplicación.';
+    case 'codigo_malo':
+      return 'Ese código no sirve. Esperá a que cambie en tu aplicación y escribí el nuevo.';
     case 'email_existente':
       return 'Ya existe una cuenta con ese correo. Si es tuya, elegí «Ya tengo cuenta» y entrá con tu contraseña.';
     case 'datos':

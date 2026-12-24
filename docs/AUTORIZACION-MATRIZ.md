@@ -19,10 +19,34 @@
   token lo trae; `POST /api/me/logout-all` incrementa la columna y todo JWT
   emitido antes queda inválido (401), sin tabla de sesiones (stateless se
   conserva: la columna es un contador, no un registro de sesión).
+- **Visitante de solo lectura**: lo controla `requireJwt`, no cada ruta. Lo
+  único que escribe es `POST /api/me/logout-all`.
+- **Rol perdido**: un pase de moderador o admin deja de servir apenas la cuenta
+  pierde ese rol (401), sin esperar a que venza.
+- **Actos de dos partes o de un cargo** (24-dic-2026; vale sobre las notas de
+  abajo que digan «con sesión»):
+  - `comision.ts`: ratifica un mandato solo admin; emite y deroga resoluciones
+    quien registró el mandato ratificado del nodo, o admin.
+  - `cuidados.ts`: propone y acepta un vínculo quien ofrece y quien pide, y lo
+    evalúan ellos dos.
+  - `conexiones.ts`: acepta quien registró uno de los dos actores, nunca quien
+    la propuso; o moderación.
+  - `reciprocidad.ts`: acredita horas de un vínculo solo quien lo forma, una vez
+    por período de revisión; cambia un sumidero quien lo publicó, o moderación.
+  - `voluntariado.ts`: asigna horas del fondo moderador o admin.
+  - `asistente.ts`: evalúa una capacidad quien la registró, o moderación.
+- **Lo que se lee como dicho por la plataforma** (decisión de la DH del
+  24-dic-2026; reemplaza el «cualquier rol» de las notas de abajo): solo
+  moderador o admin verifica o retira un sello de economía social
+  (`mercado.ts`; sigue sin poder verificar el propio), carga una fuente
+  autorizada o una versión (`fuentesAutorizadas.ts`), publica un informe
+  (`visibilizacion.ts`) y responde una consulta (`respuestas.ts`).
+- **Límites de uso**: 60 escrituras por minuto y por cuenta; en registro y
+  login, 5 intentos por correo e IP y 60 por IP cada 5 minutos.
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (54 archivos de ruta)
+## Matriz (55 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -36,7 +60,7 @@
 | `auth.ts` | 4 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `comision.ts` | 6 | `requireJwt` | — |
+| `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `conexiones.ts` | 4 | `requireJwt` | — |
 | `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
@@ -48,7 +72,7 @@
 | `evidencias.ts` | 1 | público | — |
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
-| `fuentesAutorizadas.ts` | 3 | `requireJwt` | — |
+| `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
 | `hogares.ts` | 2 | `requireJwt` | — |
@@ -56,7 +80,7 @@
 | `lecturaFacil.ts` | 3 | `requireJwt` | — |
 | `me.ts` | 3 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
-| `mercado.ts` | 14 | `requireJwt` | — |
+| `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `modeloFederado.ts` | 1 | público | — |
 | `nodos.ts` | 12 | público | — |
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
@@ -71,15 +95,16 @@
 | `referenciasExternas.ts` | 2 | `requireJwt` | — |
 | `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `reportes.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `respuestas.ts` | 3 | `requireJwt` | — |
+| `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |
+| `segundoPaso.ts` | 4 | `requireJwt` | — |
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorios.ts` | 5 | público | — |
-| `visibilizacion.ts` | 6 | `requireJwt` | — |
-| `voluntariado.ts` | 13 | `requireJwt` | — |
+| `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |
 
 ## Notas por archivo
 

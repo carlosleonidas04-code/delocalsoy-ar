@@ -23,8 +23,10 @@ import {
   type EstadoSesion,
   type ModoSesion,
   type Sesion,
+  type SegundoPasoIngreso,
   type UsuarioSesion,
 } from '../../lib/sesion';
+import { pideCodigo } from '../../lib/ingresoCuenta';
 
 const transporteNavegador = (
   ruta: string,
@@ -56,7 +58,9 @@ export interface ValorSesion {
   cargando: boolean;
   error: string | null;
   aviso: string | null;
-  iniciar(email: string, password: string): Promise<void>;
+  /** La contraseña está bien y falta el código del segundo paso. */
+  faltaCodigo: boolean;
+  iniciar(email: string, password: string, segundoPaso?: SegundoPasoIngreso): Promise<void>;
   registrar(email: string, password: string, displayName?: string): Promise<void>;
   cerrar(): void;
   refrescar(): Promise<void>;
@@ -79,6 +83,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const [cargando, setCargando] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [faltaCodigo, setFaltaCodigo] = useState(false);
 
   const refrescar = useCallback(async () => {
     setCargando(true);
@@ -90,16 +95,18 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   }, [sesion]);
 
   const iniciar = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, segundoPaso?: SegundoPasoIngreso) => {
       setCargando(true);
       setError(null);
       setAviso(null);
       try {
-        const usuario: UsuarioSesion = await sesion.iniciar(email, password);
+        const usuario: UsuarioSesion = await sesion.iniciar(email, password, segundoPaso);
         setEstado({ tipo: 'sesion', usuario });
+        setFaltaCodigo(false);
       } catch (e) {
         const mensaje: string =
           e instanceof SesionError ? e.message : 'fallo al iniciar sesion';
+        setFaltaCodigo(e instanceof SesionError && pideCodigo(e.codigo));
         setError(mensaje);
         setEstado({ tipo: 'sin_sesion' });
       } finally {
@@ -139,8 +146,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   }, [sesion]);
 
   const valor = useMemo<ValorSesion>(
-    () => ({ modo: sesion.modo, estado, cargando, error, aviso, iniciar, registrar, cerrar, refrescar }),
-    [sesion, estado, cargando, error, aviso, iniciar, registrar, cerrar, refrescar]
+    () => ({ modo: sesion.modo, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, cerrar, refrescar }),
+    [sesion, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, cerrar, refrescar]
   );
 
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>;

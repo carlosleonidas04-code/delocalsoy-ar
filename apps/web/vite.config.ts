@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { montarLiveWs } from './dev/liveWsServer';
 import { montarStaging } from './dev/stagingMiddleware';
+import { CABECERAS_WEB, politicaContenido } from './politicaContenido';
 
 export default defineConfig(({ mode }) => {
   // MONTAR-1 (#442): loadEnv lee el .env de la RAÍZ del monorepo (mismo contrato
@@ -53,6 +54,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      politicaContenido(),
       {
         name: 'delocalsoy-api-horizon3',
         configureServer(server) {
@@ -70,6 +72,7 @@ export default defineConfig(({ mode }) => {
         '@delocalsoy/contracts': path.resolve(__dirname, '../../packages/contracts/src/index.ts'),
       },
     },
+    preview: { headers: CABECERAS_WEB },
     server: {
       // Riesgo #57 (ADR-028, ratificado en main): binding conservador por defecto.
       // 0.0.0.0 + allowedHosts solo si el entorno lo declara explícitamente

@@ -17,6 +17,7 @@ import {
   type FuenteInformativa,
   type IngestaPublicada,
 } from '../lib/servicioInformativo';
+import { enlaceWeb } from '../lib/enlaceWeb';
 
 /**
  * Servicio informativo ciudadano — NODO-CAU NC-R5 (#142, épica #137).
@@ -343,10 +344,10 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
               {fichaFuente.licencia ?? 'no declarada'}
               <br />
               cautela: {fichaFuente.cautela}
-              {fichaFuente.url && (
+              {enlaceWeb(fichaFuente.url) !== undefined && (
                 <>
                   <br />
-                  <a href={fichaFuente.url} rel="noreferrer noopener">
+                  <a href={enlaceWeb(fichaFuente.url)} rel="noreferrer noopener">
                     enlace de la fuente
                   </a>{' '}
                   <small>(se abre fuera de la plataforma)</small>

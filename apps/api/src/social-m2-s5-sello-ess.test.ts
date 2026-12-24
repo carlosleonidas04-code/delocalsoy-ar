@@ -70,6 +70,7 @@ describe.skipIf(!dbUp)('Mercado — sello ESS por principios (M2-S5 — #507, é
         body: JSON.stringify({ email, password: PASSWORD }),
       });
       expect(reg.status, 'register ' + idx).toBe(201);
+      await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
       const login = await fetch(base + '/api/auth/login', {
         method: 'POST',
         headers: jsonHeaders,

@@ -89,6 +89,8 @@ export interface UsuarioSesion {
   practica_acreditada?: boolean | null;
   /** PIZ-R7 (#550): timestamp ISO de la acreditación (mismas reglas). */
   practica_acreditada_en?: string | null;
+  /** Modera o administra y todavía no activó el segundo paso: entró como ciudadano. */
+  falta_segundo_paso?: boolean;
 }
 
 export type EstadoSesion =
@@ -100,6 +102,9 @@ export type ModoSesion = 'jwt' | 'synthetic';
 
 export type CodigoErrorSesion =
   | 'credenciales'
+  /** La contraseña está bien y falta el código de la aplicación. */
+  | 'falta_codigo'
+  | 'codigo_malo'
   | 'email_existente'
   | 'datos'
   | 'demasiados_intentos'
@@ -132,6 +137,13 @@ export interface AlmacenSesion {
 }
 
 export const CLAVE_TOKEN_SESION = 'delocalsoy.sesion.token';
+/** Pase de teléfono reconocido: evita el código por 12 horas, nunca la contraseña. */
+export const CLAVE_TELEFONO_RECONOCIDO = 'delocalsoy.sesion.telefono';
+
+export interface SegundoPasoIngreso {
+  codigo: string;
+  recordar: boolean;
+}
 
 interface Envelope<T> {
   success: boolean;
@@ -152,11 +164,13 @@ interface RespuestaAuth {
   // PIZ-R7 (#550, LIC-R3 EV-105 PR #465): atributo de práctica acreditada.
   practica_acreditada?: boolean;
   practica_acreditada_en?: string | null;
+  segundo_paso?: 'configurar';
 }
 
 interface RespuestaLogin {
   token: string;
   usuario: RespuestaAuth;
+  dispositivo?: string;
 }
 
 function parseUsuario(crudo: RespuestaAuth): UsuarioSesion {
@@ -174,6 +188,7 @@ function parseUsuario(crudo: RespuestaAuth): UsuarioSesion {
     // El login no lo devuelve; undefined → null «sin dato» (honesto, R15).
     practica_acreditada: typeof crudo.practica_acreditada === "boolean" ? crudo.practica_acreditada : null,
     practica_acreditada_en: typeof crudo.practica_acreditada_en === "string" ? crudo.practica_acreditada_en : null,
+    ...(crudo.segundo_paso === 'configurar' ? { falta_segundo_paso: true } : {}),
   };
 }
 
@@ -201,7 +216,7 @@ export interface Sesion {
     subnodoTransitoKey: string,
     consentimientoContacto: boolean
   ): Promise<UsuarioSesion>;
-  iniciar(email: string, password: string): Promise<UsuarioSesion>;
+  iniciar(email: string, password: string, segundoPaso?: SegundoPasoIngreso): Promise<UsuarioSesion>;
   quienSoy(): Promise<EstadoSesion>;
   cerrarSesion(): void;
 }
@@ -314,11 +329,16 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };
 
-  const iniciar = async (email: string, password: string): Promise<UsuarioSesion> => {
+  const iniciar = async (
+    email: string,
+    password: string,
+    segundoPaso?: SegundoPasoIngreso
+  ): Promise<UsuarioSesion> => {
+    const dispositivo = opts.almacen.getItem(CLAVE_TELEFONO_RECONOCIDO);
     const res = await llamar('/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...segundoPaso, ...(dispositivo ? { dispositivo } : {}) }),
     });
     const cuerpo = await leer(res);
     if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
@@ -326,11 +346,19 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       if (!data.token || !data.usuario) {
         throw new SesionError('no_disponible', 'respuesta de login incompleta');
       }
-      // Anti-PII: persistimos SOLO el token (Ley 25.326 / ADR-027).
+      // Anti-PII: persistimos SOLO los pases, nunca el email (Ley 25.326 / ADR-027).
       opts.almacen.setItem(CLAVE_TOKEN_SESION, data.token);
+      if (data.dispositivo) opts.almacen.setItem(CLAVE_TELEFONO_RECONOCIDO, data.dispositivo);
       return parseUsuario(data.usuario);
     }
     if (res.status === 401) {
+      const paso = (cuerpo as { segundo_paso?: unknown }).segundo_paso;
+      if (paso === 'pedir') {
+        throw new SesionError('falta_codigo', 'escribí el código de 6 números de tu aplicación');
+      }
+      if (paso === 'mal') {
+        throw new SesionError('codigo_malo', 'ese código no sirve: esperá a que cambie y escribí el nuevo');
+      }
       throw new SesionError('credenciales', 'credenciales invalidas');
     }
     if (res.status === 400) {

@@ -225,6 +225,7 @@ jobs:
       DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
       REDIS_URL: "redis://localhost:6379"
       JWT_SECRET: "ci-jwt-secret-flujo-vertical-r6"
+      SEGUNDO_PASO_KEY: "ci-segundo-paso-flujo-vertical-32-o-mas"
       PORT: "3000"
       WORKER_INTERVAL_MS: "500"
     steps:

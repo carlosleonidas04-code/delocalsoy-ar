@@ -21,6 +21,7 @@
  */
 
 import { z } from 'zod';
+import { enlaceWeb } from './enlace.js';
 import { SanJuanNodeSlugSchema as ComercioNodoKeySchema } from './vocabularioNodos.js';
 
 // Vocabulario único de nodos (ADR-088 S2 · WP-1.5): alias del MISMO objeto que
@@ -43,7 +44,7 @@ export const ComercioHabilitacionSchema = z.object({
   tipo: z.enum(['municipal', 'provincial_104a']).optional(),
   numero: z.string().max(60).optional(), // expediente/numero de habilitacion
   fuente_key: z.string().regex(/^[a-z0-9_]+$/).optional(), // -> fuentes.key
-  url: z.string().url().optional(),
+  url: enlaceWeb().optional(),
   fecha_verificacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   fecha_presentacion: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // silencio positivo
 }).superRefine((h, ctx) => {

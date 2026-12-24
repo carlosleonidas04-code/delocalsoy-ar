@@ -11,7 +11,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { FuenteAutorizadaAltaSchema, FuenteVersionNuevaSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
@@ -52,7 +52,7 @@ function parseO400<T>(schema: z.ZodType<T>, req: Request, res: Response): T | nu
 }
 
 // POST /fuentes — registrar fuente autorizada con sesión (versión inicial)
-router.post('/fuentes', requireJwt, async (req: Request, res: Response) => {
+router.post('/fuentes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   const parsed = parseO400(FuenteAutorizadaAltaSchema, req, res);
   if (parsed === null) return;
   const pii = detectaPII(JSON.stringify(parsed));
@@ -110,7 +110,7 @@ router.post('/fuentes', requireJwt, async (req: Request, res: Response) => {
 });
 
 // POST /fuentes/:id/versiones — nueva versión MAYOR; la anterior queda stale VISIBLE
-router.post('/fuentes/:id/versiones', requireJwt, async (req: Request, res: Response) => {
+router.post('/fuentes/:id/versiones', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   const parsed = parseO400(FuenteVersionNuevaSchema, req, res);
   if (parsed === null) return;
   const pii = detectaPII(parsed.nota_cambio);

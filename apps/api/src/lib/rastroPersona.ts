@@ -130,6 +130,7 @@ export const TIPOS_SOLO_CONTEO = [
   'visitante.registrado',
   'system.user_registered',
   'system.user_session',
+  'system.segundo_paso',
 ];
 
 /**

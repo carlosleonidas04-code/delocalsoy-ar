@@ -12,7 +12,7 @@ import {
   MercadoSelloEssAltaSchema,
   MercadoSelloEssEstadoCambioSchema,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
@@ -1065,7 +1065,7 @@ router.post('/sellos-ess', requireJwt, async (req: Request, res: Response) => {
 // PATCH /sellos-ess/:id/estado — verificación humana JAMÁS auto (otro actor
 // con sesión); 'retirado' exige resolución citada; 'verificado' desde
 // 'verificado' ES la revalidación anual (avanza revalidado_hasta +365 días).
-router.patch('/sellos-ess/:id/estado', requireJwt, async (req: Request, res: Response) => {
+router.patch('/sellos-ess/:id/estado', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   let parsed: z.infer<typeof MercadoSelloEssEstadoCambioSchema>;
   try {
     parsed = MercadoSelloEssEstadoCambioSchema.parse(req.body ?? {});

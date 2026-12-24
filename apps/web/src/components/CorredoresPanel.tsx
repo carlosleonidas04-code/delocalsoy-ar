@@ -18,6 +18,7 @@ import {
   type CorredorDetalle,
   type CorredorItem,
 } from '../lib/corredores';
+import { enlaceWeb } from '../lib/enlaceWeb';
 
 type ListaState =
   | { status: 'loading' }
@@ -160,7 +161,7 @@ export function CorredoresPanel() {
                   {s.fuente !== null && (
                     <>
                       {' · fuente: '}
-                      <a href={s.fuente}>{s.fuente}</a>
+                      <a href={enlaceWeb(s.fuente)}>{s.fuente}</a>
                     </>
                   )}
                 </li>

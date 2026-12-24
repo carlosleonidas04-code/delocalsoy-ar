@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { User } from '../lib/usuarioGoogle';
 import {
   authenticateWithGoogleDrive,
   deleteDriveFileById,

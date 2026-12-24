@@ -29,6 +29,7 @@ import {
   SesionError,
   CLAVE_TOKEN_SESION,
   type ModoSesion,
+  type SegundoPasoIngreso,
 } from '../../lib/sesion';
 import {
   crearClienteMiCuenta,
@@ -37,7 +38,8 @@ import {
   type NodoCuenta,
   type SubnodoPublico,
 } from '../../lib/miCuenta';
-import { mensajeErrorIngreso, TEXTO_NOTA_CLAVE, validarIngreso } from '../../lib/ingresoCuenta';
+import { mensajeErrorIngreso, pideCodigo, TEXTO_NOTA_CLAVE, validarIngreso } from '../../lib/ingresoCuenta';
+import { CodigoParaEntrar } from '../CodigoParaEntrar';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -109,6 +111,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   const [cargando, setCargando] = useState(false);
   const [cargandoSubnodos, setCargandoSubnodos] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [segundoPaso, setSegundoPaso] = useState<SegundoPasoIngreso | null>(null);
   const [errorSubnodos, setErrorSubnodos] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -173,7 +176,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     if (invalido !== null) return;
     setCargando(true);
     try {
-      await sesion.iniciar(correo.trim(), clave);
+      await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
       const quien = await sesion.quienSoy();
       await refrescar();
       // Quien ya dijo dónde vive vuelve directo al reporte: no se le pregunta otra vez.
@@ -185,10 +188,13 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       setAviso('sesión iniciada: si querés, decinos dónde vivís para terminar');
     } catch (e) {
       setError(mensajeErrorIngreso(e instanceof SesionError ? e.codigo : 'desconocido', 'entrar'));
+      if (e instanceof SesionError && pideCodigo(e.codigo)) {
+        setSegundoPaso((antes) => ({ codigo: '', recordar: antes?.recordar ?? false }));
+      }
     } finally {
       setCargando(false);
     }
-  }, [correo, clave, sesion, refrescar, onCuentaLista]);
+  }, [correo, clave, segundoPaso, sesion, refrescar, onCuentaLista]);
 
   const declarar = useCallback(async () => {
     setError(null);
@@ -285,6 +291,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
           aria-pressed={modo === 'alta'}
           onClick={() => {
             setModo('alta');
+            setSegundoPaso(null);
             setError(null);
             setAviso(null);
           }}
@@ -352,6 +359,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
             </label>
           </>
         )}
+        {segundoPaso && <CodigoParaEntrar id="crear-cuenta-codigo" valor={segundoPaso} onCambio={setSegundoPaso} />}
         {error && <p role="alert" aria-live="polite">{error}</p>}
         <button
           type="submit"

@@ -13,6 +13,7 @@ import {
   etiquetaValidacion,
   type OportunidadItem,
 } from '../lib/oportunidades';
+import { enlaceWeb } from '../lib/enlaceWeb';
 
 /**
  * DELocalSoy.AR — Banco de Potencialidades y Oportunidades (Bloque 9).
@@ -329,9 +330,9 @@ export function BancoPotencialidadesPanel({ dataSource }: { dataSource: DataSour
             <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 space-y-1">
               <p className="font-semibold text-slate-300 text-xs">Descripción de la evidencia</p>
               <p className="text-xs text-slate-300">{detalle.evidencia.descripcion}</p>
-              {detalle.evidencia.reference_url !== null && (
+              {enlaceWeb(detalle.evidencia.reference_url) !== undefined && (
                 <a
-                  href={detalle.evidencia.reference_url}
+                  href={enlaceWeb(detalle.evidencia.reference_url)}
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs text-amber-300 underline break-all"
