@@ -2,7 +2,7 @@
  * DELocalSoy.AR — Tema de la plataforma (CARCASA-2 CA-R1, épica #799).
  *
  * Fuente única del tema elegido por la DH: el selector vive en
- * Más › Apariencia (AparienciaPanel), el estado vive en App y aquí viven las
+ * Mi cuenta › Apariencia (AparienciaPanel), el estado vive en App y aquí viven las
  * reglas puras: qué valores son válidos, cómo se guarda y cómo se resuelve
  * al tema concreto que aplica tokens.css («Automático» sigue al celular).
  *

@@ -40,3 +40,6 @@ export function fechaYHora(fecha: string): string | null {
   const mes = partes.get('month')?.replace('.', '');
   return `${partes.get('day')} ${mes} ${partes.get('year')}, ${partes.get('hour')}:${partes.get('minute')}`;
 }
+
+/** «19 dic 2026», o null si no hay fecha. */
+export const fechaCorta = (fecha: string): string | null => fechaYHora(fecha)?.split(',')[0] ?? null;

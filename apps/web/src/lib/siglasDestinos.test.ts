@@ -23,7 +23,7 @@ import {
 
 /**
  * WP-0.6·3 (H-5, ficha §3.2 del rediseño): ninguna sigla de ingeniería a la
- * vista en los siete destinos. Esta prueba COMPLETA la guardia parcial de
+ * vista en los ocho destinos. Esta prueba COMPLETA la guardia parcial de
  * lib/productoSinJerga.test.ts (OP-R1, #725/#733): aquella mira 7 cadenas
  * prohibidas sobre constantes puras; esta recorre los SIETE DESTINOS
  * (Inicio, Mapa, Preguntar, Reportar, Más, Portal y Transparencia/#lab)
@@ -140,8 +140,6 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'pantallas/PantallaSellos.tsx',
     'lib/fuentesEnPalabras.ts',
     'lib/masIndice.ts',
-    'components/AparienciaPanel.tsx',
-    'lib/miCuenta.ts',
     'components/ShowcaseRecorridoPanel.tsx',
     'lib/showcaseRecorrido.ts',
     'components/artefactos/ArtefactosRoot.tsx',
@@ -151,6 +149,19 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'lib/servicioInformativo.ts',
     'components/ComerciosPanel.tsx',
     'components/CuidadosPanel.tsx',
+  ],
+  'Mi cuenta': [
+    'pantallas/PantallaCuenta.tsx',
+    'components/cuenta/MisReportes.tsx',
+    'components/cuenta/DondeVivis.tsx',
+    'components/cuenta/TusDatos.tsx',
+    'components/cuenta/CodigoDeCuenta.tsx',
+    'components/artefactos/CrearCuentaVecino.tsx',
+    'components/artefactos/SegundoPaso.tsx',
+    'components/IngresarCuenta.tsx',
+    'components/AparienciaPanel.tsx',
+    'lib/cuentaEnPalabras.ts',
+    'lib/miCuenta.ts',
   ],
   Portal: [
     'components/PortalPanel.tsx',
@@ -239,7 +250,7 @@ function violacionesDeDestino(): string[] {
   return violaciones;
 }
 
-describe('WP-0.6·3 (H-5, ficha §3.2): cero siglas de ingeniería a la vista en los siete destinos', () => {
+describe('WP-0.6·3 (H-5, ficha §3.2): cero siglas de ingeniería a la vista en los ocho destinos', () => {
   it('Inicio, Mapa, Preguntar, Reportar, Más y Portal no muestran siglas en sus textos fijos', () => {
     const violaciones = violacionesDeDestino();
     expect(violaciones.join('\n')).toBe('');
@@ -249,7 +260,7 @@ describe('WP-0.6·3 (H-5, ficha §3.2): cero siglas de ingeniería a la vista en
     // El séptimo destino existe y su declaración vive acá (razón en la
     // cabecera del archivo): el montaje, los stages y los laboratorios son
     // la traza misma; su limpieza es slice posterior y se avisa en el PR.
-    expect(Object.keys(DESTINOS).length).toBe(6);
+    expect(Object.keys(DESTINOS).length).toBe(7);
     expect(DESTINOS['Transparencia (#lab)']).toBeUndefined();
   });
 

@@ -130,7 +130,7 @@ export function SegundoPaso() {
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="segundo-paso-titulo">
-      <h4 id="segundo-paso-titulo">Segundo paso para entrar</h4>
+      <h3 id="segundo-paso-titulo">Segundo paso para entrar</h3>
 
       {etapa.tipo === 'inicio' && (
         <>

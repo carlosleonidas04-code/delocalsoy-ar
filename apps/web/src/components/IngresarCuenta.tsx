@@ -58,6 +58,10 @@ export interface PropsIngresarCuenta {
   motivo?: string;
   /** Se abrió al tocar algo que ya no está: el foco pasa al título. */
   tomaElFoco?: boolean;
+  /** Nivel del título: 2 si va directo debajo del de la pantalla. */
+  nivel?: 2 | 3;
+  /** Se abre solo para entrar como visitante: las otras dos puertas las atiende quien la abrió. */
+  onOtraPuerta?: (modo: 'entrar' | 'crear') => void;
 }
 
 /** Lugar público del vocabulario (por nombre, jamás por clave — OP-R1). */
@@ -67,7 +71,7 @@ interface SubnodoOpcion {
   type: string;
 }
 
-export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false }: PropsIngresarCuenta) {
+export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false, onOtraPuerta, nivel = 3 }: PropsIngresarCuenta) {
   const sesion = useMemo(
     () =>
       crearSesion({
@@ -77,7 +81,8 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
       }),
     []
   );
-  const [modo, setModo] = useState<ModoIngreso>('entrar');
+  const Titulo = nivel === 2 ? 'h2' : 'h3';
+  const [modo, setModo] = useState<ModoIngreso>(onOtraPuerta ? 'visitante' : 'entrar');
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
@@ -97,6 +102,10 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
   }, [tomaElFoco]);
 
   const cambiarModo = (m: ModoIngreso) => {
+    if (onOtraPuerta && m !== 'visitante') {
+      onOtraPuerta(m);
+      return;
+    }
     setModo(m);
     setError(null);
     setSegundoPaso(null);
@@ -163,7 +172,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="ingreso-titulo">
-      <h3 id="ingreso-titulo" ref={titulo} tabIndex={-1}>{TITULO_INGRESO[modo]}</h3>
+      <Titulo id="ingreso-titulo" ref={titulo} tabIndex={-1}>{TITULO_INGRESO[modo]}</Titulo>
       {motivo && <p className="crear-cuenta-vecino__nota">{motivo}</p>}
       <div className="crear-cuenta-vecino__modos">
         <button type="button" aria-pressed={modo === 'entrar'} onClick={() => cambiarModo('entrar')}>
