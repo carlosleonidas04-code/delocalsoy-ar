@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "segundo-paso": "tsx scripts/segundo-paso.ts"
   },
   "dependencies": {
     "@delocalsoy/contracts": "workspace:*",

@@ -53,7 +53,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { GestionPedidosDPV } from './GestionPedidosDPV';
 import { ETIQUETA_HERRAMIENTAS_POR_ROL, TITULO_HERRAMIENTAS_POR_ROL } from '../../lib/masIndice';
-import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from '../../lib/sesion';
+import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE, type SegundoPasoIngreso } from '../../lib/sesion';
+import { CodigoParaEntrar } from '../CodigoParaEntrar';
 import A1VecinoCiudadano from './A1VecinoCiudadano';
 import A2Comerciante from './A2Comerciante';
 import A3GestorAdmin from './A3GestorAdmin';
@@ -78,10 +79,11 @@ const TITULO_DOCUMENTO = TITULO_PANEL_SESION + ' · DELocalSoy.AR';
 /* ------------------------------------------------------------------ */
 
 function BarraSesion() {
-  const { modo, estado, cargando, error, aviso, iniciar, registrar, cerrar, refrescar } = useSesion();
+  const { modo, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, cerrar, refrescar } = useSesion();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [segundoPaso, setSegundoPaso] = useState<SegundoPasoIngreso>({ codigo: '', recordar: false });
   const [registrando, setRegistrando] = useState(false);
 
   // PIZ-R7 (#550): el <title> del runner comparte la copy del <h1> del
@@ -101,7 +103,9 @@ function BarraSesion() {
     if (registrando) {
       void registrar(email, password, displayName);
     } else {
-      void iniciar(email, password);
+      void iniciar(email, password, faltaCodigo ? segundoPaso : undefined).then(() =>
+        setSegundoPaso((antes) => ({ ...antes, codigo: '' }))
+      );
     }
   };
 
@@ -164,6 +168,11 @@ function BarraSesion() {
               <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
             </label>
           )}{' '}
+          {faltaCodigo && !registrando && (
+            <div className="crear-cuenta-vecino">
+              <CodigoParaEntrar id="sesion-codigo" valor={segundoPaso} onCambio={setSegundoPaso} />
+            </div>
+          )}
           <button type="submit" disabled={cargando}>
             {cargando ? 'un momento…' : registrando ? 'crear cuenta' : 'iniciar sesión'}
           </button>{' '}
@@ -171,6 +180,12 @@ function BarraSesion() {
             {registrando ? 'ya tengo cuenta' : 'registrarme'}
           </button>
         </form>
+      )}
+      {estado.tipo === 'sesion' && estado.usuario.falta_segundo_paso === true && (
+        <p role="status">
+          <strong>Para moderar o administrar, activá el segundo paso en «Mi cuenta», más abajo.</strong> Hasta entonces
+          entrás como cualquier vecino.
+        </p>
       )}
       {error !== null && <p role="alert">{error}</p>}
       {aviso !== null && <p role="status">{aviso}</p>}

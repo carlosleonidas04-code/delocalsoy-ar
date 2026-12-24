@@ -18,6 +18,7 @@
  * App.tsx ni main.tsx (regla M0).
  */
 import { useCallback, useMemo, useState, type FormEvent } from 'react';
+import { SegundoPaso } from './SegundoPaso';
 import { useSesion } from './SesionProvider';
 import { crearSesion, CLAVE_TOKEN_SESION, SesionError } from '../../lib/sesion';
 import {
@@ -271,6 +272,8 @@ export function MiCuenta() {
           </li>
         ))}
       </ul>
+
+      {modo === 'jwt' && enSesion !== null && enSesion.rol !== 'visitante' && <SegundoPaso key={enSesion.id} />}
 
       {modo === 'jwt' && estado.tipo === 'sesion' && enSesion !== null && (
         <div>

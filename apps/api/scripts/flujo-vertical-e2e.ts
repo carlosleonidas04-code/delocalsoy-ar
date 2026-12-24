@@ -37,6 +37,7 @@ const GROUP = 'core004-worker';
 const BBOX = '-68.7,-31.2,-68.4,-30.9'; // envolvente del nodo caucete (SRID=4326)
 
 const { prisma } = await import('@delocalsoy/db');
+const { codigoDe, deBase32, intervaloDe, permisoParaActivar } = await import('../src/lib/segundoPaso.js');
 const { redisCommand, xaddEventReference } = await import('@delocalsoy/redis');
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').toLowerCase(); // UsuarioRegistroSchema normaliza email a minusculas (P2025 en el update directo)
@@ -270,10 +271,28 @@ check('reintento idempotente de B (200, mismo id)', reintentoB.status === 200 &&
 
 // [23] promoción a moderador (operación de sistema del fixture de CI) y
 // login con el rol promovido — el guard requireRole lo acredita abajo.
-await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
-const loginMod = await jsonFetch('POST', '/api/auth/login', { email, password });
+const promovida = await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
+const loginSolo = await jsonFetch('POST', '/api/auth/login', { email, password });
+const tokenSolo = loginSolo.body?.data?.token;
+const sinPermiso = await jsonFetch('PATCH', '/api/reportes/' + reporteA + '/estado',
+  { estado: 'evaluating', justificacion: 'Intento de moderar con la contraseña sola' }, tokenSolo);
+check('moderador con la contraseña sola: no modera', loginSolo.body?.data?.usuario?.rol === 'ciudadano' && sinPermiso.status === 403,
+  'rol=' + (loginSolo.body?.data?.usuario?.rol ?? 'n/d') + ' status=' + sinPermiso.status);
+
+// Segundo paso: se prepara, se activa con un código y el permiso que da el
+// servidor, y se entra con el código siguiente.
+const preparado = await jsonFetch('POST', '/api/auth/segundo-paso', { password }, tokenSolo);
+const claveMod = deBase32(preparado.body?.data?.clave ?? '');
+const codigoMod = (mas: number) => codigoDe(claveMod, intervaloDe(Date.now()) + mas);
+const activado = await jsonFetch('POST', '/api/auth/segundo-paso/activar', 
+  { codigo: codigoMod(0), permiso: permisoParaActivar(promovida.id, promovida.session_epoch) }, tokenSolo);
+check('segundo paso activado', activado.status === 200 && activado.body?.data?.repuestos?.length === 8,
+  'status=' + preparado.status + '/' + activado.status);
+const paseViejo = await jsonFetch('GET', '/api/auth/me', undefined, token);
+check('activarlo cierra las sesiones de antes', paseViejo.status === 401, 'status=' + paseViejo.status);
+const loginMod = await jsonFetch('POST', '/api/auth/login', { email, password, codigo: codigoMod(1) });
 const tokenMod = loginMod.body?.data?.token;
-check('promoción a moderador + login', loginMod.status === 200 && typeof tokenMod === 'string',
+check('login de moderador con el código', loginMod.status === 200 && loginMod.body?.data?.usuario?.rol === 'moderador',
   'status=' + loginMod.status + ' token=' + (tokenMod ? 'presente' : 'ausente'));
 
 // [24][25][26] moderación del ciclo completo (R3, ADR-038): justificación
@@ -317,7 +336,7 @@ check('historial público (3 transiciones justificadas en orden)', historial.sta
   'status=' + historial.status + ' transiciones=' + transicionesHist.length + ' orden=' + ordenHist);
 
 // [30] suscripción del reportero (R4): A resuelto con sus 3 transiciones.
-const mios = await jsonFetch('GET', '/api/reportes/mios', undefined, token);
+const mios = await jsonFetch('GET', '/api/reportes/mios', undefined, tokenMod);
 const miosA = (mios.body?.data ?? []).find((r: any) => r.id === reporteA);
 check('suscripción /mios del reportero', mios.status === 200 && !!miosA && miosA?.estado === 'resolved' && Array.isArray(miosA?.transiciones) && miosA.transiciones.length === 3,
   'status=' + mios.status + ' estado=' + (miosA?.estado ?? 'n/d') + ' transiciones=' + (miosA?.transiciones?.length ?? 'n/d'));
@@ -331,7 +350,7 @@ const cuerpoC = {
   lat: PUNTO_A.lat + 0.0003, // ≈ 33 m de A, ≈ 11 m de B
   lng: PUNTO_A.lng,
 };
-const altaC = await jsonFetch('POST', '/api/reportes', cuerpoC, token);
+const altaC = await jsonFetch('POST', '/api/reportes', cuerpoC, tokenMod);
 const reporteC: any = altaC.body?.data?.id;
 const sugeridosC = (altaC.body?.duplicados_sugeridos ?? []) as Array<{ id: string }>;
 const cSugiereB = typeof reporteB === 'string' && sugeridosC.some((d) => d.id === reporteB);
