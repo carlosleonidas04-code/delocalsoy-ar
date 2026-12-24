@@ -122,6 +122,8 @@ export const COMERCIO_TRANSICIONES: Record<string, string[]> = {
 };
 
 export const ComercioEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: z.enum(['propuesto', 'aprobado', 'rechazado', 'archivado']),
   justificacion: z.string().min(10, 'ADR-038: justificacion publica obligatoria'), // anti-PII en la ruta
 });
@@ -170,6 +172,9 @@ export const ComercioTitularidadDesistimientoSchema = z.object({
 }).strict();
 export type ComercioTitularidadDesistimiento = z.infer<typeof ComercioTitularidadDesistimientoSchema>;
 
+/** La fecha del reclamo que se miraba, como la da la bandeja: si ahora hay otro, no se decide (WP-2.12). */
+const EntroSchema = z.string().datetime().optional();
+
 // M-A (Hilo B): rechazo de moderación del reclamo de titularidad (ADR-038) —
 // motivo público obligatorio (mínimo 10), anti-PII en la ruta (ADR-020 cond. 1).
 // El reclamo queda 'rechazada': el ciudadano puede volver a reclamar con otro
@@ -177,8 +182,16 @@ export type ComercioTitularidadDesistimiento = z.infer<typeof ComercioTitularida
 export const ComercioTitularidadRechazoSchema = z.object({
   accion: z.literal('rechazar'),
   motivo: z.string().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)'),
+  entro: EntroSchema,
 }).strict();
 export type ComercioTitularidadRechazo = z.infer<typeof ComercioTitularidadRechazoSchema>;
+
+/** Verificar con motivo público (WP-2.12). Sin cuerpo también verifica, como antes. */
+export const ComercioTitularidadVerificacionSchema = z.object({
+  accion: z.literal('verificar'),
+  motivo: z.string().trim().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)').max(500),
+  entro: EntroSchema,
+}).strict();
 
 // MK-2: titularidad pública (sin hash del reclamante, DH §7.2)
 export const ComercioTitularidadPublicaSchema = z.object({
@@ -216,6 +229,7 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('comercio.titularidad_verificada'),
     metodo: z.string(),
+    motivo: z.string().optional(), // desde el WP-2.12
     verificado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),

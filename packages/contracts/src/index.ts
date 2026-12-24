@@ -365,6 +365,8 @@ export const ActivoAltaSchema = z
 
 // Cambio de estado por moderación (R5b + VIG-002): aprobado | rechazado | archivado.
 export const ActivoEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: z.enum(["aprobado", "rechazado", "archivado"]),
   motivo: z.string().trim().max(500).optional(),
 });
@@ -456,6 +458,8 @@ export const FichaValoracionAltaSchema = z.object({
 // corrobora (individual | taller_comunitario).
 export const FichaValoracionEstadoCambioSchema = z
   .object({
+    /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+    desde: z.string().trim().max(40).optional(),
     estado: z.enum(["corroborada", "descartada"]),
     corroboracion: FichaCorroboracionSchema.optional(),
     motivo: z.string().trim().max(500).optional(),
@@ -651,6 +655,8 @@ export const OportunidadAltaSchema = z.object({
 // Cambio de estado por moderación (NCAP-R6): moderador|admin según la matriz
 // de transiciones del ciclo de vida (ADR-031).
 export const OportunidadEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: OportunidadEstadoSchema,
   motivo: z.string().trim().max(500).optional(),
 });
@@ -1255,6 +1261,8 @@ export const ProductoAltaSchema = z.object({
 // Cambio de estado por moderación (patrón activos R5b): aprobado | rechazado |
 // archivado; el motivo pasa el anti-PII de la API (sin eco del valor).
 export const ProductoEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: z.enum(["aprobado", "rechazado", "archivado"]),
   motivo: z.string().trim().max(500).optional(),
 });
@@ -1633,6 +1641,8 @@ export const ReporteAltaSchema = z.object({
 // cambió el estado; la justificación pasa el anti-PII de la API ANTES de
 // sellarse (sin eco del valor en el error).
 export const ReporteEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   estado: ReporteEstadoSchema,
   justificacion: z
     .string()
@@ -2470,4 +2480,25 @@ export type SaludAgregadoRow = z.infer<typeof SaludAgregadoRowSchema>;
 // Plataforma Social León XIV — dominio social (ECO-1, épica #459, Fase 1)
 export * from './social.js';
 
+// ─── WP-2.12: bandeja de gestión (solo lectura, moderador|admin) ───
 
+export const PENDIENTE_TIPOS = ["reporte", "titularidad", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha"] as const;
+export type PendienteTipo = (typeof PENDIENTE_TIPOS)[number];
+
+const PaginaSchema = z.coerce.number().int().min(1).max(10_000).default(1);
+
+export const GestionPendientesQuerySchema = z.object({
+  /** Uno o varios tipos separados por coma; sin él, todos. */
+  tipo: z
+    .string()
+    .transform((t) => t.split(","))
+    .pipe(z.array(z.enum(PENDIENTE_TIPOS)).min(1))
+    .optional(),
+  pagina: PaginaSchema,
+});
+
+export const GestionComerciosQuerySchema = z.object({
+  // Postgres no guarda el carácter nulo: buscarlo es un pedido inválido.
+  q: z.string().trim().min(1).max(80).refine((q) => !q.includes('\0')).optional(),
+  pagina: PaginaSchema,
+});

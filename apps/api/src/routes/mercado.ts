@@ -14,6 +14,7 @@ import {
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
+import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 import { auditarPrivacidad, K_ANON_MINIMO } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 4 · Economía, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo, los createHash
@@ -1096,6 +1097,7 @@ router.patch('/sellos-ess/:id/estado', requireJwt, requireRole('moderador', 'adm
       res.status(409).json({ success: false, error: 'nadie verifica su propia declaración (ADR-065)' });
       return;
     }
+    if (yaCambio(res, parsed.desde, sello.estado)) return;
     const permitidas = TRANSICIONES_SELLO_ESS[sello.estado] ?? [];
     if (!permitidas.includes(parsed.estado)) {
       res.status(409).json({ success: false, error: 'transición no permitida desde ' + sello.estado });
@@ -1113,7 +1115,7 @@ router.patch('/sellos-ess/:id/estado', requireJwt, requireRole('moderador', 'adm
     const r = await registrar({
       escribir: async (tx) => {
         const actualizado = await tx.sellos_ess.update({
-          where: { id: sello.id },
+          where: { id: sello.id, estado: sello.estado },
           data: {
             estado: parsed.estado,
             revalidado_hasta: revalidadoHasta,
@@ -1124,7 +1126,7 @@ router.patch('/sellos-ess/:id/estado', requireJwt, requireRole('moderador', 'adm
       },
       sello: (actualizado) => ({
         tipo: 'mercado.sello_ess_estado',
-        payload: { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null },
+        payload: { sello_id: actualizado.id, estado: actualizado.estado, revalidacion: esRevalidacion, revalidado_hasta: parsed.estado === 'verificado' ? revalidadoHasta : null, resolucion: parsed.estado === 'retirado' ? actualizado.resolucion : null, motivo: parsed.motivo ?? null },
       }),
     });
     if (r.estado === 'duplicado') {
@@ -1138,6 +1140,7 @@ router.patch('/sellos-ess/:id/estado', requireJwt, requireRole('moderador', 'adm
 
     res.status(200).json({ success: true, data: filaPublicaSelloEss(actualizado as unknown as SelloEssRow, new Date().toISOString().slice(0, 10)) });
   } catch (error) {
+    if (perdioLaCarrera(res, error)) return;
     throw error;
   }
 });

@@ -10,6 +10,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 6 · Decisión y Señal, ADR-094
 // D-AR-3): seudónimo, hashes y sello salen de nucleo/. registrar() escribe la
 // fila y el sello en la MISMA transacción (R4/R15): el deshacer a mano se retira.
@@ -314,11 +315,13 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
+    if (yaCambio(res, parsed.desde, existente.estado)) return;
+
     const corroboracion = parsed.estado === 'corroborada' ? parsed.corroboracion : null;
     const r = await registrar({
       escribir: (tx) =>
         tx.fichas_valoracion.update({
-          where: { id },
+          where: { id, estado: existente.estado },
           data: { estado: parsed.estado, corroboracion },
         }),
       sello: () => ({
@@ -338,6 +341,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     res.json({ success: true, data: r.fila });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    if (perdioLaCarrera(res, err)) return;
     console.error('[fichas-valoracion] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
   }

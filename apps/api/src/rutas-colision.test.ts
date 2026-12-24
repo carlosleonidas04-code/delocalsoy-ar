@@ -388,6 +388,7 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 const PREFIJOS_FIJADOS: string[] = [
   '/api/auth',
   '/api/auth/segundo-paso',
+  '/api/gestion',
   '/api/me',
   '/api/health/detailed',
   '/api/health',
@@ -740,6 +741,8 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/gestion/comercios',
+  'GET /api/gestion/pendientes',
   'GET /api/health',
   'GET /api/health/detailed',
   'GET /api/hogares/agregado',
@@ -953,8 +956,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 55 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(55);
+  it('la tabla tiene los 56 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(56);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

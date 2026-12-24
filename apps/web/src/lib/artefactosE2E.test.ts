@@ -6,11 +6,7 @@ import {
   type TransporteSesion,
 } from './sesion';
 import { crearClienteA1 } from './artefactoA1';
-import {
-  crearClienteA3,
-  validarTransicionReporte,
-  type EstadoReporte,
-} from './artefactoA3';
+import { guardarDecision, opcionesDe, type Pendiente } from './gestion';
 import { crearClienteA4, canonizar, huellaSha256 } from './artefactoA4';
 
 /**
@@ -364,14 +360,20 @@ const clienteA1 = crearClienteA1({
   transporte: servidor.transporte,
   token: () => almacenCiudadano.almacen.getItem(CLAVE_TOKEN_SESION),
 });
-const clienteA3Moderador = crearClienteA3({
-  transporte: servidor.transporte,
-  token: () => almacenModerador.almacen.getItem(CLAVE_TOKEN_SESION),
-});
-const clienteA3Ciudadano = crearClienteA3({
-  transporte: servidor.transporte,
-  token: () => almacenCiudadano.almacen.getItem(CLAVE_TOKEN_SESION),
-});
+/** Decide sobre un reporte como lo hace Gestión (WP-2.12), con la sesión de ese almacén. */
+const decidirReporte = (almacen: AlmacenSesion, id: string, estado: string, texto: string, motivo: string) => {
+  const elegida = opcionesDe({ tipo: 'reporte', estado } as Pendiente).find((o) => o.texto === texto);
+  if (elegida === undefined) throw new Error('Gestión no ofrece «' + texto + '» desde ' + estado);
+  return guardarDecision(
+    elegida,
+    id,
+    motivo,
+    { estado, entro: '' },
+    (camino, init) => servidor.transporte(camino, init as Parameters<TransporteSesion>[1]) as Promise<Response>,
+    () => ({ Authorization: 'Bearer ' + almacen.getItem(CLAVE_TOKEN_SESION) }),
+  );
+};
+const estadoDe = async (id: string) => (await clienteA1.mios()).find((r) => r.id === id)?.estado;
 
 const sesionCiudadano = crearSesion({
   transporte: servidor.transporte,
@@ -449,12 +451,9 @@ describe('ART-R5 — ciclo por rol: moderador modera (ADR-038)', () => {
   });
 
   it('received → evaluating con justificación pública: el sello lleva moderador_hash (pseudónimo)', async () => {
-    const reporte = await clienteA3Moderador.moderarReporte(
-      'r-1',
-      'evaluating',
-      'se inspeccionó el sitio con registro fotográfico'
-    );
-    expect(reporte.estado).toBe('evaluating');
+    const motivo = 'se inspeccionó el sitio con registro fotográfico';
+    expect(await decidirReporte(almacenModerador.almacen, 'r-1', 'received', 'En evaluación', motivo)).toEqual({ ok: true });
+    expect(await estadoDe('r-1')).toBe('evaluating');
     const transiciones = await clienteA4.historialReporte('r-1');
     expect(transiciones.length).toBe(1);
     expect(transiciones[0].estado_anterior).toBe('received');
@@ -464,23 +463,21 @@ describe('ART-R5 — ciclo por rol: moderador modera (ADR-038)', () => {
   });
 
   it('justificación corta: la API la rechaza (ADR-038) y el estado NO cambia', async () => {
-    await expect(clienteA3Moderador.moderarReporte('r-1', 'in_progress', 'corta')).rejects.toMatchObject(
-      { codigo: 'datos' }
-    );
+    expect(await decidirReporte(almacenModerador.almacen, 'r-1', 'evaluating', 'En gestión', 'corta')).toMatchObject({ ok: false, que: 'motivo' });
     const mios = await clienteA1.mios();
     expect(mios[0].estado).toBe('evaluating'); // sin cambio sin sello válido
     expect(mios[0].transiciones.length).toBe(1);
   });
 
-  it('el ciudadano NO modera: 403 real del guard R8 → ErrorA3 permiso', async () => {
-    await expect(
-      clienteA3Ciudadano.moderarReporte('r-1', 'in_progress', 'justificación suficiente aquí')
-    ).rejects.toMatchObject({ codigo: 'permiso' });
+  it('el ciudadano NO modera: 403 real del guard R8, dicho en palabras', async () => {
+    expect(
+      await decidirReporte(almacenCiudadano.almacen, 'r-1', 'evaluating', 'En gestión', 'justificación suficiente aquí')
+    ).toMatchObject({ ok: false, texto: 'Tu cuenta no tiene permiso para decidir sobre esto.' });
   });
 
   it('salto inválido: received → resolved NO está en la matriz — cliente y API coinciden', async () => {
-    // El cliente valida contra su matriz espejo ANTES de llamar (UX honesta)…
-    expect(validarTransicionReporte('received', 'resolved')).not.toBeNull();
+    // Gestión ni lo ofrece…
+    expect(opcionesDe({ tipo: 'reporte', estado: 'received' } as Pendiente).map((o) => o.texto)).not.toContain('Resuelto');
     // …y la API rechaza igual: nadie salta el ciclo (ADR-038).
     const { reporte } = await clienteA1.crearReporte({
       nodo_key: 'capital',
@@ -490,18 +487,17 @@ describe('ART-R5 — ciclo por rol: moderador modera (ADR-038)', () => {
       lng: -68.529,
     });
     expect(reporte.id).toBe('r-2');
-    await expect(
-      clienteA3Moderador.moderarReporte('r-2', 'resolved', 'justificación suficiente aquí')
-    ).rejects.toMatchObject({ codigo: 'transicion' });
+    // (en la pantalla de otra persona figuraba «En gestión»).
+    expect(
+      await decidirReporte(almacenModerador.almacen, 'r-2', 'in_progress', 'Resuelto', 'justificación suficiente aquí')
+    ).toMatchObject({ ok: false, que: 'cambio' });
+    expect(await estadoDe('r-2')).toBe('received');
   });
 
   it('evaluating → in_progress con justificación: el ciclo avanza sello a sello', async () => {
-    const reporte = await clienteA3Moderador.moderarReporte(
-      'r-1',
-      'in_progress',
-      'el equipo de parques tomó el reclamo'
-    );
-    expect(reporte.estado).toBe('in_progress');
+    const motivo = 'el equipo de parques tomó el reclamo';
+    expect(await decidirReporte(almacenModerador.almacen, 'r-1', 'evaluating', 'En gestión', motivo)).toEqual({ ok: true });
+    expect(await estadoDe('r-1')).toBe('in_progress');
     const transiciones = await clienteA4.historialReporte('r-1');
     expect(transiciones.length).toBe(2);
     expect(transiciones[1].estado_nuevo).toBe('in_progress');
@@ -519,12 +515,8 @@ describe('ART-R5 — ciclo por rol: auditor ve (lectura pura, sin token)', () =>
   });
 
   it('descartado JAMÁS público: 404 en historial, fuera de la bandeja, visible SOLO en /mios del reportero', async () => {
-    const descartado = await clienteA3Moderador.moderarReporte(
-      'r-2',
-      'descartado',
-      'duplicado del reclamo ya registrado en la esquina'
-    );
-    expect(descartado.estado).toBe('descartado');
+    const motivo = 'duplicado del reclamo ya registrado en la esquina';
+    expect(await decidirReporte(almacenModerador.almacen, 'r-2', 'received', 'No corresponde', motivo)).toEqual({ ok: true });
     await expect(clienteA4.historialReporte('r-2')).rejects.toMatchObject({
       codigo: 'no_encontrado',
     });
@@ -563,20 +555,13 @@ describe('ART-R5 — cierre del ciclo', () => {
   });
 });
 
-/* Sanity del espejo local: la matriz del test coincide con la del cliente A3. */
-describe('ART-R5 — coherencia de matrices (test ↔ cliente)', () => {
-  it('REPORTE_TRANSICIONES espejo: los terminales no tienen salidas y received solo evalúa o descarta', () => {
-    const terminales: EstadoReporte[] = ['resolved', 'descartado'];
-    for (const t of terminales) {
-      expect(validarTransicionReporte(t, 'received')).not.toBeNull();
-      expect(validarTransicionReporte(t, 'evaluating')).not.toBeNull();
-      expect(validarTransicionReporte(t, 'in_progress')).not.toBeNull();
-      expect(validarTransicionReporte(t, 'descartado')).not.toBeNull();
-      expect(validarTransicionReporte(t, 'resolved')).not.toBeNull();
-    }
-    expect(validarTransicionReporte('received', 'evaluating')).toBeNull();
-    expect(validarTransicionReporte('received', 'descartado')).toBeNull();
-    expect(validarTransicionReporte('evaluating', 'in_progress')).toBeNull();
-    expect(validarTransicionReporte('in_progress', 'resolved')).toBeNull();
+/* Lo que Gestión ofrece coincide con la matriz del servidor. */
+describe('ART-R5 — coherencia de matrices (servidor ↔ Gestión)', () => {
+  it('received solo se evalúa o no corresponde; los terminales no tienen salidas', () => {
+    const ofrece = (estado: string) => opcionesDe({ tipo: 'reporte', estado } as Pendiente).map((o) => o.clave);
+    expect(ofrece('received')).toEqual(['evaluating', 'descartado']);
+    expect(ofrece('evaluating')).toEqual(['in_progress', 'descartado']);
+    expect(ofrece('in_progress')).toEqual(['resolved', 'descartado']);
+    for (const terminal of ['resolved', 'descartado']) expect(ofrece(terminal)).toEqual([]);
   });
 });

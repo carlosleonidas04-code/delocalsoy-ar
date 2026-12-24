@@ -6,6 +6,7 @@ import { xaddEventReference } from '@delocalsoy/redis';
 import { ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, ReporteDuplicadoSugeridoSchema, ReporteEstadoCambioSchema, ReportePracticaAltaSchema, REPORTE_TRANSICIONES, AMC_CATEGORIAS_POR_DOMINIO } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 
 /**
  * Dominio reportes — CORE-005 R2 (#206): escritura ciudadana de reportes.
@@ -699,6 +700,8 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
+    if (yaCambio(res, parsed.desde, reporte.estado)) return;
+
     // Matriz del ciclo (ADR-038): la ruta decide contra REPORTE_TRANSICIONES
     // — un salto fuera de la matriz es inválido (400), la moderación no
     // inventa caminos. resolved y descartado son terminales en v1.
@@ -713,7 +716,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
 
     const nodo = await prisma.nodos.findUnique({ where: { id: reporte.nodo_id } });
     const actualizado = await prisma.reportes.update({
-      where: { id: reporteId },
+      where: { id: reporteId, estado: reporte.estado },
       data: { estado: parsed.estado },
     });
 
@@ -741,6 +744,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     res.json({ success: true, data: actualizado });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    if (perdioLaCarrera(res, err)) return;
     console.error('[reportes] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
   }

@@ -1322,14 +1322,18 @@ export const MercadoSelloEssAltaSchema = z
 
 export const MercadoSelloEssEstadoCambioSchema = z
   .object({
+    /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+    desde: z.string().trim().max(40).optional(),
     estado: z.enum(['verificado', 'retirado']),
     resolucion: z.string().min(5).max(500).optional(),
+    /** Motivo público al dar el sello (WP-2.12); al retirarlo va en `resolucion`. */
+    motivo: z.string().trim().min(10).max(500).optional(),
   })
   .strict()
   .refine((c) => c.estado !== 'retirado' || typeof c.resolucion === 'string', {
     message: 'ADR-065: el retiro del sello exige resolución CITADA (la deuda se declara, no se maquilla)',
   })
-  .refine((c) => !ANTI_RANKING_RE.test(c.resolucion ?? ''), {
+  .refine((c) => !ANTI_RANKING_RE.test(c.resolucion ?? '') && !ANTI_RANKING_RE.test(c.motivo ?? ''), {
     message: 'ADR-065: sin ranking ni niveles ni posicionamiento pagado',
   });
 

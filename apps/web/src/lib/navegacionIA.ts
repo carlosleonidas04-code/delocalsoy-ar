@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'gestion' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -45,7 +45,11 @@ export const ACCION_PRIMARIA: DestinoIAInfo = {
 };
 
 /** Pantallas que se abren desde Más y no tienen lugar propio en la barra (WP-2.10). */
-const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = { datos: 'Datos abiertos', sellos: 'Libro de sellos' };
+const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
+  datos: 'Datos abiertos',
+  sellos: 'Libro de sellos',
+  gestion: 'Gestión',
+};
 
 /** El destino de la barra que queda marcado: el de una pantalla de adentro es Más. */
 export function destinoEnBarra(d: DestinoIA): DestinoIA {
@@ -62,6 +66,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#inicio'/'#mapa'/'#preguntar'/'#mas'/'#portal' → destino de la barra.
  * - '#reportar' → la acción primaria (vista real, no ítem de la barra).
  * - '#/datos' → 'datos' y '#/datos/auditoria' → 'sellos' (WP-2.10 y WP-2.11; en la barra se marca Más).
+ * - '#/gestion' → 'gestion' (WP-2.12, solo para quienes moderan; en la barra se marca Más).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).

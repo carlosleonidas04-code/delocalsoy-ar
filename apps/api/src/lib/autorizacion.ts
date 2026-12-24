@@ -57,6 +57,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'evidencias.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'fichasValoracion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
   { archivo: 'fuentes.ts', rutas: 6, jwtRefs: 3, roles: ['admin'] },
+  { archivo: 'gestion.ts', rutas: 2, jwtRefs: 3, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'hogares.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, agregado k-anónimo público (ADR-042/069)
