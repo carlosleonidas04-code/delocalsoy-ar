@@ -45,7 +45,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 
 - Se ve sin cuenta. Para pedir o dar hay que entrar.
 - Una función en pausa o sin activar no aparece como si anduviera.
-- **Regla propuesta por el diseño:** un puesto de trabajo se paga. No se cubre con horas ni con voluntarios.
+- **Regla ratificada por la DH (24-dic-2026):** un puesto de trabajo se paga. No se cubre con horas ni con voluntarios.
 - Las horas no se compran, no se venden y no se pasan a plata (ADR-067).
 
 **Textos, en orden:**

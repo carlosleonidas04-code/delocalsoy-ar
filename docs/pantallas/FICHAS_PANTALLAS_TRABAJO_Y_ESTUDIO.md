@@ -81,7 +81,7 @@ No ponemos notas ni puntajes a nadie. No publicamos quién busca trabajo.
 - Son seis pasos. Cada uno abre pantallas que ya existen: fortalezas, talleres, práctica, herramientas, venta y papeles.
 - Arranca en el paso que corresponde según lo que la persona dice: quiere aprender, ya sabe o ya vendió.
 - Los pasos los marca la persona, y puede volver a uno anterior.
-- **Regla propuesta por el diseño:** a los seis meses se pregunta si sigue vendiendo. Si no, o a veces, muestra dónde encontrar ayuda.
+- **Regla ratificada por la DH (24-dic-2026):** a los seis meses se pregunta si sigue vendiendo. Si no, o a veces, muestra dónde encontrar ayuda.
 
 **Aceptación:**
 
@@ -285,7 +285,7 @@ Si lo sabés hacer, sumate.
 
 **Aceptación:**
 
-- **Regla propuesta por el diseño:** el acuerdo vale cuando lo aceptan todas las personas. Para cambiarlo, también.
+- **Regla ratificada por la DH (24-dic-2026):** el acuerdo vale cuando lo aceptan todas las personas. Para cambiarlo, también.
 - La plataforma no recibe ni reparte la plata. Solo hace la cuenta.
 - La suma de las partes, lo guardado y los materiales da siempre lo que entró. Si sobra un peso, va a la primera persona.
 - No se guarda una cuenta con más gastos que ingresos.

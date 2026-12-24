@@ -3080,7 +3080,7 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 
 - No pide registrarse ni entrar.
 - El código llega dentro de las 24 horas y sirve de constancia del día en que se pidió.
-- El correo o el teléfono se le pasan al comercio solo para esto. **Regla propuesta por el diseño:** se borran a los 90 días.
+- El correo o el teléfono se le pasan al comercio solo para esto. **Regla ratificada por la DH (24-dic-2026):** se borran a los 90 días.
 - Con un código ajeno o equivocado no se ve ningún dato de la compra.
 - El botón está a la vista en la portada del mercado, en la bienvenida y en cada pedido, no dentro de un menú.
 
@@ -3349,7 +3349,7 @@ Total | $ 7.300
 **Cómo se comporta:**
 
 - Tiene la fecha, la hora, lo comprado, los precios, quién vende, la entrega, el pago, el arrepentimiento y la garantía.
-- Se guarda en el teléfono o se comparte. **Regla propuesta por el diseño:** al compartirla sale sin la dirección.
+- Se guarda en el teléfono o se comparte. **Regla ratificada por la DH (24-dic-2026):** al compartirla sale sin la dirección.
 - Si quien compró acepta un cambio, la copia lo suma con su hora. Lo anterior no se borra.
 
 **Aceptación:**

@@ -647,7 +647,7 @@ Qué hace un referente
 **Aceptación:**
 
 - Un referente propuesto no puede confirmar nada hasta que lo ratifican.
-- **Regla propuesta por el diseño:** quien propone a alguien no lo ratifica, y tampoco propone a su familia.
+- **Regla ratificada por la DH (24-dic-2026):** quien propone a alguien no lo ratifica, y tampoco propone a su familia.
 - El acta no se guarda. Queda su huella.
 - No se aceptan nombre y apellido: el alias va sin espacios.
 - Hay que marcar que la persona está de acuerdo.
@@ -767,7 +767,7 @@ Quien propuso lee el motivo.
 - Es de administración. Corta los pedidos nuevos y deja andando la vidriera, los mensajes y los pedidos ya aceptados.
 - Se elige dónde, por qué y cuándo volver a mirarlo. Antes de confirmar se ve lo que van a leer vecinos y comercios.
 - Pide el código de la aplicación.
-- **Regla propuesta por el diseño:** el freno no se saca solo. A la hora elegida avisa, y una persona decide.
+- **Regla ratificada por la DH (24-dic-2026):** el freno no se saca solo. A la hora elegida avisa, y una persona decide.
 - Para sacarlo hay que marcar que se hizo un pedido de prueba.
 
 **Aceptación:**
@@ -884,7 +884,7 @@ Ya es la hora de mirarlo. Si se arregló, sacá el freno. Si no, elegí otra hor
 - Es de administración. Guía cuatro pasos: cortarlo, avisar a las personas, avisar a la AAIP y contar qué cambió.
 - Las 72 horas (D-MA-25) corren desde que se supo, no desde que se anota.
 - El aviso a las personas dice qué pasó, qué datos, qué se hizo, qué conviene hacer y a quién preguntar.
-- **Regla propuesta por el diseño:** este aviso va por correo y también en los avisos de la cuenta. Es de los pocos que se mandan por correo.
+- **Regla ratificada por la DH (24-dic-2026):** este aviso va por correo y también en los avisos de la cuenta. Es de los pocos que se mandan por correo.
 - El de la AAIP se manda desde su sitio. Acá se copia el resumen y se anota el número de trámite.
 - El registro guarda todos los incidentes, también los que no hizo falta avisar.
 
@@ -1067,8 +1067,8 @@ Hoy | se mostró un dato de más
 
 - Es de administración. Solo saca el segundo paso: la contraseña no se ve ni se cambia desde acá.
 - Lo que hay que comprobar depende de la cuenta. Un vecino o vecina: contestar desde su correo. Quien vende: dos de tres, entre el correo, el teléfono ya cargado y verse. Quien modera o administra: el correo y verse.
-- **Regla propuesta por el diseño:** antes de sacarlo se avisa al correo de la cuenta y se esperan 24 horas. Si la persona toca «No fui yo», se cancela.
-- **Regla propuesta por el diseño:** si la cuenta modera o administra, lo confirma además otra persona del equipo.
+- **Regla ratificada por la DH (24-dic-2026):** antes de sacarlo se avisa al correo de la cuenta y se esperan 24 horas. Si la persona toca «No fui yo», se cancela.
+- **Regla ratificada por la DH (24-dic-2026):** si la cuenta modera o administra, lo confirma además otra persona del equipo.
 - A quien modera o administra se le da un código para activar de nuevo el segundo paso. Sirve una vez y vence a los 3 días.
 
 **Aceptación:**
