@@ -7,7 +7,7 @@ import {
   EvaluacionCapacidadSchema,
   ActorSocialNodoSchema,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { esGestion, requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
@@ -162,7 +162,12 @@ router.post('/capacidades/:id/evaluaciones', requireJwt, async (req: Request, re
       res.status(404).json({ success: false, error: 'capacidad no encontrada' });
       return;
     }
-    const session = res.locals.usuario as { id: string };
+    const session = res.locals.usuario as { id: string; rol: string };
+    // La evaluación puede apagar la capacidad.
+    if (capacidad.registrada_por_hash !== seudonimo(session.id) && !esGestion(session)) {
+      res.status(403).json({ success: false, error: 'solo quien registró la capacidad o la moderación puede evaluarla' });
+      return;
+    }
     const hash = hashContenido('social.evaluacion|' + id + '|' + parsed.periodo);
     const existente = await prisma.evaluaciones_capacidad.findUnique({ where: { hash } });
     if (existente !== null) {

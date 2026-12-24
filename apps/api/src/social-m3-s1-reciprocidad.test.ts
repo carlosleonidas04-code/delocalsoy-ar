@@ -24,6 +24,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m3-s1-493';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { seudonimo } = await import('./nucleo/hash.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -59,6 +60,9 @@ describe.skipIf(!dbUp)('Reciprocidad — ledger inmutable del banco de tiempo (M
   let tokenA = '';
   let tokenB = '';
 
+  const idDeToken = (token: string): string =>
+    JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).sub;
+
   async function crearCuenta(prefijo: string): Promise<string> {
     const email = prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8) + '@test.local';
     const reg = await fetch(base + '/api/auth/register', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email, password: PASSWORD }) });
@@ -71,14 +75,13 @@ describe.skipIf(!dbUp)('Reciprocidad — ledger inmutable del banco de tiempo (M
   async function crearVinculoActivo(): Promise<string> {
     // Patrón M4-S4: oferta + demanda (CAUCETE) + propuesta por A + aceptación
     // bilateral por B → vínculo activo con revisión a 30 días vigente.
-    const actorHash = 'm3s1actor' + ts.toString(36) + Math.random().toString(36).slice(2, 6);
     const oferta = await prisma.cuidado_ofertas.create({
       data: {
         actor_social_id: 'm3s1actorref' + ts.toString(36),
         nodo_key: 'caucete',
         categoria: 'compania_y_participacion',
         modalidad: 'presencial',
-        created_by_hash: actorHash,
+        created_by_hash: seudonimo(idDeToken(tokenA)),
         hash: 'm3s1ofertahash-' + ts + '-' + Math.random().toString(36).slice(2, 8),
       },
     });
@@ -87,7 +90,7 @@ describe.skipIf(!dbUp)('Reciprocidad — ledger inmutable del banco de tiempo (M
         nodo_key: 'caucete',
         categoria: 'compania_y_participacion',
         consentimiento_confirmado: true,
-        created_by_hash: 'm3s1demanda' + ts.toString(36),
+        created_by_hash: seudonimo(idDeToken(tokenB)),
         hash: 'm3s1demandahash-' + ts + '-' + Math.random().toString(36).slice(2, 8),
       },
     });

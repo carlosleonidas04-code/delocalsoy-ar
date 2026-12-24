@@ -20,6 +20,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m3-s5-494';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { signToken } = await import('./lib/auth.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -54,6 +55,7 @@ describe.skipIf(!dbUp)('Comisión emisora comunitaria — comision_emisora (M3-S
   const PASSWORD = 'contrasena-muy-secreta-8+chars';
   let tokenA = '';
   let mandatoId = '' as string;
+  const tokenAdmin = signToken({ id: 'm3s5-admin', rol: 'admin' });
 
   async function crearCuenta(prefijo: string): Promise<string> {
     const email = prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8) + '@test.local';
@@ -104,10 +106,19 @@ describe.skipIf(!dbUp)('Comisión emisora comunitaria — comision_emisora (M3-S
     expect(duplicado.status).toBe(409);
   });
 
+  it('una cuenta común no ratifica, ni la que propuso el mandato → 403', async () => {
+    const res = await fetch(base + '/api/comision/mandatos/' + mandatoId + '/ratificar', {
+      method: 'POST',
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
+      body: '{}',
+    });
+    expect(res.status).toBe(403);
+  });
+
   it('ratificar → 200; resoluciones numeradas 1 y 2; el libro jamás expone created_by_hash; anti-PII → 400', async () => {
     const rat = await fetch(base + '/api/comision/mandatos/' + mandatoId + '/ratificar', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin },
       body: '{}',
     });
     expect(rat.status).toBe(200);
@@ -143,13 +154,13 @@ describe.skipIf(!dbUp)('Comisión emisora comunitaria — comision_emisora (M3-S
   it('ratificar dos veces → 409; ratificar inexistente → 404', async () => {
     const deNuevo = await fetch(base + '/api/comision/mandatos/' + mandatoId + '/ratificar', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin },
       body: '{}',
     });
     expect(deNuevo.status).toBe(409);
     const fantasma = await fetch(base + '/api/comision/mandatos/no-existe-m3s5/ratificar', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin },
       body: '{}',
     });
     expect(fantasma.status).toBe(404);
@@ -160,6 +171,19 @@ describe.skipIf(!dbUp)('Comisión emisora comunitaria — comision_emisora (M3-S
     const documentos = ((await libro.json()) as any).data as any[];
     const resolucion1 = documentos.find((d: any) => d.tipo === 'resolucion' && d.numero === 1);
     expect(resolucion1).toBeDefined();
+    const ajena = { ...jsonHeaders, authorization: 'Bearer ' + (await crearCuenta('m3s5-ajena')) };
+    const emitir = await fetch(base + '/api/comision/resoluciones', {
+      method: 'POST',
+      headers: ajena,
+      body: JSON.stringify({ nodo_key: 'caucete', titulo: 'resolución ajena ' + ts, contenido: 'emitida por quien no es de la comisión' }),
+    });
+    expect(emitir.status).toBe(403);
+    const derogar = await fetch(base + '/api/comision/resoluciones/' + resolucion1.id + '/derogar', {
+      method: 'POST',
+      headers: ajena,
+      body: JSON.stringify({ motivo: 'derogada por quien no es de la comisión' }),
+    });
+    expect(derogar.status).toBe(403);
     const der = await fetch(base + '/api/comision/resoluciones/' + resolucion1.id + '/derogar', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },

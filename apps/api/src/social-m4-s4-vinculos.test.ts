@@ -21,6 +21,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m4-s4-488';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { seudonimo } = await import('./nucleo/hash.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -56,6 +57,9 @@ describe.skipIf(!dbUp)('Cuidados — vínculos con doble aceptación bilateral (
   let tokenA = '';
   let tokenB = '';
 
+  const idDeToken = (token: string): string =>
+    JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).sub;
+
   async function crearCuenta(prefijo: string): Promise<string> {
     const email = prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8) + '@test.local';
     const reg = await fetch(base + '/api/auth/register', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email, password: PASSWORD }) });
@@ -72,7 +76,7 @@ describe.skipIf(!dbUp)('Cuidados — vínculos con doble aceptación bilateral (
         nodo_key: nodo,
         categoria: 'compania_y_participacion',
         modalidad: 'presencial',
-        created_by_hash: 'm4s4oferta' + ts.toString(36),
+        created_by_hash: seudonimo(idDeToken(tokenA)),
         hash: 'm4s4ofertahash-' + ts + '-' + nodo + '-' + Math.random().toString(36).slice(2, 8),
       },
     });
@@ -85,7 +89,7 @@ describe.skipIf(!dbUp)('Cuidados — vínculos con doble aceptación bilateral (
         nodo_key: nodo,
         categoria: 'compania_y_participacion',
         consentimiento_confirmado: true,
-        created_by_hash: 'm4s4demanda' + ts.toString(36),
+        created_by_hash: seudonimo(idDeToken(tokenB)),
         hash: 'm4s4demandahash-' + ts + '-' + nodo + '-' + Math.random().toString(36).slice(2, 8),
       },
     });

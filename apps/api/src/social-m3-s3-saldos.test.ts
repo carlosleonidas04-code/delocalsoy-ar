@@ -22,6 +22,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m3-s3-497';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { seudonimo } = await import('./nucleo/hash.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -75,14 +76,14 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
     return ((await login.json()) as any).data.token as string;
   }
 
-  async function crearOfertaDemanda(prefijo: string): Promise<{ ofertaId: string; demandaId: string }> {
+  async function crearOfertaDemanda(prefijo: string, ofrece: string): Promise<{ ofertaId: string; demandaId: string }> {
     const oferta = await prisma.cuidado_ofertas.create({
       data: {
         actor_social_id: 'm3s3ofertaref' + ts.toString(36) + prefijo + Math.random().toString(36).slice(2, 6),
         nodo_key: 'caucete',
         categoria: 'compania_y_participacion',
         modalidad: 'presencial',
-        created_by_hash: 'm3s3' + prefijo + ts.toString(36),
+        created_by_hash: seudonimo(idDeToken(ofrece)),
         hash: 'm3s3oferta-' + prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8),
       },
     });
@@ -91,18 +92,18 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
         nodo_key: 'caucete',
         categoria: 'compania_y_participacion',
         consentimiento_confirmado: true,
-        created_by_hash: 'm3s3demanda' + ts.toString(36) + prefijo,
+        created_by_hash: seudonimo(idDeToken(tokenB)),
         hash: 'm3s3demanda-' + prefijo + '-' + ts + '-' + Math.random().toString(36).slice(2, 8),
       },
     });
     return { ofertaId: oferta.id, demandaId: demanda.id };
   }
 
-  async function crearVinculoActivo(prefijo: string): Promise<string> {
-    const par = await crearOfertaDemanda(prefijo);
+  async function crearVinculoActivo(prefijo: string, ofrece = tokenA): Promise<string> {
+    const par = await crearOfertaDemanda(prefijo, ofrece);
     const res = await fetch(base + '/api/cuidados/vinculos', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenA },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + ofrece },
       body: JSON.stringify({ oferta_id: par.ofertaId, demanda_id: par.demandaId }),
     });
     expect(res.status, 'propuesta vínculo ' + prefijo).toBe(201);
@@ -178,14 +179,14 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
 
   it('tope_saldo_max (200 h): 8×24 h = 192 h se acreditan; la emisión que excedería el tope → 201 rechazada con motivo VISIBLE (fila append-only, R15)', async () => {
     for (let i = 2; i <= 9; i++) {
-      const v = await crearVinculoActivo('v' + i);
+      const v = await crearVinculoActivo('v' + i, tokenD);
       const fila = await acreditar(tokenD, v, 24);
       expect(fila.estado).toBe('registrada');
     }
     const saldoD = await miSaldo(tokenD);
     expect(saldoD.saldo).toBe(192);
     expect(saldoD.excede_tope).toBe(false);
-    const excedente = await acreditar(tokenD, vinculo1, 9);
+    const excedente = await acreditar(tokenD, await crearVinculoActivo('v10', tokenD), 9);
     expect(excedente.estado).toBe('rechazada');
     expect(String(excedente.motivo_rechazo)).toContain('tope_saldo_max');
     const saldoFinal = await miSaldo(tokenD);
@@ -193,8 +194,8 @@ describe.skipIf(!dbUp)('Reciprocidad — tiempo_saldos derivado con tope (M3-S3 
   });
 
   it('resumen público k≥5 (ADR-069): nodo con ≥5 personas con saldo expone agregados; nodo con <5 expone nulls honestos (null ≠ 0); jamás filas de personas', async () => {
-    for (const tk of tokensP) {
-      const fila = await acreditar(tk, vinculo1, 1);
+    for (const [i, tk] of tokensP.entries()) {
+      const fila = await acreditar(tk, await crearVinculoActivo('p' + i, tk), 1);
       expect(fila.estado).toBe('registrada');
     }
     const res = await fetch(base + '/api/reciprocidad/saldos/resumen');

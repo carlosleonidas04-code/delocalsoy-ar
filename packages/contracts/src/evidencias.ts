@@ -7,6 +7,7 @@
  */
 
 import { z } from 'zod';
+import { enlaceWeb } from './enlace.js';
 import { EstadoHonestoNCAPSchema, CoordenadaWGS84Schema } from './nodoCapital.js';
 
 export const NivelEvidenciaSchema = z.enum([
@@ -33,7 +34,7 @@ export const EvidenciaTerritorialSchema = z.object({
   hashSha256Metadatos: z.string().length(64),
   firmantePubkeyEd25519: z.string().min(32).max(128).optional(),
   acreditadorRol: z.enum(['AUDITOR_TECNICO', 'REFERENTE_COMUNITARIO', 'INVESTIGADOR_UNSJ', 'OPERADOR_MUNICIPAL', 'SISTEMA_AGENTE']),
-  urlEvidenciaSegura: z.string().url().optional(),
+  urlEvidenciaSegura: enlaceWeb().optional(),
   acreditadaR15: z.boolean().default(true),
 });
 export type EvidenciaTerritorial = z.infer<typeof EvidenciaTerritorialSchema>;

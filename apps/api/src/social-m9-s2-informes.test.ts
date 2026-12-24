@@ -64,6 +64,7 @@ describe.skipIf(!dbUp)('Informes de visibilización solo en horas (M9-S2 — #50
       body: JSON.stringify({ email, password: PASSWORD }),
     });
     expect(reg.status).toBe(201);
+    await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
     const login = await fetch(base + '/api/auth/login', {
       method: 'POST',
       headers: jsonHeaders,
