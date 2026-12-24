@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 76f5dff3f7fe352c1c9847617ed2a3002f266062)/**
+/**
  * DELocalSoy.AR — Catálogo jerárquico de Nodos y Subnodos de San Juan.
  *
  * Reglas territoriales:
