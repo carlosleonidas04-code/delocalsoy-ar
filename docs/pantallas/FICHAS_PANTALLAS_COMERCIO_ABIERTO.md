@@ -54,6 +54,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - Con dos pedidos seguidos sin contestar en horario, los pedidos se pausan solos y se avisa.
 - «Entregas de hoy», «Mi día», el stock, las salidas y el equipo llegan con el paquete 5.18.
 - «Hoy no reparto» y «Falta algo de un pedido» están a un toque.
+- Si los pedidos del lugar están frenados, lo dice arriba de todo con el motivo.
 
 **Aceptación:**
 
@@ -61,6 +62,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - Lo que se cierra «hasta» una hora se abre solo a esa hora.
 - Cada rol ve solo su parte: el mostrador no ve la cuenta para cobrar y quien reparte no entra acá.
 - Lo que no llegó no se muestra. No queda ningún botón que no haga nada.
+- Con el freno puesto, el comercio no puede volver a recibir pedidos por su cuenta.
 
 **Textos, en orden:**
 
@@ -147,6 +149,11 @@ Quien compra ve: «Abierto. Hoy no toma pedidos, podés pasar»
 (de noche)
 [ El local: cerrado · Abre solo mañana a las 8. ]
 Quien compra ve: «Cerrado. Tu pedido se prepara mañana desde las 8»
+
+(si los pedidos están frenados en el lugar)
+[ Pedidos: frenados en Centro · Vuelven solos cuando se saque el freno. ]
+Cortamos los pedidos nuevos en Centro, por una falla de la plataforma. No es por tu comercio y no te cuenta en contra. Entregá los que ya aceptaste.
+Quien compra ve: «Abierto. Por ahora no se pueden hacer pedidos»
 
 (hasta que llegue el paquete 5.18, no se ven «Entregas de hoy» ni «Mi día», y «Mi negocio» queda así)
 Mi negocio
@@ -426,6 +433,7 @@ Entrega | solo en el local
 - Se puede marcar un punto en el mapa. Es opcional y lo pone la persona.
 - Una franja completa no se ofrece.
 - Termina en «Revisar el pedido»: acá no se manda nada.
+- Si los pedidos están frenados en el lugar, lo dice con el motivo y no deja seguir.
 
 **Aceptación:**
 
@@ -435,6 +443,7 @@ Entrega | solo en el local
 - Si piden más de lo que queda, se abre «No alcanza» y no se manda nada.
 - Ninguna de las tres formas de dirección exige calle y número.
 - No se pide la ubicación del teléfono. El punto y la referencia se cuidan y se borran igual que la dirección.
+- Con el freno puesto no se puede mandar el pedido, y la lista queda guardada.
 
 **Textos, en orden:**
 
@@ -522,6 +531,13 @@ Cerrado. Tu pedido se prepara mañana desde las 8
 ¿Cómo lo recibís?
 Panadería de ejemplo · 2 × Pan casero, 1 × Semitas
 Abierto. Hoy no toma pedidos, podés pasar
+[ Ver el comercio ] → La vidriera de un comercio
+[ Volver a mi lista ] → Mi lista
+Tu lista queda guardada.
+
+(si los pedidos están frenados en el lugar)
+Por ahora no se pueden hacer pedidos en Centro, por una falla de la plataforma. Podés mirar y pasar por el local.
+No es por este comercio. Lo que ya te aceptaron sigue igual.
 [ Ver el comercio ] → La vidriera de un comercio
 [ Volver a mi lista ] → Mi lista
 Tu lista queda guardada.

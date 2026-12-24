@@ -511,6 +511,7 @@ Mostrando 11 a 12 de 12
 - Sin ninguno de los dos, una persona comprueba quién es y saca el segundo paso.
 - La misma pantalla confirma un cambio importante: la cuenta para cobrar, el WhatsApp, el equipo o bajar los datos.
 - Cada entrada desde un teléfono nuevo se avisa. «No fui yo» cierra todas las sesiones.
+- Quien perdió el teléfono y los códigos escribe al correo de ayuda. **Regla propuesta por el diseño:** antes de sacar el segundo paso se avisa y se esperan 24 horas. El otro lado está en «Recuperar una cuenta».
 
 **Aceptación:**
 
@@ -558,7 +559,7 @@ Recuperar la cuenta
 Tu contraseña está bien. Falta el código.
 Hay que comprobar que sos vos
 Sin el teléfono y sin los códigos, no podemos abrir la cuenta desde acá.
-Escribí a [correo de ayuda]. Una persona lo comprueba y saca el segundo paso. Después lo activás de nuevo.
+Escribí a [correo de ayuda]. Una persona lo comprueba con los datos que ya estaban en tu cuenta. Te avisamos y esperamos 24 horas, por si no fuiste vos. Después entrás y lo activás de nuevo.
 Mientras tanto podés mirar todo sin cuenta. Tu comercio sigue publicado.
 [ Encontré un código de repuesto ]
 
@@ -756,12 +757,14 @@ Si están por cambiar, esperá los próximos.
 - Si una de las listas falla, se muestran las otras y se dice cuál falta.
 - «Ferias y avisos» junta las ferias, lo de Dar y reusar y lo de Qué hay este mes.
 - Lleva a «Avisos y segundas revisiones».
+- Lleva a «Comprobar titulares» y a «Ofertas frenadas».
+- Una oferta que frenó el control automático aparece en «Ofertas» con su motivo.
 
 **Aceptación:**
 
 - Quien armó una propuesta no la ve entre las que puede revisar.
 - El sello de economía social lo decide alguien de otra organización.
-- Con 18 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
+- Con 19 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
 
 **Textos, en orden:**
 
@@ -769,6 +772,8 @@ Si están por cambiar, esperá los próximos.
 Gestión
 [ Cargas de datos ] → Cargas de datos
 [ Funciones por lugar ] → Funciones por lugar
+[ Comprobar titulares ] → Comprobar titulares
+[ Ofertas frenadas ] → Ofertas frenadas
 [ Avisos y segundas revisiones ] → Avisos y segundas revisiones
 [ Todo ]
 [ Reportes ]
@@ -787,11 +792,11 @@ Pendientes · del más antiguo al más nuevo
 [ Reclamo de titularidad · Entró 4 dic · Panadería de ejemplo · Centro · Por revisar ]
 [ Reporte para ubicar · Entró 5 dic · El cartel de la entrada no se lee · Plazas y parques · Falta decir el tema ] → E10
 [ Oferta · Entró 5 dic · Delivery de facturas · [comercio] · Pendiente de validación ]
+[ Oferta · Entró 14 dic · Pan sin sal · Panadería de ejemplo · Frenada por el control automático ]
 [ Reporte para ubicar · Entró 6 dic · No hay sombra en los juegos · Plazas y parques · Falta confirmar la plaza ] → E10
 [ Comercio nuevo · Entró 6 dic · Kiosco de ejemplo · Trinidad · Por revisar ]
 [ Recurso propuesto · Entró 7 dic · Canchita del barrio · Chimbas · Propuesto ]
-[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
-Mostrando 1 a 10 de 18 · Página 1 de 2
+Mostrando 1 a 10 de 19 · Página 1 de 2
 [ Anterior ]
 [ Siguiente ]
 Un comercio por código
@@ -829,7 +834,7 @@ Mostrando 1 a 5 de 5
 Quien arma una propuesta no la revisa: esas las ve otra persona.
 
 (al tocar «Ofertas»)
-Mostrando 1 a 1 de 1
+Mostrando 1 a 2 de 2
 
 (al tocar «Altas, reclamos y sello»)
 [ Sello de economía social · Entró 8 dic · Cooperativa de ejemplo · Concepción · Por revisar ]
@@ -844,6 +849,13 @@ Buscá un comercio por nombre
 [ Comercio · Verdulería de ejemplo · Chimbas · Publicado ]
 Mostrando 1 a 4 de 4
 (campo)
+
+(al tocar «Recursos propuestos»)
+Mostrando 1 a 1 de 1
+
+(al tocar «Oportunidades»)
+[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
+Mostrando 1 a 1 de 1
 
 (al tocar «Fichas»)
 [ Ficha · Entró 11 dic · El aljibe de la plaza · Jáchal · Testimonio ]
@@ -888,6 +900,7 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Cancelar ]
 
 (al tocar «Siguiente»)
+[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
 [ Sello de economía social · Entró 8 dic · Cooperativa de ejemplo · Concepción · Por revisar ]
 [ Reporte · Entró 9 dic · Luminaria apagada en la esquina · Centro · 3 vecinos dicen que se arregló · ●●●○ · En gestión ] → Cierre con confirmaciones
 [ Reporte · Entró 10 dic · Árbol caído sobre la vereda · Rawson · ●○○○ · Recibido ]
@@ -896,7 +909,7 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Feria · Entró 13 dic · Feria del domingo · Desamparados · Por revisar ]
 [ Dar y reusar · Entró 13 dic · Cuna de madera · Centro · Por revisar ]
 [ Qué hay este mes · Entró 14 dic · Uva de mesa · Caucete · Por revisar ]
-Mostrando 11 a 18 de 18 · Página 2 de 2
+Mostrando 11 a 19 de 19 · Página 2 de 2
 
 (en «Planificación», si una obra ya terminó)
 [ Propuesta presentada · Último registro 20 jun · Cartel y refugio · Av. de los Ríos · Falta comprobar que quedó hecha ] → G3
