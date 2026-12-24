@@ -1,14 +1,14 @@
-successfully downloaded text file (SHA: 3d5bb081d1d972da6ebe5a0b26a2300638f3a380)# Fichas de las pantallas del mercado
+# Fichas de las pantallas del mercado
 
-Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
+Estado: pantallas aprobadas por la DH el 23-dic-2026, y las de normas, vuelta y seguridad el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 29 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 33 pantallas. Es lo que ve quien busca y compra. Lo que ve el comercio está en `FICHAS_PANTALLAS_MI_COMERCIO.md`. Parten de `../mercado/MERCADO-DISENO-ROBUSTO-v1.md`, que conserva las decisiones de origen. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
 
-- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2, 9 y 10. Cómo se recibe, los avisos y la entrega están en `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md`. Esta versión pone al día las fichas anteriores con esas reglas.
+- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 2 y 9 a 13. Cómo se recibe, los avisos, la entrega, el atraso y la vuelta están en `FICHAS_PANTALLAS_COMERCIO_ABIERTO.md`. Esta versión pone al día las fichas anteriores con esas reglas.
 - La plataforma no vende, no recibe plata ajena, no pide comisión y no hace envíos. Muestra qué hay y junta a las partes.
 - **Se paga directo al comercio, con el pedido aceptado** (D-MA-3): alias, QR, enlace de pago o efectivo. Siempre se ve a nombre de quién está la cuenta. El pedido avanza cuando el comercio dice que la plata entró. No se suben capturas.
 - **Quién vende está comprobado o lo dice** (D-MA-1). Un comercio está sumado, comprobado o cobra por acá. El comprobado publica en el momento. Del CUIT se guarda completo y se muestra antes de confirmar la compra, y sigue a la vista de quien compró tras aceptarse el pedido, siempre (D-MA-8, cambio de veredicto de la DH del 23-dic-2026, noche, adelantado por la D-MA-15: antes de confirmar, no después de aceptado).
@@ -19,6 +19,10 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 - **El orden lo elige quien busca** (D-MA-5): su lugar primero, más cerca, más nuevo o precio. Si no elige, va primero su barrio o paraje, después su distrito, su departamento y el resto. En cada escalón, primero lo que está abierto y confirmado. Entre iguales, cambia cada día. La regla está escrita en la pantalla.
 - **El territorio ordena, no limita.** Se empieza en el escalón más chico que tenga al menos 5 comercios. La pantalla lo dice y deja cambiarlo. Cualquier comercio se encuentra desde cualquier lugar.
 - Nadie sube por pagar, por vender más, por tener el sello, por cómo salieron sus pedidos ni por armar su vidriera. En los pedidos de instituciones y en las compras entre varios, primero va lo que vence antes.
+- **Los datos de quien vende se ven antes de comprar** (D-MA-15): nombre, CUIT, domicilio y correo. No aparecen en los listados.
+- **Se revisa todo antes de confirmar, y queda una copia que no cambia** (D-MA-16 y D-MA-17). El camino es: «Mi lista», «Cómo lo recibís», «Revisá tu pedido» y la copia.
+- **Bloquear** (D-MA-32) corta los pedidos y los mensajes nuevos entre dos partes, y no avisa.
+- Al abrir no se vende lo que nombra la D-MA-31. La lista está en «Cómo funciona el mercado».
 - **Envíos** (D-MA-9). El comercio dice en qué lugares entrega y cuánto cuesta en cada uno. Se ve antes de pedir. Entrega el comercio.
 - El precio lo pone el comercio o quien produce, y es el final, en pesos. La plataforma no lo sugiere.
 - Cada dato dice de quién viene: «Comprobado», con fuente y fecha; «Lo dice el comercio»; o «Sin dato».
@@ -116,6 +120,7 @@ Orden
 Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
 [ Mi lista · 3 ] → Mi lista
 [ Mis pedidos · 11 ] → Mis pedidos
+[ Botón de arrepentimiento ] → Botón de arrepentimiento
 ¿O buscás otra cosa?
 [ Los 11 rubros ] → Los rubros
 [ Oficios y clases ] → Oficios y servicios
@@ -132,7 +137,6 @@ Poné tu local
 Una foto, un nombre, un precio, y ya se ve. Cobrás vos, sin comisión.
 [ Abrir mi local ] → Mi comercio
 [ Sumar un comercio que conocés ] → Sumar un comercio o un oficio
-[ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Cómo funciona el mercado ] → Cómo funciona el mercado
 
 (al tocar «Abierto ahora»)
@@ -511,6 +515,8 @@ No pudimos saber dónde estás. Mientras tanto, va primero lo que está abierto.
 - WhatsApp aparece solo si el comercio eligió mostrarlo.
 - Un aviso de «Algo de esto no es así» le llega al comercio. No cambia el dato solo.
 - «De dónde viene» abre el origen parte por parte.
+- Muestra el precio sin impuestos nacionales y, si se vende por peso o medida, el precio por kilo, litro o metro.
+- Dice antes de comprar si no tiene arrepentimiento, y por qué. «Datos de quien vende» está a un toque.
 
 **Aceptación:**
 
@@ -519,6 +525,7 @@ No pudimos saber dónde estás. Mientras tanto, va primero lo que está abierto.
 - El precio anterior sale del historial de la oferta. Nadie lo escribe a mano.
 - Al vencer la promoción, el precio vuelve solo al de antes en todas las pantallas.
 - No hay botón de pago: se paga con el pedido aceptado.
+- Lo que no entra en una moto dice que el envío se arregla antes de confirmar.
 
 **Textos, en orden:**
 
@@ -531,9 +538,11 @@ Pan casero
 $ 2.800 el kilo
 Antes $ 3.100
 hasta el 20 dic
+Precio sin impuestos nacionales: $ [monto]
 Pan de harina común, horneado a la mañana.
 Hoy hay · hecho en Capital, según el comercio
 [ De dónde viene ] → De dónde viene
+No tiene arrepentimiento, porque se echa a perder. Si viene mal, podés reclamar.
 Llega a Centro por $ 800
 [ ¿Y a otro lugar? ]
 ¿Cuánto?
@@ -555,6 +564,7 @@ Panadería de ejemplo
 Abierto · cierra a las 13 · en Centro
 [ Entrar al local ] → La vidriera de un comercio
 [ WhatsApp ]
+[ Datos de quien vende ] → Datos de quien vende
 Cuándo hay
 E · F · M · A · M · J · J · A · S · O · N · D
 Todo el año, de lunes a sábado. Encargos con un día de anticipación.
@@ -604,7 +614,6 @@ Se abre WhatsApp en tu teléfono.
 
 (al abrir «Sobre este precio»)
 La promoción la pone Panadería de ejemplo, del 13 al 20 dic, hasta 20 kilos por día. $ 3.100 es el precio que tuvo hasta el 12 dic.
-Precio sin impuestos nacionales: $ [monto]
 
 (al avisar)
 ✓ Le avisamos al comercio. Gracias.
@@ -679,6 +688,7 @@ El comercio la sacó. Lo que tenías en tu lista queda marcado.
 - Hasta 3 productos elegidos por el comercio van primero en su propia ficha. En la vidriera del lugar no cambia nada.
 - «Salió como decía» se muestra desde 5 respuestas de los últimos 12 meses. Antes de eso dice que hay pocas.
 - «Avisar que algo está mal publicado» llega con el comercio ya puesto.
+- «Datos de quien vende» está arriba, a un toque. El comercio que lleva comida muestra cómo la lleva, como «declarado».
 
 **Aceptación:**
 
@@ -695,6 +705,7 @@ Abierto hasta las 13
 Panadería de ejemplo
 Centro, Capital
 Pedí o pasá
+[ Datos de quien vende ] → Datos de quien vende
 [ WhatsApp ]
 [ Cómo llegar ] → Mapa
 [ Compartir ]
@@ -740,12 +751,13 @@ Envíos | Centro, Capital y Rivadavia
 Encargos | Con un día
 Se paga con | Transferencia, QR, débito y efectivo
 Entrada accesible | Dice que sí
+Cómo lleva la comida | en caja cerrada, declarado
 Lo cuenta el comercio. La plataforma no lo comprueba.
 
 (al tocar «Quién vende»)
 Quién vende
 Titular | comprobado el 12 dic
-CUIT | comprobado, se ve antes de confirmar la compra (D-MA-15)
+CUIT | en «Datos de quien vende»
 Cuenta para cobrar | a nombre de quien vende
 Habilitación | municipal, al 2 dic
 Los precios y las promociones los pone el comercio.
@@ -930,18 +942,18 @@ Se abre WhatsApp en tu teléfono. Quien hace el trabajo ve tu número, como en c
 
 - Se guarda en el teléfono y sirve sin cuenta y sin conexión.
 - Cada comercio tiene su suma y su encargo. No hay un total general.
-- Mandar un encargo pide cuenta. Si el comercio no recibe encargos, la lista sirve para llevarla.
+- Si el comercio no recibe encargos, la lista sirve para llevarla. La cuenta se pide recién al confirmar.
 - «Que me lo lleven» dice adónde y cuánto cuesta, según las zonas del comercio. Si no llega a ese lugar, la opción no aparece.
-- La dirección no se escribe acá. Se pide en «Elegir cómo lo recibo», solo si hay entrega.
+- La dirección no se escribe acá. Se pide en «Cómo lo recibís», solo si hay entrega.
 - Lo que ya no se ofrece queda marcado y no suma.
 - Se paga recién cuando el comercio acepta, y la pantalla lo dice.
-- «Elegir cómo lo recibo» lleva a las formas de entrega y de pago de ese comercio.
+- «Seguir: cómo lo recibo» lleva a las formas de entrega y de pago. Después viene «Revisá tu pedido».
 
 **Aceptación:**
 
 - Poner cero saca la cosa de la lista.
 - «Mostrar la lista en grande» se lee sin conexión.
-- La lista no se manda a ningún lado hasta tocar «Mandar el encargo».
+- La lista no se manda a ningún lado hasta tocar «Confirmar el pedido».
 
 **Textos, en orden:**
 
@@ -969,8 +981,7 @@ Suma | $ 7.100
 [ Mañana ]
 [ El sábado ]
 [ Cuando se pueda ]
-[ Mandar el encargo ] → Mi encargo
-[ Elegir cómo lo recibo ] → Quien compra · cómo lo recibís
+[ Seguir: cómo lo recibo ] → Quien compra · cómo lo recibís
 El comercio te contesta si puede. Hasta que acepte, no está reservado.
 Verdulería de ejemplo
 Centro
@@ -1024,7 +1035,9 @@ Tu lista está vacía.
 - El precio queda como estaba al hacer el encargo, aunque la promoción termine.
 - Si se cancela con el pago hecho, la plata la devuelve el comercio.
 - Si salió mal, «Hubo un problema» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
-- Antes de confirmar se ve quién vende, con su CUIT, y sigue a la vista después de recibirlo (D-MA-8 y D-MA-15).
+- Muestra quién vende, con su CUIT, y lleva a «Datos de quien vende». Sigue a la vista después de recibirlo (D-MA-8 y D-MA-15).
+- Lleva a la copia del pedido y a bloquear.
+- Si se atrasó, si falta algo o si hoy no reparten, lleva a esa pantalla.
 
 **Aceptación:**
 
@@ -1034,7 +1047,7 @@ Tu lista está vacía.
 - Un enlace de cobro fuera de la lista de medios conocidos no se muestra.
 - Cancelar pide confirmación y le avisa al comercio.
 - El paso actual se entiende sin el color: lleva signo y palabra.
-- El CUIT llega antes de confirmar: está a un toque desde el comercio y en cada oferta (D-MA-15). En los listados no aparece.
+- El CUIT se ve también antes de confirmar, en «Revisá tu pedido». En los listados no aparece.
 
 **Textos, en orden:**
 
@@ -1055,6 +1068,12 @@ Qué pediste
 1 × Semitas | $ 1.500
 Suma | $ 7.100
 El precio queda como cuando lo pediste.
+Quién te vende
+Titular | [titular del comercio]
+CUIT | [CUIT del comercio]
+[ Datos de quien vende ] → Datos de quien vende
+[ Mi copia del pedido ] → Tu copia del pedido
+[ Bloquear a este comercio ] → Bloquear
 [ Cancelar el encargo ]
 
 (al tocar «Cancelar el encargo»)
@@ -1091,10 +1110,6 @@ Antes de confirmar, mirá que tu banco o billetera muestre ese mismo nombre.
 [ Ya pagué ]
 No subas ni mandes la captura: el comercio mira su propia cuenta.
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Quién te vende
-Titular | [titular del comercio]
-CUIT | [CUIT del comercio]
-Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1142,10 +1157,6 @@ Ya podés pasar a buscarlo.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Quién te vende
-Titular | [titular del comercio]
-CUIT | [CUIT del comercio]
-Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1187,10 +1198,6 @@ Fijate en tu banco si salió y a nombre de quién. A veces tarda.
 [ Avisarle de nuevo ]
 [ Contar un problema ] → Tuve un problema
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Quién te vende
-Titular | [titular del comercio]
-CUIT | [CUIT del comercio]
-Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1208,10 +1215,6 @@ Lo tiene para el sábado, desde las 9. Ya está pago.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Quién te vende
-Titular | [titular del comercio]
-CUIT | [CUIT del comercio]
-Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1228,10 +1231,6 @@ Lo tiene para el sábado, desde las 9. Falta el pago.
 Cómo pagar
 El comercio cambió su cuenta. La nueva se muestra mañana a las 10.
 Esperamos un día por seguridad. Mientras tanto podés pagar en efectivo al retirar.
-Quién te vende
-Titular | [titular del comercio]
-CUIT | [CUIT del comercio]
-Lo ves antes de confirmar. Te sirve si después tenés que reclamar.
 Para arreglar la entrega
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
@@ -1327,11 +1326,13 @@ Tu encargo no aparece en ningún lado público.
 - Explica los tres niveles de un comercio, cómo se ordenan las listas, las promociones, el pago directo y el arrepentimiento.
 - Los teléfonos y direcciones para reclamar no se publican hasta comprobarlos.
 - Explica cómo se valora sin estrellas y qué hacer si algo sale mal.
+- Dice qué no se vende al abrir. La lista es pública y la cambia la DH (D-MA-31).
 
 **Aceptación:**
 
 - Lo que dice que no se hace no existe en ninguna pantalla: ni recibir plata, ni comisiones, ni estrellas, ni promociones de la plataforma.
 - La regla del orden que explica es la que aplica el servidor.
+- La lista de lo que no se vende es la misma que frena una oferta al cargarla.
 
 **Textos, en orden:**
 
@@ -1417,6 +1418,13 @@ Lo dice el comercio
 No lo comprobamos.
 Sin dato
 Nadie lo cargó. No quiere decir que no.
+Qué no se vende por acá, por ahora
+- Armas, pirotecnia, garrafas y combustibles.
+- Agroquímicos y medicamentos.
+- Animales.
+- Tabaco, vapeadores y bebidas con alcohol.
+- Réplicas de marcas.
+- Comida casera sin habilitación.
 Si te arrepentís
 Tenés 10 días para dejar sin efecto una compra hecha a distancia. No hace falta cuenta ni explicar por qué.
 No vale para lo que se echa a perder, lo hecho a medida ni lo que ya usaste.
@@ -2334,12 +2342,15 @@ Arreglo de cámaras · Taller de bicicletas de ejemplo
 - Si no contesta, o si la respuesta no sirve, se ofrece dónde reclamar y descargar lo escrito.
 - La plataforma no decide quién tiene razón.
 - Una de las opciones es haber pagado y que el comercio diga que no le entró.
+- Vale aunque ya se haya dado el código de entrega.
+- Se puede sumar una foto, sin la ubicación.
 
 **Aceptación:**
 
 - Un texto con un teléfono o un correo no se manda.
 - Los días hábiles los calcula el servidor, y la fecha límite está siempre a la vista.
 - Al retirarlo, el comercio deja de verlo en el momento.
+- La foto la ven solo las dos partes y quien media. Se borra a los 15 días de cerrarse el problema.
 
 **Textos, en orden:**
 
@@ -2351,6 +2362,7 @@ Encargo 118 · Panadería de ejemplo
 ( ) No me dieron lo que pedí
 ( ) No era lo que decía
 ( ) Estaba en mal estado
+( ) Estaba vencido
 ( ) Me cobraron otro precio
 ( ) Pagué y dice que no le entró
 ( ) No fue el día acordado
@@ -2358,13 +2370,16 @@ Encargo 118 · Panadería de ejemplo
 Contalo con tus palabras
 Sin nombres, teléfonos ni direcciones. Mínimo 10 letras.
 (campo)
+Una foto (opcional)
+[ Agregar una foto ]
+La ven vos, el comercio y quien media. Se borra a los 15 días de cerrarse el problema.
 ¿Qué te serviría?
 ( ) Que me lo cambien
 ( ) Que me devuelvan la plata
 ( ) Que terminen o rehagan el trabajo
 ( ) Solo que lo sepan
 [ Enviar al comercio ]
-Lo leen vos y el comercio. No se publica.
+Lo leen vos y el comercio. No se publica. Vale aunque ya hayas dado el código de entrega.
 
 (si falta algo o hay un error, uno por vez)
 Elegí qué pasó.
@@ -2387,6 +2402,10 @@ Qué pasó | No me dieron lo que pedí
 Qué te serviría | Que me lo cambien
 «{texto}»
 [ Retirar lo que conté ]
+
+(al agregar una foto)
+✓ Foto agregada, sin la ubicación.
+[ Sacarla ]
 
 (cuando el comercio contesta)
 [ Mis pedidos ] → Mis pedidos
@@ -3050,19 +3069,20 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 **Cómo se comporta:**
 
 - Se llega desde el mercado, la ficha del comercio, el encargo y «Mis pedidos».
-- Al mandarlo da un código en el momento y lo manda adonde dijo la persona.
+- Al mandarlo da un código en el momento. También lo manda adonde dijo la persona, dentro de las 24 horas.
 - Si parece que no corresponde, por ejemplo comida o más de 10 días, lo avisa y deja mandarlo igual. Contesta el comercio.
 - Con el código se ve cómo va, sin cuenta.
 - La plata la devuelve el comercio, porque la tiene él.
 - Si el comercio no contesta, muestra dónde reclamar.
+- Si el pedido no salió, se cancela. Si ya llegó, lleva a «La vuelta de una compra».
 
 **Aceptación:**
 
 - No pide registrarse ni entrar.
 - El código llega dentro de las 24 horas y sirve de constancia del día en que se pidió.
-- El correo o el teléfono se le pasan al comercio solo para esto y no se guardan para otra cosa.
+- El correo o el teléfono se le pasan al comercio solo para esto. **Regla propuesta por el diseño:** se borran a los 90 días.
 - Con un código ajeno o equivocado no se ve ningún dato de la compra.
-- El botón está a la vista en la portada del mercado, no dentro de un menú.
+- El botón está a la vista en la portada del mercado, en la bienvenida y en cada pedido, no dentro de un menú.
 
 **Textos, en orden:**
 
@@ -3083,7 +3103,7 @@ Número de encargo (si lo tenés)
 (campo: fecha)
 ¿Adónde te mandamos el código?
 (campo)
-Un correo o un teléfono. Se lo pasamos al comercio solo para esto.
+Un correo o un teléfono. Es para darte el código. Lo ve el comercio, solo para esto, y se borra a los 90 días.
 [ Dejar sin efecto la compra ]
 [ No me arrepentí: tuve un problema ] → Tuve un problema
 [ Ya tengo un código ]
@@ -3101,13 +3121,15 @@ Botón de arrepentimiento
 Para dejar sin efecto una compra hecha a distancia. No hace falta tener cuenta ni explicar por qué.
 Listo. Este es tu código
 AR-4F7K
-Guardalo. También te lo mandamos adonde dijiste.
+Guardalo. También te lo mandamos adonde dijiste, dentro de las 24 horas.
 [ Copiar el código ]
 Cómo sigue
 - ✓ Lo pediste · Listo · 14 dic
 - ● Contesta el comercio · Ahora · te dice cómo devolverlo
 - ○ Te devuelve la plata · Falta
 La plata te la devuelve el comercio, porque la tiene él. Los gastos de devolver lo que compraste también son suyos.
+Si todavía no salió del local, se cancela y no hay nada que devolver.
+[ Acordar cómo lo devuelvo ] → La vuelta de una compra
 [ ¿Y si no me contesta? ]
 [ Volver al mercado ] → Mercado
 
@@ -3171,6 +3193,285 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 [ Volver ]
 ```
 
+### Datos de quien vende
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-quienvende)
+
+**Para qué:** saber a quién se le compra y dónde reclamar, antes de comprar.
+
+**Cómo se comporta:**
+
+- Se llega con un toque desde el comercio, cada oferta, cada promoción y el resumen del pedido.
+- Muestra nombre o razón social, CUIT, domicilio, correo de atención y horario para consultas.
+- Separa lo que está comprobado, con su fecha, de lo que declara el comercio.
+- Quien vende desde su casa puede declarar otro domicilio para recibir reclamos.
+- «Ver su Data Fiscal» aparece solo si el comercio cargó el enlace.
+
+**Aceptación:**
+
+- Sin nombre, CUIT, domicilio y correo, el comercio no publica ofertas ni recibe pedidos. La pantalla lo dice.
+- Estos datos no aparecen en los listados, los datos abiertos ni los sellos. Se pide a los buscadores que no los indexen.
+- Se ven sin cuenta.
+- Cada vez que alguien del equipo los mira desde adentro queda anotado.
+
+**Textos, en orden:**
+
+```text
+[ Al comercio ] → La vidriera de un comercio
+Datos de quien vende
+Los tenés antes de comprar, para saber a quién le comprás y dónde reclamar.
+Quién es
+Comercio | Panadería de ejemplo
+Nombre o razón social | [nombre completo]
+CUIT | [CUIT]
+Domicilio | [domicilio]
+Correo de atención | [correo]
+[ Copiar los datos ]
+Cuándo atiende consultas
+Lunes a sábado, de 8 a 13 y de 17 a 21.
+Qué comprobamos
+Titular | comprobado el 12 dic
+Domicilio y correo | los declara el comercio
+[ Ver su Data Fiscal ]
+[ Dónde reclamar ] → Cómo funciona el mercado
+[ Bloquear a este comercio ] → Bloquear
+[ Avisar que un dato está mal ] → Avisar que algo está mal
+Usalos solo para tu compra o para reclamar. No aparecen en los listados ni en los buscadores.
+
+(al tocar «Copiar los datos»)
+[ ✓ Copiados ]
+
+(al tocar «Ver su Data Fiscal»)
+Se abre la página de ARCA, afuera de la plataforma.
+
+(si vende desde su casa)
+Comercio | Tejidos de ejemplo
+Domicilio para reclamos | [domicilio]
+Vende desde su casa. Declaró este domicilio para recibir reclamos.
+
+(si le faltan datos)
+[ Al comercio ] → La vidriera de un comercio
+Datos de quien vende
+Los tenés antes de comprar, para saber a quién le comprás y dónde reclamar.
+Todavía no puede vender por acá
+Le falta cargar quién es, su CUIT, un domicilio o un correo.
+Podés ver la ficha y pasar por el local. Los pedidos se habilitan cuando complete los datos.
+[ Buscar en otro lado ] → La vidriera
+```
+
+### Revisá tu pedido
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-revisar)
+
+**Para qué:** ver el pedido entero y corregirlo antes de confirmar.
+
+**Cómo se comporta:**
+
+- Junta qué se compra, el envío, el total, el día y la franja, cómo se paga, quién vende, la garantía y cómo arrepentirse.
+- Cada parte tiene su «Cambiar», que vuelve a la pantalla donde se eligió. Lo demás queda como estaba.
+- Si algo no tiene arrepentimiento, lo dice con el motivo.
+- Si hay cuotas, muestra el precio de contado, la cantidad, el monto de cada una y el costo financiero total.
+- Se confirma con un solo botón. Después queda la copia.
+
+**Aceptación:**
+
+- Nada se manda antes de tocar «Confirmar el pedido». No hay casillas marcadas ni extras agregados.
+- Confirmar pide cuenta. Al volver de ingresar, el pedido sigue armado.
+- El total es el final, en pesos, con el envío. Al lado va el precio sin impuestos nacionales.
+- Si mientras tanto cambió un precio, se avisa y hay que confirmar otra vez.
+- Tocar dos veces manda un solo pedido.
+- La garantía es de 6 meses para lo nuevo y de 3 para lo usado. Lo que se consume no lleva.
+
+**Textos, en orden:**
+
+```text
+[ Cómo lo recibís ] → Quien compra · cómo lo recibís
+Revisá tu pedido
+Si algo no está bien, cambialo. Todavía no pediste nada.
+Qué comprás
+[ Cambiar ] → Mi lista
+2 kilos de pan casero | $ 5.600
+1 docena de semitas | $ 1.500
+Envío a Centro | $ 800
+Total a pagar | $ 7.900
+Precio sin impuestos nacionales: $ [monto]
+Cómo te llega
+[ Cambiar ] → Quien compra · cómo lo recibís
+Día y franja | hoy, de 18 a 21
+Adónde | Barrio [nombre], manzana [letra], casa [número]
+Lo lleva | el comercio
+Si no llega en esa franja, elegís vos: que lo cumplan, otro producto o la plata.
+Cómo pagás
+[ Cambiar ] → Quien compra · cómo lo recibís
+Al recibir, en efectivo. Pagás con $ 10.000 y te dan $ 2.100.
+Le pagás directo al comercio. La plataforma no recibe la plata.
+Quién te vende
+Comercio | Panadería de ejemplo
+Nombre o razón social | [nombre completo]
+CUIT | [CUIT]
+[ Ver domicilio y correo ] → Datos de quien vende
+Si te arrepentís
+Esto no tiene arrepentimiento, porque se echa a perder.
+Si falta algo, viene mal o está vencido, sí podés reclamar.
+Garantía
+No lleva, porque se consume.
+Total | $ 7.900
+[ Confirmar el pedido ]
+Recién se cierra cuando el comercio acepta. Hasta entonces no pagues.
+
+(al confirmar)
+[ Cómo lo recibís ] → Quien compra · cómo lo recibís
+Tu pedido
+Falta que el comercio conteste.
+✓ Pedido enviado.
+Te avisamos cuando el comercio conteste.
+Guardamos una copia con todo lo que acabás de leer. No cambia.
+[ Ver mi copia ] → Tu copia del pedido
+[ Ver mi encargo ] → Mi encargo
+
+(si es algo que no es comida)
+1 × Taza de cerámica | $ 6.500
+Total a pagar | $ 7.300
+Por transferencia o QR, cuando el comercio acepte.
+Comercio | Cerámica de ejemplo
+Tenés 10 días desde que lo recibís.
+No tenés que explicar por qué. La vuelta la paga el comercio.
+6 meses, porque es nuevo.
+Total | $ 7.300
+```
+
+### Tu copia del pedido
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-copia)
+
+**Para qué:** quedarse con lo que se aceptó, tal como estaba.
+
+**Cómo se comporta:**
+
+- Tiene la fecha, la hora, lo comprado, los precios, quién vende, la entrega, el pago, el arrepentimiento y la garantía.
+- Se guarda en el teléfono o se comparte. **Regla propuesta por el diseño:** al compartirla sale sin la dirección.
+- Si quien compró acepta un cambio, la copia lo suma con su hora. Lo anterior no se borra.
+
+**Aceptación:**
+
+- No cambia aunque el comercio cambie el precio, sus datos o cierre.
+- La ven solo quien compró y el comercio. Al comercio no le muestra el nombre ni el teléfono.
+- La dirección se borra también de la copia a los 15 días de la entrega. El resto se guarda 3 años.
+- Dice que no es una factura.
+
+**Textos, en orden:**
+
+```text
+[ Mi encargo ] → Mi encargo
+Tu copia del pedido
+Dice lo que aceptaste. No cambia, aunque el comercio cambie el precio.
+Pedido 114 | 14 dic, 11:05
+Qué compraste
+2 kilos de pan casero · $ 5.600
+1 docena de semitas · $ 1.500
+Envío a Centro · $ 800
+Total · $ 7.900
+Precio sin impuestos nacionales: $ [monto]
+Quién vende
+Comercio · Panadería de ejemplo
+Nombre o razón social · [nombre completo]
+CUIT · [CUIT]
+Domicilio · [domicilio]
+Correo · [correo]
+Entrega y pago
+Franja · 14 dic, de 18 a 21
+Pago · al recibir, en efectivo
+Adónde · Barrio [nombre], manzana [letra], casa [número]
+Arrepentimiento y garantía
+No tiene arrepentimiento, porque se echa a perder. No lleva garantía, porque se consume. Si falta algo o viene mal, podés reclamar.
+[ Guardar en el teléfono ]
+[ Compartir sin mi dirección ]
+Tu dirección se borra a los 15 días de la entrega, también de esta copia. El resto se guarda 3 años.
+No es una factura. La factura te la da el comercio.
+[ Tuve un problema con este pedido ] → Tuve un problema
+
+(al guardarla)
+✓ Guardada en las descargas.
+
+(al compartirla)
+✓ Lista para compartir, sin tu dirección.
+```
+
+### Bloquear
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-bloquear)
+
+**Para qué:** cortar los pedidos y los mensajes con la otra parte.
+
+**Cómo se comporta:**
+
+- Lo pueden usar quien compra y el comercio, desde un pedido o desde la ficha.
+- Corta lo nuevo: pedidos y mensajes. Lo que está en marcha se termina.
+- No le avisa a nadie. Se puede deshacer en el momento o más tarde, desde «Mi cuenta».
+- Si es algo grave, lleva a avisarle al equipo.
+
+**Aceptación:**
+
+- El comercio bloquea por el número de pedido. No ve el nombre.
+- La lista la ve solo quien bloqueó.
+- Quien está bloqueado no recibe un mensaje que lo diga: el comercio aparece sin tomar pedidos.
+- No cambia «Salió como decía» ni borra un reclamo.
+
+**Textos, en orden:**
+
+```text
+[ Mi encargo ] → Mi encargo
+¿Bloqueás a Panadería de ejemplo?
+Vale para sus ofertas, sus mensajes y sus pedidos.
+Qué cambia
+- No va a poder recibir pedidos tuyos ni escribirte.
+- Tampoco se pueden mandar mensajes.
+- No le avisamos que lo hiciste.
+Qué sigue igual
+Lo que ya está en marcha se termina: la entrega, la devolución o el reclamo.
+[ Bloquear ]
+[ Ver a quiénes bloqueé ]
+Lo podés sacar cuando quieras. Si te amenazó o te estafó, además avisanos.
+[ Avisar algo grave ] → Avisar que algo está mal
+
+(al bloquear)
+[ Mi encargo ] → Mi encargo
+¿Bloqueás a Panadería de ejemplo?
+Vale para sus ofertas, sus mensajes y sus pedidos.
+✓ Quedó bloqueado.
+No le avisamos.
+[ Deshacer ]
+[ Ver a quiénes bloqueé ]
+[ Volver al mercado ] → Mercado
+
+(al tocar «Ver a quiénes bloqueé»)
+[ Mi encargo ] → Mi encargo
+A quiénes bloqueé
+No pueden pedirte, venderte ni escribirte.
+Kiosco de ejemplo · Bloqueado el 3 dic
+[ Desbloquear ]
+[ Volver a Mi cuenta ] → Mi cuenta
+Esta lista la ves solo vos.
+
+(al tocar «Desbloquear»)
+No tenés a nadie bloqueado
+Podés bloquear desde un pedido o desde la ficha de un comercio.
+✓ Desbloqueado.
+
+(si bloquea el comercio)
+¿Bloqueás a quien hizo el pedido 118?
+No ves su nombre: lo reconocemos por el pedido.
+- No va a poder pedirte nada nuevo.
+
+(la lista del comercio)
+A quiénes bloqueé
+No pueden pedirte, venderte ni escribirte.
+Quien hizo el pedido 108 · Bloqueado el 3 dic
+[ Desbloquear ]
+[ Volver a Mi cuenta ] → Mi cuenta
+Esta lista la ves solo vos.
+```
+
 ## 3. Qué falta antes de programarlas
 
 - **El teléfono de quien ofrece.** Hoy el servidor no lo guarda. Falta un lugar donde guardarlo fuera de la ficha pública, una ruta que lo entregue solo a quien tiene el pedido aceptado, y borrarlo cuando la persona deja de ser titular o borra la cuenta. Hasta entonces no se programan WhatsApp a la vista, «Que me lo lleven», los presupuestos, los cambios por horas ni la elección de una propuesta.
@@ -3185,7 +3486,11 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 - Las promociones, las zonas de entrega y el historial de precios en el servidor. El precio anterior sale de ahí.
 - El paso «la plata entró» de cada pedido, con la cuenta que valía en ese momento.
 - El arrepentimiento sin cuenta: el código, el aviso al comercio y la consulta por código.
-- El precio sin impuestos nacionales: quién lo calcula lo define el contador.
+- El precio sin impuestos nacionales y el precio por kilo, litro o metro, guardados con cada oferta. El contador define quién calcula el primero.
+- Los datos de quien vende en campos propios, con el acceso anotado, fuera de los sellos y de los datos abiertos.
+- La copia del pedido: guardarla sin que se pueda cambiar, sumarle lo que se acepte después y sacarle la dirección a los 15 días.
+- El bloqueo entre una cuenta y un comercio, con el servidor frenando pedidos y mensajes.
+- Al abogado: si alcanza un domicilio comercial o electrónico para quien vende desde su casa. Al contador: si la ficha tiene que llevar el Data Fiscal, y para quiénes.
 - Que el abogado confirme que mostrar el CUIT antes de confirmar la compra (D-MA-8 y D-MA-15) cumple la resolución Mercosur 37/19 (ADR-095 §11).
 - Las cantidades del dibujo son de ejemplo y difieren entre la portada y la vidriera. En la plataforma tienen que coincidir.
 - El aviso que saca de la lista de «confirmados» una oferta a los 15 días, calculado en el servidor.

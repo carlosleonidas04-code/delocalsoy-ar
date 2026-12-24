@@ -1,17 +1,23 @@
 # Fichas de las pantallas del comercio abierto: tablero, entregas y stock
 
-Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5, en dos partes. **Paquete 5.17, para abrir:** «Mi negocio hoy» en su versión corta, los horarios, entrega y cobro, cómo lo recibís, en camino, los avisos, lo que salió mal y las entregas que hace el propio titular. **Paquete 5.18, después de abrir:** el equipo, armar la salida, entrar a repartir, rendir, la caja y el stock.
+Estado: pantallas aprobadas por la DH el 23-dic-2026, y las de normas, vuelta y seguridad el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 5, en dos partes. **Paquete 5.17, para abrir:** «Mi negocio hoy» en su versión corta, los horarios, entrega y cobro, cómo lo recibís, en camino, los avisos, lo que salió mal, las entregas que hace el propio titular, el pedido atrasado, la vuelta, «Hoy no reparto» y «Falta algo al preparar». **Paquete 5.18, después de abrir:** el equipo, armar la salida, entrar a repartir, rendir, la caja y el stock.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 19 pantallas. Es lo que usa quien vende para trabajar todos los días, y lo que ven quien reparte y quien espera el pedido. Se suma a `FICHAS_PANTALLAS_MI_COMERCIO.md` y a `FICHAS_PANTALLAS_MERCADO.md`: sus reglas valen también acá.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 23 pantallas. Es lo que usa quien vende para trabajar todos los días, y lo que ven quien reparte y quien espera el pedido. Se suma a `FICHAS_PANTALLAS_MI_COMERCIO.md` y a `FICHAS_PANTALLAS_MERCADO.md`: sus reglas valen también acá.
 
 ## 1. Reglas
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:
 
-- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, sección 10.
+- Manda `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md`, secciones 10, 12 y 13.
 - **Dos llaves** (D-MA-10). El local y los pedidos se abren y se cierran por separado. El local, los pedidos y la entrega tienen cada uno su horario.
 - **La plataforma ordena la entrega y no la hace** (D-MA-11). Quien reparte es del comercio. La plataforma no lo contrata, no le paga y no cobra el envío.
-- La entrega se cierra con el código que dice quien recibe.
+- La entrega se cierra con el código que dice quien recibe. Aparece cuando el pedido sale, sirve una vez y se bloquea a los 5 intentos. Dice que llegó, no que está bien (D-MA-21).
+- **Si no llega en su franja, elige quien compró** (D-MA-20): que lo cumplan, otro producto o la plata.
+- **La vuelta la paga el comercio** y se cierra con un código, igual que la ida (D-MA-28).
+- **No se promete de más** (D-MA-29): hay un tope por franja, «Hoy no reparto» avisa a todos, y nada cambia sin que quien compró acepte. El total nunca sube solo.
+- **Reparto cuidado** (D-MA-22): quien reparte puede no entregar si no se siente seguro, y no le cuenta en contra.
+- La dirección puede ser barrio, manzana y casa, o paraje y una referencia (D-MA-27).
+- Sin señal, el código se escribe igual y la entrega queda «A confirmar» (D-MA-30).
 - **La dirección está protegida** (D-MA-12). Se pide solo si hay entrega. La ve el comercio al aceptar, y quien reparte solo en camino. Se borra a los 15 días de la entrega o al cerrarse un problema, lo que pase último. Los avisos se borran con ella.
 - El teléfono de quien compra no se muestra a nadie. No se rastrea a quien reparte.
 - **Cada rol ve lo que necesita** (D-MA-13). Solo el titular cambia los permisos y la cuenta para cobrar.
@@ -47,6 +53,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - «Para hacer ahora» va de lo más urgente a lo menos urgente. Cada cosa se resuelve con un botón.
 - Con dos pedidos seguidos sin contestar en horario, los pedidos se pausan solos y se avisa.
 - «Entregas de hoy», «Mi día», el stock, las salidas y el equipo llegan con el paquete 5.18.
+- «Hoy no reparto» y «Falta algo de un pedido» están a un toque.
 
 **Aceptación:**
 
@@ -99,6 +106,8 @@ Mi negocio
 [ Horarios ] → Mis horarios
 [ Entrega y cobro ] → Entrega y cobro
 [ Promociones ] → Una promoción
+[ Hoy no reparto ] → Hoy no reparto
+[ Falta algo de un pedido ] → Falta algo al preparar
 [ Stock ] → Mi stock
 [ Salidas ] → Armar la salida
 [ Mi equipo ] → Mi equipo
@@ -161,11 +170,12 @@ Mi negocio
 - Lo de un día se copia de lunes a viernes con un toque.
 - Se elige qué pasa los feriados y se cargan cierres por unos días. En esos días tampoco se reciben pedidos.
 - Quien no tiene local a la calle lo marca.
+- Si es solo por hoy, lleva a «Hoy no reparto».
 
 **Aceptación:**
 
 - Los turnos de un día no se pisan. Si se pisan, no se guarda y dice cuáles.
-- Sin local a la calle, el domicilio no sale del servidor. Se muestra solo el lugar.
+- Sin local a la calle, la ficha muestra solo el lugar. El domicilio para reclamos se ve en «Datos de quien vende» y puede ser otro que el de la casa.
 - La hora es la de San Juan, aunque el teléfono tenga otra.
 - Los feriados son los nacionales y los de San Juan.
 
@@ -210,6 +220,7 @@ Los feriados
 [ Como un domingo ]
 [ Como cualquier día ]
 Cerrar unos días
+[ Es solo por hoy: no reparto ] → Hoy no reparto
 Desde
 (campo: fecha)
 Hasta
@@ -284,6 +295,9 @@ Cerrado del 10 ene al 20 ene. Tampoco se reciben pedidos.
 - Se cobra antes o al recibir. Se elige por zona y, aparte, para la noche.
 - El comercio pone un tope de efectivo por entrega.
 - Los lugares y el costo se cambian en «Dónde entrego».
+- Se elige cuántas entregas se hacen por franja. Cuando se completa, esa franja no se ofrece más.
+- Quien lleva comida declara el envase, la caja y el carnet de manipulación de quien reparte.
+- «Hoy no reparto» está acá, en los horarios y en «Mi negocio hoy».
 
 **Aceptación:**
 
@@ -291,6 +305,8 @@ Cerrado del 10 ene al 20 ene. Tampoco se reciben pedidos.
 - Quien compra ve solo las formas y los pagos que valen para su lugar y su horario.
 - Un pedido que pasa el tope de efectivo se paga antes de salir.
 - Cambiar algo acá no cambia los pedidos ya aceptados.
+- Lo de la comida se muestra como «declarado por el comercio», nunca como comprobado.
+- Dos pedidos a la vez no pasan el tope de una franja.
 
 **Textos, en orden:**
 
@@ -319,10 +335,23 @@ Pedido mínimo
 [ De 9 a 12 ]
 [ De 12 a 15 ]
 [ De 18 a 21 ]
+¿Cuántas entregas podés hacer por franja?
+[ Hasta 5 ]
+[ Hasta 10 ]
+[ Hasta 20 ]
+[ Sin tope ]
+Cuando se completa, esa franja no se ofrece más.
 Si nadie abre, ¿cuánto esperás?
 [ 5 minutos ]
 [ 10 minutos ]
 [ 15 minutos ]
+Si llevás comida
+[ ] Viaja en envase cerrado y en una caja solo para alimentos
+[ ] Quien reparte tiene el carnet de manipulación
+Se muestra como «declarado por el comercio». No lo comprobamos.
+Si un día no podés
+Avisás una vez y les ofrecemos otra franja a todos.
+[ Hoy no reparto ] → Hoy no reparto
 ¿Cuándo te pagan?
 Centro
 [ Antes de salir ]
@@ -389,18 +418,23 @@ Entrega | solo en el local
 **Cómo se comporta:**
 
 - Se ven solo las formas que ofrece ese comercio, con su costo y su horario.
-- La dirección se pide solo si hay entrega.
+- La dirección se pide solo si hay entrega. Puede ser barrio, manzana y casa; calle y número; o paraje y una referencia.
 - Al pagar en efectivo se dice con cuánto, para que lleven el vuelto.
 - Con el local cerrado se puede pedir, y dice desde cuándo se prepara.
 - Si el comercio no toma pedidos, la lista queda guardada.
 - Se paga recién cuando el comercio acepta.
+- Se puede marcar un punto en el mapa. Es opcional y lo pone la persona.
+- Una franja completa no se ofrece.
+- Termina en «Revisar el pedido»: acá no se manda nada.
 
 **Aceptación:**
 
-- El total con el envío se ve antes de mandar el encargo.
+- El total con el envío se ve antes de seguir.
 - La dirección la ve el comercio al aceptar, y quien reparte solo mientras va en camino.
 - La dirección va en un campo propio, fuera de los sellos, del historial y de los datos abiertos. Se borra a los 15 días de la entrega o al cerrarse un problema, lo que pase último.
 - Si piden más de lo que queda, se abre «No alcanza» y no se manda nada.
+- Ninguna de las tres formas de dirección exige calle y número.
+- No se pide la ubicación del teléfono. El punto y la referencia se cuidan y se borran igual que la dirección.
 
 **Textos, en orden:**
 
@@ -419,39 +453,52 @@ Elegí una forma
 Lo que pediste | $ 7.100
 Envío | no lleva
 Total | $ 7.100
-[ Mandar el encargo ]
-Todavía no pagues. Primero el comercio tiene que aceptar.
+[ Revisar el pedido ]
+En el paso que sigue ves todo junto antes de confirmar.
 
 (si falta algo o hay un error, uno por vez)
 Elegí cómo lo recibís.
 Elegí cuándo pagás.
+Completá el barrio, la manzana y la casa.
 Poné la calle y el número.
-
-(al mandarlo)
-[ Mi lista ] → Mi lista
-¿Cómo lo recibís?
-Panadería de ejemplo · 2 × Pan casero, 1 × Semitas
-✓ Encargo enviado.
-Lo recibís | pasás a buscarlo
-Pagás | cuando acepten
-Total | $ 7.100
-Te avisamos cuando conteste.
-[ Ver mi encargo ] → Mi encargo
-[ Ver cómo va a ser la entrega ] → Quien compra · en camino
+Poné el paraje y una referencia para encontrarte.
 
 (al elegir que se lo lleven)
 ¿Cuándo?
 [ Hoy, de 18 a 21 ]
 [ Mañana, de 18 a 21 ]
 ¿Adónde?
-Calle y número
+¿Cómo es tu dirección?
+[ Barrio, manzana y casa ]
+[ Calle y número ]
+[ Paraje ]
+Barrio o villa
 (campo)
-Algo para encontrarla (opcional)
+Manzana
 (campo)
-Ej.: portón verde, al fondo.
-La ve el comercio cuando acepta, y quien reparte solo mientras va en camino. Se borra a los 15 días.
+Casa
+(campo)
+Una referencia (opcional)
+(campo)
+Ej.: portón verde, frente a la escuela.
+[ Marcar el punto en el mapa (opcional) ]
+Es para que te encuentren. La ve el comercio cuando acepta, y quien reparte solo mientras va en camino. Se borra a los 15 días de la entrega.
 Envío | $ 800
 Total | $ 7.900
+
+(al elegir «Calle y número»)
+Calle y número
+(campo)
+
+(al elegir «Paraje»)
+Paraje o localidad
+(campo)
+Una referencia
+(campo)
+
+(al marcar el punto en el mapa)
+Punto marcado. Lo pusiste vos: no usamos tu ubicación.
+[ Sacar el punto ]
 
 (al elegir pagar al recibir)
 ¿Con cuánto pagás?
@@ -464,9 +511,6 @@ Así te llevan el vuelto. Este comercio acepta hasta $ 20.000 en efectivo.
 Cerrado. Tu pedido se prepara mañana desde las 8
 [ Paso a buscarlo · Mañana, desde las 9 ]
 [ Que me lo lleven a Centro · $ 800. Mañana, de 18 a 21 ]
-
-(al mandarlo con el local cerrado)
-El local está cerrado. Te contestan mañana desde las 8.
 
 (al elegir que se lo lleven, con el local cerrado)
 ¿Cuándo?
@@ -481,11 +525,6 @@ Abierto. Hoy no toma pedidos, podés pasar
 [ Ver el comercio ] → La vidriera de un comercio
 [ Volver a mi lista ] → Mi lista
 Tu lista queda guardada.
-
-(al mandarlo, si se lo llevan)
-Lo recibís | te lo llevan a Centro
-Pagás | al recibir, en efectivo
-Total | $ 7.900
 ```
 
 ### Quien compra · en camino
@@ -497,10 +536,12 @@ Total | $ 7.900
 **Cómo se comporta:**
 
 - Los pasos son cinco: aceptado, preparado, salió, en la puerta y entregado.
-- Quien compra tiene un código de 4 números y lo dice con el paquete en la mano.
+- El código de 4 números aparece recién cuando el pedido sale. Se dice con el paquete en la mano, y se puede escuchar o pasárselo a quien recibe.
 - Dice cuánto se paga y cuánto es el vuelto.
 - Si no encuentran la casa, se contesta con un toque o se llama al comercio.
 - Si nadie recibió, se elige: que lo traigan de nuevo, pasar a buscarlo o cancelar.
+- Si pasó la hora, lleva a «Pedido atrasado».
+- Dar el código dice que llegó, no que está bien. «Tuve un problema» sigue abierto.
 
 **Aceptación:**
 
@@ -509,6 +550,9 @@ Total | $ 7.900
 - El código no viaja en ningún aviso ni lo ve quien reparte.
 - Si traerlo de nuevo cuesta otro envío, se dice antes de aceptar.
 - El botón de arrepentimiento sigue a la vista después de recibir.
+- El código sirve una vez y para un solo pedido. Se ve sin conexión.
+- La pantalla dice que nadie de la plataforma lo pide por teléfono ni por mensaje.
+- No perjudica la garantía ni el arrepentimiento.
 
 **Textos, en orden:**
 
@@ -520,7 +564,9 @@ Salió del local. Llega entre las 18 y las 21.
 Tu código
 4827
 Decilo recién con el paquete en la mano.
-Con ese código se cierra la entrega. No se lo mandes a nadie por mensaje.
+[ Escucharlo ]
+Nadie de la plataforma te lo va a pedir por teléfono ni por mensaje.
+Se ve aunque no tengas señal. Si recibe otra persona, pasáselo solo a ella.
 Pagás $ 7.900
 En efectivo, con $ 10.000. Te dan $ 2.100 de vuelto.
 Cómo va
@@ -531,10 +577,14 @@ En la puerta | falta
 Entregado | falta
 No se muestra dónde está quien reparte. Tu teléfono no lo damos.
 [ Avisos del pedido ] → Avisos del pedido
+[ Pasó la hora y no llegó ] → Pedido atrasado
 [ Ya lo recibí ]
 
 (si falta algo o hay un error, uno por vez)
 Elegí qué preferís.
+
+(al tocar «Escucharlo»)
+Lo estás escuchando: cuatro, ocho, dos, siete.
 
 (al recibirlo)
 [ Mi encargo ] → Mi encargo
@@ -543,9 +593,17 @@ Pedido 114 · Panadería de ejemplo
 ✓ Entregado.
 Tu dirección se borra sola el 29 dic.
 Si abrís un problema, se borra cuando se cierre.
+Dar el código dice que llegó, no que está bien. Si falta algo o vino mal, contalo igual.
 [ Contar cómo salió ] → Cómo salió
 [ Hubo un problema ] → Algo salió mal con la entrega
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
+
+(antes de que salga)
+Lo están preparando. Sale desde las 18.
+Aparece acá cuando el pedido salga del local.
+Si alguien te pide un código antes, no se lo des.
+Preparado | ahora
+Salió | falta
 
 (cuando están en la puerta)
 Están en la puerta.
@@ -651,6 +709,157 @@ Quien reparte · 18:20 · Entregado con el código.
 Ya no se pueden mandar avisos: el pedido terminó.
 ```
 
+### Pedido atrasado
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-atrasado)
+
+**Para qué:** elegir qué hacer cuando un pedido no llegó en su franja.
+
+**Cómo se comporta:**
+
+- El pedido pasa solo a «Atrasado» cuando termina la franja.
+- Quien compró elige: que lo cumplan, otro producto o la plata. El comercio no elige por esa persona.
+- Antes de que venza la franja, el comercio puede proponer otra. Vale solo si la aceptan. Si nadie contesta, sigue la de antes.
+- La plata la devuelve el comercio, por donde le pagaron. Quien compró confirma que le llegó.
+- El comercio ve qué eligieron y hasta cuándo tiene.
+
+**Aceptación:**
+
+- La hora la cuenta el servidor, con la de San Juan.
+- La devolución tiene 5 días hábiles. Si no llegó, cuenta como un problema sin resolver y se muestra dónde reclamar.
+- El otro producto cuesta lo mismo o menos. La diferencia se devuelve.
+- Un pedido no se cierra porque lo diga el comercio: lo cierra quien compró.
+
+**Textos, en orden:**
+
+```text
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+La franja era de 18 a 21 y no llegó. Ahora elegís vos.
+¿Qué querés?
+[ Que lo cumplan · Elegís una franja nueva ]
+[ Otro producto · Parecido y del mismo comercio ]
+[ La plata · Te devuelven todo, con el envío ]
+[ Avisarle al comercio ]
+El comercio no puede elegir por vos.
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué querés.
+Elegí qué producto.
+
+(al avisarle, si eligió que lo cumplan)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Le pedimos que lo cumpla.
+El comercio te manda las franjas que tiene y elegís una.
+[ Cambié de idea ]
+[ Ver mi encargo ] → Mi encargo
+
+(al tocar «Otro producto»)
+¿Qué producto?
+[ Semitas ]
+[ Facturas ]
+[ Pan sin sal ]
+Tiene que costar lo mismo o menos. Si cuesta menos, te devuelve la diferencia.
+
+(si el comercio propone otra franja antes de que venza)
+[ Mi encargo ] → Mi encargo
+Quieren cambiar la hora
+Pedido 112 · Panadería de ejemplo
+El comercio propone otra franja
+Era | hoy, de 18 a 21
+Propone | mañana, de 9 a 12
+«Se demoró el horno.»
+[ Me sirve ]
+[ No, que lo traigan hoy ]
+Si no contestás, sigue la franja de hoy.
+
+(al tocar «Me sirve»)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Quedó para mañana, de 9 a 12.
+Si tampoco llega, volvés a elegir.
+[ Ver mi encargo ] → Mi encargo
+
+(al tocar «No, que lo traigan hoy»)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Sigue para hoy, de 18 a 21.
+Si no llega, elegís vos qué hacer.
+[ Ver mi encargo ] → Mi encargo
+
+(cuando el comercio dice que devolvió la plata)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+¿Te llegó la devolución?
+Monto | $ 8.400
+El comercio dice | que la mandó el 15 dic
+Mirá tu cuenta, no una captura.
+[ Sí, me llegó ]
+[ Todavía no ]
+
+(al tocar «Sí, me llegó»)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Cerrado. Te devolvieron la plata.
+[ Contar cómo salió ] → Cómo salió
+[ Volver al mercado ] → Mercado
+
+(al tocar «Todavía no»)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+Esperamos hasta el 21 dic
+Son 5 días hábiles desde que la pediste.
+Si para ese día no llegó, queda como un problema sin resolver y te mostramos dónde reclamar.
+[ Ya me llegó ]
+[ Contarlo ahora como un problema ] → Tuve un problema
+
+(lo que ve el comercio)
+[ Mi negocio hoy ] → Mi negocio hoy
+Un pedido se atrasó
+Pedido 112 · 3 kilos de pan casero
+Son las 21:05 y el pedido 112 no se entregó.
+Qué eligió quien compró
+Que le devuelvas la plata.
+Monto | $ 8.400
+Cómo | transferencia, como te pagó
+Hasta | el 21 dic
+Tiene que ser desde tu cuenta. Cuando te confirme que le llegó, se cierra.
+[ Ya la devolví ]
+La próxima: si ves que no llegás, proponé otra franja antes de que venza.
+
+(al tocar «Ya la devolví»)
+[ Mi negocio hoy ] → Mi negocio hoy
+Un pedido se atrasó
+Pedido 112 · 3 kilos de pan casero
+✓ Le preguntamos si le llegó.
+[ Volver a mi negocio ] → Mi negocio hoy
+
+(al avisarle, si eligió otro producto)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Le pediste otro producto.
+Si dice que sí, sigue con la misma entrega y sin otro envío.
+[ Cambié de idea ]
+[ Ver mi encargo ] → Mi encargo
+
+(al avisarle, si eligió la plata)
+[ Mi encargo ] → Mi encargo
+Tu pedido se atrasó
+Pedido 112 · Panadería de ejemplo
+✓ Pediste la plata.
+Son $ 8.400. La devuelve el comercio, por donde pagaste, hasta el 21 dic. Si no habías pagado, el pedido se cancela y listo.
+[ Ver mi encargo ] → Mi encargo
+```
+
 ### Algo salió mal con la entrega
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-entregamal)
@@ -663,6 +872,8 @@ Ya no se pueden mandar avisos: el pedido terminó.
 - El comercio contesta con una propuesta: llevarlo, devolver una parte, devolver todo o decir que no está de acuerdo.
 - Si a quien compró le sirve, se arregla. Si es un envío, lleva un código nuevo.
 - Si no le sirve o el comercio no contesta en el día, pasa a «Tuve un problema».
+- Vale aunque ya se haya dado el código.
+- Si hay que devolver algo, lleva a «La vuelta de una compra».
 
 **Aceptación:**
 
@@ -689,7 +900,8 @@ Pedido 114 · Panadería de ejemplo
 [ Que me devuelvan la plata · La devuelve el comercio ]
 [ Lo arreglo en el local ]
 [ Avisarle al comercio ]
-Lo leen vos y el comercio. No se publica.
+Vale aunque ya hayas dado el código. Lo leen vos y el comercio. No se publica.
+[ Cómo se devuelve ] → La vuelta de una compra
 
 (si falta algo o hay un error, uno por vez)
 Elegí qué pasó.
@@ -767,6 +979,337 @@ Si dice que sí, el pedido vuelve a tus entregas.
 [ Volver a mi negocio ] → Mi negocio hoy
 ```
 
+### La vuelta de una compra
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-vuelta)
+
+**Para qué:** devolver una compra y recuperar la plata.
+
+**Cómo se comporta:**
+
+- Se llega desde el arrepentimiento y desde un problema.
+- El comercio ofrece una o más formas: pasarla a buscar, que la lleven al local o un punto de encuentro. Elige quien compró.
+- La vuelta la paga el comercio.
+- **Regla propuesta por el diseño:** el código de vuelta lo da quien recibe el producto, y lo escribe quien lo devuelve. Le queda como prueba.
+- Si no le dan el código, lo avisa. Queda anotado con día y hora, y el comercio tiene que confirmarlo.
+- Si lo devuelto no está como salió, el comercio no da el código y lo cuenta como un problema.
+
+**Aceptación:**
+
+- El código sirve una vez y para un solo pedido. Se bloquea a los 5 intentos.
+- Sin señal se escribe igual y se comprueba cuando vuelve.
+- La plata se devuelve dentro de los 5 días hábiles de recibido el producto, con el envío incluido.
+- Al comercio no se le muestra el motivo de un arrepentimiento, ni el nombre o el teléfono.
+- Si el pedido todavía no salió, no hay vuelta: se cancela.
+
+**Textos, en orden:**
+
+```text
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+¿Cómo la devolvés?
+[ La pasan a buscar · Por tu casa, de 18 a 21 ]
+[ La llevo al local · Cuando esté abierto ]
+[ En la plaza · Punto de encuentro, a las 19 ]
+[ Acordar la vuelta ]
+No pagás nada: la vuelta la paga el comercio.
+
+(si falta algo o hay un error, uno por vez)
+Elegí cómo la devolvés.
+Ese código no es. Pedíselo de nuevo a quien la recibe.
+Marcá al menos una opción.
+
+(al elegir que la pasen a buscar)
+¿Qué día?
+[ Mañana ]
+[ Miércoles ]
+[ Jueves ]
+
+(al tocar «Acordar la vuelta»)
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+Así quedó
+Cómo | la pasan a buscar
+Cuándo | mañana, de 18 a 21
+[ Cambiar ]
+Cuando la entregues
+Pedile a quien la recibe el código de vuelta. Con eso queda probado que la devolviste.
+Código de vuelta
+(campo)
+Son 4 números.
+[ Ya la devolví ]
+[ La recibió y no me da el código ]
+Si no hay señal, escribilo igual. Se comprueba cuando vuelva.
+
+(al devolverla)
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+✓ Devuelta el 16 dic.
+Te devuelven | $ 7.300
+Incluye | la taza y el envío
+Hasta | el 23 dic
+Son 5 días hábiles desde que la recibió.
+¿Te llegó la plata?
+[ Sí, me llegó ]
+[ No llegó y ya pasó la fecha ] → Tuve un problema
+
+(al tocar «Sí, me llegó»)
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+✓ Terminado. La compra quedó sin efecto.
+[ Volver al mercado ] → Mercado
+
+(lo que ve el comercio)
+[ Mi negocio hoy ] → Mi negocio hoy
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+Te devuelven una taza
+Pedido | 109
+Motivo | se arrepintió
+Devolvés | $ 7.300
+Quien compra no tiene que explicar por qué.
+¿Qué le ofrecés? Podés marcar varias
+[ Pasarla a buscar · En tu próximo reparto ]
+[ Que la traiga al local · En tu horario ]
+[ Punto de encuentro · Un lugar público ]
+[ Mandarle las opciones ]
+El costo de la vuelta es tuyo. Lo dice la ley.
+
+(cuando quien compró eligió)
+[ Mi negocio hoy ] → Mi negocio hoy
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+Eligió que la pases a buscar, mañana de 18 a 21.
+Código de vuelta
+6153
+Decilo recién con el producto en la mano.
+Miralo antes. Si no está como lo mandaste, no des el código y contalo como un problema.
+Después
+Tenés 5 días hábiles para devolver $ 7.300, desde tu cuenta.
+[ Volver a mi negocio ] → Mi negocio hoy
+[ No está como lo mandé ] → Tuve un problema
+
+(al acordarla, si la lleva al local)
+Cómo | la llevás al local
+Cuándo | {día}
+
+(al tocar «La recibió y no me da el código»)
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+¿La entregaste y no te dieron el código?
+Avisalo ahora. Queda anotado con el día y la hora, y le pedimos al comercio que lo confirme.
+[ Avisar que la devolví ]
+[ Volver: me lo dieron ]
+Si todavía la tenés, no la dejes sin el código.
+
+(al tocar «Avisar que la devolví»)
+[ Arrepentimiento ] → Botón de arrepentimiento
+La vuelta
+Pedido 109 · Taza de cerámica · $ 6.500
+✓ Quedó anotado.
+Si el comercio no lo confirma, seguí por «Tuve un problema». Este aviso va incluido.
+[ Seguir por un problema ] → Tuve un problema
+[ Ver mi encargo ] → Mi encargo
+
+(al acordarla, si es en el punto de encuentro)
+Cómo | en la plaza, a las 19
+Cuándo | {día}
+```
+
+### Hoy no reparto
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-hoynoreparto)
+
+**Para qué:** avisar una sola vez que hoy no salen las entregas.
+
+**Cómo se comporta:**
+
+- Antes de confirmar dice a cuántas personas afecta y cuántas ya pagaron.
+- El comercio elige el motivo y qué ofrece: otra franja, pasar a buscarlo o las dos. Cancelar se ofrece siempre.
+- Cada persona elige por su cuenta. Si no elige, el pedido espera.
+- Después se ve qué eligió cada pedido.
+- «Al final sí reparto» vuelve atrás para quienes todavía no eligieron.
+
+**Aceptación:**
+
+- Desde que se confirma, no se ofrece más entrega para ese día.
+- Con alerta naranja o roja del Servicio Meteorológico en ese departamento no le cuenta en contra. Lo comprueba el servidor.
+- Pasar a buscarlo baja el total, porque no hay envío.
+- Ningún pedido se cambia ni se cancela solo.
+
+**Textos, en orden:**
+
+```text
+[ Mi negocio hoy ] → Mi negocio hoy
+Hoy no reparto
+Panadería de ejemplo · hoy, de 18 a 21
+A quiénes afecta
+Entregas de hoy | 3
+Ya pagaron | 1
+Les avisamos a las tres apenas lo confirmes.
+¿Por qué?
+[ Viento Zonda o mal tiempo ]
+[ Se rompió el vehículo ]
+[ No tengo quien reparta ]
+[ Otro motivo ]
+¿Qué les ofrecés?
+[ Otra franja · Mañana, de 18 a 21 ]
+[ Pasar a buscarlo · Por el local, hasta las 21 ]
+Cancelar y recuperar la plata se ofrece siempre.
+[ Avisar y no repartir hoy ]
+[ Volver ] → Mi negocio hoy
+
+(si falta algo o hay un error, uno por vez)
+Elegí por qué.
+Elegí qué preferís.
+
+(al elegir el mal tiempo)
+Si hay alerta naranja o roja del Servicio Meteorológico en tu departamento, no te cuenta en contra.
+
+(al confirmarlo)
+[ Mi negocio hoy ] → Mi negocio hoy
+Hoy no reparto
+Panadería de ejemplo · hoy, de 18 a 21
+✓ Avisado. Hoy no salen entregas.
+Pedido 114 | esperando
+Pedido 112 | pasó a mañana
+Pedido 117 | pasa a buscarlo
+Los pedidos nuevos ya no ofrecen entrega para hoy.
+[ Al final sí reparto ]
+[ Volver a mi negocio ] → Mi negocio hoy
+
+(lo que ve quien compra)
+[ Mi encargo ] → Mi encargo
+Hoy no hay reparto
+Panadería de ejemplo · hoy, de 18 a 21
+Hoy no salen las entregas de Panadería de ejemplo. Motivo: viento Zonda.
+¿Qué preferís?
+[ Mañana, de 18 a 21 · Sin otro costo ]
+[ Paso a buscarlo · No pagás el envío ]
+[ Cancelarlo · Si ya pagaste, te devuelven todo ]
+[ Avisarle al comercio ]
+Si no elegís, el pedido espera. Nadie lo cambia por vos.
+
+(al avisarle, si eligió otra franja)
+[ Mi encargo ] → Mi encargo
+Hoy no hay reparto
+Panadería de ejemplo · hoy, de 18 a 21
+✓ Quedó para mañana, de 18 a 21.
+Te avisamos cuando salga.
+[ Ver mi encargo ] → Mi encargo
+
+(al avisarle, si pasa a buscarlo)
+[ Mi encargo ] → Mi encargo
+Hoy no hay reparto
+Panadería de ejemplo · hoy, de 18 a 21
+✓ Pasás a buscarlo.
+Te esperan hasta las 21. El total baja a $ 7.100.
+[ Ver mi encargo ] → Mi encargo
+
+(al avisarle, si lo cancela)
+[ Mi encargo ] → Mi encargo
+Hoy no hay reparto
+Panadería de ejemplo · hoy, de 18 a 21
+✓ Pedido cancelado.
+Si habías pagado, el comercio te devuelve la plata en 5 días hábiles.
+[ Ver mi encargo ] → Mi encargo
+```
+
+### Falta algo al preparar
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-faltapreparar)
+
+**Para qué:** proponer un cambio cuando falta algo, sin decidir por quien compró.
+
+**Cómo se comporta:**
+
+- El comercio marca qué falta y propone: cambiarlo, sacarlo o tenerlo mañana.
+- Quien compró ve cuánto pagaba y cuánto pagaría. Acepta, lo saca o cancela todo.
+- El pedido espera hasta que conteste.
+
+**Aceptación:**
+
+- El total nunca sube por un cambio.
+- Sin respuesta no se cambia nada ni se entrega distinto.
+- Lo aceptado se suma a la copia del pedido, con su hora.
+- Si ya había pagado y baja el total, el comercio devuelve la diferencia.
+
+**Textos, en orden:**
+
+```text
+[ Mi negocio hoy ] → Mi negocio hoy
+Falta algo
+Pedido 114 · 2 kilos de pan y 1 docena de semitas
+¿Qué te falta?
+[ Semitas ]
+[ Pan casero ]
+[ Un poco de los dos ]
+¿Qué le proponés?
+[ Cambiarlo por otra cosa ]
+[ Sacarlo y no cobrarlo · Le baja el total ]
+[ Tenerlo mañana · Se entrega todo junto mañana ]
+[ Proponérselo ]
+No cambies nada hasta que te conteste.
+
+(si falta algo o hay un error, uno por vez)
+Elegí qué te falta.
+Elegí qué le proponés.
+Elegí por qué lo cambiás.
+Elegí qué hacés.
+
+(al elegir cambiarlo)
+¿Por qué lo cambiás?
+[ Facturas ]
+[ Pan sin sal ]
+[ Budín ]
+Al mismo precio o menos. El total nunca sube.
+
+(al proponerlo)
+[ Mi negocio hoy ] → Mi negocio hoy
+Falta algo
+Pedido 114 · 2 kilos de pan y 1 docena de semitas
+✓ Propuesta enviada.
+El pedido espera hasta que conteste.
+[ Volver a mi negocio ] → Mi negocio hoy
+
+(lo que ve quien compra)
+[ Mi encargo ] → Mi encargo
+Falta algo de tu pedido
+Pedido 114 · Panadería de ejemplo
+El comercio propone
+No quedaron semitas. Te ofrece una docena de facturas por el mismo precio.
+Antes | $ 7.900
+Con el cambio | $ 7.900
+¿Qué hacés?
+[ Acepto las facturas · Pagás lo mismo ]
+[ Mejor sacalo · Pagás $ 6.400 ]
+[ Cancelar todo · No pagás nada ]
+[ Contestar ]
+Si no contestás, nadie cambia tu pedido.
+
+(al aceptar el cambio)
+[ Mi encargo ] → Mi encargo
+Falta algo de tu pedido
+Pedido 114 · Panadería de ejemplo
+✓ Aceptaste las facturas.
+Tu copia del pedido suma este cambio, con la hora.
+[ Ver mi encargo ] → Mi encargo
+
+(al elegir sacarlo)
+✓ Sin semitas. Pagás $ 6.400.
+Tu copia del pedido suma este cambio, con la hora.
+[ Ver mi encargo ] → Mi encargo
+
+(al cancelar todo)
+✓ Pedido cancelado.
+[ Ver mi encargo ] → Mi encargo
+```
+
 ### Quien reparte · mis entregas
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-reparto)
@@ -780,14 +1323,19 @@ Si dice que sí, el pedido vuelve a tus entregas.
 - Dice si hay que cobrar y cuánto. Si ya está pago, dice que no se cobre.
 - La entrega se cierra con el código que dice quien recibe.
 - Si nadie abre, se espera lo que fijó el comercio y se elige qué hacer.
+- «No me siento seguro» deja no entregar sin explicar nada. Lleva a un lugar seguro, al 911 y a qué hacer con el pedido.
+- Se entrega en la puerta, sin entrar a la casa.
+- Sin señal se escribe el código igual y la entrega queda «A confirmar».
 
 **Aceptación:**
 
 - No se ve el nombre ni el teléfono de quien compró.
 - Al terminar cada entrega, su dirección deja de llegar al teléfono de quien reparte.
-- Un código equivocado no cierra la entrega.
+- Un código equivocado no cierra la entrega. A los 5 intentos se bloquea y se llama al comercio.
 - No se guarda ni se manda la ubicación de quien reparte.
 - Cada paso se puede marcar sin conexión y se sube solo.
+- No entregar por seguridad no cuenta en contra. A quien compró se le dice solo que no se pudo entregar.
+- El código correcto nunca se guarda en el teléfono de quien reparte. Si al volver la señal no coincide, se le pregunta a quien compró si lo recibió.
 
 **Textos, en orden:**
 
@@ -807,8 +1355,10 @@ La dirección de cada uno aparece cuando salís.
 [ Salir con las 3 ]
 
 (si falta algo o hay un error, uno por vez)
-Ese código no es. Pedíselo de nuevo a quien recibe.
+Son 4 números.
 Elegí qué hacemos con el pedido.
+Ese código no es. Pedíselo de nuevo a quien recibe.
+Se bloqueó después de 5 intentos. Llamá al comercio: puede preguntarle a quien compró si lo recibió.
 
 (al salir)
 [ Mi negocio hoy ] → Mi negocio hoy
@@ -816,7 +1366,7 @@ Mis entregas
 Panadería de ejemplo · hoy, de 18 a 21
 Entrega 1 de 3 · Centro
 Pedido 114
-[calle y número]
+Barrio [nombre], manzana [letra], casa [número]
 Portón verde, al fondo.
 Cobrás $ 7.900
 En efectivo. Paga con $ 10.000: el vuelto es $ 2.100.
@@ -829,6 +1379,8 @@ Código que te dice quien recibe
 Son 4 números. Pedilo con el paquete en la mano.
 [ Cobré y entregué ]
 [ Nadie abre ]
+[ No me siento seguro ]
+Entregá en la puerta. No entres a la casa.
 No mostramos dónde estás. Solo en qué paso va el pedido.
 [ Ver los avisos del pedido ] → Avisos del pedido
 
@@ -852,18 +1404,36 @@ Queda anotado a qué hora llegaste.
 [ Seguir ]
 [ Volver: abrieron ]
 
+(al tocar «No me siento seguro»)
+[ Mi negocio hoy ] → Mi negocio hoy
+Mis entregas
+Panadería de ejemplo · hoy, de 18 a 21
+Primero, andá a un lugar seguro
+Podés no entregar. No tenés que explicar nada y no te cuenta en contra.
+[ Llamar al 911 ]
+¿Qué hacemos con el pedido 114?
+[ Que pase a buscarlo · Vuelve al local ]
+[ Que lo resuelva el comercio · Llama él a quien compró ]
+[ Seguir con el reparto ]
+[ Volver: está todo bien ]
+A quien compró le decimos que no se pudo entregar. Nada más.
+
 (al terminar)
 [ Mi negocio hoy ] → Mi negocio hoy
 Mis entregas
 Panadería de ejemplo · hoy, de 18 a 21
 ✓ Terminaste el reparto.
 Entregados | 3
+A confirmar, sin señal | 0
 No recibieron | 0
 Efectivo para rendir | $ 11.400
 Las direcciones ya no se ven
 Se borran solas a los 15 días de cada entrega.
 [ Rendir la plata ] → Rendir el reparto
 [ Volver a mi negocio ] → Mi negocio hoy
+
+(sin señal)
+Sin señal. Escribí el código igual: queda «A confirmar» y se comprueba solo cuando vuelva.
 
 (en la que sigue, si ya está pago)
 Entrega 2 de 3 · Centro
@@ -872,6 +1442,9 @@ Timbre de la derecha.
 Ya está pago
 No cobres nada.
 [ Entregado ]
+
+(al tocar «Llamar al 911»)
+Se abre la llamada en tu teléfono.
 ```
 
 ### Mi equipo
@@ -1757,10 +2330,14 @@ Una sola vez, por «Avisos». Lo podés sacar cuando quieras.
 - La parte del 5.17 y la del 5.18 se programan por separado. Lo que no llegó no se muestra.
 - Los horarios como datos y el estado de apertura calculado en el servidor, con feriados y cierres. Hoy el horario es un texto.
 - La dirección en un campo propio, quién la puede leer en cada paso y el borrado a los 15 días.
-- El código de entrega: crearlo, comprobarlo y frenar a quien prueba muchos. Falta definir cuántos intentos y qué se hace si quien reparte no tiene señal en la puerta.
+- El código de entrega y el de vuelta: crearlos cuando corresponde, comprobarlos, bloquearlos a los 5 intentos y recibir los que se anotaron sin señal.
+- El paso solo a «Atrasado», la propuesta de otra franja y la devolución de la plata con su plazo de 5 días hábiles.
+- El tope de entregas por franja y «Hoy no reparto», con el aviso a cada persona.
+- Una fuente para los alertas del Servicio Meteorológico por departamento. Sin ella, el mal tiempo se anota y no se descuenta solo.
 - Los avisos fijos y su borrado. Los avisos dentro de la plataforma dependen de `FICHAS_PANTALLAS_LO_BASICO.md`.
 - Los roles y las invitaciones. Hoy un comercio tiene solo titular.
 - Las cantidades: lo que hay, lo apartado y los movimientos. Hoy el servidor guarda un estado, no un número. Dos pedidos a la vez no pueden apartar la misma unidad.
 - Las ventas del mostrador sin conexión, que se suban una sola vez.
-- Cuánto tiempo se guardan los movimientos, las ventas y las cajas: lo define la DH.
+- Los movimientos, las ventas y las cajas se guardan mientras el comercio sigue, y 90 días después de cerrarlo (D-MA-32). Falta el borrado automático.
+- Que el comercio tenga los pedidos del día guardados en su teléfono (D-MA-33).
 - Al abogado: si este modelo queda fuera de la ley 27.802 y qué le toca al comercio por quien reparte. A cada municipio: qué pide para repartir comida y para abrir 24 horas.

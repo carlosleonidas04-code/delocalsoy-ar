@@ -1,6 +1,6 @@
-successfully downloaded text file (SHA: 5afbc4b08d9df836aad1473d6503653994de4b28)# Fichas de las pantallas de lo básico
+# Fichas de las pantallas de lo básico
 
-Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 2. «Avisos para mí» y «Pedir otra revisión» necesitan rutas nuevas y pueden llegar después.
+Estado: pantallas aprobadas por la DH el 23-dic-2026, y las de normas, vuelta y seguridad el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Se construye en la Ola 2. «Avisos para mí» y «Pedir otra revisión» necesitan rutas nuevas y pueden llegar después.
 
 Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 9 pantallas. Son las que sirven para llegar, encontrar, entender y reclamar. No tienen documento de origen.
 
@@ -37,6 +37,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - Se abre sola la primera vez que alguien entra en un teléfono. Después queda en «Ayuda».
 - «Saltear» lleva a Inicio desde cualquier paso.
 - Que ya se vio queda guardado en el teléfono, no en la cuenta.
+- El botón de arrepentimiento está en el primer acceso, sin entrar.
 
 **Aceptación:**
 
@@ -54,6 +55,7 @@ Qué podés hacer
 - Contar un problema de tu cuadra y seguir en qué quedó.
 - Ver qué hay, qué pasa y qué se consigue cerca.
 - Sumarte a una propuesta o armar una.
+[ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Seguir ]
 [ Saltear ] → Mi lugar
 La ves la primera vez. Después está en «Ayuda».
@@ -372,12 +374,15 @@ Cada dato lleva su fuente y su fecha.
 - El resumen va primero y el texto completo, abajo, con su versión y su fecha.
 - «Ver qué cambió» muestra la diferencia con la versión anterior.
 - Bajar, corregir y borrar los datos se hace desde acá.
+- «Cuánto se guardan» dice cuándo se borra cada cosa, en qué país está el servidor, qué empresa lo aloja y qué pasa si algo sale mal.
 
 **Aceptación:**
 
 - El resumen no dice nada que el texto completo contradiga.
 - Lo que se guarda coincide con lo que guarda el servidor.
 - Hasta que la DH apruebe el texto, la pantalla dice que está en preparación.
+- Los plazos de la pantalla son los que cumple el servidor. El borrado es automático.
+- No se abre a vecinos con el país o la empresa sin completar.
 
 **Textos, en orden:**
 
@@ -386,6 +391,7 @@ Cada dato lleva su fuente y su fecha.
 Privacidad y condiciones
 El resumen primero. El texto completo, abajo.
 [ Tus datos ]
+[ Cuánto se guardan ]
 [ Las condiciones ]
 Qué guardamos
 Tu correo | para entrar
@@ -396,7 +402,7 @@ Qué no pedimos
 - Documento, domicilio ni teléfono para usar la plataforma.
 - Tu ubicación en segundo plano.
 - Datos de salud.
-Un comercio o quien ofrece algo carga un teléfono. Lo ve solo quien tiene un pedido aceptado, salvo que elija mostrarlo siempre. La cuenta para cobrar se ve igual, en un pedido aceptado. El CUIT de un comercio se ve antes de confirmar la compra y sigue a la vista de quien compró.
+Un comercio o quien ofrece algo carga un teléfono. Lo ve solo quien tiene un pedido aceptado, salvo que elija mostrarlo siempre. La cuenta para cobrar se ve igual, en un pedido aceptado. El nombre, el CUIT, el domicilio y el correo de quien vende se ven antes de comprar, porque lo pide la ley.
 Qué no hacemos
 - Vender o ceder tus datos.
 - Mostrarte publicidad.
@@ -414,11 +420,58 @@ Responsable | [nombre y contacto]
 El texto legal está en preparación. Hasta que se apruebe, no se piden datos a vecinos.
 [ Ver qué cambió ]
 
+(al tocar «Cuánto se guardan»)
+[ Ayuda ] → Ayuda
+Privacidad y condiciones
+El resumen primero. El texto completo, abajo.
+[ Tus datos ]
+[ Cuánto se guardan ]
+[ Las condiciones ]
+Cuándo se borra cada cosa
+Dirección de entrega y avisos del pedido
+15 días después de la entrega, o de cerrarse un problema
+Fotos de un problema
+15 días después de cerrarse
+Mensajes con un comercio
+90 días después del último
+El correo o teléfono que dejaste al arrepentirte
+90 días
+Tus pedidos, sin la dirección
+3 años. Después queda la cantidad, sin decir de quién
+CUIT, domicilio y correo de un comercio
+mientras vende y 3 años más, fuera de la vista
+Cuenta para cobrar
+al dejar de vender
+Ventas, cajas y stock de un comercio
+90 días después de cerrarlo
+Quién miró qué dato
+1 año
+Copias de respaldo
+35 días, cifradas
+Se borra solo. Un reclamo abierto o una orden de un juez frena el borrado de ese pedido.
+Dónde están tus datos
+País del servidor | [país]
+Empresa que lo aloja | [empresa]
+Tiene prohibido por contrato usarlos para otra cosa.
+Si algo sale mal
+Si alguien accede a tus datos sin permiso, te avisamos en 72 horas: qué pasó, qué datos y qué conviene hacer.
+Tus plazos
+Ver lo que hay de vos | 10 días corridos
+Corregirlo o borrarlo | 5 días hábiles
+Lo pedís desde Mi cuenta.
+Texto completo
+Versión | [número]
+Vale desde | [fecha]
+Responsable | [nombre y contacto]
+El texto legal está en preparación. Hasta que se apruebe, no se piden datos a vecinos.
+[ Ver qué cambió ]
+
 (al tocar «Las condiciones»)
 [ Ayuda ] → Ayuda
 Privacidad y condiciones
 El resumen primero. El texto completo, abajo.
 [ Tus datos ]
+[ Cuánto se guardan ]
 [ Las condiciones ]
 Para usar la plataforma
 - Contá lo que viste, sin nombres de personas.
@@ -672,7 +725,8 @@ La decisión queda como estaba.
 
 - Las rutas del servidor para los avisos de cada cuenta, para avisar de algo mal publicado y para pedir otra revisión. Hoy no existen.
 - Una búsqueda que junte lugares, reportes, propuestas y mercado. Hoy cada parte se busca por separado.
-- El texto legal de privacidad y de condiciones, su responsable y su contacto: los define la DH.
+- El texto legal de privacidad y de condiciones, su responsable y su contacto: los define la DH. También el país del servidor y la empresa que lo aloja.
+- El borrado automático de cada dato en su plazo (D-MA-23). El abogado y el contador confirman los plazos.
 - Quiénes hacen la segunda revisión. Hacen falta al menos dos personas que moderen en cada lugar.
 - La lectura fácil ya tiene su ruta en el servidor (`lecturaFacil.ts`). Falta cargar los textos y que los revisen personas que la usan.
 - Los tres temas de color, incluido «Mucho contraste», en toda la web.
