@@ -59,6 +59,7 @@
 .datos-paginas { display: flex; justify-content: space-between; gap: 12px; }
 .datos-audita { margin: 8px 0 0; font-size: 0.875rem; color: var(--color-text-secondary); }
 .datos-audita > summary { min-height: var(--touch-target-min); align-content: center; cursor: pointer; }
+.datos-seccion li .datos-audita { margin: 0; }
 .datos-audita .datos-seccion li { font-size: 0.875rem; }
 /* WP-2.11: Libro de sellos. */
 .datos-seccion .datos-conteo li { padding: 4px 0; }

@@ -4423,7 +4423,7 @@
             "description": "Ingesta no encontrada (honesto, R15)"
           },
           "409": {
-            "description": "La ingesta ya está en ese estado (sin transición no hay evento)"
+            "description": "La ingesta ya está en ese estado, o avanzó mientras tanto (sin transición no hay evento)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
