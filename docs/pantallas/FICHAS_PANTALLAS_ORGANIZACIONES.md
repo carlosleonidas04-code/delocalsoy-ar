@@ -226,6 +226,7 @@ Podés invitar a un referente a una reunión y pedirlo de nuevo.
 - Cada fila dice cuánto falta contestar y abre su pantalla.
 - «Empezar algo» lleva a armar una feria, una convocatoria, una compra, un pedido, un taller o un apoyo.
 - Cambiar lo que hace o el teléfono se guarda acá mismo.
+- Lleva a «Trabajar con otra organización».
 
 **Aceptación:**
 
@@ -254,6 +255,7 @@ Empezar algo
 [ Una compra entre varios · Se junta el pedido y se retira en un lugar ] → Organizar una compra
 [ Un pedido de la institución · Para escuelas, hospitales y municipios ] → Publicar un pedido
 [ Un taller hacia un trabajo · Con un plan escrito ] → Mi taller
+[ Trabajar con otra organización · Sugerencias y propuestas en marcha ] → Trabajar con otra organización
 [ Ofrecer apoyo · A quien lo necesita en su casa o en el lugar ] → Mi organización ofrece apoyo
 La ficha
 Qué hace | feria, reuniones y pedidos

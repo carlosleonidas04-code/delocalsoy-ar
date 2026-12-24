@@ -1,8 +1,8 @@
 # Fichas de las pantallas de la cuenta y de gestión
 
-Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Mi cuenta y Gestión se construyen en la Ola 2. Recuperar la contraseña, cambiar el correo y borrar la cuenta van en la Ola 8.
+Estado: pantallas aprobadas por la DH el 23-dic-2026, y las de normas, vuelta y seguridad el 24-dic-2026. La ratificación es la etiqueta `r9-ratificado` del pedido de fusión que suma esta ficha. Nada de esto está programado. Mi cuenta y Gestión se construyen en la Ola 2. Recuperar la contraseña, cambiar el correo y borrar la cuenta van en la Ola 8.
 
-Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 10 pantallas. Parten de las fichas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §9 y §12 a §14, que conservan las decisiones de origen y las rutas del servidor. Donde los textos difieren, vale esta ficha.
+Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 12 pantallas. Parten de las fichas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §9 y §12 a §14, que conservan las decisiones de origen y las rutas del servidor. Donde los textos difieren, vale esta ficha.
 
 ## 1. Reglas
 
@@ -10,7 +10,8 @@ Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y lo
 
 - «Mostrar» deja ver la contraseña y pasa a «Ocultar». Vale para todos los campos de contraseña.
 - Ningún mensaje dice si un correo tiene cuenta.
-- La plataforma no manda mensajes de texto ni llama por teléfono.
+- La plataforma no manda mensajes de texto ni llama por teléfono. Nadie pide un código por esos medios.
+- **Segundo paso** (D-MA-26). Es obligatorio para quien vende, modera o administra, y opcional para el resto. Usa una aplicación de códigos.
 - Lo que decide una persona de gestión lleva un motivo público. Nunca se muestra quién decidió.
 - Los códigos con G, E y P (G3, E10, P12) son pantallas de `FICHAS_PANTALLAS_PLANIFICACION_COMUNES.md`, `FICHAS_PANTALLAS_PLAZAS_Y_PARQUES.md` y `FICHAS_PANTALLAS_PARADAS.md`.
 
@@ -37,6 +38,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - La casilla de aceptación nunca viene marcada, ni al crear la cuenta ni al entrar como visitante.
 - Después de crear la cuenta se puede usar enseguida. Sin confirmar el correo no se puede recuperar la contraseña, y la pantalla lo dice.
 - La visita elige departamento y lugar con las mismas listas del selector.
+- Si la cuenta tiene el segundo paso, después de la contraseña se abre «Entrar con código».
 
 **Aceptación:**
 
@@ -152,6 +154,9 @@ Mientras tanto podés usar tu cuenta. Sin confirmar el correo no vas a poder rec
 [ Mandarlo de nuevo ]
 [ Seguir donde estaba ] → Reportar, paso 1
 [ Ir a Mi cuenta ] → Mi cuenta
+
+(si la cuenta tiene el segundo paso)
+Después de la contraseña se abre «Entrar con código».
 ```
 
 ### Recuperar la contraseña
@@ -419,6 +424,7 @@ Podés seguir mirando la plataforma sin cuenta, y crear otra cuando quieras.
 - De a 10 reportes, del más nuevo al más viejo. Con 10 o menos no aparecen «Anterior» ni «Siguiente».
 - La apariencia se aplica al tocarla y queda guardada en el teléfono.
 - Arriba dice cuántos avisos nuevos hay.
+- Desde acá se activa el segundo paso y se ve a quiénes se bloqueó.
 
 **Aceptación:**
 
@@ -456,6 +462,8 @@ La ley de protección de datos personales (Ley 25.326) te deja ver, corregir y b
 [ Descargar mis datos ]
 Una copia de los datos de tu cuenta y de los registros de lo que hiciste.
 [ Corregir mis datos ] → Corregir mis datos
+[ Segundo paso para entrar ] → Activar el segundo paso
+[ A quiénes bloqueé ] → Bloquear
 [ Cerrar sesión en todos los dispositivos ]
 Cierra tu sesión en todos tus dispositivos, también en este. Después tenés que ingresar de nuevo.
 [ Borrar mi cuenta ] → Borrar mi cuenta
@@ -489,6 +497,250 @@ Mostrando 11 a 12 de 12
 ✓ Código copiado.
 ```
 
+### Entrar con código
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-codigo)
+
+**Para qué:** entrar con el código de la aplicación después de la contraseña.
+
+**Cómo se comporta:**
+
+- Aparece solo si la cuenta tiene el segundo paso activado.
+- Se puede no pedirlo por 12 horas en ese teléfono. Nunca viene marcado y no reemplaza la contraseña.
+- Sin la aplicación sirve uno de los códigos de repuesto. Dice cuántos quedan.
+- Sin ninguno de los dos, una persona comprueba quién es y saca el segundo paso.
+- La misma pantalla confirma un cambio importante: la cuenta para cobrar, el WhatsApp, el equipo o bajar los datos.
+- Cada entrada desde un teléfono nuevo se avisa. «No fui yo» cierra todas las sesiones.
+- Quien perdió el teléfono y los códigos escribe al correo de ayuda. **Regla ratificada por la DH (24-dic-2026):** antes de sacar el segundo paso se avisa y se esperan 24 horas. El otro lado está en «Recuperar una cuenta».
+
+**Aceptación:**
+
+- Con la contraseña sola no se abre ninguna sesión.
+- Cada código sirve una vez. A los 5 intentos hay que esperar 5 minutos.
+- Al abrirse, el foco va al campo del código. Se puede pegar y el teclado es de números.
+- El aviso dice cuándo entraron, no dónde estaba el teléfono.
+- El aviso de teléfono nuevo y la confirmación de cambios importantes no están en el #1144: se programan con lo que protegen.
+
+**Textos, en orden:**
+
+```text
+[ Ingresar ] → Ingresar
+Un paso más
+Tu contraseña está bien. Falta el código.
+Código de tu aplicación
+(campo)
+Son 6 números. Cambia cada 30 segundos.
+[ ] No pedirlo por 12 horas en este teléfono
+No lo marques en un teléfono prestado.
+[ Entrar ]
+[ No tengo la aplicación acá ]
+Nadie de la plataforma te lo va a pedir, ni por teléfono ni por mensaje.
+
+(si falta algo o hay un error, uno por vez)
+Son 6 números.
+Tiene 10 letras y números. Copialo como lo guardaste.
+Probaste 5 veces. Esperá 5 minutos y volvé a intentar.
+Ese código no es. Fijate que no haya cambiado. Te quedan 4.
+
+(al tocar «No tengo la aplicación acá»)
+[ Ingresar ] → Ingresar
+Código de repuesto
+Tu contraseña está bien. Falta el código.
+Código de repuesto
+(campo)
+Uno de los 8 que guardaste. Cada uno sirve una sola vez.
+[ Entrar con este código ]
+[ Volver al código de la aplicación ]
+[ Tampoco tengo los de repuesto ]
+
+(al tocar «Tampoco tengo los de repuesto»)
+[ Ingresar ] → Ingresar
+Recuperar la cuenta
+Tu contraseña está bien. Falta el código.
+Hay que comprobar que sos vos
+Sin el teléfono y sin los códigos, no podemos abrir la cuenta desde acá.
+Escribí a [correo de ayuda]. Una persona lo comprueba con los datos que ya estaban en tu cuenta. Te avisamos y esperamos 24 horas, por si no fuiste vos. Después entrás y lo activás de nuevo.
+Mientras tanto podés mirar todo sin cuenta. Tu comercio sigue publicado.
+[ Encontré un código de repuesto ]
+
+(antes de un cambio importante, con la sesión abierta)
+Confirmá que sos vos
+Vas a cambiar la cuenta para cobrar.
+[ Confirmar ]
+
+(al quinto intento equivocado)
+[ Ingresar ] → Ingresar
+Un paso más
+Tu contraseña está bien. Falta el código.
+Si no fuiste vos
+Alguien tiene tu contraseña, pero no pudo entrar.
+[ Cambiar la contraseña ] → Elegir una contraseña nueva
+[ Usar un código de repuesto ]
+
+(al entrar desde un teléfono nuevo, en la próxima visita)
+[ Ingresar ] → Ingresar
+¿Fuiste vos?
+Te avisamos cada vez que se entra desde un teléfono nuevo.
+Entraron a tu cuenta
+Cuándo | hoy, a las 10:12
+Desde | un teléfono nuevo
+No guardamos dónde estaba.
+[ Fui yo ]
+[ No fui yo ]
+
+(al tocar «Fui yo»)
+[ Ingresar ] → Ingresar
+Tu cuenta
+Eras vos.
+✓ Gracias. No hay que hacer nada más.
+[ Ir a Mi cuenta ] → Mi cuenta
+
+(al tocar «No fui yo»)
+[ Ingresar ] → Ingresar
+Tu cuenta
+Entró otra persona.
+Cerramos todas las sesiones
+Quien entró ya no puede seguir. Ahora cambiá la contraseña.
+[ Cambiar la contraseña ] → Elegir una contraseña nueva
+[ Hacer códigos de repuesto nuevos ] → Activar el segundo paso
+
+(al entrar)
+[ Ingresar ] → Ingresar
+Listo
+La contraseña y el código están bien.
+✓ Entraste.
+[ Seguir ] → Mi comercio
+[ Ir a Mi cuenta ] → Mi cuenta
+
+(al entrar con uno de repuesto)
+[ Ingresar ] → Ingresar
+Listo
+La contraseña y el código están bien.
+✓ Entraste.
+Te quedan 7 códigos de repuesto.
+[ Hacer códigos nuevos ] → Activar el segundo paso
+[ Seguir ] → Mi comercio
+[ Ir a Mi cuenta ] → Mi cuenta
+```
+
+### Activar el segundo paso
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-segundopaso)
+
+**Para qué:** sumar un código a la contraseña, en tres pasos.
+
+**Cómo se comporta:**
+
+- Primero explica para qué sirve y qué hace falta.
+- Los pasos son tres: sumar la cuenta a la aplicación, probar un código y guardar los 8 de repuesto.
+- La clave se agrega con un enlace que abre la aplicación o copiándola. No hace falta otro teléfono.
+- Es obligatorio para quien vende, modera o administra. Para el resto es opcional.
+- Quien modera o administra escribe además el código de un solo uso que recibió con el rol y vence a los 3 días. El dibujo no lo muestra: el campo y su texto son los del #1144.
+
+**Aceptación:**
+
+- No queda activo hasta probar un código bueno.
+- Los códigos de repuesto se muestran una sola vez. No se termina sin marcar que se guardaron.
+- Activarlo o sacarlo cierra las otras sesiones.
+- Quien vende, modera o administra no lo puede sacar desde acá.
+- No se usan mensajes de texto.
+
+**Textos, en orden:**
+
+```text
+[ Mi cuenta ] → Mi cuenta
+Cuidá tu cuenta con un segundo paso
+Protege tu plata y los datos de quienes te compran.
+Cómo funciona
+- Entrás con tu contraseña, como siempre.
+- Después ponés 6 números que muestra una aplicación en tu teléfono.
+- Si alguien consigue tu contraseña, igual no puede entrar.
+Qué hace falta
+Una aplicación de códigos. Hay varias gratis en la tienda de tu teléfono: buscá «códigos de autenticación».
+Anda sin conexión. No usamos mensajes de texto, porque se pueden robar cambiando el chip.
+¿Es obligatorio?
+Sí para quien vende, modera o administra. Para el resto es opcional.
+[ Empezar ]
+Son tres pasos y lleva unos minutos.
+
+(si falta algo o hay un error, uno por vez)
+Son 6 números.
+Ese código no es. Revisá que la hora del teléfono sea automática.
+Guardalos primero y marcá la casilla.
+
+(al tocar «Empezar»)
+[ Mi cuenta ] → Mi cuenta
+Tu aplicación
+Paso 1 de 3
+Sumá la cuenta a tu aplicación
+[ Abrir mi aplicación ]
+Si no se abre
+Copiá esta clave y pegala en la aplicación.
+[clave de 32 letras y números]
+[ Copiar la clave ]
+No se la pases a nadie.
+[ Ya la sumé ]
+
+(con el segundo paso activado)
+[ Mi cuenta ] → Mi cuenta
+Segundo paso activado
+Desde el 14 dic.
+✓ Tu cuenta pide un código para entrar.
+Cuándo te lo pedimos
+- Al entrar.
+- Antes de cambiar la cuenta para cobrar, el WhatsApp o el equipo.
+- Antes de descargar tus datos.
+Códigos de repuesto
+Te quedan 8.
+[ Hacer 8 nuevos ]
+Los de antes dejan de servir.
+Teléfonos que no lo piden por 12 horas
+Este teléfono | hasta las 22:12
+[ Pedirlo de nuevo acá ]
+[ Cambié de teléfono ]
+Si vendés, moderás o administrás, no se puede sacar.
+[ Volver a Mi cuenta ] → Mi cuenta
+
+(al probar el código, y al tocar «Hacer 8 nuevos»)
+[ Mi cuenta ] → Mi cuenta
+Guardá los de repuesto
+Paso 3 de 3
+Tus 8 códigos de repuesto
+Sirven si perdés el teléfono. Cada uno, una sola vez.
+[ Descargarlos ]
+[ Copiar los 8 ]
+- {código de repuesto}
+{…}
+Se muestran una sola vez. Guardalos fuera de este teléfono: anotados en papel, por ejemplo.
+[ ] Ya los guardé
+[ Terminar ]
+
+(al tocar «Pedirlo de nuevo acá»)
+✓ La próxima vez te lo pedimos.
+
+(al tocar «Abrir mi aplicación»)
+Se abre la aplicación y suma la cuenta sola.
+
+(al tocar «Copiar la clave»)
+[ ✓ Clave copiada ]
+
+(al tocar «Ya la sumé»)
+[ Mi cuenta ] → Mi cuenta
+Probalo
+Paso 2 de 3
+Los 6 números que ves ahora
+(campo)
+Si están por cambiar, esperá los próximos.
+[ Probar el código ]
+[ Volver a la clave ]
+
+(al tocar «Copiar los 8»)
+[ ✓ Copiados ]
+
+(al tocar «Descargarlos»)
+[ ✓ Descargados ]
+```
+
 ### Gestión · Pendientes
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-gestion-lista)
@@ -505,12 +757,14 @@ Mostrando 11 a 12 de 12
 - Si una de las listas falla, se muestran las otras y se dice cuál falta.
 - «Ferias y avisos» junta las ferias, lo de Dar y reusar y lo de Qué hay este mes.
 - Lleva a «Avisos y segundas revisiones».
+- Lleva a «Comprobar titulares» y a «Ofertas frenadas».
+- Una oferta que frenó el control automático aparece en «Ofertas» con su motivo.
 
 **Aceptación:**
 
 - Quien armó una propuesta no la ve entre las que puede revisar.
 - El sello de economía social lo decide alguien de otra organización.
-- Con 18 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
+- Con 19 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
 
 **Textos, en orden:**
 
@@ -518,6 +772,8 @@ Mostrando 11 a 12 de 12
 Gestión
 [ Cargas de datos ] → Cargas de datos
 [ Funciones por lugar ] → Funciones por lugar
+[ Comprobar titulares ] → Comprobar titulares
+[ Ofertas frenadas ] → Ofertas frenadas
 [ Avisos y segundas revisiones ] → Avisos y segundas revisiones
 [ Todo ]
 [ Reportes ]
@@ -536,11 +792,11 @@ Pendientes · del más antiguo al más nuevo
 [ Reclamo de titularidad · Entró 4 dic · Panadería de ejemplo · Centro · Por revisar ]
 [ Reporte para ubicar · Entró 5 dic · El cartel de la entrada no se lee · Plazas y parques · Falta decir el tema ] → E10
 [ Oferta · Entró 5 dic · Delivery de facturas · [comercio] · Pendiente de validación ]
+[ Oferta · Entró 14 dic · Pan sin sal · Panadería de ejemplo · Frenada por el control automático ]
 [ Reporte para ubicar · Entró 6 dic · No hay sombra en los juegos · Plazas y parques · Falta confirmar la plaza ] → E10
 [ Comercio nuevo · Entró 6 dic · Kiosco de ejemplo · Trinidad · Por revisar ]
 [ Recurso propuesto · Entró 7 dic · Canchita del barrio · Chimbas · Propuesto ]
-[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
-Mostrando 1 a 10 de 18 · Página 1 de 2
+Mostrando 1 a 10 de 19 · Página 1 de 2
 [ Anterior ]
 [ Siguiente ]
 Un comercio por código
@@ -578,7 +834,7 @@ Mostrando 1 a 5 de 5
 Quien arma una propuesta no la revisa: esas las ve otra persona.
 
 (al tocar «Ofertas»)
-Mostrando 1 a 1 de 1
+Mostrando 1 a 2 de 2
 
 (al tocar «Altas, reclamos y sello»)
 [ Sello de economía social · Entró 8 dic · Cooperativa de ejemplo · Concepción · Por revisar ]
@@ -593,6 +849,13 @@ Buscá un comercio por nombre
 [ Comercio · Verdulería de ejemplo · Chimbas · Publicado ]
 Mostrando 1 a 4 de 4
 (campo)
+
+(al tocar «Recursos propuestos»)
+Mostrando 1 a 1 de 1
+
+(al tocar «Oportunidades»)
+[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
+Mostrando 1 a 1 de 1
 
 (al tocar «Fichas»)
 [ Ficha · Entró 11 dic · El aljibe de la plaza · Jáchal · Testimonio ]
@@ -637,6 +900,7 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Cancelar ]
 
 (al tocar «Siguiente»)
+[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
 [ Sello de economía social · Entró 8 dic · Cooperativa de ejemplo · Concepción · Por revisar ]
 [ Reporte · Entró 9 dic · Luminaria apagada en la esquina · Centro · 3 vecinos dicen que se arregló · ●●●○ · En gestión ] → Cierre con confirmaciones
 [ Reporte · Entró 10 dic · Árbol caído sobre la vereda · Rawson · ●○○○ · Recibido ]
@@ -645,7 +909,7 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Feria · Entró 13 dic · Feria del domingo · Desamparados · Por revisar ]
 [ Dar y reusar · Entró 13 dic · Cuna de madera · Centro · Por revisar ]
 [ Qué hay este mes · Entró 14 dic · Uva de mesa · Caucete · Por revisar ]
-Mostrando 11 a 18 de 18 · Página 2 de 2
+Mostrando 11 a 19 de 19 · Página 2 de 2
 
 (en «Planificación», si una obra ya terminó)
 [ Propuesta presentada · Último registro 20 jun · Cartel y refugio · Av. de los Ríos · Falta comprobar que quedó hecha ] → G3
@@ -1004,6 +1268,8 @@ Así lo ve un vecino
 ## 3. Qué falta antes de programarlas
 
 - Un servicio para mandar correos. Sin eso no andan recuperar la contraseña, confirmar el correo ni cambiarlo.
+- El segundo paso para moderar y administrar lo programa el PR #1144, con su propia pantalla en «Mi cuenta». Al pasar a este dibujo se conservan sus reglas. Faltan: pedirlo a quien vende, volver a pedirlo antes de un cambio importante, avisar una entrada desde un teléfono nuevo y hacer 8 códigos nuevos.
+- El correo de ayuda para quien perdió el teléfono y los códigos, y quién comprueba que es esa persona.
 - Las rutas del servidor para recuperar y cambiar la contraseña, confirmar y cambiar el correo, corregir los datos y borrar la cuenta. Hoy existen registrarse, ingresar, cerrar las sesiones, cambiar la residencia y bajar los propios datos.
 - Los textos de privacidad y de condiciones que se aceptan al crear la cuenta, y la edad mínima: los define la DH.
 - La lista de pendientes de planificación necesita las rutas de `PEDIDO_COLA_SERVIDOR_PLANIFICACION.md`. Hasta que existan, ese filtro no se muestra.
