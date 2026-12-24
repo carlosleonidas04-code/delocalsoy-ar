@@ -555,8 +555,7 @@ describe('ART-R5 — cierre del ciclo', () => {
   });
 
   it('el ciclo NO muta la cadena de evidencias (EV-xxx): el auditor solo lee', async () => {
-    const registro = await clienteA4.evidencias();
-    expect(registro.count).toBe(15);
+    expect((await clienteA4.salud()).evidencias).toBe(15);
     // El historial sellado del reporte moderado quedó en el libro: la
     // auditoría posterior no lo altera.
     const transiciones = await clienteA4.historialReporte('r-1');

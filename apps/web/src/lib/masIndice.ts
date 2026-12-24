@@ -33,6 +33,7 @@ export const ENTRADAS_MAS: readonly EntradaMas[] = [
   { destinoId: 'relevamiento-lectura', titulo: 'Relevamiento', descripcion: 'lo relevado en el territorio, para leer' },
   { destinoId: 'apariencia-panel-titulo', titulo: 'Apariencia', descripcion: 'tema claro, oscuro o automático' },
   { hash: '#/datos', titulo: 'Datos abiertos', descripcion: 'de dónde salen los datos, con qué licencia y de qué fecha' },
+  { hash: '#/datos/auditoria', titulo: 'Libro de sellos', descripcion: 'el registro de lo que pasó en la plataforma' },
 ] as const;
 
 export const TITULO_INDICE_MAS = 'En esta pantalla';
