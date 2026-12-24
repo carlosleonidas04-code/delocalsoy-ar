@@ -273,7 +273,7 @@ export function MiCuenta() {
         ))}
       </ul>
 
-      {modo === 'jwt' && enSesion !== null && <SegundoPaso key={enSesion.id} />}
+      {modo === 'jwt' && enSesion !== null && enSesion.rol !== 'visitante' && <SegundoPaso key={enSesion.id} />}
 
       {modo === 'jwt' && estado.tipo === 'sesion' && enSesion !== null && (
         <div>
