@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { User } from '../lib/usuarioGoogle';
 import { googleSignIn, initAuth, logout } from '../lib/auth';
 import {
   advanceSeciRecordStageInFirestore,

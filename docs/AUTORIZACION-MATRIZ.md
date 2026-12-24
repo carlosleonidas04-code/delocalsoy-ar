@@ -19,6 +19,25 @@
   token lo trae; `POST /api/me/logout-all` incrementa la columna y todo JWT
   emitido antes queda inválido (401), sin tabla de sesiones (stateless se
   conserva: la columna es un contador, no un registro de sesión).
+- **Visitante de solo lectura**: lo controla `requireJwt`, no cada ruta. Lo
+  único que escribe es `POST /api/me/logout-all`.
+- **Rol perdido**: un pase de moderador o admin deja de servir apenas la cuenta
+  pierde ese rol (401), sin esperar a que venza.
+- **Actos de dos partes o de un cargo** (24-dic-2026; vale sobre las notas de
+  abajo que digan «con sesión»):
+  - `comision.ts`: ratifica un mandato solo admin; emite y deroga resoluciones
+    quien registró el mandato ratificado del nodo, o admin.
+  - `cuidados.ts`: propone y acepta un vínculo quien ofrece y quien pide, y lo
+    evalúan ellos dos.
+  - `conexiones.ts`: acepta quien registró uno de los dos actores, nunca quien
+    la propuso; o moderación.
+  - `reciprocidad.ts`: acredita horas de un vínculo solo quien lo forma, una vez
+    por período de revisión; cambia un sumidero quien lo publicó, o moderación.
+  - `voluntariado.ts`: asigna horas del fondo moderador o admin.
+  - `fuentesAutorizadas.ts` y `asistente.ts`: publica una versión o evalúa una
+    capacidad quien la registró, o moderación.
+- **Límites de uso**: 60 escrituras por minuto y por cuenta; en registro y
+  login, 5 intentos por correo e IP y 60 por IP cada 5 minutos.
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
@@ -36,7 +55,7 @@
 | `auth.ts` | 4 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `comision.ts` | 6 | `requireJwt` | — |
+| `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `conexiones.ts` | 4 | `requireJwt` | — |
 | `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
@@ -79,7 +98,7 @@
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorios.ts` | 5 | público | — |
 | `visibilizacion.ts` | 6 | `requireJwt` | — |
-| `voluntariado.ts` | 13 | `requireJwt` | — |
+| `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |
 
 ## Notas por archivo
 

@@ -19,6 +19,7 @@ import {
   TAXONOMIA_DIRECTORIO_CANONICA,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
+import { sinAutor } from '../lib/fila-publica.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
@@ -447,9 +448,9 @@ router.get('/:id', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const productos = ((activo.productos ?? []) as Array<{ estado?: string }>).filter(
-      (p: any) => p.estado === 'aprobado',
-    );
+    const productos = ((activo.productos ?? []) as Array<{ estado?: string }>)
+      .filter((p) => p.estado === 'aprobado')
+      .map(sinAutor);
     const operativa = activo.operativa ?? null;
     const ficha = fichaPublica(activo as ActivoConFicha);
     res.json({

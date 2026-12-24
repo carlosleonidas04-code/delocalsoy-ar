@@ -13,6 +13,7 @@
 // «X de N» jamás ranking entre nodos (R5/ADR-036).
 
 import { z } from "zod";
+import { enlaceWeb } from './enlace.js';
 
 export const EstadoAvisoSchema = z.enum(["borrador", "publicado", "caducado"]);
 export type EstadoAviso = z.infer<typeof EstadoAvisoSchema>;
@@ -48,7 +49,7 @@ export const FuenteAvisoSchema = z.object({
     .regex(/^[a-z0-9_-]+$/, "fuente_key: slug de la fuente oficial (p.ej. smn, hidraulica-sj, municipio-capital)")
     .min(3)
     .max(96),
-  fuente_url: z.string().url().optional(),
+  fuente_url: enlaceWeb().optional(),
   fecha_corte: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_corte: YYYY-MM-DD (fuente + fecha + certeza, regla 13)"),
   certeza: CertezaAvisoSchema,
 });

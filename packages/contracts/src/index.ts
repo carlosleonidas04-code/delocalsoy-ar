@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { enlaceWeb } from "./enlace.js";
 
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
@@ -61,6 +62,7 @@ export const UsuarioRegistroSchema = z.object({
 // MARKET-CAP MK-1 fase 1 (#243, PR #246): dominio del Mercado de Proximidad —
 // re-export del modulo comercios (conflict-neutral v2: zona prefijo común).
 export * from './comercios.js';
+export * from './enlace.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';
@@ -299,7 +301,7 @@ export const ActivoProcedenciaSchema = z.object({
   fuente: z.string().trim().min(3, "fuente requerida").max(120),
   fecha: z.string().trim().regex(/^\d{4}(-\d{2}-\d{2})?$/, "fecha: YYYY-MM-DD o YYYY"),
   licencia: z.string().trim().max(80).optional(),
-  url: z.string().trim().url("URL de referencia inválida").max(500).optional(),
+  url: enlaceWeb("URL de referencia inválida").max(500).optional(),
 });
 
 
@@ -540,7 +542,7 @@ export const OportunidadEvidenciaSchema = z.object({
     "statistical_source",
   ]),
   descripcion: z.string().trim().min(3, "La evidencia requiere una descripción").max(1000),
-  reference_url: z.string().trim().url("URL de referencia inválida").max(500).optional(),
+  reference_url: enlaceWeb("URL de referencia inválida").max(500).optional(),
   // NCAP-R6-ext #165: veredicto de la moderación sobre ESTA evidencia. Sin
   // él, la evidencia es 'pending' — honesto: el autor nunca la auto-corrobora.
   validationStatus: OportunidadEvidenciaValidationStatusSchema.optional(),
@@ -666,7 +668,7 @@ export const CorredorEndpointSchema = z.object({
 export const CorredorFuenteSchema = z.object({
   fuente: z.string().trim().min(3, "El segmento exige fuente citable").max(160),
   fecha: z.string().trim().regex(/^\d{4}(-\d{2}-\d{2})?$/, "fecha: YYYY-MM-DD o YYYY"),
-  url: z.string().trim().url("URL inválida").max(500).optional(),
+  url: enlaceWeb("URL inválida").max(500).optional(),
 });
 
 // Observaciones de superficie y cruces del tramo — testimonio de diseño,
@@ -1485,7 +1487,7 @@ export const FuenteEspacialSchema = z.object({
   key: z.string().trim().regex(/^[a-z0-9_]+$/, "key: slug en minúsculas y guiones bajos").max(60),
   organismo: z.string().trim().min(3, "organismo requerido").max(120),
   nombre: z.string().trim().min(3, "nombre requerido").max(160),
-  url: z.string().trim().url("URL inválida").max(500).optional(),
+  url: enlaceWeb("URL inválida").max(500).optional(),
   tipo: FuenteEspacialTipoSchema,
   licencia: z.string().trim().max(120).optional(),
   estado: FuenteEspacialEstadoSchema,
@@ -1872,7 +1874,7 @@ export const PatrimonioObservacionEvidenciaSchema = z.object({
     "statistical_source",
   ]),
   descripcion: z.string().trim().min(3, "La evidencia requiere una descripción").max(1000),
-  reference_url: z.string().trim().url("URL de referencia inválida").max(500).optional(),
+  reference_url: enlaceWeb("URL de referencia inválida").max(500).optional(),
 });
 
 // Alta de observación de estado patrimonial (VIG-009 R1): ciudadano autenticado;

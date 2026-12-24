@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ConexionPropuestaSchema } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { esGestion, requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 3 · Red y Economía, ADR-094
 // D-AR-3): la función local de seudónimo y los createHash sueltos pasan
@@ -267,7 +267,21 @@ router.post('/:id/aceptar', requireJwt, async (req: Request, res: Response) => {
       return;
     }
 
-    const aceptadorHash = seudonimo((res.locals.usuario as { id: string }).id);
+    const usuario = res.locals.usuario as { id: string; rol: string };
+    const aceptadorHash = seudonimo(usuario.id);
+    if (conexion.propuesta_por_hash === aceptadorHash) {
+      res.status(409).json({ success: false, error: 'quien propuso la conexión no puede aceptarla: la aceptación es de la otra parte (ADR-046)' });
+      return;
+    }
+    // Acepta quien registró uno de los dos actores; la moderación, cuando los
+    // dos los registró la misma persona.
+    const propios = await prisma.actores_sociales.count({
+      where: { id: { in: [conexion.actor_a_id, conexion.actor_b_id] }, created_by_hash: aceptadorHash },
+    });
+    if (propios === 0 && !esGestion(usuario)) {
+      res.status(403).json({ success: false, error: 'solo una de las partes de la conexión puede aceptarla' });
+      return;
+    }
     // WP-1.3: aceptación y sello 'social.conexion_aceptada' en la misma
     // transacción (nucleo.registrar), SIN PII en el sello (ADR-045): sin
     // sello no hay aceptación acreditada y sin aceptación no hay sello

@@ -10,7 +10,24 @@ import { MODULOS } from './modulos.js';
 
 export function createApp(): Express {
   const app = express();
-  app.use(express.json());
+  app.disable('x-powered-by');
+  // Cuántos proxies propios hay adelante (número). Sin la variable no se confía
+  // en X-Forwarded-For: lo escribe cualquiera, y con eso se esquivan los
+  // límites por IP.
+  const proxies = Number(process.env.TRUST_PROXY);
+  if (Number.isInteger(proxies) && proxies > 0) app.set('trust proxy', proxies);
+
+  // La API solo contesta datos: nada de lo que devuelve se abre como página,
+  // se mete en un marco ni se interpreta como otra cosa.
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    });
+    next();
+  });
 
   // M1 observabilidad (#288, D3 ratificado DH 2026-10-30): request_id por
   // request + logs JSON estructurados. El id vive en res.locals, se expone
@@ -33,6 +50,8 @@ export function createApp(): Express {
     });
     next();
   });
+  // Después del registro, para que un cuerpo ilegible también quede anotado.
+  app.use(express.json());
 
   // WP-1.4: mismo orden que los 54 app.use que estaban escritos uno por
   // uno (verificados por rutas-colision.test.ts: mismos prefijos, mismos
@@ -91,8 +110,14 @@ export function createApp(): Express {
   // cliente — quedan server-side con un request_id correlacionable.
   // M1 (#288, D3): reutiliza el request_id del middleware (mismo id en el
   // log de error y en la respuesta) — corrige la correlacion rota de AUD-06.
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {
     const requestId = (res.locals?.requestId as string | undefined) ?? randomUUID().slice(0, 8);
+    // El cuerpo no se pudo leer (JSON roto, demasiado grande): es del pedido, no
+    // una falla del servidor. El mensaje original puede repetir lo enviado.
+    if (err.type !== undefined && err.status !== undefined && err.status >= 400 && err.status < 500) {
+      res.status(err.status).json({ success: false, error: 'no se pudo leer el pedido', request_id: requestId });
+      return;
+    }
     logJson('error', 'http_error', {
       request_id: requestId,
       error_message: err.message,

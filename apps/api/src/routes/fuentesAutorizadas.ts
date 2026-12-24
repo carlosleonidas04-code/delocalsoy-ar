@@ -11,7 +11,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { FuenteAutorizadaAltaSchema, FuenteVersionNuevaSchema, ActorSocialNodoSchema } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { esGestion, requireJwt } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { auditarPrivacidad } from '../lib/kanon.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 7 · Conocimiento, ADR-094
@@ -125,7 +125,11 @@ router.post('/fuentes/:id/versiones', requireJwt, async (req: Request, res: Resp
       res.status(404).json({ success: false, error: 'fuente no encontrada' });
       return;
     }
-    const session = res.locals.usuario as { id: string };
+    const session = res.locals.usuario as { id: string; rol: string };
+    if (fuente.registrada_por_hash !== seudonimo(session.id) && !esGestion(session)) {
+      res.status(403).json({ success: false, error: 'solo quien registró la fuente o la moderación puede publicar una versión nueva' });
+      return;
+    }
     const maxima = await prisma.fuentes_versiones.aggregate({ where: { fuente_id: id }, _max: { version: true } });
     const versionMaxima = maxima._max.version ?? 0;
     if (parsed.version <= versionMaxima) {

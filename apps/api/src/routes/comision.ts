@@ -7,7 +7,7 @@ import {
   ComisionMandatoAltaSchema,
   ComisionResolucionAltaSchema,
 } from '@delocalsoy/contracts';
-import { requireJwt } from '../lib/auth.js';
+import { requireJwt, requireRole } from '../lib/auth.js';
 import { detectaPII } from '../lib/anti-pii.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
@@ -39,6 +39,7 @@ type DocRow = {
   estado: string;
   motivo_estado: string | null;
   ratificado_at: Date | null;
+  created_by_hash: string;
   created_at: Date;
 };
 
@@ -57,6 +58,11 @@ function filaDocumento(d: DocRow) {
 }
 
 const router: Router = Router();
+
+// Por la comisión de un nodo habla quien registró su mandato, una vez
+// ratificado; la administración puede hacerlo en su lugar.
+const hablaPorLaComision = (usuario: { id: string; rol: string }, mandato: DocRow | null): boolean =>
+  usuario.rol === 'admin' || mandato?.created_by_hash === seudonimo(usuario.id);
 
 // POST /mandatos — registrar el mandato de la comisión emisora del nodo.
 // Nace pendiente_ratificacion (R15, honesto): la firma real es acto de la
@@ -136,9 +142,10 @@ router.post('/mandatos', requireJwt, async (req: Request, res: Response) => {
 });
 
 // POST /mandatos/:id/ratificar — registrar el acto de ratificación de la
-// DH (la firma real es externa, ADR-031/044). Doble decisión honesta:
+// DH (la firma real es externa, ADR-031/044). SOLO administración, igual que
+// en referentes: quien propone un mandato no lo ratifica. Doble decisión honesta:
 // 409 si el mandato ya fue ratificado o derogado.
-router.post('/mandatos/:id/ratificar', requireJwt, async (req: Request, res: Response) => {
+router.post('/mandatos/:id/ratificar', requireJwt, requireRole('admin'), async (req: Request, res: Response) => {
   try {
     const existente = (await prisma.comision_emisoras.findUnique({ where: { id: req.params.id } })) as DocRow | null;
     if (!existente) {
@@ -206,13 +213,17 @@ router.post('/resoluciones', requireJwt, async (req: Request, res: Response) => 
   }
 
   try {
-    const session = res.locals.usuario as { id: string };
+    const session = res.locals.usuario as { id: string; rol: string };
     const autor = seudonimo(session.id);
     const mandato = (await prisma.comision_emisoras.findFirst({
       where: { nodo_key: parsed.nodo_key, tipo: 'mandato', estado: 'ratificado' },
     })) as DocRow | null;
     if (!mandato) {
       res.status(409).json({ success: false, error: 'sin mandato ratificado: la comisión emisora no puede emitir resoluciones (gobernanza ejecutora, ADR-057)' });
+      return;
+    }
+    if (!hablaPorLaComision(session, mandato)) {
+      res.status(403).json({ success: false, error: 'solo la comisión del nodo puede emitir sus resoluciones' });
       return;
     }
     const maximo = await prisma.comision_emisoras.aggregate({
@@ -289,6 +300,13 @@ router.post('/resoluciones/:id/derogar', requireJwt, async (req: Request, res: R
     const existente = (await prisma.comision_emisoras.findUnique({ where: { id: req.params.id } })) as DocRow | null;
     if (!existente) {
       res.status(404).json({ success: false, error: 'resolución no encontrada' });
+      return;
+    }
+    const mandato = (await prisma.comision_emisoras.findFirst({
+      where: { nodo_key: existente.nodo_key, tipo: 'mandato', estado: 'ratificado' },
+    })) as DocRow | null;
+    if (!hablaPorLaComision(res.locals.usuario as { id: string; rol: string }, mandato)) {
+      res.status(403).json({ success: false, error: 'solo la comisión del nodo puede derogar sus resoluciones' });
       return;
     }
     if (existente.tipo !== 'resolucion' || existente.estado !== 'vigente') {

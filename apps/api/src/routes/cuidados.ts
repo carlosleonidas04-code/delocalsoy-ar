@@ -600,6 +600,12 @@ router.post('/vinculos', requireJwt, async (req: Request, res: Response) => {
     }
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
+    // Un vínculo es entre dos personas: lo propone una de ellas. 403 sin decir
+    // de quién es cada parte (Ley 25.326).
+    if (autor !== oferta.created_by_hash && autor !== demanda.created_by_hash) {
+      res.status(403).json({ success: false, error: 'solo quien ofrece o quien pide el cuidado puede proponer el vínculo' });
+      return;
+    }
     // Idempotencia por hash de contenido (nucleo.hashContenido), con el
     // mismo texto que armaba la ruta: oferta|demanda.
     const hash = hashContenido('social.vinculo_propuesto|' + parsed.oferta_id + '|' + parsed.demanda_id);
@@ -656,6 +662,14 @@ router.post('/vinculos/:id/aceptacion', requireJwt, async (req: Request, res: Re
     }
     if (v.propuesto_por_hash === autor) {
       res.status(409).json({ success: false, error: 'la doble aceptación debe ser de OTRA parte: quien propuso no puede aceptar su propia propuesta (bilateral real, ADR-053)' });
+      return;
+    }
+    const [oferta, demanda] = await Promise.all([
+      prisma.cuidado_ofertas.findUnique({ where: { id: v.oferta_id }, select: { created_by_hash: true } }),
+      prisma.cuidado_demandas.findUnique({ where: { id: v.demanda_id }, select: { created_by_hash: true } }),
+    ]);
+    if (autor !== oferta?.created_by_hash && autor !== demanda?.created_by_hash) {
+      res.status(403).json({ success: false, error: 'solo la otra parte del vínculo puede aceptarlo' });
       return;
     }
     const ahora = new Date();
@@ -719,6 +733,10 @@ router.post('/vinculos/:id/evaluacion', requireJwt, async (req: Request, res: Re
     }
     const session = res.locals.usuario as { id: string };
     const autor = seudonimo(session.id);
+    if (autor !== v.propuesto_por_hash && autor !== v.aceptado_por_hash) {
+      res.status(403).json({ success: false, error: 'solo quienes forman el vínculo pueden evaluarlo' });
+      return;
+    }
     const ahora = new Date();
     const revision = new Date(ahora.getTime() + TREINTA_DIAS_MS);
     // WP-1.3: evaluación y sello 'social.vinculo_evaluado' en la misma

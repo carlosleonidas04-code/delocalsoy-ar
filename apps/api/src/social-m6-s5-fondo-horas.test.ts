@@ -20,6 +20,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-social-m6-s5-517';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { signToken } = await import('./lib/auth.js');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -53,6 +54,7 @@ describe.skipIf(!dbUp)('Voluntariado — fondo_horas comunitario (M6-S5 — #517
   const jsonHeaders = { 'content-type': 'application/json' };
   const PASSWORD = 'contrasena-muy-secreta-8+chars';
   const tokens: string[] = ['', '', ''];
+  const tokenModeracion = signToken({ id: 'm6s5-moderacion', rol: 'moderador' });
 
   beforeAll(async () => {
     for (let idx = 0; idx < 3; idx += 1) {
@@ -111,16 +113,23 @@ describe.skipIf(!dbUp)('Voluntariado — fondo_horas comunitario (M6-S5 — #517
     const donaBody = (await dona.json()) as any;
     expect(donaBody.data.tipo).toBe('entrada_donacion');
 
-    const versionMala = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
+    const comun = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[2] },
+      body: JSON.stringify({ nodo_key: 'caucete', subnodo_key: 'sur', horas: 2, reglas_version: 'REGLAS-FONDO-v1', referente: 'Referencia del subnodo sur' }),
+    });
+    expect(comun.status, 'una cuenta común no reparte las horas').toBe(403);
+
+    const versionMala = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
+      method: 'POST',
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModeracion },
       body: JSON.stringify({ nodo_key: 'caucete', subnodo_key: 'sur', horas: 2, reglas_version: 'REGLAS-FONDO-v0', referente: 'Referencia del subnodo sur' }),
     });
     expect(versionMala.status).toBe(400);
 
     const asigna = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[2] },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModeracion },
       body: JSON.stringify({
         nodo_key: 'caucete',
         subnodo_key: 'sur',
@@ -138,7 +147,7 @@ describe.skipIf(!dbUp)('Voluntariado — fondo_horas comunitario (M6-S5 — #517
 
     const excede = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[2] },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModeracion },
       body: JSON.stringify({
         nodo_key: 'caucete',
         subnodo_key: 'sur',
@@ -164,7 +173,7 @@ describe.skipIf(!dbUp)('Voluntariado — fondo_horas comunitario (M6-S5 — #517
     // drenar el saldo → agotado honesto
     const drena = await fetch(base + '/api/voluntariado/fondo/asignaciones', {
       method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokens[2] },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModeracion },
       body: JSON.stringify({
         nodo_key: 'caucete',
         subnodo_key: 'sur',
