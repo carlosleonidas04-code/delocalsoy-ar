@@ -22,16 +22,12 @@ import {
   capacidadesA3,
   permisoVisibleA3,
   crearClienteA3,
-  validarTransicionIngesta,
-  INGESTA_TRANSICIONES_A3,
   ErrorA3,
   type CapacidadesA3,
   type ClienteA3,
-  type EstadoIngesta,
   type CambioCustodia,
   type FichaPatrimonio,
   type FuenteEspacial,
-  type Ingesta,
   type KpiSnapshot,
   type ProteccionNivel,
   type SensibleStatus,
@@ -351,7 +347,6 @@ function CustodiaPatrimonial({ cliente, caps }: PropsSeccion) {
 
 function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
   const [fuentes, setFuentes] = useState<FuenteEspacial[] | null>(null);
-  const [ingestas, setIngestas] = useState<Ingesta[] | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState<string | null>(null);
@@ -368,21 +363,13 @@ function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
   const [escalaPrecision, setEscalaPrecision] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  // Avance del pipeline por id (el pipeline en curso NO es listable).
-  const [ingestaId, setIngestaId] = useState('');
-  const [estadoActual, setEstadoActual] = useState<EstadoIngesta>('recibido');
-  const [destino, setDestino] = useState<EstadoIngesta | ''>('');
-  const [avanzando, setAvanzando] = useState(false);
-
   const cargar = async () => {
     setCargando(true);
     setError(null);
     try {
-      const [fs, ins] = await Promise.allSettled([cliente.fuentes(), cliente.ingestasPublicadas()]);
-      if (fs.status === 'fulfilled') setFuentes(fs.value);
-      else setError('fuentes: ' + mensajeError(fs.reason));
-      if (ins.status === 'fulfilled') setIngestas(ins.value);
-      else setError('ingestas: ' + mensajeError(ins.reason));
+      setFuentes(await cliente.fuentes());
+    } catch (e) {
+      setError('fuentes: ' + mensajeError(e));
     } finally {
       setCargando(false);
     }
@@ -424,9 +411,6 @@ function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
       setExito(
         'ingesta ' + ingesta.id + ' creada en estado ' + ingesta.estado + (idempotente ? ' (idempotente: ya existía)' : '')
       );
-      setIngestaId(ingesta.id);
-      setEstadoActual(ingesta.estado);
-      setDestino('');
     } catch (e) {
       setError(mensajeError(e));
     } finally {
@@ -434,43 +418,12 @@ function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
     }
   };
 
-  const avanzar = async () => {
-    setError(null);
-    setExito(null);
-    if (!caps.puedeAdministrarIngestas) {
-      setError('el avance del pipeline es decisión del admin de plataforma');
-      return;
-    }
-    if (ingestaId.trim() === '' || destino === '') {
-      setError('indicá el id de la ingesta y el estado destino');
-      return;
-    }
-    const saltoError = validarTransicionIngesta(estadoActual, destino);
-    if (saltoError !== null) {
-      setError(saltoError);
-      return;
-    }
-    setAvanzando(true);
-    try {
-      const actualizada = await cliente.avanzarIngesta(ingestaId.trim(), destino);
-      setExito('ingesta ' + actualizada.id + ' → ' + actualizada.estado);
-      setEstadoActual(actualizada.estado);
-      setDestino('');
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setAvanzando(false);
-    }
-  };
-
-  const siguientesIngesta = INGESTA_TRANSICIONES_A3[estadoActual] ?? [];
-
   return (
     <section aria-label="Fuentes y pipeline de ingestas">
       <h3>Fuentes espaciales y pipeline de ingestas</h3>
       <p>
         <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'cargando…' : 'cargar catálogo e ingestas publicadas'}
+          {cargando ? 'cargando…' : 'cargar catálogo de fuentes'}
         </button>
       </p>
       {fuentes !== null &&
@@ -488,13 +441,9 @@ function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
             </ul>
           </details>
         ))}
-      {ingestas !== null && (
-        <p>
-          ingestas <strong>publicadas</strong>: {ingestas.length}. El pipeline en curso NO es
-          listable (solo lectura pública expone lo publicado): se administra por identificador, sin simular
-          pendientes.
-        </p>
-      )}
+      <p>
+        Las cargas publicadas, y hacer avanzar una carga, están en <a href="#/gestion/fuentes">Cargas de datos</a>.
+      </p>
       {caps.puedeAdministrarIngestas ? (
         <>
           <h4>Nueva ingesta (SOLO admin)</h4>
@@ -552,43 +501,9 @@ function FuentesEIngestas({ cliente, caps }: PropsSeccion) {
               {enviando ? 'registrando…' : 'registrar ingesta (nace recibido)'}
             </button>
           </form>
-          <h4>Avanzar pipeline (forward-only)</h4>
-          <p>
-            <input
-              value={ingestaId}
-              onChange={(e) => setIngestaId(e.target.value)}
-              placeholder="id de ingesta"
-              aria-label="id de la ingesta"
-            />{' '}
-            <select
-              value={estadoActual}
-              onChange={(e) => {
-                setEstadoActual(e.target.value as EstadoIngesta);
-                setDestino('');
-              }}
-              aria-label="estado actual declarado"
-            >
-              {(Object.keys(INGESTA_TRANSICIONES_A3) as EstadoIngesta[]).map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>{' '}
-            <select value={destino} onChange={(e) => setDestino(e.target.value as EstadoIngesta | '')} aria-label="estado destino">
-              <option value="">destino…</option>
-              {siguientesIngesta.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>{' '}
-            <button type="button" onClick={() => void avanzar()} disabled={avanzando}>
-              {avanzando ? 'avanzando…' : 'avanzar'}
-            </button>
-          </p>
         </>
       ) : (
-        <p>alta y avance del pipeline de ingestas: SOLO admin (decisión DH 2026-10-15).</p>
+        <p>alta de ingestas: SOLO admin (decisión DH 2026-10-15).</p>
       )}
       {exito !== null && <p role="status" aria-live="polite">{exito}</p>}
       {error !== null && <p role="alert" aria-live="polite">{error}</p>}

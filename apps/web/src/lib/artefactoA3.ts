@@ -3,16 +3,15 @@
  * v0.1, capacidades por sesión y cliente HTTP puro para las superficies
  * REALES de gestión (ART-R2, #271, épica #268). Lo que espera una decisión
  * (reportes, ofertas, altas, recursos, oportunidades y fichas) está en Gestión
- * desde el WP-2.12: lib/gestion.ts.
+ * desde el WP-2.12: lib/gestion.ts. La lista de cargas y su avance, en Cargas
+ * de datos desde el WP-2.13: lib/cargas.ts.
  *
  * Superficies contrastadas contra main @ 77500be (apps/api/src/routes +
  * packages/contracts/src/index.ts):
  *   GET   /api/patrimonio/:activoId      (público) ficha SIN sensible/sensible_nota (ADR-036)
  *   PATCH /api/patrimonio/:activoId      (moderador|admin) custodia + visibilidad
  *   GET   /api/fuentes[/:key]            (público) catálogo de procedencia (#147)
- *   GET   /api/ingestas[/:id]            (público) SOLO publicado — el pipeline en curso NO es listable
  *   POST  /api/ingestas                  (admin) ingesta curada NC-EV-09
- *   PATCH /api/ingestas/:id/estado        (admin) pipeline forward-only (#147)
  *   GET   /api/nodos/:key/kpis           (público) valor null != 0 (R15)
  *
  * Reglas vivas: R5 (errores tipados, jamás []) · ADR-036 (sensible_nota JAMÁS vuelve por GET — ni para moderadores) ·
@@ -27,8 +26,8 @@
  *     derivación sesion.puedeModerar pendiente de decisión DH).
  *  2. El pipeline de ingestas en curso NO es listable: GET /api/ingestas
  *     filtra estado='publicado' (el resto queda para custodia, R15/ADR-036).
- *     El panel administra por id devuelto por el propio POST — jamás simula
- *     una bandeja de pendientes.
+ *     El alta muestra el id que devuelve el POST: es el código con el que se
+ *     avanza la carga en Cargas de datos.
  *  3. 'sensible_nota' se ESCRIBE por PATCH pero NO existe lectura que la
  *     devuelva (el GET público la excluye por diseño) — el panel lo declara.
  *
@@ -78,7 +77,7 @@ export const COMPONENTES_A3: readonly ComponenteA3[] = [
     id: 'fuentes_ingestas',
     titulo: 'Catálogo de fuentes y pipeline de ingestas',
     resumen:
-      'POST /api/ingestas (admin, NC-EV-09) + PATCH /api/ingestas/:id/estado forward-only (solo admin publica — decisión DH 2026-10-15); lectura pública solo de lo publicado.',
+      'POST /api/ingestas (admin, NC-EV-09). La lista de lo publicado y el avance de cada carga (solo admin) están en Cargas de datos.',
     estado: 'en_main',
     traza: 'NODO-CAU R2 (#200, EV-049)',
   },
@@ -251,35 +250,11 @@ export class ErrorA3 extends Error {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Matrices de transiciones — espejo EXACTO de la API                 */
-/* ------------------------------------------------------------------ */
-
 export type EstadoIngesta =
   | 'recibido'
   | 'validado_tecnicamente'
   | 'validado_territorialmente'
   | 'publicado';
-
-/** Pipeline de procedencia (routes/fuentes.ts): forward-only, publicado terminal. */
-export const INGESTA_TRANSICIONES_A3: Readonly<Record<EstadoIngesta, readonly EstadoIngesta[]>> = {
-  recibido: ['validado_tecnicamente'],
-  validado_tecnicamente: ['validado_territorialmente'],
-  validado_territorialmente: ['publicado'],
-  publicado: [],
-};
-
-/* ------------------------------------------------------------------ */
-/* Validadores de pre-check (la API sigue siendo la compuerta real)    */
-/* ------------------------------------------------------------------ */
-
-/** Avance válido del pipeline de ingestas (forward-only). */
-export function validarTransicionIngesta(desde: EstadoIngesta, hacia: EstadoIngesta): string | null {
-  if (!INGESTA_TRANSICIONES_A3[desde].includes(hacia)) {
-    return "transición inválida: '" + desde + "' -> '" + hacia + "' (pipeline de procedencia #147)";
-  }
-  return null;
-}
 
 /* ------------------------------------------------------------------ */
 /* Tipos del dominio A3 (espejo EXACTO de @delocalsoy/contracts)       */
@@ -405,11 +380,9 @@ export interface ClienteA3 {
   // Custodia patrimonial (moderador|admin)
   patrimonioFicha(activoId: string): Promise<FichaPatrimonio>;
   custodiarPatrimonio(activoId: string, cambio: CambioCustodia): Promise<FichaPatrimonio>;
-  // Fuentes + pipeline de ingestas (alta/avance: SOLO admin)
+  // Fuentes + pipeline de ingestas (alta: SOLO admin)
   fuentes(): Promise<FuenteEspacial[]>;
-  ingestasPublicadas(nodo?: string): Promise<Ingesta[]>;
   crearIngesta(nueva: NuevaIngesta): Promise<{ ingesta: Ingesta; idempotente: boolean }>;
-  avanzarIngesta(ingestaId: string, estado: EstadoIngesta, motivo?: string): Promise<Ingesta>;
   // KPIs del nodo (público)
   kpis(nodoKey: string): Promise<KpiSnapshot[]>;
   // OP-R2 (#727): acreditación de práctica (SOLO admin)
@@ -442,14 +415,6 @@ function textoOnulo(crudo: unknown): string | null {
 
 function numeroOnulo(crudo: unknown): number | null {
   return typeof crudo === 'number' ? crudo : null;
-}
-
-function query(params: Record<string, string | undefined>): string {
-  const pares = Object.entries(params).filter(([, v]) => v !== undefined && v !== '');
-  if (pares.length === 0) {
-    return '';
-  }
-  return '?' + pares.map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v as string)).join('&');
 }
 
 /* ------------------------------------------------------------------ */
@@ -700,26 +665,9 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
     return lista(data).map(parseFuente);
   };
 
-  const ingestasPublicadas = async (nodo?: string): Promise<Ingesta[]> => {
-    const data = await lectura(baseFuentes + '/ingestas' + query({ nodo }));
-    return lista(data).map(parseIngesta);
-  };
-
   const crearIngesta = async (nueva: NuevaIngesta): Promise<{ ingesta: Ingesta; idempotente: boolean }> => {
     const { ingesta, idempotente } = await altaIngesta(baseFuentes + '/ingestas', nueva);
     return { ingesta: parseIngesta(ingesta), idempotente };
-  };
-
-  const avanzarIngesta = async (ingestaId: string, estado: EstadoIngesta, motivo?: string): Promise<Ingesta> => {
-    const cuerpo: Record<string, unknown> = { estado };
-    if (motivo !== undefined && motivo.trim() !== '') {
-      cuerpo.motivo = motivo.trim();
-    }
-    const crudo = await moderar(
-      baseFuentes + '/ingestas/' + encodeURIComponent(ingestaId) + '/estado',
-      cuerpo
-    );
-    return parseIngesta(crudo);
   };
 
   const kpis = async (nodoKey: string): Promise<KpiSnapshot[]> => {
@@ -772,9 +720,7 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
     patrimonioFicha,
     custodiarPatrimonio,
     fuentes,
-    ingestasPublicadas,
     crearIngesta,
-    avanzarIngesta,
     kpis,
     acreditarPractica,
   };
