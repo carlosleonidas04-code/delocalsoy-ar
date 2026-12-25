@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { PatrimonioCustodiaSchema, PatrimonioObservacionAltaSchema, PatrimonioVivoConsentimientoSchema, PatrimonioVivoRetiroSchema } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
+import { FICHA_CON_PUNTO, puntoPublico } from '../lib/punto-publico.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
@@ -61,7 +62,10 @@ function camposCustodia(f: {
 // GET /api/patrimonio/:activoId — ficha patrimonial pública (anónima).
 router.get('/:activoId', async (req: Request, res: Response) => {
   try {
-    const activo = await prisma.activos.findUnique({ where: { id: req.params.activoId } });
+    const activo = await prisma.activos.findUnique({
+      where: { id: req.params.activoId },
+      include: { comercio_ficha: FICHA_CON_PUNTO },
+    });
     if (activo === null) {
       res.status(404).json({ success: false, error: 'activo no encontrado' });
       return;
@@ -92,7 +96,7 @@ router.get('/:activoId', async (req: Request, res: Response) => {
         estado: activo.estado,
         nodo_key: activo.nodo_key,
         subnodo_key: activo.subnodo_key,
-        ...(activo.visibilidad !== 'restricted' ? { lat: activo.lat, lng: activo.lng } : {}),
+        ...(activo.visibilidad !== 'restricted' ? puntoPublico(activo) : {}),
         visibilidad: activo.visibilidad,
         proteccion_nivel: ficha.proteccion_nivel,
         proteccion_norma: ficha.proteccion_norma,

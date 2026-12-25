@@ -8,7 +8,7 @@
   "paths": {
     "/api/activos": {
       "get": {
-        "summary": "CORE-004 R5b (#87) + VIG-002 (#169): lectura pública y anónima de activos territoriales; ?bbox= recorte espacial PostGIS (SRID=4326, índice GiST); filtros ?estado= ?nodo= ?tipo= ?subnodo= ?n1= (capital N1 de la taxonomía VIG-000, vía clasificaciones) y ?producto= ?mes= (VIG-005, NVIG-R7 #174: slug de producto aprobado; mes 1-12 por temporada del activo — operativa o producto aprobado); visibilidad restricted excluida (ADR-036)",
+        "summary": "CORE-004 R5b (#87) + VIG-002 (#169): lectura pública y anónima de activos territoriales; ?bbox= recorte espacial PostGIS (SRID=4326, índice GiST); filtros ?estado= ?nodo= ?tipo= ?subnodo= ?n1= (capital N1 de la taxonomía VIG-000, vía clasificaciones) y ?producto= ?mes= (VIG-005, NVIG-R7 #174: slug de producto aprobado; mes 1-12 por temporada del activo — operativa o producto aprobado); visibilidad restricted excluida (ADR-036); el punto de un comercio va en null salvo que su titular comprobado haya dicho que tiene local a la calle, y ?bbox= lo ubica en el centro de su subnodo (ADR-027)",
         "parameters": [
           {
             "name": "bbox",
@@ -1104,7 +1104,7 @@
     },
     "/api/comercios": {
       "get": {
-        "summary": "MARKET-CAP MK-1 (#243, sub-épica #152): lectura pública y anónima de comercios del Mercado de Proximidad — el comercio ES un activo (Opción A ratificada: tipo local|prestador) + ficha 1:1 comercio_ficha; filtros ?rubro= (canon de 11 categorías del lote 3A, NO las 4 legadas de agent.google) ?subnodo= ?habilitacion= ?nodo= (multinodo desde día 1) y ?bbox= (recorte espacial PostGIS, SRID=4326, índice GiST); SOLO lo aprobado se publica (moderación primero, R15); sin dato honesto: habilitación {estado: sin_dato}, titularidad {estado: sin_reclamo} sin revelar si hay reclamo (Ley 25.326)",
+        "summary": "MARKET-CAP MK-1 (#243, sub-épica #152): lectura pública y anónima de comercios del Mercado de Proximidad — el comercio ES un activo (Opción A ratificada: tipo local|prestador) + ficha 1:1 comercio_ficha; filtros ?rubro= (canon de 11 categorías del lote 3A, NO las 4 legadas de agent.google) ?subnodo= ?habilitacion= ?nodo= (multinodo desde día 1) y ?bbox= (recorte espacial PostGIS, SRID=4326, índice GiST); SOLO lo aprobado se publica (moderación primero, R15); sin dato honesto: habilitación {estado: sin_dato}, titularidad {estado: sin_reclamo} sin revelar si hay reclamo (Ley 25.326); lat y lng en null salvo que el titular comprobado haya dicho que tiene local a la calle, y ?bbox= ubica a los demás en el centro de su subnodo (ADR-027)",
         "parameters": [
           {
             "name": "rubro",
@@ -1205,7 +1205,7 @@
     },
     "/api/comercios/{id}": {
       "get": {
-        "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, atributos, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15)",
+        "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, atributos, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
         "parameters": [
           {
             "name": "id",
@@ -1229,7 +1229,7 @@
         }
       },
       "patch": {
-        "summary": "MARKET-CAP MK-1 (#243): edición de atributos SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
+        "summary": "MARKET-CAP MK-1 (#243): edición de atributos y de local_a_la_calle (si se publica el punto exacto; la respuesta trae en lat y lng el punto que quedó a la vista, o null) SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
         "parameters": [
           {
             "name": "id",

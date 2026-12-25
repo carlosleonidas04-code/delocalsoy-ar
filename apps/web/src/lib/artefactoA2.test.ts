@@ -520,6 +520,27 @@ describe('ART-R4 — edición de atributos (solo titular verificado)', () => {
     expect((body.atributos as Record<string, unknown>).accesibilidad).toBe('declarada');
   });
 
+  it('declarar si hay local a la calle manda solo eso, sin tocar los atributos', async () => {
+    const t = crearTransporte();
+    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-titular' });
+    t.programar([{ status: 200, cuerpo: { success: true, data: { activo_id: 'c1', local_a_la_calle: false } } }]);
+    expect(await cliente.declararLocal('c1', false)).toBeNull();
+    const init = t.llamadas[0].init as Record<string, unknown>;
+    expect([init.method, t.llamadas[0].ruta]).toEqual(['PATCH', '/api/comercios/c1']);
+    expect(JSON.parse(init.body as string)).toEqual({ local_a_la_calle: false });
+  });
+
+  it('declarar local devuelve el punto que se publica, o null si el comercio no tiene punto cargado', async () => {
+    const t = crearTransporte();
+    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-titular' });
+    t.programar([
+      { status: 200, cuerpo: { success: true, data: { local_a_la_calle: true, lat: -31.5, lng: -68.5 } } },
+      { status: 200, cuerpo: { success: true, data: { local_a_la_calle: true, lat: null, lng: null } } },
+    ]);
+    expect(await cliente.declararLocal('c1', true)).toEqual({ lat: -31.5, lng: -68.5 });
+    expect(await cliente.declararLocal('c1', true)).toBeNull();
+  });
+
   it('403 sin eco para quien NO es el titular verificado (la API es la compuerta)', async () => {
     const t = crearTransporte();
     const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-curioso' });
