@@ -51,7 +51,7 @@ for (const f of filas) {
   }
   const canonico = canonicoDe.get(f.key);
   const padre = canonico ?? f.parent_key;
-  const punto = f.lat === null || f.lng === null || web?.coordsProtected ? '' : `${+f.lat.toFixed(5)},${+f.lng.toFixed(5)}`;
+  const punto = f.lat === null || f.lng === null ? '' : `${+f.lat.toFixed(5)},${+f.lng.toFixed(5)}`;
   const nombre = web?.nombreCorto ?? f.label;
   if (/[|`\\$\n]/.test(nombre)) throw new Error(`nombre con un signo reservado: ${f.key}`);
   const fila = [

@@ -72,7 +72,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
     expect(keys).toContain('sj_capital_trinidad'); // lote 4, decisión DH 19-dic-2026
   });
 
-  it('los 4 distritos (2 PEC 2025 + 2 lote 4) son hijos directos del nodo, provisionales y sin punto inventado', async () => {
+  it('los 4 distritos (2 PEC 2025 + 2 lote 4) son hijos directos del nodo, provisionales y con su centro y la fuente declarada', async () => {
     const res = await fetch(base + '/api/nodos/capital/subnodos?type=district');
     expect(res.status).toBe(200);
     const body: any = await res.json();
@@ -84,10 +84,12 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Capital — NCAP-R2 activación territ
       expect(d.boundary_status).toBe('provisional'); // hasta contraste UNIDE/Catastro (ADR-035)
       expect(d.assignment_status).toBe('dh_directive'); // estructura v0.1 ratificada por la DH
       expect(d.zone).toBe('gran_san_juan');
-      expect(d.lat).toBeNull(); // punto BAHRA/Georef a verificar — sin punto verificado no se publica (R15)
-      expect(d.lng).toBeNull();
-      expect(d.external_id).toBeNull();
-      expect(d.external_source).toBeNull();
+      // seed-subnodos-centros.sql: Centro lleva el punto de la ciudad; los otros, el promedio de sus barrios
+      const esCentro = d.key === 'sj_capital_centro';
+      expect(d.external_source, d.key).toBe(esCentro ? 'bahra' : 'promedio_barrios');
+      expect(d.external_id, d.key).toBe(esCentro ? '70028010' : null);
+      expect(d.lat).toBeCloseTo(-31.53, 1);
+      expect(d.lng).toBeCloseTo(-68.53, 1);
     }
     const centro = body.data.find((s: any) => s.key === 'sj_capital_centro');
     expect(centro.label).toBe('Centro');
