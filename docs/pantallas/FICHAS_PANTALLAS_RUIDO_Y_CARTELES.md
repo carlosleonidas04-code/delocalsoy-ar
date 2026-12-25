@@ -587,4 +587,4 @@ Sumarte es una señal de apoyo, no un voto. Podés retirarte cuando quieras. Es 
 - Las rutas del servidor de `ESPECIFICACION_PANTALLAS_PLANIFICACION_VERTICALES_3_A_7.md` §4, y las categorías «Ruido» y «Carteles, cables y señales» (ítem P3 de `PEDIDO_COLA_SERVIDOR_PLANIFICACION.md`).
 - Que el filtro de datos personales reconozca nombres de comercios (ítem P11).
 - Que la DH averigüe las normas municipales de ruido y de carteles y quién puede mediar.
-- Las pantallas de «Murales y arte» (la DH decidió el 24-dic-2026 que se ven en «Qué hay» del lugar y como capa del mapa). Están dibujadas y esperan el visto de la DH para tener su ficha.
+- Las pantallas de «Murales y arte» (la DH decidió el 24-dic-2026 que se ven en «Qué hay» del lugar y como capa del mapa). Su ficha está en `FICHAS_PANTALLAS_MURALES.md`.
