@@ -6,7 +6,7 @@ import {
   COMERCIO_SELLOS_HISTORIAL,
   COMERCIO_TRANSICIONES,
   ComercioAltaSchema,
-  ComercioAtributosSchema,
+  ComercioEdicionSchema,
   ComercioEstadoCambioSchema,
   ComercioHabilitacionCambioSchema,
   ComercioHabilitacionEstadoSchema,
@@ -21,6 +21,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
+import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-publico.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { esOtroReclamo, perdioLaCarrera, yaCambio } from '../lib/decision.js';
@@ -74,6 +75,7 @@ interface ComercioFichaRow {
   atributos: Record<string, unknown>;
   habilitacion: Record<string, unknown>;
   titularidad: Record<string, unknown>;
+  local_a_la_calle_por?: string | null;
 }
 
 interface ActivoConFicha {
@@ -135,8 +137,8 @@ function fichaPublica(activo: ActivoConFicha) {
     descripcion: activo.descripcion,
     nodo_key: activo.nodo_key,
     subnodo_key: activo.subnodo_key ?? null,
-    lat: activo.lat ?? null,
-    lng: activo.lng ?? null,
+    ...puntoPublico(activo),
+    local_a_la_calle: tieneLocalALaCalle(ficha),
     rubro: resolverRubro(ficha?.rubro_id ?? ''),
     estado: activo.estado,
     habilitacion: ficha?.habilitacion ?? { estado: 'sin_dato' },
@@ -268,10 +270,12 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
         include: { comercio_ficha: true },
       });
       if (existente) {
+        // La ficha cruda lleva el seudónimo del titular, que puede ser otra persona.
+        const { comercio_ficha: _ficha, ...activo } = existente;
         res.status(200).json({
           success: true,
           idempotente: true,
-          data: { activo: existente, ficha: fichaPublica(existente as ActivoConFicha) },
+          data: { activo, ficha: fichaPublica(existente as ActivoConFicha) },
         });
         return;
       }
@@ -349,7 +353,6 @@ router.get('/', async (req: Request, res: Response) => {
         res.status(400).json({ success: false, error: 'bbox inválido', details: parsedBbox.error.issues });
         return;
       }
-      const [minLng, minLat, maxLng, maxLat] = parsedBbox.data.split(',').map(Number);
       const rubroFiltro = rubro !== undefined ? Prisma.sql`AND cf.rubro_id = ${rubro}` : Prisma.empty;
       const subnodoFiltro = subnodo !== undefined ? Prisma.sql`AND a.subnodo_key = ${subnodo}` : Prisma.empty;
       const nodoFiltro = nodo !== undefined ? Prisma.sql`AND a.nodo_key = ${nodo}` : Prisma.empty;
@@ -359,12 +362,12 @@ router.get('/', async (req: Request, res: Response) => {
       const filas = await prisma.$queryRaw`
         SELECT a.id, a.tipo, a.titulo, a.descripcion, a.estado, a.nodo_key, a.subnodo_key,
                a.lat, a.lng, a.visibilidad, a.is_synthetic, a.created_by_hash, a.hash, a.created_at,
-               cf.rubro_id, cf.rubro_rama, cf.atributos, cf.habilitacion, cf.titularidad
+               cf.rubro_id, cf.rubro_rama, cf.atributos, cf.habilitacion, cf.titularidad, cf.local_a_la_calle_por
         FROM activos a
           JOIN comercio_ficha cf ON cf.activo_id = a.id
         WHERE a.estado = 'aprobado' AND a.visibilidad = 'public'
           ${rubroFiltro} ${subnodoFiltro} ${nodoFiltro} ${habilitacionFiltro}
-          AND ST_Intersects(a.geom, ST_MakeEnvelope(${minLng}, ${minLat}, ${maxLng}, ${maxLat}, 4326))
+          AND ${enElRecuadro(parsedBbox.data.split(',').map(Number))}
         ORDER BY a.created_at DESC
         LIMIT 100`;
 
@@ -391,6 +394,7 @@ router.get('/', async (req: Request, res: Response) => {
             atributos: fila.atributos as Record<string, unknown>,
             habilitacion: fila.habilitacion as Record<string, unknown>,
             titularidad: fila.titularidad as Record<string, unknown>,
+            local_a_la_calle_por: fila.local_a_la_calle_por as string | null,
           },
         };
         return fichaPublica(activo);
@@ -1001,7 +1005,7 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
   const id = req.params.id;
   const usuario = res.locals.usuario as { id: string };
 
-  const parsedBody = z.object({ atributos: ComercioAtributosSchema }).safeParse(req.body);
+  const parsedBody = ComercioEdicionSchema.safeParse(req.body);
   if (!parsedBody.success) {
     res.status(400).json({ success: false, error: 'datos inválidos', details: parsedBody.error.issues });
     return;
@@ -1019,11 +1023,20 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
       res.status(403).json({ success: false, error: 'solo el titular verificado puede editar la ficha' });
       return;
     }
-    const atributos = parsedBody.data.atributos as object;
+    const { atributos, local_a_la_calle } = parsedBody.data;
     // WP-1.2: edición y sello en la misma transacción (nucleo.registrar);
     // el deshacer a mano se retira (R4/R15).
     const rEdicion = await registrar({
-      escribir: (tx) => tx.comercio_ficha.update({ where: { activo_id: id }, data: { atributos } }),
+      escribir: (tx) => 
+        tx.comercio_ficha.update({
+          where: { activo_id: id },
+          data: {
+            ...(atributos === undefined ? {} : { atributos: atributos as object }),
+            ...(local_a_la_calle === undefined
+              ? {}
+              : { local_a_la_calle_por: local_a_la_calle ? seudonimo(usuario.id) : null }),
+          },
+        }),
       sello: () => ({
         tipo: 'comercio.atributos_editados',
         payload: {
@@ -1035,7 +1048,7 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
     if (rEdicion.estado === 'duplicado') {
       throw new Error('[comercios] edición de atributos rechazada por única violada (P2002 inesperado)');
     }
-    res.json({ success: true, data: { activo_id: id, atributos } });
+    res.json({ success: true, data: { activo_id: id, atributos, local_a_la_calle } });
   } catch (err) {
     console.error('[comercios] editar atributos:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al editar la ficha' });

@@ -727,6 +727,28 @@ export function A2Comerciante() {
     [caps.puedeEscribir, cliente, editarAtributos, editarId]
   );
 
+  const declararLocal = async (localALaCalle: boolean) => {
+    setErrorEditar(null);
+    setExitoEditar(null);
+    if (editarId.trim() === '') {
+      setErrorEditar('falta el id del comercio');
+      return;
+    }
+    setEnviandoEditar(true);
+    try {
+      await cliente.declararLocal(editarId.trim(), localALaCalle);
+      setExitoEditar(
+        localALaCalle
+          ? 'Listo. La ficha pública muestra el punto exacto del comercio.'
+          : 'Listo. La ficha pública muestra solo el lugar, sin el punto exacto.'
+      );
+    } catch (err) {
+      setErrorEditar(mensajeDe(err, 'No se pudo guardar.'));
+    } finally {
+      setEnviandoEditar(false);
+    }
+  };
+
   /* ---------- habilitación SIIC (titular verificado o moderación) ---------- */
 
   const [habId, setHabId] = useState('');
@@ -1213,6 +1235,16 @@ export function A2Comerciante() {
               {enviandoEditar ? 'editando…' : 'editar atributos'}
             </button>
           </p>
+          <fieldset>
+            <legend>¿Tenés local a la calle?</legend>
+            <p>Si no contestás, la ficha muestra solo el lugar. Si vendés desde tu casa, contestá que no.</p>
+            <button type="button" disabled={enviandoEditar} style={{ minHeight: '44px' }} onClick={() => void declararLocal(true)}>
+              Sí, mostrar el punto exacto
+            </button>{' '}
+            <button type="button" disabled={enviandoEditar} style={{ minHeight: '44px' }} onClick={() => void declararLocal(false)}>
+              No, mostrar solo el lugar
+            </button>
+          </fieldset>
           {errorEditar !== null && <p role="alert">{errorEditar}</p>}
           {exitoEditar !== null && <p role="status">{exitoEditar}</p>}
           <p>
@@ -1292,7 +1324,7 @@ export function A2Comerciante() {
             {etiquetaTitularidad(detalle.ficha.titularidad_estado)}
             {detalle.ficha.lat !== null && detalle.ficha.lng !== null
               ? ' · lat ' + detalle.ficha.lat + ' lng ' + detalle.ficha.lng
-              : ' · sin punto (punto propio solo con fuente)'}
+              : ' · sin punto exacto: se muestra solo si el titular comprobado dice que tiene local a la calle'}
           </p>
           <p>
             productos aprobados: {detalle.count_productos}

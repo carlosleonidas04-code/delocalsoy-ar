@@ -148,7 +148,7 @@ export const COMPONENTES_A2: readonly ComponenteA2[] = [
     id: 'edicion_atributos',
     titulo: 'Edición de atributos (solo titular verificado)',
     resumen:
-      'PATCH /:id {atributos}: venta_directa, delivery, pagos, accesibilidad, feria_espacio_publico; 403 sin eco para quien no es el titular verificado (Ley 25.326) — la API es la compuerta, no el panel.',
+      'PATCH /:id {atributos, local_a_la_calle}: venta_directa, delivery, pagos, accesibilidad, feria_espacio_publico; 403 sin eco para quien no es el titular verificado (Ley 25.326) — la API es la compuerta, no el panel.',
     estado: 'en_main',
     traza: 'MARKET-CAP MK-1 (EV-070)',
   },
@@ -646,6 +646,8 @@ export interface ClienteA2 {
   verificarTitularidad(id: string): Promise<TitularidadRespuesta>;
   // Edición de atributos (JWT titular verificado; 403 real para el resto)
   editarAtributos(id: string, atributos: AtributosComercio): Promise<AtributosComercio>;
+  /** Con «no», la ficha pública muestra solo el lugar, nunca el punto. */
+  declararLocal(id: string, localALaCalle: boolean): Promise<void>;
   // Habilitación SIIC (JWT titular verificado con evidencia o moderador|admin)
   cambiarHabilitacion(
     id: string,
@@ -906,6 +908,10 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
     };
   };
 
+  const declararLocal = async (id: string, localALaCalle: boolean): Promise<void> => {
+    await escribir(base + '/' + encodeURIComponent(id), 'PATCH', { local_a_la_calle: localALaCalle }, [200]);
+  };
+
   const cambiarHabilitacion = async (
     id: string,
     habilitacion: HabilitacionComercio,
@@ -950,6 +956,7 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
     desistir,
     verificarTitularidad,
     editarAtributos,
+    declararLocal,
     cambiarHabilitacion,
   };
 }

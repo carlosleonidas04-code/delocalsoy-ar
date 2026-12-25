@@ -520,6 +520,16 @@ describe('ART-R4 — edición de atributos (solo titular verificado)', () => {
     expect((body.atributos as Record<string, unknown>).accesibilidad).toBe('declarada');
   });
 
+  it('declarar si hay local a la calle manda solo eso, sin tocar los atributos', async () => {
+    const t = crearTransporte();
+    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-titular' });
+    t.programar([{ status: 200, cuerpo: { success: true, data: { activo_id: 'c1', local_a_la_calle: false } } }]);
+    await cliente.declararLocal('c1', false);
+    const init = t.llamadas[0].init as Record<string, unknown>;
+    expect([init.method, t.llamadas[0].ruta]).toEqual(['PATCH', '/api/comercios/c1']);
+    expect(JSON.parse(init.body as string)).toEqual({ local_a_la_calle: false });
+  });
+
   it('403 sin eco para quien NO es el titular verificado (la API es la compuerta)', async () => {
     const t = crearTransporte();
     const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-curioso' });
