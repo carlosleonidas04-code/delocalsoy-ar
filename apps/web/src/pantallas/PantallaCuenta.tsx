@@ -1,10 +1,9 @@
 /**
  * Mi cuenta (WP-2.9, `#/mi`): lo de la persona en un solo lugar, que antes
- * estaba repartido en Más. Sin sesión, entrar o crear la cuenta. La apariencia
- * es del teléfono: se elige también sin cuenta.
+ * estaba repartido en Más. Sin sesión, entrar o crear la cuenta. Cómo se
+ * ve es del teléfono y tiene su pantalla (WP-2.17).
  */
 import { useEffect, useState } from 'react';
-import { AparienciaPanel, type PropsAparienciaPanel } from '../components/AparienciaPanel';
 import { CrearCuentaVecino } from '../components/artefactos/CrearCuentaVecino';
 import { useSesion } from '../components/artefactos/SesionProvider';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
@@ -96,12 +95,12 @@ function LaCuenta({
   );
 }
 
-export interface PropsPantallaCuenta extends PropsAparienciaPanel {
-  /** Lo que nombra la dirección: «#/mi/reportes» o «#/mi/apariencia». */
+export interface PropsPantallaCuenta {
+  /** Lo que nombra la dirección: «#/mi/reportes». */
   bloque: string | null;
 }
 
-export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: PropsPantallaCuenta) {
+export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   const { revision, causa, revisar, refrescar } = useQuienEntra();
   const { estado, cerrar } = useSesion();
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
@@ -120,7 +119,6 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
   }, [haySesion]);
   // Los reportes están recién con la cuenta abierta: si hubo que ingresar, se llega después.
   useLlegarA(bloque === 'reportes' ? 'cuenta-reportes' : null, usuario !== null && revision !== 'falla' && !enLaPuerta);
-  useLlegarA(bloque === 'apariencia' ? 'apariencia-panel-titulo' : null, revision !== 'pendiente');
   const salir = (texto: string) => {
     cerrar();
     if (revision !== 'lista') revisar(); // sin pase no hay qué preguntar: vuelve a la puerta
@@ -148,7 +146,11 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
       ) : (
         <Esperando texto="Cargando tu cuenta…" onReintentar={revisar} />
       )}
-      <AparienciaPanel temaActivo={temaActivo} onElegirTema={onElegirTema} />
+      <p>
+        <a className="datos-enlace" href="#/como-se-ve">
+          Cómo se ve
+        </a>
+      </p>
       {(usuario !== null || revision === 'falla') && !enLaPuerta && (
         <>
           <button type="button" className="datos-boton cuenta-salir" onClick={() => salir('Cerraste tu sesión.')}>

@@ -292,6 +292,33 @@
   --node-iglesia-text: #0e1b2a;
 }
 
+/* WP-2.17: «Mucho contraste». Se apoya en el tema oscuro (data-theme='dark'):
+   fondo negro pleno, texto y bordes blancos. Los colores de estado son los del
+   oscuro, que sobre negro pasan de 7:1. */
+:root[data-contraste='mucho'] {
+  --color-bg-canvas: #000000;
+  --color-bg-surface: #000000;
+  --color-bg-elevated: #000000;
+  --color-bg-subtle: #000000;
+  --color-bg-inset: #000000;
+  --color-bg-topbar: #000000;
+  --surface-code: #000000;
+  --delocal-bg-card: #000000;
+  --delocal-bg-card-hover: #000000;
+  --delocal-border: #ffffff;
+  --delocal-texto: #ffffff;
+  --delocal-texto-suave: #ffffff;
+  --delocal-texto-tenue: #ffffff;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #ffffff;
+  --color-text-muted: #ffffff;
+  --color-text-on-dark: #ffffff;
+  --color-border-hairline: #ffffff;
+  --color-border-default: #ffffff;
+  --color-border-strong: #ffffff;
+  --color-border-accent: #ffc72c;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0.01ms;

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type R
 import { map as crearMapa, tileLayer, type Map as Mapa } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './MarcoMapa.css';
+import { conMovimiento } from '../../lib/comoSeVe';
 import { MAPA_BASE } from '../../lib/mapaBase';
 import { SAN_JUAN } from '../../lib/puntoMapa';
 
@@ -20,8 +21,6 @@ export const LIMITES: [[number, number], [number, number]] = [
   [SAN_JUAN.sur, SAN_JUAN.oeste],
   [SAN_JUAN.norte, SAN_JUAN.este],
 ];
-
-export const conMovimiento = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Crea el mapa, ya encuadrado por `encuadrar`, y le pone el fondo. */
 export function crearMapaBase(

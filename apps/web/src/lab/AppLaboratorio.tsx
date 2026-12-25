@@ -3,7 +3,7 @@
  * WP-2.2: salió de App.tsx. Conserva el estado y las secciones del laboratorio;
  * las pantallas del producto, los datos y la dirección los comparte con App.
  */
-import { type FormEvent, lazy, Suspense, useState } from 'react';
+import { type FormEvent, type SetStateAction, lazy, Suspense, useState } from 'react';
 import { FallaEnPalabras, FallaEnPalabrasBoundary, type CausaFalla } from '../components/FallaEnPalabras';
 import { FederatedNodeExplorer } from '../components/FederatedNodeExplorer';
 import { Esperando } from '../components/Esperando';
@@ -16,7 +16,7 @@ import { sinteticoPorEntorno, useDatosTerritorio } from '../hooks/useDatosTerrit
 import { useFederatedMutationHandlers } from '../hooks/useFederatedMutationHandlers';
 import { useFocoMapa } from '../hooks/useFocoMapa';
 import { useRutaProducto } from '../hooks/useRutaProducto';
-import { useTema } from '../hooks/useTema';
+import { useComoSeVe } from '../hooks/useComoSeVe';
 import {
   resolveOperationalOriginLabel,
   resolveUiOperationalState,
@@ -423,7 +423,11 @@ export function AppLaboratorio() {
     );
   });
   const [useSyntheticInDemo, setUseSyntheticInDemo] = useState<boolean>(sinteticoPorEntorno);
-  const [themeMode, setThemeMode] = useTema();
+  const comoSeVe = useComoSeVe();
+  // Las consolas del laboratorio conocen tres temas: «Mucho contraste» se apoya en el oscuro.
+  const themeMode = comoSeVe.ajustes.tema === 'contraste' ? 'dark' : comoSeVe.ajustes.tema;
+  const setThemeMode = (tema: SetStateAction<typeof themeMode>) =>
+    comoSeVe.cambiar({ tema: typeof tema === 'function' ? tema(themeMode) : tema });
   const [showFullPageCockpit, setShowFullPageCockpit] = useState<boolean>(true); // Decisión DH #540 (2026-11-17): el producto es visible sin hash (corrige EV-075)
   const [activeDesignLens, setActiveDesignLens] =
     useState<DesignLensKey>('lens_epistemic_contracts');
@@ -684,7 +688,7 @@ export function AppLaboratorio() {
 
       {/* CARCASA-2 CA-R2 (#801, orden M0 expresa de la DH 2026-12-06): la franja de
           ingeniería «Contrato Visual · Estados R5-UI» (con su selector de tema
-          histórico) pasa a solo-#lab. La superficie del vecino usa Más › Apariencia
+          histórico) pasa a solo-#lab. La superficie del vecino usa «Cómo se ve»
           (CA-R1). Informe «Interfaz OPERATIVA», pieza 5. */}
       <TokenEvolutionStrip
         themeMode={themeMode}
@@ -749,8 +753,7 @@ export function AppLaboratorio() {
           foco={foco}
           nodoKey={selectedNodeKey}
           onElegirNodo={setSelectedNodeKey}
-          tema={themeMode}
-          onElegirTema={setThemeMode}
+          comoSeVe={comoSeVe}
         />
 
         {/* ESTUDIO DE DISEÑO HEURÍSTICO Y RECURSIVO FRONTEND (Nivel Premiación Internacional · ADR-034 + Modelos Base) */}

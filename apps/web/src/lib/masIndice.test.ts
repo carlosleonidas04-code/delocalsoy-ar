@@ -8,20 +8,21 @@ const titulos = (planos: readonly M.PlanoMas[]) => planos.map((p) => [p.titulo, 
 
 describe('Más, ordenado por planos (WP-2.15)', () => {
   it('los planos, sus preguntas y sus filas, en el orden de la ficha', () => {
-    expect(M.PLANOS_MAS.map((p) => p.pregunta)).toEqual(['¿Qué hay?', '¿Qué pasa?', '¿Qué se hace?', '¿Qué circula?', null]);
+    expect(M.PLANOS_MAS.map((p) => p.pregunta)).toEqual(['¿Qué hay?', '¿Qué pasa?', '¿Qué se hace?', '¿Qué circula?', null, null]);
     expect(titulos(M.PLANOS_MAS)).toEqual([
       ['Territorio', 'Recorrido por los nodos', 'Información de Caucete', 'Datos abiertos', 'Libro de sellos'],
       ['Señal', 'Relevamiento', 'Mis reportes'],
       ['Decisión', 'Gestión', 'Herramientas por rol'],
       ['Economía', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados'],
-      ['Mi cuenta', 'Mi cuenta', 'Apariencia'],
+      ['Mi cuenta', 'Mi cuenta', 'Cómo se ve'],
+      ['Encontrar y entender', 'Ayuda'],
     ]);
   });
 
   it('nada se pierde de lo que estaba en Más, y todo está a un toque', () => {
     const antes = ['Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados',
-      'Herramientas por rol', 'Relevamiento', 'Mi cuenta', 'Apariencia'];
-    const nuevas = ['Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes'];
+      'Herramientas por rol', 'Relevamiento', 'Mi cuenta', 'Cómo se ve'];
+    const nuevas = ['Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes', 'Ayuda'];
     expect(todas.map((f) => f.titulo).sort()).toEqual([...antes, ...nuevas].sort());
   });
 
@@ -34,7 +35,7 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
   it('Gestión es para quien modera; Ofertas, solo con datos reales; un plano sin filas no se muestra', () => {
     const ve = (puedeModerar: boolean, datosReales: boolean) =>
       M.planosVisibles({ puedeModerar, datosReales }).flatMap((p) => p.filas.map((f) => f.titulo));
-    expect(ve(true, true)).toHaveLength(14);
+    expect(ve(true, true)).toHaveLength(15);
     expect(ve(false, true)).not.toContain('Gestión');
     expect(ve(true, false)).not.toContain('Ofertas');
     for (const plano of M.planosVisibles({ puedeModerar: false, datosReales: false })) {

@@ -22,10 +22,11 @@ describe('tema — lectura guardada (CA-R1)', () => {
     expect(leerTemaGuardado(() => 'DARK')).toBe('auto');
   });
 
-  it('los 3 valores válidos se leen tal cual', () => {
+  it('los cuatro valores válidos se leen tal cual', () => {
     expect(leerTemaGuardado(() => 'light')).toBe('light');
     expect(leerTemaGuardado(() => 'dark')).toBe('dark');
     expect(leerTemaGuardado(() => 'auto')).toBe('auto');
+    expect(leerTemaGuardado(() => 'contraste')).toBe('contraste');
   });
 
   it('un storage roto (que lanza) cae en Automático', () => {
@@ -43,21 +44,16 @@ describe('tema — resolución (CA-R1)', () => {
     expect(temaResuelto('light', true)).toBe('light');
     expect(temaResuelto('dark', false)).toBe('dark');
   });
+
+  it('Mucho contraste se apoya en el oscuro, también con el teléfono en claro', () => {
+    expect(temaResuelto('contraste', false)).toBe('dark');
+  });
 });
 
 describe('tema — contrato del selector (CA-R1)', () => {
-  it('las 3 opciones tienen rótulo humano y valor crudo preservado', () => {
-    expect(OPCIONES_TEMA.map((o) => o.valor)).toEqual(['light', 'dark', 'auto']);
-    for (const o of OPCIONES_TEMA) {
-      expect(o.titulo.length).toBeGreaterThan(0);
-      expect(o.descripcion.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('la descripción de Automático dice que sigue al celular (sin jerga interna)', () => {
-    const auto = OPCIONES_TEMA.find((o) => o.valor === 'auto');
-    expect(auto?.descripcion).toMatch(/celular/);
-    expect(auto?.descripcion).not.toMatch(/prefers-color-scheme|matchMedia|data-theme/i);
+  it('las cuatro opciones, en el orden de la ficha (WP-2.17)', () => {
+    expect(OPCIONES_TEMA.map((o) => o.titulo)).toEqual(['Automático', 'Oscuro', 'Claro', 'Mucho contraste']);
+    expect(OPCIONES_TEMA.map((o) => o.valor)).toEqual(['auto', 'dark', 'light', 'contraste']);
   });
 
   it('constantes públicas estables', () => {

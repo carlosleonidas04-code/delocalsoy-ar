@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
+import { COMO_VIENE } from '../lib/comoSeVe';
 import type { DestinoIA } from '../lib/navegacionIA';
 import { DestinoActivo } from './DestinoActivo';
 import { DetalleNodoDiferido } from './DetalleNodoDiferido';
@@ -103,7 +104,7 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
   // Si una pantalla lo importa de forma fija y no baja, la pantalla entera no abre:
   // en Más eso dejaba sin formulario de cuenta (auditoría del #1130).
   it('WP-2.3a: ninguna pantalla depende del catálogo para abrir', () => {
-    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'PantallaGestion', 'PantallaCuenta', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
+    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'PantallaGestion', 'PantallaCuenta', 'PantallaComoSeVe', 'PantallaAyuda', 'PantallaBienvenida', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
     pantallas.push('components/artefactos/ReportarDestino.tsx', 'components/artefactos/PreguntarDestino.tsx', 'components/PortalPanel.tsx', 'components/ProductosOfrecidosPanel.tsx');
     for (const pantalla of pantallas) {
       expect([...cierreEstatico(pantalla)].filter((p) => p.includes('nodosSubnodosCatalog')), pantalla).toEqual([]);
@@ -149,7 +150,10 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['sellos', 'sellos-ultimos'],
     ['gestion', 'Gestión'],
     ['cargas', 'cargas-publicadas'],
-    ['cuenta', 'apariencia-panel-titulo'],
+    ['cuenta', '#/como-se-ve'],
+    ['comoSeVe', 'como-se-ve-lector'],
+    ['ayuda', 'ayuda-emergencia'],
+    ['bienvenida', 'Tu lugar, con datos a la vista'],
   ];
   it.each(casos)('%s', async (destino, marca) => {
     // «Más» lee la sesión guardada al dibujarse.
@@ -158,7 +162,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     }
     const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, anclaMas: null, bloqueCuenta: null } as unknown as RutaProducto;
     const html = await render(
-      createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, tema: 'auto', onElegirTema: nada }),
+      createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, comoSeVe: { ajustes: COMO_VIENE, cambiar: nada, guardado: true } }),
     );
     expect(html).toContain(marca);
   });

@@ -26,7 +26,7 @@ export type FilaMas = {
 } & ({ seccion: SeccionMas } | { hash: string });
 
 export interface PlanoMas {
-  id: 'territorio' | 'senal' | 'decision' | 'economia' | 'cuenta';
+  id: 'territorio' | 'senal' | 'decision' | 'economia' | 'cuenta' | 'entender';
   titulo: string;
   pregunta: string | null;
   filas: readonly FilaMas[];
@@ -79,8 +79,14 @@ export const PLANOS_MAS: readonly PlanoMas[] = [
     pregunta: null,
     filas: [
       { titulo: 'Mi cuenta', hash: '#/mi' },
-      { titulo: 'Apariencia', hash: '#/mi/apariencia' },
+      { titulo: 'Cómo se ve', hash: '#/como-se-ve' },
     ],
+  },
+  {
+    id: 'entender',
+    titulo: 'Encontrar y entender',
+    pregunta: null,
+    filas: [{ titulo: 'Ayuda', hash: '#/ayuda' }],
   },
 ];
 
