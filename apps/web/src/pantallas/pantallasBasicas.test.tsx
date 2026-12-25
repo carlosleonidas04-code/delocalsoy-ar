@@ -35,6 +35,9 @@ describe('Lo básico', () => {
     expect(html).toContain('tel:100');
     expect(html.match(/<details/g)).toHaveLength(11);
     expect(html).not.toContain('<details open');
+    // Un reporte se lee al instante, antes de que lo mire nadie (GET /nodos/:key/reportes): se avisa.
+    expect(html).toContain('Se ve enseguida');
+    expect(html).not.toMatch(/pedido al organismo|no lo publicaron/);
   });
 
   it('Cómo se ve: como viene no avisa nada; al cambiar algo dice que se guardó, o que no se pudo', () => {

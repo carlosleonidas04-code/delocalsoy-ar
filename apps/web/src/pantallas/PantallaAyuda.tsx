@@ -28,12 +28,15 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
       [
         '¿Qué pasa después de que reporto?',
         <>
-          <p>Lo revisa una persona. Si corresponde, se arma el pedido al organismo. Ves cada paso en «Mis reportes».</p>
+          <p>
+            Se ve enseguida, con el lugar y lo que escribiste. Por eso no pongas nombres ni teléfonos. Después lo revisa
+            una persona, y ves cada paso en «Mis reportes».
+          </p>
           <Enlace a="#/mi/reportes">Mis reportes</Enlace>
         </>,
       ],
       ['¿Se ve quién reportó?', <p>No. Se ve el problema y el lugar, sin tu nombre.</p>],
-      ['¿Por qué no lo publicaron?', <p>El motivo está en el reporte, en «Mis reportes».</p>],
+      ['¿Por qué lo sacaron?', <p>El motivo está en el reporte, en «Mis reportes».</p>],
     ],
   },
   {

@@ -53,7 +53,7 @@ export default function PantallaBienvenida({ onElegirLugar }: PropsPantallaBienv
               No es una alerta oficial. En una emergencia, llamá al <Telefono numero="911" /> o al{' '}
               <Telefono numero="100" />.
             </li>
-            <li>No es la municipalidad. Le lleva los pedidos y muestra si contesta.</li>
+            <li>No es la municipalidad. Muestra los problemas, no los arregla.</li>
             <li>No vende, no cobra y no pone puntajes a nadie.</li>
           </ul>
           <h2>Tus datos</h2>
