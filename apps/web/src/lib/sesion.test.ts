@@ -115,13 +115,16 @@ describe('sesion ART-R0 — login', () => {
     expect(e.almacenMap.size).toBe(0);
   });
 
-  it('fallo de red -> SesionError no_disponible', async () => {
+  it('fallo de red -> SesionError sin_conexion, y quienSoy guarda el pase', async () => {
     const roto: TransporteSesion = async () => {
       throw new Error('red caida');
     };
     const e = crearEntorno();
     const sesion = crearSesion({ transporte: roto, almacen: e.almacen });
-    await expect(sesion.iniciar('x@y.test', 'mal')).rejects.toBeInstanceOf(SesionError);
+    await expect(sesion.iniciar('x@y.test', 'mal')).rejects.toMatchObject({ codigo: 'sin_conexion' });
+    e.almacen.setItem(CLAVE_TOKEN_SESION, 'pase');
+    await expect(sesion.quienSoy()).rejects.toMatchObject({ codigo: 'sin_conexion' });
+    expect(sesion.tokenActual()).toBe('pase');
   });
 });
 
@@ -145,6 +148,19 @@ describe('sesion ART-R0 — identidad y logout', () => {
     const estado = await sesion.quienSoy();
     expect(estado.tipo).toBe('sin_sesion');
     expect(e.almacenMap.has(CLAVE_TOKEN_SESION)).toBe(false);
+  });
+
+  it.each([429, 500, 503])('un %i en /me no cierra la sesión: avisa y guarda el pase', async (status) => {
+    const e = crearEntorno();
+    const sesion = crearSesion({ transporte: e.transporte, almacen: e.almacen });
+    e.almacenMap.set(CLAVE_TOKEN_SESION, 'jwt-123');
+    e.programar([
+      { status, cuerpo: { success: false, error: 'x' } },
+      { status: 200, cuerpo: { success: true, data: usuarioDemo } },
+    ]);
+    await expect(sesion.quienSoy()).rejects.toBeInstanceOf(SesionError);
+    expect(sesion.tokenActual()).toBe('jwt-123');
+    expect((await sesion.quienSoy()).tipo).toBe('sesion');
   });
 
   it('cerrarSesion borra el token', async () => {

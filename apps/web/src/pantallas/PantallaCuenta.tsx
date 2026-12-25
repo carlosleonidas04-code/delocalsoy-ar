@@ -102,7 +102,7 @@ export interface PropsPantallaCuenta extends PropsAparienciaPanel {
 }
 
 export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: PropsPantallaCuenta) {
-  const { revision, revisar, refrescar } = useQuienEntra();
+  const { revision, causa, revisar, refrescar } = useQuienEntra();
   const { estado, cerrar } = useSesion();
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
   const [enLaPuerta, setEnLaPuerta] = useState(false);
@@ -119,18 +119,18 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
     if (haySesion) setAviso('');
   }, [haySesion]);
   // Los reportes están recién con la cuenta abierta: si hubo que ingresar, se llega después.
-  useLlegarA(bloque === 'reportes' ? 'cuenta-reportes' : null, usuario !== null && !enLaPuerta);
+  useLlegarA(bloque === 'reportes' ? 'cuenta-reportes' : null, usuario !== null && revision !== 'falla' && !enLaPuerta);
   useLlegarA(bloque === 'apariencia' ? 'apariencia-panel-titulo' : null, revision !== 'pendiente');
   const salir = (texto: string) => {
     cerrar();
+    if (revision === 'falla') revisar(); // sin pase no hay qué preguntar: vuelve a la puerta
     setAviso(texto);
     alTitulo();
   };
   const entrar = () => {
     alTitulo();
-    void refrescar()
-      .catch(() => undefined)
-      .then(() => setEnLaPuerta(false));
+    setEnLaPuerta(false);
+    revisar();
   };
 
   return (
@@ -139,28 +139,30 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
       <p role="status">{aviso}</p>
       {enLaPuerta || sinSesion ? (
         <Puerta alEntrar={entrar} />
+      ) : revision === 'falla' ? (
+        <FallaEnPalabras causa={causa} tomaElFoco={false} onReintentar={revisar} />
       ) : usuario !== null ? (
         <LaCuenta key={usuario.id} usuario={usuario} refrescar={refrescar} alSalir={salir} />
       ) : estado.tipo === 'demo_sintetico' ? (
         <p>Esta es una versión de prueba, con datos de ejemplo: no se puede ingresar ni crear una cuenta.</p>
-      ) : revision === 'falla' ? (
-        <FallaEnPalabras causa="sinConexion" tomaElFoco={false} onReintentar={revisar} />
       ) : (
         <Esperando texto="Cargando tu cuenta…" onReintentar={revisar} />
       )}
       <AparienciaPanel temaActivo={temaActivo} onElegirTema={onElegirTema} />
-      {usuario !== null && !enLaPuerta && (
+      {(usuario !== null || revision === 'falla') && !enLaPuerta && (
         <>
           <button type="button" className="datos-boton cuenta-salir" onClick={() => salir('Cerraste tu sesión.')}>
             Cerrar sesión
           </button>
-          <details className="datos-audita">
-            <summary>Detalle para quien audita</summary>
-            <p>
-              Rol de la cuenta: {usuario.rol} · Límite: {RATE_LIMIT_POR_ROL[usuario.rol] ?? RATE_LIMIT_VISITANTE} pedidos
-              por minuto
-            </p>
-          </details>
+          {usuario !== null && (
+            <details className="datos-audita">
+              <summary>Detalle para quien audita</summary>
+              <p>
+                Rol de la cuenta: {usuario.rol} · Límite: {RATE_LIMIT_POR_ROL[usuario.rol] ?? RATE_LIMIT_VISITANTE} pedidos
+                por minuto
+              </p>
+            </details>
+          )}
         </>
       )}
     </div>

@@ -13,7 +13,7 @@ export function useLlegarA(id: string | null, listo = true): void {
   useEffect(() => {
     const bloque = id === null || !listo ? null : document.getElementById(id);
     if (bloque === null) return;
-    const llegar = () => bloque.scrollIntoView({ block: 'start' });
+    const llegar = () => bloque.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (!bloque.hasAttribute('tabindex')) bloque.setAttribute('tabindex', '-1');
     bloque.focus({ preventScroll: true });
     llegar();

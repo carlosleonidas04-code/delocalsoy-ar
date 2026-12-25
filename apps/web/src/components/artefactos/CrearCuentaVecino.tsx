@@ -81,7 +81,7 @@ type Etapa = 'datos' | 'residencia';
 type Modo = 'alta' | 'entrar';
 
 export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaLista, onCancelar, onVisitante, nivel = 3 }: PropsCrearCuentaVecino) {
-  const { refrescar } = useSesion();
+  const { abrir, refrescar } = useSesion();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
 
   const sesion = useMemo(
@@ -163,8 +163,9 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         }
         throw e;
       }
-      await sesion.iniciar(correo.trim(), clave);
-      await refrescar();
+      abrir(await sesion.iniciar(correo.trim(), clave));
+      // La cuenta ya está creada: si falla el repaso de la sesión, no se dice lo contrario.
+      await refrescar().catch(() => undefined);
       setEtapa('residencia');
       setAviso('cuenta creada y sesión iniciada: para terminar, decinos dónde vivís');
     } catch (e) {
@@ -172,7 +173,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     } finally {
       setCargando(false);
     }
-  }, [consentimiento, correo, clave, nombreParaMostrar, sesion, refrescar]);
+  }, [consentimiento, correo, clave, nombreParaMostrar, sesion, abrir, refrescar]);
 
   const entrar = useCallback(async () => {
     setAviso(null);
@@ -181,10 +182,11 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     if (invalido !== null) return;
     setCargando(true);
     try {
-      await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
-      const quien = await sesion.quienSoy();
-      await refrescar();
-      if (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario)) {
+      abrir(await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined));
+      // Ya entró: una falla desde acá no es del ingreso, y sin saber si dijo dónde vive no se le pregunta.
+      const quien = await sesion.quienSoy().catch(() => null);
+      await refrescar().catch(() => undefined);
+      if (quien === null || (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario))) {
         onCuentaLista();
         return;
       }
@@ -198,7 +200,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     } finally {
       setCargando(false);
     }
-  }, [correo, clave, segundoPaso, sesion, refrescar, onCuentaLista]);
+  }, [correo, clave, segundoPaso, sesion, abrir, refrescar, onCuentaLista]);
 
   const declarar = useCallback(async () => {
     setError(null);
@@ -209,7 +211,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     setCargando(true);
     try {
       await cliente.declararResidencia(subnodoKey);
-      await refrescar();
+      await refrescar().catch(() => undefined);
       onCuentaLista();
     } catch (e) {
       setError(mensajeDe(e, 'no se pudo declarar la residencia: probá de nuevo'));
