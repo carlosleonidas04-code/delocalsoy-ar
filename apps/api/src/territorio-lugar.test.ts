@@ -253,13 +253,34 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
       await activo({ tipo: 'servicio', procedencia: null });
       await activo({ visibilidad: 'restricted' });
       const { hay } = (await leerExpediente(NODO, AHORA))!;
+      const ley = { nombre: 'Ley de prueba', fecha_corte: '2031-02-01' };
+      const barrio = (await leerArbol(NODO, AHORA)).unidades.get(BARRIO)!;
+      const molino = { nombre: 'Molino', protegido: false, lugar: { clave: BARRIO, nombre: barrio.nombre, escalon: 'barrio' } };
       expect(hay).toEqual({
         estado: 'con_dato',
-        dato: { por_tipo: [{ tipo: 'patrimonio', nombre: 'Patrimonio', cantidad: 2 }, { tipo: 'servicio', nombre: 'Servicios', cantidad: 1 }] },
+        dato: {
+          por_tipo: [
+            { tipo: 'patrimonio', nombre: 'Patrimonio', cantidad: 2, ejemplos: [molino, { ...molino, lugar: { clave: NODO, nombre: 'Zonda', escalon: 'departamento' } }], fuentes: [ley] },
+            { tipo: 'servicio', nombre: 'Servicios', cantidad: 1, ejemplos: [molino], fuentes: [] },
+          ],
+        },
         cobertura: { con: 1, de: 24, escalon: 'barrio' },
-        fuentes: [{ nombre: 'Ley de prueba', fecha_corte: '2031-02-01' }],
+        fuentes: [ley],
       });
       expect((await leerExpediente(BARRIO, AHORA))!.hay).toMatchObject({ cobertura: { con: 1, de: 1, escalon: 'barrio' } });
+    });
+
+    it('de cada tipo van los tres primeros por orden alfabético, y de uno protegido va la zona sin su punto', async () => {
+      for (const titulo of ['Zanjón', 'Árbol viejo', 'Capilla', 'Molino']) await activo({ titulo });
+      await activo({ titulo: 'Alero', visibilidad: 'generalized', lat: -31.5111, lng: -68.7222 });
+      await activo({ titulo: 'Abrigo', visibilidad: 'restricted' });
+      const e = (await leerExpediente(NODO, AHORA))!;
+      expect(e.hay).toMatchObject({ dato: { por_tipo: [{ cantidad: 5 }] } });
+      if (e.hay.estado !== 'con_dato') throw new Error('sin dato');
+      expect(e.hay.dato.por_tipo[0].ejemplos.map((x) => [x.nombre, x.protegido, x.lugar.clave])).toEqual([
+        ['Alero', true, BARRIO], ['Árbol viejo', false, BARRIO], ['Capilla', false, BARRIO],
+      ]);
+      expect(JSON.stringify(e)).not.toMatch(/31\.5111|68\.7222|Abrigo/);
     });
 
     it('quién lo cuida: sale el alias y el rol, sin ningún seudónimo, y el mediador solo en su departamento', async () => {
@@ -268,7 +289,7 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
       const depto = (await leerExpediente(NODO, AHORA))!;
       expect(depto.cuida).toMatchObject({
         estado: 'con_dato',
-        dato: { referentes: [{ alias: 'La Vecina', ambito: 'educacion' }], mediadores: [{ rol: 'mediación de la asamblea', aval: 'asamblea' }] },
+        dato: { referentes: [{ alias: 'La Vecina', ambito: 'educacion', lugar: { clave: BARRIO } }], mediadores: [{ rol: 'mediación de la asamblea', aval: 'asamblea' }] },
       });
       expect(JSON.stringify(depto)).not.toMatch(/hash|propuesto_por|created_by|mandato/);
       expect((await leerExpediente(BARRIO, AHORA))!.cuida).toMatchObject({ dato: { mediadores: [] } });

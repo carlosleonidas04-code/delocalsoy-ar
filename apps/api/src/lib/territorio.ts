@@ -1,4 +1,5 @@
 import {
+  EJEMPLOS_POR_TIPO,
   EscalonSchema,
   MINIMO_REPORTES_PARA_CIFRA,
   TOPE_BUSQUEDA_LUGARES,
@@ -11,6 +12,7 @@ import {
   type FuenteDeLugar,
   type LugarConEstado,
   type LugarRef,
+  type QueHay,
 } from '@delocalsoy/contracts';
 import prisma from './prisma.js';
 
@@ -250,23 +252,36 @@ const NOMBRE_DE_ACTIVO: Record<string, string> = {
   otro: 'Otros',
 };
 
-interface FilaHay { clave: string; tipo: string; nombre: string; cantidad: number; fuente: string | null; fecha: string | null }
+interface FilaHay { clave: string; tipo: string; nombre: string; cantidad: number; fuente: string | null; fecha: string | null; ejemplos: { nombre: string; protegido: boolean }[] }
 interface FilaPasa { clave: string; estado: 'received' | 'evaluating' | 'in_progress' | 'resolved'; cantidad: number }
 
 async function leerQueHay(nodo: string): Promise<FilaHay[]> {
   const filas = (await prisma.$queryRaw`
     SELECT COALESCE(s.key, a.nodo_key) AS clave, a.tipo, NULL AS nombre, count(*)::int AS cantidad,
-           a.procedencia->>'fuente' AS fuente, max(a.procedencia->>'fecha') AS fecha
+           a.procedencia->>'fuente' AS fuente, max(a.procedencia->>'fecha') AS fecha,
+           jsonb_agg(jsonb_build_object('nombre', a.titulo, 'protegido', a.visibilidad = 'generalized')) AS ejemplos
       FROM activos a LEFT JOIN subnodos s ON s.key = a.subnodo_key AND s.nodo_key = a.nodo_key
      WHERE a.nodo_key = ${nodo} AND a.estado = 'aprobado' AND a.is_synthetic = false AND a.visibilidad <> 'restricted'
      GROUP BY 1, 2, 5
     UNION ALL
     SELECT n.key, 'capa:' || c.key, c.nombre, count(*)::int, f.fuente_label,
-           to_char(max(f.observado_at) AT TIME ZONE 'UTC' AT TIME ZONE ${ZONA}, 'YYYY-MM-DD')
+           to_char(max(f.observado_at) AT TIME ZONE 'UTC' AT TIME ZONE ${ZONA}, 'YYYY-MM-DD'),
+           jsonb_agg(jsonb_build_object('nombre', f.titulo, 'protegido', false))
       FROM features f JOIN nodos n ON n.id = f.nodo_id JOIN capas c ON c.id = f.capa_id
      WHERE n.key = ${nodo} AND f.is_synthetic = false AND f.estado IN ('declared', 'verified', 'in_execution', 'completed')
      GROUP BY 1, 2, 3, 5`) as (Omit<FilaHay, 'nombre'> & { nombre: string | null })[];
   return filas.map((f) => ({ ...f, nombre: f.nombre ?? NOMBRE_DE_ACTIVO[f.tipo] ?? f.tipo }));
+}
+
+/** Cada fuente una vez, con su fecha más nueva. */
+function fuentesDe(filas: readonly { fuente: string | null; fecha: string | null }[]): FuenteDeLugar[] {
+  const fuentes = new Map<string, FuenteDeLugar>();
+  for (const { fuente, fecha } of filas) {
+    if (fuente === null) continue;
+    const vista = fuentes.get(fuente);
+    if (!vista || (fecha ?? '') > (vista.fecha_corte ?? '')) fuentes.set(fuente, { nombre: fuente, fecha_corte: fecha });
+  }
+  return [...fuentes.values()].sort((a, b) => alfabetico.compare(a.nombre, b.nombre));
 }
 
 async function leerQuePasa(nodo: string): Promise<FilaPasa[]> {
@@ -326,16 +341,18 @@ export async function leerExpediente(clave: string, ahora = new Date()): Promise
   const propia: FuenteDeLugar[] = [{ nombre: 'DELocalSoy.AR', fecha_corte: hoyEnSanJuan(ahora) }];
 
   const hayAca = filasHay.filter((f) => propias.has(f.clave));
-  const tipos = new Map<string, { tipo: string; nombre: string; cantidad: number }>();
-  const fuentes = new Map<string, FuenteDeLugar>();
-  for (const f of hayAca) {
-    const t = tipos.get(f.tipo);
-    if (t) t.cantidad += f.cantidad;
-    else tipos.set(f.tipo, { tipo: f.tipo, nombre: f.nombre, cantidad: f.cantidad });
-    if (f.fuente === null) continue;
-    const vista = fuentes.get(f.fuente);
-    if (!vista || (f.fecha ?? '') > (vista.fecha_corte ?? '')) fuentes.set(f.fuente, { nombre: f.fuente, fecha_corte: f.fecha });
-  }
+  const porTipo = new Map<string, FilaHay[]>();
+  for (const f of hayAca) porTipo.set(f.tipo, [...(porTipo.get(f.tipo) ?? []), f]);
+  const tipos: QueHay['por_tipo'] = [...porTipo].map(([tipo, filas]) => ({
+    tipo,
+    nombre: filas[0].nombre,
+    cantidad: filas.reduce((n, f) => n + f.cantidad, 0),
+    ejemplos: filas
+      .flatMap((f) => f.ejemplos.map((e) => ({ ...e, lugar: ref(arbol.unidades.get(f.clave)!) })))
+      .sort((a, b) => alfabetico.compare(a.nombre, b.nombre) || porNombre(a.lugar, b.lugar))
+      .slice(0, EJEMPLOS_POR_TIPO),
+    fuentes: fuentesDe(filas),
+  }));
 
   const conReportes = lugaresCon(arbol, filasPasa);
   const pasaEn = (donde: string) => {
@@ -386,9 +403,9 @@ export async function leerExpediente(clave: string, ahora = new Date()): Promise
         ? { estado: 'sin_dato' }
         : {
             estado: 'con_dato',
-            dato: { por_tipo: [...tipos.values()].sort((a, b) => alfabetico.compare(a.nombre, b.nombre)) },
+            dato: { por_tipo: tipos.sort((a, b) => alfabetico.compare(a.nombre, b.nombre)) },
             cobertura: coberturaDe(arbol, clave, lugaresCon(arbol, filasHay)),
-            fuentes: [...fuentes.values()].sort((a, b) => alfabetico.compare(a.nombre, b.nombre)),
+            fuentes: fuentesDe(hayAca),
           },
     pasa:
       pasaAca.total === 0 || pasaAca.total >= MINIMO_REPORTES_PARA_CIFRA
@@ -400,7 +417,7 @@ export async function leerExpediente(clave: string, ahora = new Date()): Promise
         : {
             estado: 'con_dato',
             dato: {
-              referentes: referentesAca.map((r) => ({ alias: r.alias, ambito: r.ambito })),
+              referentes: referentesAca.map((r) => ({ alias: r.alias, ambito: r.ambito, lugar: ref(arbol.unidades.get(r.subnodo_key ?? nodo)!) })),
               mediadores: mediadoresAca.map((m) => ({ rol: m.label, aval: m.aval })),
             },
             cobertura: coberturaDe(arbol, clave, conAval),

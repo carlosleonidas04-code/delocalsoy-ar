@@ -46,9 +46,32 @@ const bloque = <T extends z.ZodType>(dato: T) => {
   ]);
 };
 
+/** Cuántos nombres trae cada tipo; el resto se ve en la lista completa. */
+export const EJEMPLOS_POR_TIPO = 3;
+
 export const QueHaySchema = z.object({
-  por_tipo: z.array(z.object({ tipo: z.string(), nombre: z.string(), cantidad: z.number().int().positive() })),
+  por_tipo: z.array(
+    z.object({
+      tipo: z.string(),
+      nombre: z.string(),
+      cantidad: z.number().int().positive(),
+      /** Los primeros por orden alfabético, sin elegir a nadie (R5). */
+      ejemplos: z
+        .array(
+          z.object({
+            nombre: z.string(),
+            lugar: LugarRefSchema,
+            /** Se dice la zona y nunca el punto. */
+            protegido: z.boolean(),
+          }),
+        )
+        .max(EJEMPLOS_POR_TIPO),
+      fuentes: z.array(FuenteDeLugarSchema),
+    }),
+  ),
 });
+export type QueHay = z.infer<typeof QueHaySchema>;
+
 export const QuePasaSchema = z.object({
   abiertos: z.number().int().nonnegative(),
   por_estado: z.array(
@@ -60,7 +83,7 @@ export const QuePasaSchema = z.object({
   ),
 });
 export const QuienCuidaSchema = z.object({
-  referentes: z.array(z.object({ alias: z.string(), ambito: z.string() })),
+  referentes: z.array(z.object({ alias: z.string(), ambito: z.string(), lugar: LugarRefSchema })),
   mediadores: z.array(z.object({ rol: z.string(), aval: z.string() })),
 });
 

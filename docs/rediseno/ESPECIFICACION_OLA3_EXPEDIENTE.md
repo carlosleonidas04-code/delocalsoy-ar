@@ -113,6 +113,7 @@ Precisiones del 25-dic-2026, al programarlo:
 - `activacion.desde` es la fecha del dato o del aval más antiguo de los vigentes. En «activo» va en `null`: habría que recorrer toda la historia.
 - `punto` va en `null` en los departamentos: la tabla `nodos` no anota de dónde salió el centro.
 - La cobertura cuenta los lugares de adentro del escalón que más hay (en Capital, barrios). Un lugar sin nada adentro se cuenta a sí mismo.
+- Cada tipo de `hay` trae además sus fuentes y hasta 3 nombres, los primeros por orden alfabético, con el lugar en el que están; un lugar protegido trae `protegido: true` y nunca su punto. Cada referente trae el lugar que cuida. Lo piden las fichas de «Qué hay» y «Quién lo cuida» (WP-3.2).
 - Lo que registra la propia plataforma (reportes, referentes, mediadores) lleva como fuente «DELocalSoy.AR», al día de la lectura.
 
 Reglas de cada bloque:
