@@ -1,5 +1,6 @@
 /**
- * Libro de sellos (WP-2.11, ficha §11): qué registros dejó la plataforma y
+ * Libro de sellos (WP-2.11; textos de «Libro de sellos» en
+ * docs/pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md, WP-2.19): qué registros dejó la plataforma y
  * cuánto de lo que promete registrar ya se usa. Pública y sin datos de personas.
  */
 import { useMemo, useRef, useState } from 'react';
@@ -31,18 +32,21 @@ const sinNada = (lista: readonly unknown[]) => lista.length === 0;
 function UnSello({ sello }: { sello: Sello }) {
   const lugar = nombreDepartamento(lugarDelSello(sello));
   return (
-    <details className="datos-sello">
-      <summary>
-        <span className="datos-nota">{fechaYHora(sello.occurred_at) ?? 'Sin fecha'}</span>
-        <strong>{selloEnPalabras(sello.type)}</strong>
-        {lugar !== null && <span>Lugar: {lugar}</span>}
-      </summary>
+    <>
+      <span className="datos-nota">{fechaYHora(sello.occurred_at) ?? 'Sin fecha'}</span>
+      <strong>{selloEnPalabras(sello.type)}</strong>
+      {lugar !== null && <span>Lugar: {lugar}</span>}
       {sello.hash === null ? (
-        <p>Este sello lleva datos de una persona. Por eso no publicamos su huella.</p>
+        <span className="datos-nota">Su huella no se muestra: con ella se podría saber de quién es.</span>
       ) : (
-        <CopiarHuella huella={sello.hash} />
+        <details className="datos-sello">
+          <summary>
+            Huella<span className="sr-only"> de «{selloEnPalabras(sello.type).replace(/\.$/, '')}», {fechaYHora(sello.occurred_at) ?? 'sin fecha'}</span>
+          </summary>
+          <CopiarHuella huella={sello.hash} />
+        </details>
       )}
-    </details>
+    </>
   );
 }
 
@@ -58,6 +62,8 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
     filtro.deArriba === deArriba ? filtro : { ...filtro, lugar: deArriba, pagina: 1 };
   const cambiar = (nuevo: Partial<typeof filtro>) =>
     setFiltro({ deArriba, lugar, tipo, pagina: 1, ...nuevo });
+
+  const hayFiltro = lugar !== '' || tipo !== '';
 
   const sellos = useLectura(leerPagina, consultaDeSellos(lugar, tipo, pagina));
   const tipos = useLectura(leerLosTipos, 'tipos');
@@ -84,8 +90,7 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
     <div className="card pantalla-datos">
       <TituloDePantalla>Libro de sellos</TituloDePantalla>
       <p>
-        Un sello es un registro con fecha de algo que pasó en la plataforma: por ejemplo, que un reporte cambió de
-        estado. Los sellos solo se agregan: no se editan ni se borran. Cada uno lleva una huella que lo identifica.
+        Un sello es un registro con fecha de algo que pasó en la plataforma. Los sellos solo se agregan: no se editan ni se borran. Cada uno lleva una huella que lo identifica.
       </p>
 
       <SeccionDeLectura
@@ -108,8 +113,8 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
             </ul>
             {lista.some((t) => t.count > 0 && soloConteo.includes(t.type)) && (
               <p className="datos-nota">
-                Los registros de cuentas y de zonas donde vive la gente se cuentan, pero no se muestran uno por uno. Así
-                nadie puede unirlos con una persona.
+                Las zonas declaradas, las cuentas nuevas y los ingresos solo se cuentan. No se listan, para que nadie
+                pueda unir a una persona con lo que hizo.
               </p>
             )}
           </>
@@ -121,8 +126,8 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
         titulo="Últimos sellos"
         lectura={sellos}
         espera="Cargando los sellos…"
-        vacio={lugar === '' ? 'Todavía no hay sellos.' : 'Todavía no hay sellos para este lugar.'}
-        estaVacia={({ data }) => sinNada(data)}
+        vacio="Todavía no hay sellos."
+        estaVacia={({ data }) => sinNada(data) && !hayFiltro}
         antes={
           <>
             <label htmlFor="sellos-lugar">Lugar</label>
@@ -150,27 +155,44 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
             </select>
           </>
         }
-        lleno={({ data, total }, encabezado) => (
-          <>
-            <ul>
-              {data.map((s) => (
-                <li key={s.id}>
-                  <UnSello sello={s} />
-                </li>
-              ))}
-            </ul>
-            <Paginador
-              titulo="Últimos sellos"
-              pagina={pagina}
-              porPagina={SELLOS_POR_PAGINA}
-              total={total}
-              onPasar={(nueva) => {
-                encabezado.current?.focus();
-                cambiar({ pagina: nueva });
-              }}
-            />
-          </>
-        )}
+        lleno={({ data, total }, encabezado) =>
+          sinNada(data) ? (
+            <>
+              <p>No hay sellos con estos filtros.</p>
+              <button
+                type="button"
+                className="datos-boton"
+                onClick={() => {
+                  encabezado.current?.focus();
+                  cambiar({ lugar: '', tipo: '' });
+                }}
+              >
+                Sacar los filtros
+              </button>
+            </>
+          ) : (
+            <>
+              <ul>
+                {data.map((s) => (
+                  <li key={s.id}>
+                    <UnSello sello={s} />
+                  </li>
+                ))}
+              </ul>
+              <Paginador
+                titulo="Últimos sellos"
+                pagina={pagina}
+                porPagina={SELLOS_POR_PAGINA}
+                total={total}
+                filtrado={hayFiltro}
+                onPasar={(nueva) => {
+                  encabezado.current?.focus();
+                  cambiar({ pagina: nueva });
+                }}
+              />
+            </>
+          )
+        }
       />
 
       {cobertura !== null && (

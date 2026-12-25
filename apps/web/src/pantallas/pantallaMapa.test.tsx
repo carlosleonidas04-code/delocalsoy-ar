@@ -84,11 +84,12 @@ describe('los lugares, en lista', () => {
     expect(html.match(/<li>/g)).toHaveLength(POR_PAGINA);
     expect(html).toContain('Mostrando 1 a 20 de 43');
     expect(html).toContain('Página 1 de 3');
+    expect(html).toContain('En orden alfabético.');
   });
 
   it('con una sola página no hay botones; sin nada, se dice', () => {
     expect(lista(20)).not.toContain('Siguiente');
-    expect(lista(0)).toContain('Todavía no hay lugares cargados para esto.');
+    expect(lista(0)).toContain('Todavía no hay lugares cargados para esto. Que no figure ninguno no quiere decir que no existan.');
   });
 
   it('cada fila dice qué es, de dónde y si es de demostración; sin punto no promete el mapa', () => {
@@ -114,10 +115,10 @@ describe('dos lugares, la misma lectura', () => {
     expect(html).toMatch(/comparar-primero">.*?<option value="iglesia" selected=""/);
   });
 
-  it('cada selector deja afuera el lugar del otro', () => {
-    const [primero, segundo] = html.split('<select').slice(1).map((s) => s.split('</select>')[0]);
-    expect(primero).not.toContain('value="capital"');
-    expect(segundo).not.toContain('value="iglesia"');
+  it('las dos listas ofrecen todos los lugares: si se repite uno, se avisa (WP-2.19)', () => {
+    const listas = html.split('<select').slice(1).map((s) => s.split('</select>')[0]);
+    for (const l of listas) expect(l.match(/<option/g)).toHaveLength(3);
+    expect(html).not.toContain('Elegiste el mismo lugar');
   });
 
   it('sin proporción ni palabras de ingeniería (ADR-036)', () => {

@@ -1,5 +1,10 @@
-/** La huella completa de un sello, para copiarla con un toque o con el teclado (WP-2.11). */
+/**
+ * La huella de un sello (WP-2.11, WP-2.19): se ve acortada y se copia entera. Si
+ * el teléfono no deja copiar, se muestra completa para hacerlo a mano.
+ */
 import { useState } from 'react';
+
+const acortada = (huella: string) => (huella.length > 12 ? `${huella.slice(0, 4)}…${huella.slice(-4)}` : huella);
 
 const AVISOS = {
   nada: '',
@@ -21,12 +26,14 @@ export function CopiarHuella({ huella }: { huella: string }) {
   return (
     <>
       <p>
-        Huella: <code>{huella}</code>
+        <code>{aviso === 'no' ? huella : acortada(huella)}</code>
       </p>
       <button type="button" className="datos-boton" onClick={() => void copiar()}>
-        Copiar huella
+        {aviso === 'si' ? '✓ Huella copiada' : 'Copiar huella'}
       </button>
-      <p role="status">{AVISOS[aviso]}</p>
+      <p role="status" className={aviso === 'si' ? 'sr-only' : undefined}>
+        {AVISOS[aviso]}
+      </p>
     </>
   );
 }

@@ -42,12 +42,13 @@ beforeEach(() => {
 });
 
 describe('Libro de sellos', () => {
-  it('cada sello con fecha, texto, lugar y huella completa; el contenido no se muestra', () => {
+  it('cada sello con fecha, texto, lugar y huella acortada; el contenido no se muestra', () => {
     const html = dibujar();
     expect(html).toContain('19 dic 2026, 14:02');
     expect(html).toContain('Cambió el estado de un reporte.');
     expect(html).toContain('Lugar: Iglesia');
-    expect(html).toContain(HUELLA);
+    expect(html).toContain('abab…abab');
+    expect(html).not.toContain(HUELLA);
     expect(html).toContain('Copiar huella');
     expect(html).not.toContain('no-mostrar');
     expect(html.replace(/value="[^"]*"/g, '')).not.toContain('reporte.estado_cambiado');
@@ -56,7 +57,7 @@ describe('Libro de sellos', () => {
   it('sin huella publicada, dice por qué y no ofrece copiarla', () => {
     lecturas.valores.sellos = libro([sello({ hash: null, payload: {} })]);
     const html = dibujar();
-    expect(html).toContain('Por eso no publicamos su huella.');
+    expect(html).toContain('Su huella no se muestra: con ella se podría saber de quién es.');
     expect(html).not.toContain('Copiar huella');
     expect(html).not.toContain('Lugar: ');
   });
@@ -80,12 +81,13 @@ describe('Libro de sellos', () => {
     const html = dibujar();
     expect(html).toContain('Alguien declaró en qué zona vive: 4');
     expect(html).not.toContain('value="residencia.declarada"');
-    expect(html).toContain('se cuentan, pero no se muestran uno por uno');
+    expect(html).toContain('No se listan, para que nadie');
   });
 
   it('de a 20, con cuántos se ven y cuántos hay', () => {
     lecturas.valores.sellos = libro(Array.from({ length: 20 }, (_, i) => sello({ id: `s${i}` })), 33);
-    expect(dibujar()).toContain('Mostrando 1 a 20 de 33');
+    expect(dibujar()).toContain('Mostrando 1 a 20 de 33<');
+    expect(dibujar('iglesia')).toContain('Mostrando 1 a 20 de 33 con estos filtros');
   });
 
   it('el filtro ofrece los 19 departamentos y arranca en el elegido arriba', () => {
@@ -105,7 +107,10 @@ describe('Libro de sellos', () => {
 
   it('vacío, cargando y sin conexión', () => {
     lecturas.valores.sellos = libro([]);
-    expect(dibujar('zonda')).toContain('Todavía no hay sellos para este lugar.');
+    expect(dibujar('zonda')).toContain('No hay sellos con estos filtros.');
+    expect(dibujar('zonda')).toContain('Sacar los filtros');
+    expect(dibujar()).toContain('Todavía no hay sellos.');
+    expect(dibujar()).not.toContain('Sacar los filtros');
     lecturas.valores = { sellos: cargando, tipos: cargando };
     expect(dibujar().match(/class="esperando"/g)).toHaveLength(2);
     const cayo = { estado: 'falla', datos: null, falla: new FallaLectura('sinConexion', '/api/sellos') };
