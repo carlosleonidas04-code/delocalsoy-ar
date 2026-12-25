@@ -163,6 +163,34 @@ describe('sesion ART-R0 — identidad y logout', () => {
     expect((await sesion.quienSoy()).tipo).toBe('sesion');
   });
 
+  it.each([200, 401, 500, 'red'] as const)('si se cerró la sesión mientras /me contestaba (%s), no vuelve a abrirse', async (como) => {
+    const e = crearEntorno();
+    e.almacenMap.set(CLAVE_TOKEN_SESION, 'jwt-viejo');
+    const transporte: TransporteSesion = async () => {
+      sesion.cerrarSesion();
+      if (como === 'red') throw new Error('red caida');
+      return { ok: como === 200, status: como, json: async () => ({ success: como === 200, data: usuarioDemo }) };
+    };
+    const sesion = crearSesion({ transporte, almacen: e.almacen });
+    expect(await sesion.quienSoy()).toEqual({ tipo: 'sin_sesion' });
+  });
+
+  it('si entró otra cuenta mientras /me contestaba, el 401 del pase viejo no borra el nuevo', async () => {
+    const e = crearEntorno();
+    e.almacenMap.set(CLAVE_TOKEN_SESION, 'jwt-viejo');
+    const pases: string[] = [];
+    const transporte: TransporteSesion = async (_ruta, init) => {
+      pases.push(init!.headers!.Authorization);
+      if (pases.length > 1) return { ok: true, status: 200, json: async () => ({ success: true, data: usuarioDemo }) };
+      e.almacenMap.set(CLAVE_TOKEN_SESION, 'jwt-nuevo');
+      return { ok: false, status: 401, json: async () => ({ success: false }) };
+    };
+    const sesion = crearSesion({ transporte, almacen: e.almacen });
+    expect((await sesion.quienSoy()).tipo).toBe('sesion');
+    expect(pases).toEqual(['Bearer jwt-viejo', 'Bearer jwt-nuevo']);
+    expect(sesion.tokenActual()).toBe('jwt-nuevo');
+  });
+
   it('cerrarSesion borra el token', async () => {
     const e = crearEntorno();
     const sesion = crearSesion({ transporte: e.transporte, almacen: e.almacen });
