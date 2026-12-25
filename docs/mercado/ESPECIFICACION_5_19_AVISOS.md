@@ -51,6 +51,9 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | Un arrepentimiento | Titular | No | **Sí** | 5.11 |
 | Te quedan 2 días para devolver una plata | Titular | No | No | 5.11 |
 | Cambiaron las condiciones | Titular | No | No | 5.12 |
+| Se decidió sobre lo que anotaste | Quien lo anotó | Sí | No | 5.4 |
+| Contestaron tu ofrecimiento | Titular | No | No | 5.4 |
+| Quedan 10 días para contar cómo va | Titular | Sí | No | 5.4 |
 | Cancelaron un pedido | Titular | No | No | 5.11 |
 | Contestaron tu presupuesto | Titular | Sí | No | 5.11 |
 | Tus pedidos quedaron en pausa | Titular | No | No | 5.17 |
