@@ -1,6 +1,6 @@
 # Paquetes para programar: qué pantallas van en cada uno
 
-Estado: PROPUESTO, 24-dic-2026. Ordena las 353 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, propongo uno y queda marcado «Propuesto». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento. No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
+Estado: RATIFICADO por la DH el 25-dic-2026, con los 14 paquetes nuevos y el reparto de pantallas (#1149). Ordena las 353 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, el paquete nuevo queda marcado «nuevo». No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
 
 Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7tfhr3sqGfcQLja8Rfg9RU) (24-dic-2026: 113 paquetes, 42 hechos), `../rediseno/FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3 (orden de la Ola 2, ratificado el 20-dic-2026), `../rediseno/PLAN_OLAS_REDISENO_VIBE.md` §4, `../rediseno/ESPECIFICACION_OLA3_EXPEDIENTE.md` §7, `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md` §6 y §10 a §13, la especificación del 5.7 (PR #1151, sin firmar) y el encabezado de cada ficha.
 
@@ -102,23 +102,23 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 - «Gestión · Funciones por lugar» · Cuenta y gestión · `ola2-funciones`
 
-### 2.17 · Lo básico: bienvenida, ayuda y cómo se ve (propuesto)
+### 2.17 · Lo básico: bienvenida, ayuda y cómo se ve (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. No necesita servidor nuevo: la lectura fácil ya tiene su ruta. Va después del 2.15, que las abre desde Más. «Cómo se ve» reemplaza la opción «Apariencia» de Mi cuenta (2.9) y trae los tres temas de color, «Mucho contraste» incluido, para toda la web.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). No necesita servidor nuevo: la lectura fácil ya tiene su ruta. Va después del 2.15, que las abre desde Más. «Cómo se ve» reemplaza la opción «Apariencia» de Mi cuenta (2.9) y trae los tres temas de color, «Mucho contraste» incluido, para toda la web.
 
 - «Bienvenida» · Lo básico · `ola2-bienvenida`
 - «Ayuda» · Lo básico · `ola2-ayuda`
 - «Cómo se ve» · Lo básico · `ola2-accesibilidad`
 
-### 2.18 · Comprobar un registro (propuesto)
+### 2.18 · Comprobar un registro (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 2.11. Necesita las rutas para seguir algo por su código y buscar un sello por su huella. La parte del rol de auditoría espera que ese rol exista en el servidor.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 2.11. Necesita las rutas para seguir algo por su código y buscar un sello por su huella. La parte del rol de auditoría espera que ese rol exista en el servidor.
 
 - «Comprobar un registro» · Roles · `rol-auditoria`
 
-### 2.19 · Poner al día lo ya programado con sus fichas nuevas (propuesto)
+### 2.19 · Poner al día lo ya programado con sus fichas nuevas (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Comparar, la lista y el Libro de sellos se programaron con `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §8.2, §8.4 y §11. Sus fichas de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` son del 23-dic y valen donde difieren. Un PR chico que compare y corrija lo que no coincida, sin pantallas nuevas.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Comparar, la lista y el Libro de sellos se programaron con `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §8.2, §8.4 y §11. Sus fichas de `FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md` son del 23-dic y valen donde difieren. Un PR chico que compare y corrija lo que no coincida, sin pantallas nuevas.
 
 - **También toca:** «Dos lugares, la misma lectura» (`ola2-comparar`, del 0.6·7), «Los lugares, en lista» (`ola2-lista`, del 2.5), «Libro de sellos» (`ola2-sellos`, del 2.11).
 
@@ -271,9 +271,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 **Estado:** Sigue. Servidor, sin pantallas.
 
-### 3.7 · Portal: portada y tableros públicos (propuesto)
+### 3.7 · Portal: portada y tableros públicos (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 3.2: la portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 3.2: la portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
 
 - «Portal · portada» · Portal · `portal-inicio`
 - «Qué cubre y qué no» · Portal · `portal-cubre`
@@ -287,30 +287,30 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Sismos» · Portal · `portal-sismos`
 - «Transparencia» · Portal · `portal-transparencia`
 
-### 3.8 · Un lugar público y sumar uno que falta (propuesto)
+### 3.8 · Un lugar público y sumar uno que falta (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 3.2: se abren desde «Qué hay». Necesitan las rutas para sumar lo que uno sabe y proponer un lugar.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 3.2: se abren desde «Qué hay». Necesitan las rutas para sumar lo que uno sabe y proponer un lugar.
 
 - «Un lugar público» · Expediente del lugar · `lugar-publico`
 - «Sumar un lugar que falta» · Expediente del lugar · `lugar-proponer`
 
-### 3.9 · Referentes del lugar (propuesto)
+### 3.9 · Referentes del lugar (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. «Proponer y ratificar referentes» se aprobó con el módulo Social, que es el 5.6. Las propongo antes porque las necesitan Decidir juntos (4.7, para votar) y Organizaciones (5.21). Necesitan unir el padrón de referentes a una cuenta.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). «Proponer y ratificar referentes» se aprobó con el módulo Social, que es el 5.6. Las propongo antes porque las necesitan Decidir juntos (4.7, para votar) y Organizaciones (5.21). Necesitan unir el padrón de referentes a una cuenta.
 
 - «Proponer y ratificar referentes» · Roles · `rol-referentes`
 - «Lo que confirma un referente» · Roles · `rol-referente`
 
-### 3.10 · Murales y arte del lugar (propuesto)
+### 3.10 · Murales y arte del lugar (nuevo)
 
-**Estado:** Espera el visto de la DH a las pantallas. Dibujadas el 24-dic, sin ficha todavía. Van después del 3.2 («Qué hay») y del 2.5 (la capa del mapa). Los aportes al artista, después del 5.7, porque usan una cuenta comprobada.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Dibujadas el 24-dic, con su ficha en `FICHAS_PANTALLAS_MURALES.md`. Van después del 3.2 («Qué hay») y del 2.5 (la capa del mapa). Los aportes al artista, después del 5.7, porque usan una cuenta comprobada.
 
-- «Murales y arte» · sin ficha todavía · `mur-lista`
-- «Un mural» · sin ficha todavía · `mur-ficha`
-- «Sumar un mural» · sin ficha todavía · `mur-sumar`
-- «Es mi mural» · sin ficha todavía · `mur-reclamar`
-- «Mis murales» · sin ficha todavía · `mur-mio`
-- «Comprobar murales y artistas» · sin ficha todavía · `rol-murales`
+- «Murales y arte» · Murales · `mur-lista`
+- «Un mural» · Murales · `mur-ficha`
+- «Sumar un mural» · Murales · `mur-sumar`
+- «Es mi mural» · Murales · `mur-reclamar`
+- «Mis murales» · Murales · `mur-mio`
+- «Comprobar murales y artistas» · Murales · `rol-murales`
 
 **Ola 4, planificación**
 
@@ -416,9 +416,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
   - «E10 · Revisión de plazas y parques» · Plazas y parques · `ola4-e10-revision`
   - «Q4 · Plaza por sector» · Lugar y otros temas · `o4-q4-espacioverde`
 
-### 4.5 · Los otros temas, un PR por tema (propuesto)
+### 4.5 · Los otros temas, un PR por tema (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. El 4.4 nombra cuatro temas y hay siete más dibujados y aprobados. Cada uno repite el recorrido, después del 4.2.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). El 4.4 nombra cuatro temas y hay siete más dibujados y aprobados. Cada uno repite el recorrido, después del 4.2.
 
 - **Parte «ruido»** (5 pantallas):
   - «R1 · Ruido del tramo» · Ruido y carteles · `o4-r1-ruido`
@@ -453,9 +453,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
   - «Q21 · Reportar un corte o una falta» · Lugar y otros temas · `o4-q21-contarcorte`
   - «Q22 · Proponer algo para la bici» · Lugar y otros temas · `o4-q22-proponerbici`
 
-### 4.6 · El lugar en la planificación: localidad, barrio, cuadra y corredor (propuesto)
+### 4.6 · El lugar en la planificación: localidad, barrio, cuadra y corredor (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 3.1 y de los temas que junta: no tiene estado propio, dice cuánto se relevó y qué falta.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 3.1 y de los temas que junta: no tiene estado propio, dice cuánto se relevó y qué falta.
 
 - «Q1 · Localidad» · Lugar y otros temas · `o4-q1-localidad`
 - «Q13 · Barrio o paraje» · Lugar y otros temas · `o4-q13-barrio`
@@ -465,9 +465,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Q12 · Mejoras de la cuadra, publicadas» · Lugar y otros temas · `o4-q12-paquetepublicado`
 - «Q6 · Seguimiento de esas mejoras» · Lugar y otros temas · `o4-q6-seguimientopaquete`
 
-### 4.7 · Decidir juntos (propuesto)
+### 4.7 · Decidir juntos (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. La ficha la pone en la Ola 4, junto con las propuestas: va después del 4.2 y de los referentes (3.9). Pide dos cambios al servidor: no mandar el resultado parcial de una votación abierta y que el aval lo dé el referente, no quien vota.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). La ficha la pone en la Ola 4, junto con las propuestas: va después del 4.2 y de los referentes (3.9). Pide dos cambios al servidor: no mandar el resultado parcial de una votación abierta y que el aval lo dé el referente, no quien vota.
 
 - «Decidir juntos» · Decidir juntos · `decidir-temas`
 - «Un tema» · Decidir juntos · `decidir-tema`
@@ -597,9 +597,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 **Ola 2, lo que necesita lo anterior**
 
-### 2.20 · Buscar en toda la plataforma (propuesto)
+### 2.20 · Buscar en toda la plataforma (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Necesita una ruta que junte lugares, reportes, propuestas y mercado: va cuando existan las cuatro partes (3.3, 4.2 y 5.10).
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Necesita una ruta que junte lugares, reportes, propuestas y mercado: va cuando existan las cuatro partes (3.3, 4.2 y 5.10).
 
 - «Buscar» · Lo básico · `ola2-buscar`
 
@@ -607,9 +607,9 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaciones va primero porque las demás la usan.
 
-### 5.21 · Organizaciones (propuesto)
+### 5.21 · Organizaciones (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. La ficha dice «al principio de la Ola 5». Ninguno de los paquetes para abrir las usa, así que las pongo primero entre los de después de abrir: las ferias, las compras, el voluntariado, los talleres y los apoyos las necesitan. Va después del 3.9.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). La ficha dice «al principio de la Ola 5». Ninguno de los paquetes para abrir las usa, así que las pongo primero entre los de después de abrir: las ferias, las compras, el voluntariado, los talleres y los apoyos las necesitan. Va después del 3.9.
 
 - «Organizaciones» · Organizaciones · `org-lista`
 - «Una organización» · Organizaciones · `org-ficha`
@@ -727,16 +727,16 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
   - «Lo que se cuidó» · Social · `soc-informe`
   - «Revisar cómo se mide» · Social · `soc-revision`
 
-### 5.22 · Dar y reusar (propuesto)
+### 5.22 · Dar y reusar (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. Sin plata. No está en ningún paquete. Va después de abrir.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Sin plata. No está en ningún paquete. Va después de abrir.
 
 - «Dar y reusar» · Economía del lugar · `ola5-dar`
 - «Una entrega» · Economía del lugar · `ola5-entrega`
 
-### 5.23 · Trabajo y estudio (propuesto)
+### 5.23 · Trabajo y estudio (nuevo)
 
-**Estado:** Propuesto, espera la firma de la DH. La ficha lo pone después de Organizaciones (5.21). Los cursos y las prácticas ya tienen sus datos en el servidor y pueden ir antes, si la DH quiere.
+**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). La ficha lo pone después de Organizaciones (5.21). Los cursos y las prácticas ya tienen sus datos en el servidor y pueden ir antes, si la DH quiere.
 
 - «Trabajo y estudio» · Trabajo y estudio · `est-inicio`
 - «Cursos y recorridos» · Trabajo y estudio · `est-cursos`
@@ -779,9 +779,8 @@ Pedido el 24-dic-2026, después de este orden. Cuando estén dibujadas y aprobad
 
 | Qué | Paquete | Para abrir |
 |---|---|---|
-| Murales y arte del lugar: las fichas, después del visto de la DH | 3.10 | No |
 
-Lo del comercio que faltaba (11 pantallas y los cambios de avisos, preguntas y equipo) quedó dibujado el 24-dic, con sus fichas en `FICHAS_PANTALLAS_COMERCIO_APERTURA.md`; espera el visto de la DH. Las reglas nuevas que traen esos dibujos van marcadas como propuestas hasta que la DH las firme.
+Lo del comercio que faltaba (11 pantallas y los cambios de avisos, preguntas y equipo) quedó dibujado el 24-dic, con sus fichas en `FICHAS_PANTALLAS_COMERCIO_APERTURA.md`, ratificadas en el #1149.
 
 ## 9. Texto para pegarle a Vibe
 
@@ -800,4 +799,4 @@ Reglas:
 
 ## 10. Comprobación
 
-Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con las 329 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
+Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con las 335 fichas de esta carpeta y las 18 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
