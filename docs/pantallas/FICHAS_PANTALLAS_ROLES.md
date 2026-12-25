@@ -517,6 +517,7 @@ El comercio lee el motivo y puede pedir que lo mire otra persona.
 - Primero lo que puede hacer daño. Después, del más viejo al más nuevo.
 - Se puede sacar, pedir que lo corrija o dejarlo como está. Siempre con motivo.
 - Una segunda revisión muestra la primera decisión, su motivo y por qué la piden.
+- También llegan los avisos sobre una pregunta o una respuesta a un comercio (5.20). Mientras se mira, se ocultan las dos. No dice quién preguntó.
 
 **Aceptación:**
 
@@ -536,6 +537,7 @@ Lo que la gente dice que está mal, y lo que pide mirar de nuevo.
 [ Está oculto mientras lo mirás · Muestra datos de alguien · Reporte R-1042 · Vereda · Trinidad · Entró hoy · 1 aviso ]
 [ Sigue a la vista · Vende algo que no se puede · Oferta «Remedios sueltos» · Centro · Entró ayer · 2 avisos ]
 [ Sigue a la vista · No es cierto · Feria del domingo · Desamparados · Entró el 13 dic · 1 aviso ]
+[ Está oculta mientras la mirás. La respuesta también · Una pregunta o respuesta con datos · Pregunta a Panadería de ejemplo · Centro · Entró hoy · 1 aviso ]
 Primero lo que puede hacer daño. Lo demás, del más viejo al más nuevo.
 
 (si falta algo o hay un error, uno por vez)
