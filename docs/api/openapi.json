@@ -842,6 +842,35 @@
         }
       }
     },
+    "/api/auth/renovar": {
+      "post": {
+        "summary": "WP-8.1 (ADR-097): otro pase de 15 minutos con la sesión larga de la cookie dls_sesion, que la página no puede leer. Gestión: 12 horas, o 2 sin uso; el resto: 90 días, o 30 sin uso",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: {token}}; renueva la cookie"
+          },
+          "401": {
+            "description": "Sin sesión, vencida, revocada o con un rol de gestión que la cuenta perdió. Borra la cookie"
+          },
+          "503": {
+            "description": "No se pudo leer la base o falta JWT_SECRET"
+          }
+        }
+      }
+    },
+    "/api/auth/salir": {
+      "post": {
+        "summary": "WP-8.1 (ADR-097): cierra la sesión larga de este teléfono",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: {cerrada: true}}, haya o no una sesión"
+          },
+          "503": {
+            "description": "No se pudo borrar de la base; la cookie se borra igual"
+          }
+        }
+      }
+    },
     "/api/capacidades/agregado": {
       "get": {
         "summary": "M5-S1: agregado público k-anónimo por FORTALEZA (ADR-069: gate ≥5 — debajo, insuficiente_datos, null ≠ 0 R15) — el perfil individual jamás se lista; ajustes preferidos y CUD jamás entran al agregado; orden alfabético anti-ranking (R5/ADR-036); insumo C13 del Índice de Acogida (la fórmula v0 ADR-053 no se toca).",
@@ -4452,7 +4481,7 @@
     },
     "/api/me/logout-all": {
       "post": {
-        "summary": "OBJE-CAMPUS RFC-006 (#577, épica #531): derecho de revocación (Ley 25.326) — incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido (401 en requireJwt) aunque no haya expirado. SIN tabla de sesiones (stateless: la columna es un contador). Solo la sesión vigente puede revocar (fail-closed, R8). Cualquier rol autenticado.",
+        "summary": "OBJE-CAMPUS RFC-006 (#577, épica #531): derecho de revocación (Ley 25.326) — incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido (401 en requireJwt) aunque no haya expirado. Borra también las sesiones largas (WP-8.1). Solo la sesión vigente puede revocar (fail-closed, R8). Cualquier rol autenticado.",
         "responses": {
           "200": {
             "description": "Envelope {success, data: {session_epoch}, meta: {efecto}} — el epoch nuevo invalida los JWT previos"

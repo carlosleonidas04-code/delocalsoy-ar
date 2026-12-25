@@ -244,8 +244,26 @@ model usuarios {
   portafolios portafolios[]
 
   segundo_paso segundo_paso?
+  sesiones     sesiones[]
 
   @@map("usuarios")
+}
+
+/// WP-8.1 (ADR-097): la sesión larga de cada teléfono. Solo sirve para pedir otro
+/// pase de 15 minutos. Guarda el sha256 del secreto que va en la cookie.
+model sesiones {
+  huella        String   @id @map("huella")
+  usuario_id    String   @map("usuario_id")
+  rol           String   @map("rol") // el del pase, que puede ser menor que el de la cuenta
+  session_epoch Int      @map("session_epoch")
+  creada_en     DateTime @map("creada_en")
+  vence_en      DateTime @map("vence_en")
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id])
+  @@index([vence_en])
+  @@map("sesiones")
 }
 
 /// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna

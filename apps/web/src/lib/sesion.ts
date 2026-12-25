@@ -139,6 +139,8 @@ export interface AlmacenSesion {
 }
 
 export const CLAVE_TOKEN_SESION = 'delocalsoy.sesion.token';
+/** Cookie sin secreto: dice que este teléfono tiene una sesión para renovar (WP-8.1). */
+export const SENAL_DE_SESION = 'dls_hay_sesion';
 /** Pase de teléfono reconocido: evita el código por 12 horas, nunca la contraseña. */
 export const CLAVE_TELEFONO_RECONOCIDO = 'delocalsoy.sesion.telefono';
 
@@ -372,8 +374,14 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };
 
+  const olvidarPase = (): void => opts.almacen.removeItem(CLAVE_TOKEN_SESION);
+
   const cerrarSesion = (): void => {
-    opts.almacen.removeItem(CLAVE_TOKEN_SESION);
+    olvidarPase();
+    if (modo === 'synthetic') return;
+    // Sin la señal no se vuelve a entrar solo, aunque el aviso al servidor no llegue.
+    if (typeof document !== 'undefined') document.cookie = SENAL_DE_SESION + '=; path=/; max-age=0';
+    void llamar('/salir', { method: 'POST' }).catch(() => undefined);
   };
 
   const quienSoy = async (): Promise<EstadoSesion> => {
@@ -400,9 +408,9 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
       return { tipo: 'sesion', usuario: parseUsuario(cuerpo.data as RespuestaAuth) };
     }
-    // Token vencido (JWT 15 min) o sesion revocada: salida honesta, sin token.
+    // Pase vencido que no se pudo renovar, o sesion revocada: salida honesta, sin token.
     if (res.status === 401) {
-      cerrarSesion();
+      olvidarPase();
       return { tipo: 'sin_sesion' };
     }
     // Cualquier otra falla (servidor caido, demasiados pedidos) no dice nada del pase: se guarda.

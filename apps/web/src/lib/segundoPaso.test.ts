@@ -11,7 +11,8 @@ function banco(respuestas: Array<{ status: number; cuerpo: unknown }>) {
       setItem: (k, v) => void guardado.set(k, v),
       removeItem: (k) => void guardado.delete(k),
     },
-    transporte: async (_ruta, init) => {
+    transporte: async (ruta, init) => {
+      if (ruta === '/api/auth/salir') return { ok: true, status: 200, json: async () => ({ success: true }) };
       enviados.push(JSON.parse(init?.body ?? '{}'));
       const r = respuestas.shift()!;
       return { ok: r.status < 300, status: r.status, json: async () => r.cuerpo };

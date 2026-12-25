@@ -11,6 +11,7 @@ import {
   verifyPassword,
   type Rol,
 } from '../lib/auth.js';
+import { abrirSesion, cerrarSesion, renovarSesion } from '../lib/sesiones.js';
 import { rateLimitAuth } from '../lib/rate-limit.js';
 import { comprobarCodigo, rolExigeSegundoPaso, segundoPasoDisponible } from '../lib/segundoPaso.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -26,6 +27,8 @@ import { z } from 'zod';
  * POST /api/auth/login              — credenciales + access token JWT (HS256, 15 min).
  *                                      Con el segundo paso activo pide además el código; sin
  *                                      activarlo, moderador y admin reciben un pase de ciudadano.
+ * POST /api/auth/renovar            — otro pase de 15 minutos con la sesión larga de la cookie (WP-8.1).
+ * POST /api/auth/salir              — cierra la sesión larga de este teléfono.
  * GET  /api/auth/me                 — identidad de la sesión (guard requireJwt) con el
  *                                      atributo de residencia AR1 y el tránsito del visitante.
  *
@@ -242,7 +245,7 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
     let token: string;
     try {
       // RFC-006 (#577): el epoch de sesión viaja en el JWT (claim ses) —
-      // logout-all lo invalida sin tabla de sesiones.
+      // logout-all lo invalida.
       token = signToken({ id: usuario.id, rol, ses: usuario.session_epoch });
     } catch {
       res.status(503).json({ success: false, error: 'identidad no disponible: falta JWT_SECRET (>= 16 chars)' });
@@ -255,6 +258,10 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
       res.status(503).json({ success: false, error: 'no se pudo sellar la sesión en events_raw' });
       return;
     }
+    // Sin la sesión larga se entra igual: dura los 15 minutos del pase.
+    await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch: usuario.session_epoch }).catch((err: unknown) =>
+      console.error('[auth] sesión larga:', err instanceof Error ? err.message : String(err)),
+    );
     res.json({
       success: true,
       data: {
@@ -271,6 +278,31 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
     }
     console.error('[auth] login:', error instanceof Error ? error.message : String(error));
     res.status(500).json({ success: false, error: 'fallo al iniciar sesión' });
+  }
+});
+
+router.post('/renovar', async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const de = await renovarSesion(req, res);
+    if (de === null) {
+      res.status(401).json({ success: false, error: 'la sesión se venció: volvé a entrar' });
+      return;
+    }
+    res.json({ success: true, data: { token: signToken(de) } });
+  } catch (error) {
+    console.error('[auth] renovar:', error instanceof Error ? error.message : String(error));
+    res.status(503).json({ success: false, error: 'no se pudo renovar la sesión' });
+  }
+});
+
+router.post('/salir', async (req: Request, res: Response) => {
+  try {
+    await cerrarSesion(req, res);
+    res.json({ success: true, data: { cerrada: true } });
+  } catch (error) {
+    console.error('[auth] salir:', error instanceof Error ? error.message : String(error));
+    res.status(503).json({ success: false, error: 'no se pudo cerrar la sesión en el servidor' });
   }
 });
 
