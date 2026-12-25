@@ -113,7 +113,11 @@ Usa la tabla `oportunidades`, que ya existe.
 | Lo necesita mucha gente | `detected_demand` |
 | Se podría hacer acá | `productive_capacity` |
 
-**Se corrige primero:** la lista y el detalle públicos muestran solo desde `validated`. Lo que está en `detected`, `under_review` o `archived` lo ven quien lo anotó, en su cuenta, y quien modera: hoy algo descartado y después archivado vuelve a verse. La bandeja de gestión lee hoy de la lista pública, así que pasa a una ruta de gestión en el mismo pedido de fusión. El resumen de cantidades también deja de contarlo. Esto no espera al mercado: es la parte A y puede ir antes.
+**Se corrige primero:** la lista y el detalle públicos muestran solo desde `validated`. Lo que está en `detected`, `under_review` o `archived` lo ven quien lo anotó, en su cuenta, y quien modera: hoy algo descartado y después archivado vuelve a verse. Lo mismo vale para las conexiones de cada una. La bandeja de gestión no cambia: ya tiene su ruta, `GET /api/gestion/pendientes`. El resumen de cantidades también deja de contarlo. Esto no espera al mercado: es la parte A y puede ir antes.
+
+**Para que se pueda publicar.** Validar algo exige una prueba revisada, y hoy ese paso existe en la API (`PATCH /api/oportunidades/:id/evidencia`) y no en Gestión. Con el filtro nuevo, nada llegaría a verse. La parte A lo suma: quien modera ve la prueba y la marca como revisada antes de validar.
+
+**Qué deja de verse ese día.** Las 10 oportunidades ya cargadas de Iglesia (VIG-008 y VIG-009) están en `detected`. Salen de la lista pública hasta que alguien las valide. No se validan solas.
 
 - **La lista** va por orden alfabético del título. Las tres clases del mercado; las demás del Banco de Potencialidades no se mezclan.
 - **«A mí también me hace falta»** pide cuenta y suma una vez. Se puede sacar. La cantidad se ve desde 5; antes dice «Todavía son pocas personas». No cambia el orden ni el estado.
@@ -144,7 +148,6 @@ Usa la tabla `oportunidades`, que ya existe.
 | `GET /api/productos/:id/origen` | Cualquiera | §3 |
 | `GET /api/reportes/:id/quien-puede-ayudar` | Cualquiera | §5. Una categoría sin rubros contesta `{ aplica: false }` |
 | `GET /api/oportunidades` y `/:id` | Cualquiera | Solo publicadas. `?orden=titulo` |
-| `GET /api/gestion/oportunidades` | Moderación | Todas, en cualquier estado |
 | `GET /api/me/oportunidades` | Con sesión | Las propias, en cualquier estado |
 | `PUT` y `DELETE /api/oportunidades/:id/sumarme` | Con sesión | Una vez por persona |
 | `PUT /api/oportunidades/:id/sirvio` | Quien se sumó | Una vez, se puede cambiar 7 días |
@@ -157,7 +160,7 @@ Todas las escrituras usan `registrar()` y tienen límite de intentos.
 
 | Parte | Paquete | Qué entra | Necesita |
 |---|---|---|---|
-| A | 5.4 | Que lo anotado no se lea antes de revisarlo, y el orden por título | Nada. Puede ir ya |
+| A | 5.4 | Que lo anotado no se lea antes de revisarlo, marcar la prueba como revisada en Gestión, `GET /api/me/oportunidades` y el orden por título | Nada. Puede ir ya |
 | B | 5.2 | Los valores de `se_hace_en`, «De dónde viene» y avisar que no es así | 5.8, parte A, y 5.13, parte B |
 | C | 5.4 | «Lo que hace falta»: la lista, anotar, sumarse y ofrecerse | A y 5.7, parte A |
 | D | 5.3 y 5.5 | «Qué circula» y sus cuentas | B, 5.10, parte A, y la ola 3 (3.1 y 3.2) |
@@ -198,7 +201,7 @@ Además: accesibilidad AA de las cinco pantallas a 390 y 360 px, en claro y oscu
 ## 12. Lo que decide la DH al firmar
 
 1. **En luminarias, agua, cloacas, calles, cruces y árboles no se muestra a nadie** (§5). La D-MA-35 decía «junto a un reporte», sin distinguir.
-2. **Lo anotado se publica recién cuando lo mira una persona** (§6). Hoy se lee antes.
+2. **Lo anotado se publica recién cuando lo mira una persona** (§6). Hoy se lee antes. Las 10 de Iglesia ya cargadas dejan de verse hasta que alguien las valide.
 3. **Al lado de la cuenta por oferta va la cuenta por comercio** (§4).
 4. **Al comercio no se le avisa** que salió junto a un reporte (§5).
 5. **Un ofrecimiento sin novedades en 60 días** deja de figurar y la necesidad se abre de nuevo (§6).
