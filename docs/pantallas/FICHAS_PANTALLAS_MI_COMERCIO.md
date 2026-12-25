@@ -391,7 +391,7 @@ Para hoy | 12 dic
 3 × Pan casero
 Encargo 112 · se lo llevás
 Aceptado
-Quien encargó ya ve tu teléfono. Te va a llamar para decirte adónde llevarlo.
+Llevalo a: [barrio, manzana y casa], Centro. Referencia: portón verde. La ves hasta que lo entregues. (la dirección llega con el 5.17: la carga quien compró en «Cómo lo recibís»)
 Dice que te pagó $ 8.400 por transferencia.
 Mirá tu cuenta, no una captura.
 [ Entró la plata ]

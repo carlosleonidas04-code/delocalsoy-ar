@@ -969,10 +969,7 @@ Suma | $ 7.100
 ¿Cómo lo querés?
 ( ) Paso a buscarlo (viene elegida)
 ( ) Que me lo lleven a Centro, por $ 800
-¿Para cuándo?
-[ Mañana ]
-[ El sábado ]
-[ Cuando se pueda ]
+Para cuándo lo querés lo elegís en el paso que sigue.
 [ Seguir: cómo lo recibo ] → Quien compra · cómo lo recibís
 El comercio te contesta si puede. Hasta que acepte, no está reservado.
 Verdulería de ejemplo
@@ -1018,6 +1015,7 @@ Tu lista está vacía.
 **Cómo se comporta:**
 
 - El comercio contesta con respuestas cerradas: acepta, no puede y por qué, o está listo. No hay chat.
+- «Cancelar el encargo» se ve enviado, y aceptado mientras no esté pagado ni listo. Ya pagado, solo con arrepentimiento (5.11 §6).
 - Hasta que el comercio acepta, no está reservado y no se muestra cómo pagar.
 - Con el encargo aceptado se ve cómo pagarle: alias, QR, enlace o efectivo, según lo que cargó el comercio. Siempre dice a nombre de quién está la cuenta.
 - «Ya pagué» avisa al comercio. El encargo sigue recién cuando el comercio dice que la plata entró en su cuenta. No se suben capturas.
@@ -1102,7 +1100,7 @@ Antes de confirmar, mirá que tu banco o billetera muestre ese mismo nombre.
 [ Ya pagué ]
 No subas ni mandes la captura: el comercio mira su propia cuenta.
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1149,7 +1147,7 @@ Ya podés pasar a buscarlo.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1190,7 +1188,7 @@ Fijate en tu banco si salió y a nombre de quién. A veces tarda.
 [ Avisarle de nuevo ]
 [ Contar un problema ] → Tuve un problema
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1207,7 +1205,7 @@ Lo tiene para el sábado, desde las 9. Ya está pago.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1223,7 +1221,7 @@ Lo tiene para el sábado, desde las 9. Falta el pago.
 Cómo pagar
 El comercio cambió su cuenta. La nueva se muestra mañana a las 10.
 Esperamos un día por seguridad. Mientras tanto podés pagar en efectivo al retirar.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1240,6 +1238,20 @@ Motivo: el sábado cierran al mediodía. Podés pedirlo para otro día.
 - ○ Retirado · No sigue
 [ Escribirle al comercio ] → La vidriera de un comercio
 [ Buscar en otro lado ] → La vidriera
+
+(si el comercio no contestó en 48 horas o pasó el día pedido)
+No contestó
+Pasaron 48 horas sin respuesta. Nunca estuvo reservado: podés pedirlo para otro día o en otro comercio.
+- ✓ Enviado · Listo · 14 dic
+- ○ Aceptado por el comercio · No sigue
+[ Escribirle al comercio ] → La vidriera de un comercio
+[ Buscar en otro lado ] → La vidriera
+
+(si el comercio dice que lo retiraste y vos no lo dijiste)
+El comercio dice que lo retiraste
+Si no lo retiraste, avisalo en los próximos 7 días. Se abre un problema y el comercio tiene que contestar.
+[ Sí, ya lo retiré ]
+[ No lo retiré ] → abre «Con un problema»
 
 (si es un pedido a un oficio y ya contestó)
 [ Mis pedidos ] → Mis pedidos
@@ -1930,7 +1942,7 @@ Lo lee cualquiera. Mínimo 10 letras.
 Pan para la merienda
 Escuela de ejemplo
 Ya eligieron
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Panadería de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -2314,7 +2326,8 @@ Es un ejemplo. Cuenta las respuestas de los últimos 12 meses.
 Cómo se usa
 - Contesta solo quien tuvo un pedido terminado, una vez por pedido.
 - Se muestra desde 5 respuestas.
-- El comercio ve la suma, no quién contestó.
+- El comercio ve la suma, no quién contestó. La suma cambia los lunes, así no se sabe por el día.
+- Cuenta una vez por persona: vale tu última respuesta.
 - No cambia el orden de ninguna lista.
 
 (si falta algo o hay un error, uno por vez)
@@ -2374,9 +2387,6 @@ Encargo 118 · Panadería de ejemplo
 Contalo con tus palabras
 Sin nombres, teléfonos ni direcciones. Mínimo 10 letras.
 (campo)
-Una foto (opcional)
-[ Agregar una foto ]
-La ven vos, el comercio y quien media. Se borra a los 15 días de cerrarse el problema.
 ¿Qué te serviría?
 ( ) Que me lo cambien
 ( ) Que me devuelvan la plata
@@ -2407,9 +2417,7 @@ Qué te serviría | Que me lo cambien
 «{texto}»
 [ Retirar lo que conté ]
 
-(al agregar una foto)
-✓ Foto agregada, sin la ubicación.
-[ Sacarla ]
+(la foto se suma con el 5.9: hasta entonces el botón no aparece)
 
 (cuando el comercio contesta)
 [ Mis pedidos ] → Mis pedidos
@@ -2687,7 +2695,7 @@ Entrada accesible | dice que sí
 Lo cuenta quien alquila.
 Te lo aceptaron
 Sábado 26 dic, de 16 a 19 · $ 9.000
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Centro vecinal de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -2765,7 +2773,7 @@ Si en 2 días no contesta, se da por terminado.
 (cuando aceptan una herramienta)
 Te lo aceptaron
 Sábado 26 dic, por 1 día · $ 9.000
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Centro vecinal de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -3105,9 +3113,9 @@ Número de encargo (si lo tenés)
 (campo)
 ¿Qué día?
 (campo: fecha)
-¿Adónde te mandamos el código?
+Tu correo
 (campo)
-Un correo o un teléfono. Es para darte el código. Lo ve el comercio, solo para esto, y se borra a los 90 días.
+Lo ve solo el comercio, para contestarte, y se borra a los 90 días. No mandamos mensajes de texto.
 [ Dejar sin efecto la compra ]
 [ No me arrepentí: tuve un problema ] → Tuve un problema
 [ Ya tengo un código ]
@@ -3117,15 +3125,15 @@ Poné el nombre del comercio.
 Contá qué compraste.
 Poné qué día compraste.
 Poné un correo o un teléfono para mandarte el código.
-Revisá el código. Es como AR-4F7K.
+Revisá el código. Es como AR-4F7K9Q2M.
 
 (al mandarlo)
 [ Mercado ] → Mercado
 Botón de arrepentimiento
 Para dejar sin efecto una compra hecha a distancia. No hace falta tener cuenta ni explicar por qué.
 Listo. Este es tu código
-AR-4F7K
-Guardalo. También te lo mandamos adonde dijiste, dentro de las 24 horas.
+AR-4F7K9Q2M
+Copialo o anotalo: con él ves en qué quedó. Por ahora no te lo mandamos por correo.
 [ Copiar el código ]
 Cómo sigue
 - ✓ Lo pediste · Listo · 14 dic
@@ -3165,7 +3173,7 @@ El código prueba que lo pediste y qué día. Con eso podés reclamar.
 Botón de arrepentimiento
 Para dejar sin efecto una compra hecha a distancia. No hace falta tener cuenta ni explicar por qué.
 El comercio contestó
-AR-4F7K
+AR-4F7K9Q2M
 - ✓ Lo pediste · Listo · 14 dic
 - ✓ Contestó el comercio · Listo · 15 dic
 - ● Te devuelve la plata · Ahora · a la misma cuenta

@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 y las cinco del 5.10 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158 y #1160).
+Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10 y del 5.11 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160 y #1162).
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1237,6 +1237,12 @@ Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 y las cinc
 | Mi comercio · ficha (`ola5-mificha`) | «¿Tenés local a la calle?»: con «Sí» se ve el punto y la distancia; si no, solo el lugar | 5.10 §4 y §11 |
 | La vidriera de un comercio (`ola5-comercio`) | «¿Es tu comercio?» solo cuando nadie lo reclamó; «Compartir» dice «Enlace copiado, con el nombre, el rubro y el precio» (la foto llega con el 5.9) | 5.10 §6 y §11 |
 | Mercado (`ola5-mercado`) | La portada muestra «Los 11 rubros» y «Oficios»; turnos, clases, alquileres, ferias, compras entre varios, instituciones, dónde quedarse y horas aparecen cuando existan | 5.10 §11 |
+| Mi encargo (`ola5-encargo`) | «No contestó» a las 48 horas; «Cancelar» también aceptado y sin pagar; «No lo retiré» cuando lo dice solo el comercio; la dirección no se da por teléfono, salvo en los oficios | 5.11 §3, §6 y §16 |
+| Mi lista (`ola5-lista`) | «Para cuándo» se elige una sola vez, en «Cómo lo recibís» | 5.11 §16 |
+| Botón de arrepentimiento (`ola5-arrepentirme`) | Pide un correo, no un teléfono; el código es `AR-` y 8 letras o números; no dice que lo mandó | 5.11 §9 y §16 |
+| Cómo salió (`ola5-comosalio`) | La suma cambia los lunes y cuenta una vez por persona | 5.11 §10 y §16 |
+| Tuve un problema (`ola5-problema`) | Sin foto hasta el 5.9 | 5.11 §8 y §16 |
+| Mi comercio · encargos (`ola5-encargos`) | Muestra la dirección para llevar, que llega con el 5.17 | 5.11 §16 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas
