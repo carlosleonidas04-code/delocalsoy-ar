@@ -506,17 +506,15 @@ export const OportunidadEstadoSchema = z.enum([
   "archived",
 ]);
 
-// Filtro de la lectura pública: 'discarded' nunca es filtrable ni publicable.
+// Lo que se publica: desde 'validated'. Lo que todavía no revisó nadie, lo
+// descartado y lo archivado (que pudo haber sido descartado) no se lee sin permiso.
 export const OportunidadEstadoPublicoFiltroSchema = z.enum([
-  "detected",
-  "under_review",
   "validated",
   "prioritized",
   "in_development",
   "active",
   "implemented",
   "paused",
-  "archived",
 ]);
 
 // ─── NODO-CAPITAL NCAP-R6-ext (#165): extensiones del dominio oportunidades ───
@@ -537,6 +535,8 @@ export const OportunidadEvidenciaValidationStatusSchema = z.enum([
 // Veredicto de moderación sobre la evidencia: solo corroborated|reviewed se
 // setean a mano — 'pending' es el default del alta, no un veredicto.
 export const OportunidadEvidenciaValidacionSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
   validationStatus: z.enum(["corroborated", "reviewed"]),
   motivo: z
     .string()
@@ -647,7 +647,8 @@ export const OportunidadAltaSchema = z.object({
     .regex(/^[a-z0-9_]+$/, "subnodo_key: slug en minúsculas y guiones bajos")
     .max(60)
     .optional(),
-  evidencia: OportunidadEvidenciaSchema,
+  // Quien anota no da por revisada su propia prueba: si lo manda, se ignora.
+  evidencia: OportunidadEvidenciaSchema.omit({ validationStatus: true }),
   actores: z.array(OportunidadActorSchema).max(10).optional(),
   tags: z.array(z.string().trim().min(1).max(30)).max(8).optional(),
   // NCAP-R6-ext #165: contexto territorial enriquecido opcional (cor_* v0.1,

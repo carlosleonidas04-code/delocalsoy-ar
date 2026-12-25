@@ -4065,7 +4065,7 @@
     "/api/gestion/pendientes": {
       "get": {
         "summary": "Lo que espera una decisión, del más antiguo al más nuevo (WP-2.12) — requireRole moderador|admin",
-        "description": "Junta reportes abiertos, comercios nuevos, reclamos de titularidad, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada}], total, pagina, por_pagina}.",
+        "description": "Junta reportes abiertos, comercios nuevos, reclamos de titularidad, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, prueba_enlace, nombra, tambien}], total, pagina, por_pagina}.",
         "parameters": [
           {
             "name": "tipo",
@@ -4462,6 +4462,22 @@
           },
           "500": {
             "description": "Error interno sanitizado (AUD-06, #100)"
+          }
+        }
+      }
+    },
+    "/api/me/oportunidades": {
+      "get": {
+        "summary": "Lo que anotó esta cuenta en el Banco de Potencialidades, en cualquier estado (hasta 100, lo más nuevo primero)",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: [{id, tipo, titulo, descripcion, estado, nodo_key, subnodo_key, created_at}], count}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
           }
         }
       }
@@ -4909,7 +4925,7 @@
     },
     "/api/oportunidades": {
       "get": {
-        "summary": "NODO-CAPITAL NCAP-R6 (#158): lectura pública y anónima de oportunidades de desarrollo local (Banco de Potencialidades, Bloque 9); filtros ?nodo= ?tipo= ?estado= (nunca admite discarded) y ?subnodo=; sin recorte espacial — la oportunidad no tiene geometría propia (contexto territorial por nodo+subnodo); NCAP-R6-ext #165: paginación ?limit= (1-100, default 20) y ?offset= (>=0, default 0) con el total de la consulta en el header X-DELocalSoy-Total-Count",
+        "summary": "NODO-CAPITAL NCAP-R6 (#158): lectura pública y anónima de oportunidades de desarrollo local (Banco de Potencialidades, Bloque 9); filtros ?nodo= ?tipo= ?estado= (se publica desde validated: ni lo que nadie revisó, ni lo descartado, ni lo archivado) y ?subnodo=; sin recorte espacial — la oportunidad no tiene geometría propia (contexto territorial por nodo+subnodo); NCAP-R6-ext #165: paginación ?limit= (1-100, default 20) y ?offset= (>=0, default 0) con el total de la consulta en el header X-DELocalSoy-Total-Count",
         "parameters": [
           {
             "name": "nodo",
@@ -4929,7 +4945,15 @@
             "name": "estado",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "validated",
+                "prioritized",
+                "in_development",
+                "active",
+                "implemented",
+                "paused"
+              ]
             }
           },
           {
@@ -4957,6 +4981,17 @@
               "minimum": 0,
               "default": 0
             }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "description": "titulo: por orden alfabético. Sin él, lo más nuevo primero.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "titulo"
+              ]
+            }
           }
         ],
         "responses": {
@@ -4964,7 +4999,7 @@
             "description": "OK — envelope {success, data, count, total}; total de la consulta en header X-DELocalSoy-Total-Count"
           },
           "400": {
-            "description": "nodo/tipo/estado/subnodo inválidos o paginación inválida (limit 1-100, offset >= 0)"
+            "description": "nodo/tipo/estado/subnodo/orden inválidos o paginación inválida (limit 1-100, offset >= 0)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -4997,7 +5032,7 @@
     },
     "/api/oportunidades/stats/resumen": {
       "get": {
-        "summary": "NODO-CAPITAL NCAP-R6-ext (#165): resumen público y anónimo del Banco de Potencialidades — totales por estado y por tipo sobre lo publicado ('discarded' nunca entra en el conteo) y tasa de corroboración de evidencia (cobertura de registros corroborated|reviewed sobre el total publicado, NUNCA un «estado del territorio» — R5/ADR-035); sin PII",
+        "summary": "NODO-CAPITAL NCAP-R6-ext (#165): resumen público y anónimo del Banco de Potencialidades — totales por estado y por tipo sobre lo publicado (desde validated) y tasa de corroboración de evidencia (cobertura de registros corroborated|reviewed sobre el total publicado, NUNCA un «estado del territorio» — R5/ADR-035); sin PII",
         "responses": {
           "200": {
             "description": "Resumen del dashboard (NCAP-R6-ext #165) EXTENDIDO en M1-S3 (#485 — ADR-048/049): total_publicado, por_estado, por_tipo, evidencia + por_subnodo (agregados k-anónimos gate ≥5, ADR-069 — lo que no alcanza el gate se consolida en insuficiente_datos, R15: null ≠ 0) + corredores_vinculados (solo cor_* status validated = ratificados, ADR-049; candidate/mapped jamás exponen traza, R15). Orden alfabético anti-ranking, jamás por conteo (R5/ADR-036). Solo lectura."
@@ -5010,7 +5045,7 @@
     },
     "/api/oportunidades/{id}": {
       "get": {
-        "summary": "NODO-CAPITAL NCAP-R6 (#158): ficha pública de una oportunidad; 404 si no existe o fue descartada (honesto, R15)",
+        "summary": "NODO-CAPITAL NCAP-R6 (#158): ficha pública de una oportunidad; 404 si no existe o no está publicada (honesto, R15)",
         "parameters": [
           {
             "name": "id",
@@ -5026,7 +5061,7 @@
             "description": "OK — envelope {success, data}"
           },
           "404": {
-            "description": "Oportunidad no encontrada o descartada"
+            "description": "Oportunidad no encontrada o no publicada"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -5036,7 +5071,7 @@
     },
     "/api/oportunidades/{id}/conexiones": {
       "get": {
-        "summary": "NODO-CAPITAL NCAP-R6-ext (#165): lectura pública y anónima de los vínculos entre actores de una oportunidad publicada ('discarded' no existe para la lectura pública); data: filas de oportunidad_conexiones sin PII (actores con consentimiento confirmado, autor = pseudónimo sha256)",
+        "summary": "NODO-CAPITAL NCAP-R6-ext (#165): lectura pública y anónima de los vínculos entre actores de una oportunidad publicada (las demás responden 404); data: filas de oportunidad_conexiones sin PII (actores con consentimiento confirmado, autor = pseudónimo sha256)",
         "parameters": [
           {
             "name": "id",
@@ -5165,6 +5200,9 @@
           },
           "404": {
             "description": "Oportunidad no encontrada (honesto, R15)"
+          },
+          "409": {
+            "description": "Con `desde` en el cuerpo (el estado que se miraba): codigo cambio_concurrente si otra persona decidió antes o ya revisó la prueba (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"

@@ -13,7 +13,7 @@
 //   PIZ-R4 #547 (épica #543): contrato fichas v1|v1.1 — las escalas de las
 //   dimensiones 2-7 agregan 'no_sabe' como estado declarado (decisión DH).
  *   POST /api/oportunidades          (JWT) 201 nace 'detected' con evidencia OBLIGATORIA
- *   GET  /api/oportunidades[/:id]    (público) ?estado=&nodo=&tipo=&subnodo= (sin 'discarded')
+ *   GET  /api/oportunidades[/:id]    (público) ?estado=&nodo=&tipo=&subnodo= (desde 'validated')
  *   GET  /api/nodos/:key/{features,capas,subnodos,categorias,reportes,kpis} (público)
  *   POST /api/nodos/:key/ask          (público) Dato–Interpretación–Sugerencia SIN LLM
  *   GET  /api/activos/:id/productos   (público) propuesto|aprobado (restricted: 404 sin eco)
@@ -525,6 +525,21 @@ export interface Oportunidad {
   updated_at: string;
 }
 
+export interface MiOportunidad {
+  id: string;
+  titulo: string;
+  estado: string;
+}
+
+/** Cómo está lo que anotaste: solo lo publicado lo ve el resto. */
+export function comoEstaLoAnotado(estado: string): string {
+  if (estado === 'detected') return 'Esperando revisión';
+  if (estado === 'under_review') return 'En revisión';
+  if (estado === 'discarded') return 'No se publicó';
+  if (estado === 'archived') return 'Archivada';
+  return 'Publicada';
+}
+
 /* PIZ-R5 (#548, épica #543): página del listado del Banco. La API pagina
    de a 20 por contrato (NCAP-R6-ext #165: limit 1-100, offset ≥ 0) y
    reporta el total en el body y en el header X-DELocalSoy-Total-Count
@@ -686,8 +701,10 @@ export interface ClienteA1 {
   oportunidades(filtros?: { nodo?: string; tipo?: string; estado?: string; subnodo?: string; limit?: number; offset?: number }): Promise<Oportunidad[]>;
   /** PIZ-R5 (#548): página del Banco con el total del servidor (body + header). */
   oportunidadesPagina(filtros?: { nodo?: string; tipo?: string; estado?: string; subnodo?: string; limit?: number; offset?: number }): Promise<PaginaOportunidades>;
-  /** PIZ-R5 (#548): detalle público GET /api/oportunidades/:id (discarded = 404 sin eco). */
+  /** PIZ-R5 (#548): detalle público GET /api/oportunidades/:id (sin publicar = 404). */
   oportunidadDetalle(id: string): Promise<Oportunidad>;
+  /** Lo que anotó esta cuenta, también lo que todavía no revisó nadie. */
+  misOportunidades(): Promise<MiOportunidad[]>;
   postularOportunidad(nueva: NuevaOportunidad): Promise<{ oportunidad: Oportunidad; idempotente: boolean }>;
   kpis(nodoKey: string): Promise<KpiSnapshot[]>;
   observatorio(nodoKey: string): Promise<ObservatorioNodo>;
@@ -1277,6 +1294,17 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     return parseOportunidad(cuerpo.data as Record<string, unknown>);
   };
 
+  const misOportunidades = async (): Promise<MiOportunidad[]> => {
+    const res = await llamar('/api/me/oportunidades', { headers: headersToken() });
+    const cuerpo = await leerJson(res);
+    if (res.status === 401) throw new ErrorA1('credenciales', 'tu sesión se venció: ingresá de nuevo');
+    if (res.status !== 200) throw new ErrorA1('no_disponible', texto(cuerpo.error) || 'HTTP ' + res.status);
+    return lista(cuerpo, 200).map((o) => {
+      const fila = o as Record<string, unknown>;
+      return { id: texto(fila.id), titulo: texto(fila.titulo), estado: texto(fila.estado) };
+    });
+  };
+
   const postularOportunidad = async (nueva: NuevaOportunidad) => {
     const body: Record<string, unknown> = {
       tipo: nueva.tipo,
@@ -1408,6 +1436,7 @@ export function crearClienteA1(opts: OpcionesClienteA1): ClienteA1 {
     oportunidades,
     oportunidadesPagina,
     oportunidadDetalle,
+    misOportunidades,
     postularOportunidad,
     kpis,
     observatorio,

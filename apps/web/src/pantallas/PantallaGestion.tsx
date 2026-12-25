@@ -90,6 +90,17 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
       </p>
       <h3>{p.titulo}</h3>
       {p.texto !== null && p.texto !== '' && <p>«{p.texto}»</p>}
+      {p.prueba !== null && p.prueba !== '' && <p>En qué se apoya: «{p.prueba}»</p>}
+      {p.prueba_enlace !== null && (
+        <p>
+          Enlace de la prueba:{' '}
+          <a className="datos-enlace" href={p.prueba_enlace} target="_blank" rel="noopener noreferrer nofollow">
+            {p.prueba_enlace}
+          </a>
+        </p>
+      )}
+      {p.nombra !== null && <p>Nombra a: {p.nombra}</p>}
+      {p.tambien !== null && <p>También se publica: {p.tambien}</p>}
       {p.demostracion && <p className="datos-nota">Dato de demostración</p>}
       {!guardado && (
         <p>
