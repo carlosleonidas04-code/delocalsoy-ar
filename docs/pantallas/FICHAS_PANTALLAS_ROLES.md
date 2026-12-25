@@ -60,6 +60,7 @@ Moderar
 [ Decidir pendientes · Reportes, ofertas, altas y reclamos ] → Gestión, pendientes
 [ Avisos y segundas revisiones · Lo que la gente dice que está mal ] → Avisos y segundas revisiones
 [ Comprobar titulares · Quién vende, y la cuenta para cobrar ] → Comprobar titulares
+[ Fotos nuevas · Las que se subieron a las ofertas esta semana ] → Fotos nuevas
 [ Ofertas frenadas · Las que no salieron solas ] → Ofertas frenadas
 [ Comprobar alojamientos · Papeles, titular y lugar ] → Comprobar alojamientos
 [ Cuidar el patrimonio · Protección y qué se muestra ] → Cuidar el patrimonio
@@ -290,6 +291,76 @@ Le avisamos que tiene que ser del titular. Mientras tanto cobra en efectivo.
 
 (al confirmar al titular)
 ✓ Titular comprobado.
+```
+
+### Fotos nuevas
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-rol-fotos)
+
+**Para qué:** que quien modera mire las fotos que se suben a las ofertas.
+
+**Cómo se comporta:**
+
+- Es de moderación (5.9 §4 y §8, firmado por la DH el 25-dic, #1166). Las fotos se ven en el momento: mirarlas no frena ninguna publicación.
+- Muestra las de los últimos 7 días, de la más nueva a la más vieja. Las que alguien avisó (5.13) dicen «Alguien avisó».
+- Cada foto muestra qué se ve según el comercio, la oferta, el comercio y cuándo se subió.
+- Se decide «Está bien» o «Sacarla». Sacarla lleva un motivo cerrado y uno escrito, y usa la decisión del 5.13.
+
+**Aceptación:**
+
+- La lista sale de `GET /api/gestion/fotos-nuevas`, solo para moderación.
+- Sacar una foto pide motivo de al menos 10 letras, sin nombres ni números. Lo lee el comercio, que puede pedir otra revisión.
+- La oferta sigue publicada con el dibujo del rubro.
+- La pantalla no promete que el programa vea caras, patentes, teléfonos ni alias.
+
+**Textos, en orden:**
+
+```text
+[ Herramientas por rol ] → Herramientas por rol
+Fotos nuevas
+Mirar las fotos que se suben a las ofertas.
+Las fotos se ven en el momento: mirarlas no frena ninguna publicación. Estas son las de los últimos 7 días, de la más nueva a la más vieja.
+[ Nueva · Pan casero · Panadería de ejemplo · Centro · hoy, 9:40 ]
+[ Alguien avisó · Plantines de aromáticas · Huerta comunitaria de ejemplo · Desamparados · hoy, 8:15 ]
+[ Nueva · Ruedos y cierres · Taller de costura de ejemplo · Desamparados · ayer, 18:02 ]
+[ Nueva · Cajón de tomate · Verdulería de ejemplo · Centro · hace 3 días ]
+Lo que el programa no ve
+No reconoce caras, patentes, teléfonos ni alias escritos en una foto.
+Para eso está esta lista, y los avisos de quien mira.
+
+(al tocar una foto)
+(foto)
+Qué se ve, según el comercio | Un pan redondo sobre una tabla de madera
+Oferta | Pan casero
+Comercio | Panadería de ejemplo · Centro
+Se subió | hoy, 9:40
+Alguien avisó: «Se ve un número de teléfono en el cartel». (solo si alguien avisó)
+Ya salió sin ubicación ni datos de la cámara.
+¿Qué hacemos?
+[ Está bien · Sigue a la vista ]
+[ Sacarla · Deja de verse y le avisamos al comercio ]
+¿Por qué la sacás? (al elegir «Sacarla»)
+[ Se ve una cara o una patente ]
+[ Se ve un teléfono, un alias o una dirección ]
+[ No es lo que se ofrece ]
+[ Otra cosa ]
+Contalo
+(campo)
+Lo lee el comercio. Sin nombres ni números. Mínimo 10 letras.
+[ Listo ]
+[ Volver a la lista ]
+Queda registrado con fecha. No se publica quién lo hizo.
+
+(al decidir)
+Sacaste la foto. / Queda a la vista.
+Ya no se ve. El comercio lee el motivo y puede pedir que la mire otra persona. La oferta sigue, con el dibujo del rubro. / Sale de esta lista.
+[ Ver lo que sigue ]
+[ Volver a las herramientas ] → Herramientas por rol
+
+(si falta algo, uno por vez)
+Elegí qué hacemos.
+Elegí por qué la sacás.
+Contalo en al menos 10 letras.
 ```
 
 ### Ofertas frenadas

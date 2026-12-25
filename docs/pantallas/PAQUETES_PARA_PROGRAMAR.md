@@ -1,12 +1,12 @@
 # Paquetes para programar: qué pantallas van en cada uno
 
-Estado: PROPUESTO, 24-dic-2026. Ordena las 352 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, propongo uno y queda marcado «Propuesto». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento. No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
+Estado: PROPUESTO, 24-dic-2026. Ordena las 353 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, propongo uno y queda marcado «Propuesto». Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento. No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
 
 Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7tfhr3sqGfcQLja8Rfg9RU) (24-dic-2026: 113 paquetes, 42 hechos), `../rediseno/FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3 (orden de la Ola 2, ratificado el 20-dic-2026), `../rediseno/PLAN_OLAS_REDISENO_VIBE.md` §4, `../rediseno/ESPECIFICACION_OLA3_EXPEDIENTE.md` §7, `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md` §6 y §10 a §13, la especificación del 5.7 (PR #1151, sin firmar) y el encabezado de cada ficha.
 
 ## En corto
 
-- Las 352 pantallas tienen paquete: 15 ya están programadas, 254 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 83 en 14 paquetes nuevos que propongo (§7).
+- Las 353 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 83 en 14 paquetes nuevos que propongo (§7).
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 1-feb-2027**: el resto de la Ola 2, las cuentas de la Ola 8 y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main). La Ola 3 empieza cuando la DH decida D-O3-1 a 3 (11-ene).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
@@ -202,8 +202,9 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 5.9 · Fotos
 
-**Estado:** Sigue. No tiene pantalla propia: es el botón de la foto de «Cargar una oferta», las fotos de «Un producto» y de «La vidriera de un comercio», y el QR de «Mi cuenta para cobrar». Puede ir en paralelo. Necesita saber el servidor (11-ene) y su especificación.
+**Estado:** Sigue. Su pantalla propia es «Fotos nuevas», para quien modera. Lo demás es el botón de la foto de «Cargar una oferta», las fotos de «Un producto» y de «La vidriera de un comercio», y el QR de «Mi cuenta para cobrar». Puede ir en paralelo. Su especificación está en main (#1166, firmada el 25-dic). Necesita saber el servidor (11-ene).
 
+- «Fotos nuevas» · Roles · `rol-fotos`
 - **También toca:** «Cargar una oferta» (`ola5-oferta`, del 5.8), «Un producto» (`ola5-producto`, del 5.10), «La vidriera de un comercio» (`ola5-comercio`, del 5.10), «Mi cuenta para cobrar» (`ola5-cuentacobro`, del 5.7).
 
 ### 5.12 · Lo legal en pantalla
@@ -799,4 +800,4 @@ Reglas:
 
 ## 10. Comprobación
 
-Un programa cruzó las 352 pantallas del lienzo (versión 1798147027-9f84) con las 328 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 254. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
+Un programa cruzó las 353 pantallas del lienzo (versión 1798195931-990b) con las 329 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.

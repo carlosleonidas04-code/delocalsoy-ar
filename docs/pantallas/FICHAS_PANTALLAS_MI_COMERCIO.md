@@ -717,6 +717,7 @@ Así se va a ver
 Nombre de la oferta · A consultar · Sin dato de disponibilidad
 [ Publicar ]
 [ Guardar borrador en este teléfono ]
+Las fotos no se guardan en el borrador.
 [ Cancelar ] → Mi comercio, ofertas
 
 (si falta algo o hay un error, uno por vez)
@@ -2205,6 +2206,11 @@ Si está a nombre de otra persona, no la podemos mostrar.
 
 (al subir el QR)
 ✓ QR cargado.
+Guardamos lo que dice adentro, no la foto. Se comprueba junto con la cuenta, a nombre de quién sale, y se ve recién a las 24 horas.
+
+(si no se puede leer el QR)
+No pudimos leer ese QR. Sacale una foto de cerca, sin brillo.
+[ Probar con otra foto ]
 
 (mientras se comprueba)
 [ Mi comercio ] → Mi comercio
@@ -2213,7 +2219,7 @@ Panadería de ejemplo
 La estamos comprobando
 Cómo va
 - ✓ Cargaste la cuenta · Listo · hoy
-- ● Comprobamos a nombre de quién está · Ahora · tiene que coincidir con el titular
+- ● Comprobamos a nombre de quién está · Ahora · tiene que coincidir con el titular, y el QR también
 - ○ Se muestra en tus pedidos · Falta
 Mientras tanto podés cobrar en efectivo.
 [ Dejar todo como estaba ]
@@ -2226,6 +2232,7 @@ Cambio en espera
 La cuenta nueva se muestra mañana a las 10
 Avisamos al teléfono que ya tenías. Si no fuiste vos, todavía estás a tiempo.
 Cuenta nueva | panaderia.nueva
+QR | el de la cuenta nueva
 Se muestra desde | 15 dic, a las 10
 Hasta entonces no se ve ninguna de las dos, y los pedidos se pagan en efectivo.
 [ No fui yo: frenar el cambio ]

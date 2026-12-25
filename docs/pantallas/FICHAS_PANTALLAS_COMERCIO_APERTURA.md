@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11 y del 5.17 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162 y #1164).
+Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11, del 5.17 y del 5.9 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162, #1164 y #1166).
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1250,6 +1250,9 @@ Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5
 | Hoy no reparto (`ola5-hoynoreparto`) | «Todavía no pudimos comprobar la alerta» | 5.17 §9 y §15 |
 | La vuelta de una compra (`ola5-vuelta`) | 2 días hábiles para ofrecer la vuelta; del lado del comercio, «Decir que no la recibí» o «Sí, la recibí», con 2 días hábiles para contestar | 5.17 §10 y §15 |
 | Mi negocio hoy (`ola5-tablero`) | Sin «Cobros de hoy», «Mi día», «Salidas», «Stock», «Mi equipo» ni «Caja» hasta el 5.18 | 5.17 §15 |
+| Cargar una oferta (`ola5-oferta`) | «Las fotos no se guardan en el borrador» | 5.9 §11 |
+| Mi cuenta para cobrar (`ola5-cuentacobro`) | El QR se guarda por lo que dice, se comprueba con la cuenta y espera las 24 horas; «No pudimos leer ese QR. Sacale una foto de cerca, sin brillo» | 5.9 §7 y §11 |
+| Fotos nuevas (`rol-fotos`, pantalla nueva, 244) | Para quien modera: las fotos de los últimos 7 días, de la más nueva a la más vieja; «Está bien» o «Sacarla» con motivo. Ficha en `FICHAS_PANTALLAS_ROLES.md` | 5.9 §4, §8 y §11 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas
