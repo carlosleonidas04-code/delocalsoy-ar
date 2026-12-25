@@ -102,7 +102,7 @@ export interface PropsPantallaCuenta extends PropsAparienciaPanel {
 }
 
 export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: PropsPantallaCuenta) {
-  const { revision, revisar, refrescar } = useQuienEntra();
+  const { revision, causa, revisar, refrescar } = useQuienEntra();
   const { estado, cerrar } = useSesion();
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
   const [enLaPuerta, setEnLaPuerta] = useState(false);
@@ -144,7 +144,7 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
       ) : estado.tipo === 'demo_sintetico' ? (
         <p>Esta es una versión de prueba, con datos de ejemplo: no se puede ingresar ni crear una cuenta.</p>
       ) : revision === 'falla' ? (
-        <FallaEnPalabras causa="sinConexion" tomaElFoco={false} onReintentar={revisar} />
+        <FallaEnPalabras causa={causa} tomaElFoco={false} onReintentar={revisar} />
       ) : (
         <Esperando texto="Cargando tu cuenta…" onReintentar={revisar} />
       )}

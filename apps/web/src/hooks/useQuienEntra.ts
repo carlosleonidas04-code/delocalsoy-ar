@@ -1,22 +1,35 @@
 /** Quién mira una pantalla a la que se puede llegar directo por la dirección: pregunta al abrir (WP-2.12 y WP-2.13). */
 import { useCallback, useEffect, useState } from 'react';
 import { useSesion } from '../components/artefactos/SesionProvider';
+import type { CausaFalla } from '../components/FallaEnPalabras';
 import { capacidadesA3 } from '../lib/artefactoA3';
+import { SesionError } from '../lib/sesion';
+
+function causaDe(e: unknown): CausaFalla {
+  if (e instanceof SesionError && e.codigo === 'demasiados_intentos') return 'demasiadosPedidos';
+  return navigator.onLine ? 'servidor' : 'sinConexion';
+}
 
 export function useQuienEntra() {
   const { estado, refrescar } = useSesion();
   const [revision, setRevision] = useState<'pendiente' | 'lista' | 'falla'>('pendiente');
+  const [causa, setCausa] = useState<CausaFalla>('servidor');
   const revisar = useCallback(() => {
     setRevision('pendiente');
     refrescar().then(
       () => setRevision('lista'),
-      () => setRevision('falla'),
+      (e: unknown) => {
+        setCausa(causaDe(e));
+        setRevision('falla');
+      },
     );
   }, [refrescar]);
   useEffect(revisar, [revisar]);
   const { puedeModerar, puedeAdministrarIngestas } = capacidadesA3(estado);
   return {
     revision,
+    /** Por qué no se pudo preguntar, si `revision` es 'falla'. */
+    causa,
     revisar,
     refrescar,
     sinSesion: estado.tipo === 'sin_sesion',

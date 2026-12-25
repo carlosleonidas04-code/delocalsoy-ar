@@ -148,6 +148,14 @@ describe.skipIf(!dbUp)('RAG territorial ético VIG-006 (#188, épica #167)', () 
     await recomputeRagIndexForNode('iglesia');
   });
 
+  it('Centro lleva el registro de la ciudad de San Juan, y lo dice', async () => {
+    await recomputeRagIndexForNode('capital');
+    const fila = await prisma.rag_index.findFirst({ where: { source_id: 'sj_capital_centro' } });
+    expect(fila!.texto).toContain('(registro BAHRA 70028010, de la ciudad de San Juan)');
+    // showcase-demo.test.ts cuenta con que Capital no tenga índice.
+    await prisma.rag_index.deleteMany({ where: { nodo_key: 'capital' } });
+  });
+
   it('pregunta sin resultados → respuesta honesta: null y recovered 0 (R15)', async () => {
     const res = await ask({ pregunta: 'ornitorrinco xilofono especulativo zzz' });
     expect(res.status).toBe(200);

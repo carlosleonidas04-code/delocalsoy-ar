@@ -81,7 +81,7 @@ export function SegundoPaso() {
   const terminar = async () => {
     irA({ tipo: 'inicio' });
     await cargar();
-    await refrescar();
+    await refrescar().catch(() => undefined);
   };
   const quitar = enviar(async () => {
     await cliente.quitar(contrasena, codigo);

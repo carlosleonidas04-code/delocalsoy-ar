@@ -164,7 +164,8 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         throw e;
       }
       await sesion.iniciar(correo.trim(), clave);
-      await refrescar();
+      // La cuenta ya está creada: si falla el repaso de la sesión, no se dice lo contrario.
+      await refrescar().catch(() => undefined);
       setEtapa('residencia');
       setAviso('cuenta creada y sesión iniciada: para terminar, decinos dónde vivís');
     } catch (e) {
@@ -209,7 +210,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
     setCargando(true);
     try {
       await cliente.declararResidencia(subnodoKey);
-      await refrescar();
+      await refrescar().catch(() => undefined);
       onCuentaLista();
     } catch (e) {
       setError(mensajeDe(e, 'no se pudo declarar la residencia: probá de nuevo'));

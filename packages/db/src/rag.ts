@@ -184,7 +184,9 @@ export async function recomputeRagIndexForNode(nodoKey: string): Promise<RagReco
   for (const s of subnodos) {
     const tipo = TIPO_TEXTO[s.type] ?? s.type;
     const origen = s.external_source === 'bahra' ? 'BAHRA' : s.external_source === 'georef' ? 'Georef' : '';
-    const registro = s.external_id && origen ? ' (registro ' + origen + ' ' + s.external_id + ')' : '';
+    // Centro lleva el punto de la ciudad, no uno del distrito (seed-subnodos-centros.sql).
+    const deLaCiudad = s.key === 'sj_capital_centro' ? ', de la ciudad de San Juan' : '';
+    const registro = s.external_id && origen ? ' (registro ' + origen + ' ' + s.external_id + deLaCiudad + ')' : '';
     fragmentos.push({
       nodo_key: nodoKey,
       source_type: 'subnodo',
@@ -195,7 +197,7 @@ export async function recomputeRagIndexForNode(nodoKey: string): Promise<RagReco
         {
           fuente:
             s.external_id && origen
-              ? origen + ' ' + s.external_id
+              ? origen + ' ' + s.external_id + deLaCiudad
               : s.external_id && s.external_source === 'geosanjuan'
                 ? 'GEOSanJuan, ficha «' + s.external_id + '»'
                 : 'Vocabulario territorial VIG-001',

@@ -13,6 +13,10 @@ export function useLlegarA(id: string | null, listo = true): void {
   useEffect(() => {
     const bloque = id === null || !listo ? null : document.getElementById(id);
     if (bloque === null) return;
+    // El navegador también acomoda la página cuando crece lo de arriba, y a veces deja el bloque a mitad de camino.
+    const pagina = document.documentElement.style;
+    const anclaje = pagina.overflowAnchor;
+    pagina.overflowAnchor = 'none';
     const llegar = () => bloque.scrollIntoView({ block: 'start' });
     if (!bloque.hasAttribute('tabindex')) bloque.setAttribute('tabindex', '-1');
     bloque.focus({ preventScroll: true });
@@ -22,6 +26,7 @@ export function useLlegarA(id: string | null, listo = true): void {
     observador.observe(document.body);
     const soltar = () => {
       observador.disconnect();
+      pagina.overflowAnchor = anclaje;
       window.clearTimeout(plazo);
       for (const evento of LO_SUELTA) window.removeEventListener(evento, soltar);
     };

@@ -14,6 +14,7 @@ import PantallaCuenta from './PantallaCuenta';
 const mundo = vi.hoisted(() => ({
   estado: {} as object,
   revision: 'lista',
+  causa: 'sinConexion',
   reportes: {} as object,
   catalogo: {} as object,
   claves: [] as (string | null)[],
@@ -22,7 +23,7 @@ vi.mock('../components/artefactos/SesionProvider', () => ({
   useSesion: () => ({ estado: mundo.estado, refrescar: async () => {}, cerrar: () => {} }),
 }));
 vi.mock('../hooks/useQuienEntra', () => ({
-  useQuienEntra: () => ({ revision: mundo.revision, revisar: () => {}, refrescar: async () => {} }),
+  useQuienEntra: () => ({ revision: mundo.revision, causa: mundo.causa, revisar: () => {}, refrescar: async () => {} }),
 }));
 vi.mock('../hooks/useLectura', () => ({
   useLectura: (_leer: unknown, clave: string | null) => {
@@ -69,13 +70,16 @@ describe('Mi cuenta, según quién entra', () => {
     for (const t of ['Mis reportes', 'Tus datos', 'Cerrar sesión', 'Volver al reporte']) expect(texto).not.toContain(t);
   });
 
-  it('mientras pregunta quién es, no muestra el formulario; si no hay señal, lo dice', () => {
+  it('mientras pregunta quién es, no muestra el formulario; si no hay señal o falla el servidor, lo dice', () => {
     mundo.estado = { tipo: 'sin_sesion' };
     mundo.revision = 'pendiente';
     expect(dibujar()).toContain('class="esperando"');
     expect(textoDe(dibujar())).not.toContain('Ya tengo cuenta');
     mundo.revision = 'falla';
     expect(textoDe(dibujar())).toContain('Sin conexión.');
+    mundo.causa = 'servidor';
+    expect(textoDe(dibujar())).toContain('No pudimos traer la información.');
+    mundo.causa = 'sinConexion';
   });
 
   it('sin zona: la invita a declararla y ofrece reportar', () => {
