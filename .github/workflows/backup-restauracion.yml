@@ -71,6 +71,17 @@ jobs:
           MAN=$(ls artifacts/backup/manifest-*.json | head -n 1)
           node packages/db/scripts/restore-test.mjs "$MAN" "$DUMP"
 
+      - name: Restaurar con --aplicar un respaldo anterior a una migración (#1173)
+        run: |
+          set -euo pipefail
+          DUMP=$(ls artifacts/backup/backup-*.dump | head -n 1)
+          sql() { docker exec delocalsoy-db psql -U delocalsoy -d delocalsoy -v ON_ERROR_STOP=1 -tAc "$1"; }
+          ANTES=$(sql "SELECT count(*) FROM pg_constraint")
+          sql "CREATE TABLE posterior (id TEXT REFERENCES usuarios (id))"
+          echo RESTAURAR | bash scripts/restore-postgres.sh "$DUMP" --aplicar
+          test "$(sql "SELECT to_regclass('posterior') IS NULL")" = t
+          test "$(sql "SELECT count(*) FROM pg_constraint")" = "$ANTES"
+
       - name: Descartar artefacto (contiene datos — Ley 25.326; jamás se publica)
         if: always()
         run: rm -rf artifacts/backup

@@ -75,10 +75,29 @@ aplicar() {
   read -r confirmacion
   [ "${confirmacion}" = "RESTAURAR" ] || fail "confirmacion incorrecta — no se toco nada"
 
-  docker exec "${CONTAINER}" pg_restore -U "${PGUSER}" --clean --if-exists --exit-on-error --no-owner -d "${PGDB}" "${contenedor_path}"
+  # Se restaura en una base nueva y recien entonces se cambian los nombres. Restaurar encima
+  # (--clean) falla si despues del respaldo hubo una migracion con una tabla que apunta a otra
+  # (#1173), y deja la base real a medio borrar.
+  nueva="${PGDB}_nueva"
+  anterior="${PGDB}_antes_$(date -u +%Y%m%d_%H%M%S)"
+  admin() { docker exec "${CONTAINER}" psql -U "${PGUSER}" -d postgres -v ON_ERROR_STOP=1 -q "$@" >/dev/null; }
+
+  admin -c "DROP DATABASE IF EXISTS \"${nueva}\"" -c "CREATE DATABASE \"${nueva}\""
+  if ! docker exec "${CONTAINER}" pg_restore -U "${PGUSER}" --exit-on-error --no-owner -d "${nueva}" "${contenedor_path}"; then
+    admin -c "DROP DATABASE \"${nueva}\"" || true
+    fail "el respaldo no se pudo restaurar — ${PGDB} quedo como estaba"
+  fi
+  # Los dos nombres cambian juntos o no cambia ninguno.
+  if ! admin -c "BEGIN" -c "ALTER DATABASE \"${PGDB}\" RENAME TO \"${anterior}\"" \
+    -c "ALTER DATABASE \"${nueva}\" RENAME TO \"${PGDB}\"" -c "COMMIT"; then
+    admin -c "DROP DATABASE \"${nueva}\"" || true
+    fail "hay algo conectado a ${PGDB} (detener API y worker) — quedo como estaba"
+  fi
 
   echo "OK: ${PGDB} restaurada desde ${archivo}."
   echo "Verificacion minima: events_raw = $(count_o "${PGDB}" events_raw)"
+  echo "La base de antes quedo guardada como ${anterior}. Borrarla cuando todo este bien: ocupa lugar y tiene datos de personas."
+  echo "Si el respaldo es anterior a la ultima migracion, correr: pnpm --filter @delocalsoy/db db:deploy"
   echo "Levantar API y worker; los consumer groups re-proyectan lo pendiente por idempotencia (ADR-032)."
 }
 

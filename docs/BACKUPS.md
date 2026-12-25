@@ -17,6 +17,13 @@ Estado: v1 propuesta (issue #286, rama `feat/d3-backups-postgres`). Decisiones D
 - **Simulacro (seguro, no toca la DB real)**: `bash scripts/restore-postgres.sh backups/<archivo>.dump` — recrea la DB scratch `delocalsoy_simulacro`, restaura con `--exit-on-error`, imprime counts de verificacion (`events_raw`, `event_projections`, `activos`, `reportes`, `oportunidades`, `kpi_snapshots`, `rag_index`) contra la DB real y elimina la scratch al final (`KEEP_SIMULACRO=1` la conserva).
 - **Restaurar la DB real (opt-in)**: `bash scripts/restore-postgres.sh backups/<archivo>.dump --aplicar` — exige escribir RESTAURAR. Detener API y worker antes. Tras restaurar, las proyecciones quedan como estaban en el backup; el reconciliador AUD-08 (#103) re-publica al stream `events:raw` las referencias que falten y los 3 consumer groups se reparan solos por idempotencia (ADR-032).
 
+## Respaldos anteriores a una migracion y control de los sellos (ADR-096)
+
+- **Como restaura `--aplicar`**: carga el respaldo en una base nueva y despues cambia los nombres. Si algo falla, la base real queda como estaba. La de antes se conserva como `<base>_antes_<fecha>`: hace falta lugar para las dos, y hay que borrarla cuando se compruebe que todo anda, porque tiene datos de personas.
+- **Si el respaldo es anterior a la ultima migracion**, despues se corre `pnpm --filter @delocalsoy/db db:deploy`.
+- **No usar `pg_restore --clean` a mano sobre la base real**: con un respaldo anterior falla y la deja a medio borrar.
+- **Restaurar solo los datos de `events_raw`** (`--data-only`) lleva `--disable-triggers`, para conservar el control original de cada sello. No copiar sellos entre bases con `INSERT` o `COPY`: se les anota un control nuevo y uno cambiado pasa por bueno.
+
 ## Variables (todas con default)
 
 `CONTAINER` (delocalsoy-db) · `POSTGRES_USER` (delocalsoy) · `POSTGRES_DB` (delocalsoy) · `BACKUP_DIR` (backups) · `RETENTION` (7) · `SIMULACRO_DB` (delocalsoy_simulacro) · `KEEP_SIMULACRO` (0).

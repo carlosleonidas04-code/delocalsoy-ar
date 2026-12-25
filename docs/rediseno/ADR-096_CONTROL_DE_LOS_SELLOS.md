@@ -22,4 +22,5 @@ La ficha de «Comprobar un registro» promete decir que un sello «no fue modifi
 ## Qué no resuelve
 
 - No avisa si alguien borra un sello.
-- No frena a quien tenga permiso para escribir en la base y vuelva a hacer la cuenta. Para eso hay que guardar una copia del control fuera del servidor, y se puede sumar al respaldo (7.5).
+- No frena a quien tenga permiso para escribir en la base y vuelva a hacer la cuenta. Tampoco a quien borre el control de un sello: pasa a mostrarse como anterior. Para eso hay que guardar una copia del control fuera del servidor, y se puede sumar al respaldo (7.5).
+- Si se copian sellos de una base a otra con `INSERT` o `COPY`, se anota un control nuevo para cada uno y un sello cambiado antes pasa por bueno. Un respaldo completo conserva los originales. Ver `docs/BACKUPS.md`.

@@ -5,19 +5,23 @@
 -- Los sellos de antes quedan sin control (NULL): no se puede saber si cambiaron.
 ALTER TABLE "events_raw" ADD COLUMN "control" TEXT;
 
-CREATE FUNCTION "events_raw_control"(e "events_raw") RETURNS TEXT
+-- Recibe los valores y no la fila: así no depende de la tabla, y borrarla o
+-- volver a crearla al restaurar un respaldo no choca con la función.
+CREATE OR REPLACE FUNCTION "events_raw_control"(
+  id TEXT, type TEXT, hash TEXT, occurred_at TIMESTAMP, payload JSONB
+) RETURNS TEXT
 LANGUAGE sql STABLE AS $$
   SELECT encode(sha256(convert_to(jsonb_build_array(
-    e."id", e."type", e."hash",
-    to_char(e."occurred_at", 'YYYY-MM-DD"T"HH24:MI:SS.MS'),
-    e."payload"
+    $1, $2, $3, to_char($4, 'YYYY-MM-DD"T"HH24:MI:SS.MS'), $5
   )::text, 'UTF8')), 'hex')
 $$;
 
-CREATE FUNCTION "events_raw_anotar_control"() RETURNS TRIGGER
+CREATE OR REPLACE FUNCTION "events_raw_anotar_control"() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 BEGIN
-  NEW."control" := "events_raw_control"(NEW);
+  NEW."control" := "events_raw_control"(
+    NEW."id", NEW."type", NEW."hash", NEW."occurred_at", NEW."payload"
+  );
   RETURN NEW;
 END
 $$;

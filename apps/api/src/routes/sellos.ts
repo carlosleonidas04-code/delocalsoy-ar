@@ -157,7 +157,7 @@ router.get('/comprobar', async (req: Request, res: Response) => {
     const filas = (await prisma.$queryRaw`
       SELECT e.type, e.hash, e.payload, e.occurred_at,
         CASE WHEN e.control IS NULL THEN 'sin_control'
-             WHEN e.control = events_raw_control(e) THEN 'coincide'
+             WHEN e.control = events_raw_control(e.id, e.type, e.hash, e.occurred_at, e.payload) THEN 'coincide'
              ELSE 'no_coincide' END AS control
       FROM events_raw e WHERE e.hash = ${q.data.huella}
     `) as (Omit<SelloRow, 'id'> & { control: EstadoControl })[];
@@ -209,7 +209,13 @@ type Clase = keyof typeof PASOS;
 
 /** De quién es el código, solo si cualquiera puede ver esa cosa. */
 async function buscarPorCodigo(codigo: string): Promise<{ clase: Clase; titulo: string | null } | null> {
-  const reporte = await prisma.reportes.findUnique({ where: { id: codigo } });
+  // Las tres juntas: si se cortara en la primera, un reporte descartado
+  // contestaría más rápido que un código que no existe.
+  const [reporte, activo, ficha] = await Promise.all([
+    prisma.reportes.findUnique({ where: { id: codigo } }),
+    prisma.activos.findUnique({ where: { id: codigo }, include: { comercio_ficha: true } }),
+    prisma.oportunidades.findUnique({ where: { id: codigo } }),
+  ]);
   if (reporte !== null) {
     if (reporte.estado === 'descartado') return null;
     const categoria = await prisma.categorias.findFirst({
@@ -217,7 +223,6 @@ async function buscarPorCodigo(codigo: string): Promise<{ clase: Clase; titulo: 
     });
     return { clase: 'reporte', titulo: categoria?.label ?? null };
   }
-  const activo = await prisma.activos.findUnique({ where: { id: codigo }, include: { comercio_ficha: true } });
   if (activo !== null) {
     const seVe =
       activo.comercio_ficha !== null &&
@@ -225,7 +230,6 @@ async function buscarPorCodigo(codigo: string): Promise<{ clase: Clase; titulo: 
       ['propuesto', 'aprobado'].includes(activo.estado);
     return seVe ? { clase: 'comercio', titulo: activo.titulo } : null;
   }
-  const ficha = await prisma.oportunidades.findUnique({ where: { id: codigo } });
   return ficha !== null && OportunidadEstadoPublicoFiltroSchema.safeParse(ficha.estado).success
     ? { clase: 'oportunidad', titulo: ficha.titulo }
     : null;
@@ -295,7 +299,7 @@ async function controlarTodo(): Promise<ControlDelRegistro> {
   const [fila] = (await prisma.$queryRaw`
     SELECT count(*)::int AS guardados,
            count(e.control)::int AS controlados,
-           (count(*) FILTER (WHERE e.control <> events_raw_control(e)))::int AS no_coinciden
+           (count(*) FILTER (WHERE e.control <> events_raw_control(e.id, e.type, e.hash, e.occurred_at, e.payload)))::int AS no_coinciden
     FROM events_raw e
   `) as Omit<ControlDelRegistro, 'controlado_en'>[];
   return { ...fila, controlado_en: new Date().toISOString() };
