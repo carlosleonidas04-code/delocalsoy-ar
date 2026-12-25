@@ -318,7 +318,7 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
 }
 
 export default function PantallaGestion() {
-  const { revision, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
+  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
   const [ingresando, setIngresando] = useState(false);
 
   const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
@@ -335,7 +335,7 @@ export default function PantallaGestion() {
       ) : revision === 'pendiente' ? (
         <Esperando texto="Cargando los pendientes…" onReintentar={revisar} />
       ) : revision === 'falla' ? (
-        <FallaEnPalabras causa="sinConexion" onReintentar={revisar} />
+        <FallaEnPalabras causa={causa} onReintentar={revisar} />
       ) : (
         <>
           <p>Esta parte es solo para quienes moderan.</p>

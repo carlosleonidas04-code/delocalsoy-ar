@@ -108,6 +108,8 @@ export type CodigoErrorSesion =
   | 'email_existente'
   | 'datos'
   | 'demasiados_intentos'
+  /** El pedido no llegó: sin señal, o la red se cortó. */
+  | 'sin_conexion'
   | 'no_disponible';
 
 export class SesionError extends Error {
@@ -239,7 +241,7 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     try {
       return await opts.transporte(base + ruta, init);
     } catch {
-      throw new SesionError('no_disponible', 'no se pudo contactar la identidad de la plataforma');
+      throw new SesionError('sin_conexion', 'no se pudo contactar la identidad de la plataforma');
     }
   };
 
@@ -390,8 +392,15 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       return { tipo: 'sesion', usuario: parseUsuario(cuerpo.data as RespuestaAuth) };
     }
     // Token vencido (JWT 15 min) o sesion revocada: salida honesta, sin token.
-    cerrarSesion();
-    return { tipo: 'sin_sesion' };
+    if (res.status === 401) {
+      cerrarSesion();
+      return { tipo: 'sin_sesion' };
+    }
+    // Cualquier otra falla (servidor caido, demasiados pedidos) no dice nada del pase: se guarda.
+    if (res.status === 429) {
+      throw new SesionError('demasiados_intentos', 'demasiados intentos; espera un momento');
+    }
+    throw new SesionError('no_disponible', textoError(res.status, cuerpo));
   };
 
   return { modo, tokenActual, registrar, registrarVisitante, iniciar, quienSoy, cerrarSesion };

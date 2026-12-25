@@ -118,6 +118,7 @@ export function mensajeErrorIngreso(codigo: CodigoErrorSesion | 'desconocido', m
         : 'Alguno de los datos no es válido. Revisalos y probá de nuevo.';
     case 'demasiados_intentos':
       return 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.';
+    case 'sin_conexion':
     case 'no_disponible':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un momento.';
     default:

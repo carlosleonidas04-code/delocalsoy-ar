@@ -316,7 +316,7 @@ export function A2Comerciante() {
 
   useEffect(() => {
     if (modo === 'jwt') {
-      void refrescar();
+      void refrescar().catch(() => undefined);
     }
   }, [modo]); // eslint-disable-line react-hooks/exhaustive-deps
 

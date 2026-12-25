@@ -68,7 +68,7 @@ function UnaCarga({ carga, fuente }: { carga: Carga; fuente: Fuente | undefined 
 }
 
 function Avanzar({ alPublicar }: { alPublicar: () => void }) {
-  const { revision, revisar, sinSesion, faltaSegundoPaso, puedeAdministrarIngestas } = useQuienEntra();
+  const { revision, causa, revisar, sinSesion, faltaSegundoPaso, puedeAdministrarIngestas } = useQuienEntra();
   const [ingresando, setIngresando] = useState(false);
   return (
     <section className="datos-seccion" aria-labelledby="cargas-avanzar">
@@ -80,7 +80,7 @@ function Avanzar({ alPublicar }: { alPublicar: () => void }) {
       ) : revision === 'pendiente' ? (
         <Esperando texto="Viendo si podés avanzar cargas…" onReintentar={revisar} />
       ) : revision === 'falla' ? (
-        <FallaEnPalabras causa="sinConexion" tomaElFoco={false} onReintentar={revisar} />
+        <FallaEnPalabras causa={causa} tomaElFoco={false} onReintentar={revisar} />
       ) : ingresando ? (
         <IngresarCuenta
           tomaElFoco

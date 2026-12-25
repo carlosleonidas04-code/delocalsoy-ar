@@ -200,9 +200,10 @@ export function RelevamientoFormularioPanel({ nodoKey }: RelevamientoFormularioP
         <p className="relevamiento-formulario__aviso">{aviso}</p>
         {modoSesion === 'sin_dato' && (
           <div className="relevamiento-formulario__acciones">
-            <button type="button" className="relevamiento-formulario__boton" onClick={() => { void refrescar(); }}>
+            <button type="button" className="relevamiento-formulario__boton" onClick={() => { setMensajeVivo(''); refrescar().catch(() => setMensajeVivo('No pudimos actualizar tu sesión. Probá de nuevo en un momento.')); }}>
               Actualizar mi sesión
             </button>
+            <p role="status">{mensajeVivo}</p>
           </div>
         )}
       </div>
