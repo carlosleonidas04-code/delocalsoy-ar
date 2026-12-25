@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 siguen su especificación, firmada por la DH el 25-dic (#1158).
+Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 y las cinco del 5.10 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158 y #1160).
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1232,6 +1232,11 @@ Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 siguen su 
 | Una promoción (`ola5-promocion`) | El tachado es el precio más bajo de los últimos 7 días a la vista sin promoción, mirando hasta 30 días; con menos de 7 días: «Podés poner un precio más bajo desde el [fecha]», y queda «Llevás más y pagás menos» | 5.8 §5 y §11 |
 | Mi comercio · ficha (`ola5-mificha`) | Cargar o cambiar el teléfono y prender «Mostrar siempre mi WhatsApp» piden el código de la aplicación (apagarlo no); «Dejar de ser titular» también | 5.8 §6, D-MA-26 |
 | Un producto (`ola5-producto`) | Sale «¿Cómo lo cortan?»: las variantes siguen afuera (ADR-085) | 5.8 §11 |
+| Mercado y La vidriera (`ola5-mercado`, `ola5-comercios`, `ola5-oficios`, `ola5-comofunciona`) | La frase del orden no nombra lo abierto: «Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar» | 5.10 §3 y §11 |
+| La vidriera (`ola5-comercios`) | Con «Precio» no mezcla unidades: grupos con su título (Sin cargo, Por kilo, Por docena, Por unidad… y al final Sin precio) | 5.10 §3 y §11 |
+| Mi comercio · ficha (`ola5-mificha`) | «¿Tenés local a la calle?»: con «Sí» se ve el punto y la distancia; si no, solo el lugar | 5.10 §4 y §11 |
+| La vidriera de un comercio (`ola5-comercio`) | «¿Es tu comercio?» solo cuando nadie lo reclamó; «Compartir» dice «Enlace copiado, con el nombre, el rubro y el precio» (la foto llega con el 5.9) | 5.10 §6 y §11 |
+| Mercado (`ola5-mercado`) | La portada muestra «Los 11 rubros» y «Oficios»; turnos, clases, alquileres, ferias, compras entre varios, instituciones, dónde quedarse y horas aparecen cuando existan | 5.10 §11 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas

@@ -674,7 +674,10 @@ Precio sin impuestos nacionales
 Está en tu factura. Si no sabés cuál es, preguntale a tu contador.
 [ ] Es sin cargo
 ¿Precio de qué?
-(lista: por kilo / por docena / cada una / por litro / por hora / por clase / por trabajo)
+(lista: por kilo / por docena / cada una / por litro / por metro / por hora / por clase / por trabajo)
+¿Cuánto trae?
+Peso, volumen o cuántas unidades, por ejemplo «12 unidades de 60 gramos». Lo pide la ley para comparar precios.
+(campo)
 Si se arrepienten
 [ Tiene 10 días ]
 [ No tiene ]
@@ -921,11 +924,11 @@ Venta
 [ ] Recibo encargos
 [ ] Atiendo con turno
 Teléfono para encargos
-Lo ve quien tiene un pedido aceptado con vos, hasta que termina.
+Lo ve quien tiene un pedido aceptado con vos, hasta que termina. Para cargarlo o cambiarlo te pedimos el código de tu aplicación, y te avisamos que cambió, sin el número.
 (campo)
 WhatsApp
 [ ] Mostrar siempre mi WhatsApp
-Lo ve cualquiera, en tu ficha y en tus ofertas. Lo sacás cuando quieras y deja de verse en el momento.
+Lo ve cualquiera, en tu ficha y en tus ofertas. Prenderlo pide el código de tu aplicación. Lo sacás cuando quieras, sin código, y deja de verse en el momento.
 Formas de pago
 [ ] Transferencia
 [ ] Efectivo
@@ -937,6 +940,10 @@ Formas de pago
 ( ) Sí
 ( ) No
 ( ) Prefiero no decirlo
+¿Tenés local a la calle?
+Si decís que sí, el mapa muestra el punto de tu local y a cuántas cuadras queda. Si no, se ve solo tu lugar y nadie ve la distancia: así no se sabe dónde vivís.
+( ) Sí, tengo local a la calle
+( ) No, vendo desde mi casa o sin local
 Qué hace el comercio
 No escribas nombres, teléfonos ni direcciones.
 (campo)
@@ -952,7 +959,7 @@ Municipal. Fuente: [fuente] · al 2 dic 2026
 [ Cargar un dato nuevo ]
 [ Historial de la ficha ] → Historial de una ficha
 [ Ver la ficha como la ven los vecinos ] → La vidriera de un comercio
-[ Dejar de ser titular ]
+[ Dejar de ser titular · Cerrar el comercio o pasarlo a otra persona. Pide el código de tu aplicación ]
 
 (si falta algo o hay un error, uno por vez)
 Para comprobarla hacen falta los cuatro datos.
@@ -1144,6 +1151,11 @@ Ej.: empanadas de carne, la docena.
 Precio (opcional)
 (campo)
 Si lo dejás vacío, se ve «Precio a consultar».
+¿Precio de qué?
+[ la unidad ]
+[ la docena ]
+[ la porción ]
+[ el kilo ]
 ¿Para cuándo?
 [ Hoy ]
 [ Mañana ]
@@ -1159,6 +1171,10 @@ Se pide hasta las
 [ ] Soja
 [ ] No estoy seguro
 Le sirve a quien tiene una alergia. Si no marcás nada, dice «Sin dato». «Sin TACC» aparece solo cuando está comprobado.
+¿Cómo se consigue?
+[ ] La pasan a buscar
+[ ] La llevo
+[ ] Por encargo
 Contá un poco más (opcional)
 Sin nombres, teléfonos ni direcciones.
 (campo)
@@ -1187,6 +1203,10 @@ Ej.: instalación de enchufes.
 [ Solo Centro ]
 [ Todo Capital ]
 [ Otros departamentos también ]
+¿Cómo se consigue?
+[ ] Voy a tu casa
+[ ] En mi taller o local
+[ ] Por encargo
 Contá un poco más (opcional)
 Sin nombres, teléfonos ni direcciones.
 (campo)

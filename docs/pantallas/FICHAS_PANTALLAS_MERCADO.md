@@ -117,19 +117,14 @@ Orden
 [ Mi lugar primero ]
 [ Lo más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 [ Mi lista · 3 ] → Mi lista
 [ Mis pedidos · 14 ] → Mis pedidos
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 ¿O buscás otra cosa?
 [ Los 11 rubros ] → Los rubros
-[ Oficios y clases ] → Oficios y servicios
-[ Un turno ] → Pedir un turno
-[ Comprar entre varios ] → Comprar entre varios
-[ Ferias ] → Ferias
-[ Pedidos de instituciones ] → Pedidos de instituciones
-[ Dónde quedarse ] → Dónde quedarse
-[ Cambiar por horas ] → Cambiar por horas
+[ Oficios ] → Oficios y servicios
+Los turnos, las clases, los alquileres, las ferias, las compras entre varios, los pedidos de instituciones, dónde quedarse y las horas aparecen acá cuando existan.
 Hecho en San Juan
 5 de 7 ofertas de Centro dicen que se hacen acá. Lo declara cada comercio.
 [ Qué circula en este lugar ] → Qué circula
@@ -230,7 +225,6 @@ Dato de Iglesia
 9 comercios y 14 ofertas
 Son de todo el departamento, no de Malimán.
 [ Ver los de Iglesia ] → La vidriera
-[ Ver qué necesitan las instituciones ] → Pedidos de instituciones
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Cómo funciona el mercado ] → Cómo funciona el mercado
 
@@ -266,7 +260,7 @@ Abierto · cierra a las 13:30 · Centro
 No lleva: pasás a buscarlo
 [ Cajón de tomate · $ 9.000 · el cajón ] → Un producto
 [ Entrar al local ] → La vidriera de un comercio
-Del precio más bajo al más alto. Fijate si es por kilo, por docena o por unidad. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Nadie paga para aparecer primero.
 ```
 
 ### Los rubros
@@ -383,7 +377,7 @@ Ordenar por
 [ Más cerca ]
 [ Más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 15 ofertas en Capital
 8 de 15 dicen que se hacen en San Juan. Lo declara cada comercio.
 [ Semitas · $ 1.500 la docena · Panadería de ejemplo · Centro · Disponible ] → Un producto
@@ -422,7 +416,7 @@ Lo de Centro va primero.
 [ Tomate por cajón · $ 7.500 por cajón · Finca de ejemplo · Pocito · Disponible ] → Un producto
 
 (al tocar «Comercios»)
-Primero los que están abiertos. Entre iguales, cambia cada día. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Entre iguales, cambia cada día. Nadie paga para aparecer primero.
 11 comercios en Capital
 [ Verdulería de ejemplo · Alimentación y bebidas · Centro · abierto · Habilitación en trámite ] → La vidriera de un comercio
 [ Panadería de ejemplo · Alimentación y bebidas · Centro · abierto · Habilitación comprobada ] → La vidriera de un comercio
@@ -480,7 +474,8 @@ Primero lo que te queda más cerca. Nadie paga para aparecer primero.
 Primero lo último que se publicó. Nadie paga para aparecer primero.
 
 (al tocar «Precio»)
-Del precio más bajo al más alto. Fijate de qué es cada precio: por kilo, por docena o por unidad. Al final, lo que no tiene precio. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Primero lo sin cargo; al final, lo que no tiene precio. Nadie paga para aparecer primero.
+(con «Precio», la lista va en grupos con su título: Sin cargo · Por kilo · Por docena · Por litro · Por unidad · las demás unidades · Sin precio)
 
 (al tocar «Filtrar», en «Comercios»)
 [ Cerrar los filtros ]
@@ -494,7 +489,7 @@ Rubro
 No pudimos traer la vidriera. Tu lista sigue guardada en este teléfono. · [ Probar de nuevo ]
 
 (si el teléfono no da la ubicación)
-No pudimos saber dónde estás. Mientras tanto, va primero lo que está abierto.
+No pudimos saber dónde estás. Mientras tanto, va primero tu lugar.
 ```
 
 ### Un producto
@@ -719,7 +714,7 @@ Dice el comercio: esta semana hay facturas de membrillo.
 [ Facturas surtidas · $ 3.200 · la docena ] → Un producto
 El precio lo pone el comercio.
 [ Historial de esta ficha · Qué cambió y cuándo ] → Historial de una ficha
-[ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio
+[ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio (solo cuando nadie lo reclamó todavía)
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Cómo funciona el mercado ] → Cómo funciona el mercado
 [ Avisar que algo está mal publicado ] → Avisar que algo está mal
@@ -732,7 +727,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 Se abre WhatsApp en tu teléfono.
 
 (al tocar «Compartir»)
-✓ Enlace copiado, con foto y precio.
+✓ Enlace copiado, con el nombre, el rubro y el precio.
 
 (al abrir «¿Y a otro lugar?»)
 Centro | $ 800
@@ -824,7 +819,7 @@ Ordenar por
 [ Más cerca ]
 [ Más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 7 ofertas en Capital
 [ Instalación de enchufes · Electricista de ejemplo · Centro · A convenir ] → Un oficio
 [ Arreglo de cámaras · Taller de bicicletas de ejemplo · Centro · $ 3.000 cada una ] → Un oficio
@@ -856,7 +851,7 @@ Primero lo que te queda más cerca. Nadie paga para aparecer primero.
 Primero lo último que se publicó. Nadie paga para aparecer primero.
 
 (al tocar «Precio»)
-Del precio más bajo al más alto. Fijate de qué es cada precio: por kilo, por docena o por unidad. Al final, lo que no tiene precio. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Primero lo sin cargo; al final, lo que no tiene precio. Nadie paga para aparecer primero.
 ```
 
 ### Un oficio
@@ -1388,7 +1383,7 @@ Vimos quién es y su CUIT. Publica en el momento, pone promociones y recibe enca
 ✓ Cobra por acá
 Además, la cuenta está a nombre de quien vende. Te muestra cómo pagarle.
 Cómo se ordenan las listas
-Lo elegís vos: más cerca, más nuevo o precio. Si no elegís, va primero lo de tu lugar y después lo que sigue alrededor. En cada uno, primero lo que está abierto.
+Lo elegís vos: más cerca, más nuevo o precio. Si no elegís, va primero lo de tu lugar y después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar.
 Nadie paga para aparecer primero. Las ventas, los sellos y las respuestas no cambian el orden.
 Las promociones
 Las pone cada comercio, con fecha de fin. El precio tachado es uno que la oferta tuvo de verdad.
