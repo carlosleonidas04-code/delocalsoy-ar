@@ -20,6 +20,8 @@ El pase para usar la plataforma dura 15 minutos y no se renovaba. Quien tardaba 
 4. Se cierra al salir en ese teléfono, al cerrar en todos los dispositivos, al activar o quitar el segundo paso y al borrar la cuenta. Quien pierde el rol de moderar o administrar tiene que volver a entrar.
 5. El secreto no cambia en cada renovación. Cambiarlo dejaría afuera a quien tiene dos pestañas abiertas o pierde la señal justo en ese momento.
 6. La página renueva y repite el pedido sin que la persona lo note. Lo que estaba escribiendo no se pierde.
+7. Si al entrar no se puede abrir la sesión larga, la persona entra igual por 15 minutos y se saca la cookie que hubiera: sería la de otra cuenta.
+8. Un pedido que llega desde otro sitio no renueva ni cierra nada (`Sec-Fetch-Site: cross-site`).
 
 ## Qué no resuelve
 

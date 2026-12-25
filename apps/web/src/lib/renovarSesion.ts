@@ -11,7 +11,14 @@ type Pedir = typeof fetch;
 type Renovado = { pase: string } | { respuesta: Response };
 
 const RUTA = '/api/auth/renovar';
-const guardado = (): string | null => window.localStorage.getItem(CLAVE_TOKEN_SESION);
+/** Todo pedido pasa por acá: si el navegador no deja leer lo guardado, es como no tener sesión. */
+function guardado(): string | null {
+  try {
+    return window.localStorage.getItem(CLAVE_TOKEN_SESION);
+  } catch {
+    return null;
+  }
+}
 
 let pedirDirecto: Pedir | null = null;
 let enCurso: Promise<Renovado> | null = null;
@@ -41,8 +48,12 @@ function renovar(pedir: Pedir): Promise<Renovado> {
  * la cookie: con la señal se sabe que hay sesión y se pide el pase de nuevo.
  */
 export async function recuperarSesion(): Promise<void> {
-  if (pedirDirecto === null || guardado() !== null || !document.cookie.includes(SENAL_DE_SESION + '=1')) return;
-  await renovar(pedirDirecto).catch(() => undefined);
+  try {
+    if (pedirDirecto === null || guardado() !== null || !document.cookie.includes(SENAL_DE_SESION + '=1')) return;
+    await renovar(pedirDirecto);
+  } catch {
+    // Sin red, o sin permiso para guardar: se sigue sin sesión.
+  }
 }
 
 export function instalarRenovacion(): void {
@@ -64,7 +75,8 @@ export function instalarRenovacion(): void {
     const nuevo: Renovado = ahora !== pase ? { pase: ahora } : await renovar(pedir);
     if ('respuesta' in nuevo) {
       // Que no se haya podido renovar no quiere decir que la sesión se cerró.
-      return nuevo.respuesta.status === 401 ? res : nuevo.respuesta;
+      // La respuesta es una sola para todos los que esperaban: cada uno lee su copia.
+      return nuevo.respuesta.status === 401 ? res : nuevo.respuesta.clone();
     }
     const headers = new Headers(init?.headers);
     headers.set('Authorization', 'Bearer ' + nuevo.pase);

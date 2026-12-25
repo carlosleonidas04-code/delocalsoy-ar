@@ -91,6 +91,32 @@ describe('renovar la sesión', () => {
     expect(localStorage.getItem(CLAVE_TOKEN_SESION)).toBe('viejo');
   });
 
+  it('si renovar falla con varios pedidos a la vez, cada uno puede leer la respuesta', async () => {
+    await montar((ruta) => (ruta === '/api/auth/renovar' ? json(503, { error: 'no se pudo' }) : vencido()));
+    const todos = await Promise.all(['a', 'b', 'c'].map((r) => window.fetch('/api/' + r, con('viejo'))));
+    expect(await Promise.all(todos.map((r) => r.json()))).toEqual(Array(3).fill({ error: 'no se pudo' }));
+  });
+
+  it('con lo guardado bloqueado por el navegador, los pedidos públicos salen igual', async () => {
+    const bloqueado = () => {
+      throw new DOMException('bloqueado', 'SecurityError');
+    };
+    vi.stubGlobal('window', { ...window, get localStorage() { return bloqueado(); } });
+    const w = globalThis.window;
+    llamadas = [];
+    w.fetch = vi.fn(async (ruta) => {
+      llamadas.push(String(ruta));
+      return json(200, { success: true });
+    }) as typeof fetch;
+    vi.resetModules();
+    document.cookie = 'dls_hay_sesion=1; path=/';
+    const m = await import('./renovarSesion');
+    m.instalarRenovacion();
+    await expect(m.recuperarSesion()).resolves.toBeUndefined();
+    expect((await w.fetch('/api/comercios')).status).toBe(200);
+    expect(llamadas).toContain('/api/comercios');
+  });
+
   it('no toca otros 401, otras claves ni otros sitios', async () => {
     await montar(() => json(401, { success: false }));
     await window.fetch('/api/x', con('viejo'));
