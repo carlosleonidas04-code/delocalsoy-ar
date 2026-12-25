@@ -77,6 +77,7 @@ const SEED_FILES = [
   'seed-subnodos-capital-lote4-labels.sql',
   'seed-subnodos-barrios-distrito.sql',
   'seed-subnodos-puntos-geosanjuan.sql',
+  'seed-subnodos-centros.sql',
   'seed-vocabulario-base.sql',
 ];
 

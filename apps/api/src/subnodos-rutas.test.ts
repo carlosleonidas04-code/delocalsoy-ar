@@ -67,7 +67,7 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
     }
   });
 
-  it('los 6 distritos ratificados son hijos directos del nodo, sin punto inventado', async () => {
+  it('los 6 distritos ratificados son hijos directos del nodo, con el punto oficial de BAHRA salvo Angualasto', async () => {
     const res = await fetch(base + '/api/nodos/iglesia/subnodos?type=district');
     expect(res.status).toBe(200);
     const body: any = await res.json();
@@ -87,9 +87,12 @@ describe.skipIf(!dbUp)('Subnodos territoriales VIG-001 (#171, épica #167)', () 
       expect(d.parent_key).toBeNull();
       expect(d.zone).toBe('valle');
       expect(d.assignment_status).toBe('dh_directive');
-      expect(d.lat).toBeNull(); // sin punto publicado, sin inventar (R15)
-      expect(d.lng).toBeNull();
+      // seed-subnodos-centros.sql; Angualasto no lleva punto por el Pucará (ADR-036, Ley 25.743)
+      const resguardado = d.key === 'sj_iglesia_angualasto';
+      expect(d.lat === null, d.key).toBe(resguardado);
+      expect(d.external_source, d.key).toBe(resguardado ? null : 'bahra');
     }
+    expect(body.data.find((d: any) => d.key === 'sj_iglesia_rodeo')).toMatchObject({ lat: -30.210159, lng: -69.131594 });
   });
 
   it('Pismanta: localidad INDEC del distrito las-flores (external_id Georef 70049050)', async () => {
