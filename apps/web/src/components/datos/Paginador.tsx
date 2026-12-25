@@ -5,16 +5,19 @@ export interface PropsPaginador {
   pagina: number;
   porPagina: number;
   total: number;
+  /** Hay un filtro puesto: el total es de lo filtrado, y se dice. */
+  filtrado?: boolean;
   onPasar: (pagina: number) => void;
 }
 
-export function Paginador({ titulo, pagina, porPagina, total, onPasar }: PropsPaginador) {
+export function Paginador({ titulo, pagina, porPagina, total, filtrado = false, onPasar }: PropsPaginador) {
   const paginas = Math.ceil(total / porPagina);
   const desde = (pagina - 1) * porPagina + 1;
   return (
     <>
       <p className="datos-nota">
         Mostrando {desde} a {Math.min(total, desde + porPagina - 1)} de {total}
+        {filtrado && ' con estos filtros'}
       </p>
       {paginas > 1 && (
         <div className="datos-paginas">

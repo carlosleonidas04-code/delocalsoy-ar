@@ -65,7 +65,7 @@ La ves la primera vez. Después está en «Ayuda».
 Parte 2 de 3
 Qué no es
 - No es una alerta oficial. En una emergencia, llamá al 911 o al 100.
-- No es la municipalidad. Le lleva los pedidos y muestra si contesta.
+- No es la municipalidad. Muestra los problemas, no los arregla.
 - No vende, no cobra y no pone puntajes a nadie.
 Tus datos
 Podés mirar todo sin cuenta. Si te hacés una, elegís un alias y tu nombre no se publica.
@@ -309,7 +309,7 @@ Llamá al 911 o al 100 de bomberos. La plataforma no es un servicio de emergenci
 Contar un problema
 [ ¿Qué pasa después de que reporto? ]
 [ ¿Se ve quién reportó? ]
-[ ¿Por qué no lo publicaron? ]
+[ ¿Por qué lo sacaron? ]
 Mi cuenta
 [ No puedo entrar ]
 [ ¿Cómo borro mi cuenta? ]
@@ -330,12 +330,12 @@ Preguntale a la plataforma. Contesta con las fuentes a la vista y dice cuando no
 [ Avisar que algo está mal publicado ] → Avisar que algo está mal
 
 (al abrir «¿Qué pasa después de que reporto?»)
-Lo revisa una persona. Si corresponde, se arma el pedido al organismo. Ves cada paso en «Mis reportes».
+Se ve enseguida, con el lugar y lo que escribiste. Por eso no pongas nombres ni teléfonos. Después lo revisa una persona, y ves cada paso en «Mis reportes».
 
 (al abrir «¿Se ve quién reportó?»)
 No. Se ve el problema y el lugar, sin tu nombre ni tu alias.
 
-(al abrir «¿Por qué no lo publicaron?»)
+(al abrir «¿Por qué lo sacaron?»)
 El motivo está en el reporte. Si no estás de acuerdo, podés pedir que lo mire otra persona.
 [ Pedir otra revisión ] → Pedir otra revisión
 

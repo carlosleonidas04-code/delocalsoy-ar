@@ -144,23 +144,12 @@ export default function PantallaMapa({
     return cabecera === undefined ? puntos : [cabecera, ...puntos];
   }, [puntoLugar, ubicado, departamento, cabeceras.datos, items]);
 
-  const comparables = useMemo(
-    () =>
-      datos.territoriosItems
-        .flatMap((t) => {
-          const suNombre = nombreDepartamento(t.key);
-          return suNombre === null ? [] : [{ clave: t.key, nombre: suNombre }];
-        })
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-AR', { numeric: true })),
-    [datos.territoriosItems],
-  );
-  const hayComparacion = comparables.length >= 2;
   const [comparando, setComparando] = useState(abrirComparacion);
   useEffect(() => {
-    if (!abrirComparacion || !hayComparacion) return;
+    if (!abrirComparacion) return;
     setComparando(true);
     llevarA('comparacion-federada');
-  }, [abrirComparacion, hayComparacion]);
+  }, [abrirComparacion]);
 
   const verEnMapa = useCallback((id: string) => {
     setElegidas([id]);
@@ -243,18 +232,22 @@ export default function PantallaMapa({
 
       {departamento !== null && nombre !== null && <ItinerarioNodoPanel nodoKey={departamento} nombre={nombre} />}
 
-      {hayComparacion && (
-        <DosLugares
-          lugares={comparables}
-          deEntrada={departamento}
-          abierta={comparando}
-          onAbrir={setComparando}
-          onFicha={(clave) => {
-            onElegirNodo(clave);
-            foco.setInspectedNodeKey(clave);
-          }}
-        />
-      )}
+      <DosLugares
+        lugares={DEPARTAMENTOS}
+        deEntrada={departamento}
+        abierta={comparando}
+        onAbrir={setComparando}
+        onFicha={(clave) => {
+          // Los que todavía no tienen ficha armada abren su lugar en el Mapa.
+          if (!datos.territoriosItems.some((t) => t.key === clave)) {
+            window.location.hash = hashDeLugar(clave);
+            llevarA('cartografia-entrada');
+            return;
+          }
+          onElegirNodo(clave);
+          foco.setInspectedNodeKey(clave);
+        }}
+      />
 
       {/* El atlas pasa al expediente del lugar en la Ola 3; mientras tanto, queda acá. */}
       <details className="mapa-audita" onToggle={(e) => e.target === e.currentTarget && setAuditando(e.currentTarget.open)}>

@@ -133,9 +133,7 @@ button.lista-lugares__fila { cursor: pointer; }
 .dos-lugares > summary h2 { display: inline; }
 .dos-lugares__que { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .dos-lugares__par { display: grid; gap: 24px; margin-top: 1.5rem; }
-@media (min-width: 760px) {
-  .dos-lugares__par { grid-template-columns: 1fr 1fr; }
-}
+/* Uno debajo del otro en todo ancho: enfrentados se leen como una carrera (WP-2.19). */
 .dos-lugares__lugar { min-width: 0; }
 .dos-lugares__lugar label { display: block; margin-bottom: 6px; font-weight: 600; }
 .dos-lugares__lugar select {

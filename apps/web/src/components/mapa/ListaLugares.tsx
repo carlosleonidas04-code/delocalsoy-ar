@@ -3,9 +3,11 @@
  * se ve en el mapa, en texto. De a 20 y en orden alfabético, sin ranking.
  */
 import { useEffect, useRef, useState } from 'react';
+import { llevarA } from '../../lib/llevarA';
 
 export const POR_PAGINA = 20;
-const SIN_LUGARES = 'Todavía no hay lugares cargados para esto.';
+const SIN_LUGARES =
+  'Todavía no hay lugares cargados para esto. Que no figure ninguno no quiere decir que no existan.';
 
 export interface FilaLugar {
   id: string;
@@ -82,6 +84,7 @@ export function ListaLugares({ filas, de, nota = null, vacia = SIN_LUGARES, onVe
           </ul>
           <p>
             Mostrando {desde + 1} a {desde + aLaVista.length} de {filas.length}
+            {paginas > 1 && ` · Página ${pagina} de ${paginas}`}
           </p>
           <p className="sr-only" role="status">
             {paginas > 1 ? `Página ${pagina} de ${paginas}` : ''}
@@ -96,8 +99,13 @@ export function ListaLugares({ filas, de, nota = null, vacia = SIN_LUGARES, onVe
               </button>
             </div>
           )}
+          <p className="mapa-nota">En orden alfabético.</p>
         </>
       )}
+      {/* La lista queda debajo del mapa: esto vuelve arriba sin recorrerla entera. */}
+      <button type="button" className="mapa-boton" onClick={() => llevarA('cartografia-entrada')}>
+        Volver al mapa
+      </button>
     </section>
   );
 }

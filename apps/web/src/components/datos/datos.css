@@ -68,3 +68,5 @@
 .datos-sello > summary::-webkit-details-marker { display: none; }
 .datos-sello > summary > * { display: block; }
 .datos-sello > summary strong { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.datos-huella > summary { min-height: var(--touch-target-min); display: inline-flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.datos-huella > summary::-webkit-details-marker { display: none; }

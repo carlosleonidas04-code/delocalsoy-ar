@@ -1,5 +1,6 @@
 /**
- * DELocalSoy.AR — «Dos lugares, la misma lectura» (WP-2.5, ficha §8.4): lo
+ * DELocalSoy.AR — «Dos lugares, la misma lectura» (WP-2.5; textos de
+ * docs/pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md, WP-2.19): lo
  * mismo en dos departamentos, sin puntaje, sin proporción y sin orden entre
  * ellos (ADR-036). Llega plegada; con «Comparar» llega abierta.
  */
@@ -15,6 +16,8 @@ export interface Comparable {
   nombre: string;
 }
 const DE_A = 10;
+/** Sin lugar elegido se abre con dos que ya tienen datos cargados, como en el dibujo. */
+const DE_ENTRADA = ['capital', 'caucete'] as const;
 
 function UnLugar({
   rotulo,
@@ -22,6 +25,7 @@ function UnLugar({
   elegido,
   dominio,
   abierta,
+  repetido = false,
   onElegir,
   onFicha,
 }: {
@@ -30,10 +34,12 @@ function UnLugar({
   elegido: string;
   dominio: { key: DomainKey; label: string };
   abierta: boolean;
+  /** Es el mismo lugar de arriba: se avisa y no se repite la lista. */
+  repetido?: boolean;
   onElegir: (clave: string) => void;
   onFicha: (clave: string) => void;
 }) {
-  const { estado, datos, falla, reintentar } = useLectura(leerParaComparar, abierta ? elegido : null);
+  const { estado, datos, falla, reintentar } = useLectura(leerParaComparar, abierta && !repetido ? elegido : null);
   const que = `${elegido}/${dominio.key}`;
   const [pedidos, setPedidos] = useState({ que, cuantos: DE_A });
   const cuantos = pedidos.que === que ? pedidos.cuantos : DE_A;
@@ -49,21 +55,27 @@ function UnLugar({
           <option key={l.clave} value={l.clave}>{l.nombre}</option>
         ))}
       </select>
-      <button type="button" className="mapa-boton" onClick={() => onFicha(elegido)}>
-        Ficha
-      </button>
-      {estado === 'cargando' && <Esperando onReintentar={reintentar} />}
-      {estado === 'falla' && (
+      <p role="status">{repetido ? 'Elegiste el mismo lugar dos veces. Cambiá uno de los dos.' : ''}</p>
+      {!repetido && (
+        <button type="button" className="mapa-boton" onClick={() => onFicha(elegido)}>
+          Ficha
+        </button>
+      )}
+      {!repetido && estado === 'cargando' && <Esperando onReintentar={reintentar} />}
+      {!repetido && estado === 'falla' && (
         <FallaEnPalabras
           causa={falla.causa}
           detalle={{ camino: falla.camino, codigo: falla.codigo }}
           onReintentar={reintentar}
         />
       )}
-      {estado === 'listo' && capas.length === 0 && (
-        <p>Este lugar todavía no tiene {dominio.label} cargado.</p>
+      {!repetido && estado === 'listo' && capas.length === 0 && (
+        <>
+          <p>Este lugar todavía no tiene {dominio.label} cargado.</p>
+          <p className="mapa-nota">No quiere decir que no haya: nadie lo cargó.</p>
+        </>
       )}
-      {estado === 'listo' && capas.length > 0 && (
+      {!repetido && estado === 'listo' && capas.length > 0 && (
         <>
           <p>
             <strong>
@@ -126,8 +138,8 @@ export function DosLugares({ lugares, deEntrada, abierta, onAbrir, onFicha }: Pr
   const [dominio, setDominio] = useState(DOMAINS.find((d) => d.key === 'problems')!);
   const [anuncio, setAnuncio] = useState('');
   const [par, setPar] = useState<[string, string]>(() => {
-    const primero = lugares.find((l) => l.clave === deEntrada) ?? lugares[0];
-    return [primero.clave, lugares.find((l) => l !== primero)!.clave];
+    const primero = lugares.some((l) => l.clave === deEntrada) ? deEntrada! : DE_ENTRADA[0];
+    return [primero, DE_ENTRADA.find((clave) => clave !== primero)!];
   });
   const comun = { dominio, abierta, onFicha };
 
@@ -169,14 +181,15 @@ export function DosLugares({ lugares, deEntrada, abierta, onAbrir, onFicha }: Pr
         <UnLugar
           {...comun}
           rotulo="Primer lugar"
-          lugares={lugares.filter((l) => l.clave !== par[1])}
+          lugares={lugares}
           elegido={par[0]}
           onElegir={(clave) => setPar([clave, par[1]])}
         />
         <UnLugar
           {...comun}
           rotulo="Segundo lugar"
-          lugares={lugares.filter((l) => l.clave !== par[0])}
+          lugares={lugares}
+          repetido={par[0] === par[1]}
           elegido={par[1]}
           onElegir={(clave) => setPar([par[0], clave])}
         />
