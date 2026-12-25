@@ -82,7 +82,7 @@ export function MiComercioPanel() {
   }, [cargar]);
 
   return (
-    <section className="vitrina-comercios" aria-labelledby="mi-comercio-titulo">
+    <section className="card vitrina-comercios" aria-labelledby="mi-comercio-titulo">
       <div
         style={{
           display: 'flex',

@@ -135,7 +135,7 @@ La ruta de hoy, `POST /:id/titular`, se retira en la parte C, cuando ninguna pan
 - Un cambio se muestra cuando se cumplen las dos cosas: está `comprobada` y pasó `visible_desde`. Se calcula al leer; no hace falta una tarea programada.
 - Durante un cambio no se muestra ninguna de las dos. La de antes conserva su valor hasta que la nueva se ve, por si se frena.
 - Frenar cierra todas las sesiones (`session_epoch`) y pide cambiar la contraseña.
-- **El aviso.** La ficha dice «avisamos al teléfono que ya tenías». La plataforma no manda mensajes de texto. El aviso va adentro de la plataforma y al correo de la cuenta. El correo depende de la ola 8: hasta que exista, el 5.7 deja el aviso escrito y la pantalla no dice que mandó un correo.
+- **El aviso.** La ficha dice «avisamos al teléfono que ya tenías». La plataforma no manda mensajes de texto. El aviso va adentro de la plataforma y al correo de la cuenta. El correo depende de la ola 8: hasta que exista, el 5.7 deja el aviso con `avisar()` (`ESPECIFICACION_5_19_AVISOS.md` §5) y la pantalla no dice que mandó un correo.
 
 ### Pasar el comercio (D-MA-32)
 
@@ -144,7 +144,9 @@ La ruta de hoy, `POST /:id/titular`, se retira en la parte C, cuando ninguna pan
 - Al comprobarse, en una sola transacción: el titular anterior pasa a `terminado`, su cuenta de cobro se vacía y el nuevo queda `comprobado`.
 - Cerrar del todo necesita pedidos, ventas y stock. Va con el 5.11.
 
-## 5. Una sola pregunta para los demás paquetes
+## 5. Dos preguntas para los demás paquetes
+
+Son dos y no una: un lugar que todavía no abrió no impide cargar la oferta, solo comprar (D-MA-34). El 5.13 les suma los frenos.
 
 `apps/api/src/lib/titular.ts`:
 
@@ -152,12 +154,17 @@ La ruta de hoy, `POST /:id/titular`, se retira en la parte C, cuando ninguna pan
 /** La única forma de preguntar por el titular. Reemplaza las cinco comparaciones de hoy. */
 export function esTitular(usuarioId: string, activoId: string): Promise<boolean>;
 
-export type FaltaParaVender =
+export type FaltaParaPublicar =
   | 'titular' | 'datos_legales' | 'segundo_paso' | 'cambio_de_titular' | 'comercio_no_visible'
-  | 'lugar_sin_abrir' | 'rubro_en_espera';
+  | 'rubro_en_espera';
 
-/** Vacío: puede vender. La usan el 5.8 (publicar) y el 5.11 (recibir pedidos). */
-export function faltaParaVender(activoId: string): Promise<FaltaParaVender[]>;
+/** Vacío: puede publicar. La usa el 5.8. */
+export function faltaParaPublicar(activoId: string): Promise<FaltaParaPublicar[]>;
+
+/** Vacío: puede recibir un pedido de esta cuenta. La usa el 5.11, adentro de la transacción. */
+export function faltaParaRecibirPedidos(
+  tx: Tx, activoId: string, usuarioId: string,
+): Promise<(FaltaParaPublicar | 'lugar_sin_abrir')[]>;
 
 /** null: se cobra en efectivo. Solo para un pedido aceptado (5.11). */
 export function cuentaVisible(activoId: string): Promise<{ tipo: 'alias' | 'cbu'; valor: string; a_nombre_de: string; enlace_pago: string | null } | null>;
@@ -165,7 +172,7 @@ export function cuentaVisible(activoId: string): Promise<{ tipo: 'alias' | 'cbu'
 
 La respuesta sale de la base en cada pedido. No va en el pase de entrada.
 
-Un lugar sin abrir o un rubro en espera (D-MA-34 y D-MA-37) no impide reclamar, comprobarse ni cargar la cuenta. La lista de rubros y la de lugares abiertos están en un solo archivo, cerradas por defecto. La parte A también suma los comercios de los 19 departamentos: se quita `NODOS_VALIDOS` de `comercios.ts`. Con eso queda hecho el paquete 5.1.
+Un lugar sin abrir o un rubro en espera (D-MA-34 y D-MA-37) no impide reclamar, comprobarse ni cargar la cuenta. El rubro en espera sí impide publicar. La lista de rubros y la de lugares abiertos están en un solo archivo, cerradas por defecto. La parte A también suma los comercios de los 19 departamentos: se quita `NODOS_VALIDOS` de `comercios.ts`. Con eso queda hecho el paquete 5.1.
 
 **Un reclamo ajeno no apaga un comercio que ya vende.** La ficha dice que con dos reclamos sin resolver el comercio no recibe pedidos. Leído al pie de la letra, cualquiera podría frenar a un competidor con un reclamo falso. Por eso esa regla vale solo entre personas todavía sin comprobar. Si ya hay un titular comprobado, el reclamo entra a la lista de moderación y el comercio sigue vendiendo hasta que se decide.
 
@@ -221,7 +228,7 @@ Variable nueva: `TITULARES_KEY`, de 32 caracteres o más. Sin ella no se reclama
 2. Un reclamo sin los cuatro datos, con un CUIT mal escrito o sin segundo paso no se comprueba, y la respuesta dice qué falta.
 3. Dos personas reclaman el mismo comercio: entran los dos reclamos, se comprueba uno y a ninguna se le dice quién es la otra.
 4. Dos decisiones a la vez dejan un solo titular y un solo sello.
-5. Un reclamo ajeno sobre un comercio comprobado no le cambia `faltaParaVender`.
+5. Un reclamo ajeno sobre un comercio comprobado no le cambia `faltaParaPublicar` ni `faltaParaRecibirPedidos`.
 6. Se busca el CUIT, el domicilio, el correo, el alias y el expediente de prueba en `events_raw`, en el historial, en los listados, en los datos abiertos, en el RAG y en los registros del servidor: no aparecen.
 7. Una cuenta cambiada no se ve a las 23:59 horas y sí a las 24, con el reloj del servidor. Frenarla deja la de antes.
 8. Al pasar el comercio, el titular anterior no puede leer mensajes, ofertas propias ni la cuenta, aunque tenga la sesión abierta.
@@ -240,7 +247,12 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 
 | Orden | Paquete | Por qué en ese lugar | Qué falta saber antes |
 |---|---|---|---|
-| 1 | 5.7, partes A y B | Todo lo demás pregunta si el comercio puede vender | Nada |
-| 2 | 5.13, frenos | El freno de un comercio y el de todo el mercado se suman a `faltaParaVender`. Conviene tenerlos antes de que alguien publique al instante | Nada |
-| 3 | 5.9, fotos | Agrega el QR de la cuenta. No depende de nadie, puede ir en paralelo | Dónde se guardan: servidor, 11-ene |
-| 4 | 5.12, lo legal en pantalla | Usa «quién vende» y escribe los textos | Revisión del abogado, 15-feb |
+| 1 | 5.7, partes A y B, con la parte A del 5.19 (`ESPECIFICACION_5_19_AVISOS.md`) | Todo lo demás pregunta si el comercio puede vender, y los dos paquetes tienen que avisar | Nada |
+| 2 | 5.13, frenos | Los frenos se suman a las dos preguntas del §5. Conviene tenerlos antes de que alguien publique al instante. Está en `ESPECIFICACION_5_13_FRENOS.md` | Nada |
+| 3 | 5.9, fotos | Agrega el QR de la cuenta. No depende de nadie, puede ir en paralelo. Está en `ESPECIFICACION_5_9_FOTOS.md` | Nada para programarla, con una carpeta local. El depósito se contrata cuando la DH retome los gastos |
+| 4 | 5.12, lo legal en pantalla, partes A a C | Usa «quién vende» y deja listos los textos con versión. Las partes D y E van con el 5.11. Está en `ESPECIFICACION_5_12_LO_LEGAL_EN_PANTALLA.md` | Nada para programar. Los textos finales esperan al abogado, 15-feb, y sin ellos no se abre la compra |
+| 5 | 5.8, publicar y promociones | Necesita el titular y el control. No espera las fotos ni al abogado. Está en `ESPECIFICACION_5_8_PUBLICAR_Y_PROMOCIONES.md` | Nada |
+| 6 | 5.10, portada y buscador | Muestra lo que el 5.8 publica. Está en `ESPECIFICACION_5_10_PORTADA_Y_BUSCADOR.md` | Nada |
+| 7 | 5.11, encargos y pago directo | Se encarga lo que el 5.10 muestra. «Revisá tu pedido» es del 5.12: su pantalla espera al abogado. Está en `ESPECIFICACION_5_11_ENCARGOS_Y_PAGO_DIRECTO.md` | Nada para la parte A |
+| 8 | 5.17, horarios y entrega | Suma la dirección, la franja y el código a los encargos del 5.11. Su parte A, los horarios, sirve sola. Está en `ESPECIFICACION_5_17_COMERCIO_ABIERTO.md` | Nada. La parte F espera probar la fuente de alertas |
+| 9 | 5.2 a 5.5, el comercio dentro de cada lugar | Muestra lo que ya se publica en cada lugar y junto a un reporte. Está en `ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` | Su parte A puede ir ya. «Qué circula» espera el expediente de la ola 3 |

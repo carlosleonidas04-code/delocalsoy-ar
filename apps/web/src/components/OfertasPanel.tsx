@@ -2,8 +2,7 @@
  * DELocalSoy.AR — «Ofertas» (slice 4 del rediseño del territorio): lectura
  * pública del catálogo del Mercado de Proximidad (GET /api/productos, MK-3b).
  *
- * Se monta dentro de la vitrina de comercios (ComerciosPanel) para no tocar
- * App.tsx (regla M0). Solo lectura: v1 sin pagos ni compra, sin datos de
+ * Se abre desde su fila de Más (WP-2.15). Solo lectura: v1 sin pagos ni compra, sin datos de
  * contacto. Orden alfabético fijo, sin ranking. Todos los textos viven en
  * lib/ofertasVitrina.ts (OP-R1, con su test).
  *
@@ -58,7 +57,7 @@ export function OfertasPanel() {
   const busquedaCorta = filtros.busqueda.trim() !== '' && !O.busquedaValida(filtros.busqueda);
 
   return (
-    <section className="ofertas" aria-labelledby="ofertas-titulo">
+    <section className="card ofertas" aria-labelledby="ofertas-titulo">
       <h3 id="ofertas-titulo">{O.TITULO_OFERTAS}</h3>
       <p className="ofertas__texto">{O.INTRO_OFERTAS}</p>
       <p className="ofertas__texto">{O.NOTA_ORDEN_OFERTAS}</p>

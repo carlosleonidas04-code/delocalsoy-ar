@@ -195,7 +195,7 @@ describe.skipIf(!dbUp)('Subnodos del Nodo Caucete — NC-R6 activación territor
     const castro: any = body.data.find((s: any) => s.key === 'sj_caucete_b_barrio_justo_p_castro_iv');
     expect(castro.type).toBe('barrio'); // veredicto D3: hiperlocalidad recursiva
     expect(castro.parent_key).toBe('sj_caucete_ciudad');
-    expect(castro.lat).toBeNull(); // ADR-036: barrios sin punto
+    expect(castro).toMatchObject({ external_source: 'bahra', lat: -31.627937, lng: -68.30207 });
     const sellosT1: any[] = await prisma.events_raw.findMany({
       where: { type: 'subnodo.creado', hash: { startsWith: 'seed-subnodo-sj_caucete_' } },
     });

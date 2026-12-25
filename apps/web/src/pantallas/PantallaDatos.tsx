@@ -3,16 +3,17 @@
  * se publicaron y cómo se controlan. Pública, sin cuenta. Lo técnico va en
  * «Detalle para quien audita».
  */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { FiltroDeLugar, useFiltroDeLugar } from '../components/datos/FiltroDeLugar';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { DetalleParaAuditar } from '../components/datos/DetalleParaAuditar';
 import { SeccionDeADiez } from '../components/datos/SeccionDeADiez';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { useLectura } from '../hooks/useLectura';
 import {
-  TODOS_LOS_LUGARES,
   TOPE_CARGAS,
   enlaceDe,
+  fechasDeCarga,
   leerCargas,
   leerControles,
   leerFuentes,
@@ -20,8 +21,8 @@ import {
   type Carga,
   type Fuente,
 } from '../lib/datosAbiertos';
-import { DEPARTAMENTOS, nombreDepartamento } from '../lib/departamentos';
-import { fechaDelDato, fechaLarga } from '../lib/fechas';
+import { nombreDepartamento } from '../lib/departamentos';
+import { fechaLarga } from '../lib/fechas';
 import { cautelaEnPalabras, licenciaEnPalabras, nombreDeFuente } from '../lib/fuentesEnPalabras';
 import '../components/datos/datos.css';
 
@@ -55,11 +56,7 @@ function UnaFuente({ fuente }: { fuente: Fuente }) {
 }
 
 function UnaCarga({ carga, fuente }: { carga: Carga; fuente: string }) {
-  const corte = fechaDelDato(carga.fecha_corte);
-  const acceso = fechaDelDato(carga.fecha_acceso);
-  const deCuando =
-    corte === null ? 'Fecha de los datos: sin dato' : (/^\d+$/.test(corte) ? 'Datos de ' : 'Datos al ') + corte;
-  const consultado = acceso === null ? 'Fecha de consulta: sin dato' : 'Consultado el ' + acceso;
+  const { deCuando, consultado } = fechasDeCarga(carga);
   return (
     <>
       <strong>{fuente}</strong>
@@ -79,9 +76,7 @@ export interface PropsPantallaDatos {
 }
 
 export default function PantallaDatos({ departamento }: PropsPantallaDatos) {
-  const deArriba = departamento ?? TODOS_LOS_LUGARES;
-  const [filtro, setFiltro] = useState({ deArriba, lugar: deArriba });
-  const lugar = filtro.deArriba === deArriba ? filtro.lugar : deArriba;
+  const [lugar, elegirLugar] = useFiltroDeLugar(departamento);
 
   const fuentes = useLectura(leerElCatalogo, 'fuentes');
   const cargas = useLectura(leerElLugar, lugar);
@@ -95,15 +90,7 @@ export default function PantallaDatos({ departamento }: PropsPantallaDatos) {
     <div className="card pantalla-datos">
       <TituloDePantalla>Datos abiertos</TituloDePantalla>
       <p>Acá ves de dónde salen los datos de la plataforma, con qué licencia y de qué fecha.</p>
-      <label htmlFor="datos-lugar">Lugar</label>
-      <select id="datos-lugar" value={lugar} onChange={(e) => setFiltro({ deArriba, lugar: e.target.value })}>
-        <option value={TODOS_LOS_LUGARES}>Todos los lugares</option>
-        {DEPARTAMENTOS.map((d) => (
-          <option key={d.clave} value={d.clave}>
-            {d.nombre}
-          </option>
-        ))}
-      </select>
+      <FiltroDeLugar id="datos-lugar" lugar={lugar} alElegir={elegirLugar} />
       <p className="datos-nota">El lugar solo cambia las cargas publicadas.</p>
 
       <SeccionDeADiez

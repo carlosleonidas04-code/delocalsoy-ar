@@ -62,6 +62,8 @@ export interface ValorSesion {
   faltaCodigo: boolean;
   iniciar(email: string, password: string, segundoPaso?: SegundoPasoIngreso): Promise<void>;
   registrar(email: string, password: string, displayName?: string): Promise<void>;
+  /** El ingreso ya salió bien: la sesión queda abierta aunque después falle `refrescar`. */
+  abrir(usuario: UsuarioSesion): void;
   cerrar(): void;
   refrescar(): Promise<void>;
 }
@@ -138,6 +140,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [sesion]
   );
 
+  const abrir = useCallback((usuario: UsuarioSesion) => setEstado({ tipo: 'sesion', usuario }), []);
+
   const cerrar = useCallback(() => {
     sesion.cerrarSesion();
     setEstado({ tipo: 'sin_sesion' });
@@ -146,8 +150,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   }, [sesion]);
 
   const valor = useMemo<ValorSesion>(
-    () => ({ modo: sesion.modo, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, cerrar, refrescar }),
-    [sesion, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, cerrar, refrescar]
+    () => ({ modo: sesion.modo, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, abrir, cerrar, refrescar }),
+    [sesion, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, abrir, cerrar, refrescar]
   );
 
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>;

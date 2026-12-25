@@ -71,6 +71,13 @@ export const ComercioAtributosSchema = z.object({
 }).strict();
 export type ComercioAtributos = z.infer<typeof ComercioAtributosSchema>;
 
+/** Lo que edita el titular comprobado. Sin «sí, tengo local a la calle» el punto exacto no se publica. */
+export const ComercioEdicionSchema = z
+  .object({ atributos: ComercioAtributosSchema.optional(), local_a_la_calle: z.boolean().optional() })
+  .refine((e) => e.atributos !== undefined || e.local_a_la_calle !== undefined, {
+    message: 'falta qué editar: atributos o local_a_la_calle',
+  });
+
 // ─── Titularidad (reclamo verificado - sin PII en claro) ───
 
 // sin_reclamo -> reclamada -> verificada (+ desistida, + rechazada M-A:
@@ -153,6 +160,8 @@ export const ComercioFichaPublicaSchema = z.object({
   titularidad: ComercioTitularidadSchema,
   atributos: ComercioAtributosSchema,
   subnodo_key: z.string().nullable(),
+  /** Lo dijo el titular comprobado. Con false, lat y lng van en null. */
+  local_a_la_calle: z.boolean(),
   // fuente epistemica del sello visible (4 estados honestos - UI F-3)
   estado_epistemico: z.enum(['verified', 'community_validated', 'pending', 'synthetic_demo']),
 });

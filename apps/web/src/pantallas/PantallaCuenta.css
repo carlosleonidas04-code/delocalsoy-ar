@@ -1,0 +1,9 @@
+/* WP-2.9: Mi cuenta. Se descarga con ella; usa datos.css de base. */
+.pantalla-datos .cuenta-historial { margin: 0 0 8px; padding: 0 0 0 12px; border-left: 2px solid var(--color-border-strong); list-style: none; }
+.pantalla-datos .cuenta-historial li { border: 0; padding: 4px 0; }
+.pantalla-datos .cuenta-ultimo { color: var(--color-text-secondary); }
+.pantalla-datos [role='status']:empty { margin: 0; }
+.cuenta-pregunta p:focus { outline: none; }
+.pantalla-datos .crear-cuenta-vecino__modos { flex-wrap: wrap; }
+.cuenta-salir { margin-top: 20px; }
+#cuenta-reportes, #apariencia-panel-titulo { scroll-margin-top: 6rem; } /* la barra de arriba queda fija */

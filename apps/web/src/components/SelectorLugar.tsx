@@ -74,12 +74,13 @@ interface PropsNiveles {
   elegido: LugarElegido | null;
   /** «Cargando los lugares…» o la falla: va donde faltan los lugares. */
   aviso: ReactNode;
+  soloZona?: boolean;
   onNivel: (nivel: Nivel) => void;
   onElegir: (elegido: LugarElegido) => void;
 }
 
 /** Los niveles ya elegidos arriba, y abajo la lista del que toca. */
-export function NivelesLugar({ nivel, arbol, elegido, aviso, onNivel, onElegir }: PropsNiveles) {
+export function NivelesLugar({ nivel, arbol, elegido, aviso, soloZona = false, onNivel, onElegir }: PropsNiveles) {
   const { departamento, zona } = nivel;
   const nombreDep = nombreDepartamento(departamento);
   const es = (lugar: Lugar | null) => mismoLugar(elegido, { departamento: departamento!, lugar });
@@ -121,7 +122,7 @@ export function NivelesLugar({ nivel, arbol, elegido, aviso, onNivel, onElegir }
 
       {departamento !== null && zona === null && (
         <>
-          <Fila nombre={`Todo ${nombreDep}`} elegido={es(null)} onClick={elegir(null)} />
+          {!soloZona && <Fila nombre={`Todo ${nombreDep}`} elegido={es(null)} onClick={elegir(null)} />}
           {aviso}
           {contenido?.zonas.map((z) => {
             const entra = arbol!.lugaresDeZona(z).length > 0;
@@ -178,14 +179,16 @@ export function ResultadosLugar({
   pedido,
   arbol,
   elegido,
+  soloZona = false,
   onElegir,
 }: {
   pedido: string;
   arbol: ArbolLugares;
   elegido: LugarElegido | null;
+  soloZona?: boolean;
   onElegir: (elegido: LugarElegido) => void;
 }) {
-  const { resultados, hayMas } = arbol.buscar(pedido);
+  const { resultados, hayMas } = arbol.buscar(pedido, soloZona);
   return (
     <>
       {resultados.map((r) => (
@@ -208,12 +211,14 @@ export function ResultadosLugar({
 
 export interface PropsSelectorLugar {
   elegido: LugarElegido | null;
+  /** Para decir dónde vive alguien: un departamento entero no alcanza (ficha §9). */
+  soloZona?: boolean;
   onElegir: (elegido: LugarElegido) => void;
   /** Cierra la hoja; quien la abrió devuelve el foco a su botón. */
   onCerrar: () => void;
 }
 
-export function SelectorLugar({ elegido, onElegir, onCerrar }: PropsSelectorLugar) {
+export function SelectorLugar({ elegido, soloZona = false, onElegir, onCerrar }: PropsSelectorLugar) {
   const { estado, catalogo: arbol, reintentar } = useArbolLugares(true);
   const [nivel, setNivel] = useState<Nivel>(() => nivelInicial(elegido));
   const [pedido, setPedido] = useState('');
@@ -277,7 +282,7 @@ export function SelectorLugar({ elegido, onElegir, onCerrar }: PropsSelectorLuga
           </button>
         </div>
         <label className="selector-lugar__buscador">
-          <span>Buscá tu barrio, paraje o departamento</span>
+          <span>{soloZona ? 'Buscá tu barrio, paraje o localidad' : 'Buscá tu barrio, paraje o departamento'}</span>
           <input
             ref={buscador}
             type="search"
@@ -291,11 +296,11 @@ export function SelectorLugar({ elegido, onElegir, onCerrar }: PropsSelectorLuga
         </label>
         <div ref={lista} className="selector-lugar__lista">
           {!buscando && (
-            <NivelesLugar nivel={nivel} arbol={arbol} elegido={elegido} aviso={aviso} onNivel={irANivel} onElegir={elegir} />
+            <NivelesLugar nivel={nivel} arbol={arbol} elegido={elegido} aviso={aviso} soloZona={soloZona} onNivel={irANivel} onElegir={elegir} />
           )}
           {buscando && arbol === null && aviso}
           {buscando && arbol !== null && (
-            <ResultadosLugar pedido={pedido} arbol={arbol} elegido={elegido} onElegir={elegir} />
+            <ResultadosLugar pedido={pedido} arbol={arbol} elegido={elegido} soloZona={soloZona} onElegir={elegir} />
           )}
         </div>
       </div>

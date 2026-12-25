@@ -3,44 +3,56 @@ import { resolverRuta } from '../rutas';
 import * as M from './masIndice';
 
 const JERGA = /\b(a[1-4]|api|http|jwt|token|endpoint|artefactos?|dashboard|widget|toggle|backend)\b|A1–A4/i;
+const todas = M.PLANOS_MAS.flatMap((p) => p.filas);
+const titulos = (planos: readonly M.PlanoMas[]) => planos.map((p) => [p.titulo, ...p.filas.map((f) => f.titulo)]);
 
-describe('índice de Más', () => {
-  it('cada entrada tiene destino único y textos', () => {
-    const ids = M.ENTRADAS_MAS.map((e) => ('hash' in e ? e.hash : e.destinoId));
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const e of M.ENTRADAS_MAS) {
-      if ('hash' in e) expect(resolverRuta(e.hash)?.ruta.destino, e.hash).toBeTruthy();
-      else expect(e.destinoId).toMatch(/^[a-z0-9-]+$/);
-      expect(e.titulo.length).toBeGreaterThan(2);
-      expect(e.descripcion.length).toBeGreaterThan(5);
-    }
-  });
-  it('las que abren otra pantalla van al final; las diez de antes quedan donde estaban', () => {
-    const aparte = M.ENTRADAS_MAS.map((e) => 'hash' in e);
-    expect(aparte).toEqual([...aparte].sort((a, b) => Number(a) - Number(b)));
-    expect(M.ENTRADAS_MAS.slice(0, 10).map((e) => e.titulo)).toEqual([
-      'Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio',
-      'Cuidados', 'Mi cuenta', 'Herramientas por rol', 'Relevamiento', 'Apariencia',
+describe('Más, ordenado por planos (WP-2.15)', () => {
+  it('los planos, sus preguntas y sus filas, en el orden de la ficha', () => {
+    expect(M.PLANOS_MAS.map((p) => p.pregunta)).toEqual(['¿Qué hay?', '¿Qué pasa?', '¿Qué se hace?', '¿Qué circula?', null]);
+    expect(titulos(M.PLANOS_MAS)).toEqual([
+      ['Territorio', 'Recorrido por los nodos', 'Información de Caucete', 'Datos abiertos', 'Libro de sellos'],
+      ['Señal', 'Relevamiento', 'Mis reportes'],
+      ['Decisión', 'Gestión', 'Herramientas por rol'],
+      ['Economía', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados'],
+      ['Mi cuenta', 'Mi cuenta', 'Apariencia'],
     ]);
   });
-  it('Gestión no está en la lista que ven todos (WP-2.12)', () => {
-    expect(M.ENTRADAS_MAS).not.toContain(M.ENTRADA_GESTION);
-    expect(JSON.stringify(M.ENTRADAS_MAS)).not.toContain('gestion"');
-    expect(M.ENTRADA_GESTION).toMatchObject({ hash: '#/gestion', titulo: 'Gestión' });
+
+  it('nada se pierde de lo que estaba en Más, y todo está a un toque', () => {
+    const antes = ['Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados',
+      'Herramientas por rol', 'Relevamiento', 'Mi cuenta', 'Apariencia'];
+    const nuevas = ['Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes'];
+    expect(todas.map((f) => f.titulo).sort()).toEqual([...antes, ...nuevas].sort());
   });
-  it('los títulos no se repiten (sin ranking ni duplicados)', () => {
-    const t = M.ENTRADAS_MAS.map((e) => e.titulo);
-    expect(new Set(t).size).toBe(t.length);
+
+  it('cada fila lleva a un solo lugar, y las que navegan tienen su ruta', () => {
+    const destinos = todas.map((f) => ('hash' in f ? f.hash : f.seccion));
+    expect(new Set(destinos).size).toBe(destinos.length);
+    for (const f of todas) if ('hash' in f) expect(resolverRuta(f.hash)?.ruta.destino, f.hash).toBeTruthy();
   });
-  it('lenguaje de vecino: sin siglas ni jerga', () => {
-    for (const e of M.ENTRADAS_MAS) {
-      expect(e.titulo).not.toMatch(JERGA);
-      expect(e.descripcion).not.toMatch(JERGA);
+
+  it('Gestión es para quien modera; Ofertas, solo con datos reales; un plano sin filas no se muestra', () => {
+    const ve = (puedeModerar: boolean, datosReales: boolean) =>
+      M.planosVisibles({ puedeModerar, datosReales }).flatMap((p) => p.filas.map((f) => f.titulo));
+    expect(ve(true, true)).toHaveLength(14);
+    expect(ve(false, true)).not.toContain('Gestión');
+    expect(ve(true, false)).not.toContain('Ofertas');
+    for (const plano of M.planosVisibles({ puedeModerar: false, datosReales: false })) {
+      expect(plano.filas.length).toBeGreaterThan(0);
     }
-    for (const t of [
-      M.TITULO_INDICE_MAS, M.NOTA_INDICE_MAS, M.MENSAJE_SECCION_NO_DISPONIBLE,
-      M.TITULO_HERRAMIENTAS_POR_ROL, M.ETIQUETA_HERRAMIENTAS_POR_ROL,
-    ]) {
+  });
+
+  it('la dirección abre su sección; una que no pide ninguna, ninguna', () => {
+    expect(M.seccionPedida('ABC_9', null)).toBe('comercios');
+    expect(M.seccionPedida(null, 'mercado-proximidad')).toBe('comercios');
+    expect(M.seccionPedida(null, 'productos-comercio')).toBe('mi-comercio');
+    expect(M.seccionPedida(null, null)).toBeNull();
+    expect(M.seccionPedida(null, 'otra')).toBeNull();
+  });
+
+  it('lenguaje de vecino: sin siglas ni jerga', () => {
+    const textos = [...todas, ...M.PLANOS_MAS].map((x) => x.titulo);
+    for (const t of [...textos, M.TITULO_HERRAMIENTAS_POR_ROL, M.ETIQUETA_HERRAMIENTAS_POR_ROL]) {
       expect(t).not.toMatch(JERGA);
     }
   });

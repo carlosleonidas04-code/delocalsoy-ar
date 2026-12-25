@@ -31,6 +31,10 @@ export type RutaId =
   | 'datos'
   | 'sellos'
   | 'gestion'
+  | 'cargas'
+  | 'cuenta'
+  | 'bloqueCuenta'
+  | 'seccionMas'
   | 'lab'
   | 'demo';
 
@@ -70,6 +74,10 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
   { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
+  { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
+  { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
+  { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|apariencia)$/, destino: 'cuenta', parametros: ['bloque'] },
+  { id: 'seccionMas', patron: /^#(mercado-proximidad|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
   { id: 'lab', patron: /^#lab$/, destino: 'lab' },
   { id: 'demo', patron: /^#demo$/, destino: null },
 ] as const;

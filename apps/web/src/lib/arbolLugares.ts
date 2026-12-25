@@ -45,6 +45,7 @@ const esZona = (l: Lugar) => l.tipo === 'distrito' || l.tipo === 'localidad';
 const plegar = (texto: string): string => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const porSlug = new Map<string, Lugar>();
+const porClave = new Map<string, Lugar>();
 const contenidos = new Map<string, { zonas: Lugar[]; sueltos: Lugar[] }>();
 const deZona = new Map<string, Lugar[]>();
 const todos: Lugar[] = [];
@@ -72,9 +73,11 @@ for (const [departamento, texto] of Object.entries(LUGARES)) {
     if (repetido) {
       // La dirección de un barrio repetido sigue andando: abre el que quedó.
       porSlug.set(`${departamento}/${lugar.slug}`, porCola.get(padre)!.lugar);
+      porClave.set(lugar.clave, porCola.get(padre)!.lugar);
       continue;
     }
     porSlug.set(`${departamento}/${lugar.slug}`, lugar);
+    porClave.set(lugar.clave, lugar);
     todos.push(lugar);
     if (esZona(lugar)) {
       contenido.zonas.push(lugar);
@@ -99,6 +102,9 @@ export const LUGARES_A_LA_VISTA: readonly Lugar[] = todos;
 export function buscarPorSlug(departamento: string, slug: string): Lugar | null {
   return porSlug.get(`${departamento}/${slug}`) ?? null;
 }
+
+/** El lugar que guarda una cuenta (su zona o su tránsito). */
+export const buscarPorClave = (clave: string): Lugar | null => porClave.get(clave) ?? null;
 
 export function contenidoDe(departamento: string): ContenidoDepartamento {
   return contenidos.get(departamento) ?? { zonas: [], sueltos: [] };
@@ -141,11 +147,11 @@ export function tituloSueltos(sueltos: readonly Lugar[], departamento: string): 
   return `${que} de ${departamento}`;
 }
 
-/** Primero los departamentos; después los lugares, de la A a la Z. */
-export function buscar(pedido: string): { resultados: Resultado[]; hayMas: boolean } {
+/** Primero los departamentos, si se pueden elegir enteros; después los lugares, de la A a la Z. */
+export function buscar(pedido: string, soloLugares = false): { resultados: Resultado[]; hayMas: boolean } {
   const q = plegar(pedido).trim();
   if (q === '') return { resultados: [], hayMas: false };
-  const resultados: Resultado[] = DEPARTAMENTOS.filter((d) => plegar(d.nombre).includes(q)).map((d) => ({
+  const resultados: Resultado[] = (soloLugares ? [] : DEPARTAMENTOS).filter((d) => plegar(d.nombre).includes(q)).map((d) => ({
     elegido: { departamento: d.clave, lugar: null },
     nombre: d.nombre,
     detalle: 'Departamento',

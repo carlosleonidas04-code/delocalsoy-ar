@@ -3,7 +3,6 @@ import { Package, RotateCcw, Search } from 'lucide-react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
 import { ReclamarTitularidad } from './ReclamarTitularidad';
-import { MiComercioPanel } from './MiComercioPanel';
 import { puedeEnviarRelay } from '../lib/comercioRelay';
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
@@ -43,7 +42,6 @@ import {
 } from '../lib/marketplaceCatalog';
 import { useCatalogoLugares } from '../lib/catalogoLugares';
 import { FallaLugares } from './FallaLugares';
-import { OfertasPanel } from './OfertasPanel';
 
 const SIN_LUGARES = [] as const;
 
@@ -618,10 +616,6 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
           )}
         </>
       )}
-
-      {/* Ofertas leen el catálogo real: no se mezclan con la demostración sintética (R15). */}
-      {dataSource.mode !== 'synthetic' && <OfertasPanel />}
-      {dataSource.mode !== 'synthetic' && <MiComercioPanel />}
     </section>
   );
 }

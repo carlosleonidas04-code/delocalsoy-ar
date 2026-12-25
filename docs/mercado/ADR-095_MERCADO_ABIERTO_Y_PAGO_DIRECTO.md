@@ -179,7 +179,7 @@ D-MA-23 a 26 rigen para todas las cuentas de la plataforma, no solo para el merc
 
 ### Precisiones de cada una
 
-- **D-MA-20.** El pedido pasa solo a «Atrasado» y muestra las tres opciones. La plata la devuelve el comercio por el mismo medio, y quien compró confirma que le llegó. Si en 5 días hábiles no está, cuenta como problema sin resolver. El comercio puede proponer otra franja antes de que venza; vale solo si quien compró la acepta.
+- **D-MA-20.** El pedido pasa solo a «Atrasado» y muestra las tres opciones. La plata la devuelve el comercio por el mismo medio, y quien compró confirma que le llegó. Si en 5 días hábiles no está, cuenta como problema sin resolver. Con tres devoluciones sin hacer pasados los 7 días, el comercio deja de recibir pedidos hasta que devuelva (decisión de la DH, 24-dic-2026). El comercio puede proponer otra franja antes de que venza; vale solo si quien compró la acepta.
 - **D-MA-20, reclamos.** El lugar de cumplimiento es donde se recibió la compra, y ahí se reclama ([Código Civil y Comercial, artículo 1109](https://www.conceptosjuridicos.com/?p=201205)). Los términos no pueden mandar el reclamo a otra ciudad.
 - **D-MA-21.** El código aparece recién cuando el pedido sale, sirve una vez y para un solo pedido, y se bloquea a los 5 intentos. Se ve sin conexión y se puede leer en voz alta o pasar a quien reciba. Nadie de la plataforma lo pide nunca por teléfono, y la pantalla lo dice. Las fotos de un problema las ven solo las dos partes y quien media.
 - **D-MA-22.** El comercio que reparte comida declara cómo la lleva y que quien reparte tiene el carnet de manipulación. Se muestra como «declarado». Quien reparte no entra a la casa. Quien compró ve solo su nombre de pila.
@@ -271,6 +271,41 @@ Decisión de la DH del 24-dic-2026: «Sí, las cuatro», con un cambio pedido en
 
 - **D-MA-34, el número.** La DH fijó los 5 comercios. Con 5 no se podían sostener los 5 rubros ni las 8 cuentas comprobadas que pedía la sección 7: bajan en la misma proporción, a 2 rubros y 3 cuentas. Esos dos números son una propuesta que se ratifica con esta sección.
 - **D-MA-34.** Antes de que el lugar abra, el comercio ya puede aparecer, comprobarse y cargar su cuenta. Lo que espera es la compra.
-- **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Eso no se preguntó y sigue pendiente de la DH.
+- **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Lo decidió la DH el 25-dic-2026: «Solo dónde se hace», una declaración por oferta y siempre como dicha por el comercio. El detalle por partes queda para después de abrir (`ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` §3).
 - **D-MA-36.** Quien visita mira y no se lleva nada: ni fotos ni copias del documento o de la constancia. No necesita ver los datos en la plataforma.
 - **D-MA-37.** Los rubros que esperan pueden aparecer en la guía de comercios, sin publicar ofertas ni recibir pedidos. La comida elaborada cumple además lo que pida cada municipio.
+
+## 15. Ajuste: enterarse a tiempo y contestar a la vista
+
+Decisiones de la DH del 24-dic-2026. Avisos en el teléfono desde la apertura: «Sí, también para quien compra». Preguntas al comercio: «Sí, pregunta y respuesta a la vista». Los detalles de abajo son una propuesta que se ratifica con esta sección.
+
+| # | Regla nueva | Qué dice |
+|---|---|---|
+| D-MA-38 | Avisos en el teléfono, solo del mercado | Quien vende y quien compra pueden recibir avisos en el teléfono, si los prenden. Nunca muestran un dato: ni nombre, ni dirección, ni monto, ni producto, ni código |
+| D-MA-39 | Preguntas y respuestas a la vista | El comercio contesta y las dos cosas quedan en la oferta. No se muestra quién preguntó, tampoco al comercio. Reemplaza al mensaje que hoy va en un solo sentido |
+
+### Precisiones
+
+- **D-MA-38, cuándo se pide.** Nunca al entrar. Al comercio, cuando empieza a recibir pedidos; a quien compra, después de confirmar el suyo. Viene apagado, vale para ese teléfono y se apaga en «Qué avisos veo». Cerrar todas las sesiones los corta.
+- **D-MA-38, cuáles.** A quien vende: pedido nuevo, dice que pagó, un problema, un arrepentimiento, un cambio de la cuenta para cobrar y una pregunta. A quien compra: aceptado o no puede, salió, está en la puerta y cuando le toca elegir algo. Ninguno es publicidad.
+- **D-MA-38, adentro sigue todo.** El aviso adentro de la plataforma está siempre, con permiso o sin él. Los plazos del pedido no dependen de que el aviso haya llegado al teléfono.
+- **D-MA-38, qué ve un tercero.** El aviso pasa por el servicio de Apple, Google o Mozilla. El texto va cifrado y ese servicio no lo puede leer, pero ve cuándo y a qué teléfono ([RFC 8291](https://datatracker.ietf.org/doc/html/rfc8291), sección 7). Se dice en «Privacidad» y entra en la lista de proveedores de la D-MA-24.
+- **D-MA-38, iPhone.** Hace falta iOS 16.4 o más y agregar antes la plataforma a la pantalla de inicio ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)). La pantalla muestra los pasos.
+- **D-MA-38, lo que cambia.** La regla «no manda avisos al teléfono» de `../pantallas/FICHAS_PANTALLAS_LO_BASICO.md` sigue para todo lo que no es el mercado.
+- **D-MA-39, cuándo se ve.** La pregunta aparece recién cuando el comercio la contesta. Así no quedan preguntas colgadas ni insultos a la vista. El comercio puede elegir «No la contesto» y quien preguntó se entera.
+- **D-MA-39, quién.** Preguntar pide una cuenta. Contesta solo el titular comprobado. El vínculo con la cuenta se borra a los 90 días; hasta entonces quien preguntó la puede retirar.
+- **D-MA-39, el control.** Pregunta y respuesta pasan por el mismo control que una oferta: sin teléfonos, correos, documentos, enlaces ni cuentas para cobrar (paquete 5.13).
+- **D-MA-39, lo que no es.** No es una reseña: si es sobre un pedido propio, lleva a ese pedido. No tiene votos ni cambia el orden de ninguna lista. Lo que el comercio contesta lo obliga como lo que publica (ley 24.240, artículo 8), y se le dice antes de contestar.
+
+### Alcance
+
+Se suman dos paquetes, los dos para abrir:
+
+| Paquete | Listo cuando |
+|---|---|
+| 5.19 · Avisos: adentro y en el teléfono | Un pedido nuevo le avisa al comercio con la pantalla apagada, y el aviso no muestra ningún dato |
+| 5.20 · Preguntas a la vista | Una pregunta contestada se lee en la oferta sin decir quién la hizo |
+
+La parte de adentro del 5.19 se programa con el 5.7: ese paquete y el 5.13 ya necesitan dejar avisos. El 5.14 queda para el pago integrado, los envíos y los turnos. Con esto, la sección 6 suma el 5.19 y el 5.20 a lo que hace falta para abrir.
+
+Para el abogado: si los avisos por un servicio de afuera del país piden algo más que decirlo.

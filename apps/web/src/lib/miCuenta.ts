@@ -5,9 +5,6 @@
  * Superficie contrastada contra main @ 512c3686 (apps/api):
  *   GET  /api/nodos/:key/subnodos   (público)   -> {success, data, count} — filas del vocabulario
  *   PUT  /api/me/residencia         (Bearer)    -> 200 {data:{residencia_subnodo_key, residencia_declarada_en}}
- *   GET  /api/pedidos?nodo=          (público)   -> 200 {data:{esperados_documento, presentados, respondidos,
- *                                                    respondidos_en_plazo, respondidos_tardio, sin_respuesta,
- *                                                    en_espera, fecha_corte, cobertura, fuente, pedidos}}
  *
  * AR1 como código (decisión DH 2026-11-06): vecino = ATRIBUTO de residencia
  * sobre la cuenta ciudadana, NO un rol — perfilDeCuenta() lo DERIVA en el
@@ -78,7 +75,7 @@ export const ETIQUETAS_NODO_CUENTA = Object.fromEntries(
   ]),
 ) as Record<NodoCuenta, string>;
 
-export type CodigoErrorMiCuenta = 'datos' | 'credenciales' | 'rol' | 'no_disponible';
+export type CodigoErrorMiCuenta = 'datos' | 'credenciales' | 'rol' | 'demasiados_intentos' | 'sin_conexion' | 'no_disponible';
 
 export class ErrorMiCuenta extends Error {
   codigo: CodigoErrorMiCuenta;
@@ -116,20 +113,6 @@ export interface SubnodoPublico {
 export interface ResidenciaDeclarada {
   residencia_subnodo_key: string;
   residencia_declarada_en: string;
-}
-
-/** Tablero público de pedidos DPV (GET /api/pedidos?nodo= → data). */
-export interface TableroPedidos {
-  esperados_documento: number;
-  presentados: number;
-  respondidos: number;
-  respondidos_en_plazo: number;
-  respondidos_tardio: number;
-  sin_respuesta: number;
-  en_espera: number;
-  fecha_corte: string;
-  cobertura: string;
-  fuente: string;
 }
 
 /** Sello en la huella del titular (GET /api/me/export → data.sellos[]). */
@@ -178,26 +161,8 @@ export function perfilDeCuenta(usuario: UsuarioSesion): PerfilCuenta {
   return usuario.residencia_subnodo_key != null ? 'vecino' : 'ciudadano';
 }
 
-export const PERFILES_CUENTA: Array<{ perfil: PerfilCuenta; etiqueta: string; detalle: string }> = [
-  {
-    perfil: 'vecino',
-    etiqueta: 'Vecino',
-    detalle:
-      'cuenta ciudadana con residencia declarada en un lugar real de la plataforma — la residencia la declarás vos y no la verificamos, y jamás guardamos tu domicilio (Ley 25.326)',
-  },
-  {
-    perfil: 'ciudadano',
-    etiqueta: 'Ciudadano',
-    detalle:
-      'cuenta del alta pública de la plataforma — sin residencia declarada aún; declararla activa el tablero vecino de pedidos del nodo',
-  },
-  {
-    perfil: 'visitante',
-    etiqueta: 'Visitante',
-    detalle:
-      'cuenta ligera de tránsito: alias público + lugar de tránsito declarado + consentimiento granular — solo lectura por ahora',
-  },
-];
+/** Al ingresar se pregunta una sola vez, y nunca a una cuenta de visitante: no puede declararlo. */
+export const faltaDecirDondeVive = (usuario: UsuarioSesion): boolean => perfilDeCuenta(usuario) === 'ciudadano';
 
 /* ------------------------------------------------------------------ */
 /* Cliente (transporte y token inyectados — patrón sesion.ts)          */
@@ -206,7 +171,6 @@ export const PERFILES_CUENTA: Array<{ perfil: PerfilCuenta; etiqueta: string; de
 export interface ClienteMiCuenta {
   subnodos(nodoKey: NodoCuenta): Promise<SubnodoPublico[]>;
   declararResidencia(subnodoKey: string): Promise<ResidenciaDeclarada>;
-  tableroPedidos(nodoKey: NodoCuenta): Promise<TableroPedidos>;
   /** Tablero 5: derecho de acceso (Ley 25.326) — datos propios, jamás terceros. */
   exportarDatos(): Promise<ExportMiCuenta>;
   /** Tablero 5b: derecho de revocación (Ley 25.326) — solo la sesión vigente puede revocar. */
@@ -234,7 +198,7 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
     try {
       return await opts.transporte(ruta, init);
     } catch {
-      throw new ErrorMiCuenta('no_disponible', 'no se pudo contactar la plataforma');
+      throw new ErrorMiCuenta('sin_conexion', 'no se pudo contactar la plataforma');
     }
   };
 
@@ -291,16 +255,7 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
       throw new ErrorMiCuenta('datos', textoError(res.status, cuerpo));
     }
     if (res.status === 429) {
-      throw new ErrorMiCuenta('no_disponible', 'demasiados intentos; espera un momento');
-    }
-    throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
-  };
-
-  const tableroPedidos = async (nodoKey: NodoCuenta): Promise<TableroPedidos> => {
-    const res = await llamar('/api/pedidos?nodo=' + nodoKey);
-    const cuerpo = await leer(res);
-    if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
-      return cuerpo.data as TableroPedidos;
+      throw new ErrorMiCuenta('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
   };
@@ -350,7 +305,7 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
       throw new ErrorMiCuenta('credenciales', 'sesión inválida o vencida — iniciá sesión de nuevo');
     }
     if (res.status === 429) {
-      throw new ErrorMiCuenta('no_disponible', 'demasiados intentos; espera un momento');
+      throw new ErrorMiCuenta('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
   };
@@ -381,10 +336,10 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
       );
     }
     if (res.status === 429) {
-      throw new ErrorMiCuenta('no_disponible', 'demasiados intentos; espera un momento');
+      throw new ErrorMiCuenta('demasiados_intentos', 'demasiados intentos; espera un momento');
     }
     throw new ErrorMiCuenta('no_disponible', textoError(res.status, cuerpo));
   };
 
-  return { subnodos, declararResidencia, tableroPedidos, exportarDatos, revocarSesiones };
+  return { subnodos, declararResidencia, exportarDatos, revocarSesiones };
 }

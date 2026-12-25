@@ -699,6 +699,7 @@ model comercio_ficha {
   atributos    Json     @map("atributos") // ComercioAtributosSchema (delivery, pagos, accesibilidad, venta_directa)
   habilitacion Json     @map("habilitacion") // ComercioHabilitacionSchema (estados epistémicos)
   titularidad  Json     @map("titularidad") // ComercioTitularidadSchema (reclamo/verificación — sin PII)
+  local_a_la_calle_por String? @map("local_a_la_calle_por") // seudónimo del titular que lo dijo; sin esto el punto no se publica (lib/punto-publico.ts)
   created_at   DateTime @default(now()) @map("created_at")
   updated_at   DateTime @updatedAt @map("updated_at")
 

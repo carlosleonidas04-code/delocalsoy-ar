@@ -16,6 +16,8 @@ export interface PropsSeccionDeLectura<D> {
   titulo: string;
   nivel?: 2 | 3;
   lectura: Leida<D>;
+  /** Qué hace «Ingresar» si la sesión se venció. */
+  alVencerse?: () => void;
   /** Qué se dice mientras se lee. */
   espera?: string;
   /** Qué se dice si no hay nada, y cómo se sabe. */
@@ -33,6 +35,7 @@ export function SeccionDeLectura<D>({
   titulo,
   nivel = 2,
   lectura: { estado, datos, falla, reintentar },
+  alVencerse,
   espera = 'Cargando los datos…',
   vacio,
   estaVacia,
@@ -59,6 +62,7 @@ export function SeccionDeLectura<D>({
           detalle={{ camino: falla.camino, codigo: falla.codigo }}
           tomaElFoco={false}
           onReintentar={volverAPedir}
+          onIngresar={alVencerse}
         />
       )}
       {estado === 'listo' && (estaVacia(datos) ? <p>{vacio}</p> : lleno(datos, encabezado))}

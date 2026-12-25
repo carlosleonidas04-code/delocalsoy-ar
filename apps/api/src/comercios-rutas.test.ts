@@ -235,6 +235,12 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     expect(porNodo).toContain(idCaucete);
     expect(porNodo).not.toContain(idComida);
     // bbox: recorte espacial sobre el índice GiST
+    // (el punto cuenta solo si el titular comprobado dijo que tiene local a la calle)
+    expect(await idsPublicos('?bbox=-68.60,-31.60,-68.45,-31.45')).not.toContain(idComida);
+    await prisma.comercio_ficha.update({
+      where: { activo_id: idComida },
+      data: { titularidad: { estado: 'verificada', reclamado_por_hash: 'titular' }, local_a_la_calle_por: 'titular' },
+    });
     const enBbox = await idsPublicos('?bbox=-68.60,-31.60,-68.45,-31.45');
     expect(enBbox).toContain(idComida); // punto en el centro de San Juan
     expect(enBbox).not.toContain(idCaucete); // sin lat/lng => sin geometría (R15)

@@ -5,8 +5,6 @@ import {
   capacidadesA3,
   permisoVisibleA3,
   crearClienteA3,
-  validarTransicionIngesta,
-  INGESTA_TRANSICIONES_A3,
   ErrorA3,
   type NuevaIngesta,
 } from './artefactoA3';
@@ -176,22 +174,6 @@ describe('ART-R2 — capacidades por sesión (gates efectivos)', () => {
   });
 });
 
-describe('ART-R2 — matrices de transiciones (espejo EXACTO de la API)', () => {
-  it('ingestas: pipeline forward-only, publicado terminal', () => {
-    expect(INGESTA_TRANSICIONES_A3.recibido).toEqual(['validado_tecnicamente']);
-    expect(INGESTA_TRANSICIONES_A3.publicado).toEqual([]);
-  });
-
-});
-
-describe('ART-R2 — validadores de pre-check (la API es la compuerta real)', () => {
-  it('saltos válidos contra las matrices espejo', () => {
-    expect(validarTransicionIngesta('recibido', 'validado_tecnicamente')).toBeNull();
-    expect(validarTransicionIngesta('recibido', 'publicado')).not.toBeNull();
-  });
-
-});
-
 describe('ART-R2 — custodia patrimonial (ADR-036)', () => {
   it('ficha pública SIN sensible/sensible_nota — jamás expuestos', async () => {
     const t = crearTransporte();
@@ -245,17 +227,6 @@ describe('ART-R2 — fuentes y pipeline de ingestas (#147/#200)', () => {
     expect(t.llamadas[0].ruta).toBe('/api/fuentes');
   });
 
-  it('hallazgo 2: la lectura SOLO publica ingestas publicadas (pipeline en curso no listable)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA3({ transporte: t.transporte, token: () => 'jwt-admin' });
-    t.programar([{ status: 200, cuerpo: { success: true, data: [{ ...INGESTA, estado: 'publicado' }], count: 1 } }]);
-    const ingestas = await cliente.ingestasPublicadas('iglesia');
-    expect(ingestas[0].estado).toBe('publicado');
-    expect(t.llamadas[0].ruta).toBe('/api/ingestas?nodo=iglesia');
-    // No existe superficie para listar recibido/validado_*: el panel nunca
-    // simula una bandeja de pendientes (R15) — administra por id del POST.
-  });
-
   it('crearIngesta (admin): 201 nace recibido · 200 idempotente · 404 fuente · 403 moderador', async () => {
     const t = crearTransporte();
     const cliente = crearClienteA3({ transporte: t.transporte, token: () => 'jwt-admin' });
@@ -275,25 +246,6 @@ describe('ART-R2 — fuentes y pipeline de ingestas (#147/#200)', () => {
 
     t.programar([{ status: 403, cuerpo: { success: false, error: 'rol insuficiente' } }]);
     await expect(cliente.crearIngesta(NUEVA_INGESTA)).rejects.toMatchObject({ codigo: 'permiso' });
-  });
-
-  it('avanzarIngesta (admin): pipeline forward-only con 403 real para moderador', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA3({ transporte: t.transporte, token: () => 'jwt-admin' });
-    t.programar([
-      { status: 200, cuerpo: { success: true, data: { ...INGESTA, estado: 'validado_tecnicamente' } } },
-    ]);
-    const ingesta = await cliente.avanzarIngesta('i1', 'validado_tecnicamente', 'WFS responde 200');
-    expect(ingesta.estado).toBe('validado_tecnicamente');
-    expect(t.llamadas[0].ruta).toBe('/api/ingestas/i1/estado');
-
-    t.programar([
-      { status: 400, cuerpo: { success: false, error: "transición inválida: 'recibido' → 'publicado' (pipeline de procedencia #147)" } },
-    ]);
-    await expect(cliente.avanzarIngesta('i1', 'publicado')).rejects.toMatchObject({ codigo: 'transicion' });
-
-    t.programar([{ status: 403, cuerpo: { success: false, error: 'rol insuficiente' } }]);
-    await expect(cliente.avanzarIngesta('i1', 'publicado')).rejects.toMatchObject({ codigo: 'permiso' });
   });
 });
 

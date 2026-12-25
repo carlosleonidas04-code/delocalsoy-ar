@@ -1,4 +1,5 @@
 /** DELocalSoy.AR — Lo que lee la pantalla «Datos abiertos» (WP-2.10, ficha §10). */
+import { fechaDelDato } from './fechas';
 import { leerCuerpo, leerLista, type Transporte } from './lectura';
 import { nombreDeFuente } from './fuentesEnPalabras';
 
@@ -29,6 +30,17 @@ export interface Carga {
   escala_precision: string;
   external_id: string | null;
   transformaciones: string | null;
+}
+
+/** «Datos al 30 de noviembre de 2026» y «Consultado el 2 de diciembre de 2026». */
+export function fechasDeCarga({ fecha_corte, fecha_acceso }: Carga): { deCuando: string; consultado: string } {
+  const corte = fechaDelDato(fecha_corte);
+  const acceso = fechaDelDato(fecha_acceso);
+  return {
+    deCuando:
+      corte === null ? 'Fecha de los datos: sin dato' : (/^\d+$/.test(corte) ? 'Datos de ' : 'Datos al ') + corte,
+    consultado: acceso === null ? 'Fecha de consulta: sin dato' : 'Consultado el ' + acceso,
+  };
 }
 
 export interface Control {

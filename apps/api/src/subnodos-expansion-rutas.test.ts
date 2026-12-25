@@ -143,14 +143,30 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
   it('WP-1.6: 1.141 barrios con el punto y la ficha de GEOSanJuan; fuera del Gran San Juan la zona queda sin clasificar (D-LR-4)', async () => {
     const barrios = await prisma.subnodos.findMany({ where: { type: 'barrio' } });
     const conPunto = barrios.filter((b: any) => b.lat !== null);
-    expect(conPunto.length).toBe(1141);
-    for (const b of conPunto) {
+    expect(conPunto.length).toBe(1142); // y uno con punto de BAHRA: Justo P. Castro IV
+    for (const b of conPunto.filter((x: any) => x.external_source !== 'bahra')) {
       expect(b.external_source, b.key).toBe('geosanjuan');
       expect(b.external_id, b.key).toBeTruthy();
       expect(b.boundary_status, b.key).toBe('provisional');
     }
     const afuera = ['calingasta', 'caucete', 'iglesia', 'jachal', 'valle_fertil'];
     for (const b of barrios.filter((x: any) => afuera.includes(x.nodo_key))) expect(b.zone, b.key).not.toBe('gran_san_juan');
+  });
+
+  it('los centros que faltaban: 7 de BAHRA y 7 promedios declarados; los otros 25 siguen en NULL', async () => {
+    const promedios = await prisma.subnodos.findMany({ where: { external_source: 'promedio_barrios' } });
+    expect(promedios).toHaveLength(7);
+    for (const d of promedios) {
+      const barrios = await prisma.subnodos.findMany({ where: { parent_key: d.key, external_source: 'geosanjuan' } });
+      for (const eje of ['lat', 'lng'] as const) {
+        const media = barrios.reduce((t: number, b: any) => t + b[eje], 0) / barrios.length;
+        expect(d[eje], d.key).toBeCloseTo(media, 5);
+      }
+    }
+    expect(await prisma.subnodos.count({ where: { lat: null } })).toBe(25);
+    for (const key of ['sj_iglesia_angualasto', 'sj_santa_lucia_alto_de_sierra', 'sj_nueve_de_julio_tierra_adentro']) {
+      expect((await prisma.subnodos.findUnique({ where: { key } }))!.lat, key).toBeNull();
+    }
   });
 
   it('veredicto DH: Tierra Adentro es distrito de 9 de Julio con asiento cruzado BAHRA 70007A05', async () => {
