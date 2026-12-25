@@ -39,7 +39,7 @@ function UnSello({ sello }: { sello: Sello }) {
       {sello.hash === null ? (
         <span className="datos-nota">Su huella no se muestra: con ella se podría saber de quién es.</span>
       ) : (
-        <details className="datos-sello">
+        <details className="datos-huella">
           <summary>
             Huella<span className="sr-only"> de «{selloEnPalabras(sello.type).replace(/\.$/, '')}», {fechaYHora(sello.occurred_at) ?? 'sin fecha'}</span>
           </summary>
