@@ -40,6 +40,7 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | El comercio pasó a otra persona | Los dos titulares | No | No | 5.7 |
 | Cambió el teléfono de tu comercio | Titular | No | No | 5.8 |
 | Se decidió sobre tu oferta | Titular | No | No | 5.13 |
+| Alguien avisó que algo cambió en una oferta | Titular | Sí | No | 5.10 |
 | Tus pedidos están frenados, o ya no | Titular | No | No | 5.13 |
 | Se decidió sobre algo que avisaste | Quien avisó, si tiene cuenta | Sí | No | 5.13 |
 | Contestaron tu segunda revisión | Quien la pidió | No | No | 5.13 |
