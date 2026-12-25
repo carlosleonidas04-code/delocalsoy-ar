@@ -1,0 +1,75 @@
+/* WP-2.17: Bienvenida, Ayuda y Cómo se ve. Se descarga con ellas; usa datos.css de base. */
+.pantalla-basica > section { margin-top: 24px; }
+.pantalla-basica h2 { margin-top: 24px; }
+.pantalla-basica > section > h2 { margin-top: 0; }
+.pantalla-basica ul { margin: 8px 0; padding-left: 1.25rem; line-height: 1.45; }
+.pantalla-basica li + li { margin-top: 8px; }
+.telefono {
+  display: inline-block;
+  /* 44 px para tocar, sin separar el número del resto de la frase. */
+  padding: 12px 10px;
+  margin: -12px -10px;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pantalla-basica .basica-salidas { padding: 0; list-style: none; }
+.basica-salidas > li > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 1rem/1.35 var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.basica-salidas span { font-size: 0.875rem; color: var(--color-text-secondary); }
+.basica-pasos { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.basica-pasos .btn-confirm { min-height: 48px; }
+.basica-emergencia,
+.basica-muestra {
+  padding: 12px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+}
+.basica-pregunta { border-bottom: 1px solid var(--color-border-default); }
+.basica-pregunta > summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }
+.basica-opciones { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.basica-opciones legend { padding: 0; font: 600 1.25rem/1.2 var(--font-display); }
+.basica-opciones > div { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.pantalla-datos .basica-opciones label,
+.pantalla-datos .basica-marca {
+  min-height: 48px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.pantalla-datos .basica-opciones label {
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+}
+.pantalla-datos .basica-opciones label:has(:checked) {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-subtle);
+}
+.pantalla-datos .basica-marca { margin-top: 16px; }
+.pantalla-basica input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--color-accion);
+}

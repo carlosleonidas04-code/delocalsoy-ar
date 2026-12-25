@@ -99,8 +99,8 @@
   cursor: pointer;
 }
 .que-ver input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--color-accion); }
-.que-ver__nombre { flex: 1; font-weight: 600; }
-.que-ver__cuantos { flex: none; font-variant-numeric: tabular-nums; }
+.que-ver__nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.que-ver__cuantos { flex: 0 1 auto; font-variant-numeric: tabular-nums; }
 .que-ver li .mapa-nota { margin: 0; }
 
 .lista-lugares__fila {

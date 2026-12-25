@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'gestion' | 'cargas' | 'cuenta' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -51,6 +51,9 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   gestion: 'Gestión',
   cargas: 'Cargas de datos',
   cuenta: 'Mi cuenta',
+  comoSeVe: 'Cómo se ve',
+  ayuda: 'Ayuda',
+  bienvenida: 'Bienvenida',
 };
 
 /** El destino de la barra que queda marcado: el de una pantalla de adentro es Más. */
@@ -70,8 +73,9 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/datos' → 'datos' y '#/datos/auditoria' → 'sellos' (WP-2.10 y WP-2.11; en la barra se marca Más).
  * - '#/gestion' → 'gestion' (WP-2.12, solo para quienes moderan; en la barra se marca Más).
  * - '#/gestion/fuentes' → 'cargas' (WP-2.13, se abre desde Gestión; en la barra se marca Más).
- * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y sus
- *   bloques '#/mi/reportes' y '#/mi/apariencia' (WP-2.15).
+ * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
+ *   bloque '#/mi/reportes' (WP-2.15).
+ * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).

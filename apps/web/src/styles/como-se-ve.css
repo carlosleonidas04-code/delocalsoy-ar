@@ -1,0 +1,54 @@
+/* WP-2.17: lo que se elige en «Cómo se ve» y vale para toda la web. Los
+   colores de «Mucho contraste» están en tokens.css. */
+
+/* La barra de abajo queda fija: sin este margen tapa lo que tiene el foco del
+   teclado. Vale con cualquier letra. */
+@media (max-width: 899px) {
+  :root { scroll-padding-bottom: calc(var(--touch-target-min) + 1rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Los campos sin color propio quedaban con el gris del navegador. */
+:root[data-contraste='mucho'] :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-bg-canvas);
+}
+
+/* Las medidas de texto están en rem: crece todo junto. En porcentaje, se suma
+   a la letra que ya tenga puesta el teléfono. */
+:root[data-letra='grande'] { font-size: 125%; }
+:root[data-letra='muy-grande'] { font-size: 150%; }
+/* Con la letra más grande, una palabra larga se parte antes que ensanchar la página. */
+:root[data-letra] body { overflow-wrap: break-word; }
+/* La cabecera pasa a dos renglones si hace falta, y deja de quedar fija: taparía media pantalla. */
+:root[data-letra] .top-bar { position: static; flex-wrap: wrap; gap: 0.5rem; }
+/* La barra de abajo reparte el ancho según cada palabra, así «Preguntar» entra entera. */
+:root[data-letra] .nav-destinos ul { flex-wrap: wrap; }
+:root[data-letra] .nav-destinos li { flex: 1 1 auto; }
+:root[data-letra] .nav-destinos a { white-space: nowrap; }
+:root[data-letra] .inicio-nodo__acciones { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+@media (max-width: 480px) {
+  :root[data-letra] .container { padding: 1rem; }
+  /* La marca grande del Portal ya ocupa todo el ancho: no crece más. */
+  :root[data-letra] .marca-grande > span:first-child { font-size: 6.5vw !important; }
+}
+@media (max-width: 380px) {
+  :root[data-letra='muy-grande'] { scroll-padding-bottom: calc(2 * var(--touch-target-min) + 1rem + env(safe-area-inset-bottom, 0px)); }
+  :root[data-letra] .marca-grande > svg { display: none; }
+  /* En un teléfono angosto son dos renglones: el final de la pantalla no queda atrás. */
+  :root[data-letra='muy-grande'] body { padding-bottom: calc(2 * var(--touch-target-min) + env(safe-area-inset-bottom, 0px)); }
+}
+
+:root[data-movimiento='menos'] { scroll-behavior: auto; }
+:root[data-movimiento='menos'] *,
+:root[data-movimiento='menos'] *::before,
+:root[data-movimiento='menos'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-enlaces='subrayados'] a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}

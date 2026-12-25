@@ -4,13 +4,16 @@
  */
 import { SesionProvider } from '../components/artefactos/SesionProvider';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
+import type { EstadoComoSeVe } from '../hooks/useComoSeVe';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
 import type { LugarElegido } from '../lib/lugarElegido';
 import { defaultDataSource } from '../lib/territorioTypes';
-import type { TemaMode } from '../lib/tema';
 import {
+  PantallaAyuda,
+  PantallaBienvenida,
   PantallaCargas,
+  PantallaComoSeVe,
   PantallaCuenta,
   PantallaDatos,
   PantallaGestion,
@@ -33,8 +36,9 @@ export interface PropsDestinoActivo {
   /** Lo que eligió la persona; el laboratorio no lo lleva. */
   elegido?: LugarElegido | null;
   onElegirLugar?: (elegido: LugarElegido) => void;
-  tema: TemaMode;
-  onElegirTema: (tema: TemaMode) => void;
+  /** Abre la hoja para elegir el lugar; el laboratorio no la lleva. */
+  onAbrirSelector?: () => void;
+  comoSeVe: EstadoComoSeVe;
 }
 
 export function DestinoActivo({
@@ -45,8 +49,8 @@ export function DestinoActivo({
   onElegirNodo,
   elegido = null,
   onElegirLugar,
-  tema,
-  onElegirTema,
+  onAbrirSelector,
+  comoSeVe,
 }: PropsDestinoActivo) {
   const { destino } = ruta;
   const pantalla = (
@@ -71,7 +75,10 @@ export function DestinoActivo({
       {destino === 'gestion' && <PantallaGestion />}
       {destino === 'cargas' && <PantallaCargas departamento={elegido?.departamento ?? null} />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
-      {destino === 'cuenta' && <PantallaCuenta temaActivo={tema} onElegirTema={onElegirTema} bloque={ruta.bloqueCuenta} />}
+      {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}
+      {destino === 'comoSeVe' && <PantallaComoSeVe {...comoSeVe} />}
+      {destino === 'ayuda' && <PantallaAyuda />}
+      {destino === 'bienvenida' && <PantallaBienvenida onElegirLugar={onAbrirSelector} />}
     </LimitePantalla>
   );
   // Un solo proveedor por encima de los destinos que usan la cuenta: la

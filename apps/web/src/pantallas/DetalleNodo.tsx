@@ -3,6 +3,7 @@ import { FederatedNodeDetailModal } from '../components/FederatedNodeDetailModal
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import { useFederatedMutationHandlers } from '../hooks/useFederatedMutationHandlers';
 import type { FocoMapa } from '../hooks/useFocoMapa';
+import { conMovimiento } from '../lib/comoSeVe';
 import { llevarA } from '../lib/llevarA';
 import { hashDeLugar } from '../lib/lugarElegido';
 import { alternarSoberaniaNodo } from '../lib/soberaniaNodo';
@@ -47,7 +48,7 @@ export default function DetalleNodo({ datos, foco, onElegirNodo, onToggleNodeSov
       }
       onNavigateToExplorer={(nodeKey) => {
         onElegirNodo(nodeKey);
-        document.getElementById('nodos-federados')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('nodos-federados')?.scrollIntoView({ behavior: conMovimiento() ? 'smooth' : 'instant', block: 'start' });
       }}
       onVerEnMapa={onVerEnMapa ?? (() => verEnMapa(clave))}
       onVisualValidateAsset={acciones.handleVisualValidateAsset}

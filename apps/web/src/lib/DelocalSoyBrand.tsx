@@ -106,6 +106,7 @@ export function DelocalSoyBrandLockup({
   const isHero = variant === 'portal-hero';
   return (
     <span
+      className={isHero ? 'marca-grande' : undefined}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

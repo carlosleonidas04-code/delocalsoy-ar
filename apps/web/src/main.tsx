@@ -40,9 +40,17 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import './styles/como-se-ve.css';
 import './platform/bootstrap';
+import { HASH_BIENVENIDA, tocaBienvenida } from './lib/bienvenida';
 import { precargarDestino } from './pantallas';
 import { resolverRuta } from './rutas';
+
+// WP-2.17: la primera vez en este teléfono, Inicio abre la bienvenida. Reemplaza
+// la dirección: «atrás» sale del sitio, no vuelve a una pantalla que no se vio.
+if (tocaBienvenida(window.location.hash, () => window.localStorage)) {
+  window.history.replaceState(null, '', HASH_BIENVENIDA);
+}
 
 // WP-2.2: la pantalla con la que se entra se pide ya, sin esperar el primer dibujo.
 precargarDestino(resolverRuta(window.location.hash)?.ruta.destino ?? 'inicio');

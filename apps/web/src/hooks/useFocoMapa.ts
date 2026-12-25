@@ -1,9 +1,10 @@
 /** Qué lugar está enfocado en el mapa y de cuál se abrió el detalle. WP-2.2: salió de App.tsx sin cambios. */
 import { useCallback, useState } from 'react';
 import type { SpatialGeometryRecord } from '../data/federatedModel';
+import { conMovimiento } from '../lib/comoSeVe';
 
 function irAlMapa(): void {
-  document.getElementById('cartografia-entrada')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('cartografia-entrada')?.scrollIntoView({ behavior: conMovimiento() ? 'smooth' : 'instant', block: 'start' });
 }
 
 export function useFocoMapa() {

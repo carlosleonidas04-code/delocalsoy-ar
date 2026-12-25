@@ -5,7 +5,7 @@
  */
 export function FallaLugares({ onReintentar }: { onReintentar: () => void }) {
   return (
-    <p role="alert" style={{ margin: 0, padding: '8px 12px', fontSize: '14px', color: 'var(--color-text-primary)' }}>
+    <p role="alert" style={{ margin: 0, padding: '8px 12px', fontSize: '0.875rem', color: 'var(--color-text-primary)' }}>
       No pudimos cargar los lugares.{' '}
       <button type="button" className="btn-filter" style={{ minHeight: '44px' }} onClick={onReintentar}>
         Reintentar

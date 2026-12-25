@@ -1,3 +1,5 @@
+import { conMovimiento } from './comoSeVe';
+
 /** Lleva a una sección de la pantalla: la muestra y pone el foco en su título. */
 export function llevarA(id: string): void {
   const seccion = document.getElementById(id);
@@ -8,6 +10,5 @@ export function llevarA(id: string): void {
   titulo.focus({ preventScroll: true });
   // La barra de arriba queda fija: sin este margen tapa el título.
   seccion.style.scrollMarginTop = '6rem';
-  const conMovimiento = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  seccion.scrollIntoView({ behavior: conMovimiento ? 'smooth' : 'instant', block: 'start' });
+  seccion.scrollIntoView({ behavior: conMovimiento() ? 'smooth' : 'instant', block: 'start' });
 }

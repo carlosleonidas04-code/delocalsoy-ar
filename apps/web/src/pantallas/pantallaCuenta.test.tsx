@@ -50,7 +50,7 @@ const reporte = (n: number, algo: Partial<ReporteMio> = {}) =>
     ],
     ...algo,
   }) as unknown as ReporteMio;
-const dibujar = () => renderToStaticMarkup(createElement(PantallaCuenta, { temaActivo: 'auto', onElegirTema: () => {}, bloque: null }));
+const dibujar = () => renderToStaticMarkup(createElement(PantallaCuenta, { bloque: null }));
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 beforeEach(() => {
@@ -63,10 +63,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Mi cuenta, según quién entra', () => {
-  it('sin sesión: las tres puertas y la apariencia, nada de la cuenta', () => {
+  it('sin sesión: las tres puertas y cómo se ve, nada de la cuenta', () => {
     mundo.estado = { tipo: 'sin_sesion' };
     const texto = textoDe(dibujar());
-    for (const t of ['Ya tengo cuenta', 'Quiero crearla', 'Entrar como visitante', 'Apariencia']) expect(texto).toContain(t);
+    for (const t of ['Ya tengo cuenta', 'Quiero crearla', 'Entrar como visitante', 'Cómo se ve']) expect(texto).toContain(t);
     for (const t of ['Mis reportes', 'Tus datos', 'Cerrar sesión', 'Volver al reporte']) expect(texto).not.toContain(t);
   });
 

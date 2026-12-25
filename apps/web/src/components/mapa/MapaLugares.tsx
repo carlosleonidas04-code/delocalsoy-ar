@@ -6,9 +6,10 @@
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { divIcon, latLngBounds, layerGroup, marker, type LayerGroup, type Map as Mapa } from 'leaflet';
+import { conMovimiento } from '../../lib/comoSeVe';
 import type { PuntoMapa } from '../../lib/puntoMapa';
 import { svgDeMarca, type FormaMarca } from './FormaCapa';
-import { LIMITES, MarcoMapa, conMovimiento, crearMapaBase } from './MarcoMapa';
+import { LIMITES, MarcoMapa, crearMapaBase } from './MarcoMapa';
 
 export interface MarcaMapa {
   id: string;

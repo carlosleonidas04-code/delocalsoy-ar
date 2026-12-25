@@ -14,6 +14,9 @@ export const PantallaSellos = pantallaDiferida(() => import('./PantallaSellos'))
 export const PantallaGestion = pantallaDiferida(() => import('./PantallaGestion'));
 export const PantallaCargas = pantallaDiferida(() => import('./PantallaCargas'));
 export const PantallaCuenta = pantallaDiferida(() => import('./PantallaCuenta'));
+export const PantallaComoSeVe = pantallaDiferida(() => import('./PantallaComoSeVe'));
+export const PantallaAyuda = pantallaDiferida(() => import('./PantallaAyuda'));
+export const PantallaBienvenida = pantallaDiferida(() => import('./PantallaBienvenida'));
 export const PantallaPortal = pantallaDiferida(() =>
   import('../components/PortalPanel').then((m) => ({ default: m.PortalPanel })),
 );
@@ -33,6 +36,9 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   gestion: PantallaGestion,
   cargas: PantallaCargas,
   cuenta: PantallaCuenta,
+  comoSeVe: PantallaComoSeVe,
+  ayuda: PantallaAyuda,
+  bienvenida: PantallaBienvenida,
   portal: PantallaPortal,
   reportar: PantallaReportar,
   preguntar: PantallaPreguntar,

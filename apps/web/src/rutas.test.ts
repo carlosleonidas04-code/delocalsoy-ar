@@ -28,6 +28,9 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'cargas',
       'cuenta',
       'bloqueCuenta',
+      'comoSeVe',
+      'ayuda',
+      'bienvenida',
       'seccionMas',
       'lab',
       'demo',
@@ -102,12 +105,25 @@ describe('WP-2.1 — la tabla de rutas', () => {
   });
 
   it('WP-2.15: Más abre un bloque de Mi cuenta, y dos anclas abren su sección de Más', () => {
-    for (const bloque of ['reportes', 'apariencia']) {
-      expect(resolverRuta(`#/mi/${bloque}`)).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque } });
-    }
+    expect(resolverRuta('#/mi/reportes')).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque: 'reportes' } });
     for (const ancla of ['mercado-proximidad', 'productos-comercio']) {
       expect(resolverRuta(`#${ancla}`)).toMatchObject({ ruta: { destino: 'mas' }, parametros: { ancla } });
     }
+  });
+
+  it('WP-2.17: Cómo se ve, Ayuda y Bienvenida están dentro de Más; la dirección vieja de Apariencia sigue andando', () => {
+    const casos = [
+      ['#/como-se-ve', 'comoSeVe', 'Cómo se ve'],
+      ['#/mi/apariencia', 'comoSeVe', 'Cómo se ve'],
+      ['#/ayuda', 'ayuda', 'Ayuda'],
+      ['#/bienvenida', 'bienvenida', 'Bienvenida'],
+    ] as const;
+    for (const [hash, destino, titulo] of casos) {
+      expect(resolverRuta(hash)?.ruta.destino, hash).toBe(destino);
+      expect(destinoEnBarra(destino)).toBe('mas');
+      expect(tituloDeDestino(destino)).toBe(titulo);
+    }
+    for (const h of ['#ayuda', '#/ayuda/', '#/Bienvenida', '#/como-se-ve/letra']) expect(resolverRuta(h), h).toBeNull();
   });
 
   it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {
