@@ -255,3 +255,4 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 | 6 | 5.10, portada y buscador | Muestra lo que el 5.8 publica. Está en `ESPECIFICACION_5_10_PORTADA_Y_BUSCADOR.md` | Nada |
 | 7 | 5.11, encargos y pago directo | Se encarga lo que el 5.10 muestra. «Revisá tu pedido» es del 5.12: su pantalla espera al abogado. Está en `ESPECIFICACION_5_11_ENCARGOS_Y_PAGO_DIRECTO.md` | Nada para la parte A |
 | 8 | 5.17, horarios y entrega | Suma la dirección, la franja y el código a los encargos del 5.11. Su parte A, los horarios, sirve sola. Está en `ESPECIFICACION_5_17_COMERCIO_ABIERTO.md` | Nada. La parte F espera probar la fuente de alertas |
+| 9 | 5.2 a 5.5, el comercio dentro de cada lugar | Muestra lo que ya se publica en cada lugar y junto a un reporte. Está en `ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` | Su parte A puede ir ya. «Qué circula» espera el expediente de la ola 3 |
