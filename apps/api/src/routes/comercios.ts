@@ -1024,6 +1024,8 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
       return;
     }
     const { atributos, local_a_la_calle } = parsedBody.data;
+    const local_a_la_calle_por =
+      local_a_la_calle === undefined ? ficha.local_a_la_calle_por : local_a_la_calle ? seudonimo(usuario.id) : null;
     // WP-1.2: edición y sello en la misma transacción (nucleo.registrar);
     // el deshacer a mano se retira (R4/R15).
     const rEdicion = await registrar({
@@ -1032,9 +1034,7 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
           where: { activo_id: id },
           data: {
             ...(atributos === undefined ? {} : { atributos: atributos as object }),
-            ...(local_a_la_calle === undefined
-              ? {}
-              : { local_a_la_calle_por: local_a_la_calle ? seudonimo(usuario.id) : null }),
+            ...(local_a_la_calle === undefined ? {} : { local_a_la_calle_por }),
           },
         }),
       sello: () => ({
@@ -1048,7 +1048,9 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
     if (rEdicion.estado === 'duplicado') {
       throw new Error('[comercios] edición de atributos rechazada por única violada (P2002 inesperado)');
     }
-    res.json({ success: true, data: { activo_id: id, atributos, local_a_la_calle } });
+    // El punto que quedó a la vista: con la marca puesta puede seguir en null, si nadie lo cargó.
+    const punto = puntoPublico({ ...activo, comercio_ficha: { titularidad: ficha.titularidad, local_a_la_calle_por } });
+    res.json({ success: true, data: { activo_id: id, atributos, local_a_la_calle, ...punto } });
   } catch (err) {
     console.error('[comercios] editar atributos:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al editar la ficha' });

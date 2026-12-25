@@ -143,16 +143,22 @@ describe.skipIf(!dbUp)('el punto exacto de un comercio', () => {
   it('con la marca sale el punto, y se puede sacar', async () => {
     expect((await pedir(`/api/comercios/${comercio}/titular`, moderacion, 'POST', {})).status).toBe(200);
     expect((await ficha()).lat).toBeNull();
-    expect((await declarar(titular, true)).status).toBe(200);
+    expect((await declarar(titular, true)).body.data).toMatchObject(CASA);
     expect(await ficha()).toMatchObject({ ...CASA, local_a_la_calle: true });
     for (const ruta of ['/api/comercios', '/api/activos']) {
       const filas = (await pedir(`${ruta}?bbox=${cerca(CASA)}`)).body.data;
       expect(filas.find((c: any) => c.id === comercio)).toMatchObject(CASA);
       expect(await ids(`${ruta}?bbox=${cerca(CENTRO)}`)).not.toContain(comercio);
     }
-    expect((await declarar(titular, false)).status).toBe(200);
+    expect((await declarar(titular, false)).body.data).toMatchObject({ lat: null, lng: null });
     expect(await rutasConElPunto()).toEqual([]);
   }, 60_000);
+
+  it('sin punto cargado, la respuesta avisa que no hay ninguno a la vista', async () => {
+    await prisma.activos.update({ where: { id: comercio }, data: { lat: null, lng: null } });
+    expect((await declarar(titular, true)).body.data).toMatchObject({ local_a_la_calle: true, lat: null, lng: null });
+    await prisma.activos.update({ where: { id: comercio }, data: CASA });
+  });
 
   it('si la titularidad cambia de persona, la marca de la anterior no vale', async () => {
     expect((await declarar(titular, true)).status).toBe(200);

@@ -646,8 +646,8 @@ export interface ClienteA2 {
   verificarTitularidad(id: string): Promise<TitularidadRespuesta>;
   // Edición de atributos (JWT titular verificado; 403 real para el resto)
   editarAtributos(id: string, atributos: AtributosComercio): Promise<AtributosComercio>;
-  /** Con «no», la ficha pública muestra solo el lugar, nunca el punto. */
-  declararLocal(id: string, localALaCalle: boolean): Promise<void>;
+  /** Devuelve el punto que quedó a la vista: null con «no», o si el comercio no tiene punto cargado. */
+  declararLocal(id: string, localALaCalle: boolean): Promise<{ lat: number; lng: number } | null>;
   // Habilitación SIIC (JWT titular verificado con evidencia o moderador|admin)
   cambiarHabilitacion(
     id: string,
@@ -908,8 +908,15 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
     };
   };
 
-  const declararLocal = async (id: string, localALaCalle: boolean): Promise<void> => {
-    await escribir(base + '/' + encodeURIComponent(id), 'PATCH', { local_a_la_calle: localALaCalle }, [200]);
+  const declararLocal = async (id: string, localALaCalle: boolean) => {
+    const { cuerpo } = await escribir(
+      base + '/' + encodeURIComponent(id),
+      'PATCH',
+      { local_a_la_calle: localALaCalle },
+      [200]
+    );
+    const { lat, lng } = cuerpo.data as Record<string, unknown>;
+    return typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : null;
   };
 
   const cambiarHabilitacion = async (

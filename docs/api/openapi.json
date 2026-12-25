@@ -1229,7 +1229,7 @@
         }
       },
       "patch": {
-        "summary": "MARKET-CAP MK-1 (#243): edición de atributos y de local_a_la_calle (si se publica el punto exacto) SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
+        "summary": "MARKET-CAP MK-1 (#243): edición de atributos y de local_a_la_calle (si se publica el punto exacto; la respuesta trae en lat y lng el punto que quedó a la vista, o null) SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
         "parameters": [
           {
             "name": "id",
