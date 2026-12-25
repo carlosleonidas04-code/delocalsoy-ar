@@ -550,14 +550,11 @@ Llega a Centro por $ 800
 [ 2 kilos ]
 [ 3 kilos ]
 [ 4 kilos ]
-¿Cómo lo cortan?
-[ Entero ]
-[ En rodajas ]
 ¿Cómo lo conseguís?
 [ Paso a buscarlo · Hoy, hasta las 13 · ✓ ]
 [ Que me lo lleven · A Centro, $ 800 ]
 [ Lo encargo para otro día · Con un día de anticipación ]
-1 kilo · entero | $ 2.800
+1 kilo | $ 2.800
 Paso a buscarlo. Le pagás directo al comercio, cuando acepta.
 [ Agregar a mi lista ]
 Panadería de ejemplo

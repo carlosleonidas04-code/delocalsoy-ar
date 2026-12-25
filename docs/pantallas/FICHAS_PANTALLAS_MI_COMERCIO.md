@@ -1123,11 +1123,7 @@ Cada cosa pide datos distintos.
 [ Un producto · Algo que se vende por unidad, por kilo o por litro. ] → Cargar una oferta
 [ Comida para hoy · Un plato o una vianda, con hora para pedir. ]
 [ Un trabajo u oficio · Arreglos, instalaciones, limpieza, fletes. ]
-[ Una clase o un taller · Con días, horario y lugares. ]
-[ Un alquiler · Un salón, una herramienta, una cancha. ]
-¿Atendés con turno?
-Cargá tus horarios y los vecinos eligen el suyo.
-[ Ir a mi agenda ] → Turnos y horarios
+Las clases, los alquileres y los turnos se suman después de abrir.
 
 (si falta algo o hay un error, uno por vez)
 Decí qué ofrecés, con al menos 3 letras.
@@ -1191,9 +1187,6 @@ Ej.: instalación de enchufes.
 [ Solo Centro ]
 [ Todo Capital ]
 [ Otros departamentos también ]
-Matrícula, si tu trabajo la pide (opcional)
-(campo)
-Por ejemplo, para gas. Se ve como comprobada cuando la comprobamos. Si la dejás vacía dice «Sin dato de matrícula».
 Contá un poco más (opcional)
 Sin nombres, teléfonos ni direcciones.
 (campo)
@@ -1207,7 +1200,9 @@ Pasa presupuesto · sin dato de matrícula
 Precio (opcional)
 Si lo dejás vacío, se ve «A convenir».
 (campo)
-A convenir · sin dato de matrícula
+A convenir
+
+(lo que sigue, la clase y el alquiler, no se muestra al abrir: se suma después, según la especificación del 5.8, §4)
 
 (al tocar «Una clase o un taller»)
 [ Mis ofertas ] → Mi comercio, ofertas
@@ -2250,7 +2245,7 @@ Tiene que ser de quien es titular del comercio. Si cambió el titular, primero h
 **Cómo se comporta:**
 
 - Hay dos formas: un precio más bajo, o llevar más y pagar menos.
-- El precio tachado sale solo, del precio que la oferta tuvo de verdad.
+- El precio tachado sale solo: es el precio más bajo de los últimos 7 días a la vista sin promoción, mirando hasta 30 días atrás (especificación del 5.8). Con menos de 7 días se avisa «Podés poner un precio más bajo desde el {fecha}».
 - La fecha de fin es obligatoria. Ese día se apaga sola y el precio vuelve al de antes.
 - El límite es un texto del comercio, no un inventario.
 - Dice que la pone el comercio, con su nombre.
@@ -2298,7 +2293,9 @@ La ponés vos, con tu nombre y con fecha de fin.
 Precio de hoy | $ 3.200 la docena
 Precio con la promoción
 (campo)
-El tachado sale solo, del precio que la oferta tuvo de verdad. No se escribe a mano.
+El tachado sale solo: es el precio más bajo que tuvo la oferta en sus últimos 7 días a la vista sin promoción, mirando hasta 30 días atrás. No se escribe a mano. El precio con la promoción tiene que ser más bajo que ese y que el de hoy.
+Si la oferta tiene menos de 7 días a la vista, dice: «Podés poner un precio más bajo desde el {fecha}».
+Mientras tanto podés poner «Llevás más y pagás menos», que no tiene tachado.
 Desde
 (campo: fecha)
 Hasta

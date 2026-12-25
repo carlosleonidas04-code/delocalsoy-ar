@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha.
+Lo que no se nombra queda como dice su ficha. Las cinco filas del 5.8 siguen su especificación, firmada por la DH el 25-dic (#1158).
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1227,6 +1227,11 @@ Lo que no se nombra queda como dice su ficha.
 | Cuenta para cobrar (`ola5-cuentacobro`) | El cambio de cuenta se avisa por correo, en «Avisos para mí» y al teléfono si se prendieron | D-MA-38 |
 | Privacidad (`ola2-privacidad`) | Sección «Avisos en el teléfono» (qué ve Apple, Google o Mozilla); «Quién hizo una pregunta a un comercio», 90 días | D-MA-38, D-MA-39 |
 | Mi equipo (`ola5-equipo`) y Mis comercios | Ver qué le aparece a encargado o mostrador | D-MA-13 |
+| Cargar una oferta (`ola5-oferta`) | «por metro» en las unidades y «¿Cuánto trae?» para lo que se vende por unidad o por docena | 5.8 §11, D-MA-16 |
+| Qué querés ofrecer (`ola5-ofertatipo`) | Comida con «¿Precio de qué?»; comida y trabajo con «¿Cómo se consigue?». Clase, alquiler, la agenda y la matrícula no se muestran al abrir | 5.8 §4 y §11 |
+| Una promoción (`ola5-promocion`) | El tachado es el precio más bajo de los últimos 7 días a la vista sin promoción, mirando hasta 30 días; con menos de 7 días: «Podés poner un precio más bajo desde el [fecha]», y queda «Llevás más y pagás menos» | 5.8 §5 y §11 |
+| Mi comercio · ficha (`ola5-mificha`) | Cargar o cambiar el teléfono y prender «Mostrar siempre mi WhatsApp» piden el código de la aplicación (apagarlo no); «Dejar de ser titular» también | 5.8 §6, D-MA-26 |
+| Un producto (`ola5-producto`) | Sale «¿Cómo lo cortan?»: las variantes siguen afuera (ADR-085) | 5.8 §11 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas
