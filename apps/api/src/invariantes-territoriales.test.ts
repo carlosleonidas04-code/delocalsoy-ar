@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { afterAll, describe, expect, it } from 'vitest';
 
 // WP-0.3 del rediseño (Ola 0 — Suelo firme, ADR-094 propuesto): prueba
@@ -300,6 +301,14 @@ describe.skipIf(!dbUp || sinPrivilegioCrearBase)(
         );
       });
       expect(distintos.map((s) => s.key), 'volver a generar la lista de la web').toEqual([]);
+    });
+
+    // WP-2.9: 60 barrios tenían una clave más larga que el tope del contrato.
+    it.skipIf(!!errorMontaje)('en cualquier lugar de la base se puede declarar que uno vive', async () => {
+      const claves = (await prisma.$queryRawUnsafe('SELECT key FROM subnodos')) as Array<{ key: string }>;
+      expect(claves.length).toBeGreaterThan(1000);
+      const rechazadas = claves.filter(({ key }) => !ResidenciaAltaSchema.safeParse({ subnodo_key: key }).success);
+      expect(rechazadas.map(({ key }) => key)).toEqual([]);
     });
 
     it.skipIf(!!errorMontaje)('I-1: ningún subnodo apunta a un padre inexistente', async () => {

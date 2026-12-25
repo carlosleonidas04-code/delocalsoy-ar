@@ -97,13 +97,16 @@ export const SegundoPasoDesactivarSchema = z.object({
 // la cuenta ciudadana, NO un rol. Solo la clave del subnodo real del
 // vocabulario (la ruta la valida contra la tabla subnodos): sin domicilio
 // jamás (Ley 25.326 / ADR-027), auto-declarada sin verificación (R15).
+// Hay barrios con claves de hasta 114 letras: con un tope de 60 nadie de esos
+// lugares podía decir dónde vive (WP-2.9).
+const LARGO_MAXIMO_CLAVE_DE_LUGAR = 160;
 export const ResidenciaAltaSchema = z.object({
   subnodo_key: z
     .string()
     .trim()
     .regex(/^[a-z0-9_]+$/, "subnodo_key: clave del vocabulario (minúsculas, dígitos o _)")
     .min(3, "subnodo_key: al menos 3 caracteres")
-    .max(60, "subnodo_key: a lo sumo 60 caracteres"),
+    .max(LARGO_MAXIMO_CLAVE_DE_LUGAR, "subnodo_key: clave demasiado larga"),
 });
 
 // AR1 — consentimiento GRANULAR del visitante (ADR-027): literal true. Sin
@@ -130,7 +133,7 @@ export const VisitanteRegistroSchema = z.object({
     .string()
     .trim()
     .min(3, "subnodo_transito_key: al menos 3 caracteres")
-    .max(60, "subnodo_transito_key: a lo sumo 60 caracteres"),
+    .max(LARGO_MAXIMO_CLAVE_DE_LUGAR, "subnodo_transito_key: clave demasiado larga"),
   consentimiento: VisitanteConsentimientoSchema,
 });
 

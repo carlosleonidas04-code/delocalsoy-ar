@@ -28,10 +28,9 @@ export const ENTRADAS_MAS: readonly EntradaMas[] = [
   { destinoId: 'ofertas-titulo', titulo: 'Ofertas', descripcion: 'lo que ofrecen los comercios' },
   { destinoId: 'mi-comercio-titulo', titulo: 'Mi comercio', descripcion: 'los mensajes que recibe tu comercio' },
   { destinoId: 'cuidados-titulo', titulo: 'Cuidados', descripcion: 'quién ofrece apoyo y cuánta necesidad hay' },
-  { destinoId: 'sesion-titulo', titulo: 'Mi cuenta', descripcion: 'ingresar, crear tu cuenta y tus datos' },
   { destinoId: 'artefactos', titulo: 'Herramientas por rol', descripcion: 'para quien gestiona, modera o audita' },
   { destinoId: 'relevamiento-lectura', titulo: 'Relevamiento', descripcion: 'lo relevado en el territorio, para leer' },
-  { destinoId: 'apariencia-panel-titulo', titulo: 'Apariencia', descripcion: 'tema claro, oscuro o automático' },
+  { hash: '#/mi', titulo: 'Mi cuenta', descripcion: 'ingresar, crear tu cuenta, tus reportes, tus datos y la apariencia' },
   { hash: '#/datos', titulo: 'Datos abiertos', descripcion: 'de dónde salen los datos, con qué licencia y de qué fecha' },
   { hash: '#/datos/auditoria', titulo: 'Libro de sellos', descripcion: 'el registro de lo que pasó en la plataforma' },
 ] as const;

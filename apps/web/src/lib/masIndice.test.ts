@@ -15,13 +15,14 @@ describe('índice de Más', () => {
       expect(e.descripcion.length).toBeGreaterThan(5);
     }
   });
-  it('las que abren otra pantalla van al final; las diez de antes quedan donde estaban', () => {
+  it('las que abren otra pantalla van al final; las ocho que siguen en Más quedan donde estaban', () => {
     const aparte = M.ENTRADAS_MAS.map((e) => 'hash' in e);
     expect(aparte).toEqual([...aparte].sort((a, b) => Number(a) - Number(b)));
-    expect(M.ENTRADAS_MAS.slice(0, 10).map((e) => e.titulo)).toEqual([
+    expect(M.ENTRADAS_MAS.slice(0, 8).map((e) => e.titulo)).toEqual([
       'Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio',
-      'Cuidados', 'Mi cuenta', 'Herramientas por rol', 'Relevamiento', 'Apariencia',
+      'Cuidados', 'Herramientas por rol', 'Relevamiento',
     ]);
+    expect(M.ENTRADAS_MAS.find((e) => e.titulo === 'Mi cuenta')).toMatchObject({ hash: '#/mi' });
   });
   it('Gestión no está en la lista que ven todos (WP-2.12)', () => {
     expect(M.ENTRADAS_MAS).not.toContain(M.ENTRADA_GESTION);

@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   crearClienteMiCuenta,
-  ErrorMiCuenta,
+  faltaDecirDondeVive,
   perfilDeCuenta,
-  PERFILES_CUENTA,
   NODOS,
   type TransporteMiCuenta,
   ETIQUETAS_NODO_CUENTA,} from './miCuenta';
@@ -47,6 +46,11 @@ function usuario(over: Partial<UsuarioSesion> = {}): UsuarioSesion {
 }
 
 describe('miCuenta AR1 — perfilDeCuenta (atributo, NO rol)', () => {
+  it('al ingresar, dónde vive se pregunta solo a quien puede declararlo y no lo hizo', () => {
+    expect(faltaDecirDondeVive(usuario())).toBe(true);
+    expect(faltaDecirDondeVive(usuario({ residencia_subnodo_key: 'capital/centro' }))).toBe(false);
+    expect(faltaDecirDondeVive(usuario({ rol: 'visitante' }))).toBe(false);
+  });
   it('ciudadano sin residencia declarada → perfil ciudadano', () => {
     expect(perfilDeCuenta(usuario())).toBe('ciudadano');
   });
@@ -60,16 +64,7 @@ describe('miCuenta AR1 — perfilDeCuenta (atributo, NO rol)', () => {
   });
 });
 
-describe('miCuenta AR1 — PERFILES_CUENTA y NODOS como microcopy', () => {
-  it('los 3 perfiles están documentados sin solaparse', () => {
-    const perfiles = PERFILES_CUENTA.map((p) => p.perfil);
-    expect(perfiles.sort()).toEqual(['ciudadano', 'vecino', 'visitante']);
-    for (const p of PERFILES_CUENTA) {
-      expect(p.etiqueta.length).toBeGreaterThan(0);
-      expect(p.detalle.length).toBeGreaterThan(0);
-    }
-  });
-
+describe('miCuenta AR1 — NODOS como microcopy', () => {
   it('NODOS espeja el vocabulario real del repo: los 19 departamentos (expansión #1014)', () => {
     expect(NODOS).toEqual([
       'capital',
@@ -169,18 +164,18 @@ describe('miCuenta AR1 — declararResidencia (PUT /api/me/residencia)', () => {
     await expect(cliente.declararResidencia('sj_iglesia_barreal')).rejects.toMatchObject({ codigo: 'rol' });
   });
 
-  it('fallo de red → ErrorMiCuenta no_disponible', async () => {
+  it('fallo de red → sin_conexion', async () => {
     const roto: TransporteMiCuenta = async () => {
       throw new Error('red caida');
     };
     const e = crearEntorno();
     e.setToken('jwt-123');
     const cliente = crearClienteMiCuenta({ transporte: roto, token: e.token });
-    await expect(cliente.declararResidencia('sj_iglesia_barreal')).rejects.toBeInstanceOf(ErrorMiCuenta);
+    await expect(cliente.declararResidencia('sj_iglesia_barreal')).rejects.toMatchObject({ codigo: 'sin_conexion' });
   });
 });
 
-describe('miCuenta AR1 — lectura del vocabulario y tablero', () => {
+describe('miCuenta AR1 — lectura del vocabulario', () => {
   it('subnodos: GET público del nodo y mapping key/label/type', async () => {
     const e = crearEntorno();
     const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
@@ -210,38 +205,6 @@ describe('miCuenta AR1 — lectura del vocabulario y tablero', () => {
     const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
     e.programar([{ status: 404, cuerpo: { success: false, error: 'Nodo no encontrado' } }]);
     await expect(cliente.subnodos('caucete')).rejects.toMatchObject({ codigo: 'no_disponible' });
-  });
-
-  it('tableroPedidos: GET público ?nodo= y shape del tablero DPV (VIG-012)', async () => {
-    const e = crearEntorno();
-    const cliente = crearClienteMiCuenta({ transporte: e.transporte, token: e.token });
-    e.programar([
-      {
-        status: 200,
-        cuerpo: {
-          success: true,
-          count: 0,
-          data: {
-            esperados_documento: 15,
-            presentados: 0,
-            respondidos: 0,
-            respondidos_en_plazo: 0,
-            respondidos_tardio: 0,
-            sin_respuesta: 0,
-            en_espera: 0,
-            fecha_corte: '2026-11-06',
-            cobertura: '0 de 15 presentados · 0 respondidos (corte 2026-11-06)',
-            fuente: 'documento vecinal interno (procedencia declarada, sin firmantes — ADR-027)',
-            pedidos: [],
-          },
-        },
-      },
-    ]);
-    const tablero = await cliente.tableroPedidos('iglesia');
-    expect(e.llamadas[0].ruta).toBe('/api/pedidos?nodo=iglesia');
-    expect(tablero.esperados_documento).toBe(15);
-    expect(tablero.cobertura).toContain('0 de 15');
-    expect(tablero.fecha_corte).toBe('2026-11-06');
   });
 });
 
@@ -297,7 +260,7 @@ describe('miCuenta Tableros 5/5b — exportarDatos (GET /api/me/export, Ley 25.3
     expect(datos.sellos[0].type).toBe('residencia.declarada');
   });
 
-  it('401 → credenciales con mensaje claro; 429 → no_disponible', async () => {
+  it('401 → credenciales con mensaje claro; 429 → demasiados_intentos', async () => {
     const e = crearEntorno();
     e.setToken('jwt-viejo');
     e.programar([{ status: 401, cuerpo: { success: false, error: 'sesión inválida: el usuario no existe' } }]);
@@ -306,7 +269,7 @@ describe('miCuenta Tableros 5/5b — exportarDatos (GET /api/me/export, Ley 25.3
 
     e.setToken('jwt-2');
     e.programar([{ status: 429, cuerpo: { success: false } }]);
-    await expect(cliente.exportarDatos()).rejects.toMatchObject({ codigo: 'no_disponible' });
+    await expect(cliente.exportarDatos()).rejects.toMatchObject({ codigo: 'demasiados_intentos' });
   });
 
   it('no-eco: ningún mensaje de error contiene el email ni el token', async () => {

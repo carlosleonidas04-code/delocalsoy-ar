@@ -4,7 +4,7 @@
  *
  * UNA pantalla que encadena las tres llamadas del alta: registrar →
  * iniciar sesión → declarar residencia. Reemplaza el alta repartida entre
- * la barra de sesión de Más y MiCuenta, con subnodos por clave técnica.
+ * la barra de sesión de Más y el panel de la cuenta, con subnodos por clave técnica.
  *
  * Reglas vivas que NO se tocan:
  * - ADR-027 / Ley 25.326: el consentimiento se exige ANTES de llamar a la
@@ -19,8 +19,7 @@
  *   (label), jamás por clave.
  * - R5/R15: nada simulado; cada error visible con su reintento.
  *
- * Este archivo NO toca App.tsx (lo monta ReportarDestino dentro del
- * destino Reportar), lib/sesion.ts ni lib/miCuenta.ts: solo los compone.
+ * Este archivo NO toca App.tsx (lo montan ReportarDestino y Mi cuenta), lib/sesion.ts ni lib/miCuenta.ts: solo los compone.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSesion } from './SesionProvider';
@@ -34,6 +33,7 @@ import {
 import {
   crearClienteMiCuenta,
   ETIQUETAS_NODO_CUENTA as ETIQUETAS_NODO,
+  faltaDecirDondeVive,
   NODOS,
   type NodoCuenta,
   type SubnodoPublico,
@@ -69,15 +69,20 @@ export interface PropsCrearCuentaVecino {
   nodoInicial?: string;
   /** La cuenta quedó lista (sesión iniciada; residencia opcional). */
   onCuentaLista: () => void;
-  /** Volver al reporte sin perder el borrador. */
-  onCancelar: () => void;
+  /** Volver al reporte sin perder el borrador; sin esto (en Mi cuenta) no hay a dónde volver. */
+  onCancelar?: () => void;
+  /** Ofrece la tercera puerta, «Entrar como visitante» (Mi cuenta). */
+  onVisitante?: () => void;
+  /** Nivel del título: 2 si va directo debajo del de la pantalla. */
+  nivel?: 2 | 3;
 }
 
 type Etapa = 'datos' | 'residencia';
 type Modo = 'alta' | 'entrar';
 
-export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaLista, onCancelar }: PropsCrearCuentaVecino) {
+export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaLista, onCancelar, onVisitante, nivel = 3 }: PropsCrearCuentaVecino) {
   const { refrescar } = useSesion();
+  const Titulo = nivel === 2 ? 'h2' : 'h3';
 
   const sesion = useMemo(
     () =>
@@ -179,8 +184,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
       const quien = await sesion.quienSoy();
       await refrescar();
-      // Quien ya dijo dónde vive vuelve directo al reporte: no se le pregunta otra vez.
-      if (quien.tipo === 'sesion' && quien.usuario.residencia_subnodo_key) {
+      if (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario)) {
         onCuentaLista();
         return;
       }
@@ -217,7 +221,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   if (etapa === 'residencia') {
     return (
       <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
-        <h3 id="crear-cuenta-titulo">¿Dónde vivís?</h3>
+        <Titulo id="crear-cuenta-titulo">¿Dónde vivís?</Titulo>
         <p className="crear-cuenta-vecino__nota">
           con tu zona declarada la plataforma puede mostrarte lo que pasa cerca; tu domicilio exacto jamás se registra
         </p>
@@ -276,7 +280,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
           {cargando ? 'declarando…' : 'Terminar'}
         </button>
         <button type="button" className="crear-cuenta-vecino__boton" onClick={onCuentaLista} disabled={cargando}>
-          Declarar después (podés hacerlo desde Más)
+          Declarar después (podés hacerlo desde Mi cuenta)
         </button>
       </div>
     );
@@ -284,7 +288,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
-      <h3 id="crear-cuenta-titulo">{modo === 'alta' ? 'Crear tu cuenta de vecino' : 'Entrar con tu cuenta'}</h3>
+      <Titulo id="crear-cuenta-titulo">{modo === 'alta' ? 'Crear tu cuenta de vecino' : 'Entrar con tu cuenta'}</Titulo>
       <div className="crear-cuenta-vecino__modos">
         <button
           type="button"
@@ -309,6 +313,11 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         >
           Ya tengo cuenta
         </button>
+        {onVisitante && (
+          <button type="button" onClick={onVisitante}>
+            Entrar como visitante
+          </button>
+        )}
       </div>
       {aviso && (
         <p role="status" aria-live="polite" className="crear-cuenta-vecino__aviso">
@@ -372,9 +381,11 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       <p className="crear-cuenta-vecino__nota">
         tu correo solo se usa para tu cuenta: jamás se muestra en los reportes públicos
       </p>
-      <button type="button" className="crear-cuenta-vecino__boton" onClick={onCancelar} disabled={cargando}>
-        Volver al reporte (no se pierde lo que escribiste)
-      </button>
+      {onCancelar && (
+        <button type="button" className="crear-cuenta-vecino__boton" onClick={onCancelar} disabled={cargando}>
+          Volver al reporte (no se pierde lo que escribiste)
+        </button>
+      )}
     </div>
   );
 }
