@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10 y del 5.11 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160 y #1162).
+Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11 y del 5.17 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162 y #1164).
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1243,6 +1243,13 @@ Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10 y del 
 | Cómo salió (`ola5-comosalio`) | La suma cambia los lunes y cuenta una vez por persona | 5.11 §10 y §16 |
 | Tuve un problema (`ola5-problema`) | Sin foto hasta el 5.9 | 5.11 §8 y §16 |
 | Mi comercio · encargos (`ola5-encargos`) | Muestra la dirección para llevar, que llega con el 5.17 | 5.11 §16 |
+| Entrega y cobro (`ola5-entregas`) | Las franjas se ven, con un enlace a «Mis horarios», donde se eligen | 5.17 §4 y §15 |
+| Mis horarios (`ola5-horarios`) | La entrega elige entre cinco franjas fijas (de 9 a 12 hasta de 21 a 24), sin «Desde» ni «Hasta»; estado sin nada cargado, con el texto viejo a la vista | 5.17 §4 y §15 |
+| Algo salió mal con la entrega (`ola5-entregamal`) | «Si en 24 horas no te contesta» | 5.17 §8 y §15 |
+| Quien reparte · mis entregas (`ola5-reparto`) | «Nadie abre»: lo que marca quien reparte se propone y elige quien compró | 5.17 §8 y §15 |
+| Hoy no reparto (`ola5-hoynoreparto`) | «Todavía no pudimos comprobar la alerta» | 5.17 §9 y §15 |
+| La vuelta de una compra (`ola5-vuelta`) | 2 días hábiles para ofrecer la vuelta; del lado del comercio, «Decir que no la recibí» o «Sí, la recibí», con 2 días hábiles para contestar | 5.17 §10 y §15 |
+| Mi negocio hoy (`ola5-tablero`) | Sin «Cobros de hoy», «Mi día», «Salidas», «Stock», «Mi equipo» ni «Caja» hasta el 5.18 | 5.17 §15 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas
