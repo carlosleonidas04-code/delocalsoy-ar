@@ -5,10 +5,9 @@
  * Filas y orden: lib/masIndice.ts. Pide <SesionProvider> arriba.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSesion } from '../components/artefactos/SesionProvider';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { useLlegarA } from '../hooks/useLlegarA';
-import { capacidadesA3 } from '../lib/artefactoA3';
+import { useQuienEntra } from '../hooks/useQuienEntra';
 import { planosVisibles, seccionPedida, type SeccionMas } from '../lib/masIndice';
 import { defaultDataSource } from '../lib/territorioTypes';
 import { LimitePantalla, pantallaDiferida } from './diferida';
@@ -90,10 +89,9 @@ export default function PantallaMas(props: PropsPantallaMas) {
   const pedida = seccionPedida(comercioId, ancla);
   const [abierta, setAbierta] = useState<SeccionMas | null>(pedida);
   const lista = useRef<HTMLDivElement>(null);
-  const planos = planosVisibles({
-    puedeModerar: capacidadesA3(useSesion().estado).puedeModerar,
-    datosReales: DATOS_REALES,
-  });
+  // Retoma la sesión guardada al recargar. La lista no espera: «Gestión» se suma al contestar.
+  const { puedeModerar } = useQuienEntra();
+  const planos = planosVisibles({ puedeModerar, datosReales: DATOS_REALES });
 
   const filaDe = (s: SeccionMas) => lista.current?.querySelector<HTMLElement>(`#mas-fila-${s}`) ?? null;
 

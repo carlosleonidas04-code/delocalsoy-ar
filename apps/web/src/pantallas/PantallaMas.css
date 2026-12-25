@@ -29,6 +29,8 @@
 .mas-fila[aria-expanded='true']::after { transform: rotate(90deg); }
 .mas-panel { padding-bottom: 16px; }
 .mas-panel > .card { margin-top: 8px; }
+/* A 320 px una palabra larga ensanchaba la página. */
+.mas-panel .relevamiento-lectura { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .mas-panel > .card { padding: 16px; }
 }
