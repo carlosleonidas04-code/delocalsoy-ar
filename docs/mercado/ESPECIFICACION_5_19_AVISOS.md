@@ -50,11 +50,14 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | Un problema con un pedido | Titular | No | **Sí** | 5.11 |
 | Un arrepentimiento | Titular | No | **Sí** | 5.11 |
 | Te quedan 2 días para devolver una plata | Titular | No | No | 5.11 |
+| Cancelaron un pedido | Titular | No | No | 5.11 |
+| Contestaron tu presupuesto | Titular | Sí | No | 5.11 |
 | Tus pedidos quedaron en pausa | Titular | No | No | 5.17 |
 | Aceptado, o no puede | Quien compra | Sí | **Sí** | 5.11 |
 | Salió | Quien compra | Sí | **Sí** | 5.17 |
 | Está en la puerta | Quien compra | Sí | **Sí** | 5.17 |
 | Te toca elegir algo | Quien compra | No | **Sí** | 5.11 |
+| Contestaron tu problema | Quien compra | No | No | 5.11 |
 | Te hicieron una pregunta | Titular | Sí | **Sí** | 5.20 |
 | Contestaron tu pregunta | Quien preguntó | Sí | No | 5.20 |
 | Un teléfono dejó de recibir avisos | Quien lo prendió | No | No | 5.19 |
