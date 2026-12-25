@@ -285,10 +285,10 @@ b_villa_timoteo_maradona||b|desamparados|-31.51168,-68.55052|Villa Timoteo Marad
 b_villa_union||b|desamparados|-31.52218,-68.56325|Villa Unión
 b_villa_vargas||b|trinidad|-31.54866,-68.53068|Villa Vargas
 b_villa_victoria||b|trinidad|-31.55136,-68.54122|Villa Victoria
-centro||d|||Centro
-concepcion||d|||Concepción
-desamparados||d|||Desamparados
-trinidad||d|||Trinidad
+centro||d||-31.53673,-68.51016|Centro
+concepcion||d||-31.51655,-68.52425|Concepción
+desamparados||d||-31.53156,-68.55432|Desamparados
+trinidad||d||-31.55187,-68.51942|Trinidad
 `,
   caucete: `
 b_asentamiento_belgrano|asentamiento_belgrano|b|ciudad|-31.6378,-68.27701|Asentamiento Belgrano
@@ -322,7 +322,7 @@ b_barrio_juan_jufre|barrio_juan_jufre|b|ciudad|-31.65327,-68.28607|Barrio Juan J
 b_barrio_justo_p_castro_i|barrio_justo_p_castro_i|b|ciudad|-31.64621,-68.2896|Barrio Justo P. Castro I
 b_barrio_justo_p_castro_ii|barrio_justo_p_castro_ii|b|ciudad|-31.66383,-68.27057|Barrio Justo P. Castro II
 b_barrio_justo_p_castro_iii|barrio_justo_p_castro_iii|b|ciudad|-31.6492,-68.26933|Barrio Justo P. Castro III
-b_barrio_justo_p_castro_iv||b|ciudad||Justo P. Castro IV
+b_barrio_justo_p_castro_iv||b|ciudad|-31.62794,-68.30207|Justo P. Castro IV
 b_barrio_justo_p_castro_iv_sector_norte|barrio_justo_p_castro_iv_sector_norte|b|villa_independencia|-31.62792,-68.29875|Barrio Justo P. Castro IV Sector Norte
 b_barrio_justo_p_castro_iv_sector_sur|barrio_justo_p_castro_iv_sector_sur|b|villa_independencia|-31.62884,-68.30267|Barrio Justo P. Castro IV Sector Sur
 b_barrio_la_esperanza|barrio_la_esperanza|b|las_talas_los_medanos|-31.70373,-68.28496|Barrio La Esperanza
@@ -514,8 +514,8 @@ b_barrio_real|barrio_real|b|villa_iglesia|-30.41108,-69.22436|Barrio Real
 b_barrio_ulises_i|barrio_ulises_i|b|rodeo|-30.20485,-69.11616|Barrio Ulises I
 b_barrio_villa_iglesia|barrio_villa_iglesia|b|villa_iglesia|-30.41532,-69.21948|Barrio Villa Iglesia
 b_complejo_los_arrayanes|complejo_los_arrayanes|b|rodeo|-30.20524,-69.11405|Complejo Los Arrayanes
-bella_vista||d|||Bella Vista
-las_flores||d|||Las Flores
+bella_vista||d||-30.43191,-69.24656|Bella Vista
+las_flores||d||-30.32249,-69.2043|Las Flores
 p_achango||p|las_flores|-30.28914,-69.19788|Achango
 p_agua_del_godo||p||-29.24305,-69.35383|Agua del Godo
 p_arrequintin||p|villa_iglesia|-30.3897,-69.58901|Arrequintín
@@ -558,13 +558,13 @@ p_minas_de_pinto||p|villa_iglesia|-30.48898,-69.70018|Minas de Pinto
 p_mina_veladero||p||-29.35364,-69.942|Mina Veladero
 p_paso_del_agua_negra||p|rodeo|-30.19558,-69.82178|Paso del Agua Negra
 p_paso_pascua_lama||p||-29.32843,-69.99836|Paso Pascua Lama
-p_pismanta||l|las_flores||Pismanta
+p_pismanta||l|las_flores|-30.28023,-69.22795|Pismanta
 p_quebrada_de_alcaparrosa||p||-29.49235,-69.19962|Quebrada de Alcaparrosa
 p_tocota||p|villa_iglesia|-30.66534,-69.43853|Tocota
 p_zonda||p|villa_iglesia|-30.39258,-69.21016|Zonda
-rodeo||d|||Rodeo (incl. Colola)
-tudcum||d|||Tudcum
-villa_iglesia||d|||Villa Iglesia
+rodeo||d||-30.21016,-69.13159|Rodeo (incl. Colola)
+tudcum||d||-30.18816,-69.27074|Tudcum
+villa_iglesia||d||-30.41106,-69.2237|Villa Iglesia
 `,
   jachal: `
 b_barrio_17_de_octubre|barrio_17_de_octubre|b|san_jose_de_jachal|-30.24491,-68.75683|Barrio 17 de Octubre
@@ -1141,8 +1141,8 @@ b_villa_santa_amalia||b|||Villa Santa Amalia
 b_villa_santa_anita||b|rivadavia|-31.55495,-68.55306|Villa Santa Anita
 b_villa_santa_rosa||b|||Villa Santa Rosa
 b_villa_seminario||b|rivadavia|-31.53626,-68.5874|Villa Seminario
-la_bebida||d|||La Bebida
-marquesado||d|||Marquesado
+la_bebida||d||-31.54941,-68.61933|La Bebida
+marquesado||d||-31.51949,-68.62351|Marquesado
 p_banos_de_la_salud||p|rivadavia|-31.59737,-68.67202|Baños de la Salud
 p_jardin_de_los_poetas||p|rivadavia|-31.54561,-68.68336|Jardín de los Poetas
 quebrada_de_zonda||d||-31.55583,-68.69278|Quebrada de Zonda
@@ -1305,7 +1305,7 @@ b_villa_san_pablo||b|colonia_gutierrez|-31.52185,-68.49133|Villa San Pablo
 b_villa_sargento_cabral||b|santa_lucia|-31.51673,-68.50219|Villa Sargento Cabral
 b_villa_urquiza||b|colonia_gutierrez|-31.50662,-68.50382|Villa Urquiza
 colonia_gutierrez||d||-31.52729,-68.47222|Colonia Gutiérrez
-colonia_richet_zapata||d|||Colonia Richet-Zapata
+colonia_richet_zapata||d||-31.5509,-68.45294|Colonia Richet-Zapata
 santa_lucia||d||-31.54054,-68.49787|Santa Lucía
 `,
   sarmiento: `
@@ -1481,7 +1481,7 @@ p_dique_los_caracoles||p|villa_basilio_nievas|-31.51736,-68.96821|Dique Los Cara
 p_las_higueras||p|villa_basilio_nievas|-31.53528,-68.84852|Las Higueras
 p_pachaco||p|villa_basilio_nievas|-31.29708,-69.08823|Pachaco
 p_portezuelo_el_tambolar||p|villa_basilio_nievas|-31.36784,-69.00941|Portezuelo El Tambolar
-sierras_azules||d|||Sierras Azules
+sierras_azules||d||-31.56514,-68.74206|Sierras Azules
 villa_basilio_nievas||d||-31.55021,-68.73133|Villa Basilio Nievas
 villa_tacu||d||-31.52617,-68.70525|Villa Tacú
 `,
