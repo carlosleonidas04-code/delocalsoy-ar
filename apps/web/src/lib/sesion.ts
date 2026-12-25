@@ -386,8 +386,17 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     if (!token) {
       return { tipo: 'sin_sesion' };
     }
-    const res = await llamar('/me', { headers: { Authorization: 'Bearer ' + token } });
+    // Si mientras contestaba se cerró la sesión o entró otra cuenta, la respuesta (o la falla) es del pase viejo.
+    const cambioElPase = () => opts.almacen.getItem(CLAVE_TOKEN_SESION) !== token;
+    let res: RespuestaTransporte;
+    try {
+      res = await llamar('/me', { headers: { Authorization: 'Bearer ' + token } });
+    } catch (e) {
+      if (cambioElPase()) return quienSoy();
+      throw e;
+    }
     const cuerpo = await leer(res);
+    if (cambioElPase()) return quienSoy();
     if (res.status === 200 && cuerpo.success === true && cuerpo.data) {
       return { tipo: 'sesion', usuario: parseUsuario(cuerpo.data as RespuestaAuth) };
     }
