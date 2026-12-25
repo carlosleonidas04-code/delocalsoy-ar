@@ -1,4 +1,4 @@
-import { Router, type Request, type Response } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import prisma from '../lib/prisma.js';
 import { UsuarioLoginSchema, UsuarioRegistroSchema, VisitanteRegistroSchema } from '@delocalsoy/contracts';
@@ -258,10 +258,7 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
       res.status(503).json({ success: false, error: 'no se pudo sellar la sesión en events_raw' });
       return;
     }
-    // Sin la sesión larga se entra igual: dura los 15 minutos del pase.
-    await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch: usuario.session_epoch }).catch((err: unknown) =>
-      console.error('[auth] sesión larga:', err instanceof Error ? err.message : String(err)),
-    );
+    await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch: usuario.session_epoch });
     res.json({
       success: true,
       data: {
@@ -281,7 +278,19 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
   }
 });
 
-router.post('/renovar', async (req: Request, res: Response) => {
+/**
+ * Un formulario de otro sitio llega sin la cookie, pero la respuesta igual
+ * borraría la de esta persona. Se rechaza antes, sin tocarla.
+ */
+function soloDesdeAca(req: Request, res: Response, next: NextFunction): void {
+  if (req.get('sec-fetch-site') === 'cross-site') {
+    res.status(403).json({ success: false, error: 'pedido desde otro sitio' });
+    return;
+  }
+  next();
+}
+
+router.post('/renovar', soloDesdeAca, async (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const de = await renovarSesion(req, res);
@@ -296,7 +305,7 @@ router.post('/renovar', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/salir', async (req: Request, res: Response) => {
+router.post('/salir', soloDesdeAca, async (req: Request, res: Response) => {
   try {
     await cerrarSesion(req, res);
     res.json({ success: true, data: { cerrada: true } });

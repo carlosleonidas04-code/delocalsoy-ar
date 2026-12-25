@@ -44,8 +44,25 @@ function sacarCookies(res: Response): void {
   res.clearCookie(SENAL, { path: '/' });
 }
 
-/** Al entrar: la sesión nueva reemplaza a la que hubiera en este teléfono. De paso se borran las vencidas. */
+/**
+ * Al entrar: la sesión nueva reemplaza a la que hubiera en este teléfono. De
+ * paso se borran las vencidas. Si no se puede abrir, se entra igual por los 15
+ * minutos del pase, y se saca la cookie: la que quedara sería de otra cuenta.
+ */
 export async function abrirSesion(
+  req: Request,
+  res: Response,
+  de: { usuarioId: string; rol: Rol; epoch: number },
+): Promise<void> {
+  try {
+    await guardarSesion(req, res, de);
+  } catch (err) {
+    sacarCookies(res);
+    console.error('[auth] sesión larga:', err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function guardarSesion(
   req: Request,
   res: Response,
   de: { usuarioId: string; rol: Rol; epoch: number },

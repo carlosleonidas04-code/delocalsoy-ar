@@ -25,12 +25,13 @@ let base = '';
 function telefono() {
   const cookies = new Map<string, string>();
   let crudas: string[] = [];
-  const pedir = async (metodo: string, ruta: string, opciones: { cuerpo?: unknown; token?: string } = {}) => {
+  const pedir = async (metodo: string, ruta: string, opciones: { cuerpo?: unknown; token?: string; desde?: string } = {}) => {
     const res = await fetch(base + ruta, {
       method: metodo,
       headers: {
         'Content-Type': 'application/json',
         ...(opciones.token ? { Authorization: 'Bearer ' + opciones.token } : {}),
+        ...(opciones.desde ? { 'Sec-Fetch-Site': opciones.desde } : {}),
         Cookie: [...cookies].map(([k, v]) => k + '=' + v).join('; '),
       },
       ...(opciones.cuerpo === undefined ? {} : { body: JSON.stringify(opciones.cuerpo) }),
@@ -101,6 +102,33 @@ describe.skipIf(!dbUp)('la sesión que se renueva (WP-8.1)', () => {
       expect(verifyToken(r.body.data.token)).toMatchObject({ id, rol: 'ciudadano' });
       expect((await t.pedir('GET', '/api/auth/me', { token: r.body.data.token })).status).toBe(200);
     }
+  });
+
+  it('si no se puede abrir la sesión al entrar, no queda la de la cuenta anterior', async () => {
+    const [una, otra] = [await cuenta('anterior'), await cuenta('siguiente')];
+    const t = telefono();
+    await t.entrar(una.email);
+    await prisma.$executeRawUnsafe('ALTER TABLE sesiones RENAME TO sesiones_fuera');
+    try {
+      const pase = await t.entrar(otra.email);
+      expect((await t.pedir('GET', '/api/auth/me', { token: pase })).body.data.id).toBe(otra.id);
+    } finally {
+      await prisma.$executeRawUnsafe('ALTER TABLE sesiones_fuera RENAME TO sesiones');
+    }
+    expect([...t.cookies.keys()]).toEqual([]);
+    expect((await t.renovar()).status).toBe(401);
+  });
+
+  it('otro sitio no puede cerrar la sesión: se rechaza sin tocar las cookies', async () => {
+    const { email } = await cuenta('otrositio');
+    const t = telefono();
+    await t.entrar(email);
+    for (const ruta of ['/api/auth/renovar', '/api/auth/salir']) {
+      const res = await t.pedir('POST', ruta, { desde: 'cross-site' });
+      expect(res.status).toBe(403);
+      expect(t.crudas()).toEqual([]);
+    }
+    expect((await t.pedir('POST', '/api/auth/renovar', { desde: 'same-origin' })).status).toBe(200);
   });
 
   it('sin cookie, o con una inventada, no renueva y borra las cookies', async () => {

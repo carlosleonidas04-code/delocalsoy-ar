@@ -852,6 +852,9 @@
           "401": {
             "description": "Sin sesión, vencida, revocada o con un rol de gestión que la cuenta perdió. Borra la cookie"
           },
+          "403": {
+            "description": "El pedido viene de otro sitio (Sec-Fetch-Site: cross-site)"
+          },
           "503": {
             "description": "No se pudo leer la base o falta JWT_SECRET"
           }
@@ -864,6 +867,9 @@
         "responses": {
           "200": {
             "description": "Envelope {success, data: {cerrada: true}}, haya o no una sesión"
+          },
+          "403": {
+            "description": "El pedido viene de otro sitio (Sec-Fetch-Site: cross-site)"
           },
           "503": {
             "description": "No se pudo borrar de la base; la cookie se borra igual"
