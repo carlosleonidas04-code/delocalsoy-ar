@@ -425,6 +425,28 @@ model subnodos {
   @@map("subnodos")
 }
 
+// Red de puntos georreferenciados de San Juan, tanda 1 (EV-323): puntos de
+// referencia de interés público con la fuente citada por fila (R15).
+model puntos_referencia {
+  id              String   @id @default(cuid())
+  key             String   @unique @map("key") // pr_<nodo>_<slug> — punto de la red de referencias
+  nombre          String   @map("nombre")
+  tipo            String   @map("tipo") // espacio_verde | salud | energia | area_protegida | ciencia | accidente_geografico | culto | organismo_publico
+  nodo_key        String   @map("nodo_key") // uno de los 19 departamentos (nodos.key)
+  lat             Float    @map("lat")
+  lng             Float    @map("lng")
+  external_source String   @map("external_source") // wikipedia_es (tanda 1) — GEOSanJuan queda como referencia documentada (T&C del directorio)
+  external_id     String?  @map("external_id") // título del artículo citado
+  fuente_url      String   @map("fuente_url") // R15: la fuente citada por punto
+  nota            String?  @map("nota") // doble pertenencia declarada (Ischigualasto, Quebrada de Zonda)
+  created_at      DateTime @default(now()) @map("created_at")
+  updated_at      DateTime @updatedAt @map("updated_at")
+
+  @@index([nodo_key])
+  @@index([tipo])
+  @@map("puntos_referencia")
+}
+
 // ─── NODO-VIG VIG-002 (#169, épica #167): clasificación multimodal ───
 
 /// Clasificaciones de activos (taxonomía 3 niveles del VIG-000): N1 capital
