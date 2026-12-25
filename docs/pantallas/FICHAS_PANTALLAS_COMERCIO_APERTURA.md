@@ -1204,7 +1204,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11, del 5.17 y del 5.9 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162, #1164 y #1166).
+Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11, del 5.17, del 5.9 y del 5.12 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162, #1164, #1166 y #1167). Los textos legales del 5.12 están en preparación hasta que los revise el abogado.
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1253,6 +1253,14 @@ Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5
 | Cargar una oferta (`ola5-oferta`) | «Las fotos no se guardan en el borrador» | 5.9 §11 |
 | Mi cuenta para cobrar (`ola5-cuentacobro`) | El QR se guarda por lo que dice, se comprueba con la cuenta y espera las 24 horas; «No pudimos leer ese QR. Sacale una foto de cerca, sin brillo» | 5.9 §7 y §11 |
 | Fotos nuevas (`rol-fotos`, pantalla nueva, 244) | Para quien modera: las fotos de los últimos 7 días, de la más nueva a la más vieja; «Está bien» o «Sacarla» con motivo. Ficha en `FICHAS_PANTALLAS_ROLES.md` | 5.9 §4, §8 y §11 |
+| Revisá tu pedido (`ola5-revisar`) | La garantía primero; el arrepentimiento abajo, destacado, del tamaño del total y pegado a «Confirmar el pedido»; casos de cosas distintas y de un trabajo; «Al confirmar aceptás las condiciones para comprar, versión 1» (texto en preparación) | 5.12 §15 |
+| Tu copia del pedido (`ola5-copia`) | Nunca lleva la dirección, solo «Entrega · en Centro»; dice la versión de las condiciones; número de 5 cifras; «Compartir» a secas | 5.12 §15 |
+| Botón de arrepentimiento (`ola5-arrepentirme`) | Desde un encargo propio entra con el pedido y la fecha límite, sin pedir correo | 5.12 §15 |
+| Mi encargo (`ola5-encargo`) | «Te podés arrepentir hasta el …» arriba del botón | 5.12 §15 |
+| Cómo funciona el mercado (`ola5-comofunciona`) | «Dónde reclamar»: Ventanilla Federal Única y Defensa al Consumidor de San Juan, con fuente y fecha; llamar antes de publicar piso y horario | 5.12 §15 |
+| Ponerme en regla (`ola5-enregla`) | «Atender consultas» (disposición 954/2025, art. 6) para quien vende a distancia; informa y no frena; lo revisa el abogado | 5.12 §15 |
+| Privacidad y condiciones (`ola2-privacidad`) | En «Las condiciones», las de comprar y vender, con versión y para bajarlas (texto en preparación) | 5.12 §15 |
+| Todas las pantallas y la bienvenida | En el pie, arriba de la barra de destinos, el enlace «Botón de arrepentimiento» (44 px) | 5.12 §15 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas

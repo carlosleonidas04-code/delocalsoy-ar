@@ -1497,6 +1497,7 @@ Para mirar tu propio trabajo. No te comparamos con otros comercios ni cambia tu 
 - La lista cambia según lo que hace la persona.
 - Lo marcado queda en el teléfono y no se manda.
 - Es una guía. Dice que manda lo que indique cada oficina.
+- A quien vende a distancia le suma «Atender consultas»: publicar por dónde y en qué horario atiende, no menos que el de venta (disposición 954/2025, art. 6). Informa y no frena la publicación. Lo revisa un abogado (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 
 **Aceptación:**
 
@@ -1529,10 +1530,11 @@ Es una guía, no un asesoramiento. Manda lo que te diga cada oficina.
 
 (al elegir una opción; las listas están en la tabla)
 Tu lista
-Tenés 0 de 3.
+Tenés 0 de 4.
 [ ] Inscribirte para facturar · ARCA y Rentas de la provincia · Casi siempre
 [ ] Habilitar el local · La municipalidad de tu departamento · Si atendés en un lugar
 [ ] Carnet de manipulación de alimentos · La municipalidad o Salud Pública · Si tocás comida
+[ ] Atender consultas · Publicá por dónde y en qué horario, no menos que el de venta · Si vendés a distancia · lo revisa un abogado
 Lo que marques queda en este teléfono. No lo ve nadie.
 ```
 
@@ -1540,10 +1542,10 @@ Qué lista arma cada opción:
 
 | Qué hace | Qué le pueden pedir, quién y cuándo |
 |---|---|
-| Tengo un local con comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida. |
-| Hago comida en casa | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Registrar el lugar y el producto: Salud Pública de la provincia. Si vendés comida envasada. |
-| Tengo un local sin comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar. |
-| Trabajo por mi cuenta en un oficio | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Matrícula del oficio: El ente o colegio de tu trabajo. Gas, electricidad y otros. |
+| Tengo un local con comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Hago comida en casa | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Registrar el lugar y el producto: Salud Pública de la provincia. Si vendés comida envasada.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Tengo un local sin comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Trabajo por mi cuenta en un oficio | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Matrícula del oficio: El ente o colegio de tu trabajo. Gas, electricidad y otros.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
 | Hospedo gente | Inscribirte en Turismo: Ministerio de Turismo y Cultura. Antes de ofrecer alojamiento.<br>Habilitar el alojamiento: Turismo y la municipalidad. Antes de ofrecer alojamiento.<br>Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre. |
 
 ### Comprarle a otro del lugar

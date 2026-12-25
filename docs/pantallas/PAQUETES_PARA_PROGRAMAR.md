@@ -800,4 +800,4 @@ Reglas:
 
 ## 10. Comprobación
 
-Un programa cruzó las 353 pantallas del lienzo (versión 1798195931-990b) con las 329 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
+Un programa cruzó las 353 pantallas del lienzo (versión 1798203820-dc7a) con las 329 fichas de esta carpeta y las 24 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.

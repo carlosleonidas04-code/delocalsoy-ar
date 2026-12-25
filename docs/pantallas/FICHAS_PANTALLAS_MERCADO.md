@@ -1024,6 +1024,7 @@ Tu lista está vacía.
 - Con el encargo o el presupuesto aceptado se ve el teléfono de quien lo hace. «Llamar» abre la llamada del celular.
 - El precio queda como estaba al hacer el encargo, aunque la promoción termine.
 - Si se cancela con el pago hecho, la plata la devuelve el comercio.
+- Mientras se puede arrepentir, dice hasta qué día, arriba del «Botón de arrepentimiento» (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 - Si salió mal, «Hubo un problema» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
 - Muestra quién vende, con su CUIT, y lleva a «Datos de quien vende». Sigue a la vista después de recibirlo (D-MA-8 y D-MA-15).
 - Lleva a la copia del pedido y a bloquear.
@@ -1105,6 +1106,7 @@ Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
 Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+Te podés arrepentir hasta el 24 de diciembre, en lo que tiene arrepentimiento.
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 Lo que se come y se echa a perder no tiene arrepentimiento. Si algo salió mal, contalo como un problema.
 
@@ -1328,7 +1330,7 @@ Tu encargo no aparece en ningún lado público.
 
 - Es texto fijo. Cada forma contesta las mismas tres preguntas: quién pone el precio, cómo se paga y cuándo queda firme.
 - Explica los tres niveles de un comercio, cómo se ordenan las listas, las promociones, el pago directo y el arrepentimiento.
-- Los teléfonos y direcciones para reclamar no se publican hasta comprobarlos.
+- Dice dónde reclamar, con fuente y fecha: la Ventanilla Federal Única y Defensa al Consumidor de San Juan, en el Centro Cívico (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Antes de publicar el piso y el horario de la oficina provincial, hay que llamar. Las oficinas municipales y las asociaciones no se publican hasta comprobarlas. Si pasan 6 meses sin mirarlo, dice «Puede haber cambiado».
 - Explica cómo se valora sin estrellas y qué hacer si algo sale mal.
 - Dice qué no se vende al abrir. La lista es pública y la cambia la DH (D-MA-31).
 
@@ -1438,7 +1440,15 @@ Si algo sale mal
 - Andá a la oficina de consumidores del municipio
 - Pedí ayuda a una asociación de consumidores
 - Hacé el reclamo en Defensa del Consumidor
-Los teléfonos y direcciones se publican cuando estén comprobados, con su fuente.
+El reclamo va donde recibiste la compra. Llevá tu copia del pedido y lo que contaste en «Tuve un problema».
+Dónde reclamar
+Ventanilla Federal Única
+Por internet y gratis. Deriva el reclamo a quien corresponde.
+Fuente: argentina.gob.ar · comprobado el 25 dic 2026
+Defensa al Consumidor de San Juan
+En el Centro Cívico, gratis. Llamá antes de ir: el piso y el horario los estamos comprobando.
+Fuente: tramite.sanjuan.gov.ar · comprobado el 25 dic 2026
+Las oficinas municipales y las asociaciones se suman cuando estén comprobadas, con su fuente. Si pasan 6 meses sin mirarlo, dice «Puede haber cambiado».
 [ El sello de economía social ] → Sello de economía social
 [ Sumar un comercio o un oficio ] → Sumar un comercio o un oficio
 [ Ir al mercado ] → Mercado
@@ -3083,6 +3093,7 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 - Se llega desde el mercado, la ficha del comercio, el encargo y «Mis pedidos».
 - Al mandarlo da un código en el momento. También lo manda adonde dijo la persona, dentro de las 24 horas.
 - Si parece que no corresponde, por ejemplo comida o más de 10 días, lo avisa y deja mandarlo igual. Contesta el comercio.
+- Desde un encargo propio entra con el pedido, el comercio, lo comprado y hasta qué día se puede arrepentir. No pide correo: el código queda en el encargo (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 - Con el código se ve cómo va, sin cuenta.
 - La plata la devuelve el comercio, porque la tiene él.
 - Si el comercio no contesta, muestra dónde reclamar.
@@ -3094,7 +3105,7 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 - El código llega dentro de las 24 horas y sirve de constancia del día en que se pidió.
 - El correo o el teléfono se le pasan al comercio solo para esto. **Regla ratificada por la DH (24-dic-2026):** se borran a los 90 días.
 - Con un código ajeno o equivocado no se ve ningún dato de la compra.
-- El botón está a la vista en la portada del mercado, en la bienvenida y en cada pedido, no dentro de un menú.
+- El botón está a la vista en el pie de todas las pantallas, en la bienvenida, en la portada del mercado y en cada pedido, no dentro de un menú (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 
 **Textos, en orden:**
 
@@ -3124,7 +3135,7 @@ Lo ve solo el comercio, para contestarte, y se borra a los 90 días. No mandamos
 Poné el nombre del comercio.
 Contá qué compraste.
 Poné qué día compraste.
-Poné un correo o un teléfono para mandarte el código.
+Poné tu correo.
 Revisá el código. Es como AR-4F7K9Q2M.
 
 (al mandarlo)
@@ -3203,6 +3214,16 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 [ Mandarlo igual ]
 [ Contar un problema ] → Tuve un problema
 [ Volver ]
+
+(si entrás desde tu encargo)
+Desde tu encargo
+Pedido | 11409
+Comercio | Cerámica de ejemplo
+Qué | 1 taza de cerámica
+Te podés arrepentir hasta el 24 de diciembre.
+No te pedimos correo: el código queda en tu encargo.
+[ Dejar sin efecto la compra ]
+[ Volver a mi encargo ] → Mi encargo
 ```
 
 ### Datos de quien vende
@@ -3281,7 +3302,10 @@ Podés ver la ficha y pasar por el local. Los pedidos se habilitan cuando comple
 
 - Junta qué se compra, el envío, el total, el día y la franja, cómo se paga, quién vende, la garantía y cómo arrepentirse.
 - Cada parte tiene su «Cambiar», que vuelve a la pantalla donde se eligió. Lo demás queda como estaba.
-- Si algo no tiene arrepentimiento, lo dice con el motivo.
+- La garantía va primero. El arrepentimiento va abajo, destacado, con letra del tamaño del total y pegado al botón de confirmar (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Si algo no tiene arrepentimiento, lo dice con el motivo.
+- Si el pedido junta cosas distintas, dice el arrepentimiento y la garantía de cada una. Un trabajo tiene arrepentimiento hasta que se termina, y 30 días para corregirlo sin costo.
+- Siempre agrega que si falta algo, viene mal o está vencido, se puede reclamar igual.
+- Arriba del botón dice que al confirmar se aceptan las condiciones para comprar, con su versión. **Texto en preparación:** lo revisa un abogado antes de abrir las compras.
 - Si hay cuotas, muestra el precio de contado, la cantidad, el monto de cada una y el costo financiero total.
 - Se confirma con un solo botón. Después queda la copia.
 
@@ -3322,12 +3346,14 @@ Comercio | Panadería de ejemplo
 Nombre o razón social | [nombre completo]
 CUIT | [CUIT]
 [ Ver domicilio y correo ] → Datos de quien vende
-Si te arrepentís
-Esto no tiene arrepentimiento, porque se echa a perder.
-Si falta algo, viene mal o está vencido, sí podés reclamar.
 Garantía
 No lleva, porque se consume.
+Si te arrepentís
+Esto no tiene arrepentimiento, porque se echa a perder.
+Si falta algo, viene mal o está vencido, podés reclamar igual.
 Total | $ 7.900
+Al confirmar aceptás las condiciones para comprar, versión 1. Texto en preparación.
+[ condiciones para comprar ] → Privacidad y condiciones
 [ Confirmar el pedido ]
 Recién se cierra cuando el comercio acepta. Hasta entonces no pagues.
 
@@ -3348,8 +3374,28 @@ Por transferencia o QR, cuando el comercio acepte.
 Comercio | Cerámica de ejemplo
 Tenés 10 días desde que lo recibís.
 No tenés que explicar por qué. La vuelta la paga el comercio.
-6 meses, porque es nuevo.
+6 meses, porque es nueva.
 Total | $ 7.300
+
+(si son cosas distintas)
+1 kilo de pan casero | $ 2.800
+1 × Taza de cerámica | $ 6.500
+Envío a Centro | $ 800
+Total a pagar | $ 10.100
+Comercio | Almacén de ejemplo
+El pan no lleva, porque se consume.
+La taza, 6 meses, porque es nueva.
+El pan casero no tiene, porque se echa a perder.
+La taza: tenés 10 días desde que la recibís.
+No tenés que explicar por qué. La vuelta la paga el comercio.
+
+(si es un trabajo)
+Poner dos enchufes en una cocina | $ 18.000
+Total a pagar | $ 18.000
+Comercio | Electricista de ejemplo
+30 días para que lo corrijan sin costo.
+Tenés 10 días, hasta que el trabajo se termina.
+Después no, porque ya se usó.
 ```
 
 ### Tu copia del pedido
@@ -3361,14 +3407,16 @@ Total | $ 7.300
 **Cómo se comporta:**
 
 - Tiene la fecha, la hora, lo comprado, los precios, quién vende, la entrega, el pago, el arrepentimiento y la garantía.
-- Se guarda en el teléfono o se comparte. **Regla ratificada por la DH (24-dic-2026):** al compartirla sale sin la dirección.
+- Se guarda en el teléfono o se comparte. Nunca lleva la dirección de entrega, solo la zona (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Por eso se comparte tal cual.
+- Dice qué versión de las condiciones para comprar se aceptó. **Texto en preparación:** lo revisa un abogado antes de abrir las compras.
+- El número de pedido tiene 5 cifras.
 - Si quien compró acepta un cambio, la copia lo suma con su hora. Lo anterior no se borra.
 
 **Aceptación:**
 
 - No cambia aunque el comercio cambie el precio, sus datos o cierre.
 - La ven solo quien compró y el comercio. Al comercio no le muestra el nombre ni el teléfono.
-- La dirección se borra también de la copia a los 15 días de la entrega. El resto se guarda 3 años.
+- La copia no guarda la dirección. Se guarda 3 años.
 - Dice que no es una factura.
 
 **Textos, en orden:**
@@ -3377,7 +3425,7 @@ Total | $ 7.300
 [ Mi encargo ] → Mi encargo
 Tu copia del pedido
 Dice lo que aceptaste. No cambia, aunque el comercio cambie el precio.
-Pedido 114 | 14 dic, 11:05
+Pedido 11402 | 14 dic, 11:05
 Qué compraste
 2 kilos de pan casero · $ 5.600
 1 docena de semitas · $ 1.500
@@ -3393,12 +3441,13 @@ Correo · [correo]
 Entrega y pago
 Franja · 14 dic, de 18 a 21
 Pago · al recibir, en efectivo
-Adónde · Barrio [nombre], manzana [letra], casa [número]
+Entrega · en Centro
+Condiciones · para comprar, versión 1 (en preparación)
 Arrepentimiento y garantía
 No tiene arrepentimiento, porque se echa a perder. No lleva garantía, porque se consume. Si falta algo o viene mal, podés reclamar.
 [ Guardar en el teléfono ]
-[ Compartir sin mi dirección ]
-Tu dirección se borra a los 15 días de la entrega, también de esta copia. El resto se guarda 3 años.
+[ Compartir ]
+La copia nunca lleva tu dirección: la podés compartir tranquilo. Se guarda 3 años.
 No es una factura. La factura te la da el comercio.
 [ Tuve un problema con este pedido ] → Tuve un problema
 
@@ -3406,7 +3455,7 @@ No es una factura. La factura te la da el comercio.
 ✓ Guardada en las descargas.
 
 (al compartirla)
-✓ Lista para compartir, sin tu dirección.
+✓ Lista para compartir.
 ```
 
 ### Bloquear

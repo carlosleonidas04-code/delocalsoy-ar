@@ -38,6 +38,7 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 - «Saltear» lleva a Inicio desde cualquier paso.
 - Que ya se vio queda guardado en el teléfono, no en la cuenta.
 - El botón de arrepentimiento está en el primer acceso, sin entrar.
+- Además, todas las pantallas llevan en el pie, arriba de la barra de destinos, el enlace «Botón de arrepentimiento», de 44 px de alto (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 
 **Aceptación:**
 
@@ -379,6 +380,7 @@ Cada dato lleva su fuente y su fecha.
 - El resumen va primero y el texto completo, abajo, con su versión y su fecha.
 - «Ver qué cambió» muestra la diferencia con la versión anterior.
 - Bajar, corregir y borrar los datos se hace desde acá.
+- «Las condiciones» empieza por las dos para el mercado, una para comprar y otra para vender, cada una con su versión y para bajarla (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). **Texto en preparación:** lo revisa un abogado antes de abrir las compras.
 - «Cuánto se guardan» dice cuándo se borra cada cosa, en qué país está el servidor, qué empresa lo aloja y qué pasa si algo sale mal.
 
 **Aceptación:**
@@ -388,6 +390,7 @@ Cada dato lleva su fuente y su fecha.
 - Hasta que la DH apruebe el texto, la pantalla dice que está en preparación.
 - Los plazos de la pantalla son los que cumple el servidor. El borrado es automático.
 - No se abre a vecinos con el país o la empresa sin completar.
+- Mirar la página no es aceptar: las condiciones se aceptan con un botón, al confirmar un pedido o al reclamar un comercio. Si cambian, la versión nueva vale para los pedidos nuevos.
 
 **Textos, en orden:**
 
@@ -478,6 +481,14 @@ El resumen primero. El texto completo, abajo.
 [ Tus datos ]
 [ Cuánto se guardan ]
 [ Las condiciones ]
+Las condiciones
+Son dos textos cortos: uno para comprar y otro para vender. Se aceptan con un botón, al confirmar un pedido o al reclamar un comercio. Mirar la página no es aceptar.
+Texto en preparación: lo revisa un abogado antes de abrir las compras.
+Para comprar | versión 1
+Para vender | versión 1
+[ Bajar las condiciones para comprar ]
+[ Bajar las condiciones para vender ]
+Si cambian, la versión nueva vale para los pedidos nuevos. Los que ya hiciste siguen con la suya.
 Para usar la plataforma
 - Contá lo que viste, sin nombres de personas.
 - No publiques datos de otros.
@@ -498,6 +509,9 @@ El texto legal está en preparación. Hasta que se apruebe, no se piden datos a 
 
 (al tocar «Ver qué cambió»)
 Es la primera versión. Acá se va a ver qué cambió en cada una.
+
+(al bajar las condiciones)
+✓ Bajaste las condiciones para vender, versión 1.
 ```
 
 ### Cómo se ve
