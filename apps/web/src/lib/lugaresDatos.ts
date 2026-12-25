@@ -285,7 +285,7 @@ b_villa_timoteo_maradona||b|desamparados|-31.51168,-68.55052|Villa Timoteo Marad
 b_villa_union||b|desamparados|-31.52218,-68.56325|Villa Unión
 b_villa_vargas||b|trinidad|-31.54866,-68.53068|Villa Vargas
 b_villa_victoria||b|trinidad|-31.55136,-68.54122|Villa Victoria
-centro||d||-31.53673,-68.51016|Centro
+centro||d||-31.53726,-68.52502|Centro
 concepcion||d||-31.51655,-68.52425|Concepción
 desamparados||d||-31.53156,-68.55432|Desamparados
 trinidad||d||-31.55187,-68.51942|Trinidad

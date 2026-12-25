@@ -153,13 +153,15 @@ describe.skipIf(!dbUp)('Expansión 19 nodos — subnodos de los 16 departamentos
     for (const b of barrios.filter((x: any) => afuera.includes(x.nodo_key))) expect(b.zone, b.key).not.toBe('gran_san_juan');
   });
 
-  it('los centros que faltaban: 6 de BAHRA y 8 promedios declarados; los otros 25 siguen en NULL', async () => {
+  it('los centros que faltaban: 7 de BAHRA y 7 promedios declarados; los otros 25 siguen en NULL', async () => {
     const promedios = await prisma.subnodos.findMany({ where: { external_source: 'promedio_barrios' } });
-    expect(promedios).toHaveLength(8);
+    expect(promedios).toHaveLength(7);
     for (const d of promedios) {
       const barrios = await prisma.subnodos.findMany({ where: { parent_key: d.key, external_source: 'geosanjuan' } });
-      const media = barrios.reduce((t: number, b: any) => t + b.lat, 0) / barrios.length;
-      expect(d.lat, d.key).toBeCloseTo(media, 5);
+      for (const eje of ['lat', 'lng'] as const) {
+        const media = barrios.reduce((t: number, b: any) => t + b[eje], 0) / barrios.length;
+        expect(d[eje], d.key).toBeCloseTo(media, 5);
+      }
     }
     expect(await prisma.subnodos.count({ where: { lat: null } })).toBe(25);
     for (const key of ['sj_iglesia_angualasto', 'sj_santa_lucia_alto_de_sierra', 'sj_nueve_de_julio_tierra_adentro']) {
