@@ -50,33 +50,25 @@ describe.skipIf(!dbUp)('oportunidades VIG-008 del Valle de Iglesia (#240 — see
   const HASH_EXTENSION = 'seed-oportunidad-vig008-extension';
   const SEEDS = [HASH_PRO_HUERTA, HASH_EXTENSION];
 
-  it('GET ?nodo=iglesia expone las 2 seeds en estado detected', async () => {
+  it('GET ?nodo=iglesia no publica las 2 seeds: nacen detected y nadie las revisó', async () => {
     const res = await fetch(base + '/api/oportunidades?nodo=iglesia');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
     // La API no publica el hash: las semillas se ubican por su id en la base.
-    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } }, select: { id: true } });
-    const seeds = body.data.filter((o: any) => filas.some((f: any) => f.id === o.id));
-    expect(seeds.length).toBe(2);
-    for (const o of seeds) {
+    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } }, select: { id: true, estado: true, nodo_key: true } });
+    expect(body.data.filter((o: any) => filas.some((f: any) => f.id === o.id))).toEqual([]);
+    expect(filas.length).toBe(2);
+    for (const o of filas) {
+      expect((await fetch(base + '/api/oportunidades/' + o.id)).status).toBe(404);
       expect(o.estado).toBe('detected');
       expect(o.nodo_key).toBe('iglesia');
     }
   });
 
-  it('fichas por id: evidencia correcta, actores sin nombre, sin PII', async () => {
+  it('contenido de las seeds: evidencia correcta, actores sin nombre, sin PII', async () => {
     const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } } });
-    const ids: Record<string, string> = {};
-    for (const h of SEEDS) {
-      const o = filas.find((x: any) => x.hash === h);
-      expect(o, 'falta la oportunidad ' + h).toBeDefined();
-      ids[h] = o.id;
-    }
-
-    const fichaProHuerta = await fetch(base + '/api/oportunidades/' + ids[HASH_PRO_HUERTA]);
-    expect(fichaProHuerta.status).toBe(200);
-    const proHuerta: any = (await fichaProHuerta.json()).data;
+    const proHuerta: any = filas.find((x: any) => x.hash === HASH_PRO_HUERTA);
     expect(proHuerta.tipo).toBe('market_gap');
     expect(proHuerta.evidencia.evidence_type).toBe('news_source');
     expect(Array.isArray(proHuerta.actores)).toBe(true);
@@ -85,9 +77,7 @@ describe.skipIf(!dbUp)('oportunidades VIG-008 del Valle de Iglesia (#240 — see
       expect(actor.consent_confirmed ?? false).toBe(false);
     }
 
-    const fichaExtension = await fetch(base + '/api/oportunidades/' + ids[HASH_EXTENSION]);
-    expect(fichaExtension.status).toBe(200);
-    const extension: any = (await fichaExtension.json()).data;
+    const extension: any = filas.find((x: any) => x.hash === HASH_EXTENSION);
     expect(extension.tipo).toBe('partnership_opportunity');
     expect(extension.evidencia.evidence_type).toBe('institutional_document');
 

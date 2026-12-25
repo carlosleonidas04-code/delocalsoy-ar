@@ -79,6 +79,8 @@ describe.skipIf(!dbUp)('una lectura sin sesión no dice quién cargó cada cosa'
       actor_origen: { role: 'provider', consent_confirmed: true }, actor_destino: { role: 'beneficiary', consent_confirmed: true },
       tipo_vinculo: 'oferta', consentimiento_confirmado: true,
     });
+    // Recién validada se publica: así la recorrida lee la lista y la ficha con su conexión.
+    await prisma.oportunidades.update({ where: { id: oportunidad.id }, data: { estado: 'validated' } });
     ids.push(activo.id, producto.id, oportunidad.id);
   });
 

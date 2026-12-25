@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OportunidadEstadoPublicoFiltroSchema } from '@delocalsoy/contracts';
 import { ApiDataSource } from './ApiDataSource';
 import { DataSourceHttpError, SyntheticDataSource } from './dataSource';
 import {
@@ -179,9 +180,8 @@ describe('oportunidades — normalización y vocabulario (NCAP-R6/R4/R5)', () =>
     expect(items[0]?.tipo).toBe('nuevo_tipo');
   });
 
-  it('ESTADOS_PUBLICOS tiene 9 estados y nunca publica discarded', () => {
-    expect(ESTADOS_PUBLICOS).toHaveLength(9);
-    expect(ESTADOS_PUBLICOS.includes('discarded')).toBe(false);
+  it('ESTADOS_PUBLICOS son los seis que publica la API', () => {
+    expect(ESTADOS_PUBLICOS).toEqual(OportunidadEstadoPublicoFiltroSchema.options);
   });
 
   it('la matriz de transiciones espeja la canónica de la API (NCAP-R6 #158)', () => {

@@ -32,6 +32,12 @@ export interface Pendiente {
   comercio: string | null;
   /** Solo en oportunidades: sin prueba revisada no se puede validar. */
   evidencia_revisada: boolean | null;
+  /** Solo en oportunidades: en qué se apoya, y a quién nombra. Se publica con ella. */
+  prueba: string | null;
+  prueba_enlace: string | null;
+  nombra: string | null;
+  /** Etiquetas y referencias del lugar. */
+  tambien: string | null;
 }
 
 export interface PaginaDeGestion {
@@ -180,6 +186,19 @@ export const DE_COMERCIO_NUEVO: Opcion[] = [
   opcion('comercios', 'justificacion', 'rechazado', 'No publicar', 'No publicado'),
 ];
 
+/** Paso previo a validar: sigue en la bandeja, y recién después se puede publicar. */
+const PRUEBA_REVISADA: Opcion = {
+  clave: 'prueba-revisada',
+  texto: 'Prueba revisada (todavía no se publica)',
+  queda: 'Prueba revisada',
+  seLee: 'Todavía no se publica: sigue en la lista, y ahora se puede validar.',
+  pedido: (id, motivo) => ({
+    metodo: 'PATCH',
+    camino: `/api/oportunidades/${encodeURIComponent(id)}/evidencia`,
+    cuerpo: { validationStatus: 'reviewed', motivo },
+  }),
+};
+
 /** A qué puede pasar, desde el estado en que está. */
 export function opcionesDe(p: Pendiente): Opcion[] {
   switch (p.tipo) {
@@ -212,8 +231,9 @@ export function opcionesDe(p: Pendiente): Opcion[] {
       return [
         ...(p.estado === 'detected' ? [opcion('oportunidades', 'motivo', 'under_review', 'En revisión', 'En revisión')] : []),
         ...(p.estado === 'under_review' && p.evidencia_revisada === true
-          ? [opcion('oportunidades', 'motivo', 'validated', 'Validada', 'Validada')]
+          ? [opcion('oportunidades', 'motivo', 'validated', 'Validada (se publica)', 'Validada', 'Ya la puede leer cualquiera, con su prueba y los nombres que tenga.')]
           : []),
+        ...(p.estado === 'under_review' && p.evidencia_revisada !== true ? [PRUEBA_REVISADA] : []),
         opcion('oportunidades', 'motivo', 'discarded', 'No sigue', 'No sigue'),
       ];
     case 'sello':

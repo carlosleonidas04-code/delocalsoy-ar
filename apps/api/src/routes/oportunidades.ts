@@ -14,7 +14,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
 // createHash sueltos pasan a nucleo/ (§3 de la especificación).
@@ -37,7 +37,9 @@ import { sinAutor } from '../lib/fila-publica.js';
  *
  * Ciclo de vida (matriz de transiciones): detected → under_review → validated
  * → prioritized → in_development → active → implemented, con paused/discarded/
- * archived laterales. 'discarded' nunca se publica.
+ * archived laterales. Se publica desde 'validated': lo que nadie revisó, lo
+ * descartado y lo archivado los ven quien lo anotó (/api/me/oportunidades) y
+ * quien modera (/api/gestion/pendientes).
  *
  * Pseudonimización (Ley 25.326, ADR-027) y anti-PII (ADR-020 cond. 1):
  * mismo criterio que activos/fichas. Sellos oportunidad.propuesta y
@@ -51,6 +53,11 @@ import { sinAutor } from '../lib/fila-publica.js';
  * territorial con método (ADR-035) y territorial_context cor_* v0.1 (#156).
  */
 const router: Router = Router();
+
+const ESTADOS_PUBLICADOS: readonly string[] = OportunidadEstadoPublicoFiltroSchema.options;
+const PUBLICADA = { in: [...ESTADOS_PUBLICADOS] };
+const seLee = (oportunidad: { estado: string } | null): boolean =>
+  oportunidad !== null && ESTADOS_PUBLICADOS.includes(oportunidad.estado);
 
 // Matriz de transiciones del ciclo de vida (Bloque 9): la moderación solo
 // puede avanzar por el camino declarado — sin saltos ni regresiones libres.
@@ -211,8 +218,8 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
 });
 
 // GET /api/oportunidades — lectura pública y anónima. Filtros opcionales:
-// ?estado= (nunca admite 'discarded' — nunca se publica), ?nodo=, ?tipo=,
-// ?subnodo=. Sin recorte espacial: la oportunidad no tiene geometría propia.
+// ?estado= (solo los que se publican), ?nodo=, ?tipo=, ?subnodo=,
+// ?orden=titulo (sin eso, lo más nuevo primero). Sin recorte espacial: la oportunidad no tiene geometría propia.
 router.get('/', async (req: Request, res: Response) => {
   try {
     const estadoCrudo = typeof req.query.estado === 'string' ? req.query.estado : undefined;
@@ -224,7 +231,7 @@ router.get('/', async (req: Request, res: Response) => {
     if (estadoCrudo !== undefined) {
       const parsedEstado = OportunidadEstadoPublicoFiltroSchema.safeParse(estadoCrudo);
       if (!parsedEstado.success) {
-        res.status(400).json({ success: false, error: 'estado inválido (discarded no es publicable)', details: parsedEstado.error.issues });
+        res.status(400).json({ success: false, error: 'estado inválido: solo se publica desde validated', details: parsedEstado.error.issues });
         return;
       }
       estado = parsedEstado.data;
@@ -255,6 +262,12 @@ router.get('/', async (req: Request, res: Response) => {
       return;
     }
 
+    const orden = req.query.orden;
+    if (orden !== undefined && orden !== 'titulo') {
+      res.status(400).json({ success: false, error: 'orden inválido' });
+      return;
+    }
+
     // Paginación (NCAP-R6-ext #165): limit/offset — el body lista, el header
     // cuenta (X-DELocalSoy-Total-Count). Coerce manual (Number) para que un
     // ?limit=abc sea 400 por contrato, no un NaN silencioso.
@@ -269,14 +282,19 @@ router.get('/', async (req: Request, res: Response) => {
     const { limit, offset } = paginacion.data;
 
     const where = {
-      estado: estado !== undefined ? estado : { not: 'discarded' },
+      estado: estado !== undefined ? estado : PUBLICADA,
       ...(nodo !== undefined ? { nodo_key: nodo } : {}),
       ...(tipo !== undefined ? { tipo } : {}),
       ...(subnodoCrudo !== undefined ? { subnodo_key: subnodoCrudo } : {}),
     };
 
     const [oportunidades, total] = await Promise.all([
-      prisma.oportunidades.findMany({ where, orderBy: { created_at: 'desc' }, take: limit, skip: offset }),
+      prisma.oportunidades.findMany({
+        where,
+        orderBy: orden === 'titulo' ? [{ titulo: 'asc' }, { id: 'asc' }] : [{ created_at: 'desc' }, { id: 'asc' }],
+        take: limit,
+        skip: offset,
+      }),
       prisma.oportunidades.count({ where }),
     ]);
     const filas = oportunidades as OportunidadRow[];
@@ -293,7 +311,7 @@ router.get('/', async (req: Request, res: Response) => {
 
 // GET /api/oportunidades/stats/resumen — métricas de resumen del Banco de
 // Potencialidades (NCAP-R6-ext #165): totales por estado y por tipo sobre lo
-// PUBLICADO ('discarded' nunca entra) + tasa de corroboración de evidencia.
+// PUBLICADO (desde 'validated') + tasa de corroboración de evidencia.
 // R5/ADR-035: la tasa es cobertura de registros corroborados sobre el total
 // publicado — NUNCA un "estado del territorio".
 // ORDEN: debe declararse ANTES de GET /:id o Express la captura como id.
@@ -311,7 +329,7 @@ router.get('/', async (req: Request, res: Response) => {
 // escritura (no hay acto que sellar).
 router.get('/stats/resumen', async (req: Request, res: Response) => {
   try {
-    const dondePublicado = { estado: { not: 'discarded' } };
+    const dondePublicado = { estado: PUBLICADA };
     const GATE_K = 5;
     const [porEstadoRows, porTipoRows, total, corroboradas, revisadas, porSubnodoRows, corredoresRatificados] = await Promise.all([
       prisma.oportunidades.groupBy({ by: ['estado'], where: dondePublicado, _count: { _all: true } }),
@@ -386,12 +404,12 @@ router.get('/stats/resumen', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/oportunidades/:id — ficha pública anónima. 'discarded' no existe
-// para la lectura pública (honesto, R15 — sin exponer lo descartado).
+// GET /api/oportunidades/:id — ficha pública anónima. Lo que no está publicado
+// no existe para la lectura pública (R15).
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const oportunidad = await prisma.oportunidades.findUnique({ where: { id: req.params.id } });
-    if (!oportunidad || oportunidad.estado === 'discarded') {
+    if (!seLee(oportunidad)) {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
@@ -403,11 +421,11 @@ router.get('/:id', async (req: Request, res: Response) => {
 });
 
 // GET /api/oportunidades/:id/conexiones — vínculos públicos entre actores de
-// una oportunidad publicada ('discarded' no existe para la lectura pública).
+// una oportunidad publicada.
 router.get('/:id/conexiones', async (req: Request, res: Response) => {
   try {
     const oportunidad = await prisma.oportunidades.findUnique({ where: { id: req.params.id } });
-    if (!oportunidad || oportunidad.estado === 'discarded') {
+    if (!seLee(oportunidad)) {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
@@ -460,7 +478,9 @@ router.post('/:id/conexiones', requireJwt, async (req: Request, res: Response) =
 
   try {
     const oportunidad = await prisma.oportunidades.findUnique({ where: { id } });
-    if (!oportunidad || oportunidad.estado === 'discarded') {
+    // Se conecta lo publicado, o lo propio aunque todavía no lo revisaron.
+    const propia = oportunidad?.created_by_hash === autor && oportunidad?.estado !== 'discarded';
+    if (!seLee(oportunidad) && !propia) {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
@@ -553,11 +573,17 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
 
   try {
     const existente = await prisma.oportunidades.findUnique({ where: { id } });
+    if (existente && yaCambio(res, parsed.desde, existente.estado)) return;
     if (!existente || existente.estado === 'discarded') {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
     const evidenciaPrevia = (existente.evidencia ?? {}) as Record<string, unknown>;
+    // Desde la bandeja solo se ofrece sin revisar: si ya tiene veredicto, lo dio otra persona.
+    if (parsed.desde !== undefined && ['corroborated', 'reviewed'].includes(String(evidenciaPrevia.validationStatus))) {
+      responderQueCambio(res);
+      return;
+    }
     const evidenciaNueva = { ...evidenciaPrevia, validationStatus: parsed.validationStatus };
 
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
@@ -568,7 +594,7 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
     const r = await registrar({
       escribir: async (tx) => {
         const actualizada = (await tx.oportunidades.update({
-          where: { id },
+          where: { id, estado: existente.estado, evidencia: { equals: existente.evidencia as object } },
           data: { evidencia: evidenciaNueva },
         })) as OportunidadRow;
         return actualizada;
@@ -595,6 +621,7 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
 
     res.json({ success: true, data: actualizada });
   } catch (err) {
+    if (perdioLaCarrera(res, err)) return;
     console.error('[oportunidades] validar evidencia:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al validar la evidencia' });
   }

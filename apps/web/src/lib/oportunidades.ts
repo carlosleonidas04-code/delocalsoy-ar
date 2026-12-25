@@ -211,18 +211,15 @@ export const ETIQUETAS_CONTINUIDAD: Record<string, string> = {
   ruptura: 'Continuidad revisada: ruptura',
 };
 
-// Estados del ciclo de vida PUBLICABLES (NCAP-R6): 'discarded' nunca se
-// publica ni se ofrece como filtro — la API lo excluye de la lectura pública.
+// Lo que la API publica: desde 'validated'. Ni lo que nadie revisó, ni lo
+// descartado, ni lo archivado.
 export const ESTADOS_PUBLICOS: string[] = [
-  'detected',
-  'under_review',
   'validated',
   'prioritized',
   'in_development',
   'active',
   'implemented',
   'paused',
-  'archived',
 ];
 
 // Matriz de transiciones CANÓNICA de la API (apps/api/src/routes/

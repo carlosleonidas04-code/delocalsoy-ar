@@ -81,22 +81,23 @@ describe.skipIf(!dbUp)('oportunidades VIG-009 Achango (#241 — seed del sistema
     [HASH_POLITICA]: 'institutional_document',
   };
 
-  it('GET ?nodo=iglesia expone las 8 seeds en estado detected', async () => {
+  it('GET ?nodo=iglesia no publica las 8 seeds: nacen detected y nadie las revisó', async () => {
     const res = await fetch(base + '/api/oportunidades?nodo=iglesia');
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
     // La API no publica el hash: las semillas se ubican por su id en la base.
-    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } }, select: { id: true } });
-    const seeds = body.data.filter((o: any) => filas.some((f: any) => f.id === o.id));
-    expect(seeds.length).toBe(8);
-    for (const o of seeds) {
+    const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } }, select: { id: true, estado: true, nodo_key: true } });
+    expect(body.data.filter((o: any) => filas.some((f: any) => f.id === o.id))).toEqual([]);
+    expect(filas.length).toBe(8);
+    for (const o of filas) {
+      expect((await fetch(base + '/api/oportunidades/' + o.id)).status).toBe(404);
       expect(o.estado).toBe('detected');
       expect(o.nodo_key).toBe('iglesia');
     }
   });
 
-  it('fichas por id: tipos y evidence_type canónicos, actores sin nombre ni PII', async () => {
+  it('contenido de las seeds: tipos y evidence_type canónicos, actores sin nombre ni PII', async () => {
     const filas = await prisma.oportunidades.findMany({ where: { hash: { in: SEEDS } } });
     const ids: Record<string, string> = {};
     for (const h of SEEDS) {
@@ -105,12 +106,7 @@ describe.skipIf(!dbUp)('oportunidades VIG-009 Achango (#241 — seed del sistema
       ids[h] = o.id;
     }
 
-    const fichas: any[] = [];
-    for (const h of SEEDS) {
-      const r = await fetch(base + '/api/oportunidades/' + ids[h]);
-      expect(r.status, 'ficha de ' + h).toBe(200);
-      fichas.push((await r.json()).data);
-    }
+    const fichas: any[] = filas;
     for (const f of fichas) {
       expect(Array.isArray(f.actores)).toBe(true);
       for (const actor of f.actores) {

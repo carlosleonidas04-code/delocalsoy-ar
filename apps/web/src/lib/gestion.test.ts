@@ -20,7 +20,7 @@ import {
 
 const pendiente = (tipo: TipoPendiente, estado: string, mas: Partial<Pendiente> = {}): Pendiente => ({
   tipo, estado, id: 'x/1', titulo: 'Algo', texto: null, nodo_key: 'caucete', lugar: null,
-  entro: '2026-12-04T02:00:00.000Z', demostracion: false, comercio: null, evidencia_revisada: null, ...mas,
+  entro: '2026-12-04T02:00:00.000Z', demostracion: false, comercio: null, evidencia_revisada: null, prueba: null, prueba_enlace: null, nombra: null, tambien: null, ...mas,
 });
 const textos = (p: Pendiente) => opcionesDe(p).map((o) => o.texto);
 const permiso = () => ({ Authorization: 'Bearer t' });
@@ -66,8 +66,8 @@ describe('a qué puede pasar', () => {
   });
   it('una oportunidad se valida solo si alguien revisó su prueba', () => {
     expect(textos(pendiente('oportunidad', 'detected'))).toEqual(['En revisión', 'No sigue']);
-    expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: false }))).toEqual(['No sigue']);
-    expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: true }))).toEqual(['Validada', 'No sigue']);
+    expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: false }))).toEqual(['Prueba revisada (todavía no se publica)', 'No sigue']);
+    expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: true }))).toEqual(['Validada (se publica)', 'No sigue']);
   });
   it('nunca dice «borrar»', () => {
     const casos = [pendiente('oferta', 'propuesto'), pendiente('comercio', 'aprobado'), pendiente('recurso', 'propuesto'), pendiente('sello', 'solicitado'), pendiente('titularidad', 'reclamada'), pendiente('ficha', 'testimonio')];
@@ -98,6 +98,7 @@ describe('guardar', () => {
       [pendiente('oferta', 'propuesto'), 'Publicar', '/api/productos/x%2F1/estado', { estado: 'aprobado', motivo, desde: 'propuesto' }],
       [pendiente('comercio', 'aprobado'), 'Retirar de la vista pública', '/api/comercios/x%2F1/estado', { estado: 'archivado', justificacion: motivo, desde: 'aprobado' }],
       [pendiente('recurso', 'propuesto'), 'No publicar', '/api/activos/x%2F1/estado', { estado: 'rechazado', motivo, desde: 'propuesto' }],
+      [pendiente('oportunidad', 'under_review'), 'Prueba revisada (todavía no se publica)', '/api/oportunidades/x%2F1/evidencia', { validationStatus: 'reviewed', motivo, desde: 'under_review' }],
       [pendiente('oportunidad', 'detected'), 'No sigue', '/api/oportunidades/x%2F1/estado', { estado: 'discarded', motivo, desde: 'detected' }],
       [pendiente('sello', 'solicitado'), 'No dar el sello', '/api/mercado/sellos-ess/x%2F1/estado', { estado: 'retirado', resolucion: motivo, desde: 'solicitado' }],
       [pendiente('ficha', 'testimonio'), 'Corroborada en un taller', '/api/fichas-valoracion/x%2F1/estado', { estado: 'corroborada', corroboracion: 'taller_comunitario', motivo, desde: 'testimonio' }],
