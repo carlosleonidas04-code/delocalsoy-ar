@@ -113,7 +113,7 @@ Las fichas con ese número están en `FICHAS_PANTALLAS_OLA2_DESTRABADAS.md`. «V
 | D-DST-3 | Los cuatro paquetes que tocan las tareas de la alfa (WP-2.3a, WP-2.5, WP-2.9, WP-2.15): ¿se fusionan al pasar su revisión, o se arman y auditan pero se retiene el merge hasta el 31-ene? | Fusionar al pasar, con las capturas antes y después y el recorrido a la vista. Si preferís no tocar la alfa, retené esos cuatro y fusioná el resto; con el criterio más estricto, retené también WP-0.6, WP-2.1 y WP-2.2, que cambian lo que la alfa recorre sin tocar sus pasos |
 | D-DST-4 | Crear el WP-2.16 (selector de lugar y migas), que el plan no tiene | Sí. Sin él, la franja de hoy sigue cortándose a 390 px hasta el WP-3.2 |
 | D-DST-5 | Las otras ocho propuestas de las fichas (B a I en el §16.1) | Ratificar las que no te hagan ruido; las que saques salen del paquete |
-| D-DST-6 (opcional) | Ratificar D-O3-1 a D-O3-7 con las recomendaciones de `ESPECIFICACION_OLA3_EXPEDIENTE.md` §9, para que la Ola 3 quede lista cuando se cierren sus dependencias | Ratificar |
+| D-DST-6 (hecha el 25-dic-2026) | Ratificar D-O3-1 a D-O3-7 con las recomendaciones de `ESPECIFICACION_OLA3_EXPEDIENTE.md` §9, para que la Ola 3 quede lista cuando se cierren sus dependencias | Ratificar |
 
 **Las siete decisiones de la Ola 3, con la recomendación de la especificación**
 
