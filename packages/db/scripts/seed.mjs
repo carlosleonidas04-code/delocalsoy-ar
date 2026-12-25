@@ -79,6 +79,7 @@ const SEED_FILES = [
   'seed-subnodos-puntos-geosanjuan.sql',
   'seed-subnodos-centros.sql',
   'seed-vocabulario-base.sql',
+  'seed-puntos-referencia-t1.sql',
 ];
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
