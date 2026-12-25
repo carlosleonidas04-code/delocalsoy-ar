@@ -53,6 +53,8 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | Cancelaron un pedido | Titular | No | No | 5.11 |
 | Contestaron tu presupuesto | Titular | Sí | No | 5.11 |
 | Tus pedidos quedaron en pausa | Titular | No | No | 5.17 |
+| Eligieron sobre un pedido | Titular | No | No | 5.17 |
+| Te devuelven un producto | Titular | No | No | 5.17 |
 | Aceptado, o no puede | Quien compra | Sí | **Sí** | 5.11 |
 | Salió | Quien compra | Sí | **Sí** | 5.17 |
 | Está en la puerta | Quien compra | Sí | **Sí** | 5.17 |
