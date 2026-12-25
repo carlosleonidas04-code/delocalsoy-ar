@@ -250,7 +250,7 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 | 1 | 5.7, partes A y B, con la parte A del 5.19 (`ESPECIFICACION_5_19_AVISOS.md`) | Todo lo demás pregunta si el comercio puede vender, y los dos paquetes tienen que avisar | Nada |
 | 2 | 5.13, frenos | Los frenos se suman a las dos preguntas del §5. Conviene tenerlos antes de que alguien publique al instante. Está en `ESPECIFICACION_5_13_FRENOS.md` | Nada |
 | 3 | 5.9, fotos | Agrega el QR de la cuenta. No depende de nadie, puede ir en paralelo. Está en `ESPECIFICACION_5_9_FOTOS.md` | Nada para programarla, con una carpeta local. El depósito se contrata cuando la DH retome los gastos |
-| 4 | 5.12, lo legal en pantalla | Usa «quién vende» y escribe los textos | Revisión del abogado, 15-feb |
+| 4 | 5.12, lo legal en pantalla, partes A a C | Usa «quién vende» y deja listos los textos con versión. Las partes D y E van con el 5.11. Está en `ESPECIFICACION_5_12_LO_LEGAL_EN_PANTALLA.md` | Nada para programar. Los textos finales esperan al abogado, 15-feb, y sin ellos no se abre la compra |
 | 5 | 5.8, publicar y promociones | Necesita el titular y el control. No espera las fotos ni al abogado. Está en `ESPECIFICACION_5_8_PUBLICAR_Y_PROMOCIONES.md` | Nada |
 | 6 | 5.10, portada y buscador | Muestra lo que el 5.8 publica. Está en `ESPECIFICACION_5_10_PORTADA_Y_BUSCADOR.md` | Nada |
 | 7 | 5.11, encargos y pago directo | Se encarga lo que el 5.10 muestra. «Revisá tu pedido» es del 5.12: su pantalla espera al abogado. Está en `ESPECIFICACION_5_11_ENCARGOS_Y_PAGO_DIRECTO.md` | Nada para la parte A |
