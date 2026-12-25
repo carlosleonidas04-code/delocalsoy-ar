@@ -1577,7 +1577,9 @@ El motivo ya se puede leer en el historial de la ficha.
 **Cómo se comporta:**
 
 - No pide cuenta ni rol. Se llega desde «Transparencia», desde el libro de sellos y desde las herramientas por rol.
-- Se busca por código o por huella. La tercera vista dice cómo está todo el registro.
+- Se busca por código o por huella. La tercera vista dice cómo está todo el registro. Cada vista tiene su dirección.
+- El código es el de un reporte, un comercio o una oportunidad. Lo que no está publicado responde igual que lo que no existe.
+- Que un sello no cambió lo dice el control de la base (`../rediseno/ADR-096_CONTROL_DE_LOS_SELLOS.md`). Uno anterior al control se muestra como tal, sin afirmar que está bien.
 - Los sellos con datos de una persona no muestran su huella, así que no se comprueban por huella. Se siguen por el código de la ficha o del reporte.
 
 **Aceptación:**
@@ -1596,24 +1598,27 @@ Cualquiera puede hacerlo. No hace falta tener un rol.
 [ Todo el registro ]
 Código
 (campo)
-De un reporte, una propuesta, una oferta o una ficha.
+De un reporte, un comercio o una oportunidad. El de tus reportes está en «Mis reportes».
 [ Ver su historia ]
 
 (si falta algo o hay un error, uno por vez)
 Escribí un código.
-No encontramos ese código. Fijate que esté bien escrito.
+Un código lleva solo letras, números y guiones.
+No encontramos ese código. Fijate que esté bien escrito. Lo que no está publicado tampoco aparece.
 Falta la huella, o está incompleta.
 
 (al tocar «Con una huella»)
 Pegá la huella
-Es el código largo de letras y números que acompaña a un sello. Los sellos con datos de una persona no la muestran.
+Es el código largo que acompaña a un sello. Los sellos con datos de una persona no la muestran, así que no se comprueban por acá.
 [ Comprobar ]
 
 (al tocar «Todo el registro»)
 Cómo está el registro
 Sellos guardados | 254
-Huellas que no coinciden | 0 de 254
-Último control | 19 dic, 3:00
+Anteriores al control | 54 de 254 (solo si hay)
+No están como se guardaron | 0 de 200
+Último control | 19 dic 2026, 03:00
+Al guardar un sello anotamos una suma de su contenido. El control la vuelve a hacer y compara. No alcanza para saber si falta un sello.
 Tipos de sello
 Con movimientos | 30 de 132
 Todavía sin movimientos | 102 de 132
@@ -1623,19 +1628,28 @@ Cada cambio de la plataforma tiene un número, qué se cambió y quién lo aprob
 [ Ver transparencia ] → Transparencia
 
 (si el código existe)
-R-1042 · Vereda rota
-- Se recibió · 3 dic, 10:12
-- 5 personas lo corroboraron · 7 dic
-- Pasó a «En evaluación» · 9 dic. Motivo: hay fotos y varios vecinos.
+Reporte: Vereda rota
+Código cm4x…
+- Se recibió · 3 dic 2026, 10:12
+- 5 personas lo confirmaron · La última, 7 dic 2026, 11:20
+- Pasó a «En evaluación» · 9 dic 2026, 9:05. Motivo: hay fotos y varios vecinos.
 Cada paso tiene su sello. No decimos quién lo hizo.
 [ Ver el libro de sellos ] → Libro de sellos
 
 (si la huella coincide)
-✓ La huella coincide.
-Es un sello del 19 dic 2026, 11:15: avanzó una carga de datos. No fue modificado.
+✓ La huella coincide
+Es un sello del 19 dic 2026, 11:15. Avanzó una carga de datos. No fue modificado desde que se guardó.
+
+(si el sello cambió después de guardarse)
+El sello no está como se guardó
+Es un sello del 19 dic 2026, 11:15. Avanzó una carga de datos. Su contenido cambió después. Eso no tendría que pasar.
+
+(si es anterior al control)
+Hay un sello con esa huella
+Es un sello del 19 dic 2026, 11:15. Avanzó una carga de datos. Es anterior al control: no podemos decir si cambió.
 
 (si no hay ningún sello con esa huella)
-No hay ningún sello con esa huella. Fijate que esté completa.
+No hay ningún sello público con esa huella. Fijate que esté completa.
 ```
 
 ### Cómo viene cada lugar
@@ -1683,7 +1697,6 @@ Al 19 dic 2026. Es lo mismo que puede ver cualquiera en las cifras del lugar.
 
 - Que el servidor tenga un rol de auditoría que solo lea. Hoy existen moderación y administración. Hasta que se cree, esa parte de «Herramientas por rol» no se muestra.
 - El mandato por lugar (WP-1.8), para saber en qué lugares puede actuar cada persona.
-- Rutas del servidor para seguir la historia de algo por su código, buscar un sello por su huella y conocer el último control del registro. Hoy el libro de sellos se filtra por lugar y por tipo.
 - Que cada persona vea en «Mi cuenta» las prácticas que le acreditaron y pueda pedir que se saquen.
 - Que una cuenta quede unida a su referente. Hoy el padrón (`/api/referentes`) guarda un alias y no sabe de qué cuenta es: sin eso el servidor no puede saber quién confirma.
 - Las rutas del servidor para lo que confirma un referente, para los avisos sobre algo publicado y para las segundas revisiones. Hoy no existen.

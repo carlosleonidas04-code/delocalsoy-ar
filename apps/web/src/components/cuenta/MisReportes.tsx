@@ -49,6 +49,17 @@ function UnReporte({ reporte, vocabularios }: { reporte: ReporteMio; vocabulario
           ))}
         </ol>
       )}
+      {/* Un reporte descartado no es público: su historia no se puede seguir por el código. */}
+      {reporte.estado !== 'descartado' && (
+        <>
+          <p className="datos-nota">Código: {reporte.id}</p>
+          <p>
+            <a className="datos-enlace" href={`#/comprobar/codigo/${encodeURIComponent(reporte.id)}`}>
+              Ver sus sellos
+            </a>
+          </p>
+        </>
+      )}
     </details>
   );
 }

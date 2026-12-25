@@ -11,6 +11,7 @@ export const DetalleNodo = pantallaDiferida(() => import('./DetalleNodo'));
 export const PantallaMas = pantallaDiferida(() => import('./PantallaMas'));
 export const PantallaDatos = pantallaDiferida(() => import('./PantallaDatos'));
 export const PantallaSellos = pantallaDiferida(() => import('./PantallaSellos'));
+export const PantallaComprobar = pantallaDiferida(() => import('./PantallaComprobar'));
 export const PantallaGestion = pantallaDiferida(() => import('./PantallaGestion'));
 export const PantallaCargas = pantallaDiferida(() => import('./PantallaCargas'));
 export const PantallaCuenta = pantallaDiferida(() => import('./PantallaCuenta'));
@@ -33,6 +34,7 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   mas: PantallaMas,
   datos: PantallaDatos,
   sellos: PantallaSellos,
+  comprobar: PantallaComprobar,
   gestion: PantallaGestion,
   cargas: PantallaCargas,
   cuenta: PantallaCuenta,

@@ -195,6 +195,12 @@ export default function PantallaSellos({ departamento }: PropsPantallaSellos) {
         }
       />
 
+      <p>
+        <a className="datos-enlace" href="#/comprobar/huella">
+          Comprobar una huella
+        </a>
+      </p>
+
       {cobertura !== null && (
         <section className="datos-seccion" aria-labelledby="sellos-cobertura">
           <h2 id="sellos-cobertura">Cobertura</h2>

@@ -14,6 +14,7 @@ import { NODO_CANONICO_SLUG } from '../lib/nodoSlugs';
 import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
 import type { LugarElegido } from '../lib/lugarElegido';
+import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import { resolverRuta, type RutaResuelta } from '../rutas';
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
@@ -70,6 +71,11 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     /** La sección de Más que nombra la dirección (WP-2.15). */
     anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,
     /** El bloque de Mi cuenta que nombra la dirección (WP-2.15). */
+    /** Cómo comprobar un registro y, si la dirección lo trae, su código (WP-2.18). */
+    comprobar: {
+      vista: (id === 'comprobar' ? (ruta!.parametros.vista ?? 'codigo') : 'codigo') as VistaComprobar,
+      codigo: id === 'comprobarCodigo' ? ruta!.parametros.codigo : null,
+    },
     bloqueCuenta: id === 'bloqueCuenta' ? ruta!.parametros.bloque : null,
   };
 }

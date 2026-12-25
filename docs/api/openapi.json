@@ -7306,6 +7306,85 @@
         }
       }
     },
+    "/api/sellos/comprobar": {
+      "get": {
+        "summary": "Comprobar un sello por su huella (WP-2.18, ADR-096)",
+        "description": "Busca un sello por su hash exacto y dice si su contenido es el que se guardó. Envelope {success, data: {type, occurred_at ISO, control}}; control = coincide | no_coincide | sin_control (sello anterior al control). Un sello que oculta datos de una persona, o de un tipo que solo se cuenta, responde 404 igual que uno que no existe. Contrato: SelloComprobarQuerySchema.",
+        "parameters": [
+          {
+            "name": "huella",
+            "in": "query",
+            "required": true,
+            "description": "El hash completo del sello, tal como lo muestra el libro.",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El sello, con su fecha y el resultado del control."
+          },
+          "400": {
+            "description": "Query inválido — envelope {success: false, error, details}."
+          },
+          "404": {
+            "description": "No hay un sello público con esa huella."
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06) — envelope {success: false, error}."
+          }
+        }
+      }
+    },
+    "/api/sellos/control": {
+      "get": {
+        "summary": "Control de todo el registro (WP-2.18, ADR-096)",
+        "description": "Vuelve a calcular el control de cada sello. Envelope {success, data: {guardados, controlados, no_coinciden, controlado_en ISO}}. Se recalcula a lo sumo cada 10 minutos: controlado_en dice cuándo. No detecta un sello borrado.",
+        "responses": {
+          "200": {
+            "description": "Cuántos sellos hay, cuántos tienen control y cuántos no coinciden."
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06) — envelope {success: false, error}."
+          }
+        }
+      }
+    },
+    "/api/sellos/historia": {
+      "get": {
+        "summary": "Historia pública de un reporte, un comercio o una ficha (WP-2.18)",
+        "description": "Pasos sellados de algo por su código (id), en orden, sin decir quién hizo cada uno. Envelope {success, data: {codigo, clase: reporte | comercio | oportunidad, titulo, pasos: [{type, occurred_at ISO, estado?, motivo?, cuantos?}]}}. Las confirmaciones de un reporte van en un solo paso con cuantos. Lo que no es público (reporte descartado, comercio restringido, ficha sin validar) responde 404. Contrato: SelloHistoriaQuerySchema.",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "query",
+            "required": true,
+            "description": "Id del reporte, del comercio o de la ficha.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La historia, en orden."
+          },
+          "400": {
+            "description": "Query inválido — envelope {success: false, error, details}."
+          },
+          "404": {
+            "description": "No existe o no es público."
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06) — envelope {success: false, error}."
+          }
+        }
+      }
+    },
     "/api/sellos/tipos": {
       "get": {
         "summary": "Conteo de sellos por type (ARTEFACTOS-ROLES AR4, #403, épica #399)",
