@@ -115,13 +115,16 @@ describe('sesion ART-R0 — login', () => {
     expect(e.almacenMap.size).toBe(0);
   });
 
-  it('fallo de red -> SesionError no_disponible', async () => {
+  it('fallo de red -> SesionError sin_conexion, y quienSoy guarda el pase', async () => {
     const roto: TransporteSesion = async () => {
       throw new Error('red caida');
     };
     const e = crearEntorno();
     const sesion = crearSesion({ transporte: roto, almacen: e.almacen });
-    await expect(sesion.iniciar('x@y.test', 'mal')).rejects.toBeInstanceOf(SesionError);
+    await expect(sesion.iniciar('x@y.test', 'mal')).rejects.toMatchObject({ codigo: 'sin_conexion' });
+    e.almacen.setItem(CLAVE_TOKEN_SESION, 'pase');
+    await expect(sesion.quienSoy()).rejects.toMatchObject({ codigo: 'sin_conexion' });
+    expect(sesion.tokenActual()).toBe('pase');
   });
 });
 

@@ -5,9 +5,10 @@ import type { CausaFalla } from '../components/FallaEnPalabras';
 import { capacidadesA3 } from '../lib/artefactoA3';
 import { SesionError } from '../lib/sesion';
 
-function causaDe(e: unknown): CausaFalla {
-  if (e instanceof SesionError && e.codigo === 'demasiados_intentos') return 'demasiadosPedidos';
-  return navigator.onLine ? 'servidor' : 'sinConexion';
+export function causaDe(e: unknown): CausaFalla {
+  const codigo = e instanceof SesionError ? e.codigo : null;
+  if (codigo === 'demasiados_intentos') return 'demasiadosPedidos';
+  return codigo === 'sin_conexion' ? 'sinConexion' : 'servidor';
 }
 
 export function useQuienEntra() {

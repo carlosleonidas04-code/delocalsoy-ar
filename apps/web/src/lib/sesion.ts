@@ -108,6 +108,8 @@ export type CodigoErrorSesion =
   | 'email_existente'
   | 'datos'
   | 'demasiados_intentos'
+  /** El pedido no llegó: sin señal, o la red se cortó. */
+  | 'sin_conexion'
   | 'no_disponible';
 
 export class SesionError extends Error {
@@ -239,7 +241,7 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
     try {
       return await opts.transporte(base + ruta, init);
     } catch {
-      throw new SesionError('no_disponible', 'no se pudo contactar la identidad de la plataforma');
+      throw new SesionError('sin_conexion', 'no se pudo contactar la identidad de la plataforma');
     }
   };
 

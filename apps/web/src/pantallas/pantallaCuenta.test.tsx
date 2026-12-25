@@ -82,6 +82,14 @@ describe('Mi cuenta, según quién entra', () => {
     mundo.causa = 'sinConexion';
   });
 
+  it('si no se pudo preguntar quién es, no muestra datos que pueden ser viejos y deja salir', () => {
+    conSesion();
+    mundo.revision = 'falla';
+    const texto = textoDe(dibujar());
+    for (const t of ['Sin conexión.', 'Reintentar', 'Cerrar sesión']) expect(texto).toContain(t);
+    expect(texto).not.toContain('Entraste como');
+  });
+
   it('sin zona: la invita a declararla y ofrece reportar', () => {
     const texto = textoDe(dibujar());
     for (const t of [
