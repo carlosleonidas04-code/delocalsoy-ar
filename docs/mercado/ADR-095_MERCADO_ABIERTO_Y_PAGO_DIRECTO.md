@@ -271,7 +271,7 @@ Decisión de la DH del 24-dic-2026: «Sí, las cuatro», con un cambio pedido en
 
 - **D-MA-34, el número.** La DH fijó los 5 comercios. Con 5 no se podían sostener los 5 rubros ni las 8 cuentas comprobadas que pedía la sección 7: bajan en la misma proporción, a 2 rubros y 3 cuentas. Esos dos números son una propuesta que se ratifica con esta sección.
 - **D-MA-34.** Antes de que el lugar abra, el comercio ya puede aparecer, comprobarse y cargar su cuenta. Lo que espera es la compra.
-- **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Eso no se preguntó y sigue pendiente de la DH.
+- **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Lo decidió la DH el 25-dic-2026: «Solo dónde se hace», una declaración por oferta y siempre como dicha por el comercio. El detalle por partes queda para después de abrir (`ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` §3).
 - **D-MA-36.** Quien visita mira y no se lleva nada: ni fotos ni copias del documento o de la constancia. No necesita ver los datos en la plataforma.
 - **D-MA-37.** Los rubros que esperan pueden aparecer en la guía de comercios, sin publicar ofertas ni recibir pedidos. La comida elaborada cumple además lo que pida cada municipio.
 
