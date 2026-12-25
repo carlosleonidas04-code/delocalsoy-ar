@@ -35,12 +35,11 @@ const pendientes = (quienDecide: string) => Prisma.sql`
   UNION ALL
   SELECT 'titularidad', a.id, a.titulo, a.descripcion, 'reclamada',
          a.nodo_key, a.subnodo_key,
-         COALESCE((SELECT max(e.occurred_at) FROM events_raw e
-                    WHERE e.type = 'comercio.titularidad_reclamada' AND e.payload ->> 'comercio_id' = a.id), cf.updated_at),
+         t.por_revisar_desde,
          a.is_synthetic, NULL, NULL, NULL, NULL, NULL, NULL
-    FROM comercio_ficha cf
-    JOIN activos a ON a.id = cf.activo_id
-   WHERE cf.titularidad ->> 'estado' = 'reclamada' AND a.visibilidad <> 'restricted'
+    FROM comercio_titulares t
+    JOIN activos a ON a.id = t.activo_id
+   WHERE t.estado = 'reclamado' AND t.cuit IS NULL AND a.visibilidad <> 'restricted'
   UNION ALL
   SELECT 'oferta', p.id, p.nombre, NULL, p.estado,
          a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL, NULL, NULL, NULL, NULL

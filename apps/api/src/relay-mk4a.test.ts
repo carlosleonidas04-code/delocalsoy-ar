@@ -321,10 +321,7 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
     expect(verificada.mensajes[0].mensaje).toBe(TEXTO);
 
     // un reclamo rechazado conserva la ficha, pero no muestra ni la cantidad
-    await prisma.comercio_ficha.update({
-      where: { activo_id: comercioId },
-      data: { titularidad: { ...(await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: comercioId } })).titularidad as object, estado: 'rechazada' } },
-    });
+    await prisma.comercio_titulares.updateMany({ where: { activo_id: comercioId }, data: { estado: 'no_comprobado' } });
     const rechazada = await propia();
     expect(rechazada.count).toBe(0);
     expect(rechazada.mensajes).toEqual([]);

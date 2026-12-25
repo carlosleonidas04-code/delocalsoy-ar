@@ -109,7 +109,7 @@ describe('todo el registro', () => {
   };
   it('cuenta los sellos, los que no están como se guardaron y cuándo se controló', () => {
     const html = con({});
-    for (const t of ['254', '0 de 254', '19 dic 2026, 03:00', '1 de 132', '131 de 132', 'No alcanza']) expect(html).toContain(t);
+    for (const t of ['254', '0 de 254', '19 dic 2026, 03:00', '1 de 134', '131 de 134', 'No alcanza']) expect(html).toContain(t);
     expect(html).not.toContain('Anteriores al control');
   });
   it('los sellos de antes del control se cuentan aparte: no se dan por buenos', () => {

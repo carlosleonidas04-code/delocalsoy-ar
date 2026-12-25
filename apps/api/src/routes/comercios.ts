@@ -11,6 +11,7 @@ import {
   ComercioHabilitacionCambioSchema,
   ComercioHabilitacionEstadoSchema,
   ComercioHistorialSchema,
+  ComercioNodoKeySchema,
   ComercioReclamoTitularSchema,
   ComercioTitularidadDesistimientoSchema,
   ComercioTitularidadRechazoSchema,
@@ -24,7 +25,19 @@ import { sinAutor } from '../lib/fila-publica.js';
 import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-publico.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { esOtroReclamo, perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { OtroReclamo, responderQueCambio, yaCambio } from '../lib/decision.js';
+import {
+  ABIERTOS,
+  cerrarReclamo,
+  comprobarTitular,
+  estadoDeSiempre,
+  esTitular,
+  huellaDeExpediente,
+  reflejar,
+  sinDatos,
+  turnoDelComercio,
+  type TitularFila,
+} from '../lib/titular.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
 // alta, hash de relay, hash del identificador de titularidad) pasan a
@@ -32,7 +45,7 @@ import { esOtroReclamo, perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // en la MISMA transacción: sin sello no hay escritura acreditada y sin
 // escritura no hay sello huérfano (R4/R15) — los deshacer a mano de este
 // archivo se retiran.
-import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
+import { hashContenido, Rechazo, registrar, seudonimo, transicionar, type Tx } from '../nucleo/index.js';
 /**
  * MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — ruta del
  * dominio comercial. Diseño MK-0 ratificado por la DH (2026-10-17, traza #243).
@@ -57,9 +70,8 @@ import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/ind
 
 const router: Router = Router(); // anotación: TS2742 declaration emit (patrón activos.ts/auth.ts)
 
-// Multinodo desde día 1 (decisión DH, traza #243): espeja ComercioNodoKeySchema
-// sin importarlo — el contrato valida la forma; aquí se reconcilia 404/400.
-const NODOS_VALIDOS: string[] = ['capital', 'caucete', 'iglesia'];
+// Los 19 departamentos (D-MA-34): la lista es la del contrato, no una copia.
+const esDepartamento = (nodo: string): boolean => ComercioNodoKeySchema.safeParse(nodo).success;
 
 // WP-1.2: seudónimo y sello viven en nucleo/ (mismos formatos que las
 // funciones locales de este archivo; el WP-1.1 lo acredita con pruebas de
@@ -156,7 +168,7 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   // Reconciliación 404/400 (MK-0 §2.5): el enum Zod respondería 400, pero el
   // diseño exige 404 para un nodo inexistente — el guard corre ANTES del parse.
   const nodoCrudo: unknown = (req.body as { nodo_key?: unknown } | undefined)?.nodo_key;
-  if (typeof nodoCrudo === 'string' && !NODOS_VALIDOS.includes(nodoCrudo)) {
+  if (typeof nodoCrudo === 'string' && !esDepartamento(nodoCrudo)) {
     res.status(404).json({ success: false, error: 'nodo no encontrado' });
     return;
   }
@@ -338,7 +350,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     let nodo: string | undefined;
     if (nodoCrudo !== undefined) {
-      if (!NODOS_VALIDOS.includes(nodoCrudo)) {
+      if (!esDepartamento(nodoCrudo)) {
         res.status(400).json({ success: false, error: 'nodo inválido' });
         return;
       }
@@ -503,10 +515,8 @@ router.patch('/:id/habilitacion', requireJwt, async (req: Request, res: Response
       return;
     }
     const ficha = activo.comercio_ficha as ComercioFichaRow;
-    const titularidad = (ficha.titularidad ?? {}) as { estado?: string; reclamado_por_hash?: string };
-    const esTitular = titularidad.estado === 'verificada' && titularidad.reclamado_por_hash === seudonimo(usuario.id);
     const esModeracion = usuario.rol === 'moderador' || usuario.rol === 'admin';
-    if (!esTitular && !esModeracion) {
+    if (!esModeracion && !(await esTitular(usuario.id, id))) {
       res.status(403).json({ success: false, error: 'solo el titular verificado o moderación puede cambiar la habilitación' });
       return;
     }
@@ -583,10 +593,8 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const titularidad = (activo.comercio_ficha.titularidad ?? {}) as { estado?: string; reclamado_por_hash?: string };
-    const esTitular = titularidad.estado === 'verificada' && titularidad.reclamado_por_hash === seudonimo(usuario.id);
     const esModeracion = usuario.rol === 'moderador' || usuario.rol === 'admin';
-    if (!esTitular && !esModeracion) {
+    if (!esModeracion && !(await esTitular(usuario.id, id))) {
       res.status(403).json({ success: false, error: 'solo el titular verificado o moderación puede ver las ofertas de este comercio' });
       return;
     }
@@ -676,6 +684,8 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
         case 'comercio.titularidad_desistida':
           // SIN desistido_por_hash en la salida pública.
           return [{ type: s.type, metodo: p.metodo ?? null, occurred_at }];
+        case 'comercio.titular_cambiado':
+          return [{ type: s.type, occurred_at }];
         case 'comercio.habilitacion_actualizada':
           return [{ type: s.type, estado_anterior: p.estado_anterior, estado_nuevo: p.estado_nuevo, fuente_key: p.fuente_key ?? null, justificacion: p.justificacion, actualizado_por_hash: p.actualizado_por_hash, occurred_at }];
         case 'comercio.atributos_editados':
@@ -783,16 +793,15 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
   }
 });
 
-// POST /api/comercios/:id/titular — reclamo ciudadano o verificación de
-// moderación (decisión DH: relay por plataforma, sin PII de contacto en v1).
-// El identificador (expediente/cuit) es PII POR DISEÑO: no pasa el anti-PII
-// de texto libre — se hashea ANTES de persistir y nunca sale en claro
-// (Ley 25.326; solo su hash vive en el sello). El pseudónimo del reclamante
-// vive en titularidad.reclamado_por_hash (hash, no PII) para que el titular
-// verificado pueda editar (PATCH /:id) — extensión mínima documentada.
+// POST /api/comercios/:id/titular — la ruta que usan las pantallas de hoy. Se
+// retira cuando las del 5.7 estén (parte C); la nueva es /:id/reclamos. Mientras
+// tanto escribe en la misma tabla, sin los cuatro datos: un comercio comprobado
+// por acá tiene titular, pero no puede vender hasta cargarlos.
 router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
   const id = req.params.id;
   const usuario = res.locals.usuario as { id: string; rol: string };
+  const cuerpo = (req.body ?? {}) as { accion?: unknown };
+  const noValido = (error: z.ZodError) => res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
 
   try {
     const activo = await prisma.activos.findUnique({ where: { id }, include: { comercio_ficha: true } });
@@ -800,199 +809,130 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const titularidad = ((activo.comercio_ficha as ComercioFichaRow).titularidad ?? {}) as {
-      estado?: string;
-      metodo?: string;
-      reclamado_por_hash?: string;
-    };
-
-    // WP-2.12: se escribe solo si el reclamo sigue siendo el que se leyó. Dos
-    // respuestas a la vez dan un solo cambio y un solo sello; la otra, 409.
-    const elQueSeLeyo = {
-      activo_id: id,
-      titularidad: { equals: (activo.comercio_ficha as ComercioFichaRow).titularidad as object },
+    const reclamosAbiertos = async (tx: Tx, donde: object = {}): Promise<TitularFila[]> => {
+      await turnoDelComercio(tx, id);
+      return (await tx.comercio_titulares.findMany({
+        where: { activo_id: id, estado: { in: ABIERTOS }, ...donde },
+        orderBy: { creado_en: 'asc' },
+      })) as TitularFila[];
     };
 
     if (usuario.rol === 'moderador' || usuario.rol === 'admin') {
-      // M-A (Hilo B): rechazo del reclamo con motivo público (ADR-038, min 10,
-      // anti-PII ADR-020 cond. 1). Con accion:'rechazar' el cuerpo se valida
-      // estricto (motivo corto → 400, jamás cae a verificar); sin accion =>
-      // flujo de verificar de abajo (retrocompatible con el ratificado §7.4).
-      const cuerpo = (req.body ?? {}) as { accion?: unknown };
-      if (cuerpo.accion === 'rechazar') {
-        const rechazo = ComercioTitularidadRechazoSchema.safeParse(req.body);
-        if (!rechazo.success) {
-          res.status(400).json({ success: false, error: 'datos inválidos', details: rechazo.error.issues });
-          return;
-        }
-        if (titularidad.estado !== 'reclamada') {
-          res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
-          return;
-        }
-        if (await esOtroReclamo(res, rechazo.data.entro, id, activo.comercio_ficha.updated_at)) return;
-        const piiRechazo = detectaPII(rechazo.data.motivo);
-        if (piiRechazo) {
-          res.status(400).json({
-            error: 'payload rechazado: contiene datos personales identificables (' + piiRechazo + ') — ADR-020 cond. 1, Ley 25.326',
-          });
-          return;
-        }
-        const rechazadaAt = new Date().toISOString().slice(0, 10);
-        const titularidadRechazada = {
-          ...titularidad,
-          estado: 'rechazada',
-          motivo_rechazo: rechazo.data.motivo,
-          rechazada_at: rechazadaAt,
-        };
-        // WP-1.2: cambio y sello en la misma transacción (nucleo.registrar);
-        // sin sello no hay transición acreditada (R4/R15) y el deshacer a
-        // mano se retira.
-        const rRechazo = await registrar({
-          escribir: (tx) =>
-            tx.comercio_ficha.update({
-              where: elQueSeLeyo,
-              data: { titularidad: titularidadRechazada as object },
-            }),
-          sello: () => ({
-            tipo: 'comercio.titularidad_rechazada',
-            payload: {
-              comercio_id: id,
-              metodo: titularidad.metodo ?? null,
-              motivo: rechazo.data.motivo,
-              rechazado_por_hash: seudonimo(usuario.id),
-            },
-          }),
-        });
-        if (rRechazo.estado === 'duplicado') {
-          // Sin hash propio en esta escritura: un P2002 acá es un error de
-          // base, no un reintento (R15).
-          throw new Error('[comercios] titularidad: rechazo rechazado por única violada (P2002 inesperado)');
-        }
-        res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'rechazada' } } }); // respuesta saneada (H1)
+      const rechazar = cuerpo.accion === 'rechazar';
+      const decision = rechazar
+        ? ComercioTitularidadRechazoSchema.safeParse(req.body)
+        : cuerpo.accion === undefined
+          ? null
+          : ComercioTitularidadVerificacionSchema.safeParse(req.body);
+      if (decision !== null && !decision.success) {
+        noValido(decision.error);
         return;
       }
-
-      // Verificación de moderación (R5b): la titularidad verificada habilita
-      // la edición del titular (PATCH /:id abajo).
-      if (titularidad.estado !== 'reclamada') {
-        res.status(409).json({ success: false, error: 'la titularidad no está reclamada' });
-        return;
-      }
-      // Con motivo público si viene de la bandeja (WP-2.12); sin cuerpo, como siempre.
-      const verificar = cuerpo.accion === undefined ? null : ComercioTitularidadVerificacionSchema.safeParse(req.body);
-      if (verificar !== null && !verificar.success) {
-        res.status(400).json({ success: false, error: 'datos inválidos', details: verificar.error.issues });
-        return;
-      }
-      if (await esOtroReclamo(res, verificar?.data.entro, id, activo.comercio_ficha.updated_at)) return;
-      const motivo = verificar?.data.motivo;
-      const piiMotivo = motivo === undefined ? null : detectaPII(motivo);
-      if (piiMotivo) {
+      const { motivo, entro } = decision?.data ?? {};
+      const pii = motivo === undefined ? null : detectaPII(motivo);
+      if (pii) {
         res.status(400).json({
-          error: 'payload rechazado: contiene datos personales identificables (' + piiMotivo + ') — ADR-020 cond. 1, Ley 25.326',
+          error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
         });
         return;
       }
-      const verificadoAt = new Date().toISOString().slice(0, 10);
-      const titularidadNueva = { ...titularidad, estado: 'verificada', verificado_at: verificadoAt };
-      const rVerificacion = await registrar({
-        escribir: (tx) =>
-          tx.comercio_ficha.update({
-            where: elQueSeLeyo,
-            data: { titularidad: titularidadNueva as object },
-          }),
-        sello: () => ({
-          tipo: 'comercio.titularidad_verificada',
-          payload: {
-            comercio_id: id,
-            metodo: titularidad.metodo ?? null,
-            motivo: motivo ?? null,
-            verificado_por_hash: seudonimo(usuario.id),
-          },
-        }),
+      let cambio = false;
+      const r = await registrar({
+        escribir: async (tx) => {
+          const abiertos = await reclamosAbiertos(tx);
+          if (abiertos.length === 0) throw new Rechazo(409, 'la titularidad no está reclamada');
+          // Quien decide manda cuándo entró el que miraba: si ya es otro, no se decide.
+          const fila = entro === undefined ? abiertos[0] : abiertos.find((f) => f.por_revisar_desde?.getTime() === Date.parse(entro));
+          if (fila === undefined) throw new OtroReclamo();
+          if (rechazar) await cerrarReclamo(tx, fila, 'no_comprobado', motivo);
+          else if (fila.cuit !== null) throw new Rechazo(409, 'este reclamo se comprueba con la lista de tres cosas');
+          else cambio = await comprobarTitular(tx, fila, {});
+          return fila;
+        },
+        sello: (fila) =>
+          rechazar
+            ? {
+                tipo: 'comercio.titularidad_rechazada',
+                payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo, motivo, rechazado_por_hash: seudonimo(usuario.id) },
+              }
+            : cambio
+              ? { tipo: 'comercio.titular_cambiado', payload: { comercio_id: id, reclamo_id: fila.id } }
+              : {
+                  tipo: 'comercio.titularidad_verificada',
+                  payload: {
+                    comercio_id: id,
+                    reclamo_id: fila.id,
+                    metodo: fila.metodo,
+                    motivo: motivo ?? null,
+                    verificado_por_hash: seudonimo(usuario.id),
+                  },
+                },
       });
-      if (rVerificacion.estado === 'duplicado') {
-        throw new Error('[comercios] titularidad: verificación rechazada por única violada (P2002 inesperado)');
-      }
-      res.json({ success: true, data: { activo_id: id, titularidad: titularidadNueva } });
+      if (r.estado === 'duplicado') throw new Error('única violada al decidir');
+      const titularidad = rechazar
+        ? { estado: 'rechazada' }
+        : { estado: 'verificada', metodo: r.fila.metodo, verificado_at: new Date().toISOString().slice(0, 10) };
+      res.json({ success: true, data: { activo_id: id, titularidad } });
       return;
     }
 
-    // Dentro del bloque ciudadano de POST /:id/titular, antes del reclamo:
-    const desistimiento = ComercioTitularidadDesistimientoSchema.safeParse(req.body);
-    if (desistimiento.success) {
-      if (titularidad.estado !== 'reclamada' || titularidad.reclamado_por_hash !== seudonimo(usuario.id)) {
-        res.status(403).json({ success: false, error: 'solo quién reclamó la titularidad puede desistir' });
-        return;
-      }
-      const titularidadNueva = { estado: 'desistida', metodo: titularidad.metodo ?? null };
-      const rDesisto = await registrar({
-        escribir: (tx) =>
-          tx.comercio_ficha.update({ where: elQueSeLeyo, data: { titularidad: titularidadNueva as object } }),
-        sello: () => ({
+    if (ComercioTitularidadDesistimientoSchema.safeParse(req.body).success) {
+      const r = await registrar({
+        escribir: async (tx) => {
+          const [fila] = await reclamosAbiertos(tx, { usuario_id: usuario.id });
+          if (fila === undefined) throw new Rechazo(403, 'solo quién reclamó la titularidad puede desistir');
+          await cerrarReclamo(tx, fila, 'desistido');
+          return fila;
+        },
+        sello: (fila) => ({
           tipo: 'comercio.titularidad_desistida',
-          payload: {
-            comercio_id: id,
-            metodo: titularidad.metodo ?? null,
-            desistido_por_hash: seudonimo(usuario.id),
-          },
+          payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo },
         }),
       });
-      if (rDesisto.estado === 'duplicado') {
-        throw new Error('[comercios] titularidad: desistimiento rechazado por única violada (P2002 inesperado)');
-      }
-      res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'desistida' } } }); // respuesta saneada (H1)
+      if (r.estado === 'duplicado') throw new Error('única violada al desistir');
+      res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'desistida' } } });
       return;
     }
 
     // Reclamo ciudadano: consentimiento explícito (ADR-027, nunca pre-marcado).
-    let parsed: z.infer<typeof ComercioReclamoTitularSchema>;
-    try {
-      parsed = ComercioReclamoTitularSchema.parse(req.body);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
-        return;
-      }
-      throw error;
-    }
-    if (titularidad.estado === 'reclamada' || titularidad.estado === 'verificada') {
-      res.status(409).json({ success: false, error: 'la titularidad ya está reclamada o verificada' });
+    const reclamo = ComercioReclamoTitularSchema.safeParse(req.body);
+    if (!reclamo.success) {
+      noValido(reclamo.error);
       return;
     }
-    // El identificador NUNCA se persiste en claro — solo su hash en el sello.
-    // WP-1.2: el createHash suelto pasa al núcleo; seudonimo() es la misma
-    // fórmula (sha256 hex cortado a 32) sobre el identificador.
-    const identificadorHash = seudonimo(parsed.identificador);
-    const titularidadNueva = {
-      ...titularidad,
-      estado: 'reclamada',
-      metodo: parsed.metodo,
-      reclamado_por_hash: seudonimo(usuario.id),
-    };
-    const rReclamo = await registrar({
-      escribir: (tx) =>
-        tx.comercio_ficha.update({
-          where: elQueSeLeyo,
-          data: { titularidad: titularidadNueva as object },
-        }),
-      sello: () => ({
-        tipo: 'comercio.titularidad_reclamada',
-        payload: {
-          comercio_id: id,
-          metodo: parsed.metodo,
-          reclamado_por_hash: seudonimo(usuario.id),
-          identificador_hash: identificadorHash,
-        },
-      }),
+    const { metodo, identificador } = reclamo.data;
+    const r = await registrar({
+      escribir: async (tx) => {
+        await turnoDelComercio(tx, id);
+        const hay = await tx.comercio_titulares.count({ where: { activo_id: id, estado: { in: ['comprobado', ...ABIERTOS] } } });
+        if (hay > 0) throw new Rechazo(409, 'la titularidad ya está reclamada o verificada');
+        const fila = await tx.comercio_titulares.create({
+          data: {
+            activo_id: id,
+            usuario_id: usuario.id,
+            metodo,
+            // El CUIT de esta pantalla no se guarda: prometió no hacerlo.
+            expediente_huella: metodo === 'expediente' ? huellaDeExpediente(identificador) : null,
+            por_revisar_desde: new Date(),
+          },
+        });
+        await reflejar(tx, id);
+        return fila;
+      },
+      sello: (fila) => ({ tipo: 'comercio.titularidad_reclamada', payload: { comercio_id: id, reclamo_id: fila.id, metodo } }),
     });
-    if (rReclamo.estado === 'duplicado') {
-      throw new Error('[comercios] titularidad: reclamo rechazado por única violada (P2002 inesperado)');
-    }
-    res.status(201).json({ success: true, data: { activo_id: id, titularidad: titularidadNueva } });
+    if (r.estado === 'duplicado') throw new Error('única violada al reclamar');
+    res.status(201).json({ success: true, data: { activo_id: id, titularidad: { estado: 'reclamada', metodo } } });
   } catch (err) {
-    if (perdioLaCarrera(res, err)) return;
-    console.error('[comercios] titularidad:', err instanceof Error ? err.message : String(err));
+    if (err instanceof OtroReclamo) {
+      responderQueCambio(res);
+      return;
+    }
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
+    console.error('[comercios] titularidad:', sinDatos(err));
     res.status(500).json({ success: false, error: 'fallo al procesar la titularidad' });
   }
 });
@@ -1018,8 +958,7 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
       return;
     }
     const ficha = activo.comercio_ficha as ComercioFichaRow;
-    const titularidad = (ficha.titularidad ?? {}) as { estado?: string; reclamado_por_hash?: string };
-    if (titularidad.estado !== 'verificada' || titularidad.reclamado_por_hash !== seudonimo(usuario.id)) {
+    if (!(await esTitular(usuario.id, id))) {
       res.status(403).json({ success: false, error: 'solo el titular verificado puede editar la ficha' });
       return;
     }
@@ -1082,30 +1021,34 @@ const mensajesDe = (comercioId: string) =>
 router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
   const usuario = res.locals.usuario as { id: string };
   try {
-    const autor = seudonimo(usuario.id);
-    const fichas = await prisma.comercio_ficha.findMany({
-      where: { titularidad: { path: ['reclamado_por_hash'], equals: autor } },
-      select: { activo_id: true, titularidad: true },
-    });
+    // El reclamo más nuevo de cada comercio; si es el titular comprobado, ese.
+    const reclamos = (await prisma.comercio_titulares.findMany({
+      where: { usuario_id: usuario.id, estado: { in: ['comprobado', ...ABIERTOS, 'no_comprobado'] } },
+      select: { activo_id: true, estado: true },
+      orderBy: { creado_en: 'desc' },
+    })) as Array<{ activo_id: string; estado: string }>;
+    const porComercio = new Map<string, string>();
+    for (const { activo_id, estado } of reclamos) {
+      if (!porComercio.has(activo_id) || estado === 'comprobado') porComercio.set(activo_id, estadoDeSiempre(estado));
+    }
     const bandejas: Array<Record<string, unknown>> = [];
-    for (const ficha of fichas) {
+    for (const [activoId, titularidadEstado] of porComercio) {
       const activo = await prisma.activos.findUnique({
-        where: { id: ficha.activo_id },
+        where: { id: activoId },
         select: { id: true, titulo: true, estado: true, visibilidad: true, nodo_key: true, subnodo_key: true },
       });
       // 404 sin eco (ADR-036): restricted o fuera del ciclo público no tienen
       // bandeja publicable — el titular ya no puede operar el canal público.
       if (!activo || activo.visibilidad === 'restricted' || !['propuesto', 'aprobado'].includes(activo.estado)) continue;
-      const titularidad = (ficha.titularidad ?? {}) as { estado?: string };
-      const mensajes = titularidad.estado === 'verificada' ? await mensajesDe(activo.id) : [];
+      const mensajes = titularidadEstado === 'verificada' ? await mensajesDe(activo.id) : [];
       const enEspera =
-        titularidad.estado === 'reclamada' ? await prisma.comercio_relay.count({ where: { comercio_id: activo.id } }) : 0;
+        titularidadEstado === 'reclamada' ? await prisma.comercio_relay.count({ where: { comercio_id: activo.id } }) : 0;
       bandejas.push({
         comercio_id: activo.id,
         titulo: activo.titulo,
         nodo_key: activo.nodo_key,
         subnodo_key: activo.subnodo_key ?? null,
-        titularidad_estado: titularidad.estado ?? null,
+        titularidad_estado: titularidadEstado,
         mensajes,
         count: mensajes.length + enEspera,
       });
@@ -1217,13 +1160,7 @@ router.get('/:id/relay', requireJwt, async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const titularidad = ((activo.comercio_ficha as ComercioFichaRow).titularidad ?? {}) as {
-      estado?: string;
-      reclamado_por_hash?: string;
-    };
-    const esTitular =
-      titularidad.estado === 'verificada' && titularidad.reclamado_por_hash === seudonimo(usuario.id);
-    if (!esTitular) {
+    if (!(await esTitular(usuario.id, id))) {
       res.status(403).json({ success: false, error: 'solo el titular puede leer la bandeja' });
       return;
     }

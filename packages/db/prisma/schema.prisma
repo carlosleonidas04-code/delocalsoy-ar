@@ -245,6 +245,8 @@ model usuarios {
 
   segundo_paso segundo_paso?
 
+  comercios_reclamados comercio_titulares[]
+
   @@map("usuarios")
 }
 
@@ -324,6 +326,7 @@ model activos {
   observaciones  patrimonio_observaciones[]
   consentimientos patrimonio_consentimientos[]
   comercio_ficha  comercio_ficha?
+  titulares comercio_titulares[]
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -734,6 +737,60 @@ model comercio_ficha {
   @@map("comercio_ficha")
 }
 
+
+/// Quién dice ser titular de un comercio: un reclamo por fila (5.7, ADR-095).
+/// Aparte de comercio_ficha a propósito: acá hay datos personales y ninguna
+/// lectura pública los trae de arrastre. Dos índices únicos parciales (un solo
+/// comprobado por comercio, un solo reclamo abierto por cuenta) viven en la
+/// migración 20261228090000_titulares, porque Prisma no los escribe.
+model comercio_titulares {
+  id                         String    @id @default(cuid())
+  activo_id                  String    @map("activo_id")
+  usuario_id                 String?   @map("usuario_id") // null si se borró la cuenta
+  estado                     String    @default("reclamado") @map("estado") // reclamado | a_corregir | comprobado | no_comprobado | desistido | terminado
+  metodo                     String    @map("metodo") // expediente | cuit
+  expediente_huella          String?   @map("expediente_huella") // HMAC con TITULARES_KEY, nunca el número
+  nombre_legal               String?   @map("nombre_legal")
+  cuit                       String?   @map("cuit") // 11 cifras, sin guiones
+  domicilio                  String?   @map("domicilio")
+  domicilio_es_para_reclamos Boolean   @default(false) @map("domicilio_es_para_reclamos") // no es el lugar de venta
+  correo_atencion            String?   @map("correo_atencion")
+  data_fiscal_url            String?   @map("data_fiscal_url")
+  ok_cuit                    Boolean?  @map("ok_cuit") // null: sin ver
+  ok_comercio                Boolean?  @map("ok_comercio")
+  ok_persona                 Boolean?  @map("ok_persona")
+  persona_como               String?   @map("persona_como") // visita | videollamada | llamada
+  motivo                     String?   @map("motivo") // lo lee quien reclamó
+  por_revisar_desde          DateTime? @map("por_revisar_desde") // con fecha: espera a moderación
+  creado_en                  DateTime  @default(now()) @map("creado_en")
+  comprobado_en              DateTime? @map("comprobado_en")
+  terminado_en               DateTime? @map("terminado_en")
+  borrar_en                  DateTime? @map("borrar_en") // la tarea diaria del worker
+
+  activo  activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+
+  @@index([activo_id])
+  @@index([usuario_id])
+  @@index([por_revisar_desde])
+  @@index([borrar_en])
+  @@map("comercio_titulares")
+}
+
+/// Quién miró un dato personal (D-MA-19 y D-MA-23). Solo se agrega; se borra al
+/// año. Si la fila no se puede escribir, el dato no se muestra.
+model accesos_a_datos {
+  id          String   @id @default(cuid())
+  usuario_id  String   @map("usuario_id")
+  objeto_tipo String   @map("objeto_tipo")
+  objeto_id   String   @map("objeto_id")
+  campos      String[] @map("campos")
+  en          DateTime @default(now()) @map("en")
+
+  @@index([objeto_tipo, objeto_id], map: "accesos_a_datos_objeto_idx")
+  @@index([en])
+  @@map("accesos_a_datos")
+}
 
 /// Observaciones de estado patrimonial (VIG-009 R1): testimonios append-only de
 /// ciudadanos sobre activos con ficha patrimonial (VIG-004). Cada observación es

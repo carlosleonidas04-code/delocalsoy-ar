@@ -5,7 +5,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 ## 1. Prerrequisitos
 
 - Node + pnpm; PostgreSQL con PostGIS; Redis.
-- Variables de entorno mínimas: `DATABASE_URL`, `JWT_SECRET` (sin él, las rutas de escritura responden 503 — fail-closed, R15), `SEGUNDO_PASO_KEY` (32 caracteres o más; no cambiarla con cuentas activadas).
+- Variables de entorno mínimas: `DATABASE_URL`, `JWT_SECRET` (sin él, las rutas de escritura responden 503 — fail-closed, R15), `SEGUNDO_PASO_KEY` (32 caracteres o más; no cambiarla con cuentas activadas), `TITULARES_KEY` (32 caracteres o más; sin ella no se reclama un comercio con el expediente).
 - Segundo paso para entrar: moderar y administrar lo exige. Al dar el rol, correr `pnpm --filter @delocalsoy/api segundo-paso permiso <id de la cuenta>` y pasarle a la persona el código que sale, por un medio que no sea su correo. Sirve una vez, vence a los tres días y lo pide «Mi cuenta» al activarlo: con la contraseña sola nadie lo activa en su lugar. Si contesta que la cuenta ya lo tiene activo, confirmar con la persona, antes de darle el rol, que lo activó ella; si no fue ella, `segundo-paso quitar`.
 - Teléfono perdido y sin códigos de repuesto: comprobar por otro medio quién lo pide y correr `pnpm --filter @delocalsoy/api segundo-paso quitar <id de la cuenta>`. Cierra las sesiones, deja sello y da un código nuevo. Los dos usan `DATABASE_URL` y el mismo `JWT_SECRET` que la API.
 - Web: `VITE_DATA_SOURCE=synthetic|api` (ADR-029).

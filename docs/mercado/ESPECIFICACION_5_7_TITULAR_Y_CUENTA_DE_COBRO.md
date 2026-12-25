@@ -8,7 +8,8 @@
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un pedido de fusión por parte; la DH ratifica cada uno |
 | Reglas que aplica | ADR-095: D-MA-1, 3, 8, 15, 19, 23, 26, 32, 34, 36 y 37 |
 | Pantallas | Aprobadas. «Es mi comercio», «Mi cuenta para cobrar» y «Cerrar o pasar el comercio» en `../pantallas/FICHAS_PANTALLAS_MI_COMERCIO.md`; «Datos de quien vende» en `FICHAS_PANTALLAS_MERCADO.md`; «Comprobar titulares» en `FICHAS_PANTALLAS_ROLES.md`. Los textos salen de ahí |
-| Ventana | Desde el 1-feb-2027 |
+| Ventana | Adelantada por la DH el 25-dic-2026 («Si adelantado mercado para ahora»). Era desde el 1-feb-2027 |
+| Cómo quedó la parte A | §13 |
 
 ## 1. Qué cambia para la persona
 
@@ -256,3 +257,17 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 | 7 | 5.11, encargos y pago directo | Se encarga lo que el 5.10 muestra. «Revisá tu pedido» es del 5.12: su pantalla espera al abogado. Está en `ESPECIFICACION_5_11_ENCARGOS_Y_PAGO_DIRECTO.md` | Nada para la parte A |
 | 8 | 5.17, horarios y entrega | Suma la dirección, la franja y el código a los encargos del 5.11. Su parte A, los horarios, sirve sola. Está en `ESPECIFICACION_5_17_COMERCIO_ABIERTO.md` | Nada. La parte F espera probar la fuente de alertas |
 | 9 | 5.2 a 5.5, el comercio dentro de cada lugar | Muestra lo que ya se publica en cada lugar y junto a un reporte. Está en `ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` | Su parte A puede ir ya. «Qué circula» espera el expediente de la ola 3 |
+
+## 13. Cómo quedó la parte A (EV-326)
+
+Lo que cambió respecto de lo escrito arriba, y por qué:
+
+- **`por_revisar_desde`, un campo más en `comercio_titulares`.** Dice si la fila espera a moderación y desde cuándo. Hace falta porque un titular comprobado que cambia su nombre o su CUIT también espera, sin dejar de ser titular. Es el `entro` que controla la decisión.
+- **`comercio.titular_datos`, un sello más.** Las correcciones y los cambios de datos también escriben, y toda escritura lleva su sello. Dice qué comercio y qué se hizo (`corregidos`, `cambiados`, `correccion_pedida`), nunca cuál dato. Se cuenta, pero no se lista (`TIPOS_SOLO_CONTEO`).
+- **Los sellos de titularidad dejan de llevar cualquier huella de la persona que reclama**, no solo la del expediente. Llevan `reclamo_id`. Siguen llevando el seudónimo de quien modera.
+- **A un titular comprobado se le puede pedir una corrección, pero no sacarlo** con «no comprobar». Queda sin vender hasta corregir.
+- **`reclamado_por_hash` sigue en la ficha solo del comercio comprobado.** Lo usa la regla del punto exacto (#1159). No da permisos.
+- **La ruta de hoy, `POST /:id/titular`, sigue hasta la parte C**, escrita sobre la tabla nueva. Lo que se comprueba por ahí no alcanza para vender: faltan los cuatro datos. Un reclamo hecho por la ruta nueva no se puede comprobar por la vieja.
+- **`faltaParaRecibirPedidos` todavía no pregunta por la cuenta que compra.** Ese dato lo suma el 5.13, que es quien lo usa.
+- **La tabla de cuentas para cobrar pasa a la parte B**, con sus rutas.
+- **Cuatro rubros de la D-MA-37 no tienen código propio en el catálogo** (ferretería, bicicletería, costura y oficios). Quedan en espera hasta que se sumen.

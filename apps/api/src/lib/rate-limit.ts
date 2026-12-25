@@ -100,6 +100,20 @@ export async function frenarEscrituras(usuarioId: string, res: Response, next: N
   else responder429(res, veredicto.reintentoSeg);
 }
 
+/** Lecturas sin sesión, por IP: `true` si ya respondió 429. No frena a la IP local (ver arriba). */
+export async function pasoElLimitePorIp(req: Request, res: Response, clave: string, maximo: number, ventanaSeg: number): Promise<boolean> {
+  const ip = req.ip ?? 'sin-ip';
+  if (esLocal(ip)) return false;
+  return pasoElLimite(res, clave + ':' + ip, maximo, ventanaSeg);
+}
+
+/** `true` si ya respondió 429. */
+export async function pasoElLimite(res: Response, clave: string, maximo: number, ventanaSeg: number): Promise<boolean> {
+  const veredicto = await consumirIntentos(clave, maximo, ventanaSeg);
+  if (!veredicto.permitido) responder429(res, veredicto.reintentoSeg);
+  return !veredicto.permitido;
+}
+
 // Middleware de las rutas de identidad (register/login — #101).
 export async function rateLimitAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const ip = req.ip ?? 'sin-ip';

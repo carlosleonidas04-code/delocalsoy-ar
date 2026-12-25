@@ -567,6 +567,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'comercio.atributos_editados', dominio: 'comercios', origen: '#248 → #300' },
   { sello: 'comercio.habilitacion_actualizada', dominio: 'comercios (MK-2)', origen: '#254 → #302 (EV-073)' },
   { sello: 'comercio.titularidad_desistida', dominio: 'comercios (MK-2)', origen: '#254 → #302' },
+  { sello: 'comercio.titular_cambiado', dominio: 'comercios (5.7)', origen: 'EV-326' },
+  { sello: 'comercio.titular_datos', dominio: 'comercios (5.7)', origen: 'EV-326' },
   { sello: 'capa.registrada', dominio: 'capas (seed de vocabulario)', origen: 'NCAP-R1 #369 (EV-079) · VIG-010 #383 (EV-083)' },
   { sello: 'corredor.creado', dominio: 'corredores', origen: 'NCAP-R4 #365 (EV-077)' },
   { sello: 'mediador.registrado', dominio: 'mediadores (AMC)', origen: 'VIG-011 #385 (EV-084)' },
