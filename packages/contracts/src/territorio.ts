@@ -1,0 +1,128 @@
+import { z } from 'zod';
+
+// WP-1.7 y WP-3.1: la lectura de un lugar, cualquiera sea su escalón
+// (docs/rediseno/ESPECIFICACION_OLA3_EXPEDIENTE.md, §3 y §4.1). La API devuelve
+// datos y no frases: el texto lo arma la pantalla.
+
+/** Los escalones, de afuera hacia adentro. */
+export const EscalonSchema = z.enum(['departamento', 'distrito', 'localidad', 'barrio', 'paraje', 'subparaje']);
+export type Escalon = z.infer<typeof EscalonSchema>;
+
+/** Del más bajo al más alto. Se calcula al leer y nunca se guarda (I4). */
+export const EstadoActivacionSchema = z.enum(['mapeado', 'con_fuente', 'en_activacion', 'activo']);
+export type EstadoActivacion = z.infer<typeof EstadoActivacionSchema>;
+
+export const LugarRefSchema = z.object({
+  clave: z.string(),
+  nombre: z.string(),
+  escalon: EscalonSchema,
+});
+export type LugarRef = z.infer<typeof LugarRefSchema>;
+
+/** «N de M»: siempre con el escalón que cuenta. */
+export const CoberturaSchema = z.object({
+  con: z.number().int().nonnegative(),
+  de: z.number().int().positive(),
+  escalon: EscalonSchema,
+});
+export type Cobertura = z.infer<typeof CoberturaSchema>;
+
+export const FuenteDeLugarSchema = z.object({ nombre: z.string(), fecha_corte: z.string().nullable() });
+export type FuenteDeLugar = z.infer<typeof FuenteDeLugarSchema>;
+
+/** Menos que esto no se publica como cifra del lugar (I6, ADR-069). */
+export const MINIMO_REPORTES_PARA_CIFRA = 5;
+
+// Un bloque nunca inventa un cero: sin dato es sin dato (R15).
+const bloque = <T extends z.ZodType>(dato: T) => {
+  const conDato = z.object({ dato, cobertura: CoberturaSchema, fuentes: z.array(FuenteDeLugarSchema) });
+  return z.discriminatedUnion('estado', [
+    conDato.extend({ estado: z.literal('con_dato') }),
+    z.object({
+      estado: z.literal('insuficiente_datos'),
+      nivel_superior: conDato.extend({ lugar: LugarRefSchema }).nullable(),
+    }),
+    z.object({ estado: z.literal('sin_dato') }),
+  ]);
+};
+
+export const QueHaySchema = z.object({
+  por_tipo: z.array(z.object({ tipo: z.string(), nombre: z.string(), cantidad: z.number().int().positive() })),
+});
+export const QuePasaSchema = z.object({
+  abiertos: z.number().int().nonnegative(),
+  por_estado: z.array(
+    z.object({
+      // 'descartado' no se publica (ADR-038).
+      estado: z.enum(['received', 'evaluating', 'in_progress', 'resolved']),
+      cantidad: z.number().int().positive(),
+    }),
+  ),
+});
+export const QuienCuidaSchema = z.object({
+  referentes: z.array(z.object({ alias: z.string(), ambito: z.string() })),
+  mediadores: z.array(z.object({ rol: z.string(), aval: z.string() })),
+});
+
+const PorEstadoSchema = z.object({
+  mapeado: z.number().int().nonnegative(),
+  con_fuente: z.number().int().nonnegative(),
+  en_activacion: z.number().int().nonnegative(),
+  activo: z.number().int().nonnegative(),
+});
+
+export const ExpedienteSchema = z.object({
+  lugar: LugarRefSchema.extend({
+    /** Del departamento al de arriba; vacío en un departamento. */
+    migas: z.array(LugarRefSchema),
+    activacion: z.object({ estado: EstadoActivacionSchema, desde: z.string().nullable() }),
+    punto: z
+      .union([
+        z.object({ lat: z.number(), lng: z.number(), fuente: z.string() }),
+        z.object({ protegido: z.literal(true) }),
+      ])
+      .nullable(),
+  }),
+  hay: bloque(QueHaySchema),
+  pasa: bloque(QuePasaSchema),
+  cuida: bloque(QuienCuidaSchema),
+  /** Todos los lugares que están adentro, también los que están dentro de un distrito. */
+  hijos: z.object({ total: z.number().int().nonnegative(), por_estado: PorEstadoSchema }),
+  generado_en: z.string(),
+});
+export type Expediente = z.infer<typeof ExpedienteSchema>;
+
+const LugarConEstadoSchema = LugarRefSchema.extend({ estado: EstadoActivacionSchema });
+export type LugarConEstado = z.infer<typeof LugarConEstadoSchema>;
+
+export const TerritorioSanJuanSchema = z.object({
+  lugares: z.array(LugarConEstadoSchema),
+  por_estado: PorEstadoSchema,
+});
+export type TerritorioSanJuan = z.infer<typeof TerritorioSanJuanSchema>;
+
+export const HIJOS_POR_PAGINA = 50;
+export const HijosDeLugarSchema = z.object({
+  // `arriba`: el distrito en el que está, o null si depende directo del lugar
+  // pedido. Hay barrios con el mismo nombre en distritos distintos.
+  lugares: z.array(LugarConEstadoSchema.extend({ arriba: LugarRefSchema.nullable() })),
+  pagina: z.number().int().positive(),
+  paginas: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+});
+export type HijosDeLugar = z.infer<typeof HijosDeLugarSchema>;
+export const HijosQuerySchema = z.object({ pagina: z.coerce.number().int().min(1).max(1000).default(1) });
+
+export const TOPE_BUSQUEDA_LUGARES = 20;
+export const BuscarLugarQuerySchema = z.object({ q: z.string().trim().min(2).max(80) });
+export const BusquedaDeLugaresSchema = z.object({
+  lugares: z.array(LugarRefSchema.extend({ migas: z.array(LugarRefSchema) })),
+});
+export type BusquedaDeLugares = z.infer<typeof BusquedaDeLugaresSchema>;
+
+/** Cuántos lugares hay en cada estado, con los cuatro siempre presentes. */
+export function contarPorEstado(lugares: readonly { estado: EstadoActivacion }[]): Record<EstadoActivacion, number> {
+  const cuenta: Record<EstadoActivacion, number> = { mapeado: 0, con_fuente: 0, en_activacion: 0, activo: 0 };
+  for (const l of lugares) cuenta[l.estado] += 1;
+  return cuenta;
+}

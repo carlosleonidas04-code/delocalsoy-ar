@@ -53,6 +53,12 @@ Definiciones operativas, a ratificar en el §9:
 - **Actividad orgánica** (D-O3-2): reportes de vecinos, por la web o por un mediador (`is_synthetic = false`), corroboraciones, confirmaciones (WP-3.4) y observaciones de patrimonio, en el lugar o en un lugar que está dentro de él. No cuentan cargas de datos, semillas, datos sintéticos ni actos de moderación o de administración.
 - **Quién activa y de dónde** (D-O3-3): un referente ratificado o un mediador con aval vigente, como dice la I4, del lugar o de un lugar que está dentro de él, nunca del de arriba. Los mediadores hoy solo tienen `nodo_key`, así que cuentan para su departamento.
 
+Al programarlo (25-dic-2026) quedó precisado así:
+
+- No es un dato con fuente un elemento del vocabulario que la plataforma arma juntando reportes de vecinos (`community_validated`): no trae una fuente nueva. Tampoco uno pendiente, en disputa o de muestra, ni un activo restringido.
+- No es actividad un reporte que la moderación descartó: tampoco se publica (ADR-038).
+- La semana de un reporte es la del día en que se cargó, no la de `observado_en`: una fecha declarada permitiría completar semanas pasadas.
+
 **Aceptación que suma la Ola 3 al WP-1.7:** pruebas de casos límite del estado (7 semanas con actividad y una sin ella; una semana con un solo reporte sintético; referente propuesto pero no ratificado; mediador con aval retirado), y el p95 de la lectura de los hijos de Rawson (unos 220) por debajo de 300 ms, el mismo umbral del S1b.
 
 ## 4. Contratos
@@ -100,6 +106,14 @@ export interface Expediente {
 | `GET /api/territorio/{clave}` | `Expediente` | `clave` es la de un nodo (`capital`) o la de un subnodo (`sj_capital_centro`). Una clave que no existe da 404 con `codigo: 'no_existe'` |
 | `GET /api/territorio/{clave}/hijos?pagina=` | Los lugares de adentro, con su estado: 50 por página, en orden alfabético (es-AR) | Sin orden por métrica |
 | `GET /api/territorio/buscar?q=` | Hasta 20 lugares con sus migas | Sin distinguir acentos ni mayúsculas; mínimo 2 letras; primero lo que empieza con el texto y después lo que lo contiene, cada grupo en orden alfabético |
+
+Precisiones del 25-dic-2026, al programarlo:
+
+- Los lugares de adentro son todos, también los que están dentro de un distrito. Cada uno trae `arriba`, el distrito en el que está, porque hay barrios con el mismo nombre.
+- `activacion.desde` es la fecha del dato o del aval más antiguo de los vigentes. En «activo» va en `null`: habría que recorrer toda la historia.
+- `punto` va en `null` en los departamentos: la tabla `nodos` no anota de dónde salió el centro.
+- La cobertura cuenta los lugares de adentro del escalón que más hay (en Capital, barrios). Un lugar sin nada adentro se cuenta a sí mismo.
+- Lo que registra la propia plataforma (reportes, referentes, mediadores) lleva como fuente «DELocalSoy.AR», al día de la lectura.
 
 Reglas de cada bloque:
 

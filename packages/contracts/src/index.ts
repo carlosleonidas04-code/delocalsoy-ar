@@ -63,6 +63,7 @@ export const UsuarioRegistroSchema = z.object({
 // re-export del modulo comercios (conflict-neutral v2: zona prefijo común).
 export * from './comercios.js';
 export * from './enlace.js';
+export * from './territorio.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';

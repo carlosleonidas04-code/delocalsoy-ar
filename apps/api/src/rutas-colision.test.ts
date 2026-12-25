@@ -413,6 +413,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/convenios',
   '/api/curricular',
   '/api/atlas',
+  '/api/territorio',
   '/api/mediadores',
   '/api/showcase',
   '/api/contracts',
@@ -560,6 +561,10 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/showcase',
   'GET /api/talleres-transito/talleres',
   'GET /api/talleres-transito/talleres/cobertura',
+  'GET /api/territorio',
+  'GET /api/territorio/:clave',
+  'GET /api/territorio/:clave/hijos',
+  'GET /api/territorio/buscar',
   'GET /api/territorios',
   'GET /api/visibilizacion/asambleas',
   'GET /api/visibilizacion/tablero-contexto',
@@ -820,6 +825,10 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/showcase',
   'GET /api/talleres-transito/talleres',
   'GET /api/talleres-transito/talleres/cobertura',
+  'GET /api/territorio',
+  'GET /api/territorio/:clave',
+  'GET /api/territorio/:clave/hijos',
+  'GET /api/territorio/buscar',
   'GET /api/territorios',
   'GET /api/territorios/:id',
   'GET /api/visibilizacion/asambleas',
@@ -968,8 +977,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 56 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(56);
+  it('la tabla tiene los 57 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(57);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

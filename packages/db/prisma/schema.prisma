@@ -38,6 +38,7 @@ model events_raw {
   /// calcula con el seudónimo adentro y no tiene que salir en ninguna respuesta.
   control     String?  @map("control") @ignore
 
+  @@index([type, occurred_at])
   @@map("events_raw")
 }
 
