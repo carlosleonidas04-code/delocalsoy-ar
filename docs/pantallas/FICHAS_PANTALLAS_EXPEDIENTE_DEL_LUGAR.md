@@ -408,12 +408,16 @@ Una propuesta arranca con un problema reportado y tres vecinos.
 
 - Las cifras son declaradas por cada comercio y la pantalla lo dice.
 - Lo que no dice dónde se hace se cuenta aparte, no como «de afuera».
-- Un total que cuenta personas se muestra desde 5.
-- Abajo lleva a las ferias, lo que hay este mes, el alojamiento, lo que se da y el voluntariado.
+- Un total que cuenta personas se muestra desde 5. Los comercios y las ofertas se cuentan desde 1.
+- Al lado de la cuenta por oferta va la cuenta por comercio, para que uno solo con muchas ofertas no parezca un lugar entero (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026).
+- Algo hecho en un barrio cuenta también para su departamento y para San Juan. Algo hecho «en Capital» no cuenta como hecho en Centro.
+- Al abrir muestra solo lo que ya existe: el mercado, los oficios y «Lo que hace falta». Ferias, compras entre varios, instituciones, horas, alojamiento, dar y reusar y voluntariado aparecen con su paquete, sin renglones apagados ni «próximamente».
+- Sin ningún comercio dice «Todavía nadie cargó un comercio en {lugar}», no que no haya, y muestra lo del escalón siguiente, dicho como tal.
 
 **Aceptación:**
 
-- «8 de 12» coincide con lo que da la vidriera con el mismo lugar.
+- «8 de 15» coincide con lo que da la vidriera con el mismo lugar.
+- Nunca un porcentaje, una flecha, un color de bien o mal ni otro lugar al lado.
 - No hay ningún orden por precio, por cantidad ni por comercio.
 
 **Textos, en orden:**
@@ -426,24 +430,28 @@ Resumen | Qué hay | Qué pasa | Qué se hace | Qué circula (acá) | Quién lo 
 Hay datos de 4 de 148 lugares de adentro. En los demás nadie cargó nada todavía.
 Hecho en San Juan
 8 de 15 ofertas dicen que se hacen en San Juan. 6 dicen que se hacen acá, en Capital.
+Son de 5 de los 11 comercios. Uno solo no puede llenar la cuenta.
 Lo declara cada comercio. Las otras 7 no dicen dónde se hacen.
 [ Ver la vidriera ] → La vidriera
 Qué se mueve ahora
 [ Mercado · 11 rubros, en orden alfabético ] → Mercado
-[ 2 compras entre varios abiertas · La próxima cierra el 17 dic ] → Comprar entre varios
-[ 2 pedidos de instituciones · Reciben ofrecimientos ] → Pedidos de instituciones
 [ Oficios y servicios · Arreglos, clases, turnos y alquileres ] → Oficios y servicios
-[ Cambiar por horas · Pocas personas todavía para mostrar una cifra ] → Cambiar por horas
-Además, en este lugar
-[ Ferias · La próxima, el sábado 19 dic ] → Ferias
-[ Qué hay este mes · Lo que dicen quienes producen ] → Qué hay este mes
-[ Dónde quedarse · Solo lo inscripto y habilitado ] → Dónde quedarse
-[ Dar y reusar · Cosas sin plata, de vecino a vecino ] → Dar y reusar
-[ Voluntariado · 2 organizaciones piden una mano ] → Voluntariado
 Lo que hace falta
 2 cosas que no se consiguen acá.
 [ Ver y anotar ] → Lo que hace falta
 Decimos qué hay y de dónde sale. No comparamos comercios ni lugares.
+
+(si nadie cargó un comercio)
+Todavía nadie cargó un comercio en Capital
+No quiere decir que no haya: nadie lo sumó todavía.
+[ Sumar un comercio o un oficio ] → Sumar un comercio o un oficio
+En el escalón siguiente
+En San Juan hay 40 comercios y oficios, con 120 ofertas.
+Son de toda la provincia, no de Capital.
+[ Ver la vidriera de San Juan ] → La vidriera
+Lo que hace falta
+Si algo no se consigue acá, anotalo: alguien del lugar se puede ofrecer.
+[ Ver y anotar ] → Lo que hace falta
 ```
 
 ### Quién lo cuida

@@ -631,6 +631,8 @@ No decimos por qué.
 - Dice que lo de la calle lo decide el municipio, que el trato es entre ellos y que nadie paga para aparecer.
 - Sin nadie en el lugar, lleva a «Lo que hace falta».
 - Se entra desde la propuesta (G6), la parada (P7) y el detalle de un reporte.
+- En algunos reportes el bloque no aparece: luminarias, cloacas, agua, acequias, calles, cruces, árboles en riesgo, microbasurales, veredas obstruidas y «Otro problema». Son trabajos de un organismo, y en varios hay riesgo eléctrico, de caída o sanitario (especificación del 5.2 a 5.5, §5 y §11, firmada por la DH el 25-dic-2026).
+- No hay contacto desde acá: lleva a la ficha del comercio. Al comercio no se le avisa que salió ni en qué reporte.
 
 **Aceptación:**
 
@@ -1204,7 +1206,7 @@ Entraste como encargado. Ves ofertas, horarios, pedidos y caja.
 
 ## 3. Cambios en pantallas que ya estaban
 
-Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11, del 5.17, del 5.9 y del 5.12 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162, #1164, #1166 y #1167). Los textos legales del 5.12 están en preparación hasta que los revise el abogado.
+Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5.11, del 5.17, del 5.9, del 5.12 y del 5.2 a 5.5 siguen sus especificaciones, firmadas por la DH el 25-dic (#1158, #1160, #1162, #1164, #1166, #1167 y #1168). Los textos legales del 5.12 están en preparación hasta que los revise el abogado.
 
 | Pantalla | Cambio | Regla |
 |---|---|---|
@@ -1261,6 +1263,11 @@ Lo que no se nombra queda como dice su ficha. Las filas del 5.8, del 5.10, del 5
 | Ponerme en regla (`ola5-enregla`) | «Atender consultas» (disposición 954/2025, art. 6) para quien vende a distancia; informa y no frena; lo revisa el abogado | 5.12 §15 |
 | Privacidad y condiciones (`ola2-privacidad`) | En «Las condiciones», las de comprar y vender, con versión y para bajarlas (texto en preparación) | 5.12 §15 |
 | Todas las pantallas y la bienvenida | En el pie, arriba de la barra de destinos, el enlace «Botón de arrepentimiento» (44 px) | 5.12 §15 |
+| Qué circula (`ola5-circula`) | Cuenta por comercio al lado de la de ofertas; caso de un lugar sin comercios; al abrir solo el mercado, los oficios y «Lo que hace falta» | 5.2 a 5.5 §4 y §11 |
+| De dónde viene (`ola5-origen`) | Al abrir, solo «Quién lo hace» y «Quién lo dice» | 5.2 a 5.5 §3 y §11 |
+| Lo que hace falta (`ola5-oportunidades`) | La lista muestra solo lo publicado; lo que está en revisión se ve en Mi cuenta | 5.2 a 5.5 §6 y §11 |
+| Lo que hace falta: una ficha (`ola5-falta`) | «Conozco a alguien» copia el enlace; «Todavía son pocas personas» por debajo de 5 | 5.2 a 5.5 §6 y §11 |
+| Quién del lugar puede ayudar (`ola5-ayudan`) | La ficha dice en qué reportes no aparece | 5.2 a 5.5 §5 y §11 |
 | La propuesta, la parada y el detalle (`o4-g6-propuesta`, `o4-p7-propuesta`, `ola3-detalle`) y Mi negocio hoy (`ola5-tablero`) | Enlace «Quién del lugar puede ayudar»; atajo «Plata para devolver» | D-MA-35 |
 
 ## 4. Qué falta antes de programarlas

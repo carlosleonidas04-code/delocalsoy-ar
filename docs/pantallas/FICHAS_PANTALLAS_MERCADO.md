@@ -2151,7 +2151,7 @@ Queda en revisión. Les escribimos en «Avisos para mí» con lo que falta.
 
 **Cómo se comporta:**
 
-- Lo que se anota pasa por revisión y no dice quién lo anotó.
+- Lo que se anota pasa por revisión y no dice quién lo anotó. La lista muestra solo lo publicado: lo que está en revisión lo ve quien lo anotó, en Mi cuenta, y quien modera (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026).
 - Cada cosa dice cómo se sabe y en qué está.
 - Cada cosa comprobada abre su ficha, donde se puede ofrecer resolverla.
 
@@ -2168,8 +2168,8 @@ Lo que hace falta
 Cosas que no se consiguen cerca, o que se podrían hacer acá.
 No se consigue acá · Desamparados
 Alguien que arregle bombas de agua
-En revisión
-Entró el 8 dic
+Publicada
+2 fuentes · 9 dic
 Lo pide mucha gente · Centro
 Pan para celíacos
 Comprobada
@@ -2180,6 +2180,8 @@ Un taller de costura para guardapolvos
 En marcha
 La lleva la Cooperativa de ejemplo
 En orden alfabético por título. No es un ranking de necesidades.
+Acá se ve solo lo que ya revisó una persona. Lo que anotaste y está en revisión lo ves vos, en Mi cuenta.
+[ Mi cuenta ] → Mi cuenta
 Anotar algo que falta
 ¿Qué es?
 ( ) No se consigue acá
@@ -2206,7 +2208,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 (al enviar)
 ✓ Quedó en revisión
-Si se publica, cualquiera del lugar puede ofrecer una solución.
+Mientras tanto lo ves solo vos, en Mi cuenta. Si se publica, cualquiera del lugar puede ofrecer una solución.
 [ Anotar otra ]
 ```
 
@@ -2948,15 +2950,15 @@ Salió como decía | 23 de 24
 
 **Cómo se comporta:**
 
-- Lo declara el comercio, parte por parte. La pantalla dice que no se comprobó.
-- Lo que no se sabe dice «Sin dato» y se cuenta aparte, no como «de afuera».
-- «San Juan» en una parte habla de esa parte, no del producto entero.
+- Al abrir dice solo dónde se hace y quién lo dice (decisión de la DH del 25-dic-2026, «Solo dónde se hace») (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026). Con qué está hecho y el recorrido quedan para después de abrir: no hay pantalla para cargarlos.
+- Dónde se hace se elige al cargar la oferta: en el lugar, en el departamento, en otro lugar de San Juan, fuera de San Juan o «Prefiero no decirlo». Un trabajo no lo lleva.
+- Siempre dice que lo declara el comercio y que no se comprobó. Lo que no se dice se lee «No dice dónde se hace», no como «de afuera».
 
 **Aceptación:**
 
-- La cuenta de las partes suma el total de renglones.
+- Si el comercio se muda, lo que ya dijo sigue igual: se guarda el lugar, no «acá».
 - No se muestra un porcentaje ni un sello de «hecho acá».
-- Un aviso no cambia el dato solo: lo mira una persona en 5 días hábiles.
+- Un aviso no cambia el dato solo: lo mira una persona en 5 días hábiles. Si no era cierto, se le pide al comercio que lo corrija y mientras tanto el dato no se ve. La oferta sigue a la vista.
 
 **Textos, en orden:**
 
@@ -2968,17 +2970,6 @@ Quién lo hace
 Se hace en | Centro, Capital
 Lo hace | el mismo comercio
 Desde | sin dato
-Con qué está hecho
-Harina | de otra provincia
-Aceite de oliva | San Juan · Pocito
-Levadura | sin dato
-Sal | sin dato
-De 4 partes, 1 es de San Juan, 1 viene de afuera y 2 no se saben.
-«San Juan» es que esa parte se produjo en la provincia. No quiere decir que todo sea de acá.
-El recorrido
-- Otra provincia · Se muele la harina
-- Centro · Se amasa y se hornea
-- Centro · Se vende
 Quién lo dice
 Lo declaró el comercio el 2 dic. No lo comprobamos.
 Si sabés que no es así, avisá. Lo mira una persona.
@@ -2999,12 +2990,13 @@ Si sabés que no es así, avisá. Lo mira una persona.
 
 - Dice desde cuándo falta y cómo se sabe.
 - Para ofrecerse hace falta un comercio, un oficio o una organización. Pasa por revisión.
+- «Conozco a alguien» no pide ni guarda el nombre de nadie: ofrece copiar el enlace para pasárselo (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026).
 - Si pasan 60 días sin novedades, vuelve a quedar abierto.
 - Cuando ya se consigue, se pregunta si sirvió. Si a la mayoría no le sirve, se abre de nuevo.
 
 **Aceptación:**
 
-- La cantidad de personas se muestra desde 5 y sin decir quiénes.
+- La cantidad de personas se muestra desde 5 y sin decir quiénes. Antes dice «Todavía son pocas personas».
 - La misma cuenta suma una sola vez.
 - La casilla para mostrar el nombre del comercio no viene marcada.
 
@@ -3080,6 +3072,14 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 
 (al tocar «Sí»)
 ✓ Gracias por contarlo.
+
+(al tocar «Conozco a alguien»)
+Pasale el enlace a quien lo puede resolver. No te pedimos su nombre ni lo guardamos.
+[ Copiar el enlace ]
+✓ Enlace copiado.
+
+(si son menos de 5)
+A cuántos les falta | Todavía son pocas personas
 ```
 
 ### Botón de arrepentimiento
