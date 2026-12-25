@@ -173,6 +173,9 @@ export function PortalPanel({ dataSource, lugarId }: { dataSource: DataSource; l
         <p>
           <a href="#lab">Ir a la capa de Transparencia</a>
         </p>
+        <p>
+          <a href="#/comprobar">Comprobar un registro</a>
+        </p>
       </section>
 
       <section className="card" data-state="ok">

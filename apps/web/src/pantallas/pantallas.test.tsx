@@ -104,7 +104,7 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
   // Si una pantalla lo importa de forma fija y no baja, la pantalla entera no abre:
   // en Más eso dejaba sin formulario de cuenta (auditoría del #1130).
   it('WP-2.3a: ninguna pantalla depende del catálogo para abrir', () => {
-    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'PantallaGestion', 'PantallaCuenta', 'PantallaComoSeVe', 'PantallaAyuda', 'PantallaBienvenida', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
+    const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'PantallaComprobar', 'PantallaGestion', 'PantallaCuenta', 'PantallaComoSeVe', 'PantallaAyuda', 'PantallaBienvenida', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
     pantallas.push('components/artefactos/ReportarDestino.tsx', 'components/artefactos/PreguntarDestino.tsx', 'components/PortalPanel.tsx', 'components/ProductosOfrecidosPanel.tsx');
     for (const pantalla of pantallas) {
       expect([...cierreEstatico(pantalla)].filter((p) => p.includes('nodosSubnodosCatalog')), pantalla).toEqual([]);
@@ -148,6 +148,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['portal', 'portal'],
     ['datos', 'datos-fuentes'],
     ['sellos', 'sellos-ultimos'],
+    ['comprobar', 'comprobar-codigo'],
     ['gestion', 'Gestión'],
     ['cargas', 'cargas-publicadas'],
     ['cuenta', '#/como-se-ve'],
@@ -160,7 +161,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     if (destino === 'mas') {
       vi.stubGlobal('window', { localStorage: { getItem: () => null }, location: { hash: '#mas' } });
     }
-    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, anclaMas: null, bloqueCuenta: null } as unknown as RutaProducto;
+    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, anclaMas: null, bloqueCuenta: null, comprobar: { vista: 'codigo', codigo: null } } as unknown as RutaProducto;
     const html = await render(
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, comoSeVe: { ajustes: COMO_VIENE, cambiar: nada, guardado: true } }),
     );

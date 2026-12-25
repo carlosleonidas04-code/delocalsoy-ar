@@ -1,7 +1,12 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { SellosQuerySchema } from '@delocalsoy/contracts';
+import {
+  OportunidadEstadoPublicoFiltroSchema,
+  SelloComprobarQuerySchema,
+  SelloHistoriaQuerySchema,
+  SellosQuerySchema,
+} from '@delocalsoy/contracts';
 
 import { selloPublico, TIPOS_SOLO_CONTEO } from '../lib/rastroPersona.js';
 
@@ -29,6 +34,9 @@ import { selloPublico, TIPOS_SOLO_CONTEO } from '../lib/rastroPersona.js';
  * deuda ADR-030): el filtro ?nodo= consulta payload->nodo_key (mismo
  * patrón que reportes.ts). Paginación limit/offset con el total en el
  * header X-DELocalSoy-Total-Count (patrón #165).
+ *
+ * WP-2.18: /historia, /comprobar y /control responden la pantalla «Comprobar un
+ * registro». Son lecturas públicas y tampoco dicen de quién es nada.
  */
 const router: Router = Router();
 
@@ -130,6 +138,183 @@ router.get('/tipos', async (_req: Request, res: Response) => {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[sellos] tipos:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al contar los sellos por tipo' });
+  }
+});
+
+type EstadoControl = 'coincide' | 'no_coincide' | 'sin_control';
+
+// GET /comprobar?huella= — WP-2.18: ¿existe un sello con esta huella y sigue
+// igual que cuando se guardó? (ADR-096). Si el sello oculta algo de una persona
+// responde lo mismo que si no existiera: decir «existe, pero no se muestra» le
+// confirmaría de quién es a quien haya calculado la huella con el seudónimo.
+router.get('/comprobar', async (req: Request, res: Response) => {
+  const q = SelloComprobarQuerySchema.safeParse(req.query);
+  if (!q.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: q.error.issues });
+    return;
+  }
+  try {
+    const filas = (await prisma.$queryRaw`
+      SELECT e.type, e.hash, e.payload, e.occurred_at,
+        CASE WHEN e.control IS NULL THEN 'sin_control'
+             WHEN e.control = events_raw_control(e) THEN 'coincide'
+             ELSE 'no_coincide' END AS control
+      FROM events_raw e WHERE e.hash = ${q.data.huella}
+    `) as (Omit<SelloRow, 'id'> & { control: EstadoControl })[];
+    const sello = filas[0];
+    if (sello === undefined || TIPOS_SOLO_CONTEO.includes(sello.type) || selloPublico(sello).hash === null) {
+      res.status(404).json({ success: false, error: 'no hay un sello público con esa huella' });
+      return;
+    }
+    res.json({
+      success: true,
+      data: { type: sello.type, occurred_at: sello.occurred_at.toISOString(), control: sello.control },
+    });
+  } catch (err) {
+    console.error('[sellos] comprobar:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al comprobar la huella' });
+  }
+});
+
+interface PasoPublico {
+  type: string;
+  occurred_at: string;
+  estado?: string;
+  motivo?: string;
+  cuantos?: number;
+}
+
+// Lista blanca: un tipo de sello nuevo no entra en una historia por omisión.
+const PASOS = {
+  reporte: { clave: 'reporte_id', tipos: ['reporte.recibido', 'reporte.corroborado', 'reporte.estado_cambiado'] },
+  comercio: {
+    clave: 'comercio_id',
+    tipos: [
+      'comercio.ingestado',
+      'comercio.estado_cambiado',
+      'comercio.titularidad_reclamada',
+      'comercio.titularidad_verificada',
+      'comercio.titularidad_rechazada',
+      'comercio.titularidad_desistida',
+      'comercio.habilitacion_actualizada',
+      'comercio.atributos_editados',
+    ],
+  },
+  oportunidad: {
+    clave: 'oportunidad_id',
+    tipos: ['oportunidad.propuesta', 'oportunidad.evidencia_validada', 'oportunidad.estado_cambiado'],
+  },
+} as const;
+type Clase = keyof typeof PASOS;
+
+/** De quién es el código, solo si cualquiera puede ver esa cosa. */
+async function buscarPorCodigo(codigo: string): Promise<{ clase: Clase; titulo: string | null } | null> {
+  const reporte = await prisma.reportes.findUnique({ where: { id: codigo } });
+  if (reporte !== null) {
+    if (reporte.estado === 'descartado') return null;
+    const categoria = await prisma.categorias.findFirst({
+      where: { nodo_id: reporte.nodo_id, code: reporte.categoria },
+    });
+    return { clase: 'reporte', titulo: categoria?.label ?? null };
+  }
+  const activo = await prisma.activos.findUnique({ where: { id: codigo }, include: { comercio_ficha: true } });
+  if (activo !== null) {
+    const seVe =
+      activo.comercio_ficha !== null &&
+      activo.visibilidad !== 'restricted' &&
+      ['propuesto', 'aprobado'].includes(activo.estado);
+    return seVe ? { clase: 'comercio', titulo: activo.titulo } : null;
+  }
+  const ficha = await prisma.oportunidades.findUnique({ where: { id: codigo } });
+  return ficha !== null && OportunidadEstadoPublicoFiltroSchema.safeParse(ficha.estado).success
+    ? { clase: 'oportunidad', titulo: ficha.titulo }
+    : null;
+}
+
+const textoDe = (...valores: unknown[]): string | undefined =>
+  valores.find((v): v is string => typeof v === 'string' && v.trim() !== '');
+
+// GET /historia?codigo= — WP-2.18: los pasos de un reporte, un comercio o una
+// ficha, sin decir quién hizo cada uno. Las confirmaciones van juntas, con la
+// fecha de la última. Lo que no es público responde 404, igual que lo que no existe.
+router.get('/historia', async (req: Request, res: Response) => {
+  const q = SelloHistoriaQuerySchema.safeParse(req.query);
+  if (!q.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: q.error.issues });
+    return;
+  }
+  const { codigo } = q.data;
+  try {
+    const cosa = await buscarPorCodigo(codigo);
+    if (cosa === null) {
+      res.status(404).json({ success: false, error: 'código no encontrado' });
+      return;
+    }
+    const { clave, tipos } = PASOS[cosa.clase];
+    const sellos = (await prisma.events_raw.findMany({
+      where: { type: { in: [...tipos] }, payload: { path: [clave], equals: codigo } },
+      orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
+    })) as SelloRow[];
+
+    const pasos: PasoPublico[] = [];
+    const confirmaciones = sellos.filter((s) => s.type === 'reporte.corroborado');
+    for (const s of sellos) {
+      const occurred_at = s.occurred_at.toISOString();
+      if (s.type === 'reporte.corroborado') {
+        if (s === confirmaciones[confirmaciones.length - 1]) {
+          pasos.push({ type: s.type, occurred_at, cuantos: confirmaciones.length });
+        }
+        continue;
+      }
+      const p = (s.payload ?? {}) as Record<string, unknown>;
+      const cambio = s.type.endsWith('.estado_cambiado') || s.type === 'comercio.habilitacion_actualizada';
+      pasos.push({
+        type: s.type,
+        occurred_at,
+        estado: cambio ? textoDe(p.estado_nuevo, p.estado) : undefined,
+        motivo: textoDe(p.justificacion, p.motivo),
+      });
+    }
+    res.json({ success: true, data: { codigo, ...cosa, pasos } });
+  } catch (err) {
+    console.error('[sellos] historia:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al leer la historia' });
+  }
+});
+
+interface ControlDelRegistro {
+  guardados: number;
+  controlados: number;
+  no_coinciden: number;
+  controlado_en: string;
+}
+const CADA_CUANTO_SE_CONTROLA_MS = 10 * 60 * 1000;
+let ultimoControl: { hecho: number; resultado: Promise<ControlDelRegistro> } | null = null;
+
+async function controlarTodo(): Promise<ControlDelRegistro> {
+  const [fila] = (await prisma.$queryRaw`
+    SELECT count(*)::int AS guardados,
+           count(e.control)::int AS controlados,
+           (count(*) FILTER (WHERE e.control <> events_raw_control(e)))::int AS no_coinciden
+    FROM events_raw e
+  `) as Omit<ControlDelRegistro, 'controlado_en'>[];
+  return { ...fila, controlado_en: new Date().toISOString() };
+}
+
+// GET /control — WP-2.18: vuelve a calcular el control de todos los sellos
+// (ADR-096). Recorre la tabla entera, así que se hace a lo sumo cada 10 minutos
+// y quienes lo piden mientras tanto comparten el mismo resultado.
+router.get('/control', async (_req: Request, res: Response) => {
+  if (ultimoControl === null || Date.now() - ultimoControl.hecho > CADA_CUANTO_SE_CONTROLA_MS) {
+    ultimoControl = { hecho: Date.now(), resultado: controlarTodo() };
+  }
+  const este = ultimoControl;
+  try {
+    res.json({ success: true, data: await este.resultado });
+  } catch (err) {
+    if (ultimoControl === este) ultimoControl = null;
+    console.error('[sellos] control:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al controlar el registro' });
   }
 });
 

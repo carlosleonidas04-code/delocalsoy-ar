@@ -24,6 +24,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'lugar',
       'datos',
       'sellos',
+      'comprobar',
+      'comprobarCodigo',
       'gestion',
       'cargas',
       'cuenta',
@@ -81,6 +83,23 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(resolverRuta('#/datos/auditoria/x')).toBeNull();
     expect(destinoEnBarra('sellos')).toBe('mas');
     expect(tituloDeDestino('sellos')).toBe('Libro de sellos');
+  });
+
+  it('WP-2.18: «#/comprobar» abre Comprobar un registro, con su vista o su código, dentro de Más', () => {
+    for (const [hash, parametros] of [
+      ['#/comprobar', {}],
+      ['#/comprobar/codigo', { vista: 'codigo' }],
+      ['#/comprobar/huella', { vista: 'huella' }],
+      ['#/comprobar/registro', { vista: 'registro' }],
+      ['#/comprobar/codigo/cm4_x-9', { codigo: 'cm4_x-9' }],
+    ] as const) {
+      expect(resolverRuta(hash), hash).toMatchObject({ ruta: { destino: 'comprobar' }, parametros });
+    }
+    for (const h of ['#comprobar', '#/comprobar/', '#/comprobar/otra', '#/comprobar/codigo/', '#/comprobar/codigo/a b', '#/comprobar/huella/x']) {
+      expect(resolverRuta(h), h).toBeNull();
+    }
+    expect(destinoEnBarra('comprobar')).toBe('mas');
+    expect(tituloDeDestino('comprobar')).toBe('Comprobar un registro');
   });
 
   it('WP-2.12: «#/gestion» abre Gestión, dentro de Más', () => {

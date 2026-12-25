@@ -1,0 +1,44 @@
+/* WP-2.18: Comprobar un registro. Se descarga con ella; usa datos.css de base. */
+.comprobar-vistas { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.comprobar-vistas a {
+  box-sizing: border-box;
+  min-height: var(--touch-target-min);
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.comprobar-vistas a[aria-current] {
+  border-width: 3px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.comprobar-campo {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  font: 400 1rem/1.2 var(--font-sans);
+}
+.pantalla-datos .comprobar-falta { font-weight: 600; }
+.comprobar-falta:empty { display: none; }
+.comprobar-pasos { margin: 8px 0; padding: 0; list-style: none; }
+.comprobar-datos { margin: 8px 0; }
+.comprobar-datos > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.comprobar-datos dd { margin: 0; font-weight: 600; }

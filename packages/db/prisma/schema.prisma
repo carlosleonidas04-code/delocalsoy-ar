@@ -34,6 +34,9 @@ model events_raw {
   hash        String   @unique @map("hash") // hash único → idempotencia
   occurred_at DateTime @map("occurred_at")
   ingested_at DateTime @default(now()) @map("ingested_at")
+  /// ADR-096: lo escribe la base al guardar. Fuera del cliente a propósito: se
+  /// calcula con el seudónimo adentro y no tiene que salir en ninguna respuesta.
+  control     String?  @map("control") @ignore
 
   @@map("events_raw")
 }

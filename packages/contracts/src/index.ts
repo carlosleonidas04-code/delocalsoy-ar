@@ -2354,6 +2354,15 @@ export const SelloPublicoSchema = z.object({
   campos_ocultos: z.array(z.string()),
 });
 
+// WP-2.18: comprobar un registro. Un código es el id de un reporte, un comercio
+// o una ficha; una huella puede no ser hexadecimal (las de las cargas iniciales).
+export const SelloHistoriaQuerySchema = z.object({
+  codigo: z.string().trim().regex(/^[A-Za-z0-9_-]{1,64}$/, "codigo: letras, números y guiones"),
+});
+export const SelloComprobarQuerySchema = z.object({
+  huella: z.string().trim().min(8, "huella: está incompleta").max(200, "huella: demasiado larga"),
+});
+
 export type SellosQuery = z.infer<typeof SellosQuerySchema>;
 export type SelloPublico = z.infer<typeof SelloPublicoSchema>;
 

@@ -30,6 +30,8 @@ export type RutaId =
   | 'lugar'
   | 'datos'
   | 'sellos'
+  | 'comprobar'
+  | 'comprobarCodigo'
   | 'gestion'
   | 'cargas'
   | 'cuenta'
@@ -76,6 +78,9 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
+  // «#/comprobar» sola abre «Con un código» (WP-2.18).
+  { id: 'comprobar', patron: /^#\/comprobar(?:\/(codigo|huella|registro))?$/, destino: 'comprobar', parametros: ['vista'] },
+  { id: 'comprobarCodigo', patron: /^#\/comprobar\/codigo\/([A-Za-z0-9_-]{1,64})$/, destino: 'comprobar', parametros: ['codigo'] },
   { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
   { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },

@@ -14,6 +14,7 @@ import {
   PantallaBienvenida,
   PantallaCargas,
   PantallaComoSeVe,
+  PantallaComprobar,
   PantallaCuenta,
   PantallaDatos,
   PantallaGestion,
@@ -72,6 +73,7 @@ export function DestinoActivo({
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
       {destino === 'datos' && <PantallaDatos departamento={elegido?.departamento ?? null} />}
       {destino === 'sellos' && <PantallaSellos departamento={elegido?.departamento ?? null} />}
+      {destino === 'comprobar' && <PantallaComprobar {...ruta.comprobar} />}
       {destino === 'gestion' && <PantallaGestion />}
       {destino === 'cargas' && <PantallaCargas departamento={elegido?.departamento ?? null} />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
