@@ -125,7 +125,6 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   ],
   'Más': [
     'pantallas/PantallaMas.tsx',
-    'components/MasIndice.tsx',
     'pantallas/PantallaDatos.tsx',
     'pantallas/PantallaCargas.tsx',
     'components/gestion/AvanzarCarga.tsx',
@@ -148,6 +147,8 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/ServicioInformativoPanel.tsx',
     'lib/servicioInformativo.ts',
     'components/ComerciosPanel.tsx',
+    'components/OfertasPanel.tsx',
+    'components/MiComercioPanel.tsx',
     'components/CuidadosPanel.tsx',
   ],
   'Mi cuenta': [

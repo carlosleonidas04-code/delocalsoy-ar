@@ -2,7 +2,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MasIndice } from '../components/MasIndice';
+import PantallaMas from './PantallaMas';
 import { FallaLectura } from '../lib/lectura';
 import type { Pendiente } from '../lib/gestion';
 import PantallaGestion from './PantallaGestion';
@@ -73,7 +73,7 @@ describe('Gestión', () => {
   });
 
   it('en Más, la entrada solo la ve quien modera', () => {
-    const mas = () => renderToStaticMarkup(createElement(MasIndice));
+    const mas = () => renderToStaticMarkup(createElement(PantallaMas, { nodoKey: 'capital', comercioId: null, ancla: null }));
     expect(mas()).toContain('href="#/gestion"');
     for (const rol of ['ciudadano', null]) {
       mundo.rol = rol;

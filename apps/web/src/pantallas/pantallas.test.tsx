@@ -143,7 +143,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['mapa', 'cartografia-entrada'],
     ['reportar', 'reportar-destino'],
     ['preguntar', 'preguntar-destino'],
-    ['mas', 'mas-indice-titulo'],
+    ['mas', 'mas-plano-territorio'],
     ['portal', 'portal'],
     ['datos', 'datos-fuentes'],
     ['sellos', 'sellos-ultimos'],
@@ -152,11 +152,11 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['cuenta', 'apariencia-panel-titulo'],
   ];
   it.each(casos)('%s', async (destino, marca) => {
-    // «Más» lee la sesión guardada al dibujarse (MiCuenta).
+    // «Más» lee la sesión guardada al dibujarse.
     if (destino === 'mas') {
       vi.stubGlobal('window', { localStorage: { getItem: () => null }, location: { hash: '#mas' } });
     }
-    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null } as unknown as RutaProducto;
+    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, anclaMas: null, bloqueCuenta: null } as unknown as RutaProducto;
     const html = await render(
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, tema: 'auto', onElegirTema: nada }),
     );
