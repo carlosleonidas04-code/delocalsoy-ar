@@ -113,10 +113,12 @@ describe.skipIf(!dbUp)('oportunidades NCAP-R6-ext (#165 — extensiones del Banc
     const res = await fetch(base + '/api/oportunidades', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenCiudadano },
-      body: JSON.stringify(payloadBase),
+      // Quien anota no puede dar por revisada su propia prueba: el gate de más abajo sigue cerrado.
+      body: JSON.stringify({ ...payloadBase, evidencia: { ...payloadBase.evidencia, validationStatus: 'corroborated' } }),
     });
     expect(res.status).toBe(201);
     const body: any = await res.json();
+    expect(body.data.evidencia).toEqual(payloadBase.evidencia);
     oportunidadId = body.data.id;
     expect(body.data.territorial_context.corridor_id).toBe('cor_centro_civico');
 
@@ -214,6 +216,22 @@ describe.skipIf(!dbUp)('oportunidades NCAP-R6-ext (#165 — extensiones del Banc
     });
     expect(selloEvidencia).not.toBeNull();
     expect(JSON.stringify(selloEvidencia?.payload)).not.toContain('@');
+
+    // Quien la miraba sin revisar no pisa ese veredicto, ni una decisión posterior.
+    const tarde = (desde: string) =>
+      fetch(base + '/api/oportunidades/' + oportunidadId + '/evidencia', {
+        method: 'PATCH',
+        headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
+        body: JSON.stringify({ validationStatus: 'reviewed', motivo: 'llegó después', desde }),
+      });
+    expect((await tarde('under_review')).status).toBe(409);
+    for (const estado of ['validated', 'discarded', 'under_review']) {
+      await prisma.oportunidades.update({ where: { id: oportunidadId }, data: { estado } });
+      const res = await tarde('under_review');
+      expect(res.status, estado).toBe(409);
+      expect(((await res.json()) as any).codigo).toBe('cambio_concurrente');
+    }
+    expect((await prisma.oportunidades.findUniqueOrThrow({ where: { id: oportunidadId } })).evidencia).toMatchObject({ validationStatus: 'corroborated' });
 
     // Ahora sí: under_review → validated → 200 (R15: veredicto antes que avance).
     const avanzar = await fetch(base + '/api/oportunidades/' + oportunidadId + '/estado', {

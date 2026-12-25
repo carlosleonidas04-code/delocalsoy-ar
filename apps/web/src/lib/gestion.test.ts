@@ -20,7 +20,7 @@ import {
 
 const pendiente = (tipo: TipoPendiente, estado: string, mas: Partial<Pendiente> = {}): Pendiente => ({
   tipo, estado, id: 'x/1', titulo: 'Algo', texto: null, nodo_key: 'caucete', lugar: null,
-  entro: '2026-12-04T02:00:00.000Z', demostracion: false, comercio: null, evidencia_revisada: null, prueba: null, nombra: null, ...mas,
+  entro: '2026-12-04T02:00:00.000Z', demostracion: false, comercio: null, evidencia_revisada: null, prueba: null, prueba_enlace: null, nombra: null, tambien: null, ...mas,
 });
 const textos = (p: Pendiente) => opcionesDe(p).map((o) => o.texto);
 const permiso = () => ({ Authorization: 'Bearer t' });

@@ -15,6 +15,11 @@ const CAMBIO_MIENTRAS_TANTO = {
 /** Si el estado ya no es el que se miraba, responde 409 y devuelve true. */
 export function yaCambio(res: Response, desde: string | undefined, actual: string): boolean {
   if (desde === undefined || desde === actual) return false;
+  return responderQueCambio(res);
+}
+
+/** 409: otra persona decidió antes. */
+export function responderQueCambio(res: Response): true {
   res.status(409).json(CAMBIO_MIENTRAS_TANTO);
   return true;
 }

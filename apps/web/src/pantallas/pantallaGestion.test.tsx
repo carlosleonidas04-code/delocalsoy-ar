@@ -23,7 +23,7 @@ vi.mock('../hooks/useLectura', () => ({
 
 const reporte: Pendiente = {
   tipo: 'reporte', id: 'r1', titulo: 'Vereda rota', texto: 'Frente a la escuela', estado: 'evaluating', nodo_key: 'caucete',
-  lugar: null, entro: '2026-12-03T15:00:00.000Z', demostracion: true, comercio: null, evidencia_revisada: null, prueba: null, nombra: null,
+  lugar: null, entro: '2026-12-03T15:00:00.000Z', demostracion: true, comercio: null, evidencia_revisada: null, prueba: null, prueba_enlace: null, nombra: null, tambien: null,
 };
 const listo = (data: Pendiente[], total = data.length) => ({ estado: 'listo', datos: { data, total, por_pagina: 10 }, falla: null });
 const dibujar = () => renderToStaticMarkup(createElement(PantallaGestion));

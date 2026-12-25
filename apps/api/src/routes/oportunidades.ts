@@ -14,7 +14,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
 // createHash sueltos pasan a nucleo/ (§3 de la especificación).
@@ -573,11 +573,17 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
 
   try {
     const existente = await prisma.oportunidades.findUnique({ where: { id } });
+    if (existente && yaCambio(res, parsed.desde, existente.estado)) return;
     if (!existente || existente.estado === 'discarded') {
       res.status(404).json({ success: false, error: 'oportunidad no encontrada' });
       return;
     }
     const evidenciaPrevia = (existente.evidencia ?? {}) as Record<string, unknown>;
+    // Desde la bandeja solo se ofrece sin revisar: si ya tiene veredicto, lo dio otra persona.
+    if (parsed.desde !== undefined && ['corroborated', 'reviewed'].includes(String(evidenciaPrevia.validationStatus))) {
+      responderQueCambio(res);
+      return;
+    }
     const evidenciaNueva = { ...evidenciaPrevia, validationStatus: parsed.validationStatus };
 
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
@@ -588,7 +594,7 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
     const r = await registrar({
       escribir: async (tx) => {
         const actualizada = (await tx.oportunidades.update({
-          where: { id },
+          where: { id, estado: existente.estado, evidencia: { equals: existente.evidencia as object } },
           data: { evidencia: evidenciaNueva },
         })) as OportunidadRow;
         return actualizada;
@@ -615,6 +621,7 @@ router.patch('/:id/evidencia', requireJwt, requireRole('moderador', 'admin'), as
 
     res.json({ success: true, data: actualizada });
   } catch (err) {
+    if (perdioLaCarrera(res, err)) return;
     console.error('[oportunidades] validar evidencia:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al validar la evidencia' });
   }

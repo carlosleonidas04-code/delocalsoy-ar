@@ -4065,7 +4065,7 @@
     "/api/gestion/pendientes": {
       "get": {
         "summary": "Lo que espera una decisión, del más antiguo al más nuevo (WP-2.12) — requireRole moderador|admin",
-        "description": "Junta reportes abiertos, comercios nuevos, reclamos de titularidad, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, nombra}], total, pagina, por_pagina}.",
+        "description": "Junta reportes abiertos, comercios nuevos, reclamos de titularidad, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, prueba_enlace, nombra, tambien}], total, pagina, por_pagina}.",
         "parameters": [
           {
             "name": "tipo",
@@ -5200,6 +5200,9 @@
           },
           "404": {
             "description": "Oportunidad no encontrada (honesto, R15)"
+          },
+          "409": {
+            "description": "Con `desde` en el cuerpo (el estado que se miraba): codigo cambio_concurrente si otra persona decidió antes o ya revisó la prueba (WP-2.12)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"

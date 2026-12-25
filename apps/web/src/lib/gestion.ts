@@ -34,7 +34,10 @@ export interface Pendiente {
   evidencia_revisada: boolean | null;
   /** Solo en oportunidades: en qué se apoya, y a quién nombra. Se publica con ella. */
   prueba: string | null;
+  prueba_enlace: string | null;
   nombra: string | null;
+  /** Etiquetas y referencias del lugar. */
+  tambien: string | null;
 }
 
 export interface PaginaDeGestion {
