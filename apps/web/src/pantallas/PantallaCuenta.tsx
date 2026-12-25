@@ -123,7 +123,7 @@ export default function PantallaCuenta({ temaActivo, onElegirTema, bloque }: Pro
   useLlegarA(bloque === 'apariencia' ? 'apariencia-panel-titulo' : null, revision !== 'pendiente');
   const salir = (texto: string) => {
     cerrar();
-    if (revision === 'falla') revisar(); // sin pase no hay qué preguntar: vuelve a la puerta
+    if (revision !== 'lista') revisar(); // sin pase no hay qué preguntar: vuelve a la puerta
     setAviso(texto);
     alTitulo();
   };
