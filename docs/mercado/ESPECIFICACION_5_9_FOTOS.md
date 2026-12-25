@@ -29,15 +29,15 @@ Tres ideas ordenan todo: la foto que llega nunca se guarda, se guarda otra hecha
 
 ## 3. Dónde se guardan
 
-La DH eligió Alemania el 24-dic-2026. Render tiene sede en Fráncfort para el servidor y la base, pero [su página de regiones](https://render.com/docs/regions) no ofrece un depósito de archivos. Hace falta uno aparte.
+El servidor propuesto en el plan es Render, y [su página de regiones](https://render.com/docs/regions) no ofrece un depósito de archivos. Hace falta uno aparte.
 
-**No se contrata ninguno ahora.** La DH suspendió los gastos el 24-dic-2026, servidor incluido. Se programa y se prueba con una carpeta local, y el proveedor se elige cuando la DH retome el tema. La tabla queda como referencia, con los precios vistos en diciembre de 2026.
+**No se contrata ninguno ahora.** La DH suspendió los gastos el 24-dic-2026, servidor incluido. Se programa y se prueba con una carpeta local, y el país y el proveedor los elige la DH cuando retome el tema. Esta especificación no da ninguno por decidido. La tabla queda como referencia, con los precios vistos en diciembre de 2026.
 
 | Opción | Dónde queda | Precio de lista | Qué se gana o se pierde |
 |---|---|---|---|
 | Hetzner Object Storage | Falkenstein o Núremberg, Alemania | [€ 6,49 por mes](https://www.hetzner.com/storage/object-storage/pricing/) sin impuestos, con 1 TB guardado y 1 TB de salida | Es una empresa alemana y sobra lugar. Suma un proveedor |
-| Cloudflare R2 | Se puede limitar a la Unión Europea, no a Alemania. Falta confirmarlo al contratar | [Gratis hasta 10 GB](https://developers.cloudflare.com/r2/pricing/index.md), después USD 0,0185 por GB y por mes desde enero | Más barato al principio. Es una empresa de Estados Unidos |
-| Disco del servidor | Fráncfort, con Render | Sin comprobar | No suma proveedor. Ata las fotos a una sola copia de la API |
+| Cloudflare R2 | Se puede limitar a la Unión Europea, no a un solo país. Falta confirmarlo al contratar | [Gratis hasta 10 GB](https://developers.cloudflare.com/r2/pricing/index.md), después USD 0,0185 por GB y por mes desde enero | Más barato al principio. Es una empresa de Estados Unidos |
+| Disco del servidor | Donde esté el servidor | Sin comprobar | No suma proveedor. Ata las fotos a una sola copia de la API |
 
 - Entra todo: 100 comercios con 200 ofertas y 3 fotos son 60.000 fotos, unos 15 GB. Es una cuenta nuestra, con 250 KB por foto.
 - El programa usa el protocolo S3, que tienen los dos primeros. Cambiar de proveedor es cambiar cuatro variables y copiar los archivos.
