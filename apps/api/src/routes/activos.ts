@@ -20,6 +20,7 @@ import { yaCambio } from '../lib/decision.js';
 // sello huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
 import { registrar, seudonimo, transicionar } from '../nucleo/index.js';
 import { sinAutor } from '../lib/fila-publica.js';
+import { enElRecuadro, FICHA_CON_PUNTO, PUNTO_A_LA_VISTA, puntoPublico } from '../lib/punto-publico.js';
 
 /**
  * Dominio activos — CORE-004 R5b (#87): escritura ciudadana verificada.
@@ -259,8 +260,7 @@ router.get('/', async (req: Request, res: Response) => {
           res.status(400).json({ success: false, error: 'bbox inválido', details: parsedBbox.error.issues });
           return;
         }
-        const [minLng, minLat, maxLng, maxLat] = parsedBbox.data.split(',').map(Number);
-        bboxFiltro = Prisma.sql`AND ST_Intersects(a.geom, ST_MakeEnvelope(${minLng}, ${minLat}, ${maxLng}, ${maxLat}, 4326))`;
+        bboxFiltro = Prisma.sql`AND ${enElRecuadro(parsedBbox.data.split(',').map(Number))}`;
       }
       const estadoFiltro = estado !== undefined ? Prisma.sql`AND a.estado = ${estado}` : Prisma.empty;
       const nodoFiltro = nodo !== undefined ? Prisma.sql`AND a.nodo_key = ${nodo}` : Prisma.empty;
@@ -286,10 +286,12 @@ router.get('/', async (req: Request, res: Response) => {
 
       const data = await prisma.$queryRaw`
         SELECT a.id, a.tipo, a.titulo, a.descripcion, a.estado, a.nodo_key, a.subnodo_key,
-               a.lat, a.lng, a.visibilidad, a.is_synthetic, a.procedencia,
+               CASE WHEN ${PUNTO_A_LA_VISTA} THEN a.lat END AS lat, CASE WHEN ${PUNTO_A_LA_VISTA} THEN a.lng END AS lng,
+               a.visibilidad, a.is_synthetic, a.procedencia,
                a.created_at, a.updated_at,
-               ST_AsGeoJSON(a.geom)::json AS geometry
+               CASE WHEN ${PUNTO_A_LA_VISTA} THEN ST_AsGeoJSON(a.geom)::json END AS geometry
         FROM activos a
+          LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
           ${n1Join}
           ${productoJoin}
         WHERE a.visibilidad <> 'restricted'
@@ -311,11 +313,16 @@ router.get('/', async (req: Request, res: Response) => {
         ...(subnodo !== undefined ? { subnodo_key: subnodo } : {}),
         ...(n1 !== undefined ? { clasificaciones: { some: { n1 } } } : {}),
       },
+      include: { comercio_ficha: FICHA_CON_PUNTO },
       orderBy: { created_at: 'desc' },
       take: 100,
     });
 
-    res.json({ success: true, data: data.map(sinAutor), count: data.length });
+    const publicos = data.map(({ comercio_ficha, ...activo }: any) => ({
+      ...sinAutor(activo),
+      ...puntoPublico({ ...activo, comercio_ficha }),
+    }));
+    res.json({ success: true, data: publicos, count: publicos.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[activos] listar:', err instanceof Error ? err.message : String(err));

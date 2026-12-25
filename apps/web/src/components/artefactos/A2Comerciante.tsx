@@ -47,7 +47,7 @@
  * Montaje único en ART-R5 (ArtefactosRoot): este archivo NO toca App.tsx ni
  * main.tsx (regla M0).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
 import { OfertaFicha } from './OfertaFicha';
@@ -696,7 +696,7 @@ export function A2Comerciante() {
 
   const [editarId, setEditarId] = useState('');
   const [editarAtributos, setEditarAtributos] = useState<AtributosComercio>(ATRIBUTOS_BASE);
-  const [exitoEditar, setExitoEditar] = useState<string | null>(null);
+  const [exitoEditar, setExitoEditar] = useState<ReactNode>(null);
   const [errorEditar, setErrorEditar] = useState<string | null>(null);
   const [enviandoEditar, setEnviandoEditar] = useState(false);
 
@@ -726,6 +726,43 @@ export function A2Comerciante() {
     },
     [caps.puedeEscribir, cliente, editarAtributos, editarId]
   );
+
+  const declararLocal = async (localALaCalle: boolean) => {
+    if (enviandoEditar) return;
+    setErrorEditar(null);
+    setExitoEditar(null);
+    if (editarId.trim() === '') {
+      setErrorEditar('falta el id del comercio');
+      return;
+    }
+    setEnviandoEditar(true);
+    try {
+      const punto = await cliente.declararLocal(editarId.trim(), localALaCalle);
+      setExitoEditar(
+        !localALaCalle ? (
+          'Listo. La ficha pública muestra solo el lugar, sin el punto exacto.'
+        ) : punto === null ? (
+          'Guardamos tu respuesta, pero este comercio no tiene un punto cargado. La ficha pública sigue mostrando solo el lugar.'
+        ) : (
+          <>
+            Listo. La ficha pública muestra este punto:{' '}
+            <a
+              href={`https://www.openstreetmap.org/?mlat=${punto.lat}&mlon=${punto.lng}#map=18/${punto.lat}/${punto.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ver en el mapa (se abre OpenStreetMap)
+            </a>
+            . Si no es la puerta de tu local, tocá «No, mostrar solo el lugar».
+          </>
+        )
+      );
+    } catch (err) {
+      setErrorEditar(mensajeDe(err, 'No se pudo guardar.'));
+    } finally {
+      setEnviandoEditar(false);
+    }
+  };
 
   /* ---------- habilitación SIIC (titular verificado o moderación) ---------- */
 
@@ -1213,6 +1250,16 @@ export function A2Comerciante() {
               {enviandoEditar ? 'editando…' : 'editar atributos'}
             </button>
           </p>
+          <fieldset>
+            <legend>¿Tenés local a la calle?</legend>
+            <p>Si no contestás, la ficha muestra solo el lugar. Si vendés desde tu casa, contestá que no.</p>
+            <button type="button" aria-disabled={enviandoEditar} style={{ minHeight: '44px' }} onClick={() => void declararLocal(true)}>
+              Sí, mostrar el punto exacto
+            </button>{' '}
+            <button type="button" aria-disabled={enviandoEditar} style={{ minHeight: '44px' }} onClick={() => void declararLocal(false)}>
+              No, mostrar solo el lugar
+            </button>
+          </fieldset>
           {errorEditar !== null && <p role="alert">{errorEditar}</p>}
           {exitoEditar !== null && <p role="status">{exitoEditar}</p>}
           <p>
@@ -1292,7 +1339,7 @@ export function A2Comerciante() {
             {etiquetaTitularidad(detalle.ficha.titularidad_estado)}
             {detalle.ficha.lat !== null && detalle.ficha.lng !== null
               ? ' · lat ' + detalle.ficha.lat + ' lng ' + detalle.ficha.lng
-              : ' · sin punto (punto propio solo con fuente)'}
+              : ' · sin punto exacto: se muestra solo si el titular comprobado dice que tiene local a la calle'}
           </p>
           <p>
             productos aprobados: {detalle.count_productos}
