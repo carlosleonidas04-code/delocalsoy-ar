@@ -49,7 +49,7 @@ const reporte = (n: number, algo: Partial<ReporteMio> = {}) =>
     ],
     ...algo,
   }) as unknown as ReporteMio;
-const dibujar = () => renderToStaticMarkup(createElement(PantallaCuenta, { temaActivo: 'auto', onElegirTema: () => {} }));
+const dibujar = () => renderToStaticMarkup(createElement(PantallaCuenta, { temaActivo: 'auto', onElegirTema: () => {}, bloque: null }));
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 beforeEach(() => {

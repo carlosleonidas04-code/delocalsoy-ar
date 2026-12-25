@@ -286,49 +286,52 @@ export function ServicioInformativoPanel({ dataSource }: { dataSource: DataSourc
           <h4 style={{ fontSize: '0.85rem', marginBottom: '0.3rem' }}>
             Catálogo de fuentes espaciales ({String(state.fuentes.length)})
           </h4>
-          <table
-            aria-label="Catálogo de fuentes espaciales del nodo {nodoElegido}"
-            style={{ width: '100%', fontSize: '0.72rem', borderCollapse: 'collapse' }}
-          >
-            <caption className="territory-meta" style={{ textAlign: 'left', fontSize: '0.68rem' }}>
-              Estados honestos: disponible, requiere credenciales, requiere solicitud, no
-              disponible o deprecado — con cautela textual de cada fuente.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" style={{ textAlign: 'left' }}>Fuente</th>
-                <th scope="col" style={{ textAlign: 'left' }}>Tipo</th>
-                <th scope="col" style={{ textAlign: 'left' }}>Estado</th>
-                <th scope="col" style={{ textAlign: 'left' }}>Cautela</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.fuentes.map((f) => (
-                <tr key={f.id} style={{ borderTop: '1px solid var(--color-border-hairline, #444)' }}>
-                  <td>
-                    {f.nombre}
-                    <br />
-                    <span style={{ opacity: 0.75 }}>{f.organismo}</span>
-                    {modoReal && (
-                      <>
-                        <br />
-                        <button
-                          type="button"
-                          onClick={() => void verFichaFuente(f.key)}
-                          disabled={fichaCargando !== null}
-                        >
-                          {fichaCargando === 'fuente:' + f.key ? 'cargando…' : 'ver ficha'}
-                        </button>
-                      </>
-                    )}
-                  </td>
-                  <td>{etiquetaTipoFuente(String(f.tipo))}</td>
-                  <td>{etiquetaEstadoFuente(String(f.estado))}</td>
-                  <td>{f.cautela}</td>
+          {/* La tabla se desliza sola en el celular: la página no se ensancha. */}
+          <div role="region" aria-label="Fuentes del servicio informativo" tabIndex={0} style={{ overflowX: 'auto' }}>
+            <table
+              aria-label="Catálogo de fuentes espaciales del nodo {nodoElegido}"
+              style={{ width: '100%', fontSize: '0.72rem', borderCollapse: 'collapse' }}
+            >
+              <caption className="territory-meta" style={{ textAlign: 'left', fontSize: '0.68rem' }}>
+                Estados honestos: disponible, requiere credenciales, requiere solicitud, no
+                disponible o deprecado — con cautela textual de cada fuente.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ textAlign: 'left' }}>Fuente</th>
+                  <th scope="col" style={{ textAlign: 'left' }}>Tipo</th>
+                  <th scope="col" style={{ textAlign: 'left' }}>Estado</th>
+                  <th scope="col" style={{ textAlign: 'left' }}>Cautela</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {state.fuentes.map((f) => (
+                  <tr key={f.id} style={{ borderTop: '1px solid var(--color-border-hairline, #444)' }}>
+                    <td>
+                      {f.nombre}
+                      <br />
+                      <span style={{ opacity: 0.75 }}>{f.organismo}</span>
+                      {modoReal && (
+                        <>
+                          <br />
+                          <button
+                            type="button"
+                            onClick={() => void verFichaFuente(f.key)}
+                            disabled={fichaCargando !== null}
+                          >
+                            {fichaCargando === 'fuente:' + f.key ? 'cargando…' : 'ver ficha'}
+                          </button>
+                        </>
+                      )}
+                    </td>
+                    <td>{etiquetaTipoFuente(String(f.tipo))}</td>
+                    <td>{etiquetaEstadoFuente(String(f.estado))}</td>
+                    <td>{f.cautela}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {fichaFuente !== null && (
             <div
               role="region"

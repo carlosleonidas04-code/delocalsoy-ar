@@ -6,3 +6,4 @@
 .cuenta-pregunta p:focus { outline: none; }
 .pantalla-datos .crear-cuenta-vecino__modos { flex-wrap: wrap; }
 .cuenta-salir { margin-top: 20px; }
+#cuenta-reportes, #apariencia-panel-titulo { scroll-margin-top: 6rem; } /* la barra de arriba queda fija */
