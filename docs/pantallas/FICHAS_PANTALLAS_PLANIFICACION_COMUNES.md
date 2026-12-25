@@ -263,7 +263,7 @@ Pocos vecinos se sumaron. Con 3 vecinos distintos pasa a «con respaldo vecinal�
 [ Sumarme a esta propuesta ]
 Sumarte es una señal de apoyo, no un voto. Podés retirarte cuando quieras. Es una vez por persona y con cuenta completa.
 Cómo sigue
-Una persona revisora comprueba que la evidencia y la solución coinciden con lo que dice. Después, una persona con mandato puede presentarla a un organismo. Cada paso queda con fecha.
+Una persona revisora comprueba que la evidencia y la solución coinciden con lo que dice. Después, quien la armó puede presentarla a un organismo. Cada paso queda con fecha.
 [ Ver un ejemplo de seguimiento ] → P9
 [ Ver las otras propuestas ]
 
@@ -308,7 +308,7 @@ Soluciones
 Qué se puede proponer
 Soluciones para evaluar, por tema. No son obras comprometidas.
 Revisión técnica | 0 de 50 revisadas
-18 tienen la ficha en borrador y 32 todavía no están escritas. Las de plazas abren la misma de ejemplo. Igual se pueden proponer: la propuesta lo avisa. Falta designar a la persona técnica que las revisa.
+18 tienen la ficha en borrador y 32 todavía no están escritas. Las de plazas abren la misma de ejemplo. Igual se pueden proponer: la propuesta lo avisa. Las revisa el área técnica del municipio de cada departamento.
 Elegí un tema
 [ Paradas ]
 [ Veredas ]
@@ -446,7 +446,8 @@ Motivo público: {texto}
 
 **Cómo se comporta:**
 
-- Solo para personas con mandato. Falta que la DH defina quiénes son.
+- Solo para quien armó la propuesta, después de que otra persona la revisó (decisión de la DH, 24-dic-2026). Se entra desde su seguimiento (P9), con «Registrar qué pasó».
+- El servidor rechaza a cualquier otra cuenta, aunque entre por la dirección directa.
 - Sin comprobante no se registra nada.
 - La pregunta del texto cambia según lo que pasó.
 - Nada se borra. «Corregir algo ya registrado» suma un registro nuevo.
@@ -460,7 +461,7 @@ Motivo público: {texto}
 **Textos, en orden:**
 
 ```text
-[ Volver ] → Pendientes
+[ Volver ] → P9
 Seguimiento
 Registrar qué pasó
 Cartel y refugio · Parada de ejemplo · Av. de los Ríos
@@ -489,8 +490,8 @@ Contalo en pocas palabras
 {n} letras (mínimo 10)
 Este texto lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.
 [ Registrar ]
-[ Cancelar ] → Pendientes
-Solo para personas con mandato para presentar propuestas; falta definir quiénes son.
+[ Cancelar ] → P9
+Solo para quien armó la propuesta, después de que otra persona la revisó.
 
 (si falta algo o hay un error, uno por vez)
 Elegí qué pasó.
@@ -522,9 +523,9 @@ Vas a registrar: {lo que pasó}. Lo va a ver cualquiera y no se borra.
 
 (al confirmar)
 ✓ Quedó registrado. {lo que pasó}.
-En el seguimiento figura que lo registró una persona con mandato, sin su nombre.
+En el seguimiento figura que lo registró quien armó la propuesta, sin su nombre.
 [ Ver el seguimiento ] → P9
-[ Volver a pendientes ] → Pendientes
+[ Volver a lo que seguís ] → G2
 
 (con «Confirmó de dónde sale el agua», {lo que pasó} se escribe así)
 Se confirmó de dónde sale el agua
@@ -538,9 +539,10 @@ Se confirmó de dónde sale el agua
 
 **Cómo se comporta:**
 
-- Solo para la persona técnica que designe la DH. Quien escribió la ficha no la revisa.
+- Solo para quien designe el área técnica del municipio del departamento (decisión de la DH, 24-dic-2026). Quien escribió la ficha no la revisa.
+- **Regla propuesta por el diseño:** la revisión vale para las propuestas del departamento de quien la revisó. En otro departamento la revisa su municipio, porque las normas son de cada municipio.
 - «Verificada» se habilita con la norma citada, el efecto elegido en los ocho grupos, ninguno en «Sin dato», y al menos una persona usuaria que la haya mirado. Si no, dice qué falta.
-- Guardar cambia el estado de la ficha y el aviso de todas las propuestas que la usan.
+- Guardar cambia el estado de la ficha y el aviso de todas las propuestas del departamento que la usan.
 - Cada revisión queda con su versión, su fecha y su motivo.
 
 **Aceptación:**
@@ -555,7 +557,7 @@ Se confirmó de dónde sale el agua
 Revisión técnica
 Revisar una solución
 Rampa o vado accesible en esquina · veredas · versión 0.1
-Revisar una solución sirve para todas las propuestas que la usan. No aprueba ninguna obra. Quien escribió la ficha no la revisa.
+Revisar una solución sirve para todas las propuestas de tu departamento que la usan. En otro departamento la revisa su municipio. No aprueba ninguna obra. Quien escribió la ficha no la revisa.
 [ Leer la ficha completa ] → V5
 1 · Norma que se aplica
 ( ) La encontré: Se cita con su versión y dónde leerla
@@ -590,7 +592,7 @@ Motivo, lo ve cualquiera
 {n} letras (mínimo 10)
 [ Guardar la revisión ]
 [ Cancelar ] → Pendientes
-Solo para la persona técnica que revisa; falta designarla.
+Solo para quien designe el área técnica del municipio de este departamento.
 
 (si falta algo o hay un error, uno por vez)
 Contá si encontraste la norma.
@@ -648,7 +650,8 @@ Verificada · No se puede: hay un grupo «sin dato».
 
 - Sirve para todos los temas. Se llega cuando alguien marca que hay riesgo.
 - El reporte se guarda como derivado. No pasa a ser propuesta, no pide respaldo y no aparece en las listas públicas de propuestas.
-- Mientras la DH no defina a quién se avisa, no se muestra ningún teléfono ni organismo.
+- Siempre muestra el 911 (decisión de la DH, 24-dic-2026). Los números de luz, agua y gas se suman cuando cada empresa u organismo los confirme por escrito, con fecha. Hasta entonces no se muestra ningún otro.
+- «Llamar al 911» abre el teléfono.
 
 **Aceptación:**
 
@@ -662,9 +665,10 @@ Verificada · No se puede: hay un grupo «sin dato».
 Reporte
 Tu reporte quedó derivado
 Marcaste que hay riesgo ahora.
-Alejate y no toques nada. Si hay alguien en peligro, avisá ahora a emergencias. No esperes una respuesta de esta plataforma.
-A quién avisar ahora | A confirmar
-Todavía no está definido qué número u organismo corresponde en cada caso. Hasta que se defina, acá no damos una indicación.
+Alejate y no toques nada. Si hay alguien en peligro, llamá ahora al 911. No esperes una respuesta de esta plataforma.
+A quién avisar ahora
+[ Llamar al 911 ] → teléfono 911
+Es el número de emergencias. Los de luz, agua y gas los sumamos cuando cada empresa u organismo los confirme por escrito, con fecha.
 Qué pasa con tu reporte
 Queda guardado como derivado, con la fecha. No pasa a ser una propuesta y no se le pide respaldo a nadie. No prometemos una respuesta.
 [ Ver lo que seguís ] → G2
@@ -674,5 +678,5 @@ Queda guardado como derivado, con la fecha. No pasa a ser una propuesta y no se 
 ## 3. Qué falta antes de programarlas
 
 - Las rutas del servidor de `PEDIDO_COLA_SERVIDOR_PLANIFICACION.md`: catálogo con versiones (ítem P4), propuestas y seguimiento (P5), adhesiones (P6), mínimo de 5 calculado en el servidor (P7), verificación en el lugar (P8), filtro de datos personales extendido (P11), y roles y mandato (P12). Esos códigos son del pedido, no de las pantallas.
-- Que la DH defina quién tiene mandato para presentar propuestas (G4), quién es la persona técnica que revisa las soluciones (G8) y a quién se avisa un riesgo (E9). Hoy ninguna de las 50 soluciones está revisada, y sin eso ninguna propuesta se puede presentar.
-- «Pendientes» tiene que sumar cuatro tareas: aceptar una verificación (G3), registrar qué pasó (G4), revisar una solución (G8) y plazas y parques (E10). En el dibujo se entra por los atajos del prototipo; falta dibujar esas filas en la lista.
+- La DH decidió el 24-dic-2026: presenta quien armó la propuesta, después de la revisión (G4); revisa las soluciones el área técnica del municipio (G8); en un riesgo, el 911 siempre y los demás números cuando se confirmen por escrito (E9). Falta que cada municipio designe a quien revisa: hasta entonces ninguna de las 50 soluciones está revisada y ninguna propuesta se puede presentar. Faltan los números de luz, agua y gas confirmados por escrito.
+- «Pendientes» lleva a aceptar una verificación (G3), revisar una solución (G8), plazas y parques (E10) y revisar una propuesta (P13). Registrar qué pasó (G4) no está ahí: se abre desde el seguimiento de quien armó la propuesta.

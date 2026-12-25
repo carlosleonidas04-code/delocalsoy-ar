@@ -41,6 +41,8 @@ Nombres, lugares, fechas, precios y cantidades son de ejemplo: en la plataforma 
 
 ### Mi negocio hoy
 
+> Hasta el 5.18 no se muestran «Cobros de hoy», «Mi día», «Salidas», «Stock», «Mi equipo» ni «Caja» (5.17 §15, firmado por la DH el 25-dic, #1164). Sus fichas siguen abajo para después.
+
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-tablero)
 
 **Para qué:** ver qué hay que hacer hoy, y abrir o cerrar el local y los pedidos por separado.
@@ -87,22 +89,11 @@ Salir a entregar | de 18 a 21
 3 entregas: 2 en Centro y 1 en Trinidad.
 [ Ver las entregas ] → Quien reparte · mis entregas
 Primero lo más urgente.
-Cobros de hoy
-Ya entró | $ 12.700
-Falta que lo veas en tu cuenta | $ 8.400
-Se paga al entregar | $ 11.400
-La plata va directo a tu cuenta o a tu mano. La plataforma no la recibe.
 Entregas de hoy
 Centro, de 18 a 21 | 2 entregas
 Trinidad, de 18 a 21 | 1 entrega
 Pasan a buscar | 4 pedidos
-[ Armar la salida ] → Armar la salida
 [ Ver las entregas ] → Quien reparte · mis entregas
-Mi día
-Ventas del mostrador | $ 46.300
-Pedidos cobrados | $ 12.700
-Total | $ 59.000
-[ Anotar una venta o cerrar la caja ] → Mi día y la caja
 Mi negocio
 [ Ofertas ] → Mi comercio, ofertas
 [ Horarios ] → Mis horarios
@@ -110,10 +101,7 @@ Mi negocio
 [ Promociones ] → Una promoción
 [ Hoy no reparto ] → Hoy no reparto
 [ Falta algo de un pedido ] → Falta algo al preparar
-[ Stock ] → Mi stock
-[ Salidas ] → Armar la salida
-[ Mi equipo ] → Mi equipo
-[ Caja ] → Mi día y la caja
+Los cobros del día, las salidas, el stock, el equipo y la caja se suman más adelante.
 
 (al tocar «El local: abierto»)
 ¿Hasta cuándo cerrás el local?
@@ -173,6 +161,8 @@ Mi negocio
 
 - El local, los pedidos y la entrega tienen cada uno su horario.
 - Cada día está cerrado, con turnos o las 24 horas. Los turnos son hasta tres.
+- La entrega no usa «Desde» y «Hasta»: cada día reparte o no, y elige entre cinco franjas fijas, de 9 a 12, de 12 a 15, de 15 a 18, de 18 a 21 y de 21 a 24 (5.17 §4). «Entrega y cobro» las muestra.
+- Sin nada cargado, muestra el texto viejo de la ficha a la vista y «Cargar mis horarios».
 - Un turno puede terminar al día siguiente, y la pantalla lo dice.
 - Lo de un día se copia de lunes a viernes con un toque.
 - Se elige qué pasa los feriados y se cargan cierres por unos días. En esos días tampoco se reciben pedidos.
@@ -236,6 +226,25 @@ Hasta
 [ ] No tengo local a la calle
 [ Guardar los horarios ]
 Antes de abrir de noche o las 24 horas, preguntá en tu municipio qué te piden.
+
+(con «La entrega»)
+Lunes, la entrega
+[ No reparto ]
+[ Reparto ]
+Franjas de reparto
+[ De 9 a 12 ]
+[ De 12 a 15 ]
+[ De 15 a 18 ]
+[ De 18 a 21 ]
+[ De 21 a 24 ]
+Son fijas, iguales para todos. Quien compra elige una de las que marcaste. «Entrega y cobro» las muestra.
+
+(sin nada cargado)
+Todavía no cargaste tus horarios
+Mientras tanto, tu ficha muestra lo que escribiste antes:
+«Lunes a sábado, 8 a 13 y 17 a 21.»
+Ese texto no dice si estás abierto ahora. Con los horarios cargados, tu ficha dice sola «Abierto» o «Cerrado», y quien compra elige una franja.
+[ Cargar mis horarios ]
 
 (si falta algo o hay un error, uno por vez)
 Poné desde cuándo y hasta cuándo cerrás.
@@ -338,10 +347,9 @@ Pedido mínimo
 [ Sin mínimo ]
 [ $ 3.000 ]
 [ $ 5.000 ]
-¿En qué horario repartís?
-[ De 9 a 12 ]
-[ De 12 a 15 ]
-[ De 18 a 21 ]
+En qué franjas repartís
+Lunes a sábado, de 18 a 21.
+[ Cambiarlas en «Mis horarios» ] → Mis horarios
 ¿Cuántas entregas podés hacer por franja?
 [ Hasta 5 ]
 [ Hasta 10 ]
@@ -557,6 +565,7 @@ Tu lista queda guardada.
 - Si no encuentran la casa, se contesta con un toque o se llama al comercio.
 - Si nadie recibió, se elige: que lo traigan de nuevo, pasar a buscarlo o cancelar.
 - Si pasó la hora, lleva a «Pedido atrasado».
+- Se llega desde «Mis pedidos», donde el pedido dice «En camino», y se vuelve ahí.
 - Dar el código dice que llegó, no que está bien. «Tuve un problema» sigue abierto.
 
 **Aceptación:**
@@ -573,7 +582,7 @@ Tu lista queda guardada.
 **Textos, en orden:**
 
 ```text
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 Salió del local. Llega entre las 18 y las 21.
@@ -603,7 +612,7 @@ Elegí qué preferís.
 Lo estás escuchando: cuatro, ocho, dos, siete.
 
 (al recibirlo)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 ✓ Entregado.
@@ -638,7 +647,7 @@ No encuentran la casa
 Se abre la llamada en tu teléfono.
 
 (si nadie recibió)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 No pudieron entregarlo
@@ -651,7 +660,7 @@ Pasaron a las 19:10 y esperaron 10 minutos.
 [ No fue así: contar un problema ] → Tuve un problema
 
 (al pedir que lo traigan de nuevo)
-[ Mi encargo ] → Mi encargo
+[ Mis pedidos ] → Mis pedidos
 Tu pedido
 Pedido 114 · Panadería de ejemplo
 ✓ Le pedimos que lo traiga de nuevo.
@@ -939,7 +948,7 @@ Qué le dijiste
 Qué pasó | falta algo
 Con qué | pan casero
 Qué pedís | que me lo lleven
-Si hoy no te contesta, pasa solo a «Tuve un problema», con 5 días hábiles para contestar.
+Si en 24 horas no te contesta, pasa solo a «Tuve un problema», con 5 días hábiles para contestar.
 [ Pasarlo ahora a un problema ] → Tuve un problema
 [ Ver mi encargo ] → Mi encargo
 
@@ -1094,6 +1103,7 @@ Quien compra no tiene que explicar por qué.
 [ Punto de encuentro · Un lugar público ]
 [ Mandarle las opciones ]
 El costo de la vuelta es tuyo. Lo dice la ley.
+Tenés 2 días hábiles para ofrecer una forma o más: hasta el 16 dic. Si no ofrecés ninguna, puede llevarla al local o seguir por un problema.
 
 (cuando quien compró eligió)
 [ Mi negocio hoy ] → Mi negocio hoy
@@ -1131,6 +1141,22 @@ Pedido 109 · Taza de cerámica · $ 6.500
 Si el comercio no lo confirma, seguí por «Tuve un problema». Este aviso va incluido.
 [ Seguir por un problema ] → Tuve un problema
 [ Ver mi encargo ] → Mi encargo
+
+(del lado del comercio, cuando quien compró avisa que la devolvió sin el código)
+[ Mi negocio hoy ] → Mi negocio hoy
+La vuelta
+Dice que te la devolvió
+Quien compró avisa que entregó la taza el 16 dic a las 18:40 y que no le dieron el código de vuelta.
+Tenés 2 días hábiles para contestar: hasta el 18 dic. Si no contestás, se toma por recibida el 16 dic.
+[ Sí, la recibí ]
+[ Decir que no la recibí ] → Tuve un problema
+Si decís que no, sigue como un problema y los dos cuentan qué pasó.
+
+(al tocar «Sí, la recibí»)
+✓ Anotado: la recibiste el 16 dic.
+Después
+Tenés 5 días hábiles para devolver $ 7.300, desde tu cuenta.
+[ Volver a mi negocio ] → Mi negocio hoy
 
 (al acordarla, si es en el punto de encuentro)
 Cómo | en la plaza, a las 19
@@ -1186,6 +1212,9 @@ Elegí qué preferís.
 
 (al elegir el mal tiempo)
 Si hay alerta naranja o roja del Servicio Meteorológico en tu departamento, no te cuenta en contra.
+
+(si la fuente de alertas no responde)
+Todavía no pudimos comprobar la alerta. Cuando la fuente vuelva, lo comprobamos con la fecha de hoy.
 
 (al confirmarlo)
 [ Mi negocio hoy ] → Mi negocio hoy
@@ -1373,6 +1402,7 @@ La dirección de cada uno aparece cuando salís.
 (si falta algo o hay un error, uno por vez)
 Son 4 números.
 Elegí qué hacemos con el pedido.
+Elegí qué le proponés.
 Ese código no es. Pedíselo de nuevo a quien recibe.
 Se bloqueó después de 5 intentos. Llamá al comercio: puede preguntarle a quien compró si lo recibió.
 
@@ -1413,11 +1443,12 @@ Panadería de ejemplo · hoy, de 18 a 21
 Nadie abre
 Esperá 10 minutos. Quien compró ya tiene el aviso.
 Queda anotado a qué hora llegaste.
-¿Qué hacemos con el pedido 114?
-[ Volver a llevarlo · Queda para el próximo reparto ]
-[ Que pase a buscarlo · Vuelve al local ]
+¿Qué le proponés a quien compró?
+[ Volver a llevarlo · En otra franja, si le sirve ]
+[ Que pase a buscarlo · Por el local ]
 [ Cancelarlo · Si ya pagó, el comercio le devuelve la plata ]
-[ Seguir ]
+Es una propuesta: elige quien compró. Mientras no conteste, el pedido vuelve al local y no se cancela.
+[ Mandarle la propuesta ]
 [ Volver: abrieron ]
 
 (al tocar «No me siento seguro»)

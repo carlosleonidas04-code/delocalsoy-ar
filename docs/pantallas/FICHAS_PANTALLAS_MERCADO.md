@@ -117,19 +117,14 @@ Orden
 [ Mi lugar primero ]
 [ Lo más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 [ Mi lista · 3 ] → Mi lista
-[ Mis pedidos · 11 ] → Mis pedidos
+[ Mis pedidos · 14 ] → Mis pedidos
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 ¿O buscás otra cosa?
 [ Los 11 rubros ] → Los rubros
-[ Oficios y clases ] → Oficios y servicios
-[ Un turno ] → Pedir un turno
-[ Comprar entre varios ] → Comprar entre varios
-[ Ferias ] → Ferias
-[ Pedidos de instituciones ] → Pedidos de instituciones
-[ Dónde quedarse ] → Dónde quedarse
-[ Cambiar por horas ] → Cambiar por horas
+[ Oficios ] → Oficios y servicios
+Los turnos, las clases, los alquileres, las ferias, las compras entre varios, los pedidos de instituciones, dónde quedarse y las horas aparecen acá cuando existan.
 Hecho en San Juan
 5 de 7 ofertas de Centro dicen que se hacen acá. Lo declara cada comercio.
 [ Qué circula en este lugar ] → Qué circula
@@ -230,7 +225,6 @@ Dato de Iglesia
 9 comercios y 14 ofertas
 Son de todo el departamento, no de Malimán.
 [ Ver los de Iglesia ] → La vidriera
-[ Ver qué necesitan las instituciones ] → Pedidos de instituciones
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Cómo funciona el mercado ] → Cómo funciona el mercado
 
@@ -266,7 +260,7 @@ Abierto · cierra a las 13:30 · Centro
 No lleva: pasás a buscarlo
 [ Cajón de tomate · $ 9.000 · el cajón ] → Un producto
 [ Entrar al local ] → La vidriera de un comercio
-Del precio más bajo al más alto. Fijate si es por kilo, por docena o por unidad. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Nadie paga para aparecer primero.
 ```
 
 ### Los rubros
@@ -383,7 +377,7 @@ Ordenar por
 [ Más cerca ]
 [ Más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 15 ofertas en Capital
 8 de 15 dicen que se hacen en San Juan. Lo declara cada comercio.
 [ Semitas · $ 1.500 la docena · Panadería de ejemplo · Centro · Disponible ] → Un producto
@@ -422,7 +416,7 @@ Lo de Centro va primero.
 [ Tomate por cajón · $ 7.500 por cajón · Finca de ejemplo · Pocito · Disponible ] → Un producto
 
 (al tocar «Comercios»)
-Primero los que están abiertos. Entre iguales, cambia cada día. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Entre iguales, cambia cada día. Nadie paga para aparecer primero.
 11 comercios en Capital
 [ Verdulería de ejemplo · Alimentación y bebidas · Centro · abierto · Habilitación en trámite ] → La vidriera de un comercio
 [ Panadería de ejemplo · Alimentación y bebidas · Centro · abierto · Habilitación comprobada ] → La vidriera de un comercio
@@ -480,7 +474,8 @@ Primero lo que te queda más cerca. Nadie paga para aparecer primero.
 Primero lo último que se publicó. Nadie paga para aparecer primero.
 
 (al tocar «Precio»)
-Del precio más bajo al más alto. Fijate de qué es cada precio: por kilo, por docena o por unidad. Al final, lo que no tiene precio. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Primero lo sin cargo; al final, lo que no tiene precio. Nadie paga para aparecer primero.
+(con «Precio», la lista va en grupos con su título: Sin cargo · Por kilo · Por docena · Por litro · Por unidad · las demás unidades · Sin precio)
 
 (al tocar «Filtrar», en «Comercios»)
 [ Cerrar los filtros ]
@@ -494,7 +489,7 @@ Rubro
 No pudimos traer la vidriera. Tu lista sigue guardada en este teléfono. · [ Probar de nuevo ]
 
 (si el teléfono no da la ubicación)
-No pudimos saber dónde estás. Mientras tanto, va primero lo que está abierto.
+No pudimos saber dónde estás. Mientras tanto, va primero tu lugar.
 ```
 
 ### Un producto
@@ -550,14 +545,11 @@ Llega a Centro por $ 800
 [ 2 kilos ]
 [ 3 kilos ]
 [ 4 kilos ]
-¿Cómo lo cortan?
-[ Entero ]
-[ En rodajas ]
 ¿Cómo lo conseguís?
 [ Paso a buscarlo · Hoy, hasta las 13 · ✓ ]
 [ Que me lo lleven · A Centro, $ 800 ]
 [ Lo encargo para otro día · Con un día de anticipación ]
-1 kilo · entero | $ 2.800
+1 kilo | $ 2.800
 Paso a buscarlo. Le pagás directo al comercio, cuando acepta.
 [ Agregar a mi lista ]
 Panadería de ejemplo
@@ -722,7 +714,7 @@ Dice el comercio: esta semana hay facturas de membrillo.
 [ Facturas surtidas · $ 3.200 · la docena ] → Un producto
 El precio lo pone el comercio.
 [ Historial de esta ficha · Qué cambió y cuándo ] → Historial de una ficha
-[ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio
+[ ¿Es tu comercio? Reclamalo para armar tu vidriera ] → Es mi comercio (solo cuando nadie lo reclamó todavía)
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 [ Cómo funciona el mercado ] → Cómo funciona el mercado
 [ Avisar que algo está mal publicado ] → Avisar que algo está mal
@@ -735,7 +727,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 Se abre WhatsApp en tu teléfono.
 
 (al tocar «Compartir»)
-✓ Enlace copiado, con foto y precio.
+✓ Enlace copiado, con el nombre, el rubro y el precio.
 
 (al abrir «¿Y a otro lugar?»)
 Centro | $ 800
@@ -827,7 +819,7 @@ Ordenar por
 [ Más cerca ]
 [ Más nuevo ]
 [ Precio ]
-Primero tu lugar, después lo que sigue alrededor. En cada uno, primero lo que está abierto. Nadie paga para aparecer primero.
+Primero tu lugar, después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar. Nadie paga para aparecer primero.
 7 ofertas en Capital
 [ Instalación de enchufes · Electricista de ejemplo · Centro · A convenir ] → Un oficio
 [ Arreglo de cámaras · Taller de bicicletas de ejemplo · Centro · $ 3.000 cada una ] → Un oficio
@@ -859,7 +851,7 @@ Primero lo que te queda más cerca. Nadie paga para aparecer primero.
 Primero lo último que se publicó. Nadie paga para aparecer primero.
 
 (al tocar «Precio»)
-Del precio más bajo al más alto. Fijate de qué es cada precio: por kilo, por docena o por unidad. Al final, lo que no tiene precio. Nadie paga para aparecer primero.
+Del precio más bajo al más alto, sin mezclar: por kilo, por docena, por unidad, cada uno con su título. Primero lo sin cargo; al final, lo que no tiene precio. Nadie paga para aparecer primero.
 ```
 
 ### Un oficio
@@ -977,10 +969,7 @@ Suma | $ 7.100
 ¿Cómo lo querés?
 ( ) Paso a buscarlo (viene elegida)
 ( ) Que me lo lleven a Centro, por $ 800
-¿Para cuándo?
-[ Mañana ]
-[ El sábado ]
-[ Cuando se pueda ]
+Para cuándo lo querés lo elegís en el paso que sigue.
 [ Seguir: cómo lo recibo ] → Quien compra · cómo lo recibís
 El comercio te contesta si puede. Hasta que acepte, no está reservado.
 Verdulería de ejemplo
@@ -1026,6 +1015,7 @@ Tu lista está vacía.
 **Cómo se comporta:**
 
 - El comercio contesta con respuestas cerradas: acepta, no puede y por qué, o está listo. No hay chat.
+- «Cancelar el encargo» se ve enviado, y aceptado mientras no esté pagado ni listo. Ya pagado, solo con arrepentimiento (5.11 §6).
 - Hasta que el comercio acepta, no está reservado y no se muestra cómo pagar.
 - Con el encargo aceptado se ve cómo pagarle: alias, QR, enlace o efectivo, según lo que cargó el comercio. Siempre dice a nombre de quién está la cuenta.
 - «Ya pagué» avisa al comercio. El encargo sigue recién cuando el comercio dice que la plata entró en su cuenta. No se suben capturas.
@@ -1034,6 +1024,7 @@ Tu lista está vacía.
 - Con el encargo o el presupuesto aceptado se ve el teléfono de quien lo hace. «Llamar» abre la llamada del celular.
 - El precio queda como estaba al hacer el encargo, aunque la promoción termine.
 - Si se cancela con el pago hecho, la plata la devuelve el comercio.
+- Mientras se puede arrepentir, dice hasta qué día, arriba del «Botón de arrepentimiento» (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 - Si salió mal, «Hubo un problema» se lo dice al comercio por escrito. Al terminar, se puede contar cómo salió.
 - Muestra quién vende, con su CUIT, y lleva a «Datos de quien vende». Sigue a la vista después de recibirlo (D-MA-8 y D-MA-15).
 - Lleva a la copia del pedido y a bloquear.
@@ -1110,11 +1101,12 @@ Antes de confirmar, mirá que tu banco o billetera muestre ese mismo nombre.
 [ Ya pagué ]
 No subas ni mandes la captura: el comercio mira su propia cuenta.
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
 Lo ves porque el pedido está aceptado. Cuando termina, deja de mostrarse. Tu número no lo damos: lo ve solo si llamás.
+Te podés arrepentir hasta el 24 de diciembre, en lo que tiene arrepentimiento.
 [ Botón de arrepentimiento ] → Botón de arrepentimiento
 Lo que se come y se echa a perder no tiene arrepentimiento. Si algo salió mal, contalo como un problema.
 
@@ -1157,7 +1149,7 @@ Ya podés pasar a buscarlo.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1198,7 +1190,7 @@ Fijate en tu banco si salió y a nombre de quién. A veces tarda.
 [ Avisarle de nuevo ]
 [ Contar un problema ] → Tuve un problema
 Si te mandan otro alias por mensaje, no pagues. La cuenta que vale es la que ves acá.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1215,7 +1207,7 @@ Lo tiene para el sábado, desde las 9. Ya está pago.
 Pagado
 ✓ El comercio dice que la plata entró: $ 7.100.
 La plata la tiene el comercio, no la plataforma.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1231,7 +1223,7 @@ Lo tiene para el sábado, desde las 9. Falta el pago.
 Cómo pagar
 El comercio cambió su cuenta. La nueva se muestra mañana a las 10.
 Esperamos un día por seguridad. Mientras tanto podés pagar en efectivo al retirar.
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Teléfono de la panadería | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -1248,6 +1240,20 @@ Motivo: el sábado cierran al mediodía. Podés pedirlo para otro día.
 - ○ Retirado · No sigue
 [ Escribirle al comercio ] → La vidriera de un comercio
 [ Buscar en otro lado ] → La vidriera
+
+(si el comercio no contestó en 48 horas o pasó el día pedido)
+No contestó
+Pasaron 48 horas sin respuesta. Nunca estuvo reservado: podés pedirlo para otro día o en otro comercio.
+- ✓ Enviado · Listo · 14 dic
+- ○ Aceptado por el comercio · No sigue
+[ Escribirle al comercio ] → La vidriera de un comercio
+[ Buscar en otro lado ] → La vidriera
+
+(si el comercio dice que lo retiraste y vos no lo dijiste)
+El comercio dice que lo retiraste
+Si no lo retiraste, avisalo en los próximos 7 días. Se abre un problema y el comercio tiene que contestar.
+[ Sí, ya lo retiré ]
+[ No lo retiré ] → abre «Con un problema»
 
 (si es un pedido a un oficio y ya contestó)
 [ Mis pedidos ] → Mis pedidos
@@ -1324,7 +1330,7 @@ Tu encargo no aparece en ningún lado público.
 
 - Es texto fijo. Cada forma contesta las mismas tres preguntas: quién pone el precio, cómo se paga y cuándo queda firme.
 - Explica los tres niveles de un comercio, cómo se ordenan las listas, las promociones, el pago directo y el arrepentimiento.
-- Los teléfonos y direcciones para reclamar no se publican hasta comprobarlos.
+- Dice dónde reclamar, con fuente y fecha: la Ventanilla Federal Única y Defensa al Consumidor de San Juan, en el Centro Cívico (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Antes de publicar el piso y el horario de la oficina provincial, hay que llamar. Las oficinas municipales y las asociaciones no se publican hasta comprobarlas. Si pasan 6 meses sin mirarlo, dice «Puede haber cambiado».
 - Explica cómo se valora sin estrellas y qué hacer si algo sale mal.
 - Dice qué no se vende al abrir. La lista es pública y la cambia la DH (D-MA-31).
 
@@ -1391,7 +1397,7 @@ Vimos quién es y su CUIT. Publica en el momento, pone promociones y recibe enca
 ✓ Cobra por acá
 Además, la cuenta está a nombre de quien vende. Te muestra cómo pagarle.
 Cómo se ordenan las listas
-Lo elegís vos: más cerca, más nuevo o precio. Si no elegís, va primero lo de tu lugar y después lo que sigue alrededor. En cada uno, primero lo que está abierto.
+Lo elegís vos: más cerca, más nuevo o precio. Si no elegís, va primero lo de tu lugar y después lo que sigue alrededor. Una oferta por comercio, y vuelve a empezar.
 Nadie paga para aparecer primero. Las ventas, los sellos y las respuestas no cambian el orden.
 Las promociones
 Las pone cada comercio, con fecha de fin. El precio tachado es uno que la oferta tuvo de verdad.
@@ -1434,7 +1440,15 @@ Si algo sale mal
 - Andá a la oficina de consumidores del municipio
 - Pedí ayuda a una asociación de consumidores
 - Hacé el reclamo en Defensa del Consumidor
-Los teléfonos y direcciones se publican cuando estén comprobados, con su fuente.
+El reclamo va donde recibiste la compra. Llevá tu copia del pedido y lo que contaste en «Tuve un problema».
+Dónde reclamar
+Ventanilla Federal Única
+Por internet y gratis. Deriva el reclamo a quien corresponde.
+Fuente: argentina.gob.ar · comprobado el 25 dic 2026
+Defensa al Consumidor de San Juan
+En el Centro Cívico, gratis. Llamá antes de ir: el piso y el horario los estamos comprobando.
+Fuente: tramite.sanjuan.gov.ar · comprobado el 25 dic 2026
+Las oficinas municipales y las asociaciones se suman cuando estén comprobadas, con su fuente. Si pasan 6 meses sin mirarlo, dice «Puede haber cambiado».
 [ El sello de economía social ] → Sello de economía social
 [ Sumar un comercio o un oficio ] → Sumar un comercio o un oficio
 [ Ir al mercado ] → Mercado
@@ -1490,7 +1504,7 @@ Puede hacerlo una cooperativa, un centro vecinal o una escuela.
 
 - Se paga al retirar. La plataforma no junta la plata.
 - La cantidad de gente se muestra desde 5.
-- Las horas de ayuda se anotan aparte. No se convierten en plata ni bajan el precio.
+- Se paga todo con plata. Dar una mano, como armar los bolsones, es opcional y va aparte: no cambia el precio, porque las horas no se cambian por plata (ADR-067).
 - El pedido se puede cambiar hasta el cierre.
 - Pasa por abierta, cerrada, para retirar y terminada, o se cancela con motivo.
 - Quien no puede ir avisa, y otra persona lo retira con el número.
@@ -1499,6 +1513,7 @@ Puede hacerlo una cooperativa, un centro vecinal o una escuela.
 
 - La organización ve el alias y el pedido. No ve el nombre ni el correo.
 - Después del cierre no se puede cambiar el pedido ni salir.
+- Lo que se paga no depende de dar una mano: el servidor no descuenta horas de ningún precio.
 
 **Textos, en orden:**
 
@@ -1529,9 +1544,8 @@ $ 3.500 el frasco
 0
 [ Uno más ]
 Suma | $ 6.000
-¿Cómo lo pagás?
-( ) Todo con plata (viene elegida)
-( ) Una parte con horas de ayuda
+¿Querés dar una mano? Es opcional.
+[ ] Puedo ayudar a armar los bolsones
 [ Anotarme ]
 Hace falta una cuenta. La organización ve tu alias, no tu nombre.
 Cuántos se sumaron
@@ -1542,7 +1556,7 @@ La organización puede cancelarla y tiene que decir por qué. Como no se paga an
 [ Qué es el sello de economía social ] → Sello de economía social
 
 (si falta algo o hay un error, uno por vez)
-Decí cuántas horas ponés.
+Decí cuántas horas podés.
 Elegí al menos una cosa.
 
 (al anotarse)
@@ -1556,10 +1570,11 @@ Lo podés cambiar hasta el jueves 17. Después se cierra y se compra.
 2
 Suma | $ 12.000
 
-(al elegir «Una parte con horas de ayuda»)
-¿Cuántas horas ponés?
+(al marcar «Puedo ayudar a armar los bolsones»)
+[x] Puedo ayudar a armar los bolsones
+¿Cuántas horas podés?
 (lista: Elegí / 1 hora / 2 horas / … / 24 horas)
-Por ejemplo, ayudar a armar los bolsones. Las horas van aparte: no se convierten en plata ni bajan el precio solas; lo acordás con la organización.
+Es aparte del pago: no cambia lo que pagás. El día lo arreglás con la organización.
 
 (con la compra cerrada)
 [ Comprar entre varios ] → Comprar entre varios
@@ -1638,8 +1653,13 @@ Si no se llega
 La organización puede cancelarla y tiene que decir por qué. Como no se paga antes, no hay nada que devolver.
 [ Qué es el sello de economía social ] → Sello de economía social
 
-(al elegir las horas)
-Suma | $ 6.000 y 2 horas
+(al anotarse dando una mano)
+✓ Estás en la compra
+1 × Bolsón de verdura · $ 6.000
+Además das una mano: 2 horas, armando los bolsones.
+Lo podés cambiar hasta el jueves 17. Después se cierra y se compra.
+[ Cambiar mi pedido ]
+[ Salir de la compra ]
 ```
 
 ### Organizar una compra
@@ -1932,7 +1952,7 @@ Lo lee cualquiera. Mínimo 10 letras.
 Pan para la merienda
 Escuela de ejemplo
 Ya eligieron
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Panadería de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -2060,7 +2080,7 @@ No te alcanzan: tenés 6.
 **Textos, en orden:**
 
 ```text
-[ Mercado ] → Mercado
+[ Cómo funciona ] → Cómo funciona el mercado
 El sello de economía social
 Dice que una organización trabaja con estos cuatro principios. No la hace mejor que otra, ni la muestra primero.
 Los cuatro principios
@@ -2131,7 +2151,7 @@ Queda en revisión. Les escribimos en «Avisos para mí» con lo que falta.
 
 **Cómo se comporta:**
 
-- Lo que se anota pasa por revisión y no dice quién lo anotó.
+- Lo que se anota pasa por revisión y no dice quién lo anotó. La lista muestra solo lo publicado: lo que está en revisión lo ve quien lo anotó, en Mi cuenta, y quien modera (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026).
 - Cada cosa dice cómo se sabe y en qué está.
 - Cada cosa comprobada abre su ficha, donde se puede ofrecer resolverla.
 
@@ -2148,8 +2168,8 @@ Lo que hace falta
 Cosas que no se consiguen cerca, o que se podrían hacer acá.
 No se consigue acá · Desamparados
 Alguien que arregle bombas de agua
-En revisión
-Entró el 8 dic
+Publicada
+2 fuentes · 9 dic
 Lo pide mucha gente · Centro
 Pan para celíacos
 Comprobada
@@ -2160,6 +2180,8 @@ Un taller de costura para guardapolvos
 En marcha
 La lleva la Cooperativa de ejemplo
 En orden alfabético por título. No es un ranking de necesidades.
+Acá se ve solo lo que ya revisó una persona. Lo que anotaste y está en revisión lo ves vos, en Mi cuenta.
+[ Mi cuenta ] → Mi cuenta
 Anotar algo que falta
 ¿Qué es?
 ( ) No se consigue acá
@@ -2186,7 +2208,7 @@ Parece que hay un teléfono o un correo. Sacalo y probá de nuevo.
 
 (al enviar)
 ✓ Quedó en revisión
-Si se publica, cualquiera del lugar puede ofrecer una solución.
+Mientras tanto lo ves solo vos, en Mi cuenta. Si se publica, cualquiera del lugar puede ofrecer una solución.
 [ Anotar otra ]
 ```
 
@@ -2202,6 +2224,9 @@ Si se publica, cualquiera del lugar puede ofrecer una solución.
 - Lo que espera una respuesta de la persona va primero. El resto va por fecha, la más cercana arriba.
 - Cada renglón abre la pantalla de ese pedido.
 - Un encargo aceptado y sin pagar dice cuánto falta pagar y va entre lo que espera a la persona.
+- El presupuesto de un cuidado pago aparece entre los que esperan algo, y lleva a «El presupuesto que te mandaron».
+- Un encargo con envío dice «En camino» mientras viaja y lleva a «Quien compra · en camino».
+- Un problema contado sigue en «En marcha» hasta que se cierra, y lleva a «Tuve un problema».
 
 **Aceptación:**
 
@@ -2219,13 +2244,16 @@ Todo lo que encargaste, reservaste o cambiaste. Lo ves solo vos.
 [ Terminados ]
 Esperan algo tuyo
 [ Presupuesto · Poner dos enchufes · Electricista de ejemplo · Te toca contestar · Te pasó un precio. Vale hasta el 30 dic. ] → Mi encargo
+[ Presupuesto de cuidado · Compañía en casa · Cuidados de ejemplo · Te toca contestar · Te pasó $ 5.400 la hora. Vale hasta el 31 dic. ] → El presupuesto que te mandaron
 [ Encargo · 2 × Pan casero, 1 × Semitas · Panadería de ejemplo · Te toca pagar · Te lo aceptaron. Falta que pagues $ 7.100. ] → Mi encargo
 [ Precio por cantidad · 50 kilos de harina · Para tu comercio · Te toca elegir · Dos te pasaron su precio. ] → Precios que me pasaron
 En marcha
+[ Encargo con envío · Pedido 114 · Panadería de ejemplo · En camino · Salió del local. Llega entre las 18 y las 21. ] → Quien compra · en camino
 [ Dar y reusar · Cuna de madera · De alguien del lugar · Entrega arreglada · Viernes 18 dic, a las 18, en la plaza. ] → Una entrega
 [ Turno · Corte de pelo · Peluquería de ejemplo · Confirmado · Jueves 17 dic, a las 10:30. ] → Pedir un turno
 [ Compra entre varios · Verdura de la semana · Cooperativa de ejemplo · Anotado · Se retira el sábado 19 dic. ] → Una compra entre varios
 [ Feria · Un puesto de comida · Unión vecinal de ejemplo · Falta que te acepten · Sábado 19 dic, desde las 17. ] → Una feria
+[ Problema · Un problema con el encargo 118 · Panadería de ejemplo · Esperando respuesta · Contesta hasta el 22 dic. ] → Tuve un problema
 [ Clase · Clase de guitarra · Taller de música de ejemplo · Te aceptaron · Martes 5 ene, a las 18. ] → Una clase
 [ Alquiler · Salón para reuniones · Centro vecinal de ejemplo · Falta que acepten · Sábado 26 dic, de 16 a 19. ] → Alquilar algo
 [ Alojamiento · Cabaña en Rodeo · Cabañas de ejemplo · Aceptada · Del 8 al 11 ene. Ya podés llamar. ] → Mi estadía
@@ -2310,7 +2338,8 @@ Es un ejemplo. Cuenta las respuestas de los últimos 12 meses.
 Cómo se usa
 - Contesta solo quien tuvo un pedido terminado, una vez por pedido.
 - Se muestra desde 5 respuestas.
-- El comercio ve la suma, no quién contestó.
+- El comercio ve la suma, no quién contestó. La suma cambia los lunes, así no se sabe por el día.
+- Cuenta una vez por persona: vale tu última respuesta.
 - No cambia el orden de ninguna lista.
 
 (si falta algo o hay un error, uno por vez)
@@ -2370,9 +2399,6 @@ Encargo 118 · Panadería de ejemplo
 Contalo con tus palabras
 Sin nombres, teléfonos ni direcciones. Mínimo 10 letras.
 (campo)
-Una foto (opcional)
-[ Agregar una foto ]
-La ven vos, el comercio y quien media. Se borra a los 15 días de cerrarse el problema.
 ¿Qué te serviría?
 ( ) Que me lo cambien
 ( ) Que me devuelvan la plata
@@ -2403,9 +2429,7 @@ Qué te serviría | Que me lo cambien
 «{texto}»
 [ Retirar lo que conté ]
 
-(al agregar una foto)
-✓ Foto agregada, sin la ubicación.
-[ Sacarla ]
+(la foto se suma con el 5.9: hasta entonces el botón no aparece)
 
 (cuando el comercio contesta)
 [ Mis pedidos ] → Mis pedidos
@@ -2683,7 +2707,7 @@ Entrada accesible | dice que sí
 Lo cuenta quien alquila.
 Te lo aceptaron
 Sábado 26 dic, de 16 a 19 · $ 9.000
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Centro vecinal de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -2761,7 +2785,7 @@ Si en 2 días no contesta, se da por terminado.
 (cuando aceptan una herramienta)
 Te lo aceptaron
 Sábado 26 dic, por 1 día · $ 9.000
-Para arreglar la entrega
+Por si hace falta avisar algo. La dirección no se da por teléfono: si te lo llevan, va en «Cómo lo recibís».
 Centro vecinal de ejemplo | 264 [número]
 [ Llamar ]
 [ Copiar ]
@@ -2926,15 +2950,15 @@ Salió como decía | 23 de 24
 
 **Cómo se comporta:**
 
-- Lo declara el comercio, parte por parte. La pantalla dice que no se comprobó.
-- Lo que no se sabe dice «Sin dato» y se cuenta aparte, no como «de afuera».
-- «San Juan» en una parte habla de esa parte, no del producto entero.
+- Al abrir dice solo dónde se hace y quién lo dice (decisión de la DH del 25-dic-2026, «Solo dónde se hace») (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026). Con qué está hecho y el recorrido quedan para después de abrir: no hay pantalla para cargarlos.
+- Dónde se hace se elige al cargar la oferta: en el lugar, en el departamento, en otro lugar de San Juan, fuera de San Juan o «Prefiero no decirlo». Un trabajo no lo lleva.
+- Siempre dice que lo declara el comercio y que no se comprobó. Lo que no se dice se lee «No dice dónde se hace», no como «de afuera».
 
 **Aceptación:**
 
-- La cuenta de las partes suma el total de renglones.
+- Si el comercio se muda, lo que ya dijo sigue igual: se guarda el lugar, no «acá».
 - No se muestra un porcentaje ni un sello de «hecho acá».
-- Un aviso no cambia el dato solo: lo mira una persona en 5 días hábiles.
+- Un aviso no cambia el dato solo: lo mira una persona en 5 días hábiles. Si no era cierto, se le pide al comercio que lo corrija y mientras tanto el dato no se ve. La oferta sigue a la vista.
 
 **Textos, en orden:**
 
@@ -2946,17 +2970,6 @@ Quién lo hace
 Se hace en | Centro, Capital
 Lo hace | el mismo comercio
 Desde | sin dato
-Con qué está hecho
-Harina | de otra provincia
-Aceite de oliva | San Juan · Pocito
-Levadura | sin dato
-Sal | sin dato
-De 4 partes, 1 es de San Juan, 1 viene de afuera y 2 no se saben.
-«San Juan» es que esa parte se produjo en la provincia. No quiere decir que todo sea de acá.
-El recorrido
-- Otra provincia · Se muele la harina
-- Centro · Se amasa y se hornea
-- Centro · Se vende
 Quién lo dice
 Lo declaró el comercio el 2 dic. No lo comprobamos.
 Si sabés que no es así, avisá. Lo mira una persona.
@@ -2977,12 +2990,13 @@ Si sabés que no es así, avisá. Lo mira una persona.
 
 - Dice desde cuándo falta y cómo se sabe.
 - Para ofrecerse hace falta un comercio, un oficio o una organización. Pasa por revisión.
+- «Conozco a alguien» no pide ni guarda el nombre de nadie: ofrece copiar el enlace para pasárselo (especificación del 5.2 a 5.5, §11, firmada por la DH el 25-dic-2026).
 - Si pasan 60 días sin novedades, vuelve a quedar abierto.
 - Cuando ya se consigue, se pregunta si sirvió. Si a la mayoría no le sirve, se abre de nuevo.
 
 **Aceptación:**
 
-- La cantidad de personas se muestra desde 5 y sin decir quiénes.
+- La cantidad de personas se muestra desde 5 y sin decir quiénes. Antes dice «Todavía son pocas personas».
 - La misma cuenta suma una sola vez.
 - La casilla para mostrar el nombre del comercio no viene marcada.
 
@@ -3058,6 +3072,14 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 
 (al tocar «Sí»)
 ✓ Gracias por contarlo.
+
+(al tocar «Conozco a alguien»)
+Pasale el enlace a quien lo puede resolver. No te pedimos su nombre ni lo guardamos.
+[ Copiar el enlace ]
+✓ Enlace copiado.
+
+(si son menos de 5)
+A cuántos les falta | Todavía son pocas personas
 ```
 
 ### Botón de arrepentimiento
@@ -3071,6 +3093,7 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 - Se llega desde el mercado, la ficha del comercio, el encargo y «Mis pedidos».
 - Al mandarlo da un código en el momento. También lo manda adonde dijo la persona, dentro de las 24 horas.
 - Si parece que no corresponde, por ejemplo comida o más de 10 días, lo avisa y deja mandarlo igual. Contesta el comercio.
+- Desde un encargo propio entra con el pedido, el comercio, lo comprado y hasta qué día se puede arrepentir. No pide correo: el código queda en el encargo (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 - Con el código se ve cómo va, sin cuenta.
 - La plata la devuelve el comercio, porque la tiene él.
 - Si el comercio no contesta, muestra dónde reclamar.
@@ -3082,7 +3105,7 @@ Si a la mayoría no le sirve, lo volvemos a abrir.
 - El código llega dentro de las 24 horas y sirve de constancia del día en que se pidió.
 - El correo o el teléfono se le pasan al comercio solo para esto. **Regla ratificada por la DH (24-dic-2026):** se borran a los 90 días.
 - Con un código ajeno o equivocado no se ve ningún dato de la compra.
-- El botón está a la vista en la portada del mercado, en la bienvenida y en cada pedido, no dentro de un menú.
+- El botón está a la vista en el pie de todas las pantallas, en la bienvenida, en la portada del mercado y en cada pedido, no dentro de un menú (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 
 **Textos, en orden:**
 
@@ -3101,9 +3124,9 @@ Número de encargo (si lo tenés)
 (campo)
 ¿Qué día?
 (campo: fecha)
-¿Adónde te mandamos el código?
+Tu correo
 (campo)
-Un correo o un teléfono. Es para darte el código. Lo ve el comercio, solo para esto, y se borra a los 90 días.
+Lo ve solo el comercio, para contestarte, y se borra a los 90 días. No mandamos mensajes de texto.
 [ Dejar sin efecto la compra ]
 [ No me arrepentí: tuve un problema ] → Tuve un problema
 [ Ya tengo un código ]
@@ -3112,16 +3135,16 @@ Un correo o un teléfono. Es para darte el código. Lo ve el comercio, solo para
 Poné el nombre del comercio.
 Contá qué compraste.
 Poné qué día compraste.
-Poné un correo o un teléfono para mandarte el código.
-Revisá el código. Es como AR-4F7K.
+Poné tu correo.
+Revisá el código. Es como AR-4F7K9Q2M.
 
 (al mandarlo)
 [ Mercado ] → Mercado
 Botón de arrepentimiento
 Para dejar sin efecto una compra hecha a distancia. No hace falta tener cuenta ni explicar por qué.
 Listo. Este es tu código
-AR-4F7K
-Guardalo. También te lo mandamos adonde dijiste, dentro de las 24 horas.
+AR-4F7K9Q2M
+Copialo o anotalo: con él ves en qué quedó. Por ahora no te lo mandamos por correo.
 [ Copiar el código ]
 Cómo sigue
 - ✓ Lo pediste · Listo · 14 dic
@@ -3161,7 +3184,7 @@ El código prueba que lo pediste y qué día. Con eso podés reclamar.
 Botón de arrepentimiento
 Para dejar sin efecto una compra hecha a distancia. No hace falta tener cuenta ni explicar por qué.
 El comercio contestó
-AR-4F7K
+AR-4F7K9Q2M
 - ✓ Lo pediste · Listo · 14 dic
 - ✓ Contestó el comercio · Listo · 15 dic
 - ● Te devuelve la plata · Ahora · a la misma cuenta
@@ -3191,6 +3214,16 @@ Lo podés mandar igual: contesta el comercio. Si algo salió mal, conviene conta
 [ Mandarlo igual ]
 [ Contar un problema ] → Tuve un problema
 [ Volver ]
+
+(si entrás desde tu encargo)
+Desde tu encargo
+Pedido | 11409
+Comercio | Cerámica de ejemplo
+Qué | 1 taza de cerámica
+Te podés arrepentir hasta el 24 de diciembre.
+No te pedimos correo: el código queda en tu encargo.
+[ Dejar sin efecto la compra ]
+[ Volver a mi encargo ] → Mi encargo
 ```
 
 ### Datos de quien vende
@@ -3269,7 +3302,10 @@ Podés ver la ficha y pasar por el local. Los pedidos se habilitan cuando comple
 
 - Junta qué se compra, el envío, el total, el día y la franja, cómo se paga, quién vende, la garantía y cómo arrepentirse.
 - Cada parte tiene su «Cambiar», que vuelve a la pantalla donde se eligió. Lo demás queda como estaba.
-- Si algo no tiene arrepentimiento, lo dice con el motivo.
+- La garantía va primero. El arrepentimiento va abajo, destacado, con letra del tamaño del total y pegado al botón de confirmar (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Si algo no tiene arrepentimiento, lo dice con el motivo.
+- Si el pedido junta cosas distintas, dice el arrepentimiento y la garantía de cada una. Un trabajo tiene arrepentimiento hasta que se termina, y 30 días para corregirlo sin costo.
+- Siempre agrega que si falta algo, viene mal o está vencido, se puede reclamar igual.
+- Arriba del botón dice que al confirmar se aceptan las condiciones para comprar, con su versión. **Texto en preparación:** lo revisa un abogado antes de abrir las compras.
 - Si hay cuotas, muestra el precio de contado, la cantidad, el monto de cada una y el costo financiero total.
 - Se confirma con un solo botón. Después queda la copia.
 
@@ -3310,12 +3346,14 @@ Comercio | Panadería de ejemplo
 Nombre o razón social | [nombre completo]
 CUIT | [CUIT]
 [ Ver domicilio y correo ] → Datos de quien vende
-Si te arrepentís
-Esto no tiene arrepentimiento, porque se echa a perder.
-Si falta algo, viene mal o está vencido, sí podés reclamar.
 Garantía
 No lleva, porque se consume.
+Si te arrepentís
+Esto no tiene arrepentimiento, porque se echa a perder.
+Si falta algo, viene mal o está vencido, podés reclamar igual.
 Total | $ 7.900
+Al confirmar aceptás las condiciones para comprar, versión 1. Texto en preparación.
+[ condiciones para comprar ] → Privacidad y condiciones
 [ Confirmar el pedido ]
 Recién se cierra cuando el comercio acepta. Hasta entonces no pagues.
 
@@ -3336,8 +3374,28 @@ Por transferencia o QR, cuando el comercio acepte.
 Comercio | Cerámica de ejemplo
 Tenés 10 días desde que lo recibís.
 No tenés que explicar por qué. La vuelta la paga el comercio.
-6 meses, porque es nuevo.
+6 meses, porque es nueva.
 Total | $ 7.300
+
+(si son cosas distintas)
+1 kilo de pan casero | $ 2.800
+1 × Taza de cerámica | $ 6.500
+Envío a Centro | $ 800
+Total a pagar | $ 10.100
+Comercio | Almacén de ejemplo
+El pan no lleva, porque se consume.
+La taza, 6 meses, porque es nueva.
+El pan casero no tiene, porque se echa a perder.
+La taza: tenés 10 días desde que la recibís.
+No tenés que explicar por qué. La vuelta la paga el comercio.
+
+(si es un trabajo)
+Poner dos enchufes en una cocina | $ 18.000
+Total a pagar | $ 18.000
+Comercio | Electricista de ejemplo
+30 días para que lo corrijan sin costo.
+Tenés 10 días, hasta que el trabajo se termina.
+Después no, porque ya se usó.
 ```
 
 ### Tu copia del pedido
@@ -3349,14 +3407,16 @@ Total | $ 7.300
 **Cómo se comporta:**
 
 - Tiene la fecha, la hora, lo comprado, los precios, quién vende, la entrega, el pago, el arrepentimiento y la garantía.
-- Se guarda en el teléfono o se comparte. **Regla ratificada por la DH (24-dic-2026):** al compartirla sale sin la dirección.
+- Se guarda en el teléfono o se comparte. Nunca lleva la dirección de entrega, solo la zona (especificación del 5.12, §15, firmada por la DH el 25-dic-2026). Por eso se comparte tal cual.
+- Dice qué versión de las condiciones para comprar se aceptó. **Texto en preparación:** lo revisa un abogado antes de abrir las compras.
+- El número de pedido tiene 5 cifras.
 - Si quien compró acepta un cambio, la copia lo suma con su hora. Lo anterior no se borra.
 
 **Aceptación:**
 
 - No cambia aunque el comercio cambie el precio, sus datos o cierre.
 - La ven solo quien compró y el comercio. Al comercio no le muestra el nombre ni el teléfono.
-- La dirección se borra también de la copia a los 15 días de la entrega. El resto se guarda 3 años.
+- La copia no guarda la dirección. Se guarda 3 años.
 - Dice que no es una factura.
 
 **Textos, en orden:**
@@ -3365,7 +3425,7 @@ Total | $ 7.300
 [ Mi encargo ] → Mi encargo
 Tu copia del pedido
 Dice lo que aceptaste. No cambia, aunque el comercio cambie el precio.
-Pedido 114 | 14 dic, 11:05
+Pedido 11402 | 14 dic, 11:05
 Qué compraste
 2 kilos de pan casero · $ 5.600
 1 docena de semitas · $ 1.500
@@ -3381,12 +3441,13 @@ Correo · [correo]
 Entrega y pago
 Franja · 14 dic, de 18 a 21
 Pago · al recibir, en efectivo
-Adónde · Barrio [nombre], manzana [letra], casa [número]
+Entrega · en Centro
+Condiciones · para comprar, versión 1 (en preparación)
 Arrepentimiento y garantía
 No tiene arrepentimiento, porque se echa a perder. No lleva garantía, porque se consume. Si falta algo o viene mal, podés reclamar.
 [ Guardar en el teléfono ]
-[ Compartir sin mi dirección ]
-Tu dirección se borra a los 15 días de la entrega, también de esta copia. El resto se guarda 3 años.
+[ Compartir ]
+La copia nunca lleva tu dirección: la podés compartir tranquilo. Se guarda 3 años.
 No es una factura. La factura te la da el comercio.
 [ Tuve un problema con este pedido ] → Tuve un problema
 
@@ -3394,7 +3455,7 @@ No es una factura. La factura te la da el comercio.
 ✓ Guardada en las descargas.
 
 (al compartirla)
-✓ Lista para compartir, sin tu dirección.
+✓ Lista para compartir.
 ```
 
 ### Bloquear

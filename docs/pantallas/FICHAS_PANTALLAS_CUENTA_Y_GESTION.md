@@ -751,7 +751,7 @@ Si están por cambiar, esperá los próximos.
 
 - Es la bandeja del WP-2.12. Se suman dos filtros, «Planificación» y «Altas, reclamos y sello», y se decide sin salir de la lista.
 - El orden es del más antiguo al más nuevo, sin urgencias ni puntajes. De a 10.
-- Una fila con pantalla propia la abre: planificación va a G3, G4, G8, E10 o P13, y un reporte con confirmaciones de vecinos va al cierre.
+- Una fila con pantalla propia la abre: planificación va a G3, G8, E10 o P13, y un reporte con confirmaciones de vecinos va al cierre.
 - Las demás abren «Decidir» en la misma página, con las opciones de ese caso.
 - Un comercio ya publicado no entra en la cola: se busca por nombre o por código.
 - Si una de las listas falla, se muestran las otras y se dice cuál falta.
@@ -764,7 +764,8 @@ Si están por cambiar, esperá los próximos.
 
 - Quien armó una propuesta no la ve entre las que puede revisar.
 - El sello de economía social lo decide alguien de otra organización.
-- Con 19 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
+- Una propuesta presentada no aparece mientras espera novedades: lo que contesta el organismo lo registra quien la armó (G4) (decisión de la DH, 24-dic-2026). Vuelve a aparecer cuando hay que comprobar que la obra quedó hecha (G3).
+- Con 18 pendientes se llega al último con «Siguiente», y los filtros suman lo mismo que «Todo».
 
 **Textos, en orden:**
 
@@ -786,7 +787,6 @@ Gestión
 [ Fichas ]
 [ Ferias y avisos ]
 Pendientes · del más antiguo al más nuevo
-[ Propuesta presentada · Último registro 21 mar · Cartel y refugio · Av. de los Ríos · Esperando novedades ] → G4
 [ Solución del catálogo · Entró 1 dic · Rampa o vado accesible en esquina · Sirve para todos los lugares · Falta la revisión técnica ] → G8
 [ Reporte · Entró 3 dic · Vereda rota frente a la escuela · Caucete · ●●○○ · En evaluación ]
 [ Reclamo de titularidad · Entró 4 dic · Panadería de ejemplo · Centro · Por revisar ]
@@ -796,7 +796,8 @@ Pendientes · del más antiguo al más nuevo
 [ Reporte para ubicar · Entró 6 dic · No hay sombra en los juegos · Plazas y parques · Falta confirmar la plaza ] → E10
 [ Comercio nuevo · Entró 6 dic · Kiosco de ejemplo · Trinidad · Por revisar ]
 [ Recurso propuesto · Entró 7 dic · Canchita del barrio · Chimbas · Propuesto ]
-Mostrando 1 a 10 de 19 · Página 1 de 2
+[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
+Mostrando 1 a 10 de 18 · Página 1 de 2
 [ Anterior ]
 [ Siguiente ]
 Un comercio por código
@@ -900,7 +901,6 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Cancelar ]
 
 (al tocar «Siguiente»)
-[ Oportunidad · Entró 8 dic · Una huerta en el terreno vacío · Pocito · Recibida ]
 [ Sello de economía social · Entró 8 dic · Cooperativa de ejemplo · Concepción · Por revisar ]
 [ Reporte · Entró 9 dic · Luminaria apagada en la esquina · Centro · 3 vecinos dicen que se arregló · ●●●○ · En gestión ] → Cierre con confirmaciones
 [ Reporte · Entró 10 dic · Árbol caído sobre la vereda · Rawson · ●○○○ · Recibido ]
@@ -909,7 +909,7 @@ Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcci
 [ Feria · Entró 13 dic · Feria del domingo · Desamparados · Por revisar ]
 [ Dar y reusar · Entró 13 dic · Cuna de madera · Centro · Por revisar ]
 [ Qué hay este mes · Entró 14 dic · Uva de mesa · Caucete · Por revisar ]
-Mostrando 11 a 19 de 19 · Página 2 de 2
+Mostrando 11 a 18 de 18 · Página 2 de 2
 
 (en «Planificación», si una obra ya terminó)
 [ Propuesta presentada · Último registro 20 jun · Cartel y refugio · Av. de los Ríos · Falta comprobar que quedó hecha ] → G3

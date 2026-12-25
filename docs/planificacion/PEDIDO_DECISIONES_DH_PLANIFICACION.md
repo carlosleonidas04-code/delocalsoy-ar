@@ -8,10 +8,12 @@ Fecha: 18-dic-2026. Destinatario: Carlos (DH). Formato: el de `PEDIDO_DECISIONES
 - Decidir: quién puede elevar y con qué respaldo.
 - Frena: el control «Elevar a un organismo» (queda deshabilitado) y la sublínea de seguimiento del pedido.
 - Propongo: definir primero quién, y recién después cómo; mientras tanto, el control sigue deshabilitado.
+- **Decidido por la DH (24-dic-2026):** presenta la propuesta quien la armó, después de que otra persona la revisó. Lo registra en G4, desde su seguimiento.
 ### A2. Revisor técnico del catálogo (D-PL-7)
 - Hoy: sin persona asignada.
 - Frena: publicar cualquier ficha del catálogo.
 - Propongo: una persona con formación en el tema (obra, arbolado, iluminación) por vez, no un comité.
+- **Decidido por la DH (24-dic-2026):** revisa el área técnica del municipio. La persona la designa el municipio de cada departamento y quien escribió la ficha no la revisa.
 ### A3. Revisión de accesibilidad y convocatoria de usuarios (D-PL-61, 62)
 - Hoy: sin revisor y sin convocatoria definidos.
 - Frena: la validación de las pantallas con personas usuarias.
@@ -47,6 +49,7 @@ Fecha: 18-dic-2026. Destinatario: Carlos (DH). Formato: el de `PEDIDO_DECISIONES
 - Frena: derivación en Q de ruido.
 ### C6. Canal de emergencias para agua y riesgo (D-PI-16, 19)
 - Frena: los avisos de derivación en Q7 y Q9.
+- **Decidido por la DH (24-dic-2026):** en un riesgo se muestra siempre el 911. Los números de luz, agua y gas se suman cuando cada empresa u organismo los confirme por escrito, con fecha.
 
 ## D. Parámetros
 ### D1. Cuántas dimensiones activan la convergencia (D-PI-26)

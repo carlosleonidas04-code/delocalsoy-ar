@@ -25,7 +25,7 @@ Estados de la ficha (tablero 2), armar propuesta (6), comparar propuestas (8), s
 1. La quinta dimensión, «acequia y desagüe», es una hipótesis local aún sin validar con el nodo: el tablero V1 lo dice en la pantalla y puede retirarse por nodo.
 2. Norma de accesibilidad, medidas mínimas y responsabilidad del mantenimiento de la vereda: **no verificadas**. Ningún tablero cita una medida ni asigna responsable; todos dicen «a confirmar». La averiguación de la normativa municipal es de la DH.
 3. El máximo de tramos por propuesta se fija tras el primer relevamiento; V6 dice «una cuadra y sus dos esquinas» y no promete otro tope.
-4. El bloqueo de elevación mientras la norma esté pendiente (D-PL-40) requiere estado de verificación por ficha y una regla de servidor. Quien puede asumir por escrito elevar sin confirmación depende del mandato, que sigue abierto (S1/S2).
+4. El bloqueo de elevación mientras la norma esté pendiente (D-PL-40) requiere estado de verificación por ficha y una regla de servidor. Asume por escrito elevar sin confirmación quien armó la propuesta (DH, 24-dic-2026).
 5. Una esquina cae entre varios tramos: la geometría de línea y la asignación a un tramo son del servidor. El esquema de V4 es ilustrativo.
 6. «A revisar» para baja visión en V5 y V7 es una hipótesis marcada como tal; no es una conclusión técnica.
 

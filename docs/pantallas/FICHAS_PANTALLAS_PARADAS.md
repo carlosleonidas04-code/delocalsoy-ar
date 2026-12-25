@@ -542,6 +542,7 @@ Cuando dos propuestas se parecen, la lectura destaca primero la que mejora el ac
 
 - Los hitos solo se cargan con fecha y comprobante. Una corrección se suma con su motivo; nada se borra.
 - A los 30 días sin novedades aparece el botón para sugerir que se repita el pedido.
+- «Registrar qué pasó» lo ve y lo usa solo quien armó la propuesta (decisión de la DH, 24-dic-2026).
 - El tiempo se cuenta en días, sin calificar al organismo.
 
 **Aceptación:**
@@ -559,7 +560,7 @@ Ejemplo de más adelante, cuando la propuesta ya se presentó a un organismo.
 Acá solo se registran hechos con fecha y comprobante. La plataforma no aprueba, no promete y no califica a ningún organismo.
 Elevada
 ✓ 3 mar
-La presentó una persona con mandato. Comprobante adjunto.
+La presentó quien la armó. Comprobante adjunto.
 Recibida
 ✓ 10 mar
 El organismo acusó recibo. Comprobante adjunto.
@@ -579,11 +580,14 @@ Verificada en el lugar
 ◌ Sin registro
 Se comprueba con vecinos y una persona revisora.
 Hace 41 días sin novedades.
-Pasaron más de 30 días desde el último hecho. Podés sugerir que se repita el pedido; lo hace la persona con mandato que lo presentó.
+Pasaron más de 30 días desde el último hecho. Podés sugerir que se repita el pedido; lo hace quien la presentó.
 [ Sugerir que se repita ]
 (después de tocarlo)
 ✓ Sugerencia registrada.
 (fin)
+¿Pasó algo nuevo?
+Lo registra quien armó la propuesta, con fecha y comprobante. Si la armaste vos, lo hacés desde acá.
+[ Registrar qué pasó ] → G4
 La plataforma no envía nada a ningún organismo por su cuenta. Si el organismo la descarta o la posterga, también se registra. Nada se borra: una corrección se suma aparte, con su motivo.
 ```
 
@@ -677,7 +681,7 @@ No propone vigilancia ni control de personas.
 
 - Solo para personas revisoras y gestoras.
 - La que armó quien mira no trae «Revisar»: dice «La armaste vos: la revisa otra persona.».
-- «Elevar a un organismo» queda apagado hasta que la DH defina quién tiene mandato.
+- Acá no se eleva: lo hace quien armó la propuesta, desde su seguimiento (G4), cuando ya está verificada (decisión de la DH, 24-dic-2026).
 
 **Aceptación:**
 
@@ -713,10 +717,8 @@ Comunitaria
 Respaldo en construcción · sin revisar
 [ Revisar ] → P13
 Elevar a un organismo
-Elevar es un acto aparte, hecho por una persona con mandato, con fecha y por el canal que corresponda. Una propuesta verificada no significa que se vaya a hacer.
-[ Elevar a un organismo ]
-Falta definir quién tiene mandato para elevar
-Mientras tanto se puede revisar y verificar. La plataforma no envía nada por su cuenta.
+Elevar es un acto aparte: lo hace quien armó la propuesta, después de la revisión, con fecha y por el canal que corresponda. Una propuesta verificada no significa que se vaya a hacer.
+La plataforma no envía nada por su cuenta.
 ```
 
 ### P13 · Revisar una propuesta
@@ -731,7 +733,7 @@ Mientras tanto se puede revisar y verificar. La plataforma no envía nada por su
 - «Verificada» se habilita con las tres respuestas en «Sí». Con alguna en «No», dice «No se puede: hay una respuesta en «No».».
 - Los errores son: «Respondé las tres preguntas.», «Elegí a qué estado pasa.» y «El motivo necesita al menos 10 caracteres.».
 - Antes de guardar pide confirmación.
-- Al terminar, según el estado: «Presentarla a un organismo es otro paso y lo hace una persona con mandato.» (Verificada), «Sigue publicada, con el motivo a la vista.» (Observada) o «Sigue en el registro, con el motivo a la vista.» (Archivada).
+- Al terminar, según el estado: «Presentarla a un organismo es otro paso y lo hace quien la armó.» (Verificada), «Sigue publicada, con el motivo a la vista.» (Observada) o «Sigue en el registro, con el motivo a la vista.» (Archivada).
 - El respaldo vecinal no cuenta para esta revisión.
 
 **Aceptación:**
@@ -809,5 +811,4 @@ Motivo público: {motivo}
 ## 3. Qué falta antes de programarlas
 
 - Las rutas del servidor de la columna «Endpoint» de `ESPECIFICACION_PANTALLAS_PLANIFICACION_PARADAS.md` §1. P6a, P6b y P6c usan las de la propuesta. P13 necesita, además, guardar la decisión con su motivo público y rechazar a quien armó la propuesta.
-- Que la DH defina quién tiene mandato para elevar (P12).
 - Cuatro pantallas que se usan desde acá y sirven para todos los temas: la lista de reportes de un punto, «Lo que seguís», aceptar una verificación y registrar qué contestó el organismo. Están en `FICHAS_PANTALLAS_PLANIFICACION_COMUNES.md` (G1 a G4), aprobadas por la DH el 23-dic-2026.

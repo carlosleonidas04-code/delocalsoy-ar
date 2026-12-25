@@ -264,6 +264,7 @@ Resumen (acá) | Encargos | Mensajes | Ofertas | Ficha
 [ Precios que me piden · De otros comercios ] → Precios que me piden
 [ Mis propuestas a instituciones · 1 elegida ] → Mis propuestas
 [ Quiénes se anotaron · Si das clases ] → Quiénes se anotaron
+[ Turnos y horarios · Si atendés con turno ] → Turnos y horarios
 [ Lo que alquilo · Reservas y devoluciones ] → Lo que alquilo
 [ Segundo paso para entrar · Obligatorio para vender ] → Activar el segundo paso
 [ Cerrar o pasar el comercio · Unos días, del todo o a otra persona ] → Cerrar o pasar el comercio
@@ -390,7 +391,7 @@ Para hoy | 12 dic
 3 × Pan casero
 Encargo 112 · se lo llevás
 Aceptado
-Quien encargó ya ve tu teléfono. Te va a llamar para decirte adónde llevarlo.
+Llevalo a: [barrio, manzana y casa], Centro. Referencia: portón verde. La ves hasta que lo entregues. (la dirección llega con el 5.17: la carga quien compró en «Cómo lo recibís»)
 Dice que te pagó $ 8.400 por transferencia.
 Mirá tu cuenta, no una captura.
 [ Entró la plata ]
@@ -673,7 +674,10 @@ Precio sin impuestos nacionales
 Está en tu factura. Si no sabés cuál es, preguntale a tu contador.
 [ ] Es sin cargo
 ¿Precio de qué?
-(lista: por kilo / por docena / cada una / por litro / por hora / por clase / por trabajo)
+(lista: por kilo / por docena / cada una / por litro / por metro / por hora / por clase / por trabajo)
+¿Cuánto trae?
+Peso, volumen o cuántas unidades, por ejemplo «12 unidades de 60 gramos». Lo pide la ley para comparar precios.
+(campo)
 Si se arrepienten
 [ Tiene 10 días ]
 [ No tiene ]
@@ -713,6 +717,7 @@ Así se va a ver
 Nombre de la oferta · A consultar · Sin dato de disponibilidad
 [ Publicar ]
 [ Guardar borrador en este teléfono ]
+Las fotos no se guardan en el borrador.
 [ Cancelar ] → Mi comercio, ofertas
 
 (si falta algo o hay un error, uno por vez)
@@ -920,11 +925,11 @@ Venta
 [ ] Recibo encargos
 [ ] Atiendo con turno
 Teléfono para encargos
-Lo ve quien tiene un pedido aceptado con vos, hasta que termina.
+Lo ve quien tiene un pedido aceptado con vos, hasta que termina. Para cargarlo o cambiarlo te pedimos el código de tu aplicación, y te avisamos que cambió, sin el número.
 (campo)
 WhatsApp
 [ ] Mostrar siempre mi WhatsApp
-Lo ve cualquiera, en tu ficha y en tus ofertas. Lo sacás cuando quieras y deja de verse en el momento.
+Lo ve cualquiera, en tu ficha y en tus ofertas. Prenderlo pide el código de tu aplicación. Lo sacás cuando quieras, sin código, y deja de verse en el momento.
 Formas de pago
 [ ] Transferencia
 [ ] Efectivo
@@ -936,6 +941,10 @@ Formas de pago
 ( ) Sí
 ( ) No
 ( ) Prefiero no decirlo
+¿Tenés local a la calle?
+Si decís que sí, el mapa muestra el punto de tu local y a cuántas cuadras queda. Si no, se ve solo tu lugar y nadie ve la distancia: así no se sabe dónde vivís.
+( ) Sí, tengo local a la calle
+( ) No, vendo desde mi casa o sin local
 Qué hace el comercio
 No escribas nombres, teléfonos ni direcciones.
 (campo)
@@ -951,7 +960,7 @@ Municipal. Fuente: [fuente] · al 2 dic 2026
 [ Cargar un dato nuevo ]
 [ Historial de la ficha ] → Historial de una ficha
 [ Ver la ficha como la ven los vecinos ] → La vidriera de un comercio
-[ Dejar de ser titular ]
+[ Dejar de ser titular · Cerrar el comercio o pasarlo a otra persona. Pide el código de tu aplicación ]
 
 (si falta algo o hay un error, uno por vez)
 Para comprobarla hacen falta los cuatro datos.
@@ -1122,11 +1131,7 @@ Cada cosa pide datos distintos.
 [ Un producto · Algo que se vende por unidad, por kilo o por litro. ] → Cargar una oferta
 [ Comida para hoy · Un plato o una vianda, con hora para pedir. ]
 [ Un trabajo u oficio · Arreglos, instalaciones, limpieza, fletes. ]
-[ Una clase o un taller · Con días, horario y lugares. ]
-[ Un alquiler · Un salón, una herramienta, una cancha. ]
-¿Atendés con turno?
-Cargá tus horarios y los vecinos eligen el suyo.
-[ Ir a mi agenda ] → Turnos y horarios
+Las clases, los alquileres y los turnos se suman después de abrir.
 
 (si falta algo o hay un error, uno por vez)
 Decí qué ofrecés, con al menos 3 letras.
@@ -1147,6 +1152,11 @@ Ej.: empanadas de carne, la docena.
 Precio (opcional)
 (campo)
 Si lo dejás vacío, se ve «Precio a consultar».
+¿Precio de qué?
+[ la unidad ]
+[ la docena ]
+[ la porción ]
+[ el kilo ]
 ¿Para cuándo?
 [ Hoy ]
 [ Mañana ]
@@ -1162,6 +1172,10 @@ Se pide hasta las
 [ ] Soja
 [ ] No estoy seguro
 Le sirve a quien tiene una alergia. Si no marcás nada, dice «Sin dato». «Sin TACC» aparece solo cuando está comprobado.
+¿Cómo se consigue?
+[ ] La pasan a buscar
+[ ] La llevo
+[ ] Por encargo
 Contá un poco más (opcional)
 Sin nombres, teléfonos ni direcciones.
 (campo)
@@ -1190,9 +1204,10 @@ Ej.: instalación de enchufes.
 [ Solo Centro ]
 [ Todo Capital ]
 [ Otros departamentos también ]
-Matrícula, si tu trabajo la pide (opcional)
-(campo)
-Por ejemplo, para gas. Se ve como comprobada cuando la comprobamos. Si la dejás vacía dice «Sin dato de matrícula».
+¿Cómo se consigue?
+[ ] Voy a tu casa
+[ ] En mi taller o local
+[ ] Por encargo
 Contá un poco más (opcional)
 Sin nombres, teléfonos ni direcciones.
 (campo)
@@ -1206,7 +1221,9 @@ Pasa presupuesto · sin dato de matrícula
 Precio (opcional)
 Si lo dejás vacío, se ve «A convenir».
 (campo)
-A convenir · sin dato de matrícula
+A convenir
+
+(lo que sigue, la clase y el alquiler, no se muestra al abrir: se suma después, según la especificación del 5.8, §4)
 
 (al tocar «Una clase o un taller»)
 [ Mis ofertas ] → Mi comercio, ofertas
@@ -1480,6 +1497,7 @@ Para mirar tu propio trabajo. No te comparamos con otros comercios ni cambia tu 
 - La lista cambia según lo que hace la persona.
 - Lo marcado queda en el teléfono y no se manda.
 - Es una guía. Dice que manda lo que indique cada oficina.
+- A quien vende a distancia le suma «Atender consultas»: publicar por dónde y en qué horario atiende, no menos que el de venta (disposición 954/2025, art. 6). Informa y no frena la publicación. Lo revisa un abogado (especificación del 5.12, §15, firmada por la DH el 25-dic-2026).
 
 **Aceptación:**
 
@@ -1512,10 +1530,11 @@ Es una guía, no un asesoramiento. Manda lo que te diga cada oficina.
 
 (al elegir una opción; las listas están en la tabla)
 Tu lista
-Tenés 0 de 3.
+Tenés 0 de 4.
 [ ] Inscribirte para facturar · ARCA y Rentas de la provincia · Casi siempre
 [ ] Habilitar el local · La municipalidad de tu departamento · Si atendés en un lugar
 [ ] Carnet de manipulación de alimentos · La municipalidad o Salud Pública · Si tocás comida
+[ ] Atender consultas · Publicá por dónde y en qué horario, no menos que el de venta · Si vendés a distancia · lo revisa un abogado
 Lo que marques queda en este teléfono. No lo ve nadie.
 ```
 
@@ -1523,10 +1542,10 @@ Qué lista arma cada opción:
 
 | Qué hace | Qué le pueden pedir, quién y cuándo |
 |---|---|
-| Tengo un local con comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida. |
-| Hago comida en casa | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Registrar el lugar y el producto: Salud Pública de la provincia. Si vendés comida envasada. |
-| Tengo un local sin comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar. |
-| Trabajo por mi cuenta en un oficio | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Matrícula del oficio: El ente o colegio de tu trabajo. Gas, electricidad y otros. |
+| Tengo un local con comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Hago comida en casa | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Carnet de manipulación de alimentos: La municipalidad o Salud Pública. Si tocás comida.<br>Registrar el lugar y el producto: Salud Pública de la provincia. Si vendés comida envasada.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Tengo un local sin comida | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Habilitar el local: La municipalidad de tu departamento. Si atendés en un lugar.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
+| Trabajo por mi cuenta en un oficio | Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre.<br>Matrícula del oficio: El ente o colegio de tu trabajo. Gas, electricidad y otros.<br>Atender consultas: publicá por dónde y en qué horario, no menos que el de venta. Si vendés a distancia; lo revisa un abogado. |
 | Hospedo gente | Inscribirte en Turismo: Ministerio de Turismo y Cultura. Antes de ofrecer alojamiento.<br>Habilitar el alojamiento: Turismo y la municipalidad. Antes de ofrecer alojamiento.<br>Inscribirte para facturar: ARCA y Rentas de la provincia. Casi siempre. |
 
 ### Comprarle a otro del lugar
@@ -2189,6 +2208,11 @@ Si está a nombre de otra persona, no la podemos mostrar.
 
 (al subir el QR)
 ✓ QR cargado.
+Guardamos lo que dice adentro, no la foto. Se comprueba junto con la cuenta, a nombre de quién sale, y se ve recién a las 24 horas.
+
+(si no se puede leer el QR)
+No pudimos leer ese QR. Sacale una foto de cerca, sin brillo.
+[ Probar con otra foto ]
 
 (mientras se comprueba)
 [ Mi comercio ] → Mi comercio
@@ -2197,7 +2221,7 @@ Panadería de ejemplo
 La estamos comprobando
 Cómo va
 - ✓ Cargaste la cuenta · Listo · hoy
-- ● Comprobamos a nombre de quién está · Ahora · tiene que coincidir con el titular
+- ● Comprobamos a nombre de quién está · Ahora · tiene que coincidir con el titular, y el QR también
 - ○ Se muestra en tus pedidos · Falta
 Mientras tanto podés cobrar en efectivo.
 [ Dejar todo como estaba ]
@@ -2210,6 +2234,7 @@ Cambio en espera
 La cuenta nueva se muestra mañana a las 10
 Avisamos al teléfono que ya tenías. Si no fuiste vos, todavía estás a tiempo.
 Cuenta nueva | panaderia.nueva
+QR | el de la cuenta nueva
 Se muestra desde | 15 dic, a las 10
 Hasta entonces no se ve ninguna de las dos, y los pedidos se pagan en efectivo.
 [ No fui yo: frenar el cambio ]
@@ -2249,7 +2274,7 @@ Tiene que ser de quien es titular del comercio. Si cambió el titular, primero h
 **Cómo se comporta:**
 
 - Hay dos formas: un precio más bajo, o llevar más y pagar menos.
-- El precio tachado sale solo, del precio que la oferta tuvo de verdad.
+- El precio tachado sale solo: es el precio más bajo de los últimos 7 días a la vista sin promoción, mirando hasta 30 días atrás (especificación del 5.8). Con menos de 7 días se avisa «Podés poner un precio más bajo desde el {fecha}».
 - La fecha de fin es obligatoria. Ese día se apaga sola y el precio vuelve al de antes.
 - El límite es un texto del comercio, no un inventario.
 - Dice que la pone el comercio, con su nombre.
@@ -2297,7 +2322,9 @@ La ponés vos, con tu nombre y con fecha de fin.
 Precio de hoy | $ 3.200 la docena
 Precio con la promoción
 (campo)
-El tachado sale solo, del precio que la oferta tuvo de verdad. No se escribe a mano.
+El tachado sale solo: es el precio más bajo que tuvo la oferta en sus últimos 7 días a la vista sin promoción, mirando hasta 30 días atrás. No se escribe a mano. El precio con la promoción tiene que ser más bajo que ese y que el de hoy.
+Si la oferta tiene menos de 7 días a la vista, dice: «Podés poner un precio más bajo desde el {fecha}».
+Mientras tanto podés poner «Llevás más y pagás menos», que no tiene tachado.
 Desde
 (campo: fecha)
 Hasta

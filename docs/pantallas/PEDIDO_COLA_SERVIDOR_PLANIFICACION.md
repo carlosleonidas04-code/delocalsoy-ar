@@ -69,8 +69,8 @@ Regla de lectura: cada ítem dice qué se vio en el diseño, la consecuencia si 
 - Desbloquea: Q4, Q10, Q11 y las verticales de ruido y carteles.
 
 ### P12. Roles y mandato
-- Se vio: roles S1 y S2; el control «Elevar a un organismo» queda deshabilitado.
-- Pedido: no implementar la elevación hasta que la DH defina el mandato (ver `PEDIDO_DECISIONES_DH_PLANIFICACION.md`).
+- Se vio: roles S1 y S2. La DH decidió el 24-dic-2026 que presenta y registra quien armó la propuesta, después de la revisión (ver `PEDIDO_DECISIONES_DH_PLANIFICACION.md`, A1).
+- Pedido: la ruta de G4 acepta solo a quien armó la propuesta y solo si otra persona la verificó (P13). A cualquier otra cuenta le responde 403, sin repetir el motivo.
 
 ### P13. Datos oficiales de organismos
 - Se vio: puntos de encuentro sísmicos, ciclovías oficiales, recolección y reciclaje, datos de energía, contexto de calor, PEC.
@@ -103,7 +103,7 @@ Regla de lectura: cada ítem dice qué se vio en el diseño, la consecuencia si 
 | P9 | Activos árbol y luminaria | sombra, luz | P3 |
 | P10 | Registro de IA | borradores | P5 |
 | P11 | Filtros de privacidad | Q4, Q10, Q11 | P3 |
-| P12 | Roles y mandato | elevación | decisión de la DH |
+| P12 | Roles y mandato | elevación | P5 |
 | P13 | Datos oficiales | Q8–Q11 | organismos |
 | P14 | Suspensión tras sismo | Q9 | P13 |
 
