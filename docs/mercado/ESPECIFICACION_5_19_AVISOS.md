@@ -175,7 +175,6 @@ Viajan cuatro cosas, cifradas: la clase, el código del aviso, si son varios y h
 | Salió | Tu pedido salió |
 | Está en la puerta | Tu pedido está en la puerta |
 | Te toca elegir algo | Te toca elegir algo de un pedido |
-| Contestaron tu problema | Quien compra | No | No | 5.11 |
 | De prueba | Así te van a llegar los avisos |
 | Una que el teléfono no conoce, o que venció | Tenés algo nuevo |
 
