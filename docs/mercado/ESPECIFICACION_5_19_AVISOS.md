@@ -38,6 +38,7 @@ El catálogo vive en `packages/contracts/src/avisosPropios.ts`. Cada clase dice 
 | Cambió tu cuenta para cobrar | Titular | No | **Sí** | 5.7 |
 | Tu cuenta para cobrar coincide o no coincide | Titular | No | No | 5.7 |
 | El comercio pasó a otra persona | Los dos titulares | No | No | 5.7 |
+| Cambió el teléfono de tu comercio | Titular | No | No | 5.8 |
 | Se decidió sobre tu oferta | Titular | No | No | 5.13 |
 | Tus pedidos están frenados, o ya no | Titular | No | No | 5.13 |
 | Se decidió sobre algo que avisaste | Quien avisó, si tiene cuenta | Sí | No | 5.13 |

@@ -251,3 +251,4 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 | 2 | 5.13, frenos | Los frenos se suman a las dos preguntas del §5. Conviene tenerlos antes de que alguien publique al instante. Está en `ESPECIFICACION_5_13_FRENOS.md` | Nada |
 | 3 | 5.9, fotos | Agrega el QR de la cuenta. No depende de nadie, puede ir en paralelo | Dónde se guardan: servidor, 11-ene |
 | 4 | 5.12, lo legal en pantalla | Usa «quién vende» y escribe los textos | Revisión del abogado, 15-feb |
+| 5 | 5.8, publicar y promociones | Necesita el titular y el control. No espera las fotos ni al abogado. Está en `ESPECIFICACION_5_8_PUBLICAR_Y_PROMOCIONES.md` | Nada |
