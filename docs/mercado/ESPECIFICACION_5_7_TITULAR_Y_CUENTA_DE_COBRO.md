@@ -253,3 +253,4 @@ Sigue abierto, y no frena la parte A: si alcanza un domicilio electrónico (abog
 | 4 | 5.12, lo legal en pantalla | Usa «quién vende» y escribe los textos | Revisión del abogado, 15-feb |
 | 5 | 5.8, publicar y promociones | Necesita el titular y el control. No espera las fotos ni al abogado. Está en `ESPECIFICACION_5_8_PUBLICAR_Y_PROMOCIONES.md` | Nada |
 | 6 | 5.10, portada y buscador | Muestra lo que el 5.8 publica. Está en `ESPECIFICACION_5_10_PORTADA_Y_BUSCADOR.md` | Nada |
+| 7 | 5.11, encargos y pago directo | Se encarga lo que el 5.10 muestra. «Revisá tu pedido» es del 5.12: su pantalla espera al abogado. Está en `ESPECIFICACION_5_11_ENCARGOS_Y_PAGO_DIRECTO.md` | Nada para la parte A |
