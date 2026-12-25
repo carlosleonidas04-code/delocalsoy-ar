@@ -90,6 +90,8 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
       </p>
       <h3>{p.titulo}</h3>
       {p.texto !== null && p.texto !== '' && <p>«{p.texto}»</p>}
+      {p.prueba !== null && p.prueba !== '' && <p>En qué se apoya: «{p.prueba}»</p>}
+      {p.nombra !== null && <p>Nombra a: {p.nombra}</p>}
       {p.demostracion && <p className="datos-nota">Dato de demostración</p>}
       {!guardado && (
         <p>

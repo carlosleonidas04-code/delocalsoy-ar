@@ -9,11 +9,13 @@ import {
   validarActorA1,
   distanciaMetrosLatLon,
   ErrorA1,
+  comoEstaLoAnotado,
   TIPOS_OPORTUNIDAD,
   TIPOS_EVIDENCIA,
   type CategoriaNodo,
   type FichaRespuestasV1,
 } from './artefactoA1';
+import { ESTADOS_PUBLICOS, OPORTUNIDAD_TRANSICIONES } from './oportunidades';
 import type { EstadoSesion, TransporteSesion } from './sesion';
 import { RATE_LIMIT_VISITANTE } from './sesion';
 
@@ -728,6 +730,22 @@ describe('PIZ-R5 (#548, épica #543) — Banco: paginación + detalle público',
     expect(pagina.total).toBe(0);
     expect(pagina.offset).toBe(0);
     expect(t.llamadas[0].ruta).toBe("/api/oportunidades?nodo=caucete");
+  });
+
+  it('misOportunidades pide lo propio con el pase y dice cómo va cada una', async () => {
+    const t = crearTransporte();
+    const cliente = crearClienteA1({ transporte: t.transporte, token: () => 'mi-pase' });
+    t.programar([
+      { status: 200, cuerpo: { success: true, count: 1, data: [{ id: 'op1', titulo: 'Huerta', estado: 'detected', descripcion: 'x' }] } },
+      { status: 401, cuerpo: { success: false } },
+    ]);
+    expect(await cliente.misOportunidades()).toEqual([{ id: 'op1', titulo: 'Huerta', estado: 'detected' }]);
+    expect(t.llamadas[0].ruta).toBe('/api/me/oportunidades');
+    expect(t.llamadas[0].init?.headers).toEqual({ Authorization: 'Bearer mi-pase' });
+    await expect(cliente.misOportunidades()).rejects.toMatchObject({ codigo: 'credenciales' });
+    const estados = Object.keys(OPORTUNIDAD_TRANSICIONES);
+    const publicada = estados.filter((e) => comoEstaLoAnotado(e) === 'Publicada');
+    expect(publicada.sort()).toEqual([...ESTADOS_PUBLICOS].sort());
   });
 
   it('oportunidadDetalle público: evidencia + etapa + etiquetas completas; 404 discarded → no_encontrado (R15)', async () => {

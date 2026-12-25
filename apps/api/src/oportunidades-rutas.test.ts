@@ -189,8 +189,52 @@ describe.skipIf(!dbUp)('oportunidades (NODO-CAPITAL R6 — Banco de Potencialida
     expect(texto).toContain('consentimiento');
   });
 
-  it('GET público: la oportunidad aparece con filtros y no en otro nodo', async () => {
-    const lista = await fetch(base + '/api/oportunidades?nodo=capital&tipo=human_capacity&estado=detected&subnodo=sj_capital_desamparados');
+  it('lo que nadie revisó no se lee sin permiso; quien lo anotó sí lo ve', async () => {
+    for (const estado of ['detected', 'under_review', 'archived', 'discarded']) {
+      await prisma.oportunidades.update({ where: { id: oportunidadId }, data: { estado } });
+      const lista: any = await (await fetch(base + '/api/oportunidades?nodo=capital&limit=100')).json();
+      expect(lista.data.some((o: any) => o.id === oportunidadId), estado).toBe(false);
+      for (const ruta of ['/' + oportunidadId, '/' + oportunidadId + '/conexiones']) {
+        const res = await fetch(base + '/api/oportunidades' + ruta);
+        expect(res.status, estado + ruta).toBe(404);
+        expect(await res.text()).not.toContain('Taller de oficios');
+      }
+      expect((await fetch(base + '/api/oportunidades?estado=' + estado)).status, estado).toBe(400);
+
+      const mias: any = await (await fetch(base + '/api/me/oportunidades', { headers: { authorization: 'Bearer ' + tokenCiudadano } })).json();
+      expect(mias.data).toEqual([expect.objectContaining({ id: oportunidadId, estado })]);
+      expect(mias.data[0]).not.toHaveProperty('created_by_hash');
+    }
+    await prisma.oportunidades.update({ where: { id: oportunidadId }, data: { estado: 'detected' } });
+  });
+
+  it('/me/oportunidades: sin sesión 401, y otra cuenta no ve lo ajeno', async () => {
+    expect((await fetch(base + '/api/me/oportunidades')).status).toBe(401);
+    const otra = await registrarYLoguear('ncap-r6-' + ts + '-e@example.test');
+    const body: any = await (await fetch(base + '/api/me/oportunidades', { headers: { authorization: 'Bearer ' + otra } })).json();
+    expect(body).toEqual({ success: true, data: [], count: 0 });
+  });
+
+  it('conexiones antes de la revisión: las suma quien la anotó, no otra cuenta', async () => {
+    const vinculo = {
+      actor_origen: { role: 'provider', consent_confirmed: true },
+      actor_destino: { role: 'beneficiary', consent_confirmed: true },
+      tipo_vinculo: 'oferta',
+      consentimiento_confirmado: true,
+    };
+    const conectar = (token: string) =>
+      fetch(base + '/api/oportunidades/' + oportunidadId + '/conexiones', {
+        method: 'POST',
+        headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
+        body: JSON.stringify(vinculo),
+      });
+    expect((await conectar(await registrarYLoguear('ncap-r6-' + ts + '-f@example.test'))).status).toBe(404);
+    expect((await conectar(tokenCiudadano)).status).toBe(201);
+  });
+
+  it('GET público: una vez validada aparece con filtros y no en otro nodo', async () => {
+    await prisma.oportunidades.update({ where: { id: oportunidadId }, data: { estado: 'validated' } });
+    const lista = await fetch(base + '/api/oportunidades?nodo=capital&tipo=human_capacity&estado=validated&subnodo=sj_capital_desamparados');
     expect(lista.status).toBe(200);
     const bodyLista: any = await lista.json();
     expect(bodyLista.success).toBe(true);
@@ -205,6 +249,17 @@ describe.skipIf(!dbUp)('oportunidades (NODO-CAPITAL R6 — Banco de Potencialida
     expect(detalle.status).toBe(200);
     const bodyDetalle: any = await detalle.json();
     expect(bodyDetalle.data.id).toBe(oportunidadId);
+    await prisma.oportunidades.update({ where: { id: oportunidadId }, data: { estado: 'detected' } });
+  });
+
+  it('?orden=titulo ordena por título; otro orden → 400', async () => {
+    const creadas = await Promise.all(['Zanja', 'Acequia'].map((titulo, i) =>
+      prisma.oportunidades.create({ data: { tipo: 'recurso', titulo, descripcion: 'orden', estado: 'validated', nodo_key: 'zonda', evidencia: {}, actores: [], tags: [], created_by_hash: 'orden', hash: 'orden-' + ts + i } })));
+    const titulos = async (cola: string) =>
+      ((await (await fetch(base + '/api/oportunidades?nodo=zonda' + cola)).json()) as any).data.map((o: any) => o.titulo);
+    expect(await titulos('&orden=titulo')).toEqual(['Acequia', 'Zanja']);
+    expect((await fetch(base + '/api/oportunidades?orden=puntaje')).status).toBe(400);
+    await prisma.oportunidades.deleteMany({ where: { id: { in: creadas.map((o: any) => o.id) } } });
   });
 
   it('ciclo de vida: ciudadano 403, salto inválido 400, moderador avanza con sello, repetido 409, descartada no se publica', async () => {

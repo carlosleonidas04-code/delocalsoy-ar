@@ -32,6 +32,8 @@ import {
   TIPOS_EVIDENCIA,
   ErrorA1,
   ESTADOS_ABIERTOS_REPORTE,
+  comoEstaLoAnotado,
+  type MiOportunidad,
   RADIO_PRE_CHEQUEO_M,
   distanciaMetrosLatLon,
   type ActivoDirectorio,
@@ -520,6 +522,10 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
      en la página se declara y se pagina: nada se asume completo. */
   const [paginaOp, setPaginaOp] = useState<PaginaOportunidades | null>(null);
   const [offsetOp, setOffsetOp] = useState(0);
+  const [miasOp, setMiasOp] = useState<MiOportunidad[] | null>(null);
+  // Con otra cuenta, o sin sesión, lo de la anterior no queda a la vista.
+  const cuenta = estado.tipo === 'sesion' ? estado.usuario.id : null;
+  useEffect(() => setMiasOp(null), [cuenta]);
 
   const cargarOportunidades = useCallback((desde = 0) => {
     return conCarga('oportunidades', async () => {
@@ -609,27 +615,15 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
         setOpActorNombre('');
         setOpActorConsent(false);
         setOpTags('');
-        /* PIZ-R9 (#552): 0 consultas al enviar — en la primera página la
-           oportunidad creada entra a la lista ya cargada (lo más reciente
-           al tope) con el total del servidor +1 si lo trajo (total null
-           queda null, R15); en páginas posteriores (offset > 0) NO se
-           toca: la oportunidad figura en la página 1 y la nota honesta lo
-           declara — sin recarga completa (techo del rol). idempotente
-           (HTTP 200): la oportunidad ya estaba en la lista — no se duplica. */
-        if (!idempotente && paginaOp !== null && offsetOp === 0) {
-          setPaginaOp((p) => {
-            if (p === null) return p;
-            const items = [oportunidad, ...p.items];
-            return { items, count: items.length, total: p.total !== null ? p.total + 1 : null, offset: p.offset };
-          });
-        }
+        // Todavía no la revisó nadie: entra a lo tuyo, no a lo publicado.
+        if (!idempotente) setMiasOp((m) => (m === null ? m : [oportunidad, ...m]));
       } catch (err) {
         setErrorOp(mensajeDe(err, 'no se pudo postular la oportunidad'));
       } finally {
         setEnviandoOp(false);
       }
     },
-    [caps.puedeEscribir, cliente, nodoKey, opTipo, opTitulo, opDescripcion, opEvidenciaTipo, opEvidenciaDesc, opActorNombre, opActorConsent, opTags, paginaOp, offsetOp]
+    [caps.puedeEscribir, cliente, nodoKey, opTipo, opTitulo, opDescripcion, opEvidenciaTipo, opEvidenciaDesc, opActorNombre, opActorConsent, opTags]
   );
 
   /* ---------- directorio y producción ---------- */
@@ -1228,7 +1222,7 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
         <BotonCargar id="oportunidades" texto="cargar oportunidades del nodo" alCargar={() => void cargarOportunidades()} />
       )}
       {paginaOp !== null && paginaOp.items.length === 0 && (
-        <p>sin oportunidades publicadas aún — lo descartado nunca se publica</p>
+        <p>Todavía no hay oportunidades publicadas. Se publican cuando alguien las revisa.</p>
       )}
       {paginaOp !== null && paginaOp.items.length > 0 && (
         <ul>
@@ -1253,8 +1247,30 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
           <button type="button" onClick={() => void cargarOportunidades(offsetOp + 20)} disabled={paginaOp.items.length < 20 || (paginaOp.total !== null && offsetOp + 20 >= paginaOp.total)} style={{ minHeight: 'var(--touch-target-min)', minWidth: 'var(--touch-target-min)' }}>siguientes 20 →</button>
         </p>
       )}
+      {caps.puedeEscribir && (
+        <>
+          <h4>Lo que anotaste</h4>
+          {miasOp === null && (
+            <BotonCargar
+              id="mis-oportunidades"
+              texto="ver lo que anotaste"
+              alCargar={() => void conCarga('mis-oportunidades', async () => setMiasOp(await cliente.misOportunidades()))}
+            />
+          )}
+          {miasOp !== null && miasOp.length === 0 && <p>Todavía no anotaste nada.</p>}
+          {miasOp !== null && miasOp.length > 0 && (
+            <ul>
+              {miasOp.map((o) => (
+                <li key={o.id}>
+                  <strong>{o.titulo}</strong> · {comoEstaLoAnotado(o.estado)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
       <h4>Postular una oportunidad (evidencia OBLIGATORIA)</h4>
-      {!caps.puedeEscribir && <p role="note">la postulación exige sesión iniciada — nace «detected», nunca validada por autodeclaración.</p>}
+      {!caps.puedeEscribir && <p role="note">para postular hay que iniciar sesión. Se publica cuando alguien la revise.</p>}
       <form onSubmit={enviarOportunidad}>
         <label>
           tipo
@@ -1313,15 +1329,8 @@ export function A1VecinoCiudadano({ nodoKey = 'capital' }: PropsA1) {
       </form>
       {exitoOp !== null && (
         <p>
-          oportunidad {exitoOp.id} registrada — nace «detected»:{' '}
-          {exitoOp.idempotente ? 'ya la habías postulado (idempotente).' : 'la moderación recorre su ciclo de vida (detected → … → implemented).'}
-        </p>
-      )}
-      {exitoOp !== null && !exitoOp.idempotente && offsetOp !== 0 && (
-        <p role="status" aria-live="polite">
-          envío sin recarga (0 consultas): la oportunidad creada figura en la primera
-          página del Banco (offset 0) — esta vista muestra la página {offsetOp}; «← anteriores 20»
-          te acerca a ella. La lista NO se recargó al enviar (techo del rol).
+          oportunidad {exitoOp.id} registrada:{' '}
+          {exitoOp.idempotente ? 'ya la habías postulado (idempotente).' : 'se publica cuando alguien la revise. Mientras tanto la ven solo vos y quien modera.'}
         </p>
       )}
       {errorOp !== null && <p role="alert" aria-live="polite">{errorOp}</p>}

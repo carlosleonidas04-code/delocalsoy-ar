@@ -177,6 +177,24 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/me/oportunidades — lo que anotó esta cuenta en el Banco de
+// Potencialidades, en cualquier estado: la lista pública lo muestra recién
+// cuando alguien lo revisó.
+router.get('/oportunidades', requireJwt, async (_req: Request, res: Response) => {
+  try {
+    const data = await prisma.oportunidades.findMany({
+      where: { created_by_hash: seudonimo((res.locals.usuario as { id: string }).id) },
+      select: { id: true, tipo: true, titulo: true, descripcion: true, estado: true, nodo_key: true, subnodo_key: true, created_at: true },
+      orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+      take: 100,
+    });
+    res.json({ success: true, data, count: data.length });
+  } catch (err) {
+    console.error('[me] oportunidades:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener lo que anotaste' });
+  }
+});
+
 // POST /api/me/logout-all — derecho de revocación (Ley 25.326 / RFC-006):
 // incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido
 // (401 en requireJwt) aunque no haya expirado. SIN tabla de sesiones

@@ -20,14 +20,15 @@ const POR_PAGINA = 10;
 const pendientes = (quienDecide: string) => Prisma.sql`
   SELECT 'reporte' AS tipo, r.id, COALESCE(c.label, 'Reporte') AS titulo, r.descripcion AS texto, r.estado,
          n.key AS nodo_key, r.subnodo_key, r.created_at AS entro, r.is_synthetic AS demostracion,
-         NULL::text AS comercio, NULL::boolean AS evidencia_revisada
+         NULL::text AS comercio, NULL::boolean AS evidencia_revisada,
+         NULL::text AS prueba, NULL::text AS nombra
     FROM reportes r
     JOIN nodos n ON n.id = r.nodo_id
     LEFT JOIN categorias c ON c.nodo_id = r.nodo_id AND c.code = r.categoria
    WHERE r.estado IN ('received', 'evaluating', 'in_progress')
   UNION ALL
   SELECT CASE WHEN cf.activo_id IS NULL THEN 'recurso' ELSE 'comercio' END, a.id, a.titulo, a.descripcion, a.estado,
-         a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL
+         a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL, NULL, NULL
     FROM activos a
     LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
    WHERE a.estado = 'propuesto' AND a.visibilidad <> 'restricted'
@@ -36,31 +37,33 @@ const pendientes = (quienDecide: string) => Prisma.sql`
          a.nodo_key, a.subnodo_key,
          COALESCE((SELECT max(e.occurred_at) FROM events_raw e
                     WHERE e.type = 'comercio.titularidad_reclamada' AND e.payload ->> 'comercio_id' = a.id), cf.updated_at),
-         a.is_synthetic, NULL, NULL
+         a.is_synthetic, NULL, NULL, NULL, NULL
     FROM comercio_ficha cf
     JOIN activos a ON a.id = cf.activo_id
    WHERE cf.titularidad ->> 'estado' = 'reclamada' AND a.visibilidad <> 'restricted'
   UNION ALL
   SELECT 'oferta', p.id, p.nombre, NULL, p.estado,
-         a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL
+         a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL, NULL, NULL
     FROM productos p
     JOIN activos a ON a.id = p.activo_id
    WHERE p.estado = 'propuesto' AND a.visibilidad <> 'restricted'
   UNION ALL
   SELECT 'oportunidad', o.id, o.titulo, o.descripcion, o.estado,
          o.nodo_key, o.subnodo_key, o.created_at, false, NULL,
-         COALESCE(o.evidencia ->> 'validationStatus', '') IN ('corroborated', 'reviewed')
+         COALESCE(o.evidencia ->> 'validationStatus', '') IN ('corroborated', 'reviewed'),
+         o.evidencia ->> 'descripcion',
+         (SELECT string_agg(x ->> 'name', ', ') FROM jsonb_array_elements(CASE jsonb_typeof(o.actores) WHEN 'array' THEN o.actores ELSE '[]'::jsonb END) x WHERE x ->> 'name' <> '')
     FROM oportunidades o
    WHERE o.estado IN ('detected', 'under_review')
   UNION ALL
   SELECT 'ficha', f.id, COALESCE(ft.titulo, 'Espacio público'), f.respuestas -> 'usos_vitalidad' ->> 'observaciones', f.estado,
-         f.nodo_key, NULL, f.created_at, COALESCE(ft.is_synthetic, false), NULL, NULL
+         f.nodo_key, NULL, f.created_at, COALESCE(ft.is_synthetic, false), NULL, NULL, NULL, NULL
     FROM fichas_valoracion f
     LEFT JOIN features ft ON ft.id = f.feature_id
    WHERE f.estado = 'testimonio'
   UNION ALL
   SELECT 'sello', s.id, s.organizacion_nombre, s.descripcion, s.estado,
-         s.nodo_key, s.subnodo_key, s.created_at, false, NULL, NULL
+         s.nodo_key, s.subnodo_key, s.created_at, false, NULL, NULL, NULL, NULL
     FROM sellos_ess s
    WHERE s.estado = 'solicitado' AND s.solicitante_hash <> ${quienDecide}`;
 
@@ -128,6 +131,8 @@ router.get('/comercios', requireJwt, requireRole('moderador', 'admin'), async (r
       lugar: nombre.get(f.subnodo_key) ?? null,
       comercio: null,
       evidencia_revisada: null,
+      prueba: null,
+      nombra: null,
     }));
     res.json({ success: true, data, total, pagina, por_pagina: POR_PAGINA });
   } catch (err) {

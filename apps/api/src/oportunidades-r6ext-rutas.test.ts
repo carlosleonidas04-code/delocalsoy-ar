@@ -75,6 +75,7 @@ describe.skipIf(!dbUp)('oportunidades NCAP-R6-ext (#165 — extensiones del Banc
     },
   };
 
+  const PUBLICADOS = ['validated', 'prioritized', 'in_development', 'active', 'implemented', 'paused'];
   let tokenCiudadano = '';
   let tokenModerador = '';
   let oportunidadId = '';
@@ -133,7 +134,7 @@ describe.skipIf(!dbUp)('oportunidades NCAP-R6-ext (#165 — extensiones del Banc
   });
 
   it('paginación: limit/offset por contrato y total en header X-DELocalSoy-Total-Count', async () => {
-    const totalEsperado = await prisma.oportunidades.count({ where: { estado: { not: 'discarded' } } });
+    const totalEsperado = await prisma.oportunidades.count({ where: { estado: { in: PUBLICADOS } } });
     const pagina = await fetch(base + '/api/oportunidades?limit=1');
     expect(pagina.status).toBe(200);
     expect(pagina.headers.get('x-delocalsoy-total-count')).toBe(String(totalEsperado));
@@ -159,10 +160,9 @@ describe.skipIf(!dbUp)('oportunidades NCAP-R6-ext (#165 — extensiones del Banc
     expect(res.status).toBe(200);
     const body: any = await res.json();
     expect(body.success).toBe(true);
-    expect(body.data.total_publicado).toBeGreaterThanOrEqual(1);
-    // 'discarded' nunca entra en lo publicado
-    expect(Object.keys(body.data.por_estado)).not.toContain('discarded');
-    expect(typeof body.data.por_tipo['human_capacity']).toBe('number');
+    expect(body.data.total_publicado).toBe(await prisma.oportunidades.count({ where: { estado: { in: PUBLICADOS } } }));
+    // La de esta prueba sigue en 'detected': no entra en lo publicado.
+    expect(Object.keys(body.data.por_estado).filter((e) => !PUBLICADOS.includes(e))).toEqual([]);
     expect(body.data.evidencia.tasa_corroboracion).toBeGreaterThanOrEqual(0);
     expect(body.data.evidencia.tasa_corroboracion).toBeLessThanOrEqual(1);
   });

@@ -506,17 +506,15 @@ export const OportunidadEstadoSchema = z.enum([
   "archived",
 ]);
 
-// Filtro de la lectura pública: 'discarded' nunca es filtrable ni publicable.
+// Lo que se publica: desde 'validated'. Lo que todavía no revisó nadie, lo
+// descartado y lo archivado (que pudo haber sido descartado) no se lee sin permiso.
 export const OportunidadEstadoPublicoFiltroSchema = z.enum([
-  "detected",
-  "under_review",
   "validated",
   "prioritized",
   "in_development",
   "active",
   "implemented",
   "paused",
-  "archived",
 ]);
 
 // ─── NODO-CAPITAL NCAP-R6-ext (#165): extensiones del dominio oportunidades ───

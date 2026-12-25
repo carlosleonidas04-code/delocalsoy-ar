@@ -75,7 +75,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
       prisma.sellos_ess.create({ data: { nodo_key: 'capital', organizacion_nombre: `${marca} ${nombre}`, reciprocidad: true, trabajo_digno: true, precios_declarados: true, sin_descarte: true, solicitante_hash, hash: marca + nombre, created_at: dia(9) } as any });
     id.sello = (await sello('cooperativa', 'autor-secreto')).id;
     id.selloPropio = (await sello('mía', seudonimo(MOD))).id;
-    id.oportunidad = (await prisma.oportunidades.create({ data: { tipo: 'recurso', titulo: 'Una huerta', descripcion: marca, nodo_key: 'capital', evidencia: { validationStatus: 'pending' }, actores: [], tags: [], created_by_hash: 'autor-secreto', hash: marca, created_at: dia(10) } })).id;
+    id.oportunidad = (await prisma.oportunidades.create({ data: { tipo: 'recurso', titulo: 'Una huerta', descripcion: marca, nodo_key: 'capital', evidencia: { validationStatus: 'pending', descripcion: 'Acta de la reunión' }, actores: [{ role: 'provider', name: 'Cooperativa del barrio' }, { role: 'proposer' }], tags: [], created_by_hash: 'autor-secreto', hash: marca, created_at: dia(10) } })).id;
     id.ficha = (await prisma.fichas_valoracion.create({ data: { nodo_key: 'capital', feature_id: 'sin-espacio', version: 'v1', respuestas: { usos_vitalidad: { observaciones: 'Hay sombra' } }, created_by_hash: 'autor-secreto', hash: marca, created_at: dia(11) } })).id;
   });
   afterAll(async () => {
@@ -109,8 +109,8 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     for (const afuera of [id.resuelto, id.restringido, id.selloPropio]) expect(vistos).not.toContain(afuera);
     expect(vistos.indexOf(id.reporte)).toBeLessThan(vistos.indexOf(id.enGestion));
     expect(propias.find((f) => f.id === id.oferta)).toMatchObject({ titulo: 'Facturas', comercio: `${marca} panadería`, estado: 'propuesto' });
-    expect(propias.find((f) => f.id === id.oportunidad)).toMatchObject({ evidencia_revisada: false });
-    expect(propias.find((f) => f.id === id.ficha)).toMatchObject({ titulo: 'Espacio público', texto: 'Hay sombra' });
+    expect(propias.find((f) => f.id === id.oportunidad)).toMatchObject({ evidencia_revisada: false, prueba: 'Acta de la reunión', nombra: 'Cooperativa del barrio' });
+    expect(propias.find((f) => f.id === id.ficha)).toMatchObject({ titulo: 'Espacio público', texto: 'Hay sombra', prueba: null, nombra: null });
     // Va del más antiguo al más nuevo, sin repetir entre páginas.
     const fechas = filas.map((f) => Date.parse(f.entro));
     expect(fechas).toEqual([...fechas].sort((a, b) => a - b));

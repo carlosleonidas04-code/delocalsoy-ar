@@ -161,7 +161,7 @@ export function BancoPotencialidadesPanel({ dataSource }: { dataSource: DataSour
             className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
             aria-label="Filtrar por estado"
           >
-            <option value="all">Todos los estados públicos (9)</option>
+            <option value="all">Todos los estados públicos (6)</option>
             {ESTADOS_PUBLICOS.map((estado) => (
               <option key={estado} value={estado}>
                 {etiquetaEstado(estado)}
