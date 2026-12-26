@@ -3,6 +3,7 @@ import { prisma, Prisma } from '@delocalsoy/db';
 import { GestionComerciosQuerySchema, GestionPendientesQuerySchema, PENDIENTE_TIPOS } from '@delocalsoy/contracts';
 
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { leerConfirmaciones } from '../lib/confirmaciones.js';
 import { seudonimo } from '../nucleo/index.js';
 
 /**
@@ -139,6 +140,17 @@ router.get('/comercios', requireJwt, requireRole('moderador', 'admin'), async (r
   } catch (err) {
     console.error('[gestion] comercios:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener los comercios' });
+  }
+});
+
+// GET /api/gestion/reportes/:id/confirmaciones (WP-3.4a): lo que contaron los
+// vecinos, con las cantidades exactas. Nunca dice quién.
+router.get('/reportes/:id/confirmaciones', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  try {
+    res.json({ success: true, data: await leerConfirmaciones(req.params.id) });
+  } catch (err) {
+    console.error('[gestion] confirmaciones:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener las confirmaciones' });
   }
 });
 

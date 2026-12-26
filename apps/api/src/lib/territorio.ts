@@ -1,6 +1,7 @@
 import {
   EJEMPLOS_POR_TIPO,
   EscalonSchema,
+  DIAS_SIN_CAMBIOS,
   MINIMO_REPORTES_PARA_CIFRA,
   REPORTES_POR_PAGINA,
   TOPE_BUSQUEDA_LUGARES,
@@ -135,7 +136,7 @@ async function leerHechos(nodo: string | null, ahora: Date): Promise<{ clave: st
       UNION ALL
       SELECT r.nodo_key, r.subnodo_key, e.occurred_at
         FROM ventana v
-        JOIN events_raw e ON e.type = 'reporte.corroborado' AND e.occurred_at >= v.desde AND e.occurred_at < v.hasta
+        JOIN events_raw e ON e.type IN ('reporte.corroborado', 'reporte.confirmado') AND e.occurred_at >= v.desde AND e.occurred_at < v.hasta
         JOIN reportes_validos r ON r.id = e.payload->>'reporte_id'
       UNION ALL
       SELECT a.nodo_key, a.subnodo_key, o.created_at
@@ -321,6 +322,15 @@ function lugaresCon(arbol: Arbol, filas: readonly { clave: string }[]): Set<stri
 
 const corroboracionesPublicas = (n: number): number | 'pocas' => (n >= MINIMO_REPORTES_PARA_CIFRA ? n : 'pocas');
 
+/**
+ * Cuándo se puede contar cómo está (D-O3-6): resuelto, o en curso y sin cambios
+ * hace 30 días. Uno observado, siempre: si no, nadie podría destrabarlo.
+ */
+export const admiteConfirmar = (estado: string, ultimoCambio: Date, observado: boolean, ahora = new Date()): boolean =>
+  estado === 'resolved' ||
+  observado ||
+  (['evaluating', 'in_progress'].includes(estado) && ahora.getTime() - ultimoCambio.getTime() >= DIAS_SIN_CAMBIOS * 86_400_000);
+
 const ESTADOS_DEL_FILTRO = {
   abiertos: ['received', 'evaluating', 'in_progress'],
   resueltos: ['resolved'],
@@ -347,6 +357,7 @@ export async function leerReportes(
       SELECT count(*)::int AS total FROM senales s WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados}) AND ${PUBLICADO}` as Promise<{ total: number }[]>,
     prisma.$queryRaw`
       SELECT s.reporte_id AS id, c.label AS categoria, s.estado, s.cambio_en, s.corroboraciones,
+             EXISTS (SELECT 1 FROM reportes_observados o WHERE o.reporte_id = s.reporte_id) AS observado,
              u.clave, u.nombre, u.escalon
         FROM senales s
         JOIN unidades_territoriales u ON u.clave = s.clave
@@ -355,7 +366,7 @@ export async function leerReportes(
        WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados}) AND ${PUBLICADO}
        ORDER BY s.cambio_en DESC, s.reporte_id
        LIMIT ${REPORTES_POR_PAGINA} OFFSET ${(pagina - 1) * REPORTES_POR_PAGINA}` as Promise<
-      (LugarRef & { id: string; categoria: string | null; estado: FilaPasa['estado']; cambio_en: Date; corroboraciones: number })[]
+      (LugarRef & { id: string; categoria: string | null; estado: FilaPasa['estado']; cambio_en: Date; corroboraciones: number; observado: boolean })[]
     >,
     prisma.$queryRaw`
       SELECT DISTINCT c.label AS nombre
@@ -370,6 +381,7 @@ export async function leerReportes(
       id: f.id,
       categoria: f.categoria,
       estado: f.estado,
+      observado: f.observado,
       cambio_en: f.cambio_en.toISOString(),
       lugar: ref(f),
       corroboraciones: corroboracionesPublicas(f.corroboraciones),
@@ -387,12 +399,15 @@ export async function leerReportes(
  * moderación lo descartó (ADR-038) o si es de muestra. De cada sello salen
  * cuatro campos y no el resto: ahí también está el seudónimo de quien modera.
  */
-export async function leerReporte(id: string): Promise<ReporteDetalle | null> {
+export async function leerReporte(id: string, ahora = new Date()): Promise<ReporteDetalle | null> {
   if (id.includes('\0')) return null;
   const [filas, sellos] = await Promise.all([
     prisma.$queryRaw`
       SELECT r.id, c.label AS categoria, r.descripcion, r.estado, r.created_at, r.lat, r.lng,
-             n.key AS nodo, COALESCE(s.key, n.key) AS clave
+             n.key AS nodo, COALESCE(s.key, n.key) AS clave,
+             EXISTS (SELECT 1 FROM reportes_observados o WHERE o.reporte_id = r.id) AS observado,
+             (SELECT count(*)::int FROM confirmaciones k
+               WHERE k.objeto_tipo = 'reporte' AND k.objeto_id = r.id AND k.respuesta = 'se_arreglo') AS se_arreglo
         FROM reportes r
         JOIN nodos n ON n.id = r.nodo_id
         LEFT JOIN subnodos s ON s.key = r.subnodo_key AND s.nodo_key = n.key
@@ -401,6 +416,7 @@ export async function leerReporte(id: string): Promise<ReporteDetalle | null> {
       {
         id: string; categoria: string | null; descripcion: string | null; estado: ReporteDetalle['estado'];
         created_at: Date; lat: number | null; lng: number | null; nodo: string; clave: string;
+        observado: boolean; se_arreglo: number;
       }[]
     >,
     prisma.$queryRaw`
@@ -420,6 +436,9 @@ export async function leerReporte(id: string): Promise<ReporteDetalle | null> {
     categoria: r.categoria,
     descripcion: r.descripcion ?? '',
     estado: r.estado,
+    observado: r.observado,
+    admite_confirmar: admiteConfirmar(r.estado, cambios.at(-1)?.occurred_at ?? r.created_at, r.observado, ahora),
+    se_arreglo: corroboracionesPublicas(r.se_arreglo),
     creado_en: r.created_at.toISOString(),
     lugar: { ...ref(unidades.get(r.clave)!), migas: migasDe(unidades, r.clave) },
     punto: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null,

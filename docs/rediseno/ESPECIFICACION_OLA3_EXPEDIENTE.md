@@ -141,7 +141,7 @@ Precisiones del 26-dic-2026, al programarlo:
 - Cada fila se calcula en la vista `senales_calculadas`. La usan el worker, con su grupo `ola3-senales`, y el control que compara y repara todas al arrancar y con el reconciliador.
 - Con el worker detenido, la lista queda como estaba y la cifra del resumen, que se cuenta al leer, sigue al día.
 
-`observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» después del último cambio de estado.
+`observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» y nadie dijo después que cambió (§4.4).
 
 ### 4.3 WP-3.5 Detalle del reporte
 
@@ -161,7 +161,7 @@ Precisiones del 26-dic-2026, al programarlo:
 Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Project del veedor, con las decisiones de la DH del 18-dic). Las reglas que usa este paquete están copiadas acá.
 
 - **Migración `confirmaciones`:** `id`, `objeto_tipo` (`'reporte'`; la planificación lo reutiliza), `objeto_id`, `respuesta` (`'se_arreglo' | 'sigue_igual' | 'cambio_parcial'`), `estaba_cerca` (`boolean | null`; `null` si no dio la ubicación), `nota` (hasta 280 caracteres, con la compuerta anti-PII), `confirmante_hash` (seudónimo del núcleo), `es_autor`, `creado_en`. Única por `(objeto_tipo, objeto_id, confirmante_hash)`: una persona, una respuesta (D-O3-5). Se escribe con `registrar()` del núcleo, con el sello `reporte.confirmado` en la misma transacción.
-- **`POST /api/reportes/{id}/confirmaciones`**, con cuenta (vecino o visitante; el autor también puede):
+- **`POST /api/reportes/{id}/confirmaciones`**, con cuenta de vecino (el autor también puede):
 
 | Respuesta | Cuándo |
 |---|---|
@@ -174,6 +174,19 @@ Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Proje
 - **Cerca o no:** la web pide la ubicación solo al confirmar, la compara en el teléfono con el punto del reporte (100 m, `RADIO_PRE_CHEQUEO_M` de `lib/artefactoA1.ts`) y manda solo `estaba_cerca`. Para quien modera es contexto, no prueba.
 - **Regla en la transición a resuelto** (`PATCH /api/reportes/{id}/estado`): si el reporte está observado, la API responde 409 `observado`. Con 3 «se arregló» de personas distintas, la pantalla prellena la justificación; sin ellas, quien modera puede cerrar igual con la justificación de otra evidencia (D-O3-4). La justificación sigue la regla del ADR-038.
 - **Devolución** (P-5): `GET /api/me/reportes-seguidos`, con los reportes que la persona reportó, corroboró o confirmó, su estado, `observado`, el último cambio (`a`, `en`, `justificacion`) y la relación de la persona (`reporte`, `corroboracion`, `confirmacion`). Las corroboraciones viven en los sellos (`reporte.corroborado`, con el seudónimo en `reportante_hash`). Solo dentro de la app (#594): la web marca «Novedad» comparando la fecha del último cambio con la última visita, guardada en el teléfono.
+
+**Precisiones del 26-dic-2026, al programarlo:**
+
+- **La cuenta de visitante no confirma.** Ese rol solo lee en toda la API (ADR-031, `lib/auth.ts`), y abrirle una escritura es otra decisión. La pantalla se lo dice.
+- **Cómo deja de estar observado un reporte (decidido por la DH, 26-dic-2026: «Lo destraba otro vecino»).** Hace falta que otra persona diga después que cambió: «cambió en parte» o «se arregló». Quien dijo «sigue igual» no lo destraba, porque responde una sola vez, y quien modera tampoco puede levantarlo con su cargo. Si nadie más pasa, el reporte queda abierto aunque esté arreglado: es lo que se eligió. Hasta el 3.4b, antes del cierre solo sirve «cambió en parte», porque «se arregló» pide una foto.
+- **Quien lo destrabó no lo cierra (propuesta, espera la respuesta de la DH).** Quien modera puede contestar como vecino, pero si el reporte quedó destrabado solo por su respuesta, la API contesta 409 `lo_destrabaste` y lo cierra otra cuenta del equipo. Si además lo dijo otra persona, lo puede cerrar.
+- **Observado** es un «sigue igual» sin que otra persona haya dicho después que cambió (vista `reportes_observados`). Un cambio de estado no lo levanta: si no, pasarlo de «En evaluación» a «En gestión» alcanzaría para cerrarlo. Mientras está observado admite respuestas aunque no hayan pasado los 30 días de la D-O3-6, para que alguien pueda destrabarlo. Si dos respuestas caen en el mismo milisegundo, queda observado.
+- **Un reporte ya resuelto que alguien dice que sigue igual queda observado a la vista de todos, y no vuelve a «Pendientes».** «Resuelto» es final (ADR-038) y ahí no habría nada para decidir.
+- **El cierre y las respuestas toman el reporte antes de mirar.** Un «sigue igual» que llega a la vez que el cierre entra antes (y no se cierra) o después (y queda observado): nunca se pierde.
+- **La nota tampoco lleva una ubicación escrita** (coordenadas o un enlace a un mapa): 400 `ubicacion_en_la_nota`.
+- **F-6 vive en «Decidir», dentro de `#/gestion`**, y no en `#/gestion/cierre`: es la misma decisión, con lo que contaron los vecinos a la vista. La justificación prellenada con 3 «se arregló» llega con el 3.4b; hasta entonces ese caso no puede darse antes del cierre.
+- **Estaba cerca** queda vacío si el teléfono no sabe la ubicación con esa precisión.
+- **«Novedad»** se compara con el último cambio que esa cuenta ya vio en ese teléfono, no con la hora del teléfono.
 
 ### 4.5 WP-3.4b Fotos (D-O3-7: aparte, con el 7.10)
 
@@ -401,7 +414,7 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
   - la justificación, que se edita, y el botón «Marcar como resuelto».
 - **Justificación prellenada** cuando hay 3 «Se arregló» de personas distintas: «Tres vecinos que pasaron por el lugar confirman que se arregló ({fechas}).»
 - **Estados:**
-  - observado: el botón no está disponible, con la línea «No se puede marcar como resuelto: alguien dijo que sigue igual el {fecha}. Revisalo o esperá otra confirmación.»;
+  - observado: el botón no está disponible, con la línea «No se puede marcar como resuelto: alguien dijo que sigue igual el {fecha}. Hace falta que otra persona pase y diga que cambió.»;
   - sin 3 confirmaciones: se puede cerrar, con el campo de justificación vacío y la ayuda «Contá qué evidencia tenés: respuesta del organismo, inspección u otra.» (D-O3-4).
 - **Paso del ciclo:** cerrar.
 - **Aceptación:**

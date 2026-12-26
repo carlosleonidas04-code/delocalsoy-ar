@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
+import { leerSeguidos } from '../lib/confirmaciones.js';
 import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, type TitularFila } from '../lib/titular.js';
 import { cerrarTodas } from '../lib/sesiones.js';
 
@@ -181,6 +182,11 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creada_en: 'asc' },
       select: { rol: true, creada_en: true, vence_en: true },
     });
+    const confirmaciones = await prisma.confirmaciones.findMany({
+      where: { confirmante_hash: seudonimo(session.id) },
+      orderBy: { creado_en: 'asc' },
+      select: { objeto_tipo: true, objeto_id: true, respuesta: true, estaba_cerca: true, nota: true, creado_en: true },
+    });
     res.json({
       success: true,
       data: {
@@ -204,6 +210,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         avisos_elegidos,
         sellos,
         sesiones,
+        confirmaciones,
       },
       meta: { derecho: 'ARCO acceso (Ley 25.326)', alcance: 'datos propios — jamás terceros' },
     });
@@ -269,6 +276,18 @@ router.get('/oportunidades', requireJwt, async (_req: Request, res: Response) =>
   } catch (err) {
     console.error('[me] oportunidades:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener lo que anotaste' });
+  }
+});
+
+// GET /api/me/reportes-seguidos (WP-3.4a, P-5): lo que esta cuenta reportó,
+// corroboró o contó cómo está, y qué pasó con cada uno.
+router.get('/reportes-seguidos', requireJwt, async (_req: Request, res: Response) => {
+  try {
+    const data = await leerSeguidos(seudonimo((res.locals.usuario as { id: string }).id));
+    res.json({ success: true, data, count: data.length });
+  } catch (err) {
+    console.error('[me] reportes seguidos:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener los reportes que seguís' });
   }
 });
 

@@ -2525,3 +2525,21 @@ model calles {
   @@index([localidad_censal_id])
   @@map("calles")
 }
+
+/// WP-3.4a: lo que cuenta quien pasó por el lugar. Una persona, una respuesta.
+/// La vista `reportes_observados` y el índice de lo corroborado están en la migración.
+model confirmaciones {
+  id               String   @id @default(cuid())
+  objeto_tipo      String   @map("objeto_tipo") // hoy, 'reporte'
+  objeto_id        String   @map("objeto_id")
+  respuesta        String   @map("respuesta") // se_arreglo | sigue_igual | cambio_parcial
+  estaba_cerca     Boolean? @map("estaba_cerca") // null: no dio la ubicación
+  nota             String?  @map("nota") @db.VarChar(280)
+  confirmante_hash String   @map("confirmante_hash")
+  es_autor         Boolean  @default(false) @map("es_autor")
+  creado_en        DateTime @map("creado_en")
+
+  @@unique([objeto_tipo, objeto_id, confirmante_hash], map: "confirmaciones_una_por_persona")
+  @@index([confirmante_hash])
+  @@map("confirmaciones")
+}

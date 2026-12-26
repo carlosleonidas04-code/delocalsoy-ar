@@ -150,6 +150,9 @@ describe('El detalle de un reporte', () => {
       { de: 'evaluating', a: 'in_progress', en: '2026-12-11T15:00:00.000Z', justificacion: ' ' },
     ],
     corroboraciones: 'pocas' as const,
+    observado: false,
+    admite_confirmar: false,
+    se_arreglo: 'pocas' as const,
   };
   it('su dirección abre la pantalla y ninguna otra cosa', () => {
     expect(resolverRuta(hashDeReporte('a1-B_2'))).toMatchObject({ ruta: { destino: 'reporte' }, parametros: { id: 'a1-B_2' } });

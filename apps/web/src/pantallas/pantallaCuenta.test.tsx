@@ -16,6 +16,7 @@ const mundo = vi.hoisted(() => ({
   revision: 'lista',
   causa: 'sinConexion',
   reportes: {} as object,
+  seguidos: {} as object,
   catalogo: {} as object,
   claves: [] as (string | null)[],
 }));
@@ -26,9 +27,9 @@ vi.mock('../hooks/useQuienEntra', () => ({
   useQuienEntra: () => ({ revision: mundo.revision, causa: mundo.causa, revisar: () => {}, refrescar: async () => {} }),
 }));
 vi.mock('../hooks/useLectura', () => ({
-  useLectura: (_leer: unknown, clave: string | null) => {
+  useLectura: (leer: { name: string }, clave: string | null) => {
     mundo.claves.push(clave);
-    return { ...mundo.reportes, reintentar: () => {} };
+    return { ...(leer.name === 'leerSeguidos' ? mundo.seguidos : mundo.reportes), reintentar: () => {} };
   },
 }));
 vi.mock('../lib/catalogoLugares', () => ({ useArbolLugares: () => mundo.catalogo }));
@@ -56,6 +57,7 @@ const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, 
 beforeEach(() => {
   mundo.revision = 'lista';
   mundo.reportes = listo([]);
+  mundo.seguidos = listo([]);
   mundo.catalogo = { estado: 'listo', catalogo: arbol, reintentar: () => {} };
   mundo.claves = [];
   conSesion();
@@ -97,7 +99,8 @@ describe('Mi cuenta, según quién entra', () => {
       'Todavía no declaraste dónde vivís.', 'Declarar mi zona', 'Descargar mis datos', 'Segundo paso para entrar',
       'codigo-de-cuenta', 'Acreditación de tu práctica: todavía no.', 'Cerrar sesión en todos los dispositivos',
     ]) expect(texto).toContain(t);
-    expect(mundo.claves).toEqual(['codigo-de-cuenta']);
+    // Mis reportes y los que sigue.
+    expect(mundo.claves).toEqual(['codigo-de-cuenta', 'codigo-de-cuenta']);
   });
 
   it('con zona: la dice por su nombre, nunca por la clave', () => {

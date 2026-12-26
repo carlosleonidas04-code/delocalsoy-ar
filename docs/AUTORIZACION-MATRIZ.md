@@ -77,7 +77,7 @@
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `gestion.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
+| `gestion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
 | `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
@@ -85,7 +85,7 @@
 | `hogares.ts` | 2 | `requireJwt` | — |
 | `indiceAcogida.ts` | 3 | `requireJwt` | — |
 | `lecturaFacil.ts` | 3 | `requireJwt` | — |
-| `me.ts` | 5 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
+| `me.ts` | 6 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `modeloFederado.ts` | 1 | público | — |
@@ -102,7 +102,7 @@
 | `reciprocidad.ts` | 14 | `requireJwt` | — |
 | `referenciasExternas.ts` | 2 | `requireJwt` | — |
 | `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `reportes.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `reportes.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |

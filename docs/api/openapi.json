@@ -4678,6 +4678,111 @@
         }
       }
     },
+    "/api/gestion/reportes/{id}/confirmaciones": {
+      "get": {
+        "operationId": "gestionConfirmaciones",
+        "summary": "Lo que contaron los vecinos de un reporte, para quien modera (WP-3.4a)",
+        "description": "Con las cantidades exactas y las notas. Nunca dice quién respondió.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las respuestas, de la más nueva a la más vieja",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "observado_desde",
+                        "confirmaciones"
+                      ],
+                      "properties": {
+                        "observado_desde": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "confirmaciones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "respuesta",
+                              "en",
+                              "estaba_cerca",
+                              "nota",
+                              "es_autor"
+                            ],
+                            "properties": {
+                              "respuesta": {
+                                "type": "string",
+                                "enum": [
+                                  "se_arreglo",
+                                  "sigue_igual",
+                                  "cambio_parcial"
+                                ]
+                              },
+                              "en": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "estaba_cerca": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "nota": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "es_autor": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para quienes moderan"
+          },
+          "500": {
+            "description": "Falla del servidor"
+          }
+        }
+      }
+    },
     "/api/gestion/comercios": {
       "get": {
         "summary": "Comercios publicados, por orden alfabético y con búsqueda por nombre (WP-2.12) — requireRole moderador|admin",
@@ -5298,6 +5403,144 @@
           },
           "500": {
             "description": "Error interno sanitizado (AUD-06, #100)"
+          }
+        }
+      }
+    },
+    "/api/me/reportes-seguidos": {
+      "get": {
+        "operationId": "meReportesSeguidos",
+        "summary": "Los reportes que seguís (WP-3.4a)",
+        "description": "Lo que la cuenta reportó, corroboró o contó cómo está, del cambio más nuevo al más viejo. Uno descartado lo ve solo quien lo reportó.",
+        "responses": {
+          "200": {
+            "description": "La lista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "categoria",
+                          "estado",
+                          "observado",
+                          "lugar",
+                          "ultimo_cambio",
+                          "relacion"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "categoria": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "evaluating",
+                              "in_progress",
+                              "resolved",
+                              "descartado"
+                            ]
+                          },
+                          "observado": {
+                            "type": "boolean"
+                          },
+                          "lugar": {
+                            "type": "object",
+                            "required": [
+                              "clave",
+                              "nombre",
+                              "escalon"
+                            ],
+                            "properties": {
+                              "clave": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "escalon": {
+                                "type": "string",
+                                "enum": [
+                                  "departamento",
+                                  "distrito",
+                                  "localidad",
+                                  "barrio",
+                                  "paraje",
+                                  "subparaje"
+                                ]
+                              }
+                            }
+                          },
+                          "ultimo_cambio": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "required": [
+                                  "a",
+                                  "en",
+                                  "justificacion"
+                                ],
+                                "properties": {
+                                  "a": {
+                                    "type": "string"
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "justificacion": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "relacion": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "reporte",
+                                "corroboracion",
+                                "confirmacion"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "500": {
+            "description": "Falla del servidor"
           }
         }
       }
@@ -7911,7 +8154,7 @@
             "description": "Reporte no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
+            "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Con codigo observado: no pasa a resuelto mientras haya un «sigue igual» sin que otra persona haya dicho después que cambió. Con codigo lo_destrabaste: lo destrabó la respuesta de esta misma cuenta, y lo cierra otra (WP-3.4a)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -7989,7 +8232,11 @@
                         "lugar",
                         "punto",
                         "historial",
-                        "corroboraciones"
+                        "corroboraciones",
+                        "observado",
+                        "admite_confirmar",
+                        "se_arreglo",
+                        "revisiones"
                       ],
                       "properties": {
                         "id": {
@@ -8138,6 +8385,47 @@
                               ]
                             }
                           ]
+                        },
+                        "observado": {
+                          "type": "boolean",
+                          "description": "alguien que pasó dice que sigue igual y todavía no se revisó"
+                        },
+                        "admite_confirmar": {
+                          "type": "boolean"
+                        },
+                        "se_arreglo": {
+                          "description": "cuántas personas dicen que se arregló: el número desde 5; por debajo, pocas",
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 5
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "pocas"
+                              ]
+                            }
+                          ]
+                        },
+                        "revisiones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "en",
+                              "justificacion"
+                            ],
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "justificacion": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -8151,6 +8439,112 @@
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
+    "/api/reportes/{id}/confirmaciones": {
+      "post": {
+        "operationId": "reporteConfirmar",
+        "summary": "¿Pasaste por ahí? Contar cómo está un reporte (WP-3.4a)",
+        "description": "Una persona, una respuesta. Se puede con el reporte resuelto, o en evaluación o en gestión sin cambios hace 30 días. La ubicación se compara en el teléfono y no se manda. La nota la lee solo quien modera.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "respuesta"
+                ],
+                "properties": {
+                  "respuesta": {
+                    "type": "string",
+                    "enum": [
+                      "se_arreglo",
+                      "sigue_igual",
+                      "cambio_parcial"
+                    ]
+                  },
+                  "estaba_cerca": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "nota": {
+                    "type": "string",
+                    "maxLength": 280
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Respuesta guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "respuesta"
+                      ],
+                      "properties": {
+                        "respuesta": {
+                          "type": "string",
+                          "enum": [
+                            "se_arreglo",
+                            "sigue_igual",
+                            "cambio_parcial"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido, coordenadas_no, requiere_foto o datos_personales (campo codigo)"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "404": {
+            "description": "No existe, está descartado o es de muestra"
+          },
+          "409": {
+            "description": "ya_respondiste o no_admite (campo codigo)"
+          },
+          "500": {
+            "description": "Falla del servidor"
+          },
+          "403": {
+            "description": "Cuenta de visitante: solo lee"
           }
         }
       }
@@ -9180,7 +9574,8 @@
                               "estado",
                               "cambio_en",
                               "lugar",
-                              "corroboraciones"
+                              "corroboraciones",
+                              "observado"
                             ],
                             "properties": {
                               "id": {
@@ -9246,6 +9641,9 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "observado": {
+                                "type": "boolean"
                               }
                             }
                           }

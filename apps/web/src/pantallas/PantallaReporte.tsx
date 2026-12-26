@@ -6,9 +6,11 @@ import { EstadoReporteVoz } from '../components/artefactos/MisReportesVecino';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
+import { PasastePorAhi } from '../components/lugar/PasastePorAhi';
 import { CaminoDelLugar } from '../components/lugar/PiezasDeLugar';
 import { useLectura } from '../hooks/useLectura';
 import { vozEstadoReporte } from '../lib/estadosReporteVecino';
+import { OBSERVADO } from '../lib/confirmaciones';
 import { corroboracionesEnPalabras, leerReporte, type ReporteDetalle } from '../lib/expediente';
 import { fechaCorta } from '../lib/fechas';
 import { hashDeExpediente } from '../lib/lugarElegido';
@@ -66,6 +68,7 @@ export default function PantallaReporte({ id }: { id: string }) {
       <p>
         <EstadoReporteVoz estado={datos.estado} />
       </p>
+      {datos.observado && <p>{OBSERVADO}</p>}
       <p className="datos-nota">
         {lugar.nombre} · {fecha(datos.creado_en)}
       </p>
@@ -78,6 +81,7 @@ export default function PantallaReporte({ id }: { id: string }) {
           {corroboracionesEnPalabras(datos.corroboraciones)}. Corroborar suma peso a este reporte, pero no lo verifica.
         </p>
       </section>
+      <PasastePorAhi reporte={datos} />
       <p>
         <a className="datos-enlace" href={hashDeExpediente(lugar.clave, 'pasa')}>
           Ver los reportes de {lugar.nombre}
