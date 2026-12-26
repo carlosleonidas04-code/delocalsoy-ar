@@ -571,7 +571,7 @@ export class SyntheticDataSource implements DataSource {
           subtitulo: 'Datos Sintéticos Opt-In (VITE_MOCK_API=1)',
           provincia: 'San Juan',
           foco: FOCO_SINTETICO_NODO,
-          poblacion: 109123,
+          poblacion: 115390,
           color: '#2e9e5b',
           lat: -31.5375,
           lng: -68.5364,

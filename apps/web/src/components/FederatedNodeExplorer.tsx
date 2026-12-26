@@ -287,7 +287,7 @@ export function FederatedNodeExplorer({
         subtitulo: 'Distrito Centro · Distrito Desamparados',
         provincia: 'San Juan',
         foco: 'Comercio, acequias urbanas, arbolado y espacio público',
-        poblacion: 115000,
+        poblacion: 115390,
         color: '#C2410C',
         activo: true,
       },

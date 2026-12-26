@@ -23,7 +23,8 @@ export const CAPITAL_TERRITORIAL_ENTITIES: TerritorialEntity[] = [
     validationStatus: 'under_review',
     sourceIds: ['src_indec_2022', 'src_pec_capital_2025'],
     metadata: {
-      poblacionEstimada: 110000,
+      poblacion: 115390,
+      poblacionFuente: 'Censo 2022, citado en el PEC 2026, p. 13',
       distritosAdministrativos: ['Centro', 'Desamparados', 'Concepción', 'Trinidad'],
     },
   },
@@ -55,7 +56,7 @@ export const CAPITAL_TERRITORIAL_ENTITIES: TerritorialEntity[] = [
     sourceIds: ['src_pec_capital_2025'],
     metadata: {
       perimetro: 'Av. Libertador, Av. Córdoba, Av. Alem, Av. Rioja',
-      cuadrasAprox: '16x10',
+      cuadrasAprox: '7x6 (PEC 2026, p. 15)',
       caracteristica: 'Alta densidad comercial, financiera, peatonal y servicios',
     },
   },
