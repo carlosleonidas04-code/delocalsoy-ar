@@ -7,7 +7,7 @@ import { ConfirmacionAltaSchema, ReporteAltaSchema, ReporteAmcAltaSchema, Report
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
-import { confirmarReporte, observadoDesde, traeCoordenadas, traeUbicacion } from '../lib/confirmaciones.js';
+import { confirmarReporte, loDestraboSola, observadoDesde, traeCoordenadas, traeUbicacion } from '../lib/confirmaciones.js';
 import { leerReporte } from '../lib/territorio.js';
 import { registrar } from '../nucleo/index.js';
 
@@ -656,6 +656,7 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
 });
 
 /** Corta el cierre: alguien dijo que sigue igual y nadie dijo después que cambió. */
+class LoDestrabo extends Error {}
 class Observado extends Error {
   constructor(readonly desde: Date) {
     super('observado');
@@ -734,6 +735,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
         await tx.$queryRaw`SELECT 1 FROM reportes WHERE id = ${reporteId} FOR UPDATE`;
         const observado = parsed.estado === 'resolved' ? await observadoDesde(reporteId, tx) : null;
         if (observado !== null) throw new Observado(observado);
+        if (parsed.estado === 'resolved' && (await loDestraboSola(reporteId, moderadorHash, tx))) throw new LoDestrabo();
         return tx.reportes.update({ where: { id: reporteId, estado: reporte.estado }, data: { estado: parsed.estado } });
       },
       // El ciclo completo queda en la fuente de verdad: de aquí sale el
@@ -762,6 +764,14 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
         codigo: 'observado',
         desde: err.desde.toISOString(),
         error: 'No se puede marcar como resuelto: alguien que pasó dijo que sigue igual.',
+      });
+      return;
+    }
+    if (err instanceof LoDestrabo) {
+      res.status(409).json({
+        success: false,
+        codigo: 'lo_destrabaste',
+        error: 'No lo podés marcar como resuelto: lo destrabó tu respuesta. Lo cierra otra persona del equipo.',
       });
       return;
     }

@@ -306,6 +306,7 @@ export async function guardarDecision(
       return no('otra', 'No lo encontramos. Puede que ya no exista o que el código esté incompleto.');
     case 409:
       if (error.includes('sigue igual')) return no('cambio', 'Alguien que pasó dijo que sigue igual. Actualizá para ver qué contó.');
+      if (error.includes('lo destrabó tu respuesta')) return no('otra', 'Lo destrabó tu respuesta: lo tiene que cerrar otra persona del equipo.');
       return error.includes('ya está en estado')
         ? no('cambio', 'Ya estaba en ese estado.')
         : no('cambio', YA_SE_DECIDIO);

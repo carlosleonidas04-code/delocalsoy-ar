@@ -17,10 +17,10 @@ export function traeUbicacion(cuerpo: unknown): boolean {
   );
 }
 
-/** Un texto con una ubicación escrita: dos decimales juntos o un enlace a un mapa. */
+/** Un texto con una ubicación escrita: dos decimales largos cerca, grados con minutos o rumbo, o un enlace a un mapa. */
 export const traeCoordenadas = (texto: string): boolean =>
-  /-?\d{1,3}[.,]\d{4,}\s*[,;/ ]\s*-?\d{1,3}[.,]\d{4,}/.test(texto) ||
-  /\d\s*°\s*\d+/.test(texto) ||
+  /\d{1,3}[.,]\d{4,}[^\d]{1,15}\d{1,3}[.,]\d{4,}/.test(texto) ||
+  /\d\s*°\s*\d{1,2}([.,]\d+)?\s*(['’′]|[NSOWE]\b)|\d[.,]\d+\s*°\s*[NSOWE]\b/.test(texto) ||
   /(maps\.app|goo\.gl|google\.[a-z.]+\/maps|maps\.google|openstreetmap|osm\.org|waze\.com|maps\.apple)/i.test(texto);
 
 /** Lo que corta la transacción: la respuesta ya está decidida. */
@@ -76,6 +76,22 @@ export async function confirmarReporte(
     if (err instanceof NoSeGuarda) return err.codigo as 'no_existe' | 'no_admite' | 'requiere_foto';
     throw err;
   }
+}
+
+/**
+ * Si no fuera por lo que contó esta misma cuenta, el reporte seguiría observado.
+ * Quien lo destrabó no lo cierra: si no, quien modera saltearía la regla solo.
+ */
+export async function loDestraboSola(reporteId: string, quien: string, tx: Pick<Tx, '$queryRaw'>): Promise<boolean> {
+  const [{ sola }] = (await tx.$queryRaw`
+    SELECT EXISTS (
+      SELECT 1 FROM confirmaciones c
+       WHERE c.objeto_tipo = 'reporte' AND c.objeto_id = ${reporteId} AND c.respuesta = 'sigue_igual'
+         AND NOT EXISTS (
+           SELECT 1 FROM confirmaciones d
+            WHERE d.objeto_tipo = c.objeto_tipo AND d.objeto_id = c.objeto_id AND d.respuesta <> 'sigue_igual'
+              AND d.creado_en > c.creado_en AND d.confirmante_hash <> ${quien})) AS sola`) as { sola: boolean }[];
+  return sola;
 }
 
 export async function observadoDesde(reporteId: string, base: Pick<Tx, '$queryRaw'> = prisma): Promise<Date | null> {

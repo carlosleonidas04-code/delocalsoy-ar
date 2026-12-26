@@ -60,8 +60,10 @@ describe('la ubicación en el cuerpo', () => {
 
 describe('la ubicación escrita en la nota', () => {
   it('se reconoce, y no confunde otros números', () => {
-    for (const t of ['-31.5375, -68.5364', '-31,5375 -68,5364', '31°32′15″S', 'google.com/maps/@-31', 'https://maps.app.goo.gl/x']) expect(traeCoordenadas(t), t).toBe(true);
-    for (const t of ['Mide 1,5 por 2,5 metros.', 'Faltan 3 de 12.', 'Pasé el 12/12, a las 20.30.', 'Costó 12.500, 13.200 o más.']) expect(traeCoordenadas(t), t).toBe(false);
+    for (const t of ['-31.5375, -68.5364', '-31,5375 -68,5364', '31°32′15″S', 'google.com/maps/@-31', 'https://maps.app.goo.gl/x',
+      'lat -31.53751 lng -68.53642', '-31.53751\n-68.53642', '(-31.53751) (-68.53642)', "31° 32' 15\" S", '31.5375° S', '31° 32.25′']) expect(traeCoordenadas(t), t).toBe(true);
+    for (const t of ['Mide 1,5 por 2,5 metros.', 'Faltan 3 de 12.', 'Pasé el 12/12, a las 20.30.', 'Costó 12.500, 13.200 o más.',
+      'El 3° 4 días seguidos sin luz.', 'Piso 2° 4.', 'Hacía 38° en la vereda.', 'El 2° semáforo no anda.', 'Entre el 3° o 4° poste.', 'Piso 3° E.']) expect(traeCoordenadas(t), t).toBe(false);
   });
 });
 
@@ -167,6 +169,27 @@ describe.skipIf(!dbUp)('¿Pasaste por ahí? (WP-3.4a)', () => {
     expect((await cerrar(id, mod.token)).status).toBe(409);
     await contar(id, (await cuenta()).token, { respuesta: 'cambio_parcial' });
     expect((await cerrar(id, mod.token)).status).toBe(200);
+  });
+
+  it('quien modera puede contestar como vecino, pero si lo destrabó no lo cierra: lo cierra otra cuenta', async () => {
+    const [vecina, mod, otroMod] = [await cuenta(), await cuenta('moderador'), await cuenta('moderador')];
+    const id = await reporte('in_progress', 40);
+    await contar(id, vecina.token, { respuesta: 'sigue_igual' });
+    await contar(id, mod.token, { respuesta: 'cambio_parcial' });
+    expect((await detalle(id)).observado).toBe(false);
+    const r = await cerrar(id, mod.token);
+    expect([r.status, r.body.codigo]).toEqual([409, 'lo_destrabaste']);
+    expect((await detalle(id)).estado).toBe('in_progress');
+    expect((await cerrar(id, otroMod.token)).status).toBe(200);
+
+    // Si además lo dijo un vecino, no fue solo su respuesta. Y sin nada que destrabar, contestar no le impide cerrar.
+    for (const respuestas of [[vecina, 'sigue_igual', mod, 'cambio_parcial', await cuenta(), 'cambio_parcial'], [mod, 'cambio_parcial']] as const) {
+      const otro = await reporte('in_progress', 40);
+      for (let i = 0; i < respuestas.length; i += 2) {
+        await contar(otro, (respuestas[i] as { token: string }).token, { respuesta: respuestas[i + 1] });
+      }
+      expect((await cerrar(otro, mod.token)).status).toBe(200);
+    }
   });
 
   it('uno resuelto que alguien dice que sigue igual queda observado hasta que otra persona dice que se arregló', async () => {

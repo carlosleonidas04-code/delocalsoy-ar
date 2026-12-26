@@ -8002,7 +8002,7 @@
             "description": "Reporte no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Con codigo observado: no pasa a resuelto mientras haya un «sigue igual» sin revisar (WP-3.4a)"
+            "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Con codigo observado: no pasa a resuelto mientras haya un «sigue igual» sin que otra persona haya dicho después que cambió. Con codigo lo_destrabaste: lo destrabó la respuesta de esta misma cuenta, y lo cierra otra (WP-3.4a)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
