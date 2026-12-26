@@ -165,7 +165,6 @@ export function DecidirCuenta({ c, alVolver }: { c: CuentaPorRevisar; alVolver: 
             No tengo relación con este comercio ni con uno que compita.
           </label>
         )}
-        {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
         <div className="gestion-botones">
           <button type="submit" className="datos-boton gestion-principal" disabled={ocupado}>
             {ocupado ? 'Un momento…' : marca === false ? 'Avisar que no coincide' : 'Mostrarla en sus pedidos'}
@@ -173,6 +172,8 @@ export function DecidirCuenta({ c, alVolver }: { c: CuentaPorRevisar; alVolver: 
         </div>
         <p className="datos-nota">Queda registrado con fecha. No se publica quién lo hizo.</p>
       </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
+      {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
     </>
   );
 }

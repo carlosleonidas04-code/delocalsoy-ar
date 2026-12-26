@@ -224,6 +224,8 @@ describe('Mi cuenta para cobrar', () => {
   it('si cambió el nombre del titular, se comprueba de nuevo', () => {
     con({ cuenta: cuenta({ estado: 'por_comprobar' }) }, true, { en_revision: true });
     expect(texto()).toContain('La estamos comprobando de nuevo');
+    expect(texto()).not.toContain('Se ve solo en un pedido');
+    expect(texto()).not.toContain('Cobra por acá');
     expect(texto()).toContain('La cuenta se mira después de eso.');
   });
   it('la que no coincidió, la que se quitó, y la de antes cuando la nueva no coincidió', () => {

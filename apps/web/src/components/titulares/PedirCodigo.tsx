@@ -46,52 +46,55 @@ export function PedirCodigo({ boton, mandar, alGuardar, alVolver, children }: Pr
   const deRepuesto = tipo === 'repuesto';
 
   return (
-    <form className="gestion-paso" onSubmit={(e) => void enviar(e)} noValidate>
-      {children}
-      <p>
-        {deRepuesto
-          ? 'Escribí uno de los códigos que guardaste al activar el segundo paso. Cada uno sirve una sola vez.'
-          : 'Abrí tu aplicación de códigos y poné el que ves ahora.'}
-      </p>
-      <Campo
-        key={tipo}
-        id={CAMPO}
-        titulo={deRepuesto ? 'Código de repuesto' : 'Código'}
-        ayuda={`${deRepuesto ? 'Son 10 letras y números.' : 'Son 6 números.'} No se lo digas a nadie: nunca te lo vamos a pedir.`}
-        valor={codigo}
-        alCambiar={setCodigo}
-        mal={fallo?.enElCodigo === true}
-        largo={20}
-        completar={deRepuesto ? 'off' : 'one-time-code'}
-        teclado={deRepuesto ? undefined : 'numeric'}
-        sinCorregir
-      />
+    <>
+      <form className="gestion-paso" onSubmit={(e) => void enviar(e)} noValidate>
+        {children}
+        <p>
+          {deRepuesto
+            ? 'Escribí uno de los códigos que guardaste al activar el segundo paso. Cada uno sirve una sola vez.'
+            : 'Abrí tu aplicación de códigos y poné el que ves ahora.'}
+        </p>
+        <Campo
+          key={tipo}
+          id={CAMPO}
+          titulo={deRepuesto ? 'Código de repuesto' : 'Código'}
+          ayuda={`${deRepuesto ? 'Son 10 letras y números.' : 'Son 6 números.'} No se lo digas a nadie: nunca te lo vamos a pedir.`}
+          valor={codigo}
+          alCambiar={setCodigo}
+          mal={fallo?.enElCodigo === true}
+          largo={20}
+          completar={deRepuesto ? 'off' : 'one-time-code'}
+          teclado={deRepuesto ? undefined : 'numeric'}
+          sinCorregir
+        />
+        <div className="gestion-botones">
+          <button type="submit" className="datos-boton gestion-principal" disabled={mandando}>
+            {mandando ? 'Un momento…' : boton}
+          </button>
+          <button type="button" className="datos-boton" disabled={mandando} onClick={alVolver}>
+            Volver
+          </button>
+        </div>
+        <p>
+          <button
+            type="button"
+            className="datos-boton"
+            disabled={mandando}
+            onClick={() => {
+              setTipo(deRepuesto ? 'aplicacion' : 'repuesto');
+              setCodigo('');
+              setFallo(null);
+            }}
+          >
+            {deRepuesto ? 'Usar el código de la aplicación' : 'Usar un código de repuesto'}
+          </button>
+        </p>
+        <p className="datos-nota">
+          ¿No tenés la aplicación ni los códigos de repuesto? Por ahora, sin uno de los dos no se puede cambiar la cuenta.
+        </p>
+      </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
       {fallo !== null && <NoSeGuardo key={fallo.texto} texto={fallo.texto} vencida={fallo.vencida} alIngresar={() => setFallo(null)} />}
-      <div className="gestion-botones">
-        <button type="submit" className="datos-boton gestion-principal" disabled={mandando}>
-          {mandando ? 'Un momento…' : boton}
-        </button>
-        <button type="button" className="datos-boton" disabled={mandando} onClick={alVolver}>
-          Volver
-        </button>
-      </div>
-      <p>
-        <button
-          type="button"
-          className="datos-boton"
-          disabled={mandando}
-          onClick={() => {
-            setTipo(deRepuesto ? 'aplicacion' : 'repuesto');
-            setCodigo('');
-            setFallo(null);
-          }}
-        >
-          {deRepuesto ? 'Usar el código de la aplicación' : 'Usar un código de repuesto'}
-        </button>
-      </p>
-      <p className="datos-nota">
-        ¿No tenés la aplicación ni los códigos de repuesto? Por ahora, sin uno de los dos no se puede cambiar la cuenta.
-      </p>
-    </form>
+    </>
   );
 }

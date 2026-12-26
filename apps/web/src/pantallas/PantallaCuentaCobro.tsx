@@ -244,12 +244,10 @@ function UnaCuenta({
         <TituloDePantalla key="cargar" nivel={2}>
           {esta === 'cargada' || esta === 'de_nuevo' ? 'Cambiar la cuenta' : 'Cargar una cuenta'}
         </TituloDePantalla>
-        {esta !== 'no_coincide' && (
-          <p>
-            Si ya tenías una comprobada, la nueva se muestra recién a las 24 horas. Mientras tanto no se ve ninguna y podés frenar
-            el cambio.
-          </p>
-        )}
+        <p>
+          Si ya tenías una comprobada, la nueva se muestra recién a las 24 horas. Mientras tanto no se ve ninguna y podés frenar
+          el cambio.
+        </p>
         <Cargar c={c} alGuardar={() => alHecho('cargada')} alVolver={volver} />
       </>
     );
@@ -313,10 +311,12 @@ function UnaCuenta({
             </>
           )}
           <Datos filas={[filaDe(cuenta.cuenta!), ['A nombre de', c.nombre_legal ?? 'sin cargar']]} />
-          <p>
-            Se ve solo en un pedido que aceptaste. En <a className="titular-enlace" href={hashQuienVende(c.comercio_id)}>Datos de quien vende</a> dice «Cobra
-            por acá», sin {cuenta.cuenta!.tipo === 'alias' ? 'el alias' : 'el número'}.
-          </p>
+          {esta === 'cargada' && (
+            <p>
+              Se ve solo en un pedido que aceptaste. En <a className="titular-enlace" href={hashQuienVende(c.comercio_id)}>Datos de quien vende</a> dice «Cobra
+              por acá», sin {cuenta.cuenta!.tipo === 'alias' ? 'el alias' : 'el número'}.
+            </p>
+          )}
           <div className="gestion-botones">
             <button type="button" className="datos-boton" onClick={() => empezar('cargar')}>
               Cambiar la cuenta

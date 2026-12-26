@@ -51,18 +51,30 @@ const QUEDO: Record<Accion, { texto: string; despues: string }> = {
   no_comprobar: { texto: '✓ El reclamo quedó sin confirmar.', despues: 'Lee tu motivo en Mi comercio y puede reclamar de nuevo.' },
 };
 
-function LoQueMando({ t, datos, alLeer }: { t: TitularPorRevisar; datos: DatosDeQuienVende | null; alLeer: (d: DatosDeQuienVende) => void }) {
+type FalloALaVista = { texto: string; vencida: boolean };
+
+function LoQueMando({
+  t,
+  datos,
+  alLeer,
+  alFallar,
+}: {
+  t: TitularPorRevisar;
+  datos: DatosDeQuienVende | null;
+  alLeer: (d: DatosDeQuienVende) => void;
+  /** Lo muestra quien la usa: esto va adentro de un formulario. */
+  alFallar: (fallo: FalloALaVista | null) => void;
+}) {
   const [abriendo, setAbriendo] = useState(false);
-  const [fallo, setFallo] = useState<{ texto: string; vencida: boolean } | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const abrir = async () => {
     setAbriendo(true);
-    setFallo(null);
+    alFallar(null);
     const r = await mandar<DatosDeQuienVende & { entro: string }>('GET', `/api/gestion/titulares/${encodeURIComponent(t.reclamo_id)}/datos`);
     setAbriendo(false);
-    if (!r.ok) setFallo({ texto: enPalabrasDeModeracion(r), vencida: r.estado === 401 });
+    if (!r.ok) alFallar({ texto: enPalabrasDeModeracion(r), vencida: r.estado === 401 });
     // Lo mandó de nuevo después de cargar la lista: lo que se marque valdría para lo de antes.
-    else if (r.datos.entro !== t.entro) setFallo({ texto: YA_SE_DECIDIO, vencida: false });
+    else if (r.datos.entro !== t.entro) alFallar({ texto: YA_SE_DECIDIO, vencida: false });
     else {
       alLeer(r.datos);
       titulo.current?.focus();
@@ -79,7 +91,6 @@ function LoQueMando({ t, datos, alLeer }: { t: TitularPorRevisar; datos: DatosDe
           <button type="button" id="titular-ver-datos" className="datos-boton" disabled={abriendo} onClick={() => void abrir()}>
             {abriendo ? 'Abriendo…' : 'Ver los datos'}
           </button>
-          {fallo !== null && <NoSeGuardo {...fallo} alIngresar={() => setFallo(null)} />}
         </>
       ) : (
         <>
@@ -256,6 +267,7 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
         <LoQueMando
           t={t}
           datos={datos}
+          alFallar={setFallo}
           alLeer={(d) => {
             setDatos(d);
             setFallo(null); // «Primero mirá los datos» ya no vale
@@ -323,7 +335,6 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
             No tengo relación con ninguna de las partes ni con un comercio que compita.
           </label>
         )}
-        {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
         <div className="gestion-botones">
           <button type="submit" className="datos-boton gestion-principal" disabled={guardando}>
             {guardando ? 'Guardando…' : pideCorregir ? 'Pedir que lo corrija' : 'Confirmar al titular'}
@@ -341,6 +352,8 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
         </div>
         <p className="datos-nota">Queda registrado con fecha. No se publica quién lo hizo.</p>
       </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
+      {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
     </>
   );
 }

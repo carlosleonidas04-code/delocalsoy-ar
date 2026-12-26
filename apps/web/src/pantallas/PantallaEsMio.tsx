@@ -81,91 +81,94 @@ function Formulario({ ficha, alEnviar }: { ficha: FichaCorta; alEnviar: (mismoCo
   };
 
   return (
-    <form className="gestion-paso" onSubmit={(e) => void enviar(e)} noValidate>
-      <p>
-        Con el titular comprobado, este comercio pasa a ser tuyo acá: leés los mensajes de los vecinos, cuidás su ficha y
-        podés preparar tu cuenta para cobrar. Las ofertas al instante y los pedidos llegan cuando se abra el mercado.
-      </p>
-      <fieldset aria-invalid={falta?.campo === 'metodo' || undefined}>
-        <legend>¿Con qué lo comprobamos?</legend>
-        {(
-          [
-            ['expediente', 'Número de expediente de la habilitación'],
-            ['cuit', 'CUIT del comercio'],
-          ] as const
-        ).map(([clave, texto], i) => (
-          <label key={clave} className="gestion-opcion">
-            <input
-              id={i === 0 ? 'reclamo-metodo' : undefined}
-              type="radio"
-              name="reclamo-metodo"
-              checked={metodo === clave}
-              onChange={() => setMetodo(clave)}
-            />
-            {texto}
-          </label>
-        ))}
-      </fieldset>
-      {metodo === 'expediente' && (
-        <Campo
-          id="reclamo-expediente"
-          titulo="Número de expediente"
-          ayuda="Sirve para comprobar que sos titular. El expediente no lo ve nadie: guardamos solo una huella."
-          valor={expediente}
-          alCambiar={setExpediente}
-          mal={falta?.campo === 'expediente'}
-          largo={60}
-          sinCorregir
+    <>
+      <form className="gestion-paso" onSubmit={(e) => void enviar(e)} noValidate>
+        <p>
+          Con el titular comprobado, este comercio pasa a ser tuyo acá: leés los mensajes de los vecinos, cuidás su ficha y
+          podés preparar tu cuenta para cobrar. Las ofertas al instante y los pedidos llegan cuando se abra el mercado.
+        </p>
+        <fieldset aria-invalid={falta?.campo === 'metodo' || undefined}>
+          <legend>¿Con qué lo comprobamos?</legend>
+          {(
+            [
+              ['expediente', 'Número de expediente de la habilitación'],
+              ['cuit', 'CUIT del comercio'],
+            ] as const
+          ).map(([clave, texto], i) => (
+            <label key={clave} className="gestion-opcion">
+              <input
+                id={i === 0 ? 'reclamo-metodo' : undefined}
+                type="radio"
+                name="reclamo-metodo"
+                checked={metodo === clave}
+                onChange={() => setMetodo(clave)}
+              />
+              {texto}
+            </label>
+          ))}
+        </fieldset>
+        {metodo === 'expediente' && (
+          <Campo
+            id="reclamo-expediente"
+            titulo="Número de expediente"
+            ayuda="Sirve para comprobar que sos titular. El expediente no lo ve nadie: guardamos solo una huella."
+            valor={expediente}
+            alCambiar={setExpediente}
+            mal={falta?.campo === 'expediente'}
+            largo={60}
+            sinCorregir
+          />
+        )}
+        <h2>Lo que va a ver quien compre</h2>
+        <p>
+          Lo pide la ley, antes de cada compra. Se muestra en «Datos de quien vende», no en los listados. Se guarda mientras
+          vendas y 3 años más.
+        </p>
+        <CamposDeQuienVende
+          id="reclamo"
+          escrito={escrito}
+          alCambiar={(cambio) => setEscrito((antes) => ({ ...antes, ...cambio }))}
+          mal={falta?.campo ?? null}
         />
-      )}
-      <h2>Lo que va a ver quien compre</h2>
-      <p>
-        Lo pide la ley, antes de cada compra. Se muestra en «Datos de quien vende», no en los listados. Se guarda mientras
-        vendas y 3 años más.
-      </p>
-      <CamposDeQuienVende
-        id="reclamo"
-        escrito={escrito}
-        alCambiar={(cambio) => setEscrito((antes) => ({ ...antes, ...cambio }))}
-        mal={falta?.campo ?? null}
-      />
-      <p>
-        <button type="button" className="datos-boton" aria-expanded={viendo} onClick={() => setViendo(!viendo)}>
-          {viendo ? 'Ocultar cómo queda' : 'Ver cómo queda'}
-        </button>
-      </p>
-      {viendo && (
-        <DatosALaVista
-          comercio={ficha.titulo}
-          datos={{
-            ...escrito,
-            nombre_legal: escrito.nombre_legal || null,
-            cuit: escrito.cuit || null,
-            domicilio: escrito.domicilio || null,
-            correo_atencion: escrito.correo_atencion || null,
-          }}
-        />
-      )}
-      <label className="gestion-opcion">
-        <input id="reclamo-acepta" type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-        Soy titular de este comercio y acepto que comprueben estos datos.
-      </label>
-      {falta !== null && (
-        <div className="gestion-falla" role="alert">
-          <p>{falta.texto}</p>
+        <p>
+          <button type="button" className="datos-boton" aria-expanded={viendo} onClick={() => setViendo(!viendo)}>
+            {viendo ? 'Ocultar cómo queda' : 'Ver cómo queda'}
+          </button>
+        </p>
+        {viendo && (
+          <DatosALaVista
+            comercio={ficha.titulo}
+            datos={{
+              ...escrito,
+              nombre_legal: escrito.nombre_legal || null,
+              cuit: escrito.cuit || null,
+              domicilio: escrito.domicilio || null,
+              correo_atencion: escrito.correo_atencion || null,
+            }}
+          />
+        )}
+        <label className="gestion-opcion">
+          <input id="reclamo-acepta" type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+          Soy titular de este comercio y acepto que comprueben estos datos.
+        </label>
+        {falta !== null && (
+          <div className="gestion-falla" role="alert">
+            <p>{falta.texto}</p>
+          </div>
+        )}
+        <div className="gestion-botones">
+          <button type="submit" className="datos-boton gestion-principal" disabled={enviando}>
+            {enviando ? 'Enviando…' : 'Enviar el reclamo'}
+          </button>
+          <a className="datos-enlace" href={hashDeComercio(ficha.id) ?? '#mas'}>
+            Cancelar
+          </a>
         </div>
-      )}
+        <p className="datos-nota">Si alguien más ya lo reclamó, lo va a decidir la moderación.</p>
+      </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
       {fallo !== null && <NoSeGuardo {...fallo} alIngresar={() => setFallo(null)} />}
-      <div className="gestion-botones">
-        <button type="submit" className="datos-boton gestion-principal" disabled={enviando}>
-          {enviando ? 'Enviando…' : 'Enviar el reclamo'}
-        </button>
-        <a className="datos-enlace" href={hashDeComercio(ficha.id) ?? '#mas'}>
-          Cancelar
-        </a>
-      </div>
-      <p className="datos-nota">Si alguien más ya lo reclamó, lo va a decidir la moderación.</p>
-    </form>
+    </>
   );
 }
 
