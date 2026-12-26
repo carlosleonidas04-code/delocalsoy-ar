@@ -26,6 +26,7 @@ import {
   type SegundoPasoIngreso,
   type UsuarioSesion,
 } from '../../lib/sesion';
+import { SALIO_DE_LA_CUENTA } from '../../lib/lugarGuardado';
 import { recuperarSesion } from '../../lib/renovarSesion';
 import { pideCodigo } from '../../lib/ingresoCuenta';
 
@@ -146,10 +147,12 @@ export function SesionProvider({ children }: { children: ReactNode }) {
 
   const cerrar = useCallback(() => {
     sesion.cerrarSesion();
+    const zona = estado.tipo === 'sesion' ? (estado.usuario.residencia_subnodo_key ?? null) : null;
+    window.dispatchEvent(new CustomEvent(SALIO_DE_LA_CUENTA, { detail: zona }));
     setEstado({ tipo: 'sin_sesion' });
     setAviso(null);
     setError(null);
-  }, [sesion]);
+  }, [sesion, estado]);
 
   const valor = useMemo<ValorSesion>(
     () => ({ modo: sesion.modo, estado, cargando, error, aviso, faltaCodigo, iniciar, registrar, abrir, cerrar, refrescar }),

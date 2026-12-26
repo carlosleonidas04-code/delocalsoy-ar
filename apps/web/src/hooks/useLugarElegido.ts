@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { mismoLugar, type LugarElegido } from '../lib/lugarElegido';
-import { guardarLugar, leerLugarGuardado } from '../lib/lugarGuardado';
+import { SALIO_DE_LA_CUENTA, guardarLugar, leerLugarGuardado } from '../lib/lugarGuardado';
 import type { DestinoIA } from '../lib/navegacionIA';
 import { useRutaProducto } from './useRutaProducto';
 
@@ -26,11 +26,26 @@ export function lugarALaVista(
   return elegido ?? (MUESTRAN_CAPITAL.includes(destino) ? DE_ARRANQUE : null);
 }
 
-interface Estado {
+export interface Estado {
   elegido: LugarElegido | null;
   /** «visita»: lo eligió ahora, y le gana a la zona de su cuenta. */
   origen: 'guardado' | 'cuenta' | 'visita';
 }
+
+/**
+ * Entrar por la dirección de un lugar también es elegirlo. Seguir mirando la
+ * zona de la cuenta, no: si contara, quedaría guardada en el teléfono.
+ */
+export const alVisitar = (antes: Estado, nuevo: LugarElegido): Estado =>
+  !mismoLugar(antes.elegido, nuevo)
+    ? { elegido: nuevo, origen: 'visita' }
+    : antes.origen === 'cuenta'
+      ? antes
+      : { elegido: antes.elegido, origen: 'visita' };
+
+/** Al salir de la cuenta, su zona se va con ella, haya llegado como haya llegado. */
+export const esLaZonaQueSale = ({ elegido, origen }: Estado, zona: string | null): boolean =>
+  origen === 'cuenta' || (zona !== null && elegido?.lugar?.clave === zona);
 
 export function useLugarElegido() {
   const [{ elegido, origen }, setEstado] = useState<Estado>(() => ({ elegido: leerLugarGuardado(), origen: 'guardado' }));
@@ -52,10 +67,9 @@ export function useLugarElegido() {
       })),
     [],
   );
-  // Entrar por la dirección de un lugar también es elegirlo.
   useEffect(() => {
-    if (deLaRuta !== null) elegirLugar(deLaRuta);
-  }, [deLaRuta, elegirLugar]);
+    if (deLaRuta !== null) setEstado((antes) => alVisitar(antes, deLaRuta));
+  }, [deLaRuta]);
   useEffect(() => {
     if (origen === 'visita') guardarLugar(elegido);
   }, [elegido, origen]);
@@ -68,6 +82,16 @@ export function useLugarElegido() {
   const olvidar = useCallback(() => {
     guardarLugar(null);
     setEstado({ elegido: null, origen: 'guardado' });
+  }, []);
+
+  useEffect(() => {
+    const alSalir = (e: Event) => {
+      const zona = (e as CustomEvent<string | null>).detail;
+      if (zona !== null && leerLugarGuardado()?.lugar?.clave === zona) guardarLugar(null);
+      setEstado((antes) => (esLaZonaQueSale(antes, zona) ? { elegido: leerLugarGuardado(), origen: 'guardado' } : antes));
+    };
+    window.addEventListener(SALIO_DE_LA_CUENTA, alSalir);
+    return () => window.removeEventListener(SALIO_DE_LA_CUENTA, alSalir);
   }, []);
 
   return {

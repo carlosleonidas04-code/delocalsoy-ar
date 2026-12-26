@@ -17,6 +17,7 @@ import type {
 } from '@delocalsoy/contracts';
 import { fechaCorta, fechaDelDato } from './fechas';
 import { FallaLectura, leerUno, type Transporte } from './lectura';
+import { CLAVE_LECTURA } from './lugarGuardado';
 
 export type { Expediente, HijosDeLugar, ReporteDetalle, ReportesDeLugar, TerritorioSanJuan, BusquedaDeLugares };
 export type ConDato<B> = Extract<B, { estado: 'con_dato' }>;
@@ -144,7 +145,6 @@ export function quienesCuidan({ dato: { referentes, mediadores } }: ConDato<Expe
 export const departamentoDe = ({ lugar }: Expediente) => lugar.migas[0] ?? lugar;
 
 // Lo último que se leyó del lugar elegido, para cuando no hay señal (F-1).
-const CLAVE_LECTURA = 'delocalsoy.lugar.lectura';
 
 export function guardarLectura(datos: Expediente): void {
   try {
@@ -161,13 +161,5 @@ export function lecturaGuardada(clave: string): { datos: Expediente; fecha: stri
     return datos === null || fecha === null ? null : { datos, fecha };
   } catch {
     return null;
-  }
-}
-
-export function olvidarLectura(): void {
-  try {
-    window.localStorage.removeItem(CLAVE_LECTURA);
-  } catch {
-    // Sin permiso no había nada guardado.
   }
 }

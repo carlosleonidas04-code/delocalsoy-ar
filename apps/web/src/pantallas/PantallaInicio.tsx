@@ -17,7 +17,6 @@ import {
   guardarLectura,
   lecturaGuardada,
   leerExpediente,
-  olvidarLectura,
   type Expediente,
 } from '../lib/expediente';
 import { claveDe, hashDeExpediente, type LugarElegido } from '../lib/lugarElegido';
@@ -136,7 +135,6 @@ export default function PantallaInicio({ elegido, miLugar, onElegirLugar }: Prop
   useEffect(() => {
     if (clave === null || estado !== 'listo') return;
     if (datos === null) {
-      olvidarLectura();
       setNoExiste(true);
       olvidar?.();
       return;

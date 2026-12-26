@@ -299,7 +299,7 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
     });
 
     it('un lugar que no existe da 404 con su código', async () => {
-      for (const ruta of ['/api/territorio/no_existe', '/api/territorio/no_existe/hijos']) {
+      for (const ruta of ['/api/territorio/no_existe', '/api/territorio/no_existe/hijos', '/api/territorio/%00', '/api/territorio/%00/reportes']) {
         expect(await pedir(ruta)).toMatchObject({ status: 404, body: { success: false, codigo: 'no_existe' } });
       }
     });
@@ -348,6 +348,17 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
       await prisma.reportes.update({ where: { id: abierto.id }, data: { estado: 'descartado' } });
       await proyectarSenales(abierto.id);
       expect(await ids(BARRIO, '?estado=todos')).toEqual([resuelto.id]);
+    });
+
+    it('un descartado sale en el momento, aunque el worker esté detenido: de la lista, del total y de lo que coincide', async () => {
+      const [a, b] = await prisma.categorias.findMany({ where: { nodo_id: nodoId }, orderBy: { code: 'asc' }, take: 2 });
+      const queda = await reporte(hace(1), { categoria: a.code });
+      const sale = await reporte(hace(2), { categoria: b.code });
+      await proyectarSenales();
+      expect((await leer(NODO)).convergencia).not.toBeNull();
+      await prisma.reportes.update({ where: { id: sale.id }, data: { estado: 'descartado' } });
+      const { reportes, total, convergencia } = await leer(NODO);
+      expect([reportes.map((r) => r.id), total, convergencia]).toEqual([[queda.id], 1, null]);
     });
 
     it('de a 20, sin repetir', async () => {

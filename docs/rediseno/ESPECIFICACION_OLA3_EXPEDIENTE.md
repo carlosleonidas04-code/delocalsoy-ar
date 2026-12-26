@@ -136,6 +136,8 @@ Precisiones del 26-dic-2026, al programarlo:
 
 - «Todos» no trae los descartados: no se publican (ADR-038), aunque el dibujo muestre uno.
 - `observado` llega con las confirmaciones (WP-3.4a), que son las que lo definen.
+- `total` lleva el número exacto, también con menos de 5: la misma respuesta trae los reportes uno por uno. No presentar esa cifra como dato del lugar es tarea de la pantalla (I6).
+- Un reporte descartado sale de la lista, de `total` y de la convergencia en el momento, aunque el worker esté detenido (ADR-038).
 - Cada fila se calcula en la vista `senales_calculadas`. La usan el worker, con su grupo `ola3-senales`, y el control que compara y repara todas al arrancar y con el reconciliador.
 - Con el worker detenido, la lista queda como estaba y la cifra del resumen, que se cuenta al leer, sigue al día.
 

@@ -17,6 +17,7 @@ import {
   type ReporteDetalle,
   type ReportesDeLugar,
 } from '@delocalsoy/contracts';
+import { Prisma } from '@delocalsoy/db';
 import prisma from './prisma.js';
 
 /**
@@ -93,6 +94,7 @@ async function leerUnidades(nodo: string | null): Promise<Map<string, Unidad>> {
 
 /** El departamento de un lugar, o null si el lugar no existe. */
 async function nodoDe(clave: string): Promise<string | null> {
+  if (clave.includes('\0')) return null; // la base no admite ese carácter
   const filas = (await prisma.$queryRaw`
     SELECT nodo_key FROM unidades_territoriales WHERE clave = ${clave} LIMIT 1`) as { nodo_key: string }[];
   return filas[0]?.nodo_key ?? null;
@@ -325,6 +327,9 @@ const ESTADOS_DEL_FILTRO = {
   todos: ['received', 'evaluating', 'in_progress', 'resolved'],
 };
 
+/** Lo descartado sale en el momento, aunque el worker esté detenido (ADR-038). */
+const PUBLICADO = Prisma.sql`EXISTS (SELECT 1 FROM reportes r WHERE r.id = s.reporte_id AND r.estado <> 'descartado')`;
+
 /**
  * Los reportes de un lugar y de los de adentro (WP-3.3), del cambio más nuevo al
  * más viejo. Se leen de `senales`, que escribe el worker. Null si el lugar no existe.
@@ -339,7 +344,7 @@ export async function leerReportes(
   const estados = ESTADOS_DEL_FILTRO[filtro];
   const [[{ total }], filas, abiertas] = await Promise.all([
     prisma.$queryRaw`
-      SELECT count(*)::int AS total FROM senales WHERE ancestros @> ARRAY[${clave}] AND estado = ANY(${estados})` as Promise<{ total: number }[]>,
+      SELECT count(*)::int AS total FROM senales s WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados}) AND ${PUBLICADO}` as Promise<{ total: number }[]>,
     prisma.$queryRaw`
       SELECT s.reporte_id AS id, c.label AS categoria, s.estado, s.cambio_en, s.corroboraciones,
              u.clave, u.nombre, u.escalon
@@ -347,7 +352,7 @@ export async function leerReportes(
         JOIN unidades_territoriales u ON u.clave = s.clave
         JOIN nodos n ON n.key = s.nodo_key
         LEFT JOIN categorias c ON c.nodo_id = n.id AND c.code = s.categoria
-       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados})
+       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados}) AND ${PUBLICADO}
        ORDER BY s.cambio_en DESC, s.reporte_id
        LIMIT ${REPORTES_POR_PAGINA} OFFSET ${(pagina - 1) * REPORTES_POR_PAGINA}` as Promise<
       (LugarRef & { id: string; categoria: string | null; estado: FilaPasa['estado']; cambio_en: Date; corroboraciones: number })[]
@@ -357,7 +362,7 @@ export async function leerReportes(
         FROM senales s
         JOIN nodos n ON n.key = s.nodo_key
         JOIN categorias c ON c.nodo_id = n.id AND c.code = s.categoria
-       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${ESTADOS_DEL_FILTRO.abiertos})
+       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${ESTADOS_DEL_FILTRO.abiertos}) AND ${PUBLICADO}
          AND s.creado_en >= ${ahora}::timestamptz AT TIME ZONE 'UTC' - interval '12 months'` as Promise<{ nombre: string }[]>,
   ]);
   return {
@@ -383,6 +388,7 @@ export async function leerReportes(
  * cuatro campos y no el resto: ahí también está el seudónimo de quien modera.
  */
 export async function leerReporte(id: string): Promise<ReporteDetalle | null> {
+  if (id.includes('\0')) return null;
   const [filas, sellos] = await Promise.all([
     prisma.$queryRaw`
       SELECT r.id, c.label AS categoria, r.descripcion, r.estado, r.created_at, r.lat, r.lng,
