@@ -14,6 +14,7 @@ import {
   type ReportesDeLugar,
 } from '../../lib/expediente';
 import { fechaCorta } from '../../lib/fechas';
+import { hashDeReporte } from '../../lib/lugarElegido';
 import { Paginador } from '../datos/Paginador';
 import { SeccionDeLectura } from '../datos/SeccionDeLectura';
 import { QuePasa } from './PiezasDeLugar';
@@ -36,7 +37,9 @@ function Reporte({ reporte, de }: { reporte: ReportesDeLugar['reportes'][number]
   const voz = vozEstadoReporte(reporte.estado);
   return (
     <li className="lugar-reporte">
-      <strong>{reporte.categoria ?? 'Sin categoría'}</strong>
+      <a className="datos-enlace" href={hashDeReporte(reporte.id)}>
+        {reporte.categoria ?? 'Sin categoría'}
+      </a>
       <span className="lugar-reporte__estado">
         {voz !== null && <span aria-hidden="true">{voz.glifo} </span>}
         {voz?.texto ?? 'Estado sin clasificar'}

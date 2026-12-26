@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -60,6 +60,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
 /** Las del lugar (WP-3.2) se abren desde Inicio y desde el Portal. */
 const DE_UN_LUGAR: Partial<Record<DestinoIA, { barra: DestinoIA; titulo: string }>> = {
   expediente: { barra: 'inicio', titulo: 'La ficha del lugar' },
+  reporte: { barra: 'inicio', titulo: 'El reporte' },
   donde: { barra: 'portal', titulo: 'Dónde está la plataforma' },
 };
 
@@ -87,6 +88,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   bloque '#/mi/reportes' (WP-2.15).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
  * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
+ * - '#/senal/:id' → 'reporte', el detalle de un reporte (WP-3.5).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).

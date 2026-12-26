@@ -16,7 +16,7 @@ const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
 const { leerArbol, leerExpediente } = await import('./lib/territorio.js');
 const { proyectarSenales } = await import('@delocalsoy/db');
-const { ReportesDeLugarSchema, ExpedienteSchema, HijosDeLugarSchema, TerritorioSanJuanSchema, BusquedaDeLugaresSchema } = await import('@delocalsoy/contracts');
+const { ReporteDetalleSchema, ReportesDeLugarSchema, ExpedienteSchema, HijosDeLugarSchema, TerritorioSanJuanSchema, BusquedaDeLugaresSchema } = await import('@delocalsoy/contracts');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -391,6 +391,40 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
       await reporte(hace(1), { created_by_hash: 'seudonimo', descripcion: 'texto' });
       await proyectarSenales();
       expect(JSON.stringify(await pedir(`/api/territorio/${NODO}/reportes`))).not.toMatch(/seudonimo|hash|texto|-31\.55/);
+    });
+  });
+
+  describe('el detalle de un reporte (WP-3.5)', () => {
+    const sello = (type: string, reporte_id: string, occurred_at: Date, mas: object = {}) =>
+      prisma.events_raw.create({ data: { type, payload: { reporte_id, ...mas }, hash: marca + randomUUID(), occurred_at } });
+
+    it('trae el lugar con sus migas, el punto y el historial completo, en orden', async () => {
+      const cat = await prisma.categorias.findFirstOrThrow({ where: { nodo_id: nodoId } });
+      const r = await reporte(hace(3), { categoria: cat.code, descripcion: 'La luz no anda.', estado: 'in_progress' });
+      await sello('reporte.estado_cambiado', r.id, hace(1), { estado_anterior: 'evaluating', estado_nuevo: 'in_progress', justificacion: 'Se pidió.' });
+      await sello('reporte.estado_cambiado', r.id, hace(2), { estado_anterior: 'received', estado_nuevo: 'evaluating', justificacion: 'Se mira.' });
+      const { status, body } = await pedir(`/api/reportes/${r.id}`);
+      expect(status).toBe(200);
+      const d = ReporteDetalleSchema.parse(body.data);
+      expect(d).toMatchObject({ categoria: cat.label, descripcion: 'La luz no anda.', estado: 'in_progress', corroboraciones: 'pocas', punto: { lat: r.lat, lng: r.lng } });
+      expect([...d.lugar.migas.map((m) => m.clave), d.lugar.clave]).toEqual([NODO, DISTRITO, BARRIO]);
+      expect(d.historial.map((h) => [h.de, h.a, h.justificacion])).toEqual([['received', 'evaluating', 'Se mira.'], ['evaluating', 'in_progress', 'Se pidió.']]);
+    });
+
+    it('nunca dice quién reportó, quién corroboró ni quién moderó', async () => {
+      const r = await reporte(hace(3), { created_by_hash: 'secreto-autor', reportado_por: 'secreto-alias', mediador_ref: 'secreto-mediador' });
+      await sello('reporte.estado_cambiado', r.id, hace(2), { estado_anterior: 'received', estado_nuevo: 'evaluating', justificacion: 'Se mira.', moderador_hash: 'secreto-moderador' });
+      for (let i = 0; i < 5; i += 1) await sello('reporte.corroborado', r.id, hace(1), { reportante_hash: `secreto-${i}` });
+      const { body } = await pedir(`/api/reportes/${r.id}`);
+      expect(ReporteDetalleSchema.parse(body.data).corroboraciones).toBe(5);
+      expect(JSON.stringify(body)).not.toMatch(/secreto|hash|consentimiento/);
+    });
+
+    it('uno descartado, uno de muestra y uno que no existe dan 404; /mios sigue pidiendo sesión', async () => {
+      const descartado = await reporte(hace(1), { estado: 'descartado' });
+      const muestra = await reporte(hace(1), { is_synthetic: true });
+      for (const id of [descartado.id, muestra.id, 'no-existe']) expect((await pedir(`/api/reportes/${id}`)).status, id).toBe(404);
+      expect((await pedir('/api/reportes/mios')).status).toBe(401);
     });
   });
 

@@ -14,6 +14,7 @@ import {
   type LugarConEstado,
   type LugarRef,
   type QueHay,
+  type ReporteDetalle,
   type ReportesDeLugar,
 } from '@delocalsoy/contracts';
 import prisma from './prisma.js';
@@ -316,6 +317,8 @@ function lugaresCon(arbol: Arbol, filas: readonly { clave: string }[]): Set<stri
   return con;
 }
 
+const corroboracionesPublicas = (n: number): number | 'pocas' => (n >= MINIMO_REPORTES_PARA_CIFRA ? n : 'pocas');
+
 const ESTADOS_DEL_FILTRO = {
   abiertos: ['received', 'evaluating', 'in_progress'],
   resueltos: ['resolved'],
@@ -364,12 +367,63 @@ export async function leerReportes(
       estado: f.estado,
       cambio_en: f.cambio_en.toISOString(),
       lugar: ref(f),
-      corroboraciones: f.corroboraciones >= MINIMO_REPORTES_PARA_CIFRA ? f.corroboraciones : 'pocas',
+      corroboraciones: corroboracionesPublicas(f.corroboraciones),
     })),
     pagina,
     paginas: Math.max(1, Math.ceil(total / REPORTES_POR_PAGINA)),
     total,
     convergencia: abiertas.length < 2 ? null : abiertas.map((c) => c.nombre).sort(alfabetico.compare),
+  };
+}
+
+/**
+ * Un reporte y su historia (WP-3.5), leídos de la base y de los sellos: quien
+ * recién reportó lo ve sin esperar al worker. Null si no existe, si la
+ * moderación lo descartó (ADR-038) o si es de muestra. De cada sello salen
+ * cuatro campos y no el resto: ahí también está el seudónimo de quien modera.
+ */
+export async function leerReporte(id: string): Promise<ReporteDetalle | null> {
+  const [filas, sellos] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT r.id, c.label AS categoria, r.descripcion, r.estado, r.created_at, r.lat, r.lng,
+             n.key AS nodo, COALESCE(s.key, n.key) AS clave
+        FROM reportes r
+        JOIN nodos n ON n.id = r.nodo_id
+        LEFT JOIN subnodos s ON s.key = r.subnodo_key AND s.nodo_key = n.key
+        LEFT JOIN categorias c ON c.nodo_id = n.id AND c.code = r.categoria
+       WHERE r.id = ${id} AND r.is_synthetic = false AND r.estado <> 'descartado'` as Promise<
+      {
+        id: string; categoria: string | null; descripcion: string | null; estado: ReporteDetalle['estado'];
+        created_at: Date; lat: number | null; lng: number | null; nodo: string; clave: string;
+      }[]
+    >,
+    prisma.$queryRaw`
+      SELECT type, occurred_at, payload->>'estado_anterior' AS de, payload->>'estado_nuevo' AS a, payload->>'justificacion' AS justificacion
+        FROM events_raw
+       WHERE payload->>'reporte_id' = ${id} AND type IN ('reporte.estado_cambiado', 'reporte.corroborado')
+       ORDER BY occurred_at, id` as Promise<
+      { type: string; occurred_at: Date; de: string | null; a: string | null; justificacion: string | null }[]
+    >,
+  ]);
+  const [r] = filas;
+  if (r === undefined) return null;
+  const unidades = await leerUnidades(r.nodo);
+  const cambios = sellos.filter((s) => s.type === 'reporte.estado_cambiado');
+  return {
+    id: r.id,
+    categoria: r.categoria,
+    descripcion: r.descripcion ?? '',
+    estado: r.estado,
+    creado_en: r.created_at.toISOString(),
+    lugar: { ...ref(unidades.get(r.clave)!), migas: migasDe(unidades, r.clave) },
+    punto: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null,
+    historial: cambios.map((s) => ({
+      de: s.de ?? '',
+      a: s.a ?? '',
+      en: s.occurred_at.toISOString(),
+      justificacion: s.justificacion ?? '',
+    })),
+    corroboraciones: corroboracionesPublicas(sellos.length - cambios.length),
   };
 }
 

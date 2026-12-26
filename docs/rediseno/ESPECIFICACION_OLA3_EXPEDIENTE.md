@@ -147,6 +147,13 @@ Precisiones del 26-dic-2026, al programarlo:
 - Devuelve: categoría en palabras, descripción, estado, `observado`, fecha de alta, lugar con sus migas, punto (o `{ protegido: true }`), historial (`de`, `a`, `en`, `justificacion`) y corroboraciones con la regla de 5.
 - Nunca devuelve `created_by_hash`, `reportado_por` ni `consentimiento`, y lo fija una prueba.
 
+Precisiones del 26-dic-2026, al programarlo:
+
+- Se lee de la base y de los sellos, no de `senales`: quien recién reportó lo ve sin esperar al worker.
+- Un reporte descartado o de muestra responde 404, igual que uno que no existe.
+- `observado` y el bloque «¿Pasaste por ahí?» llegan con el WP-3.4a.
+- `punto` no trae `{ protegido: true }` todavía: ningún dato dice qué reportes están en un lugar protegido, y no se inventa una distancia. Hace falta la decisión de §9 sobre las fuentes protegidas. El punto que se muestra ya era público en `GET /api/nodos/{key}/reportes`.
+
 ### 4.4 WP-3.4a Confirmaciones en el lugar
 
 Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Project del veedor, con las decisiones de la DH del 18-dic). Las reglas que usa este paquete están copiadas acá.
@@ -431,7 +438,7 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
 ### Precisiones del 26-dic-2026, al programar F-1, F-2 y F-8 (WP-3.2)
 
 - «Dónde está la plataforma» es una pantalla propia, `#/territorio`, como en el dibujo, y se abre desde el Portal. «San Juan», en las migas, lleva ahí.
-- No se muestran los enlaces a pantallas que todavía no existen. Cada reporte de «Qué pasa» abre su detalle recién con el WP-3.5.
+- No se muestran los enlaces a pantallas que todavía no existen.
 - Se dice «lugares y servicios», y no «lugares públicos»: en la base también hay servicios y cooperativas.
 - Con cuenta manda la zona declarada, salvo que en esta visita se haya elegido otro lugar. El teléfono recuerda solo lo que se eligió en él: la zona de una cuenta y su lectura no se guardan, porque el teléfono puede ser compartido.
 - Entrar a la ficha de un lugar es elegirlo, igual que entrar a su dirección en el mapa.

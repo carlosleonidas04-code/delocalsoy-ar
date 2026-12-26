@@ -6,6 +6,7 @@ import { leerMisReportes } from '../../lib/cuentaEnPalabras';
 import { nombreDepartamento } from '../../lib/departamentos';
 import { ultimaJustificacion } from '../../lib/estadosReporteVecino';
 import { fechaCorta } from '../../lib/fechas';
+import { hashDeReporte } from '../../lib/lugarElegido';
 import { useLectura } from '../../hooks/useLectura';
 import { CategoriaVoz, EstadoReporteVoz } from '../artefactos/MisReportesVecino';
 import { SeccionDeADiez } from '../datos/SeccionDeADiez';
@@ -53,6 +54,11 @@ function UnReporte({ reporte, vocabularios }: { reporte: ReporteMio; vocabulario
       {reporte.estado !== 'descartado' && (
         <>
           <p className="datos-nota">Código: {reporte.id}</p>
+          <p>
+            <a className="datos-enlace" href={hashDeReporte(reporte.id)}>
+              Ver cómo lo ven los demás
+            </a>
+          </p>
           <p>
             <a className="datos-enlace" href={`#/comprobar/codigo/${encodeURIComponent(reporte.id)}`}>
               Ver sus sellos

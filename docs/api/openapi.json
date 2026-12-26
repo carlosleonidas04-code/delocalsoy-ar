@@ -7131,6 +7131,213 @@
         }
       }
     },
+    "/api/reportes/{id}": {
+      "get": {
+        "operationId": "reporteDetalle",
+        "summary": "El detalle público de un reporte (WP-3.5)",
+        "description": "Categoría en palabras, descripción, estado, lugar con sus migas, punto, historial del cambio más viejo al más nuevo y corroboraciones (el número desde 5). Nunca trae datos de quien lo cargó ni de quien lo moderó. Un reporte descartado o de muestra da 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El reporte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "categoria",
+                        "descripcion",
+                        "estado",
+                        "creado_en",
+                        "lugar",
+                        "punto",
+                        "historial",
+                        "corroboraciones"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "categoria": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "descripcion": {
+                          "type": "string"
+                        },
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "received",
+                            "evaluating",
+                            "in_progress",
+                            "resolved"
+                          ]
+                        },
+                        "creado_en": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "lugar": {
+                          "type": "object",
+                          "required": [
+                            "clave",
+                            "nombre",
+                            "escalon",
+                            "migas"
+                          ],
+                          "properties": {
+                            "clave": {
+                              "type": "string"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "escalon": {
+                              "type": "string",
+                              "enum": [
+                                "departamento",
+                                "distrito",
+                                "localidad",
+                                "barrio",
+                                "paraje",
+                                "subparaje"
+                              ]
+                            },
+                            "migas": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "clave",
+                                  "nombre",
+                                  "escalon"
+                                ],
+                                "properties": {
+                                  "clave": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  },
+                                  "escalon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "departamento",
+                                      "distrito",
+                                      "localidad",
+                                      "barrio",
+                                      "paraje",
+                                      "subparaje"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "punto": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "lat",
+                                "lng"
+                              ],
+                              "properties": {
+                                "lat": {
+                                  "type": "number"
+                                },
+                                "lng": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "historial": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "de",
+                              "a",
+                              "en",
+                              "justificacion"
+                            ],
+                            "properties": {
+                              "de": {
+                                "type": "string"
+                              },
+                              "a": {
+                                "type": "string"
+                              },
+                              "en": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "justificacion": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "corroboraciones": {
+                          "description": "el número desde 5; por debajo, pocas",
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 5
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "pocas"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reporte no encontrado o descartado (nunca publicable — honesto, R15)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
     "/api/salud": {
       "get": {
         "summary": "Salud urbana — catálogo público de agregados federados (LIC-DLUI LIC-R6, #449, épica #448)",

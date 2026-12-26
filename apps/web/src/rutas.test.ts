@@ -24,6 +24,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'lugar',
       'donde',
       'expediente',
+      'reporte',
       'datos',
       'sellos',
       'comprobar',

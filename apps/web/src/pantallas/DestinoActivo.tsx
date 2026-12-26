@@ -26,6 +26,7 @@ import {
   PantallaMas,
   PantallaPortal,
   PantallaPreguntar,
+  PantallaReporte,
   PantallaReportar,
   PantallaSellos,
 } from '.';
@@ -63,6 +64,7 @@ export function DestinoActivo({
   const pantalla = (
     <LimitePantalla key={destino} enInicio={destino === 'inicio'}>
       {destino === 'inicio' && <PantallaInicio elegido={elegido} miLugar={miLugar} onElegirLugar={onAbrirSelector} />}
+      {ruta.reporteId !== null && destino === 'reporte' && <PantallaReporte id={ruta.reporteId} />}
       {ruta.expediente !== null && destino === 'expediente' && (
         <PantallaLugar {...ruta.expediente} onElegirLugar={onAbrirSelector} />
       )}

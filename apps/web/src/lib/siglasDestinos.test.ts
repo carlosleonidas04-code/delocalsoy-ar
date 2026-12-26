@@ -102,6 +102,8 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/lugar/PiezasDeLugar.tsx',
     'components/lugar/QueHay.tsx',
     'components/lugar/QuePasaAca.tsx',
+    'pantallas/PantallaReporte.tsx',
+    'components/mapa/MapaDelReporte.tsx',
     'components/lugar/QuienLoCuida.tsx',
     'pantallas/PantallaDondeEsta.tsx',
     'pantallas/PantallaLugar.tsx',

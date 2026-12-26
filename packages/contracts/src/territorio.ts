@@ -139,6 +139,8 @@ export type HijosDeLugar = z.infer<typeof HijosDeLugarSchema>;
 export const HijosQuerySchema = z.object({ pagina: z.coerce.number().int().min(1).max(1000).default(1) });
 
 // WP-3.3: los reportes de un lugar y de los de adentro.
+/** Desde 5 va el número (I6); por debajo no se dice cuántas. */
+export const CorroboracionesPublicasSchema = z.union([z.number().int().min(MINIMO_REPORTES_PARA_CIFRA), z.literal('pocas')]);
 export const REPORTES_POR_PAGINA = 20;
 export const ReportesDeLugarQuerySchema = z.object({
   estado: z.enum(['abiertos', 'resueltos', 'todos']).default('abiertos'),
@@ -153,8 +155,7 @@ export const ReportesDeLugarSchema = z.object({
       estado: EstadoPublicoDeReporteSchema,
       cambio_en: z.string(),
       lugar: LugarRefSchema,
-      /** Desde 5 va el número (I6); por debajo no se dice cuántas. */
-      corroboraciones: z.union([z.number().int().min(MINIMO_REPORTES_PARA_CIFRA), z.literal('pocas')]),
+      corroboraciones: CorroboracionesPublicasSchema,
     }),
   ),
   pagina: z.number().int().positive(),
@@ -164,6 +165,26 @@ export const ReportesDeLugarSchema = z.object({
   convergencia: z.array(z.string()).nullable(),
 });
 export type ReportesDeLugar = z.infer<typeof ReportesDeLugarSchema>;
+
+/**
+ * WP-3.5: un reporte y todo lo que pasó con él. No lleva nada de quien lo cargó
+ * ni de quien lo moderó: `.strict()` hace fallar la prueba si aparece un campo de más.
+ */
+export const ReporteDetalleSchema = z
+  .object({
+    id: z.string(),
+    categoria: z.string().nullable(),
+    descripcion: z.string(),
+    estado: EstadoPublicoDeReporteSchema,
+    creado_en: z.string(),
+    lugar: LugarRefSchema.extend({ migas: z.array(LugarRefSchema) }).strict(),
+    punto: z.object({ lat: z.number(), lng: z.number() }).strict().nullable(),
+    /** Del cambio más viejo al más nuevo. */
+    historial: z.array(z.object({ de: z.string(), a: z.string(), en: z.string(), justificacion: z.string() }).strict()),
+    corroboraciones: CorroboracionesPublicasSchema,
+  })
+  .strict();
+export type ReporteDetalle = z.infer<typeof ReporteDetalleSchema>;
 
 export const TOPE_BUSQUEDA_LUGARES = 20;
 export const BuscarLugarQuerySchema = z.object({ q: z.string().trim().min(2).max(80) });

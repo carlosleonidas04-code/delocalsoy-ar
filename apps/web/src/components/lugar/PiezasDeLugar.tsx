@@ -2,7 +2,7 @@
  * DELocalSoy.AR — Las piezas que comparten Mi lugar y la ficha de cada lugar
  * (WP-3.2, §5 de docs/rediseno/ESPECIFICACION_OLA3_EXPEDIENTE.md).
  */
-import type { EstadoActivacion } from '@delocalsoy/contracts';
+import type { EstadoActivacion, LugarRef } from '@delocalsoy/contracts';
 import type { ReactNode } from 'react';
 import {
   ambitoEnPalabras,
@@ -31,8 +31,8 @@ export function EstadoDeLugar({ estado }: { estado: EstadoActivacion }) {
   );
 }
 
-/** «San Juan › Capital › Centro». */
-export function CaminoDelLugar({ lugar }: Pick<Expediente, 'lugar'>) {
+/** «San Juan › Capital › Centro». Fuera de la ficha del lugar, el último también es un enlace. */
+export function CaminoDelLugar({ lugar, enSuFicha = true }: { lugar: LugarRef & { migas: LugarRef[] }; enSuFicha?: boolean }) {
   return (
     <nav aria-label="Camino del lugar">
       <ol className="migas">
@@ -45,7 +45,7 @@ export function CaminoDelLugar({ lugar }: Pick<Expediente, 'lugar'>) {
           </li>
         ))}
         <li>
-          <strong aria-current="page">{lugar.nombre}</strong>
+          {enSuFicha ? <strong aria-current="page">{lugar.nombre}</strong> : <a href={hashDeExpediente(lugar.clave)}>{lugar.nombre}</a>}
         </li>
       </ol>
     </nav>

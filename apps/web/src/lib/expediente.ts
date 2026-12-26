@@ -11,13 +11,14 @@ import type {
   Expediente,
   FuenteDeLugar,
   HijosDeLugar,
+  ReporteDetalle,
   ReportesDeLugar,
   TerritorioSanJuan,
 } from '@delocalsoy/contracts';
 import { fechaCorta, fechaDelDato } from './fechas';
 import { FallaLectura, leerUno, type Transporte } from './lectura';
 
-export type { Expediente, HijosDeLugar, ReportesDeLugar, TerritorioSanJuan, BusquedaDeLugares };
+export type { Expediente, HijosDeLugar, ReporteDetalle, ReportesDeLugar, TerritorioSanJuan, BusquedaDeLugares };
 export type ConDato<B> = Extract<B, { estado: 'con_dato' }>;
 
 const camino = (clave: string) => `/api/territorio/${encodeURIComponent(clave)}`;
@@ -45,6 +46,9 @@ export const leerReportes = (
   pagina: number,
   transporte?: Transporte,
 ): Promise<ReportesDeLugar> => leerSiempre<ReportesDeLugar>(`${camino(clave)}/reportes?estado=${filtro}&pagina=${pagina}`, transporte);
+
+export const leerReporte = (id: string, transporte?: Transporte): Promise<ReporteDetalle | null> =>
+  leerUno<ReporteDetalle>(`/api/reportes/${encodeURIComponent(id)}`, transporte);
 
 const enLista = new Intl.ListFormat('es-AR', { type: 'conjunction' });
 /** «En este lugar hay reportes abiertos de Vereda dañada y Luminaria averiada.»: sin cifras. */

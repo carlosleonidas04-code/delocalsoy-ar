@@ -22,7 +22,8 @@ import {
   type Expediente,
 } from './lib/expediente';
 import { DEPARTAMENTOS } from './lib/departamentos';
-import { claveDe, hashDeExpediente, type LugarElegido } from './lib/lugarElegido';
+import { claveDe, hashDeExpediente, type LugarElegido, hashDeReporte } from './lib/lugarElegido';
+import { HistorialDelReporte } from './pantallas/PantallaReporte';
 import { guardarLugar, leerLugarGuardado } from './lib/lugarGuardado';
 import { destinoEnBarra, tituloDeDestino } from './lib/navegacionIA';
 import { resolverRuta } from './rutas';
@@ -132,6 +133,32 @@ describe('las tres tarjetas', () => {
       'Ningún reporte abierto. Los que hubo están resueltos.',
     );
     expect(reportesEnPalabras({ dato: { abiertos: 1, por_estado: [{ estado: 'received', cantidad: 1 }] } })).toBe('1 reporte abierto');
+  });
+});
+
+describe('El detalle de un reporte', () => {
+  const reporte = {
+    id: 'a1',
+    categoria: 'Luminaria averiada',
+    descripcion: 'No anda.',
+    estado: 'in_progress' as const,
+    creado_en: '2026-12-09T15:00:00.000Z',
+    lugar: { clave: 'capital', nombre: 'Capital', escalon: 'departamento' as const, migas: [] },
+    punto: null,
+    historial: [
+      { de: 'received', a: 'evaluating', en: '2026-12-10T15:00:00.000Z', justificacion: 'Se está revisando.' },
+      { de: 'evaluating', a: 'in_progress', en: '2026-12-11T15:00:00.000Z', justificacion: ' ' },
+    ],
+    corroboraciones: 'pocas' as const,
+  };
+  it('su dirección abre la pantalla y ninguna otra cosa', () => {
+    expect(resolverRuta(hashDeReporte('a1-B_2'))).toMatchObject({ ruta: { destino: 'reporte' }, parametros: { id: 'a1-B_2' } });
+    for (const mal of ['#/senal', '#/senal/', '#/senal/a/b', '#/senal/a b', `#/senal/${'a'.repeat(65)}`]) expect(resolverRuta(mal), mal).toBeNull();
+    expect(destinoEnBarra('reporte')).toBe('inicio');
+  });
+  it('el historial va del cambio más nuevo al más viejo, con todas las explicaciones', () => {
+    const texto = renderToStaticMarkup(createElement(HistorialDelReporte, { reporte })).replace(/<[^>]*>/g, '');
+    expect(texto).toMatch(/11 dic.*Pasó a .*En gestión: sin explicación\..*10 dic.*En evaluación: Se está revisando\..*9 dic.*Recibido\.$/);
   });
 });
 

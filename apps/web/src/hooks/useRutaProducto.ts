@@ -68,6 +68,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     canonicoActivo,
     /** La ficha de un lugar: su clave, exista o no, y qué parte se mira (WP-3.2). */
     expediente: clave === null ? null : { clave, vista: (ruta!.parametros.vista ?? 'resumen') as VistaExpediente },
+    /** El reporte que nombra la dirección (WP-3.5). */
+    reporteId: id === 'reporte' ? ruta!.parametros.id : null,
     /** El lugar que nombra la dirección; mientras la lista no llega, su departamento. */
     deLaRuta,
     subInexistente: pideLugar && lugares.catalogo !== null && lugar === null,

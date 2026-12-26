@@ -49,6 +49,9 @@ export function tramosDe(elegido: LugarElegido | null): Tramo[] {
   ];
 }
 
+/** La dirección del detalle de un reporte (WP-3.5). */
+export const hashDeReporte = (id: string): string => `#/senal/${encodeURIComponent(id)}`;
+
 export type VistaExpediente = 'resumen' | 'hay' | 'pasa' | 'cuida';
 
 /** La dirección de la ficha de un lugar (WP-3.2). */
