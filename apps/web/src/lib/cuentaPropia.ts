@@ -16,6 +16,8 @@ export class ErrorDeCuenta extends Error {
   constructor(
     mensaje: string,
     readonly corregir: Campo | 'sesion' | null = null,
+    /** No se sabe si el servidor llegó a hacerlo. */
+    readonly sinRespuesta = false,
   ) {
     super(mensaje);
   }
@@ -56,10 +58,10 @@ export function crearClienteCuentaPropia(o: { transporte: TransporteMiCuenta; to
       status = res.status;
       ({ data } = (await res.json()) as { data?: unknown });
     } catch {
-      throw new ErrorDeCuenta(SIN_CONEXION);
+      throw new ErrorDeCuenta(SIN_CONEXION, null, true);
     }
     if (status >= 200 && status < 300 && data) return data as T;
-    throw propios[status] ?? new ErrorDeCuenta(MENSAJES[status] ?? SIN_CONEXION, status === 401 ? 'sesion' : null);
+    throw propios[status] ?? new ErrorDeCuenta(MENSAJES[status] ?? SIN_CONEXION, status === 401 ? 'sesion' : null, status >= 500);
   };
   const noEs = (campo: Campo) => new ErrorDeCuenta('Esa no es tu contraseña. Probá de nuevo.', campo);
   return {

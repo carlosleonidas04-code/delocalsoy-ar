@@ -2,9 +2,9 @@ import type { Prisma } from '@delocalsoy/db';
 import { seudonimo, type Tx } from '../nucleo/index.js';
 
 /**
- * Lo que la persona contó de sí misma, sin contar la cuenta (8.4). No tiene
- * vínculo con `usuarios` en la base, solo el seudónimo: si no se lo nombra acá,
- * borrar la cuenta lo deja. La copia de los datos propios lee esta misma lista,
+ * Lo que la persona contó de sí misma, sin contar la cuenta (8.4). Salvo los
+ * portafolios, no tiene vínculo con `usuarios` en la base, solo el seudónimo: si
+ * no se lo nombra acá, borrar la cuenta lo deja. La copia de los datos propios lee esta misma lista,
  * para que nada se borre sin haberse podido bajar.
  *
  * No está lo que ya es de todos (reportes, aportes, confirmaciones), que queda
@@ -12,7 +12,7 @@ import { seudonimo, type Tx } from '../nucleo/index.js';
  */
 export async function leerLoPropio(base: Tx, usuarioId: string) {
   const yo = seudonimo(usuarioId);
-  const [apoyos_que_recibo, apoyos_que_pedi, apoyos_que_ofrezco, hogares, capacidades, destrezas, apoyo_laboral, postulaciones, base_comun, mesas, votos, votos_en_urna] =
+  const [apoyos_que_recibo, apoyos_que_pedi, apoyos_que_ofrezco, hogares, capacidades, destrezas, apoyo_laboral, postulaciones, base_comun, mesas, votos, votos_en_urna, portafolios] =
     await Promise.all([
       base.cuidado_perfiles.findMany({ where: { titular_hash: yo } }),
       base.cuidado_demandas.findMany({ where: { created_by_hash: yo } }),
@@ -26,10 +26,17 @@ export async function leerLoPropio(base: Tx, usuarioId: string) {
       base.mesa_postulaciones.findMany({ where: { postulante_hash: yo } }),
       base.participacion_votos.findMany({ where: { votante_hash: yo } }),
       base.decisiones_ratif_votos.findMany({ where: { votante_hash: yo } }),
+      base.portafolios.findMany({
+        where: { usuario_id: usuarioId },
+        include: { evidencias: { select: { tipo: true, ref_tipo: true, ref_key: true, titulo: true, nota: true, procedencia: true, creado_en: true } } },
+      }),
     ]);
+  // Quién acompañó es otra persona: no va. Sí cómo contó que le fue.
+  const vinculos_de_apoyo = await base.cuidado_vinculos.findMany({ where: { demanda_id: { in: (apoyos_que_pedi as Array<{ id: string }>).map((d) => d.id) } } });
   const todo = {
     apoyos_que_recibo,
     apoyos_que_pedi,
+    vinculos_de_apoyo,
     apoyos_que_ofrezco,
     hogares,
     capacidades,
@@ -40,6 +47,7 @@ export async function leerLoPropio(base: Tx, usuarioId: string) {
     mesas,
     votos,
     votos_en_urna,
+    portafolios,
   };
   // Los seudónimos no le dicen nada a la persona, y el del referente es de otra.
   return Object.fromEntries(

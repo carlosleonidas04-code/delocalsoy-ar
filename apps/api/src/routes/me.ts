@@ -397,8 +397,9 @@ router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
 });
 
 // POST /api/me/borrar — derecho de supresión (Ley 25.326): en el momento y sin
-// vuelta. Lo publicado queda sin nombre: su seudónimo ya no lleva a nadie. El
-// sello dice que se borró una cuenta, no cuál.
+// vuelta. Lo publicado queda sin nombre ni correo; el seudónimo sigue en cada cosa y
+// en los sellos de ingreso, así que se puede ver que es de una misma persona. El
+// sello de esta ruta dice que se borró una cuenta, no cuál.
 router.post('/borrar', requireJwt, async (req: Request, res: Response) => {
   const cuerpo = CuentaBorrarSchema.safeParse(req.body ?? {});
   if (!cuerpo.success) return datosInvalidos(res);

@@ -36,6 +36,14 @@ describe('corregir los datos y borrar la cuenta', () => {
     expect(await falla(cliente(400).c.cambiarNombre('a'))).toMatchObject({ corregir: 'nombre' });
   });
 
+  it('dice cuándo no se sabe si llegó a hacerse', async () => {
+    for (const [status, sinRespuesta] of [[401, false], [403, false], [500, true], [504, true]] as const) {
+      expect(await falla(cliente(status).c.borrar('x'))).toMatchObject({ sinRespuesta });
+    }
+    const cortada = crearClienteCuentaPropia({ transporte: () => Promise.reject(new TypeError('red')), token: () => 'pase' });
+    expect(await falla(cortada.borrar('x'))).toMatchObject({ corregir: null, sinRespuesta: true });
+  });
+
   it('manda lo justo, con la sesión', async () => {
     const { transporte, c } = cliente(200, { borrada: true });
     await c.borrar('mi-clave');

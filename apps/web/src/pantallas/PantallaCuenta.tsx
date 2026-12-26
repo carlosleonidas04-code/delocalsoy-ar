@@ -119,7 +119,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
   const [enLaPuerta, setEnLaPuerta] = useState(false);
   const [aviso, setAviso] = useState('');
-  const [borrada, setBorrada] = useState(false);
+  const [borrada, setBorrada] = useState<'no' | 'si' | 'quiza'>('no');
   const sinSesion = revision === 'lista' && estado.tipo === 'sin_sesion';
   useEffect(() => {
     if (sinSesion) setEnLaPuerta(true);
@@ -150,7 +150,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
     revisar();
   };
 
-  if (borrada && usuario === null && bloque === 'borrar') return <CuentaBorrada />;
+  if (borrada !== 'no' && usuario === null && bloque === 'borrar') return <CuentaBorrada seguro={borrada === 'si'} />;
   const abierta = aUnaPropia && revision === 'lista' && !enLaPuerta;
   const alIngresar = () => salir('Tu sesión venció. Ingresá de nuevo para seguir donde estabas.');
   if (abierta && bloque === 'corregir') {
@@ -162,8 +162,8 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
         key={usuario.id}
         usuario={usuario}
         alIngresar={alIngresar}
-        alBorrar={() => {
-          setBorrada(true);
+        alBorrar={(seguro) => {
+          setBorrada(seguro ? 'si' : 'quiza');
           cerrar();
           vaciarTelefono();
         }}

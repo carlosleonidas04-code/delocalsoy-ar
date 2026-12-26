@@ -1,6 +1,6 @@
 /** «Borrar mi cuenta» (8.4, `ola2-borrar`): qué se va, qué queda y la confirmación en la misma página. */
-import { useState } from 'react';
-import { revisarBorrado, tieneRol } from '../../lib/cuentaPropia';
+import { useRef, useState } from 'react';
+import { ErrorDeCuenta, revisarBorrado, tieneRol } from '../../lib/cuentaPropia';
 import { useLectura } from '../../hooks/useLectura';
 import type { UsuarioSesion } from '../../lib/sesion';
 import { leerMisComercios } from '../../lib/titulares';
@@ -13,8 +13,8 @@ import { clienteCuentaPropia, idDe, useGuardar } from './useGuardar';
 
 export interface PropsBorrarCuenta {
   usuario: UsuarioSesion;
-  /** Ya no existe. */
-  alBorrar: () => void;
+  /** `seguro` es false si la respuesta se perdió y la sesión ya no vale: puede no existir más. */
+  alBorrar: (seguro: boolean) => void;
   alIngresar: () => void;
 }
 
@@ -67,11 +67,21 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
   const [entiendo, setEntiendo] = useState(false);
   const { ocupado, enviar, mensajes } = useGuardar(alIngresar);
   const conRol = tieneRol(usuario);
+  const sinRespuesta = useRef(false);
   const borrar = enviar(
     () => revisarBorrado(contrasena, entiendo),
     async () => {
-      await clienteCuentaPropia.borrar(contrasena);
-      alBorrar();
+      try {
+        await clienteCuentaPropia.borrar(contrasena);
+        alBorrar(true);
+      } catch (error) {
+        if (!(error instanceof ErrorDeCuenta)) throw error;
+        if (error.corregir !== 'sesion' || !sinRespuesta.current) {
+          sinRespuesta.current ||= error.sinRespuesta;
+          throw error;
+        }
+        alBorrar(false);
+      }
       return '';
     },
   );
@@ -113,7 +123,7 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
         <li>Tus votos en lo que ya cerró, y las horas y tareas que anotaste con otras personas.</li>
         <li>El registro de que eso pasó y cuándo, en el libro de sellos.</li>
       </ul>
-      <p>Queda porque otros vecinos se apoyaron en eso. No dice que es tuyo.</p>
+      <p>Queda porque otros vecinos se apoyaron en eso. No dice que es tuyo, aunque se puede ver que lo hizo una misma persona.</p>
       <p className="crear-cuenta-vecino__nota">Las copias de seguridad de antes la conservan hasta que se reemplazan.</p>
       {!conRol && (
         <>
@@ -145,7 +155,22 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
   );
 }
 
-export function CuentaBorrada() {
+export function CuentaBorrada({ seguro }: { seguro: boolean }) {
+  if (!seguro) {
+    return (
+      <div className="card pantalla-datos segundo-paso">
+        <TituloDePantalla>Puede que tu cuenta ya se haya borrado</TituloDePantalla>
+        <p>Mandamos el pedido, pero no nos llegó la respuesta, y tu sesión ya no vale.</p>
+        <p>Para saberlo, probá ingresar. Si no te deja con tu correo y tu contraseña de siempre, se borró. Si entrás, borrala de nuevo.</p>
+        <p>En este teléfono ya no queda nada de tu cuenta.</p>
+        <p>
+          <a className="datos-enlace" href="#/mi">
+            Probar ingresar
+          </a>
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="card pantalla-datos segundo-paso">
       <TituloDePantalla>Tu cuenta se borró</TituloDePantalla>

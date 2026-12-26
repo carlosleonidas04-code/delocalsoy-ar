@@ -153,10 +153,11 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
       prisma.decisiones_ratif.create({ data: { ...en, titulo: marca, descripcion: 'x', opciones: ['a', 'b'], quorum_minimo: 1, apertura: ayer, cierre, reglas_version: 'v', abierta_por_hash: 'x', hash: `${marca}-${cierre}` } });
     const [viva, cerrada] = [await urna(hoy), await urna(ayer)];
     const mesa = await prisma.mesas_redactoras.create({ data: { ...en, titulo: marca, descripcion: 'x', cupos: 2, cupos_por_estrato: {}, semilla_publica: 's', abierta_por_hash: 'x', hash: marca } });
-    for (const { yo } of [c, otra]) {
+    for (const { id, yo } of [c, otra]) {
       const hash = `${marca}-${yo}`;
       const demanda = await prisma.cuidado_demandas.create({ data: { ...en, categoria: 'compania', consentimiento_confirmado: true, created_by_hash: yo, hash } });
       await prisma.cuidado_vinculos.create({ data: { ...en, oferta_id: 'x', demanda_id: demanda.id, propuesto_por_hash: 'x', evaluacion_participativa: 'me ayudó', created_by_hash: 'x', hash } });
+      await prisma.portafolios.create({ data: { usuario_id: id, slug: 'x', titulo: 'x', hash, evidencias: { create: { tipo: 'externo', ref_tipo: 'externo', titulo: 'mi certificado', created_by_hash: yo, hash } } } });
       await prisma.cuidado_perfiles.create({ data: { ...en, categorias_apoyo: [], titular_hash: yo, created_by_hash: yo, hash } });
       await prisma.cuidado_ofertas.create({ data: { ...en, actor_social_id: 'x', categoria: 'compania', modalidad: 'presencial', created_by_hash: yo, hash } });
       await prisma.hogares.create({ data: { ...en, created_by_hash: yo, hash } });
@@ -177,6 +178,8 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
     // Antes de irse, la copia trae todo eso y ningún seudónimo.
     const copia = (await pedir('GET', '/api/me/export', c.token)).body.data.lo_que_contaste;
     expect(Object.fromEntries(Object.entries(copia).map(([k, v]) => [k, (v as unknown[]).length]))).toEqual(todas);
+    expect(copia.vinculos_de_apoyo[0].evaluacion_participativa).toBe('me ayudó');
+    expect(copia.portafolios[0].evidencias[0].titulo).toBe('mi certificado');
     expect(JSON.stringify(copia)).not.toMatch(/hash|[0-9a-f]{32}/);
 
     expect((await borrar(c.token)).status).toBe(200);
