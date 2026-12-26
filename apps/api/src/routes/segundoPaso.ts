@@ -1,9 +1,9 @@
 import { Router, type Request, type Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { SegundoPasoActivarSchema, SegundoPasoClaveSchema, SegundoPasoDesactivarSchema } from '@delocalsoy/contracts';
-import { requireJwt, signToken, verifyPassword, type Rol } from '../lib/auth.js';
+import { requireJwt, signToken, type Rol } from '../lib/auth.js';
+import { conContrasena, demasiados } from '../lib/contrasena.js';
 import prisma from '../lib/prisma.js';
-import { consumirIntentos, olvidarIntentos } from '../lib/rate-limit.js';
 import {
   aBase32,
   cifrar,
@@ -31,36 +31,10 @@ const router: Router = Router();
 
 const cuentaDe = (res: Response): string => (res.locals.usuario as { id: string }).id;
 
-function demasiados(res: Response, segundos: number): void {
-  res
-    .status(429)
-    .set('Retry-After', String(segundos))
-    .json({ success: false, error: 'demasiados intentos: reintentá en ' + segundos + 's' });
-}
-
 const sello = (rol: string, accion: 'activado' | 'desactivado' | 'repuestos_nuevos' | 'otro_telefono') => ({
   tipo: 'system.segundo_paso',
   payload: { rol, accion },
 });
-
-/** La cuenta, si la contraseña es la suya; si no, ya respondió. */
-async function conContrasena(res: Response, password: string) {
-  const id = cuentaDe(res);
-  const clave = 'segundo-paso-clave:' + id;
-  const intentos = await consumirIntentos(clave);
-  if (!intentos.permitido) {
-    demasiados(res, intentos.reintentoSeg);
-    return null;
-  }
-  const usuario = await prisma.usuarios.findUnique({ where: { id } });
-  if (!usuario || !verifyPassword(password, usuario.password_hash)) {
-    // 403 y no 401: la sesión sigue siendo válida.
-    res.status(403).json({ success: false, error: 'la contraseña no coincide' });
-    return null;
-  }
-  await olvidarIntentos(clave);
-  return usuario;
-}
 
 const codigoMalo = (res: Response, quedan: number): void => {
   res.status(400).json({ success: false, error: 'el código no coincide', quedan });

@@ -2,11 +2,14 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
-import { ResidenciaAltaSchema } from '@delocalsoy/contracts';
-import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
+import { CuentaBorrarSchema, CuentaContrasenaSchema, CuentaNombreSchema, ResidenciaAltaSchema } from '@delocalsoy/contracts';
+import { esGestion, hashPassword, requireJwt, requireRole, signToken, type Rol } from '../lib/auth.js';
+import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
+import { conContrasena } from '../lib/contrasena.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
-import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, type TitularFila } from '../lib/titular.js';
-import { cerrarTodas } from '../lib/sesiones.js';
+import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
+import { abrirSesion, cerrarTodas } from '../lib/sesiones.js';
+import { Rechazo, registrar } from '../nucleo/index.js';
 
 /**
  * Dominio «mi cuenta» — ARTEFACTOS-ROLES AR1 (#400, épica #399).
@@ -187,6 +190,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
       select: { objeto_tipo: true, objeto_id: true, respuesta: true, estaba_cerca: true, nota: true, creado_en: true },
     });
+    const lo_que_contaste = await leerLoPropio(prisma, session.id);
     res.json({
       success: true,
       data: {
@@ -211,6 +215,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         sellos,
         sesiones,
         confirmaciones,
+        lo_que_contaste,
       },
       meta: { derecho: 'ARCO acceso (Ley 25.326)', alcance: 'datos propios — jamás terceros' },
     });
@@ -333,6 +338,96 @@ router.post('/logout-all', requireJwt, async (req: Request, res: Response) => {
   } catch (error) {
     console.error('[me] logout-all:', error instanceof Error ? error.message : String(error));
     res.status(500).json({ success: false, error: 'fallo al revocar las sesiones' });
+  }
+});
+
+// ─── Corregir los datos y borrar la cuenta (8.4) ───
+
+const datosInvalidos = (res: Response): void => {
+  res.status(400).json({ success: false, error: 'datos inválidos' });
+};
+
+// PUT /api/me/nombre — lo ve solo la persona: ningún reporte ni respuesta lo muestra.
+router.put('/nombre', requireJwt, async (req: Request, res: Response) => {
+  const cuerpo = CuentaNombreSchema.safeParse(req.body ?? {});
+  if (!cuerpo.success) return datosInvalidos(res);
+  try {
+    const { id } = res.locals.usuario as { id: string };
+    const { count } = await prisma.usuarios.updateMany({ where: { id }, data: { display_name: cuerpo.data.display_name } });
+    if (count === 0) {
+      res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+      return;
+    }
+    res.json({ success: true, data: { display_name: cuerpo.data.display_name } });
+  } catch (err) {
+    console.error('[me] nombre:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al guardar el nombre' });
+  }
+});
+
+// PUT /api/me/contrasena — pide la de ahora. Se cierran las demás sesiones y
+// esta sigue, con un pase nuevo.
+router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
+  const cuerpo = CuentaContrasenaSchema.safeParse(req.body ?? {});
+  if (!cuerpo.success) return datosInvalidos(res);
+  try {
+    const usuario = await conContrasena(res, cuerpo.data.password);
+    if (!usuario) return;
+    const cambiada = await registrar({
+      escribir: async (tx) => {
+        await tx.sesiones.deleteMany({ where: { usuario_id: usuario.id } });
+        // La misma que se comprobó: si cambió en el medio, no se pisa.
+        return tx.usuarios.update({
+          where: { id: usuario.id, password_hash: usuario.password_hash },
+          data: { password_hash: hashPassword(cuerpo.data.nueva), session_epoch: { increment: 1 } },
+        });
+      },
+      sello: () => ({ tipo: 'system.cuenta', payload: { accion: 'contrasena', rol: usuario.rol } }),
+    });
+    if (cambiada.estado === 'duplicado') throw new Error('sello duplicado');
+    // El rol del pase y no el de la base: quien modera sin segundo paso sigue como ciudadano.
+    const { rol } = res.locals.usuario as { rol: Rol };
+    const epoch = cambiada.fila.session_epoch;
+    await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch });
+    res.set('Cache-Control', 'no-store').json({ success: true, data: { token: signToken({ id: usuario.id, rol, ses: epoch }) } });
+  } catch (err) {
+    console.error('[me] contraseña:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al cambiar la contraseña' });
+  }
+});
+
+// POST /api/me/borrar — derecho de supresión (Ley 25.326): en el momento y sin
+// vuelta. Lo publicado queda sin nombre ni correo; el seudónimo sigue en cada cosa y
+// en los sellos de ingreso, así que se puede ver que es de una misma persona. El
+// sello de esta ruta dice que se borró una cuenta, no cuál.
+router.post('/borrar', requireJwt, async (req: Request, res: Response) => {
+  const cuerpo = CuentaBorrarSchema.safeParse(req.body ?? {});
+  if (!cuerpo.success) return datosInvalidos(res);
+  try {
+    const usuario = await conContrasena(res, cuerpo.data.password);
+    if (!usuario) return;
+    const conRol = () => new Rechazo(409, 'la cuenta modera o administra: primero hay que quitarle esa tarea');
+    if (esGestion({ rol: usuario.rol as Rol })) throw conRol();
+    const borrada = await registrar({
+      escribir: async (tx) => {
+        await soltarComercios(tx, usuario.id);
+        await borrarLoPropio(tx, usuario.id);
+        // Con el rol que se miró: si se lo dieron en el medio, no se borra.
+        const { count } = await tx.usuarios.deleteMany({ where: { id: usuario.id, rol: usuario.rol } });
+        if (count !== 1) throw conRol();
+      },
+      sello: () => ({ tipo: 'system.cuenta', payload: { accion: 'borrada', rol: usuario.rol } }),
+    });
+    if (borrada.estado === 'duplicado') throw new Error('sello duplicado');
+    await cerrarTodas(res, usuario.id).catch(() => undefined);
+    res.json({ success: true, data: { borrada: true } });
+  } catch (err) {
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
+    console.error('[me] borrar:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al borrar la cuenta' });
   }
 });
 

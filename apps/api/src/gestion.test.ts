@@ -59,6 +59,8 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
       update: {},
       create: { key: 'capital', nombre: 'Capital', subtitle: 'Centro', foco: 'Prueba', centro_lat: -31.5, centro_lng: -68.5, poblacion: 0 },
     });
+    // Rechazar una oferta anota quién decidió: la cuenta tiene que existir.
+    await prisma.usuarios.create({ data: { id: MOD, email: `${MOD}@example.test`, password_hash: 'x', rol: 'moderador' } });
     const reporte = (n: number, estado: string) =>
       prisma.reportes.create({
         data: { nodo_id: nodo.id, categoria: 'no-existe', descripcion: marca, estado, lat: -31.5, lng: -68.5, hash: `${marca}-${n}`, created_at: dia(n), created_by_hash: 'autor-secreto', reportado_por: 'alias-secreto' },
@@ -86,6 +88,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     await prisma.oportunidades.deleteMany({ where: { hash: marca } });
     await prisma.fichas_valoracion.deleteMany({ where: { hash: marca } });
     await prisma.activos.deleteMany({ where: { id: { in: activos } } });
+    await prisma.usuarios.deleteMany({ where: { id: MOD } });
     await new Promise((listo) => server.close(listo));
   });
 

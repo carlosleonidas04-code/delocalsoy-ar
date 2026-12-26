@@ -278,6 +278,8 @@ export function crearClienteMiCuenta(opts: OpcionesMiCuenta): ClienteMiCuenta {
       const cuenta = (data.cuenta ?? {}) as Record<string, unknown>;
       const textoOvacio = (v: unknown): string | null => (v == null ? null : String(v));
       return {
+        // Todo lo demás que manda el servidor va tal cual: la copia no se queda corta.
+        ...data,
         cuenta: {
           id: String(cuenta.id),
           email: String(cuenta.email),

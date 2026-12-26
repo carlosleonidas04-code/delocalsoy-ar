@@ -41,6 +41,7 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'comercio.titular_datos': 'Se revisaron los datos de quien es titular de un comercio.',
   'comercio.cuenta_cobro': 'Cambió la cuenta para cobrar de un comercio, o se comprobó.',
   'producto.frenado': 'Una oferta quedó esperando que la mire una persona, o se decidió sin cambiarla.',
+  'system.cuenta': 'Una persona cambió su contraseña o borró su cuenta.',
   'comercio.pase': 'Un titular creó o anuló un código para pasar su comercio.',
   'capa.registrada': 'Se agregó un tema al mapa.',
   'corredor.creado': 'Se agregó un recorrido al mapa.',
