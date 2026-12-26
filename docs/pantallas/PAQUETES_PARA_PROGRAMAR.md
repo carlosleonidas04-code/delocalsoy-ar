@@ -221,11 +221,11 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 3.1 · Lectura de cada lugar
 
-**Estado:** Programado (PR #1179, espera la firma), junto con el 1.7. Servidor, sin pantallas. D-O3-1 a 3 están ratificadas (25-dic-2026). El 1.5 y el 1.6 ya están hechos.
+**Estado:** Programado (PR #1179, FUSIONADO el 26-dic-2026), junto con el 1.7. Servidor, sin pantallas. D-O3-1 a 3 están ratificadas (25-dic-2026). El 1.5 y el 1.6 ya están hechos.
 
 ### 3.2 · Mi lugar y Expediente
 
-**Estado:** Programado (PR #1179, espera la firma). «Qué se hace» y «Qué circula» no se muestran hasta sus paquetes (4.2 y 5.3).
+**Estado:** Programado (PR #1179, FUSIONADO el 26-dic-2026). «Qué se hace» y «Qué circula» no se muestran hasta sus paquetes (4.2 y 5.3).
 
 - «Mi lugar» · Ola 3 F-1 · `ola3-milugar`
 - «Mi lugar · sin lugar elegido» · Ola 3 F-1 · `ola3-sinlugar`
@@ -244,19 +244,19 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.3 · Qué pasa en cada lugar
 
-**Estado:** Programado (PR #1179, espera la firma).
+**Estado:** Programado (PR #1179, FUSIONADO el 26-dic-2026).
 
 - «Qué pasa» · Expediente del lugar · `ola3-quepasa`
 
 ### 3.5 · Detalle del reporte
 
-**Estado:** Programado (PR #1179, espera la firma). «¿Pasaste por ahí?» va en el mismo dibujo y llega con el 3.4a.
+**Estado:** Programado (PR #1179, FUSIONADO el 26-dic-2026). «¿Pasaste por ahí?» va en el mismo dibujo y llega con el 3.4a.
 
 - «Detalle del reporte · ¿Pasaste por ahí?» · Ola 3 F-4 y F-5 · `ola3-detalle`
 
 ### 3.4a · «¿Pasaste por ahí?», sin fotos
 
-**Estado:** Sigue, después del 3.5. D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
+**Estado:** Programado (PR #1182, espera la firma). D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
 
 - «Gestión · Cierre con confirmaciones» · Ola 3 F-6 · `ola3-cierre`
 - **También toca:** «Detalle del reporte · ¿Pasaste por ahí?» (`ola3-detalle`, del 3.5), «Mi cuenta» (`ola2-micuenta`, del 2.9).

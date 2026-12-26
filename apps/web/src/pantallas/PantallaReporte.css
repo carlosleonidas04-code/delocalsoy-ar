@@ -3,3 +3,19 @@
 .reporte-historial { margin: 0; padding: 0; list-style: none; }
 .reporte-historial li { padding: 0.5rem 0; border-bottom: 1px solid var(--color-border-default); }
 .mapa-reporte__punto { fill: #0d3b66; fill-opacity: 1; stroke: #ffffff; stroke-width: 3; }
+.pantalla-datos .reporte-contar fieldset { margin: 12px 0 0; padding: 0; border: 0; }
+.reporte-contar legend { padding: 0; font-weight: 600; }
+.pantalla-datos .reporte-opcion { display: flex; align-items: center; gap: 10px; min-height: var(--touch-target-min); margin: 0; font-weight: 400; }
+.reporte-opcion input { flex: none; width: 20px; height: 20px; margin: 0; }
+.reporte-contar textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-bg-inset);
+  color: var(--color-text-primary);
+  font: 400 1rem/1.4 var(--font-sans);
+  resize: vertical;
+}
+.reporte-contar .datos-boton { margin-top: 12px; }

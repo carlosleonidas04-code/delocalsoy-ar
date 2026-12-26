@@ -3,11 +3,13 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
 import { xaddEventReference } from '@delocalsoy/redis';
-import { ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, ReporteDuplicadoSugeridoSchema, ReporteEstadoCambioSchema, ReportePracticaAltaSchema, REPORTE_TRANSICIONES, AMC_CATEGORIAS_POR_DOMINIO } from '@delocalsoy/contracts';
+import { ConfirmacionAltaSchema, ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, ReporteDuplicadoSugeridoSchema, ReporteEstadoCambioSchema, ReportePracticaAltaSchema, REPORTE_TRANSICIONES, AMC_CATEGORIAS_POR_DOMINIO } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { confirmarReporte, loDestraboSola, observadoDesde, traeCoordenadas, traeUbicacion } from '../lib/confirmaciones.js';
 import { leerReporte } from '../lib/territorio.js';
+import { registrar } from '../nucleo/index.js';
 
 /**
  * Dominio reportes — CORE-005 R2 (#206): escritura ciudadana de reportes.
@@ -653,6 +655,14 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
   }
 });
 
+/** Corta el cierre: alguien dijo que sigue igual y nadie dijo después que cambió. */
+class LoDestrabo extends Error {}
+class Observado extends Error {
+  constructor(readonly desde: Date) {
+    super('observado');
+  }
+}
+
 // PATCH /api/reportes/:id/estado — moderación transparente (R3, #206 —
 // ADR-038): moderador|admin transita el ciclo con justificación pública
 // OBLIGATORIA por transición (el contrato R1 la exige >=10 chars → 400 sin
@@ -716,35 +726,55 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     }
 
     const nodo = await prisma.nodos.findUnique({ where: { id: reporte.nodo_id } });
-    const actualizado = await prisma.reportes.update({
-      where: { id: reporteId, estado: reporte.estado },
-      data: { estado: parsed.estado },
-    });
-
     const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
-    try {
-      // Sello del sistema: el ciclo completo queda acreditado en la fuente
-      // de verdad — de aquí derivará el historial público (R4, ADR-038).
-      await sellarEvento('reporte.estado_cambiado', {
-        reporte_id: reporteId,
-        nodo_key: nodo?.key ?? null,
-        categoria: reporte.categoria,
-        estado_anterior: reporte.estado,
-        estado_nuevo: parsed.estado,
-        justificacion: parsed.justificacion,
-        moderador_hash: moderadorHash,
-      });
-    } catch (err) {
-      // Rollback (R4/R15): sin evento no hay transición acreditada.
-      await prisma.reportes.update({ where: { id: reporteId }, data: { estado: reporte.estado } }).catch(() => undefined);
-      console.error('[reportes] sellar cambio de estado:', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ success: false, error: 'fallo al sellar el cambio de estado' });
-      return;
-    }
+    const hecho = await registrar({
+      escribir: async (tx) => {
+        // Lo que dijo un vecino no se saltea: hace falta que otra persona diga
+        // que cambió (WP-3.4a). El reporte queda tomado antes de mirar: una
+        // respuesta que llega a la vez entra antes o después, nunca en el medio.
+        await tx.$queryRaw`SELECT 1 FROM reportes WHERE id = ${reporteId} FOR UPDATE`;
+        const observado = parsed.estado === 'resolved' ? await observadoDesde(reporteId, tx) : null;
+        if (observado !== null) throw new Observado(observado);
+        if (parsed.estado === 'resolved' && (await loDestraboSola(reporteId, moderadorHash, tx))) throw new LoDestrabo();
+        return tx.reportes.update({ where: { id: reporteId, estado: reporte.estado }, data: { estado: parsed.estado } });
+      },
+      // El ciclo completo queda en la fuente de verdad: de aquí sale el
+      // historial público (R4, ADR-038). Sin sello no hay cambio.
+      sello: () => ({
+        tipo: 'reporte.estado_cambiado',
+        payload: {
+          reporte_id: reporteId,
+          nodo_key: nodo?.key ?? null,
+          categoria: reporte.categoria,
+          estado_anterior: reporte.estado,
+          estado_nuevo: parsed.estado,
+          justificacion: parsed.justificacion,
+          moderador_hash: moderadorHash,
+        },
+      }),
+    });
+    if (hecho.estado === 'duplicado') throw new Error('sello duplicado');
 
-    res.json({ success: true, data: actualizado });
+    res.json({ success: true, data: hecho.fila });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    if (err instanceof Observado) {
+      res.status(409).json({
+        success: false,
+        codigo: 'observado',
+        desde: err.desde.toISOString(),
+        error: 'No se puede marcar como resuelto: alguien que pasó dijo que sigue igual.',
+      });
+      return;
+    }
+    if (err instanceof LoDestrabo) {
+      res.status(409).json({
+        success: false,
+        codigo: 'lo_destrabaste',
+        error: 'No lo podés marcar como resuelto: lo destrabó tu respuesta. Lo cierra otra persona del equipo.',
+      });
+      return;
+    }
     if (perdioLaCarrera(res, err)) return;
     console.error('[reportes] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
@@ -878,6 +908,52 @@ router.post('/:id/corroboracion', requireJwt, async (req: Request, res: Response
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[reportes] corroboración:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al corroborar el reporte' });
+  }
+});
+
+const NO_SE_GUARDA = {
+  no_existe: [404, 'reporte no encontrado'],
+  ya_respondiste: [409, 'Ya contaste cómo está.'],
+  no_admite: [409, 'Este reporte todavía no admite respuestas.'],
+  requiere_foto: [400, 'Para decir que se arregló hace falta una foto, y todavía no se pueden subir.'],
+} as const;
+
+// POST /:id/confirmaciones — «¿Pasaste por ahí?» (WP-3.4a), con cuenta de
+// vecino; quien lo reportó también puede. La de visitante solo lee (ADR-031).
+router.post('/:id/confirmaciones', requireJwt, async (req: Request, res: Response) => {
+  if (traeUbicacion(req.body)) {
+    res.status(400).json({ success: false, codigo: 'coordenadas_no', error: 'La ubicación no se manda: solo si estabas cerca, sí o no.' });
+    return;
+  }
+  const alta = ConfirmacionAltaSchema.safeParse(req.body);
+  if (!alta.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: alta.error.issues });
+    return;
+  }
+  if (alta.data.nota && traeCoordenadas(alta.data.nota)) {
+    res.status(400).json({ success: false, codigo: 'ubicacion_en_la_nota', error: 'La nota trae una ubicación. Sacala: el lugar ya está en el reporte.' });
+    return;
+  }
+  const pii = alta.data.nota ? detectaPII(alta.data.nota) : null;
+  if (pii) {
+    res.status(400).json({
+      success: false,
+      codigo: 'datos_personales',
+      error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
+    });
+    return;
+  }
+  try {
+    const que = await confirmarReporte(req.params.id, seudonimo((res.locals.usuario as { id: string }).id), alta.data);
+    if (que === 'creada') {
+      res.status(201).json({ success: true, data: { respuesta: alta.data.respuesta } });
+      return;
+    }
+    const [estado, error] = NO_SE_GUARDA[que];
+    res.status(estado).json({ success: false, codigo: que, error });
+  } catch (err) {
+    console.error('[reportes] confirmación:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al guardar la respuesta' });
   }
 });
 

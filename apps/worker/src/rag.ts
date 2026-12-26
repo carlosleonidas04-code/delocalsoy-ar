@@ -95,7 +95,12 @@ async function ack(id: string): Promise<void> {
   await redisCommand(['XACK', RAG_STREAM, RAG_GROUP, id]);
 }
 
-async function processRagEntry(entry: StreamEntry, result: RagConsumeResult): Promise<void> {
+/**
+ * `alDia`: los nodos que esta misma tanda ya recalculó. El índice sale del
+ * dominio, no del evento, y la tanda se leyó entera antes de empezar: una
+ * recomputación ya contempla a todos los eventos del nodo que vinieron con ella.
+ */
+async function processRagEntry(entry: StreamEntry, result: RagConsumeResult, alDia: Set<string>): Promise<void> {
   const [id, fields] = entry;
   const map = fieldsToMap(fields);
   const eventId = map.event_id;
@@ -138,7 +143,8 @@ async function processRagEntry(entry: StreamEntry, result: RagConsumeResult): Pr
   }
 
   try {
-    await recomputeRagIndexForNode(nodoKey);
+    if (!alDia.has(nodoKey)) await recomputeRagIndexForNode(nodoKey);
+    alDia.add(nodoKey);
   } catch (err) {
     // Error real: SIN ack. Queda pending y XAUTOCLAIM la recupera.
     result.errors += 1;
@@ -157,15 +163,17 @@ export async function consumeRagOnce(consumer: string = RAG_CONSUMER_DEFAULT): P
   const claimed = await redisCommand([
     'XAUTOCLAIM', RAG_STREAM, RAG_GROUP, consumer, String(MIN_IDLE_MS), '0-0',
   ]);
+  const reclamadosAlDia = new Set<string>();
   for (const entry of claimedEntries(claimed)) {
-    await processRagEntry(entry, result);
+    await processRagEntry(entry, result, reclamadosAlDia);
   }
 
   const reply = await redisCommand([
     'XREADGROUP', 'GROUP', RAG_GROUP, consumer, 'COUNT', String(BATCH_COUNT), 'STREAMS', RAG_STREAM, '>',
   ]);
+  const nuevosAlDia = new Set<string>();
   for (const entry of readEntries(reply)) {
-    await processRagEntry(entry, result);
+    await processRagEntry(entry, result, nuevosAlDia);
   }
 
   return result;

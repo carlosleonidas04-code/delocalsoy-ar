@@ -60,13 +60,13 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'evidencias.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'fichasValoracion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
   { archivo: 'fuentes.ts', rutas: 6, jwtRefs: 3, roles: ['admin'] },
-  { archivo: 'gestion.ts', rutas: 2, jwtRefs: 3, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
+  { archivo: 'gestion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
   { archivo: 'gestionTitulares.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.7: comprobar titulares; ver los datos queda anotado en accesos_a_datos
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'hogares.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S1 #482: alta con sesión, agregado k-anónimo público (ADR-042/069)
   { archivo: 'indiceAcogida.ts', rutas: 3, jwtRefs: 2, roles: [] }, // M9-S1 #508: Índice de Acogida v1 (ADR-053/066) — POST /versiones con sesión (cómputo que AGREGA una versión: historia NUNCA sobrescrita; recompute idempotente mismo día+contenido → 409), GET / y GET /nodos/:nodo públicos (núcleo de 5 con fórmula publicada en contracts 20% c/u + panel P1..P3 SIN pesos — llegan en asamblea; k≥5 por subindicador ADR-069: base < 5 → null + insuficiente_datos, JAMÁS 0; sin hashes)
-  { archivo: 'me.ts', rutas: 5, jwtRefs: 8, roles: ['admin', 'ciudadano', 'moderador'] },
+  { archivo: 'me.ts', rutas: 6, jwtRefs: 9, roles: ['admin', 'ciudadano', 'moderador'] },
     { archivo: 'mercado.ts', rutas: 14, jwtRefs: 10, roles: ['admin', 'moderador'] }, // M2-S1 #503: ciclos_pedido (ADR-062/D22) — alta y estado con sesión (actor organizacional JAMÁS persona ADR-041; matriz cerrada; SOLO quien declaró decide; cancelado exige motivo D23), catálogo público honesto sin hashes (recursos, no personas: 0 honesto DL-5; sin pagos ADR-064) + M2-S2 #504: pedidos del ciclo monetaria|mixta (solo ciclos abiertos 409; precio declarado JAMÁS comparado R5/ADR-036; mixta liquida horas M3 C14 sin conversión ADR-054; entregado exige evidencia de liquidación externa ADR-064; catálogo público sin hashes y sin orden por precio) + M2-S3 #505: demanda_ancla institucional (institución ancla con sesión ADR-041; respuestas de emprendimientos federados; adjudicación humana bilateral SOLO quien publicó; deuda sin_ofertas/sin_respuesta COMPUTADA visible R15/DL-5) + M2-S4 #506: GET /consumo lectura pura (agregado bien común k≥5 ADR-069, sin filas por persona ni emprendimiento, insuficiente_datos honesto) + M2-S5 #507: sello_ess por principios (organización declara con sesión ADR-041; verificación humana JAMÁS auto 409; revalidación anual; retiro con resolución citada; validador anti-ranking A NIVEL CONTRATO ADR-065)
   { archivo: 'mediadores.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'modeloFederado.ts', rutas: 1, jwtRefs: 0, roles: [] },
@@ -82,7 +82,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'reciprocidad.ts', rutas: 14, jwtRefs: 10, roles: [] }, // M3-S1 #493 + M3-S2 #498 + M3-S3 #497 + M3-S4 #495: banco de tiempo fase 1 (ADR-054/055) — emisión con sesión SOLO contra actividad verificada (evidencia obligatoria a nivel contrato), ledger propio del titular y verificación pública de la cadena hash (ECO-9); M3-S2 agrega tiempo_gastos (ADR-056): propuesta con sesión, aceptar/rechazar SOLO la contraparte (doble aceptación bilateral), mias del titular y verificación pública de la cadena de gastos; M3-S3 agrega saldos derivados del ledger (nunca escritura directa): mi-saldo con sesión (solo el titular) y resumen público por nodo con compuerta k≥5 (ADR-069) — jamás saldos por persona; M3-S4 agrega tiempo_sumideros (ADR-054/C13): alta y cambio de estado con sesión, catálogo y cobertura públicos (regla honesta: subnodo sin ≥2 sumideros activos no se activa — anti-rezago IJCCR)
   { archivo: 'referenciasExternas.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S3 #484: enlazar, jamás copiar (DL-7/ADR-043) — lectura pública, alta con sesión
   { archivo: 'referentes.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] }, // M0-S2 #483: padrón curado por admin; ratificación = acto de la DH (ADR-031/044)
-  { archivo: 'reportes.ts', rutas: 6, jwtRefs: 6, roles: ['admin', 'moderador'] },
+  { archivo: 'reportes.ts', rutas: 7, jwtRefs: 7, roles: ['admin', 'moderador'] },
   { archivo: 'scoringSocial.ts', rutas: 1, jwtRefs: 0, roles: [] }, // M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'segundoPaso.ts', rutas: 4, jwtRefs: 5, roles: [] }, // segundo paso para entrar (TOTP): cada cuenta el suyo; preparar y desactivar piden la contraseña otra vez

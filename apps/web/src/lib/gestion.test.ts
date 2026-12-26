@@ -114,6 +114,7 @@ describe('guardar', () => {
     const casos: [number, string, string][] = [
       [403, 'rol insuficiente', 'Tu cuenta no tiene permiso para decidir sobre esto.'],
       [409, 'el estado cambió mientras se decidía (cambio concurrente)', 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.'],
+      [409, 'No lo podés marcar como resuelto: lo destrabó tu respuesta. Lo cierra otra persona del equipo.', 'Lo destrabó tu respuesta: lo tiene que cerrar otra persona del equipo.'],
       [409, "el reporte ya está en estado 'evaluating'", 'Ya estaba en ese estado.'],
       [400, 'payload rechazado: contiene datos personales identificables (email)', 'El motivo parece incluir datos personales. Sacalos y probá de nuevo.'],
     ];

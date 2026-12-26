@@ -5,6 +5,7 @@
 import { SesionProvider } from '../components/artefactos/SesionProvider';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { EstadoComoSeVe } from '../hooks/useComoSeVe';
+import type { DestinoIA } from '../lib/navegacionIA';
 import type { MiLugar } from '../hooks/useLugarElegido';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
@@ -52,6 +53,9 @@ export interface PropsDestinoActivo {
   miLugar?: MiLugar;
   comoSeVe: EstadoComoSeVe;
 }
+
+/** Las pantallas que miran quién entró. */
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuentaCobro', 'cuenta', 'reporte'];
 
 export function DestinoActivo({
   ruta,
@@ -107,7 +111,7 @@ export function DestinoActivo({
   );
   // Un solo proveedor por encima de los destinos que usan la cuenta: la
   // sesión no se vuelve a pedir al pasar de uno a otro (hallazgo del 18-dic).
-  return ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuentaCobro', 'cuenta'].includes(destino) ? (
+  return CON_CUENTA.includes(destino) ? (
     <SesionProvider>{pantalla}</SesionProvider>
   ) : (
     pantalla

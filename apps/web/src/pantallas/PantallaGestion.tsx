@@ -10,12 +10,14 @@ import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import '../components/datos/datos.css';
 import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
+import { ConfirmacionesDeVecinos } from '../components/gestion/ConfirmacionesDeVecinos';
 import { FormularioDecision } from '../components/gestion/FormularioDecision';
 import { FaltaSegundoPaso } from '../components/gestion/FaltaSegundoPaso';
 import '../components/gestion/gestion.css';
 import { IngresarCuenta } from '../components/IngresarCuenta';
 import { useLectura } from '../hooks/useLectura';
 import { useQuienEntra } from '../hooks/useQuienEntra';
+import { conObservado, leerConfirmaciones } from '../lib/confirmaciones';
 import {
   DE_COMERCIO_NUEVO,
   FILTROS,
@@ -33,6 +35,7 @@ import {
   type Pendiente,
 } from '../lib/gestion';
 
+const AYUDA_PARA_CERRAR = 'Contá qué evidencia tenés: respuesta del organismo, inspección u otra.';
 const leer = (camino: string) => leerGestion(camino);
 const AVISO = 'Este motivo lo puede leer cualquiera. No escribas nombres, teléfonos ni direcciones.';
 const YA_NO_ESTA_PENDIENTE = 'Ese comercio ya tiene una decisión. Si está publicado, buscalo en «Comercios».';
@@ -76,6 +79,10 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
     titulo.current?.focus({ preventScroll: true });
   }, []);
   const donde = p.comercio ?? lugarDelPendiente(p);
+  // Solo desde que se puede contar cómo está.
+  const conVecinos = p.tipo === 'reporte' && p.estado !== 'received' && !p.demostracion;
+  const vecinos = useLectura(leerConfirmaciones, conVecinos ? p.id : null);
+  const observado = vecinos.datos?.observado_desde ?? null;
   return (
     <section className="datos-seccion" aria-labelledby="gestion-decidir">
       <button type="button" className="datos-boton" onClick={alVolver}>
@@ -110,10 +117,11 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
           </strong>
         </p>
       )}
+      {conVecinos && !guardado && <ConfirmacionesDeVecinos lectura={vecinos} />}
       <FormularioDecision
         que={TIPOS[p.tipo].conArticulo}
-        opciones={opcionesDe(p)}
-        aviso={AVISO}
+        opciones={conObservado(opcionesDe(p), observado)}
+        aviso={p.tipo === 'reporte' && p.estado === 'in_progress' && observado === null ? `${AYUDA_PARA_CERRAR} ${AVISO}` : AVISO}
         guardar={(elegida, motivo) => guardarDecision(elegida, p.id, motivo, p)}
         alGuardar={() => {
           setGuardado(true);
