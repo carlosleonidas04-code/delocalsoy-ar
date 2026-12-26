@@ -45,9 +45,9 @@ async function conCodigo(res: Response, codigo: string): Promise<boolean> {
     return false;
   }
   const comprobado = await comprobarCodigo(paso, codigo);
-  if (comprobado === 'bien') return true;
-  if (comprobado === 'mal') res.status(403).json({ success: false, codigo: 'codigo', error: 'ese código no es: probá con el que ves ahora' });
-  else responder429(res, comprobado.esperar);
+  if ('esperar' in comprobado) responder429(res, comprobado.esperar);
+  else if (!comprobado.bien) res.status(403).json({ success: false, codigo: 'codigo', error: 'ese código no es: probá con el que ves ahora' });
+  else return true;
   return false;
 }
 

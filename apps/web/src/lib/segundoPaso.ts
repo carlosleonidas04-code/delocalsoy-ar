@@ -1,14 +1,17 @@
 /**
- * Segundo paso para entrar: cliente y textos de la sección de «Mi cuenta».
+ * Segundo paso para entrar: cliente y textos de su pantalla (`#/mi/segundo-paso`).
  * Sin React ni red propia (transporte inyectado, como lib/miCuenta.ts).
  */
 import type { TransporteMiCuenta } from './miCuenta';
 
 export interface EstadoSegundoPaso {
   activo: boolean;
+  desde: string | null;
   repuestos: number;
   /** La cuenta modera o administra: sin esto entra como ciudadano. */
   obligatorio: boolean;
+  /** Falso si modera, administra o vende. */
+  se_puede_quitar: boolean;
 }
 
 export interface ClavePreparada {
@@ -30,7 +33,8 @@ const MENSAJES: Record<number, string> = {
 };
 const PERMISO_MALO =
   'Falta el código que te dieron con el rol, o ya venció. Dura tres días: pedí otro a quien te lo dio.';
-const CODIGO_MALO = 'Ese código no sirve. Esperá a que cambie en tu aplicación y escribí el nuevo.';
+const CODIGO_MALO = 'Ese código no es. Revisá que la hora del teléfono sea automática.';
+const NO_SE_QUITA = 'Si vendés, moderás o administrás, no se puede sacar.';
 const SIN_CONEXION = 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un momento.';
 
 /** Solo lleva un mensaje listo para mostrar. */
@@ -40,6 +44,7 @@ export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; tok
   const pedir = async <T>(ruta: string, cuerpo?: Record<string, string>): Promise<T> => {
     let status = 0;
     let data: unknown;
+    let codigo: unknown;
     try {
       const res = await o.transporte('/api/auth/segundo-paso' + ruta, {
         method: cuerpo ? 'POST' : 'GET',
@@ -47,11 +52,12 @@ export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; tok
         ...(cuerpo ? { body: JSON.stringify(cuerpo) } : {}),
       });
       status = res.status;
-      data = ((await res.json()) as { data?: unknown }).data;
+      ({ data, codigo } = (await res.json()) as { data?: unknown; codigo?: unknown });
     } catch {
       throw new ErrorSegundoPaso(SIN_CONEXION);
     }
     if (status >= 200 && status < 300 && data) return data as T;
+    if (codigo === 'no_se_quita') throw new ErrorSegundoPaso(NO_SE_QUITA);
     if (status === 403 && ruta === '/activar') throw new ErrorSegundoPaso(PERMISO_MALO);
     throw new ErrorSegundoPaso(status === 400 ? CODIGO_MALO : (MENSAJES[status] ?? SIN_CONEXION));
   };
@@ -60,6 +66,11 @@ export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; tok
     preparar: (password: string) => pedir<ClavePreparada>('', { password }),
     activar: (codigo: string, permiso: string) =>
       pedir<Activacion>('/activar', { codigo, ...(permiso ? { permiso } : {}) }),
+    repuestosNuevos: async (password: string, codigo: string) =>
+      (await pedir<{ repuestos: string[] }>('/repuestos', { password, codigo })).repuestos,
+    /** La clave para el teléfono nuevo; la de antes vale hasta activarla. */
+    prepararTelefono: (password: string, codigo: string) => pedir<ClavePreparada>('/telefono', { password, codigo }),
+    activarTelefono: (codigo: string) => pedir<Activacion>('/telefono/activar', { codigo }),
     quitar: (password: string, codigo: string) => pedir<{ activo: false }>('/desactivar', { password, codigo }),
   };
 }
@@ -67,13 +78,7 @@ export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; tok
 /** De a cuatro, para poder copiarla a mano. */
 export const claveLegible = (clave: string): string => (clave.match(/.{1,4}/g) ?? []).join(' ');
 
-export function textoEstado(e: EstadoSegundoPaso): string {
-  if (e.activo) {
-    if (e.repuestos === 0) return 'Está activo. No te quedan códigos de repuesto: quitalo y activalo de nuevo para tener otros.';
-    const quedan = e.repuestos === 1 ? 'Te queda 1 código' : `Te quedan ${e.repuestos} códigos`;
-    return `Está activo: para entrar te pedimos también el código de tu aplicación. ${quedan} de repuesto.`;
-  }
-  return e.obligatorio
-    ? 'Tu cuenta modera o administra. Hasta que lo actives, entrás como cualquier vecino y no podés usar esas herramientas.'
-    : 'Además de tu contraseña, te pedimos un código que cambia en tu teléfono. Así, quien descubra tu contraseña no puede entrar.';
+export function repuestosEnPalabras(quedan: number): string {
+  if (quedan === 0) return 'No te queda ninguno. Hacé otros antes de necesitarlos.';
+  return quedan === 1 ? 'Te queda 1.' : `Te quedan ${quedan}.`;
 }

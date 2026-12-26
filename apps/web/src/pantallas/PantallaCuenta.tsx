@@ -9,6 +9,7 @@ import { useSesion } from '../components/artefactos/SesionProvider';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
 import { DondeVivis } from '../components/cuenta/DondeVivis';
 import { MisReportes } from '../components/cuenta/MisReportes';
+import { SegundoPaso } from '../components/cuenta/SegundoPaso';
 import { ReportesQueSeguis } from '../components/cuenta/ReportesQueSeguis';
 import { TusDatos } from '../components/cuenta/TusDatos';
 import '../components/datos/datos.css';
@@ -72,7 +73,7 @@ function LaCuenta({
     <>
       <p>Entraste como {usuario.display_name ?? usuario.email}.</p>
       <p>{fraseDePerfil(usuario, zona === null ? null : nombreDeZona(zona))}</p>
-      {usuario.falta_segundo_paso === true && <FaltaSegundoPaso enLaCuenta />}
+      {usuario.falta_segundo_paso === true && <FaltaSegundoPaso />}
       {!esVisitante && (
         <>
           <MisReportes cuenta={usuario.id} alVencerse={alVencerse} />
@@ -102,7 +103,7 @@ function LaCuenta({
 }
 
 export interface PropsPantallaCuenta {
-  /** Lo que nombra la dirección: «#/mi/reportes». */
+  /** Lo que nombra la dirección: «#/mi/reportes» o «#/mi/segundo-paso», que ocupa la pantalla. */
   bloque: string | null;
 }
 
@@ -118,6 +119,11 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   }, [sinSesion]);
 
   const usuario = estado.tipo === 'sesion' ? estado.usuario : null;
+  // Con la cuenta abierta, quien va al segundo paso ya salió de la puerta.
+  const alSegundoPaso = bloque === 'segundo-paso' && usuario !== null;
+  useEffect(() => {
+    if (alSegundoPaso) setEnLaPuerta(false);
+  }, [alSegundoPaso]);
   // Lo que se dijo al cerrar la sesión deja de valer cuando se abre otra.
   const haySesion = usuario !== null;
   useEffect(() => {
@@ -136,6 +142,17 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
     setEnLaPuerta(false);
     revisar();
   };
+
+  if (alSegundoPaso && usuario.rol !== 'visitante' && revision === 'lista' && !enLaPuerta) {
+    return (
+      <SegundoPaso
+        alQuitar={() => {
+          window.location.hash = '#/mi';
+          salir('Listo. Quitaste el segundo paso y cerramos todas tus sesiones.');
+        }}
+      />
+    );
+  }
 
   return (
     <div className="card pantalla-datos">

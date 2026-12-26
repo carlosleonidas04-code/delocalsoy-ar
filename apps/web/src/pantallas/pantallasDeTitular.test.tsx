@@ -137,7 +137,7 @@ describe('Mi comercio, en qué está', () => {
   const texto = () => textoDe(renderToStaticMarkup(createElement(EstadoDeMisComercios, { alVencerse: () => {}, alCambiar: () => {} })));
   it('dice qué falta para vender y no promete lo que no está', () => {
     tengo([mio({ estado: 'comprobado', en_revision: false, falta_para_publicar: ['segundo_paso'], falta_para_recibir_pedidos: ['segundo_paso', 'lugar_sin_abrir'] })]);
-    expect(texto()).toContain('Para vender falta: El segundo paso para entrar. Activarlo en Mi cuenta Que abran las compras en tu lugar.');
+    expect(texto()).toContain('Para vender falta: El segundo paso para entrar. Activarlo Que abran las compras en tu lugar.');
   });
   it('el motivo se lee, y el reclamo abierto se puede dejar', () => {
     tengo([mio({ estado: 'a_corregir', en_revision: false, correccion_pedida: true, motivo: 'Falta el domicilio.' }), mio({ comercio_id: 'c2', estado: 'no_comprobado', motivo: 'Es de otro comercio.' })]);

@@ -101,7 +101,7 @@ describe('la cuenta desde el reporte', () => {
     );
 
   it('al crearla, dice el largo de la contraseña antes de enviar', () => {
-    expect(pantalla()).toContain('Crear tu cuenta de vecino');
+    expect(pantalla()).toContain('Crear tu cuenta');
     expect(pantalla()).toContain('Al menos 8 letras, números o signos.');
   });
 

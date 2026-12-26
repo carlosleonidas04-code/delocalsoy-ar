@@ -85,7 +85,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'reportes.ts', rutas: 7, jwtRefs: 7, roles: ['admin', 'moderador'] },
   { archivo: 'scoringSocial.ts', rutas: 1, jwtRefs: 0, roles: [] }, // M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
-  { archivo: 'segundoPaso.ts', rutas: 4, jwtRefs: 5, roles: [] }, // segundo paso para entrar (TOTP): cada cuenta el suyo; preparar y desactivar piden la contraseña otra vez
+  { archivo: 'segundoPaso.ts', rutas: 7, jwtRefs: 8, roles: [] }, // segundo paso para entrar (TOTP): cada cuenta el suyo; lo que cambia algo pide la contraseña otra vez, y con él activo también un código
   { archivo: 'sellos.ts', rutas: 5, jwtRefs: 0, roles: [] },
   { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'tallerTransito.ts', rutas: 5, jwtRefs: 4, roles: [] }, // M5-S3 #500: taller_transito (ADR-060) — alta/plan/estado con sesión (organización jamás persona ADR-041; matriz de transición cerrada; solo quien publicó decide), catálogo y cobertura públicos sin PII (plan_estado COMPUTADO: sin_plan_transito VISIBLE, R15; k≥5 no aplica: recursos, precedente sumideros)

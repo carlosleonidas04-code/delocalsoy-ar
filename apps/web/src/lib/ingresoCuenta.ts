@@ -11,7 +11,7 @@
  * - R5: todo error es visible y tiene salida (reintentar o cambiar de modo).
  * - OP-R1: lenguaje de vecino, sin siglas ni términos de ingeniería.
  */
-import type { CodigoErrorSesion } from './sesion';
+import { SesionError, type CodigoErrorSesion } from './sesion';
 
 export type ModoIngreso = 'entrar' | 'crear' | 'visitante';
 
@@ -35,11 +35,12 @@ export const TEXTO_CONSENTIMIENTO_VISITANTE =
   'Acepto que la plataforma guarde y use mi correo para gestionar mi cuenta de visitante (ley de datos personales 25.326).';
 export const TEXTO_NOTA_VISITANTE =
   'La cuenta de visitante es liviana: un alias público y el lugar donde te movés, sin más datos personales. Con ella podés escribir a los comercios y dejar consultas.';
-export const ETIQUETA_ALIAS = 'Tu alias público (lo que se ve; jamás tu correo)';
+export const ETIQUETA_ALIAS = 'Tu alias público';
+export const TEXTO_NOTA_ALIAS = 'Es lo que se ve. Nunca se muestra tu correo.';
 export const ETIQUETA_NODO_TRANSITO = '¿En qué departamento te movés?';
-export const ETIQUETA_SUBNODO_TRANSITO =
-  '¿En qué lugar te movés? Lo declarás vos: la plataforma jamás te geolocaliza (ley de datos personales 25.326).';
-export const AVISO_SUBNODOS = 'Primero elegí el departamento para ver sus lugares.';
+export const ETIQUETA_SUBNODO_TRANSITO = '¿En qué lugar te movés?';
+export const TEXTO_NOTA_TRANSITO = 'Lo declarás vos. La plataforma nunca te ubica.';
+export const AVISO_SUBNODOS = 'Primero elegí el departamento';
 export const TEXTO_LISTO = 'Listo: ya ingresaste con tu cuenta.';
 
 /** Largo mínimo de la contraseña en el contrato (UsuarioRegistroSchema). */
@@ -65,7 +66,7 @@ export function validarIngreso(d: DatosIngreso): string | null {
   if (d.modo === 'visitante') {
     const alias = (d.alias ?? '').trim();
     if (alias.length < 3) {
-      return 'Escribí un alias público de al menos 3 letras: es lo que se ve, jamás tu correo.';
+      return 'Escribí un alias público de al menos 3 letras.';
     }
     if (correo === '' || d.clave === '') {
       return 'Escribí tu correo y elegí una contraseña para continuar.';
@@ -95,6 +96,35 @@ export function validarIngreso(d: DatosIngreso): string | null {
     return 'Falta aceptar el uso de tu correo: marcá la casilla para continuar.';
   }
   return null;
+}
+
+/** null = se puede mandar. El de la aplicación son 6 números; el de repuesto, 10 letras y números. */
+export function validarCodigo(codigo: string, deRepuesto: boolean): string | null {
+  const limpio = codigo.replace(/[\s-]/g, '');
+  if (deRepuesto) return /^[A-Za-z0-9]{10}$/.test(limpio) ? null : 'Tiene 10 letras y números. Copialo como lo guardaste.';
+  return /^\d{6}$/.test(limpio) ? null : 'Son 6 números.';
+}
+
+/** Lo que se muestra de una falla. `agotado`: ese era el último intento. */
+export interface ErrorDeIngreso {
+  texto: string;
+  agotado?: boolean;
+}
+
+/** La falla en palabras; null si solo falta el código: la pantalla que se abre ya lo pide. */
+export function errorDeIngreso(e: unknown, modo: ModoIngreso, conCodigo: boolean): ErrorDeIngreso | null {
+  if (!(e instanceof SesionError)) return { texto: mensajeErrorIngreso('desconocido', modo) };
+  if (e.codigo === 'falta_codigo') return null;
+  if (e.codigo === 'demasiados_intentos' && conCodigo) {
+    return { texto: 'Probaste demasiadas veces. Esperá 5 minutos y volvé a intentar.', agotado: true };
+  }
+  if (e.codigo === 'codigo_malo') {
+    const quedan = e.quedan;
+    if (quedan === 0) return { texto: 'Ese código no es, y era el último intento. Esperá 5 minutos y volvé a intentar.', agotado: true };
+    const resto = quedan === undefined ? '' : quedan === 1 ? ' Te queda 1 intento.' : ` Te quedan ${quedan} intentos.`;
+    return { texto: 'Ese código no es. Fijate que no haya cambiado.' + resto };
+  }
+  return { texto: mensajeErrorIngreso(e.codigo, modo) };
 }
 
 /** La contraseña está bien y hay que mostrar el campo del código. */

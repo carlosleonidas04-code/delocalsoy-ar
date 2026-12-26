@@ -21,7 +21,7 @@
  *
  * Este archivo NO toca App.tsx (lo montan ReportarDestino y Mi cuenta), lib/sesion.ts ni lib/miCuenta.ts: solo los compone.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSesion } from './SesionProvider';
 import {
   crearSesion,
@@ -38,8 +38,17 @@ import {
   type NodoCuenta,
   type SubnodoPublico,
 } from '../../lib/miCuenta';
-import { mensajeErrorIngreso, pideCodigo, TEXTO_NOTA_CLAVE, validarIngreso } from '../../lib/ingresoCuenta';
-import { CodigoParaEntrar } from '../CodigoParaEntrar';
+import {
+  errorDeIngreso,
+  pideCodigo,
+  TEXTO_NOTA_CLAVE,
+  TEXTO_NOTA_CORREO,
+  validarIngreso,
+  type ErrorDeIngreso,
+} from '../../lib/ingresoCuenta';
+import { CampoClave } from '../ingreso/CampoClave';
+import { EntrarConCodigo, EntroConRepuesto } from '../ingreso/EntrarConCodigo';
+import { QueGuardamos } from '../ingreso/QueGuardamos';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -115,10 +124,12 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   const [subnodoKey, setSubnodoKey] = useState('');
   const [cargando, setCargando] = useState(false);
   const [cargandoSubnodos, setCargandoSubnodos] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorDeIngreso | null>(null);
+  const [entroConRepuesto, setEntroConRepuesto] = useState<{ quedan: number; seguir: () => void } | null>(null);
   const [segundoPaso, setSegundoPaso] = useState<SegundoPasoIngreso | null>(null);
   const [errorSubnodos, setErrorSubnodos] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
 
   const cargarSubnodos = useCallback(
     async (nodo: NodoCuenta) => {
@@ -130,7 +141,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         setSubnodoKey('');
       } catch (err) {
         setSubnodos(null);
-        setErrorSubnodos(mensajeDe(err, 'no se pudieron cargar las zonas del nodo'));
+        setErrorSubnodos(mensajeDe(err, 'No pudimos cargar las zonas del departamento.'));
       } finally {
         setCargandoSubnodos(false);
       }
@@ -139,13 +150,16 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   );
 
   useEffect(() => {
+    if (etapa === 'residencia') titulo.current?.focus();
+  }, [etapa]);
+  useEffect(() => {
     if (etapa === 'residencia') void cargarSubnodos(nodoKey);
   }, [etapa, nodoKey, cargarSubnodos]);
 
   const crearCuenta = useCallback(async () => {
     setAviso(null);
     const invalido = validarIngreso({ modo: 'crear', correo, clave, consentimiento });
-    setError(invalido);
+    setError(invalido === null ? null : { texto: invalido });
     if (invalido !== null) return;
     setCargando(true);
     try {
@@ -158,7 +172,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       } catch (e) {
         if (e instanceof SesionError && e.codigo === 'email_existente') {
           setModo('entrar');
-          setAviso('ya existe una cuenta con ese correo: si es tuya, entrá con tu contraseña');
+          setAviso('Ya existe una cuenta con ese correo. Si es tuya, entrá con tu contraseña.');
           return;
         }
         throw e;
@@ -167,9 +181,9 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       // La cuenta ya está creada: si falla el repaso de la sesión, no se dice lo contrario.
       await refrescar().catch(() => undefined);
       setEtapa('residencia');
-      setAviso('cuenta creada y sesión iniciada: para terminar, decinos dónde vivís');
+      setAviso('Listo: tu cuenta está creada.');
     } catch (e) {
-      setError(mensajeErrorIngreso(e instanceof SesionError ? e.codigo : 'desconocido', 'crear'));
+      setError(errorDeIngreso(e, 'crear', false));
     } finally {
       setCargando(false);
     }
@@ -178,22 +192,30 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   const entrar = useCallback(async () => {
     setAviso(null);
     const invalido = validarIngreso({ modo: 'entrar', correo, clave, consentimiento: false });
-    setError(invalido);
+    setError(invalido === null ? null : { texto: invalido });
     if (invalido !== null) return;
     setCargando(true);
     try {
-      abrir(await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined));
+      const entro = await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
+      abrir(entro);
       // Ya entró: una falla desde acá no es del ingreso, y sin saber si dijo dónde vive no se le pregunta.
       const quien = await sesion.quienSoy().catch(() => null);
       await refrescar().catch(() => undefined);
-      if (quien === null || (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario))) {
-        onCuentaLista();
-        return;
-      }
-      setEtapa('residencia');
-      setAviso('sesión iniciada: si querés, decinos dónde vivís para terminar');
+      const yaEsta = quien === null || (quien.tipo === 'sesion' && !faltaDecirDondeVive(quien.usuario));
+      const seguir = () => {
+        setSegundoPaso(null);
+        setEntroConRepuesto(null);
+        if (yaEsta) {
+          onCuentaLista();
+          return;
+        }
+        setEtapa('residencia');
+        setAviso('Listo: ya ingresaste con tu cuenta.');
+      };
+      if (entro.repuestos_quedan !== undefined) setEntroConRepuesto({ quedan: entro.repuestos_quedan, seguir });
+      else seguir();
     } catch (e) {
-      setError(mensajeErrorIngreso(e instanceof SesionError ? e.codigo : 'desconocido', 'entrar'));
+      setError(errorDeIngreso(e, 'entrar', segundoPaso !== null));
       if (e instanceof SesionError && pideCodigo(e.codigo)) {
         setSegundoPaso((antes) => ({ codigo: '', recordar: antes?.recordar ?? false }));
       }
@@ -205,7 +227,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
   const declarar = useCallback(async () => {
     setError(null);
     if (subnodoKey === '') {
-      setError('elegí la zona donde vivís para terminar');
+      setError({ texto: 'Elegí la zona donde vivís para terminar.' });
       return;
     }
     setCargando(true);
@@ -214,25 +236,48 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       await refrescar().catch(() => undefined);
       onCuentaLista();
     } catch (e) {
-      setError(mensajeDe(e, 'no se pudo declarar la residencia: probá de nuevo'));
+      setError({ texto: mensajeDe(e, 'No pudimos guardar tu zona. Probá de nuevo.') });
     } finally {
       setCargando(false);
     }
   }, [cliente, subnodoKey, refrescar, onCuentaLista]);
 
+  if (entroConRepuesto !== null) {
+    return <EntroConRepuesto quedan={entroConRepuesto.quedan} onSeguir={entroConRepuesto.seguir} nivel={nivel} />;
+  }
+  if (segundoPaso !== null) {
+    return (
+      <EntrarConCodigo
+        id="crear-cuenta-codigo"
+        valor={segundoPaso}
+        onCambio={setSegundoPaso}
+        onEntrar={() => void entrar()}
+        onVolver={() => {
+          setSegundoPaso(null);
+          setError(null);
+        }}
+        cargando={cargando}
+        error={error}
+        nivel={nivel}
+      />
+    );
+  }
+
   if (etapa === 'residencia') {
     return (
       <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
-        <Titulo id="crear-cuenta-titulo">¿Dónde vivís?</Titulo>
+        <Titulo id="crear-cuenta-titulo" ref={titulo} tabIndex={-1}>
+          ¿Dónde vivís?
+        </Titulo>
         <p className="crear-cuenta-vecino__nota">
-          con tu zona declarada la plataforma puede mostrarte lo que pasa cerca; tu domicilio exacto jamás se registra
+          Si declarás tu zona, te mostramos lo que pasa cerca. Nunca pedimos tu domicilio.
         </p>
         {aviso && (
           <p role="status" aria-live="polite" className="crear-cuenta-vecino__aviso">
             {aviso}
           </p>
         )}
-        <label htmlFor="crear-cuenta-nodo">Tu nodo</label>
+        <label htmlFor="crear-cuenta-nodo">Tu departamento</label>
         <select
           id="crear-cuenta-nodo"
           value={nodoKey}
@@ -240,12 +285,12 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         >
           {NODOS.map((n) => (
             <option key={n} value={n}>
-              {ETIQUETAS_NODO[n]}
+              {ETIQUETAS_NODO[n].replace(/^Nodo /, '')}
             </option>
           ))}
         </select>
         <label htmlFor="crear-cuenta-subnodo">Tu zona</label>
-        {cargandoSubnodos && <p role="status" aria-live="polite">cargando las zonas del nodo…</p>}
+        {cargandoSubnodos && <p role="status" aria-live="polite">Cargando las zonas…</p>}
         {errorSubnodos && (
           <p role="alert" aria-live="polite">
             {errorSubnodos}{' '}
@@ -260,11 +305,11 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
           </p>
         )}
         {subnodos !== null && subnodos.length === 0 && (
-          <p className="crear-cuenta-vecino__nota">este nodo todavía no tiene zonas declaradas</p>
+          <p className="crear-cuenta-vecino__nota">Este departamento todavía no tiene zonas cargadas.</p>
         )}
         {subnodos !== null && subnodos.length > 0 && (
           <select id="crear-cuenta-subnodo" value={subnodoKey} onChange={(e) => setSubnodoKey(e.target.value)}>
-            <option value="">elegí tu zona…</option>
+            <option value="">Elegí tu zona</option>
             {subnodos.map((s) => (
               <option key={s.key} value={s.key}>
                 {s.label}
@@ -272,14 +317,14 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
             ))}
           </select>
         )}
-        {error && <p role="alert" aria-live="polite">{error}</p>}
+        {error && <p role="alert">{error.texto}</p>}
         <button
           type="button"
           className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"
           onClick={() => void declarar()}
           disabled={cargando || subnodoKey === ''}
         >
-          {cargando ? 'declarando…' : 'Terminar'}
+          {cargando ? 'Un momento…' : 'Terminar'}
         </button>
         <button type="button" className="crear-cuenta-vecino__boton" onClick={onCuentaLista} disabled={cargando}>
           Declarar después (podés hacerlo desde Mi cuenta)
@@ -290,7 +335,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="crear-cuenta-titulo">
-      <Titulo id="crear-cuenta-titulo">{modo === 'alta' ? 'Crear tu cuenta de vecino' : 'Entrar con tu cuenta'}</Titulo>
+      <Titulo id="crear-cuenta-titulo">{modo === 'alta' ? 'Crear tu cuenta' : 'Entrar con tu cuenta'}</Titulo>
       <div className="crear-cuenta-vecino__modos">
         <button
           type="button"
@@ -327,6 +372,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         </p>
       )}
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void (modo === 'alta' ? crearCuenta() : entrar());
@@ -340,18 +386,16 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
         />
-        <label htmlFor="crear-cuenta-clave">{modo === 'alta' ? 'Elegí una contraseña' : 'Tu contraseña'}</label>
-        <input
+        <CampoClave
           id="crear-cuenta-clave"
-          type="password"
-          autoComplete={modo === 'alta' ? 'new-password' : 'current-password'}
-          aria-describedby={modo === 'alta' ? 'crear-cuenta-clave-nota' : undefined}
-          value={clave}
-          onChange={(e) => setClave(e.target.value)}
+          etiqueta={modo === 'alta' ? 'Elegí una contraseña' : 'Tu contraseña'}
+          valor={clave}
+          onCambio={setClave}
+          nueva={modo === 'alta'}
+          nota={modo === 'alta' ? TEXTO_NOTA_CLAVE : undefined}
         />
         {modo === 'alta' && (
           <>
-            <p id="crear-cuenta-clave-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CLAVE}</p>
             <label htmlFor="crear-cuenta-nombre">Un nombre para mostrarte (opcional)</label>
             <input
               id="crear-cuenta-nombre"
@@ -359,6 +403,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
               value={nombreParaMostrar}
               onChange={(e) => setNombreParaMostrar(e.target.value)}
             />
+            <QueGuardamos />
             <label className="crear-cuenta-vecino__consentimiento" htmlFor="crear-cuenta-consentimiento">
               <input
                 id="crear-cuenta-consentimiento"
@@ -370,18 +415,17 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
             </label>
           </>
         )}
-        {segundoPaso && <CodigoParaEntrar id="crear-cuenta-codigo" valor={segundoPaso} onCambio={setSegundoPaso} />}
-        {error && <p role="alert" aria-live="polite">{error}</p>}
+        {error && <p role="alert">{error.texto}</p>}
         <button
           type="submit"
           className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"
           disabled={cargando}
         >
-          {cargando ? 'un momento…' : modo === 'alta' ? 'Crear cuenta y continuar' : 'Entrar y continuar'}
+          {cargando ? 'Un momento…' : modo === 'alta' ? 'Crear cuenta y continuar' : 'Entrar y continuar'}
         </button>
       </form>
       <p className="crear-cuenta-vecino__nota">
-        tu correo solo se usa para tu cuenta: jamás se muestra en los reportes públicos
+        {TEXTO_NOTA_CORREO}
       </p>
       {onCancelar && (
         <button type="button" className="crear-cuenta-vecino__boton" onClick={onCancelar} disabled={cargando}>

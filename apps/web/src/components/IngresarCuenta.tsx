@@ -24,20 +24,25 @@ import {
   ETIQUETA_ALIAS,
   ETIQUETA_NODO_TRANSITO,
   ETIQUETA_SUBNODO_TRANSITO,
-  mensajeErrorIngreso,
+  errorDeIngreso,
   pideCodigo,
   TEXTO_BOTON_VOLVER,
   TEXTO_CONSENTIMIENTO,
   TEXTO_CONSENTIMIENTO_VISITANTE,
+  TEXTO_NOTA_ALIAS,
   TEXTO_NOTA_CLAVE,
   TEXTO_NOTA_CORREO,
+  TEXTO_NOTA_TRANSITO,
   TEXTO_NOTA_VISITANTE,
   TITULO_INGRESO,
   validarIngreso,
+  type ErrorDeIngreso,
   type ModoIngreso,
 } from '../lib/ingresoCuenta';
 import { NODOS_NAV_ITEMS } from '../lib/departamentosNav';
-import { CodigoParaEntrar } from './CodigoParaEntrar';
+import { CampoClave } from './ingreso/CampoClave';
+import { EntrarConCodigo, EntroConRepuesto } from './ingreso/EntrarConCodigo';
+import { QueGuardamos } from './ingreso/QueGuardamos';
 
 const almacenNavegador = {
   getItem: (clave: string) => window.localStorage.getItem(clave),
@@ -87,7 +92,8 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
   const [clave, setClave] = useState('');
   const [consentimiento, setConsentimiento] = useState(false); // ADR-027: jamás pre-marcado
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorDeIngreso | null>(null);
+  const [repuestosQuedan, setRepuestosQuedan] = useState<number | null>(null);
   const [segundoPaso, setSegundoPaso] = useState<SegundoPasoIngreso | null>(null);
   // Modo visitante (AR1): alias público + tránsito DECLARADO (no geolocalizado).
   const [alias, setAlias] = useState('');
@@ -140,11 +146,10 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
     };
   }, [modo, nodoTransito]);
 
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault();
+  const enviar = async () => {
     const invalido = validarIngreso({ modo, correo, clave, consentimiento, alias, subnodoTransito });
     if (invalido !== null) {
-      setError(invalido);
+      setError({ texto: invalido });
       return;
     }
     setError(null);
@@ -156,11 +161,15 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
         await sesion.iniciar(correo.trim(), clave);
       } else {
         if (modo === 'crear') await sesion.registrar(correo.trim(), clave);
-        await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
+        const { repuestos_quedan } = await sesion.iniciar(correo.trim(), clave, segundoPaso ?? undefined);
+        if (repuestos_quedan !== undefined) {
+          setRepuestosQuedan(repuestos_quedan);
+          return;
+        }
       }
       onListo();
     } catch (err) {
-      setError(mensajeErrorIngreso(err instanceof SesionError ? err.codigo : 'desconocido', modo));
+      setError(errorDeIngreso(err, modo, segundoPaso !== null));
       if (err instanceof SesionError && err.codigo === 'email_existente') setModo('entrar');
       if (err instanceof SesionError && pideCodigo(err.codigo)) {
         setSegundoPaso({ codigo: '', recordar: segundoPaso?.recordar ?? false });
@@ -169,6 +178,22 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
       setCargando(false);
     }
   };
+
+  if (repuestosQuedan !== null) return <EntroConRepuesto quedan={repuestosQuedan} onSeguir={onListo} nivel={nivel} />;
+  if (segundoPaso !== null) {
+    return (
+      <EntrarConCodigo
+        id="ingreso-codigo"
+        valor={segundoPaso}
+        onCambio={setSegundoPaso}
+        onEntrar={() => void enviar()}
+        onVolver={() => cambiarModo('entrar')}
+        cargando={cargando}
+        error={error}
+        nivel={nivel}
+      />
+    );
+  }
 
   return (
     <div className="crear-cuenta-vecino" role="group" aria-labelledby="ingreso-titulo">
@@ -185,7 +210,13 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
           Entrar como visitante
         </button>
       </div>
-      <form onSubmit={(ev) => void enviar(ev)}>
+      <form
+        noValidate
+        onSubmit={(ev: FormEvent) => {
+          ev.preventDefault();
+          void enviar();
+        }}
+      >
         {modo === 'visitante' && (
           <>
             <label htmlFor="ingreso-alias">{ETIQUETA_ALIAS}</label>
@@ -193,9 +224,11 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
               id="ingreso-alias"
               type="text"
               autoComplete="nickname"
+              aria-describedby="ingreso-alias-nota"
               value={alias}
               onChange={(ev) => setAlias(ev.target.value)}
             />
+            <p id="ingreso-alias-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_ALIAS}</p>
           </>
         )}
         <label htmlFor="ingreso-correo">Tu correo</label>
@@ -206,19 +239,14 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
           value={correo}
           onChange={(ev) => setCorreo(ev.target.value)}
         />
-        <label htmlFor="ingreso-clave">{modo === 'entrar' ? 'Tu contraseña' : 'Elegí una contraseña'}</label>
-        <input
+        <CampoClave
           id="ingreso-clave"
-          type="password"
-          autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-          value={clave}
-          onChange={(ev) => setClave(ev.target.value)}
-          aria-describedby={modo === 'entrar' ? undefined : 'ingreso-clave-nota'}
+          etiqueta={modo === 'entrar' ? 'Tu contraseña' : 'Elegí una contraseña'}
+          valor={clave}
+          onCambio={setClave}
+          nueva={modo !== 'entrar'}
+          nota={modo === 'entrar' ? undefined : TEXTO_NOTA_CLAVE}
         />
-        {modo !== 'entrar' && (
-          <p id="ingreso-clave-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_CLAVE}</p>
-        )}
-        {segundoPaso && <CodigoParaEntrar id="ingreso-codigo" valor={segundoPaso} onCambio={setSegundoPaso} />}
         {modo === 'visitante' && (
           <>
             <label htmlFor="ingreso-nodo-transito">{ETIQUETA_NODO_TRANSITO}</label>
@@ -240,6 +268,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
               value={subnodoTransito}
               onChange={(ev) => setSubnodoTransito(ev.target.value)}
               disabled={nodoTransito === '' || cargandoSubnodos}
+              aria-describedby="ingreso-transito-nota"
             >
               <option value="">
                 {cargandoSubnodos
@@ -256,8 +285,10 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
                 </option>
               ))}
             </select>
+            <p id="ingreso-transito-nota" className="crear-cuenta-vecino__nota">{TEXTO_NOTA_TRANSITO}</p>
           </>
         )}
+        {modo !== 'entrar' && <QueGuardamos visitante={modo === 'visitante'} />}
         {(modo === 'crear' || modo === 'visitante') && (
           <label className="crear-cuenta-vecino__consentimiento" htmlFor="ingreso-consentimiento">
             <input
@@ -269,7 +300,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
             {modo === 'visitante' ? TEXTO_CONSENTIMIENTO_VISITANTE : TEXTO_CONSENTIMIENTO}
           </label>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{error.texto}</p>}
         <button
           type="submit"
           className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario"

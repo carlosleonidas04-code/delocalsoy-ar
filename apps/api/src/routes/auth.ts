@@ -12,7 +12,7 @@ import {
   type Rol,
 } from '../lib/auth.js';
 import { abrirSesion, cerrarSesion, renovarSesion } from '../lib/sesiones.js';
-import { rateLimitAuth } from '../lib/rate-limit.js';
+import { olvidarIntentos, rateLimitAuth } from '../lib/rate-limit.js';
 import { comprobarCodigo, rolExigeSegundoPaso, segundoPasoDisponible } from '../lib/segundoPaso.js';
 import { detectaPII } from '../lib/anti-pii.js';
 import { z } from 'zod';
@@ -216,27 +216,31 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
     const paso = usuario.segundo_paso;
     const activo = paso !== null && paso.activo_en !== null;
     let dispositivo: string | null = null;
+    let repuestosQuedan: number | undefined;
     if (activo && !dispositivoReconocido(body.dispositivo ?? '', usuario.id, usuario.session_epoch)) {
       if (!segundoPasoDisponible()) {
         res.status(503).json({ success: false, error: 'segundo paso no disponible: falta SEGUNDO_PASO_KEY' });
         return;
       }
-      const comprobado = body.codigo === undefined ? 'falta' : await comprobarCodigo(paso, body.codigo);
-      if (typeof comprobado === 'object') {
+      if (body.codigo === undefined) {
+        res.status(401).json({ success: false, error: 'falta el código del segundo paso', segundo_paso: 'pedir' });
+        return;
+      }
+      const comprobado = await comprobarCodigo(paso, body.codigo);
+      if ('esperar' in comprobado) {
         res
           .status(429)
           .set('Retry-After', String(comprobado.esperar))
           .json({ success: false, error: 'demasiados intentos: reintentá en ' + comprobado.esperar + 's' });
         return;
       }
-      if (comprobado !== 'bien') {
-        res.status(401).json({
-          success: false,
-          error: comprobado === 'falta' ? 'falta el código del segundo paso' : 'el código no coincide',
-          segundo_paso: comprobado === 'falta' ? 'pedir' : 'mal',
-        });
+      if (!comprobado.bien) {
+        // El que se agote primero: el freno del código o el de la entrada.
+        const quedan = Math.min(comprobado.quedan, (res.locals.intentosQuedan as number | undefined) ?? comprobado.quedan);
+        res.status(401).json({ success: false, error: 'el código no coincide', segundo_paso: 'mal', quedan });
         return;
       }
+      repuestosQuedan = comprobado.repuestosQuedan;
       if (body.recordar === true) dispositivo = firmarDispositivo(usuario.id, usuario.session_epoch);
     }
     // Quien modera o administra y no lo activó entra como ciudadano, para poder activarlo.
@@ -259,6 +263,8 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
       return;
     }
     await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch: usuario.session_epoch });
+    // Entró: los intentos de antes no le achican la próxima entrada.
+    await olvidarIntentos(res.locals.claveDeIntentos as string);
     res.json({
       success: true,
       data: {
@@ -266,6 +272,8 @@ router.post('/login', rateLimitAuth, async (req: Request, res: Response) => {
         // El rol del pase, que es el que miran las rutas.
         usuario: { id: usuario.id, email: usuario.email, rol, display_name: usuario.display_name, ...(sinActivar ? { segundo_paso: 'configurar' } : {}) },
         ...(dispositivo !== null ? { dispositivo } : {}),
+        // Entró con un código de repuesto: cuántos le quedan.
+        ...(repuestosQuedan !== undefined ? { repuestos_quedan: repuestosQuedan } : {}),
       },
     });
   } catch (error) {

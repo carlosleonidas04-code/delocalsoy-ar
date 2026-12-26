@@ -7,7 +7,7 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import type { Rol } from './auth.js';
-import { consumirIntentos } from './rate-limit.js';
+import { consumirIntentos, olvidarIntentos } from './rate-limit.js';
 import prisma from './prisma.js';
 
 /**
@@ -137,7 +137,10 @@ export function permisoValido(permiso: string, usuarioId: string, epoch: number,
 
 // ── Comprobar un código contra la base ──
 
-export type Comprobacion = 'bien' | 'mal' | { esperar: number };
+export type Comprobacion = { bien: true; repuestosQuedan?: number } | { bien: false; quedan: number } | { esperar: number };
+
+/** El freno es uno solo por cuenta, para entrar y para cambiar algo. Acertar lo vuelve a cero. */
+const claveDeIntentos = (usuarioId: string): string => 'segundo-paso:' + usuarioId;
 
 /**
  * Cada código sirve una vez: el intervalo aceptado solo puede avanzar y el
@@ -149,23 +152,47 @@ export async function comprobarCodigo(
   codigo: string,
 ): Promise<Comprobacion> {
   const usuarioId = fila.usuario_id;
-  const intentos = await consumirIntentos('segundo-paso:' + usuarioId);
+  const intentos = await consumirIntentos(claveDeIntentos(usuarioId));
   if (!intentos.permitido) return { esperar: intentos.reintentoSeg };
+  const mal = { bien: false, quedan: intentos.quedan } as const;
 
   const limpio = sinSeparadores(codigo);
   if (/^\d{6}$/.test(limpio)) {
     const intervalo = intervaloQueCoincide(descifrar(fila.clave_cifrada, usuarioId), limpio);
-    if (intervalo === null) return 'mal';
+    if (intervalo === null) return mal;
     const { count } = await prisma.segundo_paso.updateMany({
       where: { usuario_id: usuarioId, ultimo_intervalo: { lt: intervalo } },
       data: { ultimo_intervalo: intervalo },
     });
-    return count === 1 ? 'bien' : 'mal';
+    if (count !== 1) return mal;
+    await olvidarIntentos(claveDeIntentos(usuarioId));
+    return { bien: true };
   }
 
   const hash = hashRepuesto(usuarioId, limpio);
-  const usados: number = await prisma.$executeRaw`
+  const [usado]: { quedan: number }[] = await prisma.$queryRaw`
     UPDATE "segundo_paso" SET "repuestos" = array_remove("repuestos", ${hash})
-    WHERE "usuario_id" = ${usuarioId} AND ${hash} = ANY("repuestos")`;
-  return usados === 1 ? 'bien' : 'mal';
+    WHERE "usuario_id" = ${usuarioId} AND ${hash} = ANY("repuestos")
+    RETURNING cardinality("repuestos") AS quedan`;
+  if (!usado) return mal;
+  await olvidarIntentos(claveDeIntentos(usuarioId));
+  return { bien: true, repuestosQuedan: usado.quedan };
+}
+
+/**
+ * Un código de la clave que todavía no vale (la del teléfono nuevo): devuelve su
+ * intervalo. No mira `ultimo_intervalo`, que es de la otra: recién se usó para
+ * llegar hasta acá y puede ser el mismo.
+ */
+export async function comprobarClaveNueva(
+  usuarioId: string,
+  cifrada: string,
+  codigo: string,
+): Promise<{ intervalo: number } | { quedan: number } | { esperar: number }> {
+  const intentos = await consumirIntentos(claveDeIntentos(usuarioId));
+  if (!intentos.permitido) return { esperar: intentos.reintentoSeg };
+  const intervalo = intervaloQueCoincide(descifrar(cifrada, usuarioId), sinSeparadores(codigo));
+  if (intervalo === null) return { quedan: intentos.quedan };
+  await olvidarIntentos(claveDeIntentos(usuarioId));
+  return { intervalo };
 }

@@ -183,7 +183,7 @@ const IrAMiComercio = () => (
 /** Sin el segundo paso activo la moderación no puede confirmar: conviene saberlo ahora. */
 const FaltaElSegundoPaso = () => (
   <p>
-    <strong>Mientras tanto, activá el segundo paso para entrar</strong> en <a href="#/mi">Mi cuenta</a>. Sin eso no se puede
+    <strong>Mientras tanto, <a href="#/mi/segundo-paso">activá el segundo paso para entrar</a>.</strong> Sin eso no se puede
     confirmar al titular.
   </p>
 );

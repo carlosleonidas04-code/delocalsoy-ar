@@ -155,8 +155,10 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
     for (const secreto of [m.clave, ...m.repuestos]) expect(fila).not.toContain(secreto);
     const sello = await prisma.events_raw.findFirst({ where: { type: 'system.segundo_paso' }, orderBy: { occurred_at: 'desc' } });
     expect(sello?.payload).toEqual({ rol: 'moderador', accion: 'activado' });
-    expect((await pedir('GET', '/api/auth/segundo-paso', undefined, m.token)).body.data).toEqual({ activo: true, repuestos: 8, obligatorio: true });
-    // No se puede cambiar la clave con el pase y la contraseña: primero hay que quitarlo.
+    expect((await pedir('GET', '/api/auth/segundo-paso', undefined, m.token)).body.data).toEqual({
+      activo: true, desde: expect.any(String), repuestos: 8, obligatorio: true, se_puede_quitar: false,
+    });
+    // No se puede cambiar la clave con el pase y la contraseña: hace falta un código.
     expect((await pedir('POST', '/api/auth/segundo-paso', { password: PASSWORD }, m.token)).status).toBe(409);
   });
 
@@ -189,8 +191,12 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
   it('un código de repuesto entra una sola vez', async () => {
     const m = await activada('repuesto', 'moderador');
     const escrito = m.repuestos[0].toLowerCase().replace('-', ' ');
-    expect((await entrar(m.email, { codigo: escrito })).status).toBe(200);
-    expect((await entrar(m.email, { codigo: escrito })).body.segundo_paso).toBe('mal');
+    expect((await entrar(m.email, { codigo: escrito })).body.data.repuestos_quedan).toBe(7);
+    const otra = (await entrar(m.email, { codigo: escrito })).body;
+    expect(otra.segundo_paso).toBe('mal');
+    // Tope 20, y se agota primero el de la entrada: van el alta y tres ingresos.
+    expect(otra.quedan).toBe(19);
+    expect((await entrar(m.email, { codigo: codigo(m.clave, 1) })).body.data).not.toHaveProperty('repuestos_quedan');
     expect((await pedir('GET', '/api/auth/segundo-paso', undefined, m.token)).body.data.repuestos).toBe(7);
   });
 
@@ -207,13 +213,22 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
   });
 
   it('al pasar el tope de intentos frena, también con el código bueno', async () => {
-    const m = await activada('intentos', 'moderador'); // activar fue el primero
+    const m = await activada('intentos', 'moderador'); // acertar al activar lo deja en cero
     // El freno por correo es otro: acá se agota solo el del código.
     const { consumirIntentos } = await import('./lib/rate-limit.js');
-    for (let i = 0; i < 19; i++) await consumirIntentos('segundo-paso:' + m.id);
+    for (let i = 0; i < 20; i++) await consumirIntentos('segundo-paso:' + m.id);
     const r = await entrar(m.email, { codigo: codigo(m.clave, 1) });
     expect(r.status).toBe(429);
     expect(JSON.stringify(r.body)).not.toContain('token');
+  });
+
+  it('acertar devuelve los intentos: quien usa bien el código no se frena solo', async () => {
+    const m = await activada('sin-freno', 'ciudadano');
+    const { consumirIntentos } = await import('./lib/rate-limit.js');
+    for (let i = 0; i < 18; i++) await consumirIntentos('segundo-paso:' + m.id);
+    expect((await entrar(m.email, { codigo: codigo(m.clave, 1) })).status).toBe(200);
+    for (const repuesto of m.repuestos.slice(0, 3)) expect((await entrar(m.email, { codigo: repuesto })).status).toBe(200);
+    expect((await entrar(m.email, { codigo: '000000' })).body).toMatchObject({ segundo_paso: 'mal', quedan: 19 });
   });
 
   it('un vecino puede activarlo y quitarlo; quitarlo pide contraseña y código', async () => {
@@ -225,6 +240,60 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
     expect((await quitar(PASSWORD, v.repuestos[0])).status).toBe(200);
     expect((await pedir('GET', '/api/auth/me', undefined, v.token)).status).toBe(401);
     expect((await entrar(v.email)).body.data.usuario.rol).toBe('ciudadano');
+  });
+
+  it('quien modera, administra o vende no lo quita, ni con la contraseña y un código bueno', async () => {
+    const m = await activada('no-quita', 'moderador');
+    const v = await activada('vende', 'ciudadano');
+    const activo = await prisma.activos.create({ data: { titulo: 'Comercio de prueba', tipo: 'local', nodo_key: 'capital', created_by_hash: 'prueba' } });
+    await prisma.comercio_titulares.create({ data: { activo_id: activo.id, usuario_id: v.id, estado: 'comprobado', metodo: 'cuit' } });
+    try {
+      for (const c of [m, v]) {
+        const r = await pedir('POST', '/api/auth/segundo-paso/desactivar', { password: PASSWORD, codigo: c.repuestos[0] }, c.token);
+        expect([r.status, r.body.codigo]).toEqual([409, 'no_se_quita']);
+        // Y no le gastó el código.
+        expect((await pedir('GET', '/api/auth/segundo-paso', undefined, c.token)).body.data).toMatchObject({ repuestos: 8, se_puede_quitar: false });
+      }
+    } finally {
+      await prisma.comercio_titulares.deleteMany({ where: { activo_id: activo.id } });
+      await prisma.activos.delete({ where: { id: activo.id } });
+    }
+  });
+
+  it('ocho repuestos nuevos: piden contraseña y código, y los de antes dejan de servir', async () => {
+    const m = await activada('ocho-nuevos', 'moderador');
+    const pedirlos = (password: string, c: string) => pedir('POST', '/api/auth/segundo-paso/repuestos', { password, codigo: c }, m.token);
+    expect((await pedirlos('otra-cosa', m.repuestos[0])).status).toBe(403);
+    expect((await pedirlos(PASSWORD, '000-000-000')).status).toBe(400);
+    const { repuestos } = (await pedirlos(PASSWORD, codigo(m.clave, 1))).body.data;
+    expect(new Set([...repuestos, ...m.repuestos]).size).toBe(16);
+    expect((await entrar(m.email, { codigo: m.repuestos[0] })).body.segundo_paso).toBe('mal');
+    expect((await entrar(m.email, { codigo: repuestos[0] })).status).toBe(200);
+    expect((await pedir('GET', '/api/auth/me', undefined, m.token)).status).toBe(200); // no cierra las sesiones
+  });
+
+  it('cambiar de teléfono: la clave de antes vale hasta que se prueba la nueva', async () => {
+    const m = await activada('otro-telefono', 'moderador');
+    const preparar = (password: string, c: string) => pedir('POST', '/api/auth/segundo-paso/telefono', { password, codigo: c }, m.token);
+    const activar = (c: string) => pedir('POST', '/api/auth/segundo-paso/telefono/activar', { codigo: c }, m.token);
+    expect((await activar('123456')).status).toBe(409);
+    expect((await preparar('otra-cosa', m.repuestos[0])).status).toBe(403);
+    expect((await preparar(PASSWORD, '000-000-000')).status).toBe(400);
+    const { clave } = (await preparar(PASSWORD, m.repuestos[0])).body.data;
+    expect(JSON.stringify(await prisma.segundo_paso.findUnique({ where: { usuario_id: m.id } }))).not.toContain(clave);
+    expect((await activar(codigo(m.clave, 1))).status).toBe(400); // el de la clave vieja no la activa
+    expect((await entrar(m.email, { codigo: codigo(clave) })).body.segundo_paso).toBe('mal');
+    expect((await entrar(m.email, { codigo: codigo(m.clave, 1) })).status).toBe(200);
+
+    // El mismo intervalo que se acaba de usar con la otra clave: igual sirve.
+    const juntos = await Promise.all([0, 1].map(() => activar(codigo(clave, 1))));
+    expect(juntos.filter((r) => r.status === 200)).toHaveLength(1);
+    const { token, repuestos } = juntos.find((r) => r.status === 200)!.body.data;
+    expect((await pedir('GET', '/api/auth/me', undefined, m.token)).status).toBe(401);
+    expect((await pedir('GET', '/api/auth/me', undefined, token)).body.data.rol).toBe('moderador');
+    expect((await entrar(m.email, { codigo: codigo(clave, 1) })).body.segundo_paso).toBe('mal'); // ya se usó
+    expect((await entrar(m.email, { codigo: m.repuestos[1] })).body.segundo_paso).toBe('mal');
+    expect((await entrar(m.email, { codigo: repuestos[0] })).status).toBe(200);
   });
 
   it('sin la clave del servidor, nadie lo activa y quien ya lo tiene no entra sin él', async () => {
