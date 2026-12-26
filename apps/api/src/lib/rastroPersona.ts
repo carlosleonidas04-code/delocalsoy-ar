@@ -133,6 +133,8 @@ export const TIPOS_SOLO_CONTEO = [
   'system.segundo_paso',
   // Que a un comercio le estén corrigiendo los datos le sirve a un estafador.
   'comercio.titular_datos',
+  // Que un comercio esté cambiando de cuenta, también.
+  'comercio.cuenta_cobro',
 ];
 
 /**

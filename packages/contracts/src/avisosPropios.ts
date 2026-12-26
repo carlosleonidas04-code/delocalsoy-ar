@@ -1,0 +1,48 @@
+import { z } from 'zod';
+
+/**
+ * El catálogo de los avisos de adentro (5.19, §3). Una clase que no está acá no
+ * se puede guardar, y cada paquete suma las suyas. Ninguna lleva un dato: la
+ * frase es fija y el nombre del comercio se lee aparte, con permiso.
+ */
+export const GRUPOS_DE_AVISO = {
+  mercado: 'Mis pedidos y mi comercio',
+} as const;
+export type GrupoDeAviso = keyof typeof GRUPOS_DE_AVISO;
+
+export interface DefinicionDeAviso {
+  grupo: GrupoDeAviso;
+  frase: string;
+  /** A qué pantalla lleva. */
+  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar';
+  /** Hay que hacer algo: «Te toca contestar». */
+  te_toca: boolean;
+  /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
+  se_apaga: boolean;
+  /** Va también al teléfono (D-MA-38). Lo manda la parte C; sumar una pide `r9-ratificado`. */
+  telefono: boolean;
+}
+
+const fijo = { grupo: 'mercado', te_toca: false, se_apaga: false, telefono: false } as const;
+
+export const AVISOS = {
+  titular_comprobado: { ...fijo, frase: 'Se comprobó que sos titular de un comercio', pantalla: 'mi-comercio' },
+  titular_a_corregir: { ...fijo, frase: 'Hay que corregir algo de tus datos como titular', pantalla: 'es-mi-comercio', te_toca: true },
+  titular_no_comprobado: { ...fijo, frase: 'No se comprobó que sos titular de un comercio', pantalla: 'mi-comercio' },
+  titular_terminado: { ...fijo, frase: 'Dejaste de ser titular de un comercio', pantalla: 'mi-comercio' },
+  cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
+  cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },
+  cuenta_no_coincide: { ...fijo, frase: 'Tu cuenta para cobrar no está a nombre del titular', pantalla: 'cuenta-para-cobrar', te_toca: true },
+} as const satisfies Record<string, DefinicionDeAviso>;
+export type ClaseDeAviso = keyof typeof AVISOS;
+
+const grupo = z.enum(Object.keys(GRUPOS_DE_AVISO) as [GrupoDeAviso, ...GrupoDeAviso[]]);
+
+export const AvisosQuerySchema = z.object({
+  grupo: grupo.optional(),
+  /** El código del último que ya se ve: trae los anteriores. */
+  antes: z.string().min(1).max(64).optional(),
+});
+/** `hasta`: la fecha del más nuevo que se ve. Uno que entra mientras se toca el botón no queda visto. */
+export const AvisosVistosSchema = z.object({ hasta: z.string().datetime(), grupo: grupo.optional() }).strict();
+export const AvisosPreferenciaSchema = z.object({ grupo, prendido: z.boolean() }).strict();

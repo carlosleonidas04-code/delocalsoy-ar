@@ -158,6 +158,20 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
     })) as TitularFila[];
     const comercios_reclamados = reclamos.map(({ expediente_huella: _huella, usuario_id: _cuenta, ...propio }) => propio);
+    const cuentas_para_cobrar = await prisma.comercio_cuentas_cobro.findMany({
+      where: { titular: { usuario_id: session.id } },
+      orderBy: { creada_en: 'asc' },
+      select: { activo_id: true, tipo: true, valor: true, enlace_pago: true, estado: true, creada_en: true, comprobada_en: true, visible_desde: true },
+    });
+    const avisos = await prisma.avisos_propios.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { creado_en: 'asc' },
+      select: { clase: true, objeto_tipo: true, objeto_id: true, creado_en: true, visto_en: true },
+    });
+    const avisos_elegidos = await prisma.avisos_preferencias.findMany({
+      where: { usuario_id: session.id },
+      select: { grupo: true, prendido: true },
+    });
     const sesiones = await prisma.sesiones.findMany({
       where: { usuario_id: session.id },
       orderBy: { creada_en: 'asc' },
@@ -180,6 +194,9 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
           session_epoch: usuario.session_epoch,
         },
         comercios_reclamados,
+        cuentas_para_cobrar,
+        avisos,
+        avisos_elegidos,
         sellos,
         sesiones,
       },

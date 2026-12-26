@@ -47,6 +47,7 @@ import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesAutorizadasRouter from './routes/fuentesAutorizadas.js';
 import fuentesRouter from './routes/fuentes.js';
 import gestionRouter from './routes/gestion.js';
+import gestionCuentasCobroRouter from './routes/gestionCuentasCobro.js';
 import gestionTitularesRouter from './routes/gestionTitulares.js';
 import healthDetailedRouter from './routes/healthDetailed.js';
 import healthRouter from './routes/health.js';
@@ -80,6 +81,8 @@ import tallerTransitoRouter from './routes/tallerTransito.js';
 import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
+import cuentaCobroRouter from './routes/cuentaCobro.js';
+import avisosPropiosRouter from './routes/avisosPropios.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
 
@@ -136,11 +139,25 @@ export const MODULOS: Modulo[] = [
     nota: '5.7, parte A (ADR-095): comprobar quién es titular de un comercio. Abrir los datos queda anotado en accesos_a_datos; sin las tres comprobaciones y el segundo paso no se confirma.',
   },
   {
+    prefijo: '/api/gestion',
+    router: gestionCuentasCobroRouter,
+    plano: 'decision',
+    modulo: 'gestion-cuentas-cobro',
+    nota: '5.7, parte B (D-MA-3): comprobar que la cuenta para cobrar está a nombre del titular. Abrir los datos queda anotado en accesos_a_datos.',
+  },
+  {
     prefijo: '/api/me',
     router: meRouter,
     plano: 'cuenta',
     modulo: 'me',
     nota: 'ARTEFACTOS-ROLES AR1 (#400, épica #399): residencia auto-declarada sobre la cuenta (vecino = ATRIBUTO, no rol — DH 2026-11-06) y lens del visitante. PUT /residencia: clave REAL del vocabulario, sin domicilio jamás (Ley 25.326/ADR-027), sello residencia.declarada con rollback (R4/R15).',
+  },
+  {
+    prefijo: '/api/me',
+    router: avisosPropiosRouter,
+    plano: 'cuenta',
+    modulo: 'avisos-propios',
+    nota: '5.19, parte A (D-MA-38): lo que cambió en lo de cada persona y si lo vio. Frases fijas del catálogo; el nombre del comercio se lee con el permiso del momento. Dura 90 días.',
   },
   {
     prefijo: '/api/health/detailed',
@@ -190,6 +207,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'titulares',
     nota: '5.7, parte A (ADR-095, D-MA-15): reclamar un comercio con los cuatro datos, corregirlos, desistir, y «quién vende» para quien compra. Los datos personales van en comercio_titulares, fuera de los sellos.',
+  },
+  {
+    prefijo: '/api/comercios',
+    router: cuentaCobroRouter,
+    plano: 'economia',
+    modulo: 'cuenta-cobro',
+    nota: '5.7, parte B (D-MA-3): dónde le pagan al comercio. Solo el titular, con el código de la aplicación; un cambio se muestra a las 24 horas y se puede frenar. La plataforma no recibe la plata.',
   },
   {
     prefijo: '/api/corredores',

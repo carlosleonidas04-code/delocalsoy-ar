@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { prisma, Prisma } from '@delocalsoy/db';
 import { seudonimo, turno, type Tx } from '../nucleo/index.js';
+import { avisar } from './avisar.js';
+import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
 import { lugarAbierto, rubroHabilitado } from './mercadoApertura.js';
 
 /**
@@ -111,6 +113,28 @@ export async function faltaParaRecibirPedidos(
   return nodo !== null && lugarAbierto(nodo) ? falta : [...falta, 'lugar_sin_abrir'];
 }
 
+/**
+ * null: se cobra en efectivo. Mira solo la más nueva: durante un cambio no se
+ * muestra ninguna. Es para un pedido aceptado (5.11), no para la ficha.
+ */
+export async function cuentaVisible(
+  activoId: string,
+  base: Pick<Tx, 'comercio_titulares' | 'comercio_cuentas_cobro'> = prisma,
+): Promise<{ tipo: 'alias' | 'cbu'; valor: string; a_nombre_de: string; enlace_pago: string | null } | null> {
+  const titular = (await base.comercio_titulares.findFirst({
+    where: { activo_id: activoId, estado: 'comprobado' },
+  })) as TitularFila | null;
+  if (!aLaVista(titular)) return null;
+  const [cuenta] = await cuentasVivas(base, titular.id);
+  if (!seMuestra(cuenta)) return null;
+  return {
+    tipo: cuenta.tipo as 'alias' | 'cbu',
+    valor: cuenta.valor as string,
+    a_nombre_de: titular.nombre_legal as string,
+    enlace_pago: cuenta.enlace_pago,
+  };
+}
+
 // ── Las palabras de siempre ──
 
 const COMO_SE_LLAMABA: Record<string, string> = {
@@ -163,12 +187,26 @@ export const DIAS_SIN_COMPROBAR = 90;
 /** Los datos de quien fue titular: 3 años (D-MA-23). */
 const DIAS_TERMINADO = 3 * 365 + 1;
 
+/** Una decisión sobre un reclamo: el mismo se puede volver a mirar, y cada vez se avisa. */
+export const hechoDe = (fila: { id: string }, ahora = new Date()): string => fila.id + ':' + ahora.toISOString();
+
 /**
  * `fila` pasa a ser la titular comprobada. Quien lo era antes termina, y los
- * otros reclamos abiertos quedan sin comprobar. Devuelve si cambió de persona.
+ * otros reclamos abiertos quedan sin comprobar. A cada uno le llega su aviso, y
+ * la cuenta para cobrar de quien termina se borra. Devuelve si cambió de persona.
  */
 export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.comercio_titularesUncheckedUpdateInput): Promise<boolean> {
   const ahora = new Date();
+  const otros = (await tx.comercio_titulares.findMany({
+    where: { activo_id: fila.activo_id, estado: { in: ['comprobado', ...ABIERTOS] }, id: { not: fila.id } },
+    select: { id: true, usuario_id: true, estado: true },
+  })) as Array<{ id: string; usuario_id: string | null; estado: string }>;
+  const cuentasDe = (comprobado: boolean) =>
+    otros.filter((o) => (o.estado === 'comprobado') === comprobado && o.usuario_id !== fila.usuario_id).map((o) => o.usuario_id);
+  await tx.comercio_cuentas_cobro.updateMany({
+    where: { titular_id: { in: otros.map((o) => o.id) }, estado: { in: VIVAS } },
+    data: sinDato('quitada'),
+  });
   const { count } = await tx.comercio_titulares.updateMany({
     where: { activo_id: fila.activo_id, estado: 'comprobado', id: { not: fila.id } },
     data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
@@ -187,6 +225,10 @@ export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.
     data: { ...datos, estado: 'comprobado', comprobado_en: ahora, por_revisar_desde: null, correccion_pedida: false, borrar_en: null },
   });
   await reflejar(tx, fila.activo_id);
+  const aviso = { objeto: { tipo: 'comercio' as const, id: fila.activo_id }, hecho: hechoDe(fila, ahora) };
+  await avisar(tx, { ...aviso, para: [fila.usuario_id], clase: 'titular_comprobado' });
+  await avisar(tx, { ...aviso, para: cuentasDe(true), clase: 'titular_terminado' });
+  await avisar(tx, { ...aviso, para: cuentasDe(false), clase: 'titular_no_comprobado' });
   return count > 0;
 }
 
@@ -197,6 +239,9 @@ export async function cerrarReclamo(tx: Tx, fila: TitularFila, estado: 'desistid
     data: { estado, por_revisar_desde: null, borrar_en: enDias(DIAS_SIN_COMPROBAR), ...(motivo === undefined ? {} : { motivo }) },
   });
   await reflejar(tx, fila.activo_id);
+  if (estado === 'no_comprobado') {
+    await avisar(tx, { para: [fila.usuario_id], clase: 'titular_no_comprobado', objeto: { tipo: 'comercio', id: fila.activo_id }, hecho: hechoDe(fila) });
+  }
 }
 
 // ── El número de expediente ──

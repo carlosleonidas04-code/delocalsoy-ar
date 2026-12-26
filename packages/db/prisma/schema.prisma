@@ -269,6 +269,9 @@ model usuarios {
 
   comercios_reclamados comercio_titulares[]
 
+  avisos_propios      avisos_propios[]
+  avisos_preferencias avisos_preferencias[]
+
   @@map("usuarios")
 }
 
@@ -366,6 +369,7 @@ model activos {
   consentimientos patrimonio_consentimientos[]
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
+  cuentas_cobro comercio_cuentas_cobro[]
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -809,12 +813,68 @@ model comercio_titulares {
 
   activo  activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+  cuentas comercio_cuentas_cobro[]
 
   @@index([activo_id])
   @@index([usuario_id])
   @@index([por_revisar_desde])
   @@index([borrar_en])
   @@map("comercio_titulares")
+}
+
+/// Dónde le pagan a un comercio (5.7, parte B). Es del titular: si cambia, no se
+/// hereda. `valor` y `enlace_pago` se borran cuando la cuenta deja de servir.
+model comercio_cuentas_cobro {
+  id            String    @id @default(cuid())
+  activo_id     String
+  titular_id    String
+  tipo          String // alias | cbu
+  valor         String?
+  enlace_pago   String?
+  estado        String    @default("por_comprobar") // por_comprobar | comprobada | no_coincide | frenada | quitada
+  visible_desde DateTime? // un cambio: 24 horas desde que se pidió. La primera: al comprobarla
+  creada_en     DateTime  @default(now())
+  comprobada_en DateTime?
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([activo_id, creada_en])
+  @@index([titular_id])
+  @@index([estado, creada_en])
+  @@map("comercio_cuentas_cobro")
+}
+
+/// Lo que cambió en lo de cada persona (5.19, parte A). Sin ningún texto: la frase
+/// sale del catálogo y el nombre se lee con el permiso del momento. Dura 90 días.
+model avisos_propios {
+  id          String    @id @default(cuid())
+  usuario_id  String
+  clase       String // packages/contracts/src/avisosPropios.ts
+  objeto_tipo String
+  objeto_id   String
+  hecho       String // qué lo causó: un reintento no avisa dos veces
+  creado_en   DateTime  @default(now())
+  visto_en    DateTime?
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@unique([usuario_id, clase, hecho])
+  @@index([usuario_id, creado_en])
+  @@index([creado_en])
+  @@map("avisos_propios")
+}
+
+/// Qué avisos ve cada persona: una fila solo si cambió lo de siempre.
+model avisos_preferencias {
+  usuario_id String
+  grupo      String
+  prendido   Boolean
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([usuario_id, grupo])
+  @@map("avisos_preferencias")
 }
 
 /// Quién miró un dato personal (D-MA-19 y D-MA-23). Solo se agrega; se borra al

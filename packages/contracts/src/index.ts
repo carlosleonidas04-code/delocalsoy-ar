@@ -63,6 +63,8 @@ export const UsuarioRegistroSchema = z.object({
 // re-export del modulo comercios (conflict-neutral v2: zona prefijo común).
 export * from './comercios.js';
 export * from './titulares.js';
+export * from './cuentaCobro.js';
+export * from './avisosPropios.js';
 export * from './enlace.js';
 export * from './territorio.js';
 
