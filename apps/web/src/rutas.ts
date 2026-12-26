@@ -80,7 +80,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
   { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },
-  { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
+  { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
   // «#/comprobar» sola abre «Con un código» (WP-2.18).

@@ -93,7 +93,7 @@ function Tarjeta({ titulo, href, children }: { titulo: string; href?: string; ch
   );
 }
 
-/** Las tres preguntas del lugar. «Qué pasa» no abre nada hasta que se puedan leer los reportes (WP-3.3). */
+/** Las tres preguntas del lugar. */
 export function TarjetasDeLugar({ expediente, reportar = false }: { expediente: Expediente; reportar?: boolean }) {
   const { lugar, hay, pasa, cuida } = expediente;
   const unico = cuida.estado === 'con_dato' && cuida.dato.referentes.length === 1 ? cuida.dato.referentes[0] : null;
@@ -118,7 +118,7 @@ export function TarjetasDeLugar({ expediente, reportar = false }: { expediente: 
           </>
         )}
       </Tarjeta>
-      <Tarjeta titulo="Qué pasa">
+      <Tarjeta titulo="Qué pasa" href={hashDeExpediente(lugar.clave, 'pasa')}>
         <QuePasa pasa={pasa} />
         {reportar && (
           <p>

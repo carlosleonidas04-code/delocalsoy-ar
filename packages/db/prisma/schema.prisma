@@ -192,12 +192,32 @@ model reportes {
   relevamiento    Json?     @map("relevamiento")
 
   nodo nodos @relation(fields: [nodo_id], references: [id], onDelete: Cascade)
+  senal senales?
 
   @@index([dominio])
   @@index([subnodo_key])
   @@index([cluster_key])
 
   @@map("reportes")
+}
+
+/// Modelo de lectura (WP-3.3, D-AR-4): un reporte publicable y todos los lugares
+/// que lo contienen. Lo escribe el worker desde la vista `senales_calculadas`.
+model senales {
+  reporte_id      String   @id @map("reporte_id")
+  categoria       String   @map("categoria")
+  estado          String   @map("estado")
+  nodo_key        String   @map("nodo_key")
+  clave           String   @map("clave") // el lugar más chico donde está
+  ancestros       String[] @map("ancestros") // ese lugar y los que lo contienen
+  creado_en       DateTime @map("creado_en")
+  cambio_en       DateTime @map("cambio_en")
+  corroboraciones Int      @map("corroboraciones")
+
+  reporte reportes @relation(fields: [reporte_id], references: [id], onDelete: Cascade)
+
+  @@index([ancestros], type: Gin)
+  @@map("senales")
 }
 
 // ─── CORE-004: identidad por etapas (ADR-031, #87) ───

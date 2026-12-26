@@ -8080,6 +8080,189 @@
         }
       }
     },
+    "/api/territorio/{clave}/reportes": {
+      "get": {
+        "operationId": "territorioReportes",
+        "summary": "Los reportes de un lugar y de los de adentro (WP-3.3)",
+        "description": "Del cambio más reciente al más viejo, 20 por página; nunca por cantidad de corroboraciones. No trae los descartados ni los de muestra. Se leen de una proyección que escribe el worker: un reporte nuevo aparece a los pocos segundos. convergencia dice qué categorías tienen reportes abiertos del último año, sin cifras, o null si no llegan a dos.",
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "clave de un departamento (capital) o de un lugar de adentro (sj_capital_centro)"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "abiertos",
+                "resueltos",
+                "todos"
+              ],
+              "default": "abiertos"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página de reportes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "reportes",
+                        "pagina",
+                        "paginas",
+                        "total",
+                        "convergencia"
+                      ],
+                      "properties": {
+                        "reportes": {
+                          "type": "array",
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "categoria",
+                              "estado",
+                              "cambio_en",
+                              "lugar",
+                              "corroboraciones"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "categoria": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "received",
+                                  "evaluating",
+                                  "in_progress",
+                                  "resolved"
+                                ]
+                              },
+                              "cambio_en": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "lugar": {
+                                "type": "object",
+                                "required": [
+                                  "clave",
+                                  "nombre",
+                                  "escalon"
+                                ],
+                                "properties": {
+                                  "clave": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  },
+                                  "escalon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "departamento",
+                                      "distrito",
+                                      "localidad",
+                                      "barrio",
+                                      "paraje",
+                                      "subparaje"
+                                    ]
+                                  }
+                                }
+                              },
+                              "corroboraciones": {
+                                "description": "el número desde 5; por debajo, pocas",
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 5
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "pocas"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "pagina": {
+                          "type": "integer"
+                        },
+                        "paginas": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "convergencia": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La página no es un número desde 1"
+          },
+          "404": {
+            "description": "No existe un lugar con esa clave (codigo: no_existe)"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
     "/api/territorios": {
       "get": {
         "summary": "PostGIS BBOX Spatial Filter (SRID=4326)",

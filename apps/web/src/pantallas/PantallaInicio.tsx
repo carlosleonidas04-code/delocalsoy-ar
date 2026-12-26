@@ -20,7 +20,7 @@ import {
   olvidarLectura,
   type Expediente,
 } from '../lib/expediente';
-import { claveDe, type LugarElegido } from '../lib/lugarElegido';
+import { claveDe, hashDeExpediente, type LugarElegido } from '../lib/lugarElegido';
 import { leerLugarGuardado } from '../lib/lugarGuardado';
 import { puedeHaberSesion } from '../lib/renovarSesion';
 
@@ -105,6 +105,9 @@ function UnLugar({ expediente, aviso, onElegirLugar }: { expediente: Expediente;
         <div className="lugar-acciones">
           <a className="btn-confirm" href="#reportar">
             Reportar algo de acá
+          </a>
+          <a className="datos-boton" href={hashDeExpediente(lugar.clave, 'pasa')}>
+            Ver reportes de acá
           </a>
           <a className="datos-boton" href="#preguntar">
             Preguntar

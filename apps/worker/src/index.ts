@@ -1,15 +1,17 @@
-import { prisma } from '@delocalsoy/db';
+import { prisma, proyectarSenales } from '@delocalsoy/db';
 import { consumeOnce, ensureGroup } from './consume.js';
 import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
+import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
 import { logJson } from './logger.js';
 
 /**
  * Loop del worker — CORE-004 R4b (ADR-032, #87) + VIG-003 (NVIG-R3 #182,
- * épica #167) + VIG-006 (NVIG-R8 #188): TRES proyecciones por consumer
+ * épica #167) + VIG-006 (NVIG-R8 #188) + WP-3.3: CUATRO proyecciones por consumer
  * group sobre el MISMO stream 'events:raw' — R4b (event_projections),
- * vig003-kpi (kpi_snapshots) y vig006-rag-index (rag_index).
+ * vig003-kpi (kpi_snapshots), vig006-rag-index (rag_index) y ola3-senales
+ * (senales).
  * Consume en pasadas periódicas. Ante un error real
  * de proyección NO ackea (la entrada queda pending y XAUTOCLAIM la recupera
  * en la próxima pasada); ante Redis caído reintenta tras el intervalo — el
@@ -33,14 +35,25 @@ let running = true;
 process.on('SIGINT', () => { running = false; });
 process.on('SIGTERM', () => { running = false; });
 
+// WP-3.3: compara las señales con los reportes y sus sellos, y corrige lo que falte.
+async function repararSenales(pass: string | number): Promise<void> {
+  try {
+    const { escritas, borradas } = await proyectarSenales();
+    if (escritas > 0 || borradas > 0) logJson('info', 'senales_reparadas', { pass, escritas, borradas });
+  } catch (err) {
+    logJson('error', 'senales_fallo', { pass, error: err instanceof Error ? err.message : String(err) });
+  }
+}
+
 async function main(): Promise<void> {
   await ensureGroup();
   await ensureKpiGroup();
   await ensureRagGroup();
+  await ensureSenalesGroup();
   logJson('info', 'worker_arrancado', {
     interval_ms: INTERVAL_MS,
     stop_after_passes: STOP_AFTER_PASSES,
-    groups: ['core004-worker', 'vig003-kpi', 'vig006-rag-index'],
+    groups: ['core004-worker', 'vig003-kpi', 'vig006-rag-index', 'ola3-senales'],
   });
 
   // AUD-08 (D2/D3, #103): orden de arranque del reconciliador — bootstrap
@@ -63,6 +76,7 @@ async function main(): Promise<void> {
   } catch (err) {
       logJson('error', 'reconciliada_fallo', { pass: 'arranque', error: err instanceof Error ? err.message : String(err) });
   }
+  await repararSenales('arranque');
   let passes = 0;
   while (running) {
     try {
@@ -93,6 +107,12 @@ async function main(): Promise<void> {
     } catch (err) {
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'vig006-rag-index', error: err instanceof Error ? err.message : String(err) });
     }
+    try {
+      const senales = await consumeSenalesOnce();
+      if (senales.processed > 0) logJson('info', 'pasada', { pass: passes, group: 'ola3-senales', ...senales });
+    } catch (err) {
+        logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'ola3-senales', error: err instanceof Error ? err.message : String(err) });
+    }
     if (Date.now() - lastReconcileAt >= RECONCILE_INTERVAL_MS) {
       lastReconcileAt = Date.now();
       try {
@@ -103,6 +123,7 @@ async function main(): Promise<void> {
       } catch (err) {
         logJson('error', 'reconciliada_fallo', { pass: passes, error: err instanceof Error ? err.message : String(err) });
       }
+      await repararSenales(passes);
     }
     if (STOP_AFTER_PASSES > 0 && passes >= STOP_AFTER_PASSES) break;
     await new Promise((resolve) => setTimeout(resolve, INTERVAL_MS));

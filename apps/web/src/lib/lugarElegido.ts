@@ -49,7 +49,7 @@ export function tramosDe(elegido: LugarElegido | null): Tramo[] {
   ];
 }
 
-export type VistaExpediente = 'resumen' | 'hay' | 'cuida';
+export type VistaExpediente = 'resumen' | 'hay' | 'pasa' | 'cuida';
 
 /** La dirección de la ficha de un lugar (WP-3.2). */
 export const hashDeExpediente = (clave: string, vista: VistaExpediente = 'resumen'): string =>

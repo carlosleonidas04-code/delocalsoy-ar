@@ -30,6 +30,9 @@ export type Cobertura = z.infer<typeof CoberturaSchema>;
 export const FuenteDeLugarSchema = z.object({ nombre: z.string(), fecha_corte: z.string().nullable() });
 export type FuenteDeLugar = z.infer<typeof FuenteDeLugarSchema>;
 
+/** Los que se publican: 'descartado' no (ADR-038). */
+export const EstadoPublicoDeReporteSchema = z.enum(['received', 'evaluating', 'in_progress', 'resolved']);
+
 /** Menos que esto no se publica como cifra del lugar (I6, ADR-069). */
 export const MINIMO_REPORTES_PARA_CIFRA = 5;
 
@@ -76,8 +79,7 @@ export const QuePasaSchema = z.object({
   abiertos: z.number().int().nonnegative(),
   por_estado: z.array(
     z.object({
-      // 'descartado' no se publica (ADR-038).
-      estado: z.enum(['received', 'evaluating', 'in_progress', 'resolved']),
+      estado: EstadoPublicoDeReporteSchema,
       cantidad: z.number().int().positive(),
     }),
   ),
@@ -135,6 +137,33 @@ export const HijosDeLugarSchema = z.object({
 });
 export type HijosDeLugar = z.infer<typeof HijosDeLugarSchema>;
 export const HijosQuerySchema = z.object({ pagina: z.coerce.number().int().min(1).max(1000).default(1) });
+
+// WP-3.3: los reportes de un lugar y de los de adentro.
+export const REPORTES_POR_PAGINA = 20;
+export const ReportesDeLugarQuerySchema = z.object({
+  estado: z.enum(['abiertos', 'resueltos', 'todos']).default('abiertos'),
+  pagina: z.coerce.number().int().min(1).max(1000).default(1),
+});
+export const ReportesDeLugarSchema = z.object({
+  reportes: z.array(
+    z.object({
+      id: z.string(),
+      /** El nombre de la categoría en su departamento, o null si ya no está en la lista. */
+      categoria: z.string().nullable(),
+      estado: EstadoPublicoDeReporteSchema,
+      cambio_en: z.string(),
+      lugar: LugarRefSchema,
+      /** Desde 5 va el número (I6); por debajo no se dice cuántas. */
+      corroboraciones: z.union([z.number().int().min(MINIMO_REPORTES_PARA_CIFRA), z.literal('pocas')]),
+    }),
+  ),
+  pagina: z.number().int().positive(),
+  paginas: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+  /** Qué categorías tienen reportes abiertos del último año, sin cifras; null si no llegan a dos. */
+  convergencia: z.array(z.string()).nullable(),
+});
+export type ReportesDeLugar = z.infer<typeof ReportesDeLugarSchema>;
 
 export const TOPE_BUSQUEDA_LUGARES = 20;
 export const BuscarLugarQuerySchema = z.object({ q: z.string().trim().min(2).max(80) });

@@ -36,11 +36,16 @@
 /* Toda la tarjeta se toca, y el lector de pantalla lee un solo enlace corto. */
 .lugar-tarjeta--abre h2 a::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .lugar-tarjeta--abre:focus-within { outline: 3px solid var(--color-accent-primary); outline-offset: 2px; }
+.lugar-tarjeta .datos-enlace { position: relative; }
 .lugar-arriba { margin-top: 8px; padding: 10px 12px; border-left: 4px solid var(--color-border-strong); background: var(--color-bg-inset); }
 .pantalla-lugar .lugar-arriba p { margin: 0; }
 .lugar-acciones { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .lugar-acciones .btn-confirm,
 .lugar-acciones .datos-boton { box-sizing: border-box; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.lugar-reporte span { font-size: 0.875rem; }
+.lugar-reporte .lugar-reporte__estado { font-size: 0.9375rem; font-weight: 600; }
+.lugar-filtros { margin-bottom: 0.75rem; }
+.lugar-filtros button[aria-pressed='true'] { border-width: 3px; text-decoration: underline; text-underline-offset: 3px; }
 .lugar-partes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .lugar-partes a {
   box-sizing: border-box;
@@ -89,3 +94,5 @@
 }
 .lugar-pares dd { margin: 0; font-weight: 600; }
 .pantalla-lugar .inicio-avisos { margin-top: 24px; }
+.lugar-pasa { scroll-margin-top: 6rem; } /* la barra de arriba queda fija */
+.lugar-pasa:focus { outline: none; }

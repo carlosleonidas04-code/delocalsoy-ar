@@ -1,8 +1,7 @@
 /**
- * La ficha de un lugar (WP-3.2, F-2, `#/territorio/:clave`, con `/hay` y
- * `/cuida`), igual para un departamento, un distrito, un barrio o un paraje.
- * Las partes que todavía no existen no se muestran: «Qué pasa» llega con el
- * WP-3.3. Textos de docs/pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md.
+ * La ficha de un lugar (WP-3.2, F-2, `#/territorio/:clave`, con `/hay`,
+ * `/pasa` y `/cuida`), igual para un departamento, un distrito, un barrio o un paraje.
+ * Las partes que todavía no existen no se muestran. Textos de docs/pantallas/FICHAS_PANTALLAS_EXPEDIENTE_DEL_LUGAR.md.
  */
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { Esperando } from '../components/Esperando';
@@ -10,6 +9,7 @@ import { FallaEnPalabras } from '../components/FallaEnPalabras';
 import { LugaresDeAdentro } from '../components/lugar/LugaresDeAdentro';
 import { CaminoDelLugar, EstadoDeLugar, TarjetasDeLugar } from '../components/lugar/PiezasDeLugar';
 import { QueHay } from '../components/lugar/QueHay';
+import { QuePasaAca } from '../components/lugar/QuePasaAca';
 import { QuienLoCuida } from '../components/lugar/QuienLoCuida';
 import { useLectura } from '../hooks/useLectura';
 import { datosDeEstado, leerExpediente, nombreEscalon, type Expediente } from '../lib/expediente';
@@ -18,6 +18,7 @@ import { hashDeExpediente, type VistaExpediente } from '../lib/lugarElegido';
 const PARTES: ReadonlyArray<[VistaExpediente, string]> = [
   ['resumen', 'Resumen'],
   ['hay', 'Qué hay'],
+  ['pasa', 'Qué pasa'],
   ['cuida', 'Quién lo cuida'],
 ];
 
@@ -90,6 +91,7 @@ export default function PantallaLugar({ clave, vista, onElegirLugar }: PropsPant
       </nav>
       {vista === 'resumen' && <Resumen expediente={datos} />}
       {vista === 'hay' && <QueHay expediente={datos} />}
+      {vista === 'pasa' && <QuePasaAca key={clave} expediente={datos} />}
       {vista === 'cuida' && <QuienLoCuida expediente={datos} />}
     </div>
   );

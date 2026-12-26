@@ -105,7 +105,7 @@
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
-| `territorio.ts` | 4 | público | — |
+| `territorio.ts` | 5 | público | — |
 | `territorios.ts` | 5 | público | — |
 | `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |

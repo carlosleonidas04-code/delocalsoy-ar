@@ -86,7 +86,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
- * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay' o '/cuida' → 'expediente' (WP-3.2).
+ * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).

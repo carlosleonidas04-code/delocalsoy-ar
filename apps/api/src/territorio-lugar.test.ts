@@ -15,7 +15,8 @@ process.env.JWT_SECRET = 'test-jwt-secret-territorio-lugar';
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
 const { leerArbol, leerExpediente } = await import('./lib/territorio.js');
-const { ExpedienteSchema, HijosDeLugarSchema, TerritorioSanJuanSchema, BusquedaDeLugaresSchema } = await import('@delocalsoy/contracts');
+const { proyectarSenales } = await import('@delocalsoy/db');
+const { ReportesDeLugarSchema, ExpedienteSchema, HijosDeLugarSchema, TerritorioSanJuanSchema, BusquedaDeLugaresSchema } = await import('@delocalsoy/contracts');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -74,6 +75,7 @@ const ochoSemanas = async (): Promise<void> => {
   for (let n = 1; n <= 8; n += 1) await reporte(hace(n));
 };
 const estado = async (clave: string): Promise<string> => (await leerArbol(NODO, AHORA)).estados.get(clave)!.estado;
+const enOrden = (nombres: string[]): string[] => [...nombres].sort(new Intl.Collator('es-AR', { sensitivity: 'base', numeric: true }).compare);
 const pedir = async (ruta: string) => {
   const res = await fetch(base + ruta);
   return { status: res.status, body: (await res.json()) as any };
@@ -303,9 +305,96 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
     });
   });
 
-  describe('listas', () => {
-    const enOrden = (nombres: string[]): string[] => [...nombres].sort(new Intl.Collator('es-AR', { sensitivity: 'base', numeric: true }).compare);
+  describe('los reportes de un lugar (WP-3.3)', () => {
+    const sello = (type: string, reporte_id: string, occurred_at: Date) =>
+      prisma.events_raw.create({ data: { type, payload: { reporte_id }, hash: marca + randomUUID(), occurred_at } });
+    const leer = async (clave: string, consulta = '') => {
+      const { status, body } = await pedir(`/api/territorio/${clave}/reportes${consulta}`);
+      expect(status).toBe(200);
+      return ReportesDeLugarSchema.parse(body.data);
+    };
+    const ids = async (clave: string, consulta = '') => (await leer(clave, consulta)).reportes.map((r) => r.id);
 
+    it('uno de un barrio aparece en su distrito y en su departamento, y no en los de al lado', async () => {
+      const r = await reporte(hace(1));
+      await proyectarSenales();
+      for (const c of [BARRIO, DISTRITO, NODO]) expect(await ids(c), c).toEqual([r.id]);
+      expect(await ids(OTRO_DISTRITO)).toEqual([]);
+      expect((await leer(NODO)).reportes[0].lugar.clave).toBe(BARRIO);
+    });
+
+    it('van del cambio más nuevo al más viejo, no por la cantidad de corroboraciones', async () => {
+      const viejo = await reporte(hace(5));
+      const medio = await reporte(hace(4));
+      const nuevo = await reporte(hace(2));
+      await sello('reporte.estado_cambiado', viejo.id, hace(1));
+      for (let i = 0; i < 5; i += 1) await sello('reporte.corroborado', medio.id, hace(1));
+      for (let i = 0; i < 4; i += 1) await sello('reporte.corroborado', nuevo.id, hace(1));
+      await proyectarSenales();
+      const { reportes } = await leer(BARRIO);
+      expect(reportes.map((r) => [r.id, r.corroboraciones])).toEqual([[viejo.id, 'pocas'], [nuevo.id, 'pocas'], [medio.id, 5]]);
+      expect(reportes[0].cambio_en).toBe(hace(1).toISOString());
+    });
+
+    it('abiertos, resueltos y todos; los descartados y los de muestra, nunca', async () => {
+      const abierto = await reporte(hace(1), { estado: 'in_progress' });
+      const resuelto = await reporte(hace(2), { estado: 'resolved' });
+      await reporte(hace(1), { estado: 'descartado' });
+      await reporte(hace(1), { is_synthetic: true });
+      await proyectarSenales();
+      expect(await ids(BARRIO)).toEqual([abierto.id]);
+      expect(await ids(BARRIO, '?estado=resueltos')).toEqual([resuelto.id]);
+      expect(await ids(BARRIO, '?estado=todos')).toEqual([abierto.id, resuelto.id]);
+      await prisma.reportes.update({ where: { id: abierto.id }, data: { estado: 'descartado' } });
+      await proyectarSenales(abierto.id);
+      expect(await ids(BARRIO, '?estado=todos')).toEqual([resuelto.id]);
+    });
+
+    it('de a 20, sin repetir', async () => {
+      for (let i = 0; i < 21; i += 1) await reporte(hace(1, i * 1000));
+      await proyectarSenales();
+      const una = await leer(NODO);
+      expect(una).toMatchObject({ pagina: 1, paginas: 2, total: 21 });
+      const dos = await ids(NODO, '?pagina=2');
+      expect(dos).toHaveLength(1);
+      expect(una.reportes.map((r) => r.id)).not.toContain(dos[0]);
+    });
+
+    it('dice qué categorías coinciden sin cifras, y solo si son dos o más', async () => {
+      const [a, b] = await prisma.categorias.findMany({ where: { nodo_id: nodoId }, orderBy: { code: 'asc' }, take: 2 });
+      await reporte(hace(1), { categoria: a.code });
+      await reporte(hace(1), { categoria: a.code });
+      await reporte(hace(1), { categoria: b.code, estado: 'resolved' });
+      await proyectarSenales();
+      expect((await leer(NODO)).convergencia).toBeNull();
+      await reporte(hace(1), { categoria: b.code });
+      await proyectarSenales();
+      const { convergencia, reportes } = await leer(NODO);
+      expect(convergencia).toEqual(enOrden([a.label, b.label]));
+      expect(reportes.map((r) => r.categoria)).toContain(a.label);
+    });
+
+    it('volver a calcular todo no cambia nada, y repara lo que falte, sobre o esté mal', async () => {
+      const [a, b, c] = [await reporte(hace(1)), await reporte(hace(2)), await reporte(hace(3))];
+      await proyectarSenales();
+      expect(await proyectarSenales()).toEqual({ escritas: 0, borradas: 0 });
+      await prisma.senales.delete({ where: { reporte_id: a.id } });
+      await prisma.senales.update({ where: { reporte_id: b.id }, data: { corroboraciones: 99 } });
+      await prisma.reportes.update({ where: { id: c.id }, data: { estado: 'descartado' } });
+      expect(await proyectarSenales()).toEqual({ escritas: 2, borradas: 1 });
+      expect(await ids(NODO)).toEqual([a.id, b.id]);
+    });
+
+    it('un lugar que no existe da 404, un filtro inventado 400, y no sale ningún seudónimo', async () => {
+      expect(await pedir('/api/territorio/no_existe/reportes')).toMatchObject({ status: 404, body: { codigo: 'no_existe' } });
+      for (const q of ['?estado=descartados', '?pagina=0']) expect((await pedir(`/api/territorio/${NODO}/reportes${q}`)).status).toBe(400);
+      await reporte(hace(1), { created_by_hash: 'seudonimo', descripcion: 'texto' });
+      await proyectarSenales();
+      expect(JSON.stringify(await pedir(`/api/territorio/${NODO}/reportes`))).not.toMatch(/seudonimo|hash|texto|-31\.55/);
+    });
+  });
+
+  describe('listas', () => {
     it('los 19 departamentos, en orden alfabético y con la cuenta por estado', async () => {
       const { body } = await pedir('/api/territorio');
       const data = TerritorioSanJuanSchema.parse(body.data);

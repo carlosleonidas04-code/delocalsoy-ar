@@ -132,6 +132,13 @@ Reglas de cada bloque:
 | `GET /api/territorio/{clave}/reportes?estado=abiertos\|resueltos\|todos&pagina=` | 20 por página, del cambio más reciente al más viejo: categoría en palabras, estado, `observado`, fecha del último cambio, lugar y corroboraciones | Las corroboraciones van como número desde 5 y como `'pocas'` por debajo. Por defecto, abiertos: recibidos, en evaluación y en gestión |
 | Campo `convergencia` en la misma respuesta | Las categorías con reportes abiertos en los últimos 12 meses, en orden alfabético, o `null` si hay menos de dos | Sin cifras. La propuesta de un paquete de obras (D-PI-26) llega con la Ola 4 |
 
+Precisiones del 26-dic-2026, al programarlo:
+
+- «Todos» no trae los descartados: no se publican (ADR-038), aunque el dibujo muestre uno.
+- `observado` llega con las confirmaciones (WP-3.4a), que son las que lo definen.
+- Cada fila se calcula en la vista `senales_calculadas`. La usan el worker, con su grupo `ola3-senales`, y el control que compara y repara todas al arrancar y con el reconciliador.
+- Con el worker detenido, la lista queda como estaba y la cifra del resumen, que se cuenta al leer, sigue al día.
+
 `observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» después del último cambio de estado.
 
 ### 4.3 WP-3.5 Detalle del reporte
@@ -424,7 +431,7 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
 ### Precisiones del 26-dic-2026, al programar F-1, F-2 y F-8 (WP-3.2)
 
 - «Dónde está la plataforma» es una pantalla propia, `#/territorio`, como en el dibujo, y se abre desde el Portal. «San Juan», en las migas, lleva ahí.
-- La pestaña «Qué pasa» llega con el WP-3.3. Hasta entonces su tarjeta muestra la cifra y no abre nada. Tampoco se muestran los enlaces a pantallas que todavía no existen.
+- No se muestran los enlaces a pantallas que todavía no existen. Cada reporte de «Qué pasa» abre su detalle recién con el WP-3.5.
 - Se dice «lugares y servicios», y no «lugares públicos»: en la base también hay servicios y cooperativas.
 - Con cuenta manda la zona declarada, salvo que en esta visita se haya elegido otro lugar. El teléfono recuerda solo lo que se eligió en él: la zona de una cuenta y su lectura no se guardan, porque el teléfono puede ser compartido.
 - Entrar a la ficha de un lugar es elegirlo, igual que entrar a su dirección en el mapa.

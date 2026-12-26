@@ -2,6 +2,7 @@ import {
   EJEMPLOS_POR_TIPO,
   EscalonSchema,
   MINIMO_REPORTES_PARA_CIFRA,
+  REPORTES_POR_PAGINA,
   TOPE_BUSQUEDA_LUGARES,
   contarPorEstado,
   type BusquedaDeLugares,
@@ -13,6 +14,7 @@ import {
   type LugarConEstado,
   type LugarRef,
   type QueHay,
+  type ReportesDeLugar,
 } from '@delocalsoy/contracts';
 import prisma from './prisma.js';
 
@@ -312,6 +314,63 @@ function lugaresCon(arbol: Arbol, filas: readonly { clave: string }[]): Set<stri
   const con = new Set<string>();
   repartir(arbol.unidades, filas, (clave) => con.add(clave));
   return con;
+}
+
+const ESTADOS_DEL_FILTRO = {
+  abiertos: ['received', 'evaluating', 'in_progress'],
+  resueltos: ['resolved'],
+  todos: ['received', 'evaluating', 'in_progress', 'resolved'],
+};
+
+/**
+ * Los reportes de un lugar y de los de adentro (WP-3.3), del cambio más nuevo al
+ * más viejo. Se leen de `senales`, que escribe el worker. Null si el lugar no existe.
+ */
+export async function leerReportes(
+  clave: string,
+  filtro: keyof typeof ESTADOS_DEL_FILTRO,
+  pagina: number,
+  ahora = new Date(),
+): Promise<ReportesDeLugar | null> {
+  if ((await nodoDe(clave)) === null) return null;
+  const estados = ESTADOS_DEL_FILTRO[filtro];
+  const [[{ total }], filas, abiertas] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT count(*)::int AS total FROM senales WHERE ancestros @> ARRAY[${clave}] AND estado = ANY(${estados})` as Promise<{ total: number }[]>,
+    prisma.$queryRaw`
+      SELECT s.reporte_id AS id, c.label AS categoria, s.estado, s.cambio_en, s.corroboraciones,
+             u.clave, u.nombre, u.escalon
+        FROM senales s
+        JOIN unidades_territoriales u ON u.clave = s.clave
+        JOIN nodos n ON n.key = s.nodo_key
+        LEFT JOIN categorias c ON c.nodo_id = n.id AND c.code = s.categoria
+       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${estados})
+       ORDER BY s.cambio_en DESC, s.reporte_id
+       LIMIT ${REPORTES_POR_PAGINA} OFFSET ${(pagina - 1) * REPORTES_POR_PAGINA}` as Promise<
+      (LugarRef & { id: string; categoria: string | null; estado: FilaPasa['estado']; cambio_en: Date; corroboraciones: number })[]
+    >,
+    prisma.$queryRaw`
+      SELECT DISTINCT c.label AS nombre
+        FROM senales s
+        JOIN nodos n ON n.key = s.nodo_key
+        JOIN categorias c ON c.nodo_id = n.id AND c.code = s.categoria
+       WHERE s.ancestros @> ARRAY[${clave}] AND s.estado = ANY(${ESTADOS_DEL_FILTRO.abiertos})
+         AND s.creado_en >= ${ahora}::timestamptz AT TIME ZONE 'UTC' - interval '12 months'` as Promise<{ nombre: string }[]>,
+  ]);
+  return {
+    reportes: filas.map((f) => ({
+      id: f.id,
+      categoria: f.categoria,
+      estado: f.estado,
+      cambio_en: f.cambio_en.toISOString(),
+      lugar: ref(f),
+      corroboraciones: f.corroboraciones >= MINIMO_REPORTES_PARA_CIFRA ? f.corroboraciones : 'pocas',
+    })),
+    pagina,
+    paginas: Math.max(1, Math.ceil(total / REPORTES_POR_PAGINA)),
+    total,
+    convergencia: abiertas.length < 2 ? null : abiertas.map((c) => c.nombre).sort(alfabetico.compare),
+  };
 }
 
 const hoyEnSanJuan = (ahora: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora);

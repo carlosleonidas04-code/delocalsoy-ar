@@ -3,12 +3,13 @@ import {
   BuscarLugarQuerySchema,
   HIJOS_POR_PAGINA,
   HijosQuerySchema,
+  ReportesDeLugarQuerySchema,
   contarPorEstado,
   type BusquedaDeLugares,
   type HijosDeLugar,
   type TerritorioSanJuan,
 } from '@delocalsoy/contracts';
-import { buscarLugares, leerDepartamentos, leerExpediente, leerHijos } from '../lib/territorio.js';
+import { buscarLugares, leerDepartamentos, leerExpediente, leerHijos, leerReportes } from '../lib/territorio.js';
 
 /**
  * WP-3.1 (ola 3): la lectura pública de un lugar en cualquier escalón, con sus
@@ -71,6 +72,21 @@ router.get('/:clave/hijos', async (req: Request, res: Response) => {
     res.json({ success: true, data });
   } catch (err) {
     falla(res, 'hijos', err);
+  }
+});
+
+router.get('/:clave/reportes', async (req: Request, res: Response) => {
+  const pedido = ReportesDeLugarQuerySchema.safeParse(req.query);
+  if (!pedido.success) {
+    res.status(400).json({ success: false, error: 'El estado es abiertos, resueltos o todos, y la página, un número desde 1.' });
+    return;
+  }
+  try {
+    const data = await leerReportes(req.params.clave, pedido.data.estado, pedido.data.pagina);
+    if (data === null) return noExiste(res);
+    res.json({ success: true, data });
+  } catch (err) {
+    falla(res, 'reportes', err);
   }
 });
 

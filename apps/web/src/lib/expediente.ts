@@ -11,12 +11,13 @@ import type {
   Expediente,
   FuenteDeLugar,
   HijosDeLugar,
+  ReportesDeLugar,
   TerritorioSanJuan,
 } from '@delocalsoy/contracts';
 import { fechaCorta, fechaDelDato } from './fechas';
 import { FallaLectura, leerUno, type Transporte } from './lectura';
 
-export type { Expediente, HijosDeLugar, TerritorioSanJuan, BusquedaDeLugares };
+export type { Expediente, HijosDeLugar, ReportesDeLugar, TerritorioSanJuan, BusquedaDeLugares };
 export type ConDato<B> = Extract<B, { estado: 'con_dato' }>;
 
 const camino = (clave: string) => `/api/territorio/${encodeURIComponent(clave)}`;
@@ -36,6 +37,22 @@ export const leerDepartamentos = (transporte?: Transporte): Promise<TerritorioSa
 
 export const leerHijos = (clave: string, pagina: number, transporte?: Transporte): Promise<HijosDeLugar> =>
   leerSiempre<HijosDeLugar>(`${camino(clave)}/hijos?pagina=${pagina}`, transporte);
+
+export type FiltroReportes = 'abiertos' | 'resueltos' | 'todos';
+export const leerReportes = (
+  clave: string,
+  filtro: FiltroReportes,
+  pagina: number,
+  transporte?: Transporte,
+): Promise<ReportesDeLugar> => leerSiempre<ReportesDeLugar>(`${camino(clave)}/reportes?estado=${filtro}&pagina=${pagina}`, transporte);
+
+const enLista = new Intl.ListFormat('es-AR', { type: 'conjunction' });
+/** «En este lugar hay reportes abiertos de Vereda dañada y Luminaria averiada.»: sin cifras. */
+export const convergenciaEnPalabras = (categorias: readonly string[]): string =>
+  `En este lugar hay reportes abiertos de ${enLista.format(categorias)}.`;
+
+export const corroboracionesEnPalabras = (n: ReportesDeLugar['reportes'][number]['corroboraciones']): string =>
+  n === 'pocas' ? 'Pocas corroboraciones' : `${n} personas lo corroboran`;
 
 /** De menos a más. El estado va siempre con su palabra. */
 export const ESTADOS: ReadonlyArray<{ estado: EstadoActivacion; texto: string; ayuda: string }> = [

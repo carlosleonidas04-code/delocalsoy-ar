@@ -10,6 +10,8 @@ import { QueHay } from './components/lugar/QueHay';
 import { QuienLoCuida } from './components/lugar/QuienLoCuida';
 import {
   ESTADOS,
+  convergenciaEnPalabras,
+  corroboracionesEnPalabras,
   fuenteEnPalabras,
   guardarLectura,
   lecturaGuardada,
@@ -63,10 +65,10 @@ describe('las direcciones', () => {
   it('cada parte de la ficha tiene la suya, y una parte que no existe no abre nada', () => {
     expect(resolverRuta('#/territorio')?.ruta.id).toBe('donde');
     expect(resolverRuta('#/territorio/capital')?.parametros).toMatchObject({ clave: 'capital', vista: undefined });
-    for (const vista of ['hay', 'cuida'] as const) {
+    for (const vista of ['hay', 'pasa', 'cuida'] as const) {
       expect(resolverRuta(hashDeExpediente('sj_capital_centro', vista))?.parametros).toEqual({ clave: 'sj_capital_centro', vista });
     }
-    for (const mala of ['#/territorio/capital/pasa', '#/territorio/Capital', '#/territorio/capital/hay/x', '#/territorio/']) {
+    for (const mala of ['#/territorio/capital/otra', '#/territorio/Capital', '#/territorio/capital/hay/x', '#/territorio/']) {
       expect(resolverRuta(mala), mala).toBeNull();
     }
   });
@@ -130,6 +132,14 @@ describe('las tres tarjetas', () => {
       'Ningún reporte abierto. Los que hubo están resueltos.',
     );
     expect(reportesEnPalabras({ dato: { abiertos: 1, por_estado: [{ estado: 'received', cantidad: 1 }] } })).toBe('1 reporte abierto');
+  });
+});
+
+describe('Qué pasa', () => {
+  it('las categorías que coinciden, sin cifras, y las corroboraciones desde 5', () => {
+    expect(convergenciaEnPalabras(['Arbolado', 'Luminaria', 'Vereda'])).toBe('En este lugar hay reportes abiertos de Arbolado, Luminaria y Vereda.');
+    expect(corroboracionesEnPalabras('pocas')).toBe('Pocas corroboraciones');
+    expect(corroboracionesEnPalabras(7)).toBe('7 personas lo corroboran');
   });
 });
 
