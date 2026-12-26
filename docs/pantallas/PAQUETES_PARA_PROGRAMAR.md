@@ -221,11 +221,11 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 3.1 · Lectura de cada lugar
 
-**Estado:** Sigue, después del 1.7. Servidor, sin pantallas. D-O3-1 a 3 están ratificadas (25-dic-2026). El 1.5 y el 1.6 ya están hechos.
+**Estado:** Programado (PR #1179, espera la firma), junto con el 1.7. Servidor, sin pantallas. D-O3-1 a 3 están ratificadas (25-dic-2026). El 1.5 y el 1.6 ya están hechos.
 
 ### 3.2 · Mi lugar y Expediente
 
-**Estado:** Sigue. Va después del 3.1. «Qué se hace» y «Qué circula» no se muestran hasta sus paquetes (4.2 y 5.3).
+**Estado:** Programado (PR #1179, espera la firma). «Qué se hace» y «Qué circula» no se muestran hasta sus paquetes (4.2 y 5.3).
 
 - «Mi lugar» · Ola 3 F-1 · `ola3-milugar`
 - «Mi lugar · sin lugar elegido» · Ola 3 F-1 · `ola3-sinlugar`
@@ -244,13 +244,13 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.3 · Qué pasa en cada lugar
 
-**Estado:** Sigue.
+**Estado:** Programado (PR #1179, espera la firma).
 
 - «Qué pasa» · Expediente del lugar · `ola3-quepasa`
 
 ### 3.5 · Detalle del reporte
 
-**Estado:** Sigue. Va antes del 3.4a, que vive en el detalle.
+**Estado:** Programado (PR #1179, espera la firma). «¿Pasaste por ahí?» va en el mismo dibujo y llega con el 3.4a.
 
 - «Detalle del reporte · ¿Pasaste por ahí?» · Ola 3 F-4 y F-5 · `ola3-detalle`
 

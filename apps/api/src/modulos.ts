@@ -78,6 +78,7 @@ import segundoPasoRouter from './routes/segundoPaso.js';
 import sellosRouter from './routes/sellos.js';
 import showcaseRouter from './routes/showcase.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
+import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
@@ -332,6 +333,13 @@ export const MODULOS: Modulo[] = [
     plano: 'territorio',
     modulo: 'atlas',
     nota: 'MVP-1 (RFC-021, #532): ADR-084 — composición de SOLO-LECTURA de superficies públicas ya acreditadas, estado honesto por bloque, sin nueva escritura territorial y jamás ranking entre nodos (R5/ADR-036). La Ola 3 lo evoluciona (WP-3.1) mientras la web lo use.',
+  },
+  {
+    prefijo: '/api/territorio',
+    router: territorioRouter,
+    plano: 'territorio',
+    modulo: 'territorio',
+    nota: 'WP-1.7 y WP-3.1 (ola 3): lectura pública de un lugar en cualquier escalón: su estado, qué hay, qué pasa y quién lo cuida. El estado se calcula al leer y nunca se guarda (I4). Sin escrituras y sin ranking entre lugares (R5/ADR-036).',
   },
   {
     prefijo: '/api/mediadores',

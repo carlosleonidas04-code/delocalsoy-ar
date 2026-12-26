@@ -76,3 +76,4 @@ export { prismaVivo as prisma };
 export * from '@prisma/client';
 export * from './kpi.js';
 export * from './rag.js';
+export * from './senales.js';

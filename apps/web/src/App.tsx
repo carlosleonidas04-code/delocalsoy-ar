@@ -50,7 +50,7 @@ export function App() {
   const [eligiendoLugar, setEligiendoLugar] = useState(false);
   const datos = useDatosTerritorio(sintetico);
   const foco = useFocoMapa();
-  const { ruta, nodoKey, elegido, aLaVista, elegirLugar, elegirNodo } = useLugarElegido();
+  const { ruta, nodoKey, elegido, aLaVista, elegirLugar, elegirNodo, miLugar } = useLugarElegido();
 
   return (
     <FallaEnPalabrasBoundary fallback={(causa) => <CarcasaFalla destinoActivo={ruta.destino} causa={causa} />}>
@@ -79,6 +79,7 @@ export function App() {
           elegido={elegido}
           onElegirLugar={elegirLugar}
           onAbrirSelector={() => setEligiendoLugar(true)}
+          miLugar={miLugar}
           comoSeVe={comoSeVe}
         />
         <PieProducto />

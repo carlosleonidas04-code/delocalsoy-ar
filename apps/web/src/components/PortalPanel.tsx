@@ -20,6 +20,7 @@
  * Estilos: SOLO tokens/clases existentes (.card) — el refinamiento estético
  * va por el flujo agent-google aparte (patrón ServicioInformativoPanel).
  */
+import './datos/datos.css';
 import { InicioQueEs } from './InicioQueEs';
 import { PedidosDPVPanel } from './PedidosDPVPanel';
 import { AmenazasPanel } from './AmenazasPanel';
@@ -48,6 +49,15 @@ export function PortalPanel({ dataSource, lugarId }: { dataSource: DataSource; l
       </section>
 
       <InicioQueEs />
+
+      <section className="card" data-state="ok">
+        <h2>Dónde está la plataforma</h2>
+        <p>
+          <a className="datos-enlace" href="#/territorio">
+            Ver los 19 departamentos y en qué estado está cada uno
+          </a>
+        </p>
+      </section>
 
       <section className="card" data-state="ok">
         <h2>Cómo funciona</h2>

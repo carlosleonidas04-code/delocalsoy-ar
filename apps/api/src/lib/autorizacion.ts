@@ -82,13 +82,14 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'reciprocidad.ts', rutas: 14, jwtRefs: 10, roles: [] }, // M3-S1 #493 + M3-S2 #498 + M3-S3 #497 + M3-S4 #495: banco de tiempo fase 1 (ADR-054/055) — emisión con sesión SOLO contra actividad verificada (evidencia obligatoria a nivel contrato), ledger propio del titular y verificación pública de la cadena hash (ECO-9); M3-S2 agrega tiempo_gastos (ADR-056): propuesta con sesión, aceptar/rechazar SOLO la contraparte (doble aceptación bilateral), mias del titular y verificación pública de la cadena de gastos; M3-S3 agrega saldos derivados del ledger (nunca escritura directa): mi-saldo con sesión (solo el titular) y resumen público por nodo con compuerta k≥5 (ADR-069) — jamás saldos por persona; M3-S4 agrega tiempo_sumideros (ADR-054/C13): alta y cambio de estado con sesión, catálogo y cobertura públicos (regla honesta: subnodo sin ≥2 sumideros activos no se activa — anti-rezago IJCCR)
   { archivo: 'referenciasExternas.ts', rutas: 2, jwtRefs: 2, roles: [] }, // M0-S3 #484: enlazar, jamás copiar (DL-7/ADR-043) — lectura pública, alta con sesión
   { archivo: 'referentes.ts', rutas: 3, jwtRefs: 3, roles: ['admin'] }, // M0-S2 #483: padrón curado por admin; ratificación = acto de la DH (ADR-031/044)
-  { archivo: 'reportes.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] },
+  { archivo: 'reportes.ts', rutas: 6, jwtRefs: 6, roles: ['admin', 'moderador'] },
   { archivo: 'scoringSocial.ts', rutas: 1, jwtRefs: 0, roles: [] }, // M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
   { archivo: 'segundoPaso.ts', rutas: 4, jwtRefs: 5, roles: [] }, // segundo paso para entrar (TOTP): cada cuenta el suyo; preparar y desactivar piden la contraseña otra vez
   { archivo: 'sellos.ts', rutas: 5, jwtRefs: 0, roles: [] },
   { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'tallerTransito.ts', rutas: 5, jwtRefs: 4, roles: [] }, // M5-S3 #500: taller_transito (ADR-060) — alta/plan/estado con sesión (organización jamás persona ADR-041; matriz de transición cerrada; solo quien publicó decide), catálogo y cobertura públicos sin PII (plan_estado COMPUTADO: sin_plan_transito VISIBLE, R15; k≥5 no aplica: recursos, precedente sumideros)
+  { archivo: 'territorio.ts', rutas: 5, jwtRefs: 0, roles: [] }, // WP-3.1: lectura pública de un lugar, sin escrituras
   { archivo: 'territorios.ts', rutas: 5, jwtRefs: 0, roles: [] },
   { archivo: 'titulares.ts', rutas: 5, jwtRefs: 5, roles: [] }, // 5.7: cada cuenta su reclamo (404 si no es suyo); «quién vende» es pública, de a uno y con límite por IP
   { archivo: 'visibilizacion.ts', rutas: 6, jwtRefs: 4, roles: ['admin', 'moderador'] }, // M9-S2 #509 + M9-S3 #510 + M9-S5 #512: informes de visibilización SOLO en horas (ADR-067) — POST /informes con sesión (versionado, jamás sobrescribe; teoría del cambio EXIGIDA; validador ANTI-MONETIZACIÓN a nivel contrato: SROI/ratios/equivalentes → 400 incluso en informes internos; agregados de horas del ledger M3, 0 honesto DL-5), GET /informes público (sin hashes)

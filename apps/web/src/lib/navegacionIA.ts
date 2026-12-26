@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -29,7 +29,7 @@ export interface DestinoIAInfo {
    Portal sigue en la barra: moverlo dentro de Más dejaría 4 pares y los
    mockups ya lo dibujan como quinto. #portal no se retira. */
 export const DESTINOS_IA: readonly DestinoIAInfo[] = [
-  { id: 'inicio', hash: '#inicio', titulo: 'Inicio', descripcion: 'qué es la plataforma y qué puedo hacer hoy' },
+  { id: 'inicio', hash: '#inicio', titulo: 'Inicio', descripcion: 'tu lugar de un vistazo y qué podés hacer hoy' },
   { id: 'mapa', hash: '#mapa', titulo: 'Mapa', descripcion: 'cartografía del territorio, nodos e itinerarios' },
   { id: 'preguntar', hash: '#preguntar', titulo: 'Preguntar', descripcion: 'preguntar al nodo y leer la fuente' },
   { id: 'mas', hash: '#mas', titulo: 'Más', descripcion: 'módulos del nodo, observatorio y cuenta' },
@@ -57,8 +57,17 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   bienvenida: 'Bienvenida',
 };
 
-/** El destino de la barra que queda marcado: el de una pantalla de adentro es Más. */
+/** Las del lugar (WP-3.2) se abren desde Inicio y desde el Portal. */
+const DE_UN_LUGAR: Partial<Record<DestinoIA, { barra: DestinoIA; titulo: string }>> = {
+  expediente: { barra: 'inicio', titulo: 'La ficha del lugar' },
+  reporte: { barra: 'inicio', titulo: 'El reporte' },
+  donde: { barra: 'portal', titulo: 'Dónde está la plataforma' },
+};
+
+/** El destino de la barra que queda marcado: el de una pantalla de adentro es la que la contiene. */
 export function destinoEnBarra(d: DestinoIA): DestinoIA {
+  const deUnLugar = DE_UN_LUGAR[d];
+  if (deUnLugar !== undefined) return deUnLugar.barra;
   return DENTRO_DE_MAS[d] === undefined ? d : 'mas';
 }
 
@@ -78,6 +87,8 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
+ * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
+ * - '#/senal/:id' → 'reporte', el detalle de un reporte (WP-3.5).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).
@@ -124,7 +135,7 @@ export function hashDeDestino(d: DestinoIA): string {
 export function tituloDeDestino(d: DestinoIA): string {
   if (d === 'lab') return 'Transparencia';
   if (d === ACCION_PRIMARIA.id) return ACCION_PRIMARIA.titulo;
-  return DENTRO_DE_MAS[d] ?? DESTINOS_IA.find((item) => item.id === d)?.titulo ?? d;
+  return DENTRO_DE_MAS[d] ?? DE_UN_LUGAR[d]?.titulo ?? DESTINOS_IA.find((item) => item.id === d)?.titulo ?? d;
 }
 
 /** Id de comercio de un hash «#comercio/:id», o null si el hash no es de ese tipo. */

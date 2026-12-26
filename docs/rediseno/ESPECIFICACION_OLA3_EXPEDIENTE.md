@@ -53,6 +53,12 @@ Definiciones operativas, a ratificar en el §9:
 - **Actividad orgánica** (D-O3-2): reportes de vecinos, por la web o por un mediador (`is_synthetic = false`), corroboraciones, confirmaciones (WP-3.4) y observaciones de patrimonio, en el lugar o en un lugar que está dentro de él. No cuentan cargas de datos, semillas, datos sintéticos ni actos de moderación o de administración.
 - **Quién activa y de dónde** (D-O3-3): un referente ratificado o un mediador con aval vigente, como dice la I4, del lugar o de un lugar que está dentro de él, nunca del de arriba. Los mediadores hoy solo tienen `nodo_key`, así que cuentan para su departamento.
 
+Al programarlo (25-dic-2026) quedó precisado así:
+
+- No es un dato con fuente un elemento del vocabulario que la plataforma arma juntando reportes de vecinos (`community_validated`): no trae una fuente nueva. Tampoco uno pendiente, en disputa o de muestra, ni un activo restringido.
+- No es actividad un reporte que la moderación descartó: tampoco se publica (ADR-038).
+- La semana de un reporte es la del día en que se cargó, no la de `observado_en`: una fecha declarada permitiría completar semanas pasadas.
+
 **Aceptación que suma la Ola 3 al WP-1.7:** pruebas de casos límite del estado (7 semanas con actividad y una sin ella; una semana con un solo reporte sintético; referente propuesto pero no ratificado; mediador con aval retirado), y el p95 de la lectura de los hijos de Rawson (unos 220) por debajo de 300 ms, el mismo umbral del S1b.
 
 ## 4. Contratos
@@ -101,6 +107,15 @@ export interface Expediente {
 | `GET /api/territorio/{clave}/hijos?pagina=` | Los lugares de adentro, con su estado: 50 por página, en orden alfabético (es-AR) | Sin orden por métrica |
 | `GET /api/territorio/buscar?q=` | Hasta 20 lugares con sus migas | Sin distinguir acentos ni mayúsculas; mínimo 2 letras; primero lo que empieza con el texto y después lo que lo contiene, cada grupo en orden alfabético |
 
+Precisiones del 25-dic-2026, al programarlo:
+
+- Los lugares de adentro son todos, también los que están dentro de un distrito. Cada uno trae `arriba`, el distrito en el que está, porque hay barrios con el mismo nombre.
+- `activacion.desde` es la fecha del dato o del aval más antiguo de los vigentes. En «activo» va en `null`: habría que recorrer toda la historia.
+- `punto` va en `null` en los departamentos: la tabla `nodos` no anota de dónde salió el centro.
+- La cobertura cuenta los lugares de adentro del escalón que más hay (en Capital, barrios). Un lugar sin nada adentro se cuenta a sí mismo.
+- Cada tipo de `hay` trae además sus fuentes y hasta 3 nombres, los primeros por orden alfabético, con el lugar en el que están; un lugar protegido trae `protegido: true` y nunca su punto. Cada referente trae el lugar que cuida. Lo piden las fichas de «Qué hay» y «Quién lo cuida» (WP-3.2).
+- Lo que registra la propia plataforma (reportes, referentes, mediadores) lleva como fuente «DELocalSoy.AR», al día de la lectura.
+
 Reglas de cada bloque:
 
 - **`hay`:** activos aprobados y públicos (nunca `restricted`), elementos del vocabulario y patrimonio. Son datos públicos y se muestran con su cantidad. Sin ningún registro, el bloque es `sin_dato`: que no haya un registro no quiere decir que la cosa no exista.
@@ -117,6 +132,15 @@ Reglas de cada bloque:
 | `GET /api/territorio/{clave}/reportes?estado=abiertos\|resueltos\|todos&pagina=` | 20 por página, del cambio más reciente al más viejo: categoría en palabras, estado, `observado`, fecha del último cambio, lugar y corroboraciones | Las corroboraciones van como número desde 5 y como `'pocas'` por debajo. Por defecto, abiertos: recibidos, en evaluación y en gestión |
 | Campo `convergencia` en la misma respuesta | Las categorías con reportes abiertos en los últimos 12 meses, en orden alfabético, o `null` si hay menos de dos | Sin cifras. La propuesta de un paquete de obras (D-PI-26) llega con la Ola 4 |
 
+Precisiones del 26-dic-2026, al programarlo:
+
+- «Todos» no trae los descartados: no se publican (ADR-038), aunque el dibujo muestre uno.
+- `observado` llega con las confirmaciones (WP-3.4a), que son las que lo definen.
+- `total` lleva el número exacto, también con menos de 5: la misma respuesta trae los reportes uno por uno. No presentar esa cifra como dato del lugar es tarea de la pantalla (I6).
+- Un reporte descartado sale de la lista, de `total` y de la convergencia en el momento, aunque el worker esté detenido (ADR-038).
+- Cada fila se calcula en la vista `senales_calculadas`. La usan el worker, con su grupo `ola3-senales`, y el control que compara y repara todas al arrancar y con el reconciliador.
+- Con el worker detenido, la lista queda como estaba y la cifra del resumen, que se cuenta al leer, sigue al día.
+
 `observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» después del último cambio de estado.
 
 ### 4.3 WP-3.5 Detalle del reporte
@@ -124,6 +148,13 @@ Reglas de cada bloque:
 - `GET /api/reportes/{id}`, público. Va declarado después de `GET /mios` (`routes/reportes.ts:884`): la guarda de rutas tapadas del WP-0.3b lo controla.
 - Devuelve: categoría en palabras, descripción, estado, `observado`, fecha de alta, lugar con sus migas, punto (o `{ protegido: true }`), historial (`de`, `a`, `en`, `justificacion`) y corroboraciones con la regla de 5.
 - Nunca devuelve `created_by_hash`, `reportado_por` ni `consentimiento`, y lo fija una prueba.
+
+Precisiones del 26-dic-2026, al programarlo:
+
+- Se lee de la base y de los sellos, no de `senales`: quien recién reportó lo ve sin esperar al worker.
+- Un reporte descartado o de muestra responde 404, igual que uno que no existe.
+- `observado` y el bloque «¿Pasaste por ahí?» llegan con el WP-3.4a.
+- `punto` no trae `{ protegido: true }` todavía: ningún dato dice qué reportes están en un lugar protegido, y no se inventa una distancia. Hace falta la decisión de §9 sobre las fuentes protegidas. El punto que se muestra ya era público en `GET /api/nodos/{key}/reportes`.
 
 ### 4.4 WP-3.4a Confirmaciones en el lugar
 
@@ -405,6 +436,15 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
   - Activo: «Tiene vecinos que participan todas las semanas desde hace dos meses, y una persona referente o mediadora.»
 - **Paso del ciclo:** ver.
 - **Aceptación:** orden alfabético y estado con texto, nunca un ranking ni un mapa de calor de departamentos.
+
+### Precisiones del 26-dic-2026, al programar F-1, F-2 y F-8 (WP-3.2)
+
+- «Dónde está la plataforma» es una pantalla propia, `#/territorio`, como en el dibujo, y se abre desde el Portal. «San Juan», en las migas, lleva ahí.
+- No se muestran los enlaces a pantallas que todavía no existen.
+- Se dice «lugares y servicios», y no «lugares públicos»: en la base también hay servicios y cooperativas.
+- Con cuenta manda la zona declarada, salvo que en esta visita se haya elegido otro lugar. El teléfono recuerda solo lo que se eligió en él: la zona de una cuenta y su lectura no se guardan, porque el teléfono puede ser compartido.
+- Entrar a la ficha de un lugar es elegirlo, igual que entrar a su dirección en el mapa.
+- Los datos generales del nodo que mostraba Inicio siguen en el recorrido del lugar, en el Mapa.
 
 ## 7. Paquetes
 

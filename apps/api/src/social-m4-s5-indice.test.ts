@@ -37,6 +37,8 @@ beforeAll(async () => {
 }, 60000);
 
 afterAll(async () => {
+  // Otras pruebas cuentan los indicadores de un departamento: no se deja el de acá.
+  if (dbUp) await prisma.kpi_snapshots.deleteMany({ where: { kpi_key: 'indice_acogida_v0' } });
   await new Promise((resolve, reject) => {
     server.close((err: any) => {
       if (err) reject(err);

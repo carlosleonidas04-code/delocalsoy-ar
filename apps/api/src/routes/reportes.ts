@@ -7,6 +7,7 @@ import { ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, Re
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { leerReporte } from '../lib/territorio.js';
 
 /**
  * Dominio reportes — CORE-005 R2 (#206): escritura ciudadana de reportes.
@@ -974,6 +975,23 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[reportes] historial:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener el historial' });
+  }
+});
+
+// GET /:id — el detalle público de un reporte (WP-3.5, F-4). Va después de
+// GET /mios: antes, lo taparía.
+router.get('/:id', async (req: Request, res: Response) => {
+  try {
+    const data = await leerReporte(req.params.id);
+    if (data === null) {
+      res.status(404).json({ success: false, error: 'reporte no encontrado' });
+      return;
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
+    console.error('[reportes] detalle:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener el reporte' });
   }
 });
 

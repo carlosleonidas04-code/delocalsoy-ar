@@ -66,6 +66,7 @@ export * from './titulares.js';
 export * from './cuentaCobro.js';
 export * from './avisosPropios.js';
 export * from './enlace.js';
+export * from './territorio.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';

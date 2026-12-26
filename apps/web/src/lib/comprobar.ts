@@ -4,7 +4,7 @@
  * el registro (ADR-096).
  */
 import { vozEstadoReporte } from './estadosReporteVecino';
-import { FallaLectura, leerCuerpo, type Transporte } from './lectura';
+import { FallaLectura, leerUno, type Transporte } from './lectura';
 import { selloEnPalabras } from './sellosEnPalabras';
 
 export type Clase = 'reporte' | 'comercio' | 'oportunidad';
@@ -32,16 +32,6 @@ export interface ControlDelRegistro {
   controlados: number;
   no_coinciden: number;
   controlado_en: string;
-}
-
-/** Lo que devuelve la ruta en `data`, o null si dice que no existe: eso acá es una respuesta, no una falla. */
-async function leerUno<T>(camino: string, transporte?: Transporte): Promise<T | null> {
-  try {
-    return (await leerCuerpo<{ data: T }>(camino, [], transporte)).data;
-  } catch (error) {
-    if (error instanceof FallaLectura && error.codigo === '404') return null;
-    throw error;
-  }
 }
 
 export const leerHistoria = (codigo: string, transporte?: Transporte): Promise<Historia | null> =>

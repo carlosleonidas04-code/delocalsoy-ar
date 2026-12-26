@@ -1,0 +1,98 @@
+/* WP-3.2: Mi lugar, la ficha de cada lugar y dónde está la plataforma. Colores del tema. */
+.lugar-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.pantalla-lugar h1 { margin: 0; }
+.lugar-estado { font-weight: 600; white-space: nowrap; }
+.pantalla-lugar .lugar-estado { font-size: 0.9375rem; }
+/* Vacío, media izquierda, media derecha y lleno: se distinguen sin color. */
+.lugar-estado::before {
+  content: '';
+  box-sizing: border-box;
+  display: inline-block;
+  width: 0.875em;
+  height: 0.875em;
+  margin-right: 0.4em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  forced-color-adjust: none;
+}
+.lugar-estado--con_fuente::before { background: linear-gradient(to right, currentColor 50%, transparent 50%); }
+.lugar-estado--en_activacion::before { background: linear-gradient(to left, currentColor 50%, transparent 50%); }
+.lugar-estado--activo::before { background: currentColor; }
+.lugar-tarjetas { margin-top: 16px; display: grid; gap: 12px; }
+@media (min-width: 720px) {
+  .lugar-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.lugar-tarjeta {
+  position: relative;
+  padding: 12px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+}
+.pantalla-lugar .lugar-tarjeta h2 { font-size: 1.125rem; }
+.pantalla-lugar .lugar-tarjeta p { margin: 4px 0 0; }
+.lugar-tarjeta--abre h2 a { display: flex; justify-content: space-between; gap: 12px; color: inherit; }
+.lugar-tarjeta--abre h2 a::after { content: '›'; content: '›' / ''; }
+/* Toda la tarjeta se toca, y el lector de pantalla lee un solo enlace corto. */
+.lugar-tarjeta--abre h2 a::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.lugar-tarjeta--abre:focus-within { outline: 3px solid var(--color-accent-primary); outline-offset: 2px; }
+.lugar-tarjeta .datos-enlace { position: relative; }
+.lugar-arriba { margin-top: 8px; padding: 10px 12px; border-left: 4px solid var(--color-border-strong); background: var(--color-bg-inset); }
+.pantalla-lugar .lugar-arriba p { margin: 0; }
+.lugar-acciones { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lugar-acciones .btn-confirm,
+.lugar-acciones .datos-boton { box-sizing: border-box; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.lugar-reporte span { font-size: 0.875rem; }
+.lugar-reporte .lugar-reporte__estado { font-size: 0.9375rem; font-weight: 600; }
+.lugar-filtros { margin-bottom: 0.75rem; }
+.lugar-filtros button[aria-pressed='true'] { border-width: 3px; text-decoration: underline; text-underline-offset: 3px; }
+.lugar-partes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.lugar-partes a {
+  box-sizing: border-box;
+  min-height: var(--touch-target-min);
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lugar-partes a[aria-current] { border-width: 3px; text-decoration: underline; text-underline-offset: 3px; }
+.lugar-lista { margin: 8px 0 0; padding: 0; list-style: none; }
+.lugar-lista > li { border-bottom: 1px solid var(--color-border-default); }
+.lugar-lista a {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  color: var(--color-text-primary);
+}
+.lugar-lista a > span:first-child { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lugar-lista a { text-decoration: none; }
+.lugar-lista a > span + span { font-size: 0.875rem; }
+.lugar-tipo { border-bottom: 1px solid var(--color-border-default); }
+.lugar-tipo > summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }
+.lugar-tipo > summary span { font-weight: 400; color: var(--color-text-secondary); }
+.lugar-tipo ul { margin: 0; padding: 0; list-style: none; }
+.lugar-tipo li { padding: 6px 0; }
+.lugar-tipo li span { display: block; font-size: 0.875rem; color: var(--color-text-secondary); }
+.lugar-pares { margin: 8px 0; }
+.lugar-pares > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.lugar-pares dd { margin: 0; font-weight: 600; }
+.pantalla-lugar .inicio-avisos { margin-top: 24px; }
+.lugar-pasa { scroll-margin-top: 6rem; } /* la barra de arriba queda fija */
+.lugar-pasa:focus { outline: none; }

@@ -36,7 +36,7 @@ export function MigasTerritoriales({ elegido, botonCambiar, onCambiar }: PropsLu
         <nav aria-label="Migas del lugar">
           <ol className="migas">
             <li>
-              <a href="#portal">San Juan</a>
+              <a href="#/territorio">San Juan</a>
             </li>
             {tramos.map((t) => (
               <li key={t.hash}>
