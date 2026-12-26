@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { SegundoPasoActivarSchema, SegundoPasoClaveSchema, SegundoPasoDesactivarSchema } from '@delocalsoy/contracts';
 import { requireJwt, signToken, verifyPassword, type Rol } from '../lib/auth.js';
 import prisma from '../lib/prisma.js';
-import { consumirIntentos } from '../lib/rate-limit.js';
+import { consumirIntentos, olvidarIntentos } from '../lib/rate-limit.js';
 import {
   aBase32,
   cifrar,
@@ -46,7 +46,8 @@ const sello = (rol: string, accion: 'activado' | 'desactivado' | 'repuestos_nuev
 /** La cuenta, si la contraseña es la suya; si no, ya respondió. */
 async function conContrasena(res: Response, password: string) {
   const id = cuentaDe(res);
-  const intentos = await consumirIntentos('segundo-paso-clave:' + id);
+  const clave = 'segundo-paso-clave:' + id;
+  const intentos = await consumirIntentos(clave);
   if (!intentos.permitido) {
     demasiados(res, intentos.reintentoSeg);
     return null;
@@ -57,6 +58,7 @@ async function conContrasena(res: Response, password: string) {
     res.status(403).json({ success: false, error: 'la contraseña no coincide' });
     return null;
   }
+  await olvidarIntentos(clave);
   return usuario;
 }
 

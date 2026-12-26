@@ -28,6 +28,12 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     const vencido = await comercio('a_corregir', new Date(ahora.getTime() - 1000));
     const enPlazo = await comercio('a_corregir', new Date(ahora.getTime() + DIA));
     const enRevision = await comercio('reclamado', null);
+    const pase = async (activo_id: string, vence_en: Date) =>
+      prisma.comercio_pases.create({
+        data: { activo_id, vence_en, codigo_huella: activo_id, titular_id: (await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id } })).id },
+      });
+    await pase(enPlazo, ahora);
+    await pase(enRevision, new Date(ahora.getTime() + 1000));
     const acceso = (dias: number) =>
       prisma.accesos_a_datos.create({ data: { usuario_id: marca, objeto_tipo: 'prueba', objeto_id: String(dias), campos: [], en: new Date(ahora.getTime() - dias * DIA) } });
     await acceso(366);
@@ -42,7 +48,8 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(vencido)).toEqual({ estado: 'sin_reclamo' });
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0 });
+    expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0 });
   });
 
   it('la cuenta para cobrar de antes se borra recién cuando la nueva ya se ve, y los avisos a los 90 días', async () => {

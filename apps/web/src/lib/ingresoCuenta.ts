@@ -105,6 +105,9 @@ export function validarCodigo(codigo: string, deRepuesto: boolean): string | nul
   return /^\d{6}$/.test(limpio) ? null : 'Son 6 números.';
 }
 
+/** El de la aplicación tiene 6 números; el de repuesto, 10 letras y números. */
+export const esDeRepuesto = (codigo = ''): boolean => codigo.replace(/[\s-]/g, '').length > 6;
+
 /** Lo que se muestra de una falla. `agotado`: ese era el último intento. */
 export interface ErrorDeIngreso {
   texto: string;
@@ -112,7 +115,7 @@ export interface ErrorDeIngreso {
 }
 
 /** La falla en palabras; null si solo falta el código: la pantalla que se abre ya lo pide. */
-export function errorDeIngreso(e: unknown, modo: ModoIngreso, conCodigo: boolean): ErrorDeIngreso | null {
+export function errorDeIngreso(e: unknown, modo: ModoIngreso, conCodigo: boolean, deRepuesto = false): ErrorDeIngreso | null {
   if (!(e instanceof SesionError)) return { texto: mensajeErrorIngreso('desconocido', modo) };
   if (e.codigo === 'falta_codigo') return null;
   if (e.codigo === 'demasiados_intentos' && conCodigo) {
@@ -122,7 +125,7 @@ export function errorDeIngreso(e: unknown, modo: ModoIngreso, conCodigo: boolean
     const quedan = e.quedan;
     if (quedan === 0) return { texto: 'Ese código no es, y era el último intento. Esperá 5 minutos y volvé a intentar.', agotado: true };
     const resto = quedan === undefined ? '' : quedan === 1 ? ' Te queda 1 intento.' : ` Te quedan ${quedan} intentos.`;
-    return { texto: 'Ese código no es. Fijate que no haya cambiado.' + resto };
+    return { texto: (deRepuesto ? 'Ese código no es, o ya lo usaste.' : 'Ese código no es. Si ya lo usaste, esperá el próximo.') + resto };
   }
   return { texto: mensajeErrorIngreso(e.codigo, modo) };
 }

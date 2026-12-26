@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -56,6 +56,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   quienVende: 'Datos de quien vende',
   misDatos: 'Mis datos de quien vende',
   cuentaCobro: 'Mi cuenta para cobrar',
+  pasar: 'Pasarlo a otra persona',
+  recibir: 'Recibir un comercio',
   cuenta: 'Mi cuenta',
   comoSeVe: 'Cómo se ve',
   ayuda: 'Ayuda',
@@ -90,9 +92,9 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/gestion' → 'gestion' (WP-2.12, solo para quienes moderan; en la barra se marca Más).
  * - '#/gestion/fuentes' → 'cargas' (WP-2.13, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/titulares' → 'titulares', '#/comercio/:id/es-mio' → 'esMio',
- *   '#/comercio/:id/quien-vende' → 'quienVende', '#/mi/comercio/:id/datos' → 'misDatos'
- *   y '#/mi/comercio/:id/cobro' → 'cuentaCobro'
- *   (5.7, partes C y D; en la barra se marca Más).
+ *   '#/comercio/:id/quien-vende' → 'quienVende', '#/mi/comercio/:id/datos' → 'misDatos',
+ *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
+ *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15); '#/mi/segundo-paso' es una pantalla suya (WP-8.1).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).

@@ -1,21 +1,32 @@
-/** «Primero, comprobemos que sos vos»: el código va en el mismo pedido que cambia la cuenta. */
+/** «Primero, comprobemos que sos vos»: el código va en el mismo pedido que cambia la cuenta o pasa el comercio. */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { porQueNoLaCuenta, revisarCodigo, type TipoDeCodigo } from '../../lib/cuentaCobro';
-import type { Respuesta } from '../../lib/titulares';
+import type { Fallo, Respuesta } from '../../lib/titulares';
 import { Campo } from './CamposDeQuienVende';
 import { NoSeGuardo } from './ConMiCuenta';
 
-interface Props {
+interface Props<T> {
   boton: string;
-  mandar: (codigo: string) => Promise<Respuesta>;
-  alGuardar: () => void;
+  mandar: (codigo: string) => Promise<Respuesta<T>>;
+  alGuardar: (datos: T) => void;
   alVolver: () => void;
+  /** Qué no se puede hacer sin la aplicación ni los códigos de repuesto. */
+  sinCodigos?: string;
+  porQue?: (fallo: Fallo) => string;
   children?: ReactNode;
 }
 
 const CAMPO = 'cuenta-cobro-codigo';
 
-export function PedirCodigo({ boton, mandar, alGuardar, alVolver, children }: Props) {
+export function PedirCodigo<T>({
+  boton,
+  mandar,
+  alGuardar,
+  alVolver,
+  sinCodigos = 'cambiar la cuenta',
+  porQue = porQueNoLaCuenta,
+  children,
+}: Props<T>) {
   const [tipo, setTipo] = useState<TipoDeCodigo>('aplicacion');
   const [codigo, setCodigo] = useState('');
   const [fallo, setFallo] = useState<{ texto: string; vencida: boolean; enElCodigo: boolean } | null>(null);
@@ -34,13 +45,13 @@ export function PedirCodigo({ boton, mandar, alGuardar, alVolver, children }: Pr
     const r = await mandar(codigo.trim());
     setMandando(false);
     if (r.ok) {
-      alGuardar();
+      alGuardar(r.datos);
       return;
     }
     // Cada código sirve una sola vez: el que se mandó no se repite.
     setCodigo('');
     const enElCodigo = r.codigo === 'codigo';
-    setFallo({ texto: porQueNoLaCuenta(r), vencida: r.estado === 401, enElCodigo });
+    setFallo({ texto: porQue(r), vencida: r.estado === 401, enElCodigo });
     if (enElCodigo) document.getElementById(CAMPO)?.focus();
   };
   const deRepuesto = tipo === 'repuesto';
@@ -90,7 +101,7 @@ export function PedirCodigo({ boton, mandar, alGuardar, alVolver, children }: Pr
           </button>
         </p>
         <p className="datos-nota">
-          ¿No tenés la aplicación ni los códigos de repuesto? Por ahora, sin uno de los dos no se puede cambiar la cuenta.
+          ¿No tenés la aplicación ni los códigos de repuesto? Por ahora, sin uno de los dos no se puede {sinCodigos}.
         </p>
       </form>
       {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}

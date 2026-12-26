@@ -30,6 +30,8 @@ export const AVISOS = {
   titular_a_corregir: { ...fijo, frase: 'Hay que corregir algo de tus datos como titular', pantalla: 'es-mi-comercio', te_toca: true },
   titular_no_comprobado: { ...fijo, frase: 'No se comprobó que sos titular de un comercio', pantalla: 'mi-comercio' },
   titular_terminado: { ...fijo, frase: 'Dejaste de ser titular de un comercio', pantalla: 'mi-comercio' },
+  pase_usado: { ...fijo, frase: 'Usaron tu código para recibir un comercio. No recibe pedidos hasta que se decida', pantalla: 'mi-comercio' },
+  pase_sin_terminar: { ...fijo, frase: 'No se hizo el cambio de titular: el comercio sigue siendo tuyo', pantalla: 'mi-comercio' },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
   cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },
   cuenta_no_coincide: { ...fijo, frase: 'Tu cuenta para cobrar no está a nombre del titular', pantalla: 'cuenta-para-cobrar', te_toca: true },

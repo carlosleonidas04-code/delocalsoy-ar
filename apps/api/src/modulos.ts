@@ -82,6 +82,7 @@ import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
+import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
@@ -214,6 +215,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'cuenta-cobro',
     nota: '5.7, parte B (D-MA-3): dónde le pagan al comercio. Solo el titular, con el código de la aplicación; un cambio se muestra a las 24 horas y se puede frenar. La plataforma no recibe la plata.',
+  },
+  {
+    prefijo: '/api/comercios',
+    router: pasesRouter,
+    plano: 'economia',
+    modulo: 'pases',
+    nota: '5.7, parte E (D-MA-32): pasar un comercio a otra persona. Quien es titular crea un código que vale 7 días y una vez; quien lo recibe manda sus cuatro datos y lo comprueba moderación. Mientras tanto, el comercio no vende.',
   },
   {
     prefijo: '/api/corredores',

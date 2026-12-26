@@ -25,7 +25,7 @@ export interface Activacion {
 }
 
 const MENSAJES: Record<number, string> = {
-  401: 'Tu sesión venció. Entrá de nuevo y seguí desde acá.',
+  401: 'Tu sesión venció. Ingresá de nuevo y seguí desde acá.',
   403: 'Esa no es tu contraseña. Revisala y probá de nuevo.',
   409: 'Esto ya cambió desde otra pantalla. Volvé a abrir «Mi cuenta».',
   429: 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.',
@@ -33,12 +33,20 @@ const MENSAJES: Record<number, string> = {
 };
 const PERMISO_MALO =
   'Falta el código que te dieron con el rol, o ya venció. Dura tres días: pedí otro a quien te lo dio.';
-const CODIGO_MALO = 'Ese código no es. Revisá que la hora del teléfono sea automática.';
+const CODIGO_MALO =
+  'Ese código no es. Si ya lo usaste, esperá el próximo: cada uno sirve una sola vez. Si es nuevo, revisá que la hora del teléfono sea automática.';
 const NO_SE_QUITA = 'Si vendés, moderás o administrás, no se puede sacar.';
 const SIN_CONEXION = 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un momento.';
 
-/** Solo lleva un mensaje listo para mostrar. */
-export class ErrorSegundoPaso extends Error {}
+/** Un mensaje listo para mostrar y qué hay que corregir; `sesion`: hay que ingresar de nuevo. */
+export class ErrorSegundoPaso extends Error {
+  constructor(
+    mensaje: string,
+    readonly corregir: 'contrasena' | 'codigo' | 'permiso' | 'sesion' | null = null,
+  ) {
+    super(mensaje);
+  }
+}
 
 export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; token: () => string | null }) {
   const pedir = async <T>(ruta: string, cuerpo?: Record<string, string>): Promise<T> => {
@@ -58,8 +66,9 @@ export function crearClienteSegundoPaso(o: { transporte: TransporteMiCuenta; tok
     }
     if (status >= 200 && status < 300 && data) return data as T;
     if (codigo === 'no_se_quita') throw new ErrorSegundoPaso(NO_SE_QUITA);
-    if (status === 403 && ruta === '/activar') throw new ErrorSegundoPaso(PERMISO_MALO);
-    throw new ErrorSegundoPaso(status === 400 ? CODIGO_MALO : (MENSAJES[status] ?? SIN_CONEXION));
+    if (status === 403 && ruta === '/activar') throw new ErrorSegundoPaso(PERMISO_MALO, 'permiso');
+    if (status === 400) throw new ErrorSegundoPaso(CODIGO_MALO, 'codigo');
+    throw new ErrorSegundoPaso(MENSAJES[status] ?? SIN_CONEXION, status === 401 ? 'sesion' : status === 403 ? 'contrasena' : null);
   };
   return {
     ver: () => pedir<EstadoSegundoPaso>(''),

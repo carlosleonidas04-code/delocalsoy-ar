@@ -113,6 +113,8 @@ router.get('/titulares', requireJwt, requireRole('moderador', 'admin'), async (r
         nodo_key: f.activo.nodo_key,
         lugar: f.activo.subnodo_key === null ? null : (nombre.get(f.activo.subnodo_key) ?? null),
         metodo: f.metodo,
+        // Se lo pasó quien es titular, con su código.
+        con_codigo: f.con_codigo,
         entro: f.por_revisar_desde,
         // Reclamó este comercio, con este reclamo o con otro: al decidir hay que decirlo.
         propio: conRelacion.has(f.activo_id),

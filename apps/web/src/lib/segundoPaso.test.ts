@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { errorDeIngreso, validarCodigo } from './ingresoCuenta';
+import { errorDeIngreso, esDeRepuesto, validarCodigo } from './ingresoCuenta';
 import { claveLegible, crearClienteSegundoPaso, ErrorSegundoPaso, repuestosEnPalabras } from './segundoPaso';
 import { CLAVE_TELEFONO_RECONOCIDO, CLAVE_TOKEN_SESION, crearSesion, SesionError } from './sesion';
 import { hastaCuandoNoSePide } from './telefonoReconocido';
@@ -65,7 +65,10 @@ describe('lo que se dice del código al entrar', () => {
   it('cuántos intentos quedan, y cuándo hay que esperar', async () => {
     const { sesion } = banco([{ status: 401, cuerpo: { success: false, segundo_paso: 'mal', quedan: 3 } }]);
     const mal = await sesion.iniciar('a@example.test', 'x', { codigo: '1', recordar: false }).catch((e: unknown) => e);
-    expect(decir(mal)).toEqual({ texto: 'Ese código no es. Fijate que no haya cambiado. Te quedan 3 intentos.' });
+    expect(decir(mal)).toEqual({ texto: 'Ese código no es. Si ya lo usaste, esperá el próximo. Te quedan 3 intentos.' });
+    // A uno de repuesto no se lo espera: se usa otro.
+    expect(errorDeIngreso(mal, 'entrar', true, true)?.texto).toBe('Ese código no es, o ya lo usaste. Te quedan 3 intentos.');
+    expect(['123 456', 'ABCDE-23456', undefined].map(esDeRepuesto)).toEqual([false, true, false]);
     expect(decir(new SesionError('codigo_malo', '', 1))?.texto).toContain('Te queda 1 intento.');
     for (const e of [new SesionError('codigo_malo', '', 0), new SesionError('demasiados_intentos', '')]) {
       expect(decir(e)).toMatchObject({ texto: expect.stringContaining('Esperá 5 minutos'), agotado: true });
@@ -107,7 +110,13 @@ describe('lo que se dice del código al entrar', () => {
 
 describe('segundo paso en «Mi cuenta»', () => {
   it('cada falla dice qué hacer y no repite lo escrito', async () => {
-    for (const [status, texto] of [[400, /hora del teléfono/], [403, /no es tu contraseña/], [429, /unos minutos/], [500, /conexión/]] as const) {
+    for (const [status, texto, corregir] of [
+      [400, /ya lo usaste.*hora del teléfono/, 'codigo'],
+      [401, /Ingresá de nuevo/, 'sesion'],
+      [403, /no es tu contraseña/, 'contrasena'],
+      [429, /unos minutos/, null],
+      [500, /conexión/, null],
+    ] as const) {
       const cliente = crearClienteSegundoPaso({
         token: () => 't',
         transporte: async () => ({ ok: false, status, json: async () => ({ success: false, error: 'interno' }) }),
@@ -115,6 +124,8 @@ describe('segundo paso en «Mi cuenta»', () => {
       const error = await cliente.quitar('mi-clave', '123456').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(ErrorSegundoPaso);
       expect((error as Error).message).toMatch(texto);
+      // Dice a qué campo vuelve el foco.
+      expect((error as ErrorSegundoPaso).corregir).toBe(corregir);
       expect((error as Error).message).not.toMatch(/mi-clave|123456|interno/);
     }
   });

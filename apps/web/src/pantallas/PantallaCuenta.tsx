@@ -146,6 +146,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   if (alSegundoPaso && usuario.rol !== 'visitante' && revision === 'lista' && !enLaPuerta) {
     return (
       <SegundoPaso
+        alIngresar={() => salir('Tu sesión venció. Ingresá de nuevo para seguir con el segundo paso.')}
         alQuitar={() => {
           window.location.hash = '#/mi';
           salir('Listo. Quitaste el segundo paso y cerramos todas tus sesiones.');

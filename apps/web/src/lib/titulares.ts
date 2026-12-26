@@ -17,6 +17,8 @@ export const hashEsMio = (id: string): string => `#/comercio/${encodeURIComponen
 export const hashQuienVende = (id: string): string => `#/comercio/${encodeURIComponent(id)}/quien-vende`;
 export const hashMisDatos = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/datos`;
 export const hashCuentaCobro = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/cobro`;
+export const hashPasar = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/pasar`;
+export const RECIBIR_UN_COMERCIO = '#/mi/recibir-comercio';
 
 // ── Lo que se lee ──
 
@@ -59,6 +61,8 @@ export interface TitularPorRevisar {
   nodo_key: string;
   lugar: string | null;
   metodo: 'expediente' | 'cuit';
+  /** Se lo pasó quien es titular, con su código. */
+  con_codigo: boolean;
   entro: string;
   propio: boolean;
   ok_cuit: boolean | null;
@@ -224,6 +228,7 @@ export const FALTA_EN_PALABRAS: Record<FaltaParaRecibirPedidos, { texto: string;
   titular: { texto: 'Que se compruebe al titular.' },
   datos_legales: { texto: 'Los datos de quien vende: completos y comprobados.', enlace: hashMisDatos, ir: 'Ver mis datos' },
   segundo_paso: { texto: 'El segundo paso para entrar.', enlace: () => '#/mi/segundo-paso', ir: 'Activarlo' },
+  cambio_de_titular: { texto: 'Que se decida el cambio de titular que está en marcha.', enlace: hashPasar, ir: 'Ver cómo va' },
   comercio_no_visible: { texto: 'Que se publique la ficha del comercio. La revisa la moderación.' },
   rubro_en_espera: { texto: 'Que se abra tu rubro. Por ahora aparece en la guía, sin ofertas ni pedidos.' },
   lugar_sin_abrir: { texto: 'Que abran las compras en tu lugar.' },

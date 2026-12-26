@@ -31,6 +31,8 @@ export type RutaId =
   | 'quienVende'
   | 'misDatos'
   | 'cuentaCobro'
+  | 'pasar'
+  | 'recibir'
   | 'lugar'
   | 'donde'
   | 'expediente'
@@ -88,6 +90,8 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'quienVende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
   { id: 'misDatos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
   { id: 'cuentaCobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
+  { id: 'pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
+  { id: 'recibir', patron: /^#\/mi\/recibir-comercio$/, destino: 'recibir' },
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
   { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },

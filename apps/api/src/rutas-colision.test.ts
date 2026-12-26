@@ -376,7 +376,7 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 //   (3) la lista completa de pares método+camino, que era la registrada
 //       por los 54 app.use escritos a mano. Derivada por extracción
 //       estática de los 54 routers sobre main @ 7b7b032 y confirmada
-//       contra la openapi 7.104.0 (docs/api/): las 268 operaciones
+//       contra la openapi 7.104.0 (docs/api/): las 291 operaciones
 //       documentadas siguen todas registradas, con un hallazgo de drift
 //       declarado en su PR y corregido (openapi y código declaran
 //       GET /api/fuentes/{clave}). Las 8 registradas que la openapi no
@@ -398,6 +398,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/territorios',
   '/api/nodos',
   '/api/activos',
+  '/api/comercios',
   '/api/comercios',
   '/api/comercios',
   '/api/comercios',
@@ -452,6 +453,7 @@ const PREFIJOS_FIJADOS: string[] = [
 
 const OPERACIONES_OPENAPI: string[] = [
   'DELETE /api/comercios/:id/cuenta-cobro',
+  'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
@@ -472,6 +474,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/comercios/:id',
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
+  'GET /api/comercios/:id/pasar',
   'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
   'GET /api/comercios/relay/mios',
@@ -650,8 +653,11 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
   'POST /api/comercios/:id/cuenta-cobro/frenar',
+  'POST /api/comercios/:id/pasar',
   'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
+  'POST /api/comercios/reclamos/con-codigo',
+  'POST /api/comercios/reclamos/ver-codigo',
   'POST /api/comision/mandatos',
   'POST /api/comision/mandatos/:id/ratificar',
   'POST /api/comision/resoluciones',
@@ -738,6 +744,7 @@ const OPERACIONES_OPENAPI: string[] = [
 
 const LISTA_COMPLETA: string[] = [
   'DELETE /api/comercios/:id/cuenta-cobro',
+  'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
   'DELETE /api/territorios/:id',
   'GET /api/activos',
@@ -761,6 +768,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/ofertas',
+  'GET /api/comercios/:id/pasar',
   'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
   'GET /api/comercios/relay/mios',
@@ -949,8 +957,11 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
   'POST /api/comercios/:id/cuenta-cobro/frenar',
+  'POST /api/comercios/:id/pasar',
   'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
+  'POST /api/comercios/reclamos/con-codigo',
+  'POST /api/comercios/reclamos/ver-codigo',
   'POST /api/comision/mandatos',
   'POST /api/comision/mandatos/:id/ratificar',
   'POST /api/comision/resoluciones',
@@ -1039,8 +1050,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 62 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(62);
+  it('la tabla tiene los 63 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(63);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 
@@ -1055,7 +1066,7 @@ describe('WP-1.4: registro de módulos (modulos.ts)', () => {
     }
   });
 
-  it('la superficie pública documentada no cambió: las 268 operaciones de la openapi 7.104.0 siguen registradas', () => {
+  it('la superficie pública documentada no cambió: las 291 operaciones de la openapi 7.104.0 siguen registradas', () => {
     const rutas = rutasDeApp(createApp());
     const claves = new Set(rutas.map((r) => r.metodo.toUpperCase() + ' ' + r.camino));
     const faltantes = OPERACIONES_OPENAPI.filter((op) => !claves.has(op));

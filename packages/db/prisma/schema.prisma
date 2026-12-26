@@ -371,6 +371,7 @@ model activos {
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
   cuentas_cobro comercio_cuentas_cobro[]
+  pase comercio_pases?
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -772,6 +773,7 @@ model comercio_ficha {
   habilitacion Json     @map("habilitacion") // ComercioHabilitacionSchema (estados epistémicos)
   titularidad  Json     @map("titularidad") // ComercioTitularidadSchema (reclamo/verificación — sin PII)
   local_a_la_calle_por String? @map("local_a_la_calle_por") // seudónimo del titular que lo dijo; sin esto el punto no se publica (lib/punto-publico.ts)
+  mensajes_desde DateTime? // cuando cambió el titular: los de antes no los lee el nuevo
   created_at   DateTime @default(now()) @map("created_at")
   updated_at   DateTime @updatedAt @map("updated_at")
 
@@ -807,6 +809,7 @@ model comercio_titulares {
   motivo                     String?   @map("motivo") // lo lee quien reclamó
   por_revisar_desde          DateTime? @map("por_revisar_desde") // con fecha: espera a moderación
   correccion_pedida Boolean @default(false)
+  con_codigo Boolean @default(false) // se lo pasó quien es titular: mientras está abierto, el comercio no vende
   creado_en                  DateTime  @default(now()) @map("creado_en")
   comprobado_en              DateTime? @map("comprobado_en")
   terminado_en               DateTime? @map("terminado_en")
@@ -815,6 +818,7 @@ model comercio_titulares {
   activo  activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
   cuentas comercio_cuentas_cobro[]
+  pases   comercio_pases[]
 
   @@index([activo_id])
   @@index([usuario_id])
@@ -844,6 +848,22 @@ model comercio_cuentas_cobro {
   @@index([titular_id])
   @@index([estado, creada_en])
   @@map("comercio_cuentas_cobro")
+}
+
+/// El código para pasar un comercio (5.7, parte E). Uno por comercio; se borra al usarlo, al anularlo o al vencer.
+model comercio_pases {
+  activo_id     String   @id
+  titular_id    String
+  codigo_huella String   @unique // HMAC con TITULARES_KEY, nunca el código
+  creado_en     DateTime @default(now())
+  vence_en      DateTime
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([titular_id])
+  @@index([vence_en])
+  @@map("comercio_pases")
 }
 
 /// Lo que cambió en lo de cada persona (5.19, parte A). Sin ningún texto: la frase

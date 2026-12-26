@@ -25,6 +25,7 @@ import {
   ETIQUETA_NODO_TRANSITO,
   ETIQUETA_SUBNODO_TRANSITO,
   errorDeIngreso,
+  esDeRepuesto,
   pideCodigo,
   TEXTO_BOTON_VOLVER,
   TEXTO_CONSENTIMIENTO,
@@ -169,7 +170,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
       }
       onListo();
     } catch (err) {
-      setError(errorDeIngreso(err, modo, segundoPaso !== null));
+      setError(errorDeIngreso(err, modo, segundoPaso !== null, esDeRepuesto(segundoPaso?.codigo)));
       if (err instanceof SesionError && err.codigo === 'email_existente') setModo('entrar');
       if (err instanceof SesionError && pideCodigo(err.codigo)) {
         setSegundoPaso({ codigo: '', recordar: segundoPaso?.recordar ?? false });

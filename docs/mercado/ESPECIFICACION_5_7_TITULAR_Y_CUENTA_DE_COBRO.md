@@ -341,3 +341,36 @@ El servidor es el de la parte B, sin cambios. «Datos de quien vende» suma «Co
 - **Una cuenta frenada sin otra anterior** muestra «No estás cobrando por acá», igual que una quitada.
 
 **Falta:** el QR (5.9), los enlaces de pago (la lista de medios sigue vacía), «Pedir otra revisión» (5.13) y que quien compra la vea en su pedido (5.11).
+
+## 17. Cómo quedó la parte E (EV-335)
+
+| Pantalla | Dirección | Quién entra |
+|---|---|---|
+| Pasarlo a otra persona | `#/mi/comercio/:id/pasar`, desde «Mi comercio» | El titular comprobado |
+| Recibir un comercio | `#/mi/recibir-comercio`, desde «Mi comercio» | Cualquier cuenta que no sea de visitante |
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/comercios/:id/pasar` | Si hay un código sin usar y si el cambio está en marcha. No dice quién lo recibe |
+| `POST /api/comercios/:id/pasar` | Crea el código. Pide el de la aplicación. Reemplaza al anterior |
+| `DELETE /api/comercios/:id/pasar` | Anula el código o corta el cambio antes de que se decida. No pide código: deja todo como estaba |
+| `POST /api/comercios/reclamos/ver-codigo` | Qué comercio es, sin gastar el código. 20 intentos por hora y por cuenta, 60 por conexión |
+| `POST /api/comercios/reclamos/con-codigo` | Gasta el código y abre el reclamo |
+
+El código vive en `comercio_pases`, uno por comercio y solo su huella (`TITULARES_KEY`). La fila se borra al usarlo, al anularlo o al vencer. El reclamo queda marcado con `con_codigo`: solo ese frena al comercio (`cambio_de_titular`).
+
+**Reglas que no estaban escritas:**
+
+- **Quien es titular puede cortar el cambio hasta que se decida.** Si no, un comercio podría quedar 90 días sin vender esperando una corrección.
+- **Para recibirlo hace falta tener ya activo el segundo paso.** El comercio deja de vender al mandarlo: no puede esperar a alguien que no se puede comprobar.
+- **Los mensajes de los vecinos anteriores al cambio no pasan** al titular nuevo. La fecha queda en el comercio (`mensajes_desde`), porque la fila de quien terminó se borra a los 3 años y los mensajes no. A quien reclama un comercio que ya tiene titular tampoco se le cuenta cuántos hay.
+- **Vencido, usado, anulado o mal escrito dan la misma respuesta**, para no confirmar qué códigos existieron.
+- **El libro de sellos no dice de qué comercio se está pasando el código** (`comercio.pase` se publica solo como conteo). El cambio, una vez comprobado, sí.
+
+**Diferencias con las fichas:**
+
+- **«Cerrar o pasar el comercio» muestra solo «Pasarlo a otra persona».** Unos días va con el 5.17 y del todo, con el 5.11.
+- **El código tiene 6 letras y números después del PC**, no 4, y no usa 0, 1, I, L ni O. Se ve una sola vez.
+- **Quien es titular ve si el cambio está en marcha**, con el botón para cortarlo. No estaba dibujado.
+
+**Falta:** controlar que no queden pedidos sin terminar (5.11) y borrar el equipo de antes (todavía no hay equipo). «Salió como decía» arranca de cero cuando exista. Los avisos `pase_usado` y `pase_sin_terminar` ya se guardan; se leen en «Avisos para mí» (5.19).

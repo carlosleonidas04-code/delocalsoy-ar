@@ -40,6 +40,7 @@ import {
 } from '../../lib/miCuenta';
 import {
   errorDeIngreso,
+  esDeRepuesto,
   pideCodigo,
   TEXTO_NOTA_CLAVE,
   TEXTO_NOTA_CORREO,
@@ -215,7 +216,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       if (entro.repuestos_quedan !== undefined) setEntroConRepuesto({ quedan: entro.repuestos_quedan, seguir });
       else seguir();
     } catch (e) {
-      setError(errorDeIngreso(e, 'entrar', segundoPaso !== null));
+      setError(errorDeIngreso(e, 'entrar', segundoPaso !== null, esDeRepuesto(segundoPaso?.codigo)));
       if (e instanceof SesionError && pideCodigo(e.codigo)) {
         setSegundoPaso((antes) => ({ codigo: '', recordar: antes?.recordar ?? false }));
       }

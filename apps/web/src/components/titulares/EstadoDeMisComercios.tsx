@@ -12,10 +12,12 @@ import {
   hashCuentaCobro,
   hashEsMio,
   hashMisDatos,
+  hashPasar,
   hashQuienVende,
   leerMisComercios,
   mandar,
   porQueNo,
+  RECIBIR_UN_COMERCIO,
   type MiComercio,
 } from '../../lib/titulares';
 import { Esperando } from '../Esperando';
@@ -95,6 +97,7 @@ function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: b
   else if (c.estado === 'comprobado') enlaces.push(['Mis datos de quien vende', hashMisDatos(c.comercio_id)]);
   if (c.estado === 'comprobado') enlaces.push(['Mi cuenta para cobrar', hashCuentaCobro(c.comercio_id)]);
   if (c.estado === 'comprobado') enlaces.push(['Ver cómo lo ve quien compra', hashQuienVende(c.comercio_id)]);
+  if (c.estado === 'comprobado') enlaces.push(['Pasarlo a otra persona', hashPasar(c.comercio_id)]);
   const ficha = hashDeComercio(c.comercio_id);
   if (ficha !== null) enlaces.push(['Ver la ficha', ficha]);
   return (
@@ -178,6 +181,11 @@ export function EstadoDeMisComercios({ alVencerse, alCambiar }: { alVencerse: ()
             />
           ))}
         </ul>
+      )}
+      {estado === 'listo' && (
+        <p>
+          ¿Te están pasando un comercio? <a href={RECIBIR_UN_COMERCIO}>Poné el código que te dieron</a>.
+        </p>
       )}
     </div>
   );

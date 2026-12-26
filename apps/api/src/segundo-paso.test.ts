@@ -231,6 +231,20 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
     expect((await entrar(m.email, { codigo: '000000' })).body).toMatchObject({ segundo_paso: 'mal', quedan: 19 });
   });
 
+  it('acertar la contraseña también los devuelve', async () => {
+    const m = await activada('clave-sin-freno', 'ciudadano');
+    const nuevos = (password: string) => pedir('POST', '/api/auth/segundo-paso/repuestos', { password, codigo: '000-000-000' }, m.token);
+    const clave = 'segundo-paso-clave:' + m.id;
+    const { consumirIntentos, olvidarIntentos } = await import('./lib/rate-limit.js');
+    await olvidarIntentos(clave);
+    let tope = 0;
+    while ((await consumirIntentos(clave)).permitido) tope++;
+    expect((await nuevos(PASSWORD)).status).toBe(429); // frenada, tampoco con la buena
+    await olvidarIntentos(clave);
+    for (let i = 1; i < tope; i++) await consumirIntentos(clave);
+    for (let i = 0; i < 3; i++) expect((await nuevos(PASSWORD)).status).toBe(400); // pasa la contraseña, falla el código
+  });
+
   it('un vecino puede activarlo y quitarlo; quitarlo pide contraseña y código', async () => {
     const v = await activada('vecino', 'ciudadano');
     expect((await entrar(v.email)).body.segundo_paso).toBe('pedir');

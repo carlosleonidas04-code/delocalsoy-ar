@@ -60,7 +60,7 @@ function tituloDe(etapa: Etapa, activo: boolean): string {
   }
 }
 
-export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
+export function SegundoPaso({ alQuitar, alIngresar }: { alQuitar: () => void; /** La sesión venció: a la puerta, y vuelve acá. */ alIngresar: () => void }) {
   const { refrescar } = useSesion();
   const cliente = useMemo(
     () =>
@@ -77,7 +77,7 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
   const [permiso, setPermiso] = useState('');
   const [guardados, setGuardados] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorSegundoPaso | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [hasta, setHasta] = useState(() => hastaCuandoNoSePide());
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -89,7 +89,7 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
     try {
       await accion();
     } catch (e) {
-      setError(e instanceof ErrorSegundoPaso ? e.message : 'Algo salió mal. Probá de nuevo en un momento.');
+      setError(e instanceof ErrorSegundoPaso ? e : new ErrorSegundoPaso('Algo salió mal. Probá de nuevo en un momento.'));
     } finally {
       setOcupado(false);
     }
@@ -107,6 +107,14 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     titulo.current?.focus({ preventScroll: true });
   }, [pantalla, cargado]);
+
+  // Un error lleva el foco a lo que hay que corregir: al esperar, el botón lo perdió.
+  const alerta = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error === null) return;
+    const campo = error.corregir === null || error.corregir === 'sesion' ? null : document.getElementById('segundo-paso-' + error.corregir);
+    (campo ?? alerta.current)?.focus();
+  }, [error]);
 
   const irA = (nueva: Etapa) => {
     setEtapa(nueva);
@@ -141,7 +149,7 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
   const probar = async () => {
     if (etapa.tipo !== 'probar') return;
     const invalido = validarCodigo(codigo, false);
-    if (invalido !== null) throw new ErrorSegundoPaso(invalido);
+    if (invalido !== null) throw new ErrorSegundoPaso(invalido, 'codigo');
     const { repuestos, token } = etapa.otroTelefono ? await cliente.activarTelefono(codigo) : await cliente.activar(codigo, permiso);
     window.localStorage.setItem(CLAVE_TOKEN_SESION, token);
     // El pase de este teléfono era de antes: el servidor ya no lo acepta.
@@ -161,7 +169,7 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
   };
   const terminar = async () => {
     if (!guardados) {
-      setError('Guardalos primero y marcá la casilla.');
+      setError(new ErrorSegundoPaso('Guardalos primero y marcá la casilla.'));
       return;
     }
     irA({ tipo: 'inicio' });
@@ -203,7 +211,16 @@ export function SegundoPaso({ alQuitar }: { alQuitar: () => void }) {
   const mensajes = (
     <>
       <p role="status">{aviso}</p>
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null && (
+        <p role="alert" ref={alerta} tabIndex={-1}>
+          {error.message}
+        </p>
+      )}
+      {error?.corregir === 'sesion' && (
+        <button type="button" className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario" onClick={alIngresar}>
+          Ingresar de nuevo
+        </button>
+      )}
     </>
   );
 
