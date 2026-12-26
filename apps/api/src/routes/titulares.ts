@@ -156,6 +156,10 @@ router.patch('/:id/reclamos/mio', requireJwt, async (req: Request, res: Response
         const fila = await laMia(tx, id, usuario, ABIERTOS);
         if (fila.estado !== 'a_corregir') throw new Rechazo(409, 'este reclamo se está revisando: no hay nada que corregir');
         const cambios = { ...datos, ...(huella === undefined ? {} : { expediente_huella: huella, metodo: 'expediente' }) };
+        // Un reclamo de antes del 5.7 no los traía: a medias, nadie lo podría comprobar.
+        if (!datosCompletos({ ...fila, ...cambios } as TitularFila)) {
+          throw new Rechazo(400, 'completá el nombre, el CUIT, el domicilio y el correo');
+        }
         await tx.comercio_titulares.update({
           where: { id: fila.id },
           data: {

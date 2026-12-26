@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'esMio' | 'quienVende' | 'misDatos' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -51,6 +51,10 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   comprobar: 'Comprobar un registro',
   gestion: 'Gestión',
   cargas: 'Cargas de datos',
+  titulares: 'Comprobar titulares',
+  esMio: 'Es mi comercio',
+  quienVende: 'Datos de quien vende',
+  misDatos: 'Mis datos de quien vende',
   cuenta: 'Mi cuenta',
   comoSeVe: 'Cómo se ve',
   ayuda: 'Ayuda',
@@ -75,6 +79,9 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/comprobar', con '/codigo', '/huella' o '/registro' → 'comprobar' (WP-2.18; en la barra se marca Más).
  * - '#/gestion' → 'gestion' (WP-2.12, solo para quienes moderan; en la barra se marca Más).
  * - '#/gestion/fuentes' → 'cargas' (WP-2.13, se abre desde Gestión; en la barra se marca Más).
+ * - '#/gestion/titulares' → 'titulares', '#/comercio/:id/es-mio' → 'esMio',
+ *   '#/comercio/:id/quien-vende' → 'quienVende' y '#/mi/comercio/:id/datos' → 'misDatos'
+ *   (5.7, parte C; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).

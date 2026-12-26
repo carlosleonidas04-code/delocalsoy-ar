@@ -67,6 +67,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     /** «#comparar»: el Mapa, en la comparación (WP-0.6·7). */
     abrirComparacion: id === 'comparar',
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
+    /** De qué comercio es el titular o los datos que se piden (5.7, parte C). */
+    titularDe: id === 'esMio' || id === 'quienVende' || id === 'misDatos' ? ruta!.parametros.id : null,
     lugarId: id === 'lugar' ? ruta!.parametros.id : null,
     /** La sección de Más que nombra la dirección (WP-2.15). */
     anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,

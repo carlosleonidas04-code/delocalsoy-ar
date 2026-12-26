@@ -11,13 +11,6 @@
  *                                     idempotente P2002 → 200 {idempotente:true}
  *   GET   /api/comercios/:id          (público) propuesto|aprobado, jamás restricted;
  *                                     404 sin eco (ADR-036)
- *   POST  /api/comercios/:id/titular  (JWT) TRES flujos en una puerta:
- *                                     · reclamo ciudadano {metodo, identificador,
- *                                       declaracion_consentimiento:true} → 201
- *                                       (identificador persiste SOLO como hash, Ley 25.326)
- *                                     · desistir {accion:'desistir', declaracion_consentimiento:true}
- *                                       → 200 saneada {estado:'desistida'} (solo quien reclamó)
- *                                     · verificación moderador|admin (sin body) → 200 (409 si no reclamada)
  *   PATCH /api/comercios/:id          (JWT titular verificado) {atributos} → 200;
  *                                     403 sin eco (Ley 25.326)
  *   PATCH /api/comercios/:id/habilitacion (JWT titular verificado o moderador|admin)
@@ -35,9 +28,8 @@
  *     canal live-ws; la sesión devuelve RolSchema {ciudadano, moderador,
  *     admin} (ADR-031). El «comerciante» del A2 es el titular verificado de
  *     la spec v0.1 — estado, no rol de login (nota de dominio MK-1).
- *  3. La respuesta 201 del reclamo incluye titularidad con reclamado_por_hash
- *     (pseudónimo del propio usuario); la del desistimiento viene saneada
- *     {estado:'desistida'} — el cliente NO expone hashes en sus tipos.
+ *  3. Reclamar un comercio y comprobar al titular ya no se hacen acá: van en
+ *     «Es mi comercio» y «Comprobar titulares» de la plataforma (5.7, parte C).
  *  4. El rechazo anti-PII responde 400 SIN campo success ({error:'payload
  *     rechazado…'}) — el cliente lo tipa como pii (ADR-020 cond. 1).
  *  5. PATCH /:id/estado (matriz COMERCIO_TRANSICIONES) es moderación (A3),
@@ -132,7 +124,7 @@ export const COMPONENTES_A2: readonly ComponenteA2[] = [
     id: 'titularidad_reclamo',
     titulo: 'Reclamo de titularidad',
     resumen:
-      'POST /:id/titular {metodo: expediente|cuit, identificador, declaracion_consentimiento:true}: el identificador persiste SOLO como hash (Ley 25.326) — ni el propio titular lo vuelve a ver en claro; desistimiento del propio reclamante con respuesta saneada.',
+      'POST /:id/reclamos: el nombre, el CUIT, el domicilio y el correo que ve quien compra; del expediente se guarda solo una huella (Ley 25.326). Se hace en la pantalla «Es mi comercio» de la plataforma.',
     estado: 'en_main',
     traza: 'MARKET-CAP MK-1/MK-2 (EV-070, EV-073)',
   },
@@ -140,7 +132,7 @@ export const COMPONENTES_A2: readonly ComponenteA2[] = [
     id: 'titularidad_verificacion',
     titulo: 'Verificación de titularidad (moderación)',
     resumen:
-      'POST /:id/titular con rol moderador|admin: reclamada → verificada (habilita la edición del titular); sello comercio.titularidad_verificada con verificado_por_hash.',
+      'POST /api/gestion/titulares/:reclamoId/decision (moderador|admin): se comprueba con tres cosas, el CUIT, el comercio y la persona. Se hace en «Comprobar titulares» de la plataforma.',
     estado: 'en_main',
     traza: 'MARKET-CAP MK-2 (EV-073)',
   },
@@ -236,7 +228,6 @@ export type VistaA2 =
   | 'componentes'
   | 'directorio'
   | 'alta'
-  | 'titularidad'
   | 'edicion'
   | 'habilitacion';
 
@@ -244,17 +235,16 @@ export interface VistaDefA2 {
   id: VistaA2;
   titulo: string;
   descripcion: string;
-  /** La vista incluye escritura (alta/reclamo/edición/habilitación): exige sesión iniciada (guard honesto, no fricción). */
+  /** La vista incluye escritura (alta, edición o habilitación): exige sesión iniciada (guard honesto, no fricción). */
   escritura: boolean;
 }
 
-/** Las 7 vistas del Comerciante y titular verificado (mini-router interno, #425). */
+/** Las 6 vistas del Comerciante y titular verificado (mini-router interno, #425). */
 export const VISTAS_A2: readonly VistaDefA2[] = [
   { id: 'inicio', titulo: 'Inicio', descripcion: 'qué puedo hacer acá y con qué techo honesto', escritura: false },
   { id: 'componentes', titulo: 'Componentes y estado', descripcion: 'los componentes de la spec con estado honesto y permisos reales', escritura: false },
   { id: 'directorio', titulo: 'Directorio y ficha', descripcion: 'búsqueda por facetas reales (?nodo ?rubro ?subnodo ?habilitacion) y ficha pública con JSON-LD honesto', escritura: false },
   { id: 'alta', titulo: 'Proponer comercio', descripcion: 'testimonio ciudadano que nace propuesto — la moderación ES la validación', escritura: true },
-  { id: 'titularidad', titulo: 'Titularidad', descripcion: 'reclamar con identificador hasheado, desistir mi reclamo y verificación de moderación', escritura: true },
   { id: 'edicion', titulo: 'Editar atributos', descripcion: 'solo el titular verificado — la API es la compuerta (403 real)', escritura: true },
   { id: 'habilitacion', titulo: 'Habilitación comercial', descripcion: 'Ley 104-A / SIIC con evidencia primaria (ADR-035) y justificación pública (ADR-038)', escritura: true },
 ];
@@ -265,9 +255,9 @@ export interface CapacidadesA2 {
   esDemo: boolean;
   rol: RolObservable | null;
   techoReqsMin: number;
-  /** Escritura ciudadana (alta, reclamo): exige sesión JWT real. */
+  /** Escritura ciudadana (alta): exige sesión JWT real. */
   puedeEscribir: boolean;
-  /** Verificación de titularidad y habilitación por moderación: moderador|admin. */
+  /** Habilitación por moderación: moderador|admin. */
   puedeModerar: boolean;
 }
 
@@ -339,7 +329,6 @@ export const NODOS_COMERCIO: ReadonlyArray<'capital' | 'caucete' | 'iglesia'> = 
   'iglesia',
 ];
 export const TIPOS_COMERCIO: ReadonlyArray<'local' | 'prestador'> = ['local', 'prestador'];
-export const METODOS_TITULARIDAD: ReadonlyArray<'expediente' | 'cuit'> = ['expediente', 'cuit'];
 export const PAGOS_COMERCIO: ReadonlyArray<'efectivo' | 'qr' | 'debito' | 'credito'> = [
   'efectivo',
   'qr',
@@ -361,7 +350,6 @@ export const TIPOS_HABILITACION_COMERCIO: ReadonlyArray<'municipal' | 'provincia
 
 export type NodoKeyComercio = 'capital' | 'caucete' | 'iglesia';
 export type TipoComercio = 'local' | 'prestador';
-export type MetodoTitularidad = 'expediente' | 'cuit';
 export type MedioPago = 'efectivo' | 'qr' | 'debito' | 'credito';
 export type AccesibilidadComercio = 'verificada' | 'declarada' | 'unknown';
 export type EstadoHabilitacionComercio =
@@ -401,19 +389,6 @@ export interface NuevaAltaComercio {
   lng?: number;
   atributos?: AtributosComercio;
   habilitacion?: HabilitacionComercio;
-}
-
-export interface ReclamoTitularidad {
-  metodo: MetodoTitularidad;
-  identificador: string;
-  declaracion_consentimiento: true;
-}
-
-/** Respuesta de la puerta de titularidad: SIN hashes en los tipos (hallazgo 3). */
-export interface TitularidadRespuesta {
-  activo_id: string;
-  estado: string;
-  metodo: string | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -563,28 +538,6 @@ export function validarAltaComercio(n: NuevaAltaComercio): string | null {
   return null;
 }
 
-/**
- * Reclamo espejo: identificador 4–60 (se persiste SOLO como hash);
- * consentimiento EXPLÍCITO — jamás pre-marcado (ADR-027, Ley 25.326).
- */
-export function validarReclamoTitularidad(
-  metodo: MetodoTitularidad,
-  identificador: string,
-  consentimiento: boolean
-): string | null {
-  if (!METODOS_TITULARIDAD.includes(metodo)) {
-    return "método inválido: '" + metodo + "' (expediente|cuit)";
-  }
-  const id = identificador.trim();
-  if (id.length < 4 || id.length > 60) {
-    return 'el identificador (expediente o CUIT) admite entre 4 y 60 caracteres';
-  }
-  if (consentimiento !== true) {
-    return 'la declaración de consentimiento es explícita y obligatoria — nunca pre-marcada (ADR-027)';
-  }
-  return null;
-}
-
 /* ------------------------------------------------------------------ */
 /* Búsqueda del directorio (ARTEFACTOS-ROLES AR2 #401: buscar → ver)   */
 /* ------------------------------------------------------------------ */
@@ -638,12 +591,6 @@ export interface ClienteA2 {
   historial(id: string): Promise<ComercioHistorialEntrada[]>;
   // Alta ciudadana (JWT): nace propuesto; 200 = idempotente (P2002)
   alta(nueva: NuevaAltaComercio): Promise<{ ficha: ComercioItem; idempotente: boolean }>;
-  // Reclamo de titularidad (JWT): identificador SOLO como hash (Ley 25.326)
-  reclamar(id: string, reclamo: ReclamoTitularidad): Promise<TitularidadRespuesta>;
-  // Desistimiento del propio reclamante (JWT): respuesta saneada
-  desistir(id: string): Promise<TitularidadRespuesta>;
-  // Verificación de moderación (JWT moderador|admin): reclamada → verificada
-  verificarTitularidad(id: string): Promise<TitularidadRespuesta>;
   // Edición de atributos (JWT titular verificado; 403 real para el resto)
   editarAtributos(id: string, atributos: AtributosComercio): Promise<AtributosComercio>;
   /** Devuelve el punto que quedó a la vista: null con «no», o si el comercio no tiene punto cargado. */
@@ -683,16 +630,6 @@ function query(params: Record<string, string | undefined>): string {
     return '';
   }
   return '?' + pares.map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v as string)).join('&');
-}
-
-/** Respuesta de la puerta de titularidad: SIN hashes en la salida (hallazgo 3). */
-function parseTitularidadRespuesta(crudo: Record<string, unknown>): TitularidadRespuesta {
-  const titularidad = (crudo.titularidad ?? {}) as Record<string, unknown>;
-  return {
-    activo_id: texto(crudo.activo_id),
-    estado: texto(titularidad.estado),
-    metodo: textoOnulo(titularidad.metodo),
-  };
 }
 
 export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
@@ -852,42 +789,6 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
     return { ficha: fichaParseada, idempotente: status === 200 || cuerpo.idempotente === true };
   };
 
-  const reclamar = async (id: string, reclamo: ReclamoTitularidad): Promise<TitularidadRespuesta> => {
-    const { cuerpo } = await escribir(
-      base + '/' + encodeURIComponent(id) + '/titular',
-      'POST',
-      {
-        metodo: reclamo.metodo,
-        identificador: reclamo.identificador.trim(),
-        declaracion_consentimiento: true, // nunca pre-marcado (ADR-027)
-      },
-      [201]
-    );
-    return parseTitularidadRespuesta(cuerpo.data as Record<string, unknown>);
-  };
-
-  const desistir = async (id: string): Promise<TitularidadRespuesta> => {
-    const { cuerpo } = await escribir(
-      base + '/' + encodeURIComponent(id) + '/titular',
-      'POST',
-      { accion: 'desistir', declaracion_consentimiento: true },
-      [200]
-    );
-    return parseTitularidadRespuesta(cuerpo.data as Record<string, unknown>);
-  };
-
-  const verificarTitularidad = async (id: string): Promise<TitularidadRespuesta> => {
-    // La verificación de moderación NO lleva cuerpo: la puerta distingue el
-    // flujo por el rol del JWT (moderador|admin verifica; el resto reclama).
-    const { cuerpo } = await escribir(
-      base + '/' + encodeURIComponent(id) + '/titular',
-      'POST',
-      {},
-      [200]
-    );
-    return parseTitularidadRespuesta(cuerpo.data as Record<string, unknown>);
-  };
-
   const editarAtributos = async (id: string, atributos: AtributosComercio): Promise<AtributosComercio> => {
     const { cuerpo } = await escribir(
       base + '/' + encodeURIComponent(id),
@@ -959,9 +860,6 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
     ficha,
     historial,
     alta,
-    reclamar,
-    desistir,
-    verificarTitularidad,
     editarAtributos,
     declararLocal,
     cambiarHabilitacion,

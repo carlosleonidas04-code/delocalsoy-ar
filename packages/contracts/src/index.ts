@@ -2498,7 +2498,7 @@ export * from './social.js';
 
 // ─── WP-2.12: bandeja de gestión (solo lectura, moderador|admin) ───
 
-export const PENDIENTE_TIPOS = ["reporte", "titularidad", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha"] as const;
+export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha"] as const;
 export type PendienteTipo = (typeof PENDIENTE_TIPOS)[number];
 
 const PaginaSchema = z.coerce.number().int().min(1).max(10_000).default(1);

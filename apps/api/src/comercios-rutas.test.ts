@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CUIT_DE_PRUEBA, comprobarDePrueba, decidirDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
 
 // MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — suite E2E
 // de la ruta /api/comercios (MK-0 §2.7: 12 tests). Decisiones ratificadas
@@ -357,47 +358,35 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     const id = body.data.activo.id as string;
 
     // sin consentimiento explícito → 400 (ADR-027: nunca pre-marcado)
-    const reclamoSinConsentimiento = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts }),
-    });
+    const reclamoSinConsentimiento = await reclamarDePrueba(base, id, tokenTitular, { declaracion_consentimiento: undefined });
     expect(reclamoSinConsentimiento.status).toBe(400);
     await reclamoSinConsentimiento.arrayBuffer();
 
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, tokenTitular);
     expect(reclamo.status).toBe(201);
     const bodyReclamo: any = await reclamo.json();
-    expect(bodyReclamo.data.titularidad.estado).toBe('reclamada');
+    expect(bodyReclamo.data.estado).toBe('reclamado');
 
-    // verificación de moderador (ignora el cuerpo)
+    // la comprueba moderación
     const emailModerador = 'mk1-' + ts + '-g2@example.test';
     await registrarYLoguear(emailModerador);
     await prisma.usuarios.update({ where: { email: emailModerador }, data: { rol: 'moderador' } });
     const tokenModerador = await registrarYLoguear(emailModerador);
-    const verificacion = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificacion = await comprobarDePrueba(base, id, tokenModerador);
     expect(verificacion.status).toBe(200);
-    const bodyVerificacion: any = await verificacion.json();
-    expect(bodyVerificacion.data.titularidad.estado).toBe('verificada');
+    await verificacion.arrayBuffer();
 
     // el identificador NUNCA en claro: ni en la ficha ni en el sello (Ley 25.326)
     const ficha: any = await prisma.comercio_ficha.findUnique({ where: { activo_id: id } });
-    expect(JSON.stringify(ficha.titularidad)).not.toContain('EXP-2026');
+    expect(ficha.titularidad.estado).toBe('verificada');
+    expect(JSON.stringify(ficha.titularidad)).not.toContain(CUIT_DE_PRUEBA);
     const sello: any = await prisma.events_raw.findFirst({
       where: { type: 'comercio.titularidad_reclamada', payload: { path: ['comercio_id'], equals: id } },
     });
     expect(sello, 'falta el sello comercio.titularidad_reclamada').not.toBeNull();
     // Desde el 5.7 el sello no lleva nada que salga del número ni de la cuenta.
     expect(Object.keys(sello.payload).sort()).toEqual(['comercio_id', 'metodo', 'reclamo_id']);
-    expect(JSON.stringify(sello)).not.toContain('EXP-2026');
+    expect(JSON.stringify(sello)).not.toContain(CUIT_DE_PRUEBA);
 
     // edición del titular verificado → 200
     const edicion = await fetch(base + '/api/comercios/' + id, {
@@ -432,11 +421,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     expect(res.status).toBe(201);
     const id = body.data.activo.id as string;
 
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, tokenTitular);
     expect(reclamo.status).toBe(201);
     await reclamo.json();
 
@@ -446,32 +431,20 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     const tokenModerador = await registrarYLoguear(emailModerador);
 
     // motivo corto → 400 (ADR-038, min 10)
-    const corto = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({ accion: 'rechazar', motivo: 'no aplica' }),
-    });
+    const corto = await decidirDePrueba(base, id, tokenModerador, { accion: 'no_comprobar', motivo: 'no aplica' });
     expect(corto.status).toBe(400);
     await corto.arrayBuffer();
 
     // PII en el motivo → 400 ANTES de persistir (ADR-020 cond. 1)
-    const pii = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({ accion: 'rechazar', motivo: 'llamar al +54 264 555-1234 para revisar' }),
-    });
+    const pii = await decidirDePrueba(base, id, tokenModerador, { accion: 'no_comprobar', motivo: 'llamar al +54 264 555-1234 para revisar' });
     expect(pii.status).toBe(400);
     await pii.arrayBuffer();
 
     // rechazo válido → 200 con respuesta saneada (H1)
-    const rechazo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({ accion: 'rechazar', motivo: 'el expediente citado no corresponde a este comercio' }),
-    });
+    const rechazo = await decidirDePrueba(base, id, tokenModerador, { accion: 'no_comprobar', motivo: 'el expediente citado no corresponde a este comercio' });
     expect(rechazo.status).toBe(200);
     const bodyRechazo: any = await rechazo.json();
-    expect(bodyRechazo.data.titularidad.estado).toBe('rechazada');
+    expect(((await prisma.comercio_ficha.findUnique({ where: { activo_id: id } })) as any).titularidad.estado).toBe('rechazada');
     expect(JSON.stringify(bodyRechazo)).not.toContain('reclamado_por_hash');
 
     // sello con motivo público y hash del moderador (R4/R15)
@@ -481,7 +454,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     expect(sello, 'falta el sello comercio.titularidad_rechazada').not.toBeNull();
     expect(sello.payload.motivo).toContain('expediente');
     expect(sello.payload.rechazado_por_hash).toMatch(/^[0-9a-f]{32}$/);
-    expect(JSON.stringify(sello)).not.toContain('EXP-2026');
+    expect(JSON.stringify(sello)).not.toContain(CUIT_DE_PRUEBA);
 
     // el historial público (F-3) expone el rechazo con su motivo
     const historial = await fetch(base + '/api/comercios/' + id + '/historial');
@@ -490,25 +463,16 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     const entradaRechazo = bodyHistorial.data.find((e: any) => e.type === 'comercio.titularidad_rechazada');
     expect(entradaRechazo).toBeDefined();
     expect(entradaRechazo.motivo).toContain('expediente');
-    expect(JSON.stringify(entradaRechazo)).not.toContain('EXP-2026');
+    expect(JSON.stringify(entradaRechazo)).not.toContain(CUIT_DE_PRUEBA);
 
     // tras el rechazo el ciudadano puede volver a reclamar (el guard solo
     // bloquea reclamada|verificada): el rechazo no es definitivo.
-    const reclamo2 = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'cuit', identificador: 'CUIT-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo2 = await reclamarDePrueba(base, id, tokenTitular);
     expect(reclamo2.status).toBe(201);
-    const bodyReclamo2: any = await reclamo2.json();
-    expect(bodyReclamo2.data.titularidad.estado).toBe('reclamada');
+    await reclamo2.arrayBuffer();
 
     // rechazo sobre el nuevo reclamo → 200 (segundo rechazo, con CUIT)
-    const rechazo2 = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({ accion: 'rechazar', motivo: 'el CUIT citado tampoco corresponde al comercio' }),
-    });
+    const rechazo2 = await decidirDePrueba(base, id, tokenModerador, { accion: 'no_comprobar', motivo: 'el CUIT citado tampoco corresponde al comercio' });
     expect(rechazo2.status).toBe(200);
     await rechazo2.arrayBuffer();
   });

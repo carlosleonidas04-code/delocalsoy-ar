@@ -1,0 +1,16 @@
+/* 5.7, parte C: las pantallas de titular. Se descargan con ellas; usan datos.css y gestion.css de base. */
+.titular-datos { margin: 8px 0; }
+.titular-datos > div { padding: 8px 0; border-bottom: 1px solid var(--color-border-default); }
+.titular-datos dt { font-size: 0.875rem; color: var(--color-text-secondary); }
+.titular-datos dd { margin: 0; font-weight: 600; line-height: 1.35; }
+.pantalla-datos button + h2 { margin-top: 12px; }
+.titular-pasos { margin: 8px 0; padding: 0; list-style: none; line-height: 1.45; }
+.titular-pasos li { padding: 4px 0; }
+.titular-motivo { margin: 12px 0; padding-left: 12px; border-left: 3px solid var(--color-border-strong); }
+/* Dentro de «Mi comercio», que todavía es un panel de Más. */
+.mis-comercios > ul { margin: 0; padding: 0; list-style: none; }
+.mis-comercios > ul > li { padding: 12px 0; border-bottom: 1px solid var(--color-border-default); }
+.mis-comercios h4 { margin: 0; }
+.mis-comercios p { margin: 8px 0; line-height: 1.45; }
+.mis-comercios p:empty { margin: 0; }
+.mis-comercios p:focus { outline: none; }
