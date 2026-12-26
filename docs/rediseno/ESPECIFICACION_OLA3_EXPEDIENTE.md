@@ -201,6 +201,15 @@ La API de hoy no recibe archivos: no hay subida ni almacenamiento de fotos. La f
 
 Sin cambio visible. Feed de solo lectura para Capital (D-AR-11), sin datos personales ni puntos protegidos, validado contra la especificación de Open311 GeoReport v2.
 
+**Cómo quedó (EV-340):** `GET /api/georeport/v2/services`, `/requests` y `/requests/{id}`, cada uno en `.xml` (el que exige el estándar) y `.json`.
+
+- **Qué sale:** los reportes de la Capital que ya son públicos. No salen los de muestra, los descartados ni los de otro departamento. De quien reportó o modera, nada.
+- **Estado:** «Resuelto» es `closed`; los demás, `open`. `status_notes` lo dice en palabras, con la última explicación de moderación, si un vecino contó que sigue igual y si la ubicación es aproximada.
+- **`agency_responsible` va vacío:** no sabemos qué organismo se ocupa, y no se inventa.
+- **Los 90 días y los 1000 reportes por pedido** son los del estándar. Quien quiere más pide otro rango de fechas.
+- **Puntos protegidos:** vale lo mismo que en el detalle del reporte (§4.3). Ningún dato dice qué reportes están en un lugar protegido; el punto que sale ya era público. Cuando la DH decida las fuentes protegidas (§9), hay que ocultarlo en los dos lados.
+- **Falta** el archivo de descubrimiento del estándar (`discovery`): lleva la dirección pública de la plataforma, que todavía no existe.
+
 ## 5. Componentes compartidos
 
 Los usan todas las fichas del §6. `Esperando` y `FallaEnPalabras` vienen del WP-0.6 y del WP-2.2, y `FuenteYFecha` ya existe (`DatoConFuente` y `PieDeFuente`).

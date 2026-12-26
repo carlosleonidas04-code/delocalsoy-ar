@@ -5870,6 +5870,450 @@
         }
       }
     },
+    "/api/georeport/v2/services.{formato}": {
+      "get": {
+        "operationId": "georeportServicios",
+        "summary": "Qué tipos de reporte hay en la Capital (Open311 GeoReport v2, WP-3.6)",
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xml",
+                "json"
+              ]
+            },
+            "description": "xml o json"
+          },
+          {
+            "name": "jurisdiction_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optativo. Solo existe «capital»"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los tipos de reporte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "service_code",
+                      "service_name",
+                      "description",
+                      "metadata",
+                      "type",
+                      "keywords",
+                      "group"
+                    ],
+                    "properties": {
+                      "service_code": {
+                        "type": "string"
+                      },
+                      "service_name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "keywords": {
+                        "type": "string"
+                      },
+                      "group": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El pedido está mal: lista de {code, description}, como pide el estándar"
+          },
+          "404": {
+            "description": "No existe la jurisdicción o el reporte: lista de {code, description}"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/georeport/v2/requests.{formato}": {
+      "get": {
+        "operationId": "georeportReportes",
+        "summary": "Los reportes públicos de la Capital en formato abierto (Open311 GeoReport v2, WP-3.6)",
+        "description": "Del más nuevo al más viejo, hasta 1000 y hasta 90 días por pedido; sin fechas, los últimos 90 días. No trae reportes de muestra ni descartados, ni datos de quien reportó. Estándar: https://wiki.open311.org/GeoReport_v2/",
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xml",
+                "json"
+              ]
+            },
+            "description": "xml o json"
+          },
+          {
+            "name": "jurisdiction_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optativo. Solo existe «capital»"
+          },
+          {
+            "name": "service_request_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Uno o varios, separados por coma. Si está, se ignoran los demás filtros"
+          },
+          {
+            "name": "service_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Uno o varios tipos, separados por coma"
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Desde cuándo, con hora y zona"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hasta cuándo, con hora y zona"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "open, closed o los dos"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los reportes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "service_request_id",
+                      "status",
+                      "status_notes",
+                      "service_name",
+                      "service_code",
+                      "description",
+                      "agency_responsible",
+                      "service_notice",
+                      "requested_datetime",
+                      "updated_datetime",
+                      "expected_datetime",
+                      "address",
+                      "address_id",
+                      "zipcode",
+                      "lat",
+                      "long",
+                      "media_url"
+                    ],
+                    "properties": {
+                      "service_request_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "status_notes": {
+                        "type": "string"
+                      },
+                      "service_name": {
+                        "type": "string"
+                      },
+                      "service_code": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "agency_responsible": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "service_notice": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "requested_datetime": {
+                        "type": "string"
+                      },
+                      "updated_datetime": {
+                        "type": "string"
+                      },
+                      "expected_datetime": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "address_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "zipcode": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lat": {
+                        "type": "number"
+                      },
+                      "long": {
+                        "type": "number"
+                      },
+                      "media_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El pedido está mal: lista de {code, description}, como pide el estándar"
+          },
+          "404": {
+            "description": "No existe la jurisdicción o el reporte: lista de {code, description}"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/georeport/v2/requests/{id}.{formato}": {
+      "get": {
+        "operationId": "georeportReporte",
+        "summary": "Un reporte público de la Capital en formato abierto (Open311 GeoReport v2, WP-3.6)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "service_request_id"
+          },
+          {
+            "name": "formato",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xml",
+                "json"
+              ]
+            },
+            "description": "xml o json"
+          },
+          {
+            "name": "jurisdiction_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optativo. Solo existe «capital»"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una lista con ese reporte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "service_request_id",
+                      "status",
+                      "status_notes",
+                      "service_name",
+                      "service_code",
+                      "description",
+                      "agency_responsible",
+                      "service_notice",
+                      "requested_datetime",
+                      "updated_datetime",
+                      "expected_datetime",
+                      "address",
+                      "address_id",
+                      "zipcode",
+                      "lat",
+                      "long",
+                      "media_url"
+                    ],
+                    "properties": {
+                      "service_request_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "status_notes": {
+                        "type": "string"
+                      },
+                      "service_name": {
+                        "type": "string"
+                      },
+                      "service_code": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "agency_responsible": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "service_notice": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "requested_datetime": {
+                        "type": "string"
+                      },
+                      "updated_datetime": {
+                        "type": "string"
+                      },
+                      "expected_datetime": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "address_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "zipcode": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lat": {
+                        "type": "number"
+                      },
+                      "long": {
+                        "type": "number"
+                      },
+                      "media_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El pedido está mal: lista de {code, description}, como pide el estándar"
+          },
+          "404": {
+            "description": "No existe la jurisdicción o el reporte: lista de {code, description}"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
     "/api/mediadores": {
       "get": {
         "summary": "NODO-VIG-3 VIG-011 (#378, épica #377): registro comunitario de mediadores del AMC — lectura pública anónima de vigentes con filtro ?nodo=, sin PII (alias slug + rol visible + aval comunitario asamblea|comision_vecinal; nunca nombre ni contacto — la devolución al vecino va por el canal de origen con el mediador). Nace VACÍO (R15): la asamblea aún no ratificó mediadores — conteo 0 honesto, ninguna fila se siembra.",

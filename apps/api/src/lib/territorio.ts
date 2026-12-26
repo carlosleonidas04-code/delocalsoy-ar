@@ -73,6 +73,9 @@ function cadena(unidades: Map<string, Unidad>, clave: string): Unidad[] {
   return camino;
 }
 
+/** Los nombres del lugar y de los que lo contienen, de adentro hacia afuera. */
+export const caminoDe = (unidades: Map<string, Unidad>, clave: string): string[] => cadena(unidades, clave).map((u) => u.nombre);
+
 const migasDe = (unidades: Map<string, Unidad>, clave: string): LugarRef[] =>
   cadena(unidades, clave).slice(1).reverse().map(ref);
 
@@ -85,7 +88,7 @@ function repartir<T extends { clave: string }>(
   for (const fila of filas) for (const u of cadena(unidades, fila.clave)) sumar(u.clave, fila);
 }
 
-async function leerUnidades(nodo: string | null): Promise<Map<string, Unidad>> {
+export async function leerUnidades(nodo: string | null): Promise<Map<string, Unidad>> {
   const filas = (await prisma.$queryRaw`
     SELECT clave, nombre, escalon, padre, nodo_key, lat, lng, punto_fuente
       FROM unidades_territoriales

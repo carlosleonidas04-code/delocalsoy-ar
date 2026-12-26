@@ -77,6 +77,7 @@
 | `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `georeport.ts` | 3 | público | — |
 | `gestion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
 | `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionOfertas.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` |

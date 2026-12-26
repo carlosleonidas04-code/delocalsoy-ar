@@ -142,7 +142,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.4 · Borrar y corregir la cuenta
 
-**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (EV-338, espera la firma). Cambiar el correo espera el 8.2 y «No me acuerdo de la de ahora», el 8.3. Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
+**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (#1188). Cambiar el correo espera el 8.2 y «No me acuerdo de la de ahora», el 8.3. Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
 
 - «Corregir mis datos» · Cuenta y gestión · `ola2-corregir`
 - «Borrar mi cuenta» · Cuenta y gestión · `ola2-borrar`
@@ -269,7 +269,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.6 · Reportes en formato abierto para la Capital
 
-**Estado:** Sigue. Servidor, sin pantallas.
+**Estado:** Programado (EV-340, espera la firma): `/api/georeport/v2`. Servidor, sin pantallas. Queda abierto quién lo recibe en la Capital (D-AR-11).
 
 ### 3.7 · Portal: portada y tableros públicos (nuevo)
 
