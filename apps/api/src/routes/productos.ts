@@ -4,7 +4,7 @@ import { prisma } from '@delocalsoy/db';
 import { ProductoAltaSchema, ProductoEdicionSchema, ProductoEstadoCambioSchema, ProductoFiltroSchema, TAXONOMIA_CANONICA_DELOCALSOY, TAXONOMIA_DIRECTORIO_CANONICA } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { loQueNoSeGuarda, porQueEspera, type Freno } from '../lib/controlOferta.js';
+import { loQueNoSeGuarda, loQueNoSeManda, porQueEspera, type Freno } from '../lib/controlOferta.js';
 import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
@@ -228,7 +228,21 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
       return;
     }
 
-    const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
+    const quien = (res.locals.usuario as { id: string }).id;
+    if (esComercio && (await esTitular(quien, producto.activo_id))) {
+      res.status(403).json({ success: false, error: 'es de tu comercio: la tiene que mirar otra persona' });
+      return;
+    }
+    const motivo = parsed.motivo ?? null;
+    const que = esComercio && motivo !== null ? loQueNoSeManda(motivo) : null;
+    if (que !== null) {
+      res.status(400).json({ success: false, codigo: 'texto', error: 'el motivo tiene ' + que + ': escribilo sin eso' });
+      return;
+    }
+    // Nunca se vio: por qué no sale lo lee solo el comercio, y no va al libro.
+    const soloDelComercio = esComercio && parsed.estado !== 'aprobado';
+
+    const moderadorHash = seudonimo(quien);
     // WP-1.3: transición y sello 'producto.estado_cambiado' en la misma
     // transacción (nucleo.registrar): sin sello no hay transición
     // acreditada y sin transición no hay sello huérfano (R4/R15) — el
@@ -242,6 +256,11 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
           where: { id: productoId, estado: producto.estado },
           data: { estado: parsed.estado },
         });
+        if (soloDelComercio) {
+          await tx.oferta_frenos.create({
+            data: { producto_id: productoId, causa: 'moderacion', estado: 'no_se_publica', motivo, decidido_por: quien, decidido_en: new Date() },
+          });
+        }
         return actualizado;
       },
       sello: () => ({
@@ -255,7 +274,7 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
           nodo_key: activoDelProducto.nodo_key,
           subnodo_key: activoDelProducto.subnodo_key ?? null,
           estado: parsed.estado,
-          motivo: parsed.motivo ?? null,
+          motivo: soloDelComercio ? null : motivo,
           moderador_hash: moderadorHash,
         },
       }),
@@ -556,7 +575,7 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
         // Que la cargó otra persona se resuelve cuando la edita el titular.
         const freno = elMismo ? null : porQueEspera(texto, abierto?.causa === 'otra_persona' && !deTitular);
         if (freno === null) {
-          if (abierto !== null) await tx.oferta_frenos.update({ where: { id: abierto.id }, data: { estado: 'corregida' } });
+          if (abierto !== null) await tx.oferta_frenos.update({ where: { id: abierto.id }, data: { estado: 'corregida', decidido_en: new Date() } });
           return escribir(junto);
         }
         control.freno = freno;

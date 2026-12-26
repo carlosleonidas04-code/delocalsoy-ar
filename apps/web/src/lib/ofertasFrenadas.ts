@@ -23,8 +23,10 @@ export interface OfertaParaMirar {
     estado: string;
     desde: string;
     /** Lo que quiere cambiar quien vende. La versión de antes sigue a la vista. */
-    cambio: { nombre?: string; categoria?: string; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null } | null;
+    cambio: { nombre?: string; categoria?: string; temporada_meses?: number[]; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null } | null;
   } | null;
+  /** En una en pausa: lo que el control encuentra en el texto de ahora. */
+  alerta?: { causa: CausaDeFreno; palabra: string | null } | null;
   visto: string;
 }
 
@@ -54,7 +56,7 @@ export const CAUSAS: Record<CausaDeFreno, string> = {
 };
 
 /** Por qué se frenó y qué tener en cuenta. */
-export function porQueSeFreno({ freno }: OfertaParaMirar): string[] {
+export function porQueSeFreno(freno: { causa: CausaDeFreno; palabra: string | null } | null | undefined): string[] {
   switch (freno?.causa) {
     case 'no_se_vende':
       return [`Dice «${freno.palabra}», que está en la lista de lo que no se vende.`, 'La lista frena por palabras y a veces se equivoca.'];
@@ -75,6 +77,7 @@ export const precio = (centavos: number | null): string =>
   centavos === null
     ? 'a consultar'
     : (centavos / 100).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: centavos % 100 === 0 ? 0 : 2 });
+const nombreDelMes = (mes: number): string => new Date(2000, mes - 1, 1).toLocaleDateString('es-AR', { month: 'long' });
 const fechaDeVigencia = (f: string | null | undefined): string | null => (f ? f.split('-').reverse().join('/') : null);
 
 /** Cómo se vería si se publica: lo de ahora, con el cambio que espera encima. */
@@ -87,6 +90,7 @@ export function comoSeVeria(o: OfertaParaMirar): Array<[string, string]> {
     ['Nombre', cambio.nombre ?? o.nombre],
     ['Precio', precio(cambio.precio_centavos === undefined ? o.precio_centavos : cambio.precio_centavos)],
     ...(categoria ? ([['Categoría', categoria.replace(/_/g, ' ')]] as Array<[string, string]>) : []),
+    ...(cambio.temporada_meses ? ([['Meses', cambio.temporada_meses.map(nombreDelMes).join(', ') || 'sin dato']] as Array<[string, string]>) : []),
     ...(desde ? ([['Desde', desde]] as Array<[string, string]>) : []),
     ...(hasta ? ([['Hasta', hasta]] as Array<[string, string]>) : []),
   ];

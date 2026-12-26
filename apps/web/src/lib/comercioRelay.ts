@@ -27,6 +27,7 @@ export type CodigoErrorRelay =
   | 'sin_sesion'
   | 'mensaje_invalido'
   | 'datos_personales'
+  | 'enlace_o_cuenta'
   | 'no_encontrado'
   | 'sin_titular'
   | 'demasiados'
@@ -106,6 +107,8 @@ const MENSAJES_ERROR: Record<CodigoErrorRelay, string> = {
   mensaje_invalido: 'Revisá el mensaje: tiene que tener entre 10 y 500 caracteres.',
   datos_personales:
     'Tu mensaje parece incluir datos personales (por ejemplo un teléfono, un correo o un documento). Sacalos y volvé a intentar: el contacto se hace solo a través de la plataforma.',
+  enlace_o_cuenta:
+    'Tu mensaje tiene un enlace o los datos de una cuenta para cobrar. Sacalos y volvé a intentar. Preguntar cómo se paga sí se puede.',
   no_encontrado: 'No encontramos este comercio. Puede que ya no esté publicado.',
   sin_titular: 'Este comercio todavía no tiene un titular que lo haya reclamado, así que no se pueden enviar mensajes.',
   demasiados: 'Hiciste muchos envíos seguidos. Esperá un momento y probá de nuevo.',
@@ -167,6 +170,7 @@ export async function enviarRelay(
   if (res.status === 401) throw new ErrorRelay('sin_sesion');
   if (res.status === 400) {
     const error = typeof cuerpo['error'] === 'string' ? cuerpo['error'] : '';
+    if (cuerpo['codigo'] === 'texto' && !error.includes('datos personales')) throw new ErrorRelay('enlace_o_cuenta');
     throw new ErrorRelay(error.includes('datos personales') ? 'datos_personales' : 'mensaje_invalido');
   }
   if (res.status === 404) throw new ErrorRelay('no_encontrado');

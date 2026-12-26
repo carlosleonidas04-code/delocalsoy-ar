@@ -11,7 +11,7 @@ import {
 } from '@delocalsoy/contracts';
 import { avisar } from '../lib/avisar.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { loQueNoSeGuarda } from '../lib/controlOferta.js';
+import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { fueraPorModeracion, paraEscribir, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { esTitular } from '../lib/titular.js';
@@ -95,6 +95,8 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
           comercio_id: p.activo_id,
           publicada: p.created_at,
           freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: freno.cambio },
+          // La pudo editar mientras estaba en pausa: quien la vuelve a mostrar tiene que saberlo.
+          alerta: p.estado === 'pausado' ? porQueEspera(p, false) : null,
           visto: vistoDe(p, p.frenos),
         };
       }),
@@ -208,7 +210,7 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
     return;
   }
   const { accion, visto, motivo = null } = pedido.data;
-  const que = loQueNoSeGuarda([motivo]);
+  const que = motivo === null ? null : loQueNoSeManda(motivo);
   if (que !== null) {
     res.status(400).json({ success: false, codigo: 'texto', error: 'el motivo tiene ' + que + ': escribilo sin eso' });
     return;

@@ -12,7 +12,7 @@ const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 const { signToken } = await import('./lib/auth.js');
 const { palabraQueNoSeVende, fraseSinTacc } = await import('@delocalsoy/contracts');
-const { loQueNoSeGuarda } = await import('./lib/controlOferta.js');
+const { loQueNoSeGuarda, loQueNoSeManda } = await import('./lib/controlOferta.js');
 const { fueraPorModeracion } = await import('./lib/frenosDeOfertas.js');
 const { faltaParaPublicar } = await import('./lib/titular.js');
 const { limpiarVencidos } = await import('../../worker/src/limpieza.js');
@@ -31,7 +31,7 @@ describe('las palabras de lo que no se vende', () => {
     const frena: Array<[string, string]> = [
       ['Pistola 9 mm', 'pistola'], ['REVOLVERES antiguos', 'revólver'], ['Municiones', 'munición'], ['Soporte para garrafa', 'garrafa'],
       ['vino_tinto', 'vino'], ['Vinagre de vino y vino tinto', 'vino'], ['Cachorros de ovejero', 'cachorro'], ['Zapatillas símil originales', 'símil'],
-      ['Cañitas voladoras', 'cañita voladora'], ['Animales vivos', 'animal vivo'], ['Cartera triple A', 'triple A'],
+      ['Cañitas voladoras', 'cañita voladora'], ['Animales vivos', 'animal vivo'], ['Arma de fuego', 'arma de fuego'], ['Cartucho calibre 12', 'cartucho'], ['Cartera triple A', 'triple A'],
     ];
     for (const [texto, palabra] of frena) expect(palabraQueNoSeVende(texto), texto).toBe(palabra);
   });
@@ -42,7 +42,7 @@ describe('las palabras de lo que no se vende', () => {
     ]) expect(palabraQueNoSeVende(texto), texto).toBeNull();
   });
   it('reconoce la promesa de que no tiene gluten', () => {
-    for (const t of ['Budín SIN TACC', 'Pan sin gluten', 'apta celiacos', 'Alfajor apto celíacos']) expect(fraseSinTacc(t) !== null, t).toBe(t !== 'apta celiacos');
+    for (const t of ['Budín SIN TACC', 'Pan sin gluten', 'apta celiacos', 'Alfajor apto celíacos', 'Pan apto para celíacos', 'Budín sin T.A.C.C.']) expect(fraseSinTacc(t), t).not.toBeNull();
     expect(fraseSinTacc('Pan sin sal')).toBeNull();
   });
 });
@@ -52,10 +52,24 @@ describe('lo que no se guarda', () => {
     for (const t of [
       'Pan, llamá al 264 512 3456', 'escribime a ana@example.test', 'mirá www.ejemplo.test', 'https://ejemplo.test/pan', 'panaderia.com.ar', 'wa.me/549264',
       'alias pan casero', 'mesa.perro.luna', 'CBU 0110599520000001234567', '0110599520000001234567', 'transferí a mi cuenta', 'Transferime antes',
+      'juan.perez.mp', 'MARIA.GOMEZ.MP', 'pan.mp', 'alias_juan_perez_mp', 'cbu_banco', 'linktr.ee/pan', 'youtu.be/x', 'goo.gl/maps', 'paypal.me/pan',
     ]) expect(loQueNoSeGuarda([t]), t).not.toBeNull();
   });
   it('lo demás sí', () => {
-    for (const t of ['Pan casero.Con sal', 'Medialunas x 12', 'Queso de cabra 1.500 g', 'Arreglo de sillas, S.R.L.', 'Transferencia térmica en remeras']) expect(loQueNoSeGuarda([t]), t).toBeNull();
+    for (const t of ['Pan casero.Con sal', 'Medialunas x 12', 'Queso de cabra 1.500 g', 'Arreglo de sillas, S.R.L.', 'Transferencia térmica en remeras', 'Hola.me gusta', 'Tarde.noche']) expect(loQueNoSeGuarda([t]), t).toBeNull();
+  });
+});
+
+describe('un mensaje o un motivo', () => {
+  it('se puede preguntar cómo se paga', () => {
+    for (const t of [
+      'Hola, ¿puedo pagar con transferencia al retirar?', '¿Cuál es tu alias para la seña?', '¿Se puede transferir al momento?', '¿Me pasás el CBU por favor?',
+      'Hola.me interesa el pan casero', 'Sacá el alias del nombre, por favor.', '¿Tu alias es el mismo de siempre?',
+    ]) expect(loQueNoSeManda(t), t).toBeNull();
+  });
+  it('dar la cuenta o un enlace, no', () => {
+    for (const t of ['mandá a juan.perez.mp', 'mi alias es panadero', 'alias: panadero', 'el alias es pan.casero', 'Transferime y te lo llevo', 'transferí a mi cuenta', '0110599520000001234567', 'mirá zorzal.com.ar'])
+      expect(loQueNoSeManda(t), t).not.toBeNull();
   });
 });
 
@@ -138,7 +152,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     // Lo corrige: sale solo.
     expect((await editar(id, { nombre: `Pan de campo ${marca}` })).body.freno).toBeUndefined();
     expect(await seLee(id)).toBe(`Pan de campo ${marca}`);
-    expect((await enBase(id)).frenos.map((f: { estado: string }) => f.estado)).toEqual(['corregida']);
+    expect((await enBase(id)).frenos.map((f: { estado: string; decidido_en: Date | null }) => [f.estado, f.decidido_en !== null])).toEqual([['corregida', true]]);
   });
 
   it('aprobar el cambio lo aplica; no aprobarlo deja la de antes', async () => {
@@ -260,6 +274,12 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
       const id = (await cargar(`Petardos ${marca}`)).body.data.id;
       expect((await decidir(id, 'publicar', {}, 'frenadas', con('mod2', 'moderador'))).status).toBe(403);
       expect((await enBase(id)).estado).toBe('propuesto');
+      // Tampoco por la ruta de siempre, cuando el control no la frenó.
+      await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('ana') } });
+      const limpia = (await cargar(`Tortas ${marca}`)).body.data.id;
+      await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('mod2') } });
+      expect((await pedir('PATCH', `/api/productos/${limpia}/estado`, con('mod2', 'moderador'), { estado: 'aprobado' })).status).toBe(403);
+      expect((await enBase(limpia)).estado).toBe('propuesto');
     } finally {
       await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('ana') } });
     }
@@ -295,6 +315,25 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     const publico = JSON.stringify((await pedir('GET', '/api/sellos?type=producto.estado_cambiado&limit=200', null)).body);
     expect(publico).toContain(MOTIVO);
     expect((await pedir('GET', '/api/sellos?type=producto.frenado', null)).body.data).toEqual([]);
+  });
+
+  it('por la ruta de siempre, el motivo del rechazo también lo lee solo el comercio', async () => {
+    const id = (await cargar(`Tarta ${marca}`)).body.data.id;
+    const rechazar = (motivo: string) => pedir('PATCH', `/api/productos/${id}/estado`, MOD, { estado: 'rechazado', motivo });
+    expect((await rechazar('Mirá cómo se escribe en zorzal.com.ar')).status).toBe(400);
+    expect((await rechazar(MOTIVO)).status).toBe(200);
+    const sello = await prisma.events_raw.findFirstOrThrow({ where: { type: 'producto.estado_cambiado', payload: { path: ['producto_id'], equals: id } } });
+    expect(sello.payload).toMatchObject({ estado: 'rechazado', motivo: null });
+    const propia = (await pedir('GET', `/api/comercios/${comercio}/ofertas`, ANA)).body.data.find((o: { id: string }) => o.id === id);
+    expect(propia).toMatchObject({ se_lee: 'No aprobada', motivo: MOTIVO });
+  });
+
+  it('una en pausa editada a algo que no se vende avisa antes de volver a mostrarla', async () => {
+    const id = await publicada();
+    await decidir(id, 'pausar', {}, 'publicadas');
+    expect((await enLista(id, 'publicadas')).alerta).toBeNull();
+    await editar(id, { nombre: `Pistola nueva ${marca}` });
+    expect((await enLista(id, 'publicadas')).alerta).toEqual({ causa: 'no_se_vende', palabra: 'pistola' });
   });
 
   it('sin permiso no se ve ni se decide', async () => {

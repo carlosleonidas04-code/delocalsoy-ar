@@ -107,13 +107,21 @@ export function DecidirOferta({ o, ver, alVolver }: { o: OfertaParaMirar; ver: V
       {o.freno !== null && (
         <section>
           <h3>{cambio === null ? 'Por qué se frenó' : 'Por qué se frenó el cambio'}</h3>
-          {porQueSeFreno(o).map((t) => (
+          {porQueSeFreno(o.freno).map((t) => (
             <p key={t}>{t}</p>
           ))}
           {ver === 'publicadas' && <p>El cambio que espera se decide en «Frenadas». Acá decidís sobre la que ya se ve.</p>}
           {ver === 'frenadas' && cambio !== null && (
             <p>{o.estado === 'pausado' ? 'La oferta está en pausa.' : `Mientras tanto se sigue viendo «${o.nombre}». Precio: ${precio(o.precio_centavos)}.`}</p>
           )}
+        </section>
+      )}
+      {ver === 'publicadas' && o.alerta && (
+        <section>
+          <h3>Antes de volver a mostrarla</h3>
+          {porQueSeFreno(o.alerta).map((t) => (
+            <p key={t}>{t}</p>
+          ))}
         </section>
       )}
       <section>
@@ -132,7 +140,8 @@ export function DecidirOferta({ o, ver, alVolver }: { o: OfertaParaMirar; ver: V
         noValidate
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          void decidir();
+          // Con aria-disabled el botón no pierde el foco si el servidor la rechaza.
+          if (!guardando) void decidir();
         }}
       >
         <fieldset>
@@ -174,7 +183,7 @@ export function DecidirOferta({ o, ver, alVolver }: { o: OfertaParaMirar; ver: V
           No tengo relación con ninguna de las partes ni con un comercio que compita.
         </label>
         <div className="gestion-botones">
-          <button type="submit" className="datos-boton gestion-principal" disabled={guardando}>
+          <button type="submit" className="datos-boton gestion-principal" aria-disabled={guardando}>
             {guardando ? 'Guardando…' : 'Decidir'}
           </button>
         </div>

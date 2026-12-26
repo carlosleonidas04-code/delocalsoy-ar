@@ -13,7 +13,7 @@ export interface LoQueNoSeVende {
 export const NO_SE_VENDE: readonly LoQueNoSeVende[] = [
   {
     nombre: 'Armas',
-    palabras: ['armas', 'pistola', 'revólver', 'escopeta', 'rifle', 'carabina', 'munición', 'cartuchos'],
+    palabras: ['armas', 'arma de fuego', 'arma blanca', 'pistola', 'revólver', 'escopeta', 'rifle', 'carabina', 'munición', 'cartucho'],
     salvo: ['de silicona', 'de pintar', 'de calor', 'de tinta', 'de tóner'],
   },
   { nombre: 'Pirotecnia', palabras: ['pirotecnia', 'petardo', 'cohete', 'bengala', 'cañita voladora'] },
@@ -40,7 +40,7 @@ export const NO_SE_VENDE: readonly LoQueNoSeVende[] = [
 ];
 
 /** Solo la moderación la da por comprobada: hasta entonces, la frase escrita a mano espera. */
-const SIN_TACC = ['sin TACC', 'sin gluten', 'libre de gluten', 'apto celíaco'];
+const SIN_TACC = ['sin TACC', 'sin T.A.C.C.', 'sin gluten', 'libre de gluten', 'celíaco', 'celíaca'];
 
 /** Sin acentos, sin mayúsculas y con un solo espacio entre palabras. */
 const llano = (texto: string): string =>

@@ -57,6 +57,10 @@ describe('Ofertas frenadas', () => {
     for (const t of ['Dice «garrafa», que está en la lista', 'a veces se equivoca', 'Precio $ 12.000', 'pirotecnia', 'No tengo relación']) expect(texto.replace(/\u00a0/g, ' ')).toContain(t);
     expect(html).not.toContain('checked');
   });
+  it('una en pausa que ahora nombra algo que no se vende lo dice antes de volver a mostrarla', () => {
+    const pausada = oferta({ nombre: 'Pistola nueva', estado: 'pausado', freno: null, alerta: { causa: 'no_se_vende', palabra: 'pistola' } });
+    expect(textoDe(decidir(pausada, 'publicadas'))).toContain('Antes de volver a mostrarla Dice «pistola»');
+  });
   it('un cambio que espera dice qué se sigue viendo', () => {
     const texto = textoDe(decidir(conCambio)).replace(/\u00a0/g, ' ');
     expect(texto).toContain('Mientras tanto se sigue viendo «Pan». Precio: $ 500.');
@@ -81,6 +85,7 @@ describe('en palabras', () => {
   it('el precio, las fechas y la búsqueda', () => {
     expect([precio(null), precio(123_450).replace(/\s/g, ' ')]).toEqual(['a consultar', '$ 1.234,50']);
     expect(comoSeVeria(conCambio)).toContainEqual(['Hasta', '01/05/2027']);
+    expect(comoSeVeria({ ...conCambio, freno: { ...conCambio.freno!, cambio: { temporada_meses: [1, 12] } } })).toContainEqual(['Meses', 'enero, diciembre']);
     expect(caminoDeOfertas('publicadas', 2, ' pan ')).toBe('/api/gestion/ofertas-frenadas?ver=publicadas&pagina=2&q=pan');
     expect(caminoDeOfertas('publicadas', 1, 'p')).not.toContain('q=');
   });

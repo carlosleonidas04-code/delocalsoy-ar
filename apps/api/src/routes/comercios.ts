@@ -22,7 +22,7 @@ import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-pub
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
-import { enlaceOCuenta } from '../lib/controlOferta.js';
+import { loQueNoSeManda } from '../lib/controlOferta.js';
 import type { FrenoFila } from '../lib/frenosDeOfertas.js';
 import { habilitado } from '../lib/mercadoApertura.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
@@ -957,7 +957,7 @@ router.post('/:id/relay', requireJwt, async (req: Request, res: Response) => {
     return;
   }
   // 5.13: por el mensaje tampoco pasa un enlace ni una cuenta para cobrar.
-  const queTrae = enlaceOCuenta(parsed.mensaje);
+  const queTrae = loQueNoSeManda(parsed.mensaje);
   if (queTrae !== null) {
     res.status(400).json({ success: false, codigo: 'texto', error: 'no se guardó: el mensaje tiene ' + queTrae + '. Sacalo y probá de nuevo' });
     return;
