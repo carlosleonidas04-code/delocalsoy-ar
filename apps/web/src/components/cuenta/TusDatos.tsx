@@ -1,21 +1,9 @@
-/** «Tus datos» de Mi cuenta (WP-2.9): descargarlos, ir al segundo paso y cerrar todas las sesiones. */
+/** «Tus datos» de Mi cuenta (WP-2.9): descargarlos, corregirlos, el segundo paso, cerrar todas las sesiones y borrar la cuenta. */
 import { useRef, useState } from 'react';
 import { causaDeCuenta } from '../../lib/cuentaEnPalabras';
 import { FallaEnPalabras, type CausaFalla } from '../FallaEnPalabras';
 import { clienteCuenta } from './clienteCuenta';
-
-/** Baja la copia con el día en el nombre: el código de cuenta no queda en la carpeta de descargas. */
-async function descargarCopia() {
-  const datos = await clienteCuenta.exportarDatos();
-  const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = `delocalsoy-mis-datos-${new Date().toLocaleDateString('sv-SE')}.json`;
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  URL.revokeObjectURL(url);
-}
+import { descargarCopia } from './descargarCopia';
 
 export interface PropsTusDatos {
   esVisitante: boolean;
@@ -75,7 +63,6 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
       <h2 id="cuenta-datos">Tus datos</h2>
       <p>
         La ley de protección de datos personales (Ley 25.326) te deja ver, corregir y borrar lo que guardamos de vos.
-        Desde acá ya podés verlos; corregirlos y borrar la cuenta todavía no.
       </p>
       <button
         ref={botonDescarga}
@@ -89,6 +76,11 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
       <p className="datos-nota">Una copia de los datos de tu cuenta y de los registros de lo que hiciste.</p>
       <p role="status">{descarga === 'lista' && '✓ La copia quedó en tus descargas.'}</p>
       {fallaDe('descarga')}
+      <p>
+        <a className="datos-enlace" href="#/mi/corregir">
+          Corregir mis datos
+        </a>
+      </p>
       {!esVisitante && (
         <>
           <p>
@@ -137,6 +129,11 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
         Cierra tu sesión en todos tus dispositivos, también en este. Después tenés que ingresar de nuevo.
       </p>
       {fallaDe('cierre')}
+      <p>
+        <a className="datos-enlace" href="#/mi/borrar">
+          Borrar mi cuenta
+        </a>
+      </p>
     </section>
   );
 }

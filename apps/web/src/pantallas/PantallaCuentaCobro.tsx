@@ -371,8 +371,9 @@ function Frenado({ comercio, habiaOtra, alIngresar }: { comercio: string; habiaO
         <strong>Alguien pudo entrar a tu cuenta.</strong> Por eso cerramos todas tus sesiones, también esta.
       </p>
       <p>
-        Al ingresar, andá a <a className="titular-enlace" href="#/mi/segundo-paso">Segundo paso</a>, tocá «Cambié de teléfono» y sumá la cuenta de nuevo, aunque
-        sea en el mismo teléfono: así dejan de servir la clave y los códigos de antes. La contraseña todavía no se puede cambiar desde acá.
+        Al ingresar, cambiá tu contraseña en <a className="titular-enlace" href="#/mi/corregir">Corregir mis datos</a>. Después andá a{' '}
+        <a className="titular-enlace" href="#/mi/segundo-paso">Segundo paso</a>, tocá «Cambié de teléfono» y sumá la cuenta de nuevo, aunque
+        sea en el mismo teléfono: así dejan de servir la clave y los códigos de antes.
       </p>
       <button type="button" className="datos-boton gestion-principal" onClick={alIngresar}>
         Ingresar de nuevo

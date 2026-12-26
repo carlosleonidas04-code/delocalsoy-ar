@@ -284,6 +284,38 @@ export async function avisarAlTitular(tx: Tx, reclamo: { id: string; activo_id: 
   await avisar(tx, { para: [titular?.usuario_id ?? null], clase, objeto: { tipo: 'comercio', id: reclamo.activo_id }, hecho: reclamo.id });
 }
 
+/**
+ * La persona borra su cuenta. Lo que tenía comprobado termina: el comercio queda
+ * sin titular y sus datos legales esperan los 3 años de siempre (D-MA-23), ya
+ * sin la cuenta. Los reclamos que no llegaron a comprobarse se borran.
+ */
+export async function soltarComercios(tx: Tx, usuarioId: string): Promise<void> {
+  const mias = async () => (await tx.comercio_titulares.findMany({ where: { usuario_id: usuarioId, estado: { not: 'terminado' } } })) as TitularFila[];
+  const turnos = [...new Set((await mias()).map((f) => f.activo_id))].sort();
+  for (const activoId of turnos) await turnoDelComercio(tx, activoId);
+  // Desde acá, un reclamo nuevo de esta cuenta espera y no entra.
+  await tx.$queryRaw`SELECT 1 FROM usuarios WHERE id = ${usuarioId} FOR UPDATE`;
+  const filas = await mias();
+  if (filas.some((f) => !turnos.includes(f.activo_id))) throw new Rechazo(409, 'tus comercios cambiaron en este momento: probá de nuevo');
+  const ahora = new Date();
+  for (const fila of filas) {
+    if (fila.estado === 'comprobado') {
+      await tx.comercio_cuentas_cobro.updateMany({ where: { titular_id: fila.id, estado: { in: VIVAS } }, data: sinDato('quitada') });
+      await tx.comercio_pases.deleteMany({ where: { titular_id: fila.id } });
+      await tx.comercio_titulares.update({
+        where: { id: fila.id },
+        data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
+      });
+      // Quien venga después no lee los mensajes de antes.
+      await tx.comercio_ficha.update({ where: { activo_id: fila.activo_id }, data: { mensajes_desde: ahora } });
+    } else {
+      if (ABIERTOS.includes(fila.estado) && fila.con_codigo) await avisarAlTitular(tx, fila, 'pase_sin_terminar');
+      await tx.comercio_titulares.delete({ where: { id: fila.id } });
+    }
+    await reflejar(tx, fila.activo_id);
+  }
+}
+
 // ── El número de expediente ──
 
 /** null si falta TITULARES_KEY (32 caracteres o más): no se reclama con expediente. */

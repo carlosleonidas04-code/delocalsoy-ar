@@ -96,6 +96,11 @@ export const SegundoPasoDesactivarSchema = z.object({
   codigo: z.string().trim().min(6).max(20),
 });
 
+/** Corregir los datos y borrar la cuenta (8.4). */
+export const CuentaNombreSchema = z.object({ display_name: z.string().trim().min(3).max(80) });
+export const CuentaContrasenaSchema = z.object({ password: z.string().min(1), nueva: z.string().min(8) });
+export const CuentaBorrarSchema = z.object({ password: z.string().min(1), entiendo: z.literal(true) });
+
 // ─── ARTEFACTOS-ROLES AR1 (#400, épica #399): residencia y visitante ───
 
 // AR1 — decisión DH 2026-11-06: el vecino es un ATRIBUTO de residencia sobre

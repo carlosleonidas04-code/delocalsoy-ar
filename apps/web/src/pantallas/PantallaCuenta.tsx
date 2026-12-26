@@ -6,7 +6,9 @@
 import { useEffect, useState } from 'react';
 import { CrearCuentaVecino } from '../components/artefactos/CrearCuentaVecino';
 import { useSesion } from '../components/artefactos/SesionProvider';
+import { BorrarCuenta, CuentaBorrada } from '../components/cuenta/BorrarCuenta';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
+import { CorregirMisDatos } from '../components/cuenta/CorregirMisDatos';
 import { DondeVivis } from '../components/cuenta/DondeVivis';
 import { MisReportes } from '../components/cuenta/MisReportes';
 import { SegundoPaso } from '../components/cuenta/SegundoPaso';
@@ -22,6 +24,7 @@ import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { useArbolLugares } from '../lib/catalogoLugares';
 import { fraseDePerfil, nombreDeZona } from '../lib/cuentaEnPalabras';
+import { vaciarTelefono } from '../lib/cuentaPropia';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE, type UsuarioSesion } from '../lib/sesion';
 import './PantallaCuenta.css';
 
@@ -102,8 +105,11 @@ function LaCuenta({
   );
 }
 
+/** Cada una es una pantalla, y piden haber ingresado. */
+const PROPIAS: readonly (string | null)[] = ['segundo-paso', 'corregir', 'borrar'];
+
 export interface PropsPantallaCuenta {
-  /** Lo que nombra la dirección: «#/mi/reportes» o «#/mi/segundo-paso», que ocupa la pantalla. */
+  /** Lo que nombra la dirección: «#/mi/reportes», o una de PROPIAS, que ocupa la pantalla. */
   bloque: string | null;
 }
 
@@ -113,17 +119,18 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   // Al entrar, la sesión empieza antes de que termine el formulario (falta decir dónde vive).
   const [enLaPuerta, setEnLaPuerta] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [borrada, setBorrada] = useState(false);
   const sinSesion = revision === 'lista' && estado.tipo === 'sin_sesion';
   useEffect(() => {
     if (sinSesion) setEnLaPuerta(true);
   }, [sinSesion]);
 
   const usuario = estado.tipo === 'sesion' ? estado.usuario : null;
-  // Con la cuenta abierta, quien va al segundo paso ya salió de la puerta.
-  const alSegundoPaso = bloque === 'segundo-paso' && usuario !== null;
+  // Con la cuenta abierta, quien va a una pantalla propia ya salió de la puerta.
+  const aUnaPropia = PROPIAS.includes(bloque) && usuario !== null;
   useEffect(() => {
-    if (alSegundoPaso) setEnLaPuerta(false);
-  }, [alSegundoPaso]);
+    if (aUnaPropia) setEnLaPuerta(false);
+  }, [aUnaPropia]);
   // Lo que se dijo al cerrar la sesión deja de valer cuando se abre otra.
   const haySesion = usuario !== null;
   useEffect(() => {
@@ -143,10 +150,30 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
     revisar();
   };
 
-  if (alSegundoPaso && usuario.rol !== 'visitante' && revision === 'lista' && !enLaPuerta) {
+  if (borrada && usuario === null && bloque === 'borrar') return <CuentaBorrada />;
+  const abierta = aUnaPropia && revision === 'lista' && !enLaPuerta;
+  const alIngresar = () => salir('Tu sesión venció. Ingresá de nuevo para seguir donde estabas.');
+  if (abierta && bloque === 'corregir') {
+    return <CorregirMisDatos key={usuario.id} usuario={usuario} refrescar={refrescar} alIngresar={alIngresar} />;
+  }
+  if (abierta && bloque === 'borrar') {
+    return (
+      <BorrarCuenta
+        key={usuario.id}
+        usuario={usuario}
+        alIngresar={alIngresar}
+        alBorrar={() => {
+          setBorrada(true);
+          cerrar();
+          vaciarTelefono();
+        }}
+      />
+    );
+  }
+  if (abierta && bloque === 'segundo-paso' && usuario.rol !== 'visitante') {
     return (
       <SegundoPaso
-        alIngresar={() => salir('Tu sesión venció. Ingresá de nuevo para seguir con el segundo paso.')}
+        alIngresar={alIngresar}
         alQuitar={() => {
           window.location.hash = '#/mi';
           salir('Listo. Quitaste el segundo paso y cerramos todas tus sesiones.');

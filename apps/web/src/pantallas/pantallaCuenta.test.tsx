@@ -19,6 +19,7 @@ const mundo = vi.hoisted(() => ({
   seguidos: {} as object,
   catalogo: {} as object,
   claves: [] as (string | null)[],
+  comercios: {} as object,
 }));
 vi.mock('../components/artefactos/SesionProvider', () => ({
   useSesion: () => ({ estado: mundo.estado, refrescar: async () => {}, cerrar: () => {} }),
@@ -29,7 +30,7 @@ vi.mock('../hooks/useQuienEntra', () => ({
 vi.mock('../hooks/useLectura', () => ({
   useLectura: (leer: { name: string }, clave: string | null) => {
     mundo.claves.push(clave);
-    return { ...(leer.name === 'leerSeguidos' ? mundo.seguidos : mundo.reportes), reintentar: () => {} };
+    return { ...(leer.name === 'leerMisComercios' ? mundo.comercios : leer.name === 'leerSeguidos' ? mundo.seguidos : mundo.reportes), reintentar: () => {} };
   },
 }));
 vi.mock('../lib/catalogoLugares', () => ({ useArbolLugares: () => mundo.catalogo }));
@@ -51,7 +52,7 @@ const reporte = (n: number, algo: Partial<ReporteMio> = {}) =>
     ],
     ...algo,
   }) as unknown as ReporteMio;
-const dibujar = () => renderToStaticMarkup(createElement(PantallaCuenta, { bloque: null }));
+const dibujar = (bloque: string | null = null) => renderToStaticMarkup(createElement(PantallaCuenta, { bloque }));
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 beforeEach(() => {
@@ -135,6 +136,56 @@ describe('Mi cuenta, según quién entra', () => {
     conSesion({ falta_segundo_paso: true });
     expect(textoDe(dibujar())).toContain('Para moderar o administrar, activá el segundo paso .');
     expect(dibujar()).toContain('href="#/mi/segundo-paso"');
+  });
+});
+
+describe('corregir y borrar', () => {
+  beforeEach(() => (mundo.comercios = listo({ data: [] })));
+
+  it('Mi cuenta lleva a las dos, también a una visita', () => {
+    for (const rol of ['ciudadano', 'visitante'] as const) {
+      conSesion({ rol });
+      for (const a of ['corregir', 'borrar']) expect(dibujar()).toContain(`href="#/mi/${a}"`);
+    }
+  });
+
+  it('sin haber ingresado, las dos llevan a la puerta', () => {
+    mundo.estado = { tipo: 'sin_sesion' };
+    for (const a of ['corregir', 'borrar']) expect(textoDe(dibujar(a))).toContain('Ya tengo cuenta');
+  });
+
+  it('corregir: el correo va tapado y no promete cambiarlo', () => {
+    conSesion({ display_name: 'Vecina' });
+    const html = dibujar('corregir');
+    expect(html).toContain('value="Vecina"');
+    expect(textoDe(html)).toContain('Ahora: v•••••@example.org');
+    expect(html).not.toContain('vecina@example.org');
+    expect(html).toContain('Todavía no se puede cambiar desde acá');
+    conSesion({ rol: 'visitante' });
+    expect(dibujar('corregir')).not.toContain('La zona donde vivís');
+  });
+
+  it('borrar: dice qué se va y qué queda, y pide la contraseña y la casilla', () => {
+    const html = dibujar('borrar');
+    for (const t of ['no se puede deshacer', 'Qué se borra', 'Qué queda, sin tu nombre', 'Descargar mis datos', 'hasta que se reemplazan', 'Borrar mi cuenta para siempre']) expect(html).toContain(t);
+    expect(html).toContain('type="password"');
+    expect(html).not.toMatch(/comercio a tu nombre|quitar tu rol/);
+  });
+
+  it('con un rol, dice cómo dejarlo y no ofrece borrar', () => {
+    conSesion({ falta_segundo_paso: true });
+    const html = dibujar('borrar');
+    expect(html).toContain('Antes hay que quitar tu rol');
+    expect(html).not.toContain('type="password"');
+  });
+
+  it('con un comercio, dice qué pasa con él; si no se pudo saber, lo dice igual', () => {
+    mundo.comercios = listo({ data: [{ comercio_id: 'c', titulo: 'Panadería La Esquina', estado: 'comprobado' }, { comercio_id: 'd', titulo: 'Kiosco', estado: 'reclamado' }] });
+    const texto = textoDe(dibujar('borrar'));
+    for (const t of ['Tenés un comercio a tu nombre', 'Panadería La Esquina.', 'sin titular', '3 años']) expect(texto).toContain(t);
+    expect(texto).not.toContain('Kiosco');
+    mundo.comercios = { estado: 'falla', datos: null, falla: new FallaLectura('servidor', '', '500') };
+    expect(dibujar('borrar')).toContain('Si tenés un comercio a tu nombre');
   });
 });
 
