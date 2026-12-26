@@ -37,7 +37,7 @@ WHERE NOT EXISTS (SELECT 1 FROM territorios WHERE nombre = 'Iglesia' AND provinc
 
 INSERT INTO nodos (id, key, nombre, subtitle, foco, centro_lat, centro_lng, poblacion, activo)
 VALUES
-  (gen_random_uuid()::text, 'capital', 'Capital', 'Centro–Cívico–Desamparados', 'Comercio y espacio público', -31.537, -68.522, 115000, true),
+  (gen_random_uuid()::text, 'capital', 'Capital', 'Centro–Cívico–Desamparados', 'Comercio y espacio público', -31.537, -68.522, 115390, true),
   -- NODO-CAU R6 (#145, épica #137): centro del nodo caucete corregido al centroide de
   -- la localidad censal Caucete (Georef/INDEC -31.6515, -68.2820); antes -31.383, -68.281 (~30 km al sur).
   (gen_random_uuid()::text, 'caucete', 'Caucete', 'Departamento', 'Educación, salud y comunidad', -31.651, -68.282, 44000, true),
@@ -47,6 +47,10 @@ VALUES
   -- estaba a 93,5 km del centroide y a 29,93 km de la calle más cercana del recorte.
   (gen_random_uuid()::text, 'iglesia', 'Iglesia', 'Departamento', 'Producción y turismo', -30.4213, -69.2293, 8800, true)
 ON CONFLICT (key) DO NOTHING;
+
+-- Población de Capital: Censo 2022 (115.390), citado en el PEC 2026, p. 13.
+-- El INSERT no toca una base ya sembrada; esto corrige solo el valor anterior.
+UPDATE nodos SET poblacion = 115390 WHERE key = 'capital' AND poblacion = 115000;
 
 -- ─── Capas por nodo (catálogo explícito, no inferible en frontend) ───
 -- NODO-CAU R1 (#141, épica #137): vocabulario v6 de caucete — hydrology/seismic_risk/

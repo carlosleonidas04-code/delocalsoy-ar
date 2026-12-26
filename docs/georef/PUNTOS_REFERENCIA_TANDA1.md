@@ -41,10 +41,10 @@ coordenada del directorio).
 | pr_capital_parque_de_mayo | Parque de Mayo | espacio_verde | capital | -31.533056 | -68.540833 | [Wikipedia](https://es.wikipedia.org/wiki/Parque_de_Mayo_(San_Juan)) |
 | pr_capital_centro_civico | Centro cívico de San Juan | organismo_publico | capital | -31.536667 | -68.537500 | [Wikipedia](https://es.wikipedia.org/wiki/Centro_C%C3%ADvico_de_San_Juan) |
 | pr_capital_hospital_rawson | Hospital Dr. Guillermo Rawson | salud | capital | -31.539444 | -68.513056 | [Wikipedia](https://es.wikipedia.org/wiki/Hospital_Rawson) |
-| pr_capital_hospital_marcial_quiroga | Hospital Marcial Quiroga | salud | capital | -31.530000 | -68.595833 | [Wikipedia](https://es.wikipedia.org/wiki/Hospital_Marcial_Quiroga) |
+| pr_capital_hospital_marcial_quiroga | Hospital Marcial Quiroga | salud | rivadavia | -31.530000 | -68.595833 | [Wikipedia](https://es.wikipedia.org/wiki/Hospital_Marcial_Quiroga) |
 | pr_ullum_represa_ullum | Represa Ullum | energia | ullum | -31.466667 | -68.666667 | [Wikipedia](https://es.wikipedia.org/wiki/Embalse_Quebrada_de_Ullum) |
 | pr_valle_fertil_ischigualasto | Parque provincial Ischigualasto | area_protegida | valle_fertil | -30.116667 | -67.911944 | [Wikipedia](https://es.wikipedia.org/wiki/Ischigualasto) |
-| pr_jachal_embalse_cuesta_del_viento | Embalse Cuesta del Viento | energia | jachal | -30.183333 | -69.066667 | [Wikipedia](https://es.wikipedia.org/wiki/Embalse_Cuesta_del_Viento) |
+| pr_jachal_embalse_cuesta_del_viento | Embalse Cuesta del Viento | energia | iglesia | -30.183333 | -69.066667 | [Wikipedia](https://es.wikipedia.org/wiki/Embalse_Cuesta_del_Viento) |
 | pr_calingasta_casleo | Complejo astronómico El Leoncito | ciencia | calingasta | -31.798611 | -69.295556 | [Wikipedia](https://es.wikipedia.org/wiki/Complejo_Astron%C3%B3mico_El_Leoncito) |
 | pr_calingasta_cerro_mercedario | Cerro Mercedario | accidente_geografico | calingasta | -31.978889 | -70.112778 | [Wikipedia](https://es.wikipedia.org/wiki/Cerro_Mercedario) |
 | pr_zonda_quebrada_de_zonda | Quebrada de Zonda | accidente_geografico | zonda | -31.555833 | -68.692778 | [Wikipedia](https://es.wikipedia.org/wiki/Quebrada_de_Zonda) |
@@ -53,6 +53,13 @@ coordenada del directorio).
 
 Doble pertenencia declarada en `nota`: Ischigualasto (Valle Fértil e
 Iglesia) y Quebrada de Zonda (Zonda y Rivadavia), según los artículos citados.
+
+**Corrección del 26-dic-2026.** Comparados con los límites departamentales del
+IGN, dos puntos tenían mal el departamento: el Hospital Marcial Quiroga está en
+Rivadavia (a 2,6 km de Capital) y el Embalse Cuesta del Viento, en Iglesia. Las
+coordenadas y las `key` no cambian. El punto de la Quebrada de Zonda cae en
+Rivadavia, a unos 600 m del límite: queda en Zonda, con la doble pertenencia ya
+declarada, hasta que alguien lo confirme.
 
 ## Los 19 departamentos no van en esta tabla
 

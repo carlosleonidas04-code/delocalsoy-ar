@@ -35,7 +35,7 @@ export const initialTerritorios: TerritorioRecord[] = [
     foco: 'Comercio, acequias urbanas, arbolado y espacio público (Centro y Desamparados)',
     focusLong:
       'Proceso heurístico urbano en Distrito Centro y Distrito Desamparados (Departamento Capital, San Juan): iluminación, arbolado irrigado por acequias, veredas y corredores cívico-barriales. Arquitectura preparada para pronta extensión departamental y regional.',
-    poblacion: 115000,
+    poblacion: 115390,
     color: '#C2410C',
     activo: true,
     lat: -31.5375,
