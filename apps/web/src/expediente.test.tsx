@@ -149,7 +149,11 @@ describe('El detalle de un reporte', () => {
       { de: 'received', a: 'evaluating', en: '2026-12-10T15:00:00.000Z', justificacion: 'Se está revisando.' },
       { de: 'evaluating', a: 'in_progress', en: '2026-12-11T15:00:00.000Z', justificacion: ' ' },
     ],
+    revisiones: [{ en: '2026-12-10T18:00:00.000Z', justificacion: 'Fuimos y ya no está.' }],
     corroboraciones: 'pocas' as const,
+    observado: false,
+    admite_confirmar: false,
+    se_arreglo: 'pocas' as const,
   };
   it('su dirección abre la pantalla y ninguna otra cosa', () => {
     expect(resolverRuta(hashDeReporte('a1-B_2'))).toMatchObject({ ruta: { destino: 'reporte' }, parametros: { id: 'a1-B_2' } });
@@ -158,7 +162,7 @@ describe('El detalle de un reporte', () => {
   });
   it('el historial va del cambio más nuevo al más viejo, con todas las explicaciones', () => {
     const texto = renderToStaticMarkup(createElement(HistorialDelReporte, { reporte })).replace(/<[^>]*>/g, '');
-    expect(texto).toMatch(/11 dic.*Pasó a .*En gestión: sin explicación\..*10 dic.*En evaluación: Se está revisando\..*9 dic.*Recibido\.$/);
+    expect(texto).toMatch(/11 dic.*Pasó a .*En gestión: sin explicación\..*10 dic.*Se revisó lo que contó alguien que pasó: Fuimos y ya no está\..*10 dic.*En evaluación: Se está revisando\..*9 dic.*Recibido\.$/);
   });
 });
 

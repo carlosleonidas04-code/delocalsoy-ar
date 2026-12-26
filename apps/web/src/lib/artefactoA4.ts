@@ -555,6 +555,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'ficha_valoracion.estado_cambiado', dominio: 'fichas_valoracion', origen: '#196 (EV-038)' },
   { sello: 'reporte.recibido', dominio: 'reportes', origen: '#209 · EV-052' },
   { sello: 'reporte.corroborado', dominio: 'reportes', origen: '#219 · EV-055' },
+  { sello: 'reporte.confirmado', dominio: 'confirmaciones', origen: 'WP-3.4a' },
+  { sello: 'reporte.observacion_revisada', dominio: 'reportes', origen: 'WP-3.4a' },
   { sello: 'reporte.estado_cambiado', dominio: 'reportes', origen: '#211 · EV-053' },
   { sello: 'fuente.registrada', dominio: 'fuentes (seed)', origen: '#200 (EV-049)' },
   { sello: 'ingesta.creada', dominio: 'ingestas', origen: '#200' },

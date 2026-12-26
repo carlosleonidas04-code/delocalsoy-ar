@@ -199,7 +199,10 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
     it('la semana en que solo hubo una corroboración o una observación de patrimonio también cuenta', async () => {
       await referente();
       const viejo = await reporte(hace(30));
-      for (const n of [1, 2, 3, 4, 5, 6]) await reporte(hace(n));
+      for (const n of [1, 2, 3, 4, 5]) await reporte(hace(n));
+      await prisma.events_raw.create({
+        data: { type: 'reporte.confirmado', payload: { reporte_id: viejo.id }, hash: marca + 'k', occurred_at: hace(6) },
+      });
       await prisma.events_raw.create({
         data: { type: 'reporte.corroborado', payload: { reporte_id: viejo.id }, hash: marca + 'c', occurred_at: hace(7) },
       });

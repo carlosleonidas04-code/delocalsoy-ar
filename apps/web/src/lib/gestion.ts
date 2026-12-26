@@ -129,7 +129,7 @@ export interface Opcion {
   queda: string;
   /** Dónde se va a poder leer el motivo. */
   seLee: string;
-  pedido: (id: string, motivo: string) => { metodo: 'PATCH' | 'POST'; camino: string; cuerpo: Record<string, string> };
+  pedido: (id: string, motivo: string) => { metodo: 'PATCH' | 'POST'; camino: string; cuerpo: Record<string, string>; /** No hace falta sumarle lo visto. */ yaLlevaLoVisto?: true };
 }
 
 const EN_EL_HISTORIAL = 'El motivo ya se puede leer en el historial.';
@@ -272,9 +272,9 @@ export async function guardarDecision(
   escribir: Escritura = (camino, init) => fetch(camino, init),
   permiso: () => Record<string, string> = conPermiso,
 ): Promise<Resultado> {
-  const { metodo, camino, cuerpo } = elegida.pedido(id, motivo.trim());
+  const { metodo, camino, cuerpo, yaLlevaLoVisto } = elegida.pedido(id, motivo.trim());
   // Un reclamo de titularidad se reconoce por cuándo entró: el estado es el mismo si ahora lo pide otra persona.
-  const conLoVisto = { ...cuerpo, ...(metodo === 'POST' ? { entro: visto.entro } : { desde: visto.estado }) };
+  const conLoVisto = { ...cuerpo, ...(yaLlevaLoVisto ? {} : metodo === 'POST' ? { entro: visto.entro } : { desde: visto.estado }) };
   const no = (que: 'motivo' | 'cambio' | 'sesion' | 'otra', texto: string): Resultado => ({ ok: false, que, texto });
   let respuesta: Response;
   try {
@@ -305,6 +305,8 @@ export async function guardarDecision(
     case 404:
       return no('otra', 'No lo encontramos. Puede que ya no exista o que el código esté incompleto.');
     case 409:
+      if (error.includes('sigue igual')) return no('cambio', 'Alguien que pasó dijo que sigue igual. Actualizá para ver qué contó.');
+      if (error.includes('otra respuesta')) return no('cambio', 'Llegó otra respuesta mientras lo revisabas. Actualizá para verla.');
       return error.includes('ya está en estado')
         ? no('cambio', 'Ya estaba en ese estado.')
         : no('cambio', YA_SE_DECIDIO);

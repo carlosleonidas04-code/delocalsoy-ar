@@ -6,9 +6,11 @@ import { EstadoReporteVoz } from '../components/artefactos/MisReportesVecino';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
+import { PasastePorAhi } from '../components/lugar/PasastePorAhi';
 import { CaminoDelLugar } from '../components/lugar/PiezasDeLugar';
 import { useLectura } from '../hooks/useLectura';
 import { vozEstadoReporte } from '../lib/estadosReporteVecino';
+import { OBSERVADO } from '../lib/confirmaciones';
 import { corroboracionesEnPalabras, leerReporte, type ReporteDetalle } from '../lib/expediente';
 import { fechaCorta } from '../lib/fechas';
 import { hashDeExpediente } from '../lib/lugarElegido';
@@ -24,12 +26,16 @@ const fecha = (iso: string) => fechaCorta(iso) ?? 'sin fecha';
 export function HistorialDelReporte({ reporte }: { reporte: ReporteDetalle }) {
   return (
     <ol className="reporte-historial" aria-label="Del cambio más nuevo al más viejo">
-      {[...reporte.historial].reverse().map((c) => (
-        <li key={c.en}>
-          {fecha(c.en)} · Pasó a {vozEstadoReporte(c.a)?.texto ?? 'un estado sin clasificar'}:{' '}
-          {c.justificacion.trim() === '' ? 'sin explicación.' : c.justificacion}
-        </li>
-      ))}
+      {[
+        ...reporte.historial.map((c) => ({ ...c, que: `Pasó a ${vozEstadoReporte(c.a)?.texto ?? 'un estado sin clasificar'}` })),
+        ...reporte.revisiones.map((r) => ({ ...r, que: 'Se revisó lo que contó alguien que pasó' })),
+      ]
+        .sort((x, y) => y.en.localeCompare(x.en))
+        .map(({ en, que, justificacion }) => (
+          <li key={en}>
+            {fecha(en)} · {que}: {justificacion.trim() === '' ? 'sin explicación.' : justificacion}
+          </li>
+        ))}
       <li>{fecha(reporte.creado_en)} · Recibido.</li>
     </ol>
   );
@@ -66,6 +72,7 @@ export default function PantallaReporte({ id }: { id: string }) {
       <p>
         <EstadoReporteVoz estado={datos.estado} />
       </p>
+      {datos.observado && <p>{OBSERVADO}</p>}
       <p className="datos-nota">
         {lugar.nombre} · {fecha(datos.creado_en)}
       </p>
@@ -78,6 +85,7 @@ export default function PantallaReporte({ id }: { id: string }) {
           {corroboracionesEnPalabras(datos.corroboraciones)}. Corroborar suma peso a este reporte, pero no lo verifica.
         </p>
       </section>
+      <PasastePorAhi reporte={datos} />
       <p>
         <a className="datos-enlace" href={hashDeExpediente(lugar.clave, 'pasa')}>
           Ver los reportes de {lugar.nombre}

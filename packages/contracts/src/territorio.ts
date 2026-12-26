@@ -153,6 +153,8 @@ export const ReportesDeLugarSchema = z.object({
       /** El nombre de la categoría en su departamento, o null si ya no está en la lista. */
       categoria: z.string().nullable(),
       estado: EstadoPublicoDeReporteSchema,
+      /** Alguien que pasó dice que sigue igual, y todavía no se revisó. */
+      observado: z.boolean(),
       cambio_en: z.string(),
       lugar: LugarRefSchema,
       corroboraciones: CorroboracionesPublicasSchema,
@@ -176,15 +178,74 @@ export const ReporteDetalleSchema = z
     categoria: z.string().nullable(),
     descripcion: z.string(),
     estado: EstadoPublicoDeReporteSchema,
+    observado: z.boolean(),
+    /** Si ahora se puede contar cómo está (D-O3-6). */
+    admite_confirmar: z.boolean(),
+    /** Cuántas personas dicen que se arregló. */
+    se_arreglo: CorroboracionesPublicasSchema,
     creado_en: z.string(),
     lugar: LugarRefSchema.extend({ migas: z.array(LugarRefSchema) }).strict(),
     punto: z.object({ lat: z.number(), lng: z.number() }).strict().nullable(),
     /** Del cambio más viejo al más nuevo. */
     historial: z.array(z.object({ de: z.string(), a: z.string(), en: z.string(), justificacion: z.string() }).strict()),
+    /** Qué comprobó quien modera después de un «sigue igual». */
+    revisiones: z.array(z.object({ en: z.string(), justificacion: z.string() }).strict()),
     corroboraciones: CorroboracionesPublicasSchema,
   })
   .strict();
 export type ReporteDetalle = z.infer<typeof ReporteDetalleSchema>;
+
+// WP-3.4a: «¿Pasaste por ahí?».
+export const RespuestaConfirmacionSchema = z.enum(['se_arreglo', 'sigue_igual', 'cambio_parcial']);
+export type RespuestaConfirmacion = z.infer<typeof RespuestaConfirmacionSchema>;
+/** Sin cambios en este tiempo, un reporte en evaluación o en gestión también admite respuestas (D-O3-6). */
+export const DIAS_SIN_CAMBIOS = 30;
+export const LARGO_NOTA_CONFIRMACION = 280;
+export const ConfirmacionAltaSchema = z
+  .object({
+    respuesta: RespuestaConfirmacionSchema,
+    estaba_cerca: z.boolean().nullable().default(null),
+    nota: z.string().trim().max(LARGO_NOTA_CONFIRMACION).optional(),
+  })
+  .strict();
+
+/** Quien modera revisa un «sigue igual» y cuenta en público qué comprobó. */
+export const RevisionDeObservacionSchema = z
+  .object({
+    /** La observación que tenía a la vista: si después llegó otra, 409 y se vuelve a mirar. */
+    observado_desde: z.string().datetime(),
+    justificacion: z.string().trim().min(10).max(500),
+  })
+  .strict();
+
+/** Lo que ve quien modera: las cantidades exactas y las notas. Nunca quién respondió. */
+export const ConfirmacionesDeReporteSchema = z.object({
+  observado_desde: z.string().nullable(),
+  confirmaciones: z.array(
+    z
+      .object({
+        respuesta: RespuestaConfirmacionSchema,
+        en: z.string(),
+        estaba_cerca: z.boolean().nullable(),
+        nota: z.string().nullable(),
+        es_autor: z.boolean(),
+      })
+      .strict(),
+  ),
+});
+export type ConfirmacionesDeReporte = z.infer<typeof ConfirmacionesDeReporteSchema>;
+
+export const ReporteSeguidoSchema = z.object({
+  id: z.string(),
+  categoria: z.string().nullable(),
+  estado: z.enum([...EstadoPublicoDeReporteSchema.options, 'descartado']),
+  observado: z.boolean(),
+  lugar: LugarRefSchema,
+  /** null si todavía no tuvo cambios. */
+  ultimo_cambio: z.object({ a: z.string(), en: z.string(), justificacion: z.string() }).nullable(),
+  relacion: z.array(z.enum(['reporte', 'corroboracion', 'confirmacion'])).min(1),
+});
+export type ReporteSeguido = z.infer<typeof ReporteSeguidoSchema>;
 
 export const TOPE_BUSQUEDA_LUGARES = 20;
 export const BuscarLugarQuerySchema = z.object({ q: z.string().trim().min(2).max(80) });

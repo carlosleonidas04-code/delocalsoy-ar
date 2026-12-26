@@ -24,6 +24,8 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'ficha_valoracion.estado_cambiado': 'Cambió el estado de una ficha de valoración.',
   'reporte.recibido': 'Se recibió un reporte.',
   'reporte.corroborado': 'Alguien confirmó un reporte.',
+  'reporte.confirmado': 'Alguien contó cómo está algo que se había reportado.',
+  'reporte.observacion_revisada': 'Se revisó lo que contó alguien sobre un reporte.',
   'reporte.estado_cambiado': 'Cambió el estado de un reporte.',
   'fuente.registrada': 'Se registró una fuente de datos.',
   'ingesta.creada': 'Se inició una carga de datos.',

@@ -102,6 +102,9 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/lugar/PiezasDeLugar.tsx',
     'components/lugar/QueHay.tsx',
     'components/lugar/QuePasaAca.tsx',
+    'components/lugar/PasastePorAhi.tsx',
+    'components/gestion/ConfirmacionesDeVecinos.tsx',
+    'lib/confirmaciones.ts',
     'pantallas/PantallaReporte.tsx',
     'components/mapa/MapaDelReporte.tsx',
     'components/lugar/QuienLoCuida.tsx',
@@ -162,6 +165,7 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   'Mi cuenta': [
     'pantallas/PantallaCuenta.tsx',
     'components/cuenta/MisReportes.tsx',
+    'components/cuenta/ReportesQueSeguis.tsx',
     'components/cuenta/DondeVivis.tsx',
     'components/cuenta/TusDatos.tsx',
     'components/cuenta/CodigoDeCuenta.tsx',

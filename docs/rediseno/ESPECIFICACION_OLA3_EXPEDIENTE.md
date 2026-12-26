@@ -161,7 +161,7 @@ Precisiones del 26-dic-2026, al programarlo:
 Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Project del veedor, con las decisiones de la DH del 18-dic). Las reglas que usa este paquete están copiadas acá.
 
 - **Migración `confirmaciones`:** `id`, `objeto_tipo` (`'reporte'`; la planificación lo reutiliza), `objeto_id`, `respuesta` (`'se_arreglo' | 'sigue_igual' | 'cambio_parcial'`), `estaba_cerca` (`boolean | null`; `null` si no dio la ubicación), `nota` (hasta 280 caracteres, con la compuerta anti-PII), `confirmante_hash` (seudónimo del núcleo), `es_autor`, `creado_en`. Única por `(objeto_tipo, objeto_id, confirmante_hash)`: una persona, una respuesta (D-O3-5). Se escribe con `registrar()` del núcleo, con el sello `reporte.confirmado` en la misma transacción.
-- **`POST /api/reportes/{id}/confirmaciones`**, con cuenta (vecino o visitante; el autor también puede):
+- **`POST /api/reportes/{id}/confirmaciones`**, con cuenta de vecino (el autor también puede):
 
 | Respuesta | Cuándo |
 |---|---|
@@ -174,6 +174,16 @@ Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Proje
 - **Cerca o no:** la web pide la ubicación solo al confirmar, la compara en el teléfono con el punto del reporte (100 m, `RADIO_PRE_CHEQUEO_M` de `lib/artefactoA1.ts`) y manda solo `estaba_cerca`. Para quien modera es contexto, no prueba.
 - **Regla en la transición a resuelto** (`PATCH /api/reportes/{id}/estado`): si el reporte está observado, la API responde 409 `observado`. Con 3 «se arregló» de personas distintas, la pantalla prellena la justificación; sin ellas, quien modera puede cerrar igual con la justificación de otra evidencia (D-O3-4). La justificación sigue la regla del ADR-038.
 - **Devolución** (P-5): `GET /api/me/reportes-seguidos`, con los reportes que la persona reportó, corroboró o confirmó, su estado, `observado`, el último cambio (`a`, `en`, `justificacion`) y la relación de la persona (`reporte`, `corroboracion`, `confirmacion`). Las corroboraciones viven en los sellos (`reporte.corroborado`, con el seudónimo en `reportante_hash`). Solo dentro de la app (#594): la web marca «Novedad» comparando la fecha del último cambio con la última visita, guardada en el teléfono.
+
+**Precisiones del 26-dic-2026, al programarlo:**
+
+- **La cuenta de visitante no confirma.** Ese rol solo lee en toda la API (ADR-031, `lib/auth.ts`), y abrirle una escritura es otra decisión. La pantalla se lo dice.
+- **Cómo deja de estar observado un reporte (la decide la DH; programado según la recomendación).** Hasta el 3.4b, un reporte en gestión con un «sigue igual» no se podía cerrar nunca: no vuelve a un estado anterior y «se arregló» pide una foto. Quien modera lo revisa con `POST /api/reportes/{id}/observacion/revision` (`observado_desde`, `justificacion`), sello `reporte.observacion_revisada`. Lo que comprobó se lee en el historial público (`revisiones`, sin quién), y recién ahí se puede cerrar. Si después de lo que tenía a la vista llegó otro «sigue igual», responde 409 `hay_otra`.
+- **Observado** es un «sigue igual» posterior al último cambio de estado y a la última revisión (vista `reportes_observados`).
+- **Un reporte ya resuelto que alguien dice que sigue igual vuelve a «Pendientes».** Sin eso quedaba observado y nadie se enteraba. Ahí solo se puede revisar: «resuelto» es final (ADR-038).
+- **F-6 vive en «Decidir», dentro de `#/gestion`**, y no en `#/gestion/cierre`: es la misma decisión, con lo que contaron los vecinos a la vista. La justificación prellenada con 3 «se arregló» llega con el 3.4b; hasta entonces ese caso no puede darse antes del cierre.
+- **Estaba cerca** queda vacío si el teléfono no sabe la ubicación con esa precisión.
+- **«Novedad»** se compara con el último cambio que esa cuenta ya vio en ese teléfono, no con la hora del teléfono.
 
 ### 4.5 WP-3.4b Fotos (D-O3-7: aparte, con el 7.10)
 

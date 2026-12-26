@@ -7,3 +7,5 @@
 .pantalla-datos .crear-cuenta-vecino__modos { flex-wrap: wrap; }
 .cuenta-salir { margin-top: 20px; }
 #cuenta-reportes { scroll-margin-top: 6rem; } /* la barra de arriba queda fija */
+.cuenta-seguido { padding: 8px 0; overflow-wrap: anywhere; }
+.cuenta-seguido > * { display: block; }

@@ -43,6 +43,7 @@ function Reporte({ reporte, de }: { reporte: ReportesDeLugar['reportes'][number]
       <span className="lugar-reporte__estado">
         {voz !== null && <span aria-hidden="true">{voz.glifo} </span>}
         {voz?.texto ?? 'Estado sin clasificar'}
+        {reporte.observado && ' · Observado'}
       </span>
       <span>
         {[fechaCorta(reporte.cambio_en), reporte.lugar.clave !== de && reporte.lugar.nombre].filter(Boolean).join(' · ')}

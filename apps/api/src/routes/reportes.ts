@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
 import { xaddEventReference } from '@delocalsoy/redis';
-import { ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, ReporteDuplicadoSugeridoSchema, ReporteEstadoCambioSchema, ReportePracticaAltaSchema, REPORTE_TRANSICIONES, AMC_CATEGORIAS_POR_DOMINIO } from '@delocalsoy/contracts';
+import { ConfirmacionAltaSchema, RevisionDeObservacionSchema, ReporteAltaSchema, ReporteAmcAltaSchema, ReporteCorroboracionSchema, ReporteDuplicadoSugeridoSchema, ReporteEstadoCambioSchema, ReportePracticaAltaSchema, REPORTE_TRANSICIONES, AMC_CATEGORIAS_POR_DOMINIO } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { confirmarReporte, revisarObservacion, observadoDesde, traeUbicacion } from '../lib/confirmaciones.js';
 import { leerReporte } from '../lib/territorio.js';
 
 /**
@@ -715,6 +716,18 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
+    // Lo que dijo un vecino no se saltea: primero hay que revisarlo (WP-3.4a).
+    const observado = parsed.estado === 'resolved' ? await observadoDesde(reporteId) : null;
+    if (observado !== null) {
+      res.status(409).json({
+        success: false,
+        codigo: 'observado',
+        desde: observado.toISOString(),
+        error: 'No se puede marcar como resuelto: alguien que pasó dijo que sigue igual.',
+      });
+      return;
+    }
+
     const nodo = await prisma.nodos.findUnique({ where: { id: reporte.nodo_id } });
     const actualizado = await prisma.reportes.update({
       where: { id: reporteId, estado: reporte.estado },
@@ -878,6 +891,81 @@ router.post('/:id/corroboracion', requireJwt, async (req: Request, res: Response
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[reportes] corroboración:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al corroborar el reporte' });
+  }
+});
+
+const NO_SE_GUARDA = {
+  no_existe: [404, 'reporte no encontrado'],
+  ya_respondiste: [409, 'Ya contaste cómo está.'],
+  no_admite: [409, 'Este reporte todavía no admite respuestas.'],
+  requiere_foto: [400, 'Para decir que se arregló hace falta una foto, y todavía no se pueden subir.'],
+  no_observado: [409, 'Este reporte no tiene nada para revisar.'],
+  hay_otra: [409, 'Llegó otra respuesta mientras lo revisabas. Mirala antes de seguir.'],
+} as const;
+
+// POST /:id/confirmaciones — «¿Pasaste por ahí?» (WP-3.4a), con cuenta de
+// vecino; quien lo reportó también puede. La de visitante solo lee (ADR-031).
+router.post('/:id/confirmaciones', requireJwt, async (req: Request, res: Response) => {
+  if (traeUbicacion(req.body)) {
+    res.status(400).json({ success: false, codigo: 'coordenadas_no', error: 'La ubicación no se manda: solo si estabas cerca, sí o no.' });
+    return;
+  }
+  const alta = ConfirmacionAltaSchema.safeParse(req.body);
+  if (!alta.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: alta.error.issues });
+    return;
+  }
+  const pii = alta.data.nota ? detectaPII(alta.data.nota) : null;
+  if (pii) {
+    res.status(400).json({
+      success: false,
+      codigo: 'datos_personales',
+      error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
+    });
+    return;
+  }
+  try {
+    const que = await confirmarReporte(req.params.id, seudonimo((res.locals.usuario as { id: string }).id), alta.data);
+    if (que === 'creada') {
+      res.status(201).json({ success: true, data: { respuesta: alta.data.respuesta } });
+      return;
+    }
+    const [estado, error] = NO_SE_GUARDA[que];
+    res.status(estado).json({ success: false, codigo: que, error });
+  } catch (err) {
+    console.error('[reportes] confirmación:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al guardar la respuesta' });
+  }
+});
+
+// POST /:id/observacion/revision — quien modera comprobó un «sigue igual» y
+// cuenta en público qué vio (WP-3.4a). Recién ahí el reporte se puede cerrar.
+router.post('/:id/observacion/revision', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  const revision = RevisionDeObservacionSchema.safeParse(req.body);
+  if (!revision.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: revision.error.issues });
+    return;
+  }
+  const pii = detectaPII(revision.data.justificacion);
+  if (pii) {
+    res.status(400).json({
+      success: false,
+      codigo: 'datos_personales',
+      error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
+    });
+    return;
+  }
+  try {
+    const que = await revisarObservacion(req.params.id, seudonimo((res.locals.usuario as { id: string }).id), revision.data);
+    if (que === 'revisada') {
+      res.status(201).json({ success: true, data: { observado: false } });
+      return;
+    }
+    const [estado, error] = NO_SE_GUARDA[que];
+    res.status(estado).json({ success: false, codigo: que, error });
+  } catch (err) {
+    console.error('[reportes] revisar observación:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al guardar la revisión' });
   }
 });
 

@@ -3,6 +3,7 @@ import { prisma, Prisma } from '@delocalsoy/db';
 import { GestionComerciosQuerySchema, GestionPendientesQuerySchema, PENDIENTE_TIPOS } from '@delocalsoy/contracts';
 
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { leerConfirmaciones } from '../lib/confirmaciones.js';
 import { seudonimo } from '../nucleo/index.js';
 
 /**
@@ -19,13 +20,16 @@ const POR_PAGINA = 10;
 // Lo que espera decisión, por tipo. Todas las partes tienen las mismas columnas.
 const pendientes = (quienDecide: string) => Prisma.sql`
   SELECT 'reporte' AS tipo, r.id, COALESCE(c.label, 'Reporte') AS titulo, r.descripcion AS texto, r.estado,
-         n.key AS nodo_key, r.subnodo_key, r.created_at AS entro, r.is_synthetic AS demostracion,
+         n.key AS nodo_key, r.subnodo_key,
+         -- Uno ya resuelto vuelve cuando alguien dice que sigue igual (WP-3.4a).
+         CASE WHEN r.estado = 'resolved' THEN o.desde ELSE r.created_at END AS entro, r.is_synthetic AS demostracion,
          NULL::text AS comercio, NULL::boolean AS evidencia_revisada,
          NULL::text AS prueba, NULL::text AS prueba_enlace, NULL::text AS nombra, NULL::text AS tambien
     FROM reportes r
     JOIN nodos n ON n.id = r.nodo_id
     LEFT JOIN categorias c ON c.nodo_id = r.nodo_id AND c.code = r.categoria
-   WHERE r.estado IN ('received', 'evaluating', 'in_progress')
+    LEFT JOIN reportes_observados o ON o.reporte_id = r.id
+   WHERE r.estado IN ('received', 'evaluating', 'in_progress') OR (r.estado = 'resolved' AND o.desde IS NOT NULL)
   UNION ALL
   SELECT CASE WHEN cf.activo_id IS NULL THEN 'recurso' ELSE 'comercio' END, a.id, a.titulo, a.descripcion, a.estado,
          a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL, NULL, NULL, NULL, NULL
@@ -147,6 +151,17 @@ router.get('/comercios', requireJwt, requireRole('moderador', 'admin'), async (r
   } catch (err) {
     console.error('[gestion] comercios:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener los comercios' });
+  }
+});
+
+// GET /api/gestion/reportes/:id/confirmaciones (WP-3.4a): lo que contaron los
+// vecinos, con las cantidades exactas. Nunca dice quién.
+router.get('/reportes/:id/confirmaciones', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  try {
+    res.json({ success: true, data: await leerConfirmaciones(req.params.id) });
+  } catch (err) {
+    console.error('[gestion] confirmaciones:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener las confirmaciones' });
   }
 });
 
