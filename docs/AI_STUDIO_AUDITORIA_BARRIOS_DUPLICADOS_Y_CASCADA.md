@@ -37,7 +37,7 @@ El test `apps/web/src/lib/nodosSubnodosCatalog.expansion.test.ts` verifica actua
 
 Para evitar romper CI ni pisar la conciliación catálogo-base `#1044`, el plegado de estos 15 IDs en `main` debe aplicarse en un PR dedicado una vez ratificado el recuento actualizado por la DH.
 
-**Aplicado el 26-dic-2026 (EV-328), a firmar por la DH.** El catálogo pasa de 1.377 a 1.362 lugares, además de las 19 entradas históricas, y de 1.365 a 1.350 con punto. Las 15 entradas repetidas están en `apps/web/src/lib/nodosSubnodosRepetidos.ts`; la base conserva sus filas.
+**Aplicado el 26-dic-2026 (EV-328).** La DH decidió ese día unir los 15 pares, también los seis que se le señalaron como dudosos (Virgen de Andacollo I, Guillermo, Centinela, SADOP, Chimbas y El Cordillerano). El catálogo pasa de 1.377 a 1.362 lugares, además de las 19 entradas históricas, y de 1.365 a 1.350 con punto. Las 15 entradas repetidas están en `apps/web/src/lib/nodosSubnodosRepetidos.ts`; la base conserva sus filas.
 
 ## 3. Cambios complementarios verificados en el stage de AI Studio
 
