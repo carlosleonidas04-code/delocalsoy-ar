@@ -845,13 +845,20 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
 // 2026-11-07): NO entra a COMERCIO_SELLOS_HISTORIAL (F-3 queda en 8 sellos).
 
 // Vacío honesto (null ≠ 0, R15). take 100 = recorte honesto declarado (MK-0 §2.5).
-const mensajesDe = (comercioId: string) =>
-  prisma.comercio_relay.findMany({
-    where: { comercio_id: comercioId },
+// Los que se le escribieron al titular anterior no pasan al nuevo (D-MA-32).
+const mensajesDe = async (comercioId: string) => {
+  const anterior = await prisma.comercio_titulares.findFirst({
+    where: { activo_id: comercioId, estado: 'terminado', terminado_en: { not: null } },
+    orderBy: { terminado_en: 'desc' },
+    select: { terminado_en: true },
+  });
+  return prisma.comercio_relay.findMany({
+    where: { comercio_id: comercioId, ...(anterior?.terminado_en ? { created_at: { gt: anterior.terminado_en } } : {}) },
     orderBy: { created_at: 'asc' },
     take: 100,
     select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
   });
+};
 
 // GET /api/comercios/relay/mios — bandeja UNIFICADA del titular (decisión DH:
 // ambas formas): los comercios que el usuario reclamó, con sus mensajes. Los
@@ -882,8 +889,13 @@ router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
       // bandeja publicable — el titular ya no puede operar el canal público.
       if (!activo || activo.visibilidad === 'restricted' || !['propuesto', 'aprobado'].includes(activo.estado)) continue;
       const mensajes = titularidadEstado === 'verificada' ? await mensajesDe(activo.id) : [];
+      // Si ya hay un titular comprobado, los mensajes son suyos: no esperan a quien reclama.
       const enEspera =
-        titularidadEstado === 'reclamada' ? await prisma.comercio_relay.count({ where: { comercio_id: activo.id } }) : 0;
+        titularidadEstado === 'reclamada'
+          ? await prisma.comercio_relay.count({
+              where: { comercio_id: activo.id, activo: { titulares: { none: { estado: 'comprobado' } } } },
+            })
+          : 0;
       bandejas.push({
         comercio_id: activo.id,
         titulo: activo.titulo,

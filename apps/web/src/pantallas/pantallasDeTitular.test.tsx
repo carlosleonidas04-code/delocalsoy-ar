@@ -6,10 +6,13 @@ import { EstadoDeMisComercios } from '../components/titulares/EstadoDeMisComerci
 import { FallaLectura } from '../lib/lectura';
 import type { MiComercio, TitularPorRevisar } from '../lib/titulares';
 import type { Cuenta, CuentaPorRevisar, MiCuenta } from '../lib/cuentaCobro';
+import type { EstadoDelPase } from '../lib/pases';
 import PantallaCuentaCobro from './PantallaCuentaCobro';
 import PantallaEsMio from './PantallaEsMio';
 import PantallaMisDatos from './PantallaMisDatos';
+import PantallaPasar from './PantallaPasar';
 import PantallaQuienVende from './PantallaQuienVende';
+import PantallaRecibir from './PantallaRecibir';
 import PantallaTitulares from './PantallaTitulares';
 
 const mundo = vi.hoisted(() => ({ rol: 'ciudadano' as string | null, revision: 'lista', lecturas: {} as Record<string, object>, claves: [] as (string | null)[] }));
@@ -154,7 +157,7 @@ describe('Mi comercio, en qué está', () => {
 describe('Comprobar titulares', () => {
   const texto = () => textoDe(renderToStaticMarkup(createElement(PantallaTitulares)));
   const fila: TitularPorRevisar = {
-    reclamo_id: 't1', que_es: 'dos_personas', comercio_id: 'c1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', lugar: 'Trinidad', metodo: 'cuit',
+    reclamo_id: 't1', que_es: 'dos_personas', comercio_id: 'c1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', lugar: 'Trinidad', metodo: 'cuit', con_codigo: false,
     entro: '2026-12-10T15:00:00.000Z', propio: false, ok_cuit: null, ok_comercio: null, ok_persona: null,
   };
   it('la lista, sin datos de nadie', () => {
@@ -248,5 +251,55 @@ describe('Mi cuenta para cobrar', () => {
     mundo.rol = null;
     expect(texto()).toContain('Para ver tu cuenta para cobrar necesitás ingresar.');
     expect(mundo.claves).toEqual([]);
+  });
+});
+
+describe('Pasarlo a otra persona', () => {
+  const texto = () => textoDe(renderToStaticMarkup(createElement(PantallaPasar, { comercioId: 'c1' })));
+  const con = (pase: Partial<EstadoDelPase> | null, segundoPaso = true) =>
+    (mundo.lecturas.leerPasar = listo({
+      mio: mio({ estado: pase === null ? 'reclamado' : 'comprobado', en_revision: false }), segundoPaso,
+      pase: pase === null ? null : { codigo: null, en_curso: null, ...pase },
+    }));
+
+  it('antes de crear el código dice qué pasa con lo suyo', () => {
+    con({});
+    for (const t of ['igual que a vos', 'sin recibir pedidos', 'Tu cuenta para cobrar y tu equipo se borran', 'empieza de cero', 'Crear el código para el nuevo titular']) expect(texto()).toContain(t);
+  });
+  it('sin el segundo paso no se puede, y dice dónde se activa', () => {
+    con({}, false);
+    expect(texto()).toContain('primero activá el segundo paso');
+    expect(texto()).not.toContain('Crear el código');
+  });
+  it('con un código sin usar: cuándo vence, que no se vuelve a ver y cómo anularlo', () => {
+    con({ codigo: { vence_en: '2027-01-02T15:00:00.000Z' } });
+    for (const t of ['Hay un código sin usar', '2 ene 2027', 'No lo podemos mostrar de nuevo', 'Crear otro', 'Anularlo']) expect(texto()).toContain(t);
+  });
+  it('con el cambio en marcha: que no recibe pedidos y cómo cortarlo', () => {
+    con({ en_curso: { desde: '2026-12-26T15:00:00.000Z', a_corregir: false } });
+    for (const t of ['El cambio está en marcha', '26 dic 2026', 'sin recibir pedidos nuevos', 'No pasarlo']) expect(texto()).toContain(t);
+    expect(texto()).not.toContain('Crear');
+    con({ en_curso: { desde: '2026-12-26T15:00:00.000Z', a_corregir: true } });
+    expect(texto()).toContain('le pidió corregir algo');
+  });
+  it('quien todavía no se comprobó no lo puede pasar', () => {
+    con(null);
+    expect(texto()).toContain('quien ya se comprobó como titular');
+    expect(texto()).not.toContain('Crear');
+  });
+});
+
+describe('Recibir un comercio', () => {
+  const texto = () => textoDe(renderToStaticMarkup(createElement(PantallaRecibir)));
+  it('pide el código y nada más', () => {
+    for (const t of ['Código que te pasó quien es titular', 'Empieza con PC', 'Nadie tiene que darte su clave']) expect(texto()).toContain(t);
+    expect(texto()).not.toContain('CUIT');
+  });
+  it('pide ingresar, y a una cuenta de visitante le dice que no alcanza', () => {
+    mundo.rol = null;
+    expect(texto()).toContain('Para recibir un comercio necesitás ingresar');
+    mundo.rol = 'visitante';
+    expect(texto()).toContain('esa cuenta solo puede mirar');
+    expect(texto()).not.toContain('Empieza con PC');
   });
 });

@@ -163,6 +163,10 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creada_en: 'asc' },
       select: { activo_id: true, tipo: true, valor: true, enlace_pago: true, estado: true, creada_en: true, comprobada_en: true, visible_desde: true },
     });
+    const codigos_para_pasar = await prisma.comercio_pases.findMany({
+      where: { titular: { usuario_id: session.id } },
+      select: { activo_id: true, creado_en: true, vence_en: true },
+    });
     const avisos = await prisma.avisos_propios.findMany({
       where: { usuario_id: session.id },
       orderBy: { creado_en: 'asc' },
@@ -195,6 +199,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         },
         comercios_reclamados,
         cuentas_para_cobrar,
+        codigos_para_pasar,
         avisos,
         avisos_elegidos,
         sellos,

@@ -3,7 +3,8 @@ import { prisma } from '@delocalsoy/db';
 /**
  * Borrado de cada hora (D-MA-23): los datos de quien reclamó o fue titular de un
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
- * registro de quién miró un dato, al año; y los avisos propios, a los 90 días.
+ * registro de quién miró un dato, al año; los
+ * códigos vencidos para pasar un comercio; y los avisos propios, a los 90 días.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
@@ -14,10 +15,11 @@ export interface Limpieza {
   accesos: number;
   cuentas: number;
   avisos: number;
+  pases: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
-  const [titulares, , accesos, cuentas, avisos] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -35,6 +37,7 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
                         AND nueva.visible_desde <= ${ahora}
                         AND (nueva.creada_en, nueva.id) > (vieja.creada_en, vieja.id))`,
     prisma.avisos_propios.deleteMany({ where: { creado_en: { lt: new Date(ahora.getTime() - AVISOS_MS) } } }),
+    prisma.comercio_pases.deleteMany({ where: { vence_en: { lte: ahora } } }),
   ]);
-  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count };
+  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count, pases: pases.count };
 }

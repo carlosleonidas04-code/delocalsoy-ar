@@ -3,12 +3,12 @@ import { prisma } from '@delocalsoy/db';
 import { CuentaCobroSchema, FrenarCuentaSchema, QuitarCuentaSchema } from '@delocalsoy/contracts';
 import { avisar } from '../lib/avisar.js';
 import { requireJwt } from '../lib/auth.js';
+import { conCodigo } from '../lib/conCodigo.js';
 import { cuentasVivas, enEspera, ESPERA_MS, seMuestra, sinDato, type CuentaFila } from '../lib/cuentaCobro.js';
-import { pasoElLimite, responder429 } from '../lib/rate-limit.js';
-import { comprobarCodigo, segundoPasoDisponible } from '../lib/segundoPaso.js';
+import { pasoElLimite } from '../lib/rate-limit.js';
 import { cerrarTodas } from '../lib/sesiones.js';
-import { sinDatos, turnoDelComercio, type TitularFila } from '../lib/titular.js';
-import { Rechazo, registrar, type Tx } from '../nucleo/index.js';
+import { miTitularidad, sinDatos, turnoDelComercio } from '../lib/titular.js';
+import { Rechazo, registrar } from '../nucleo/index.js';
 
 /**
  * «Mi cuenta para cobrar» (5.7, parte B). Solo el titular comprobado; para los
@@ -19,37 +19,6 @@ import { Rechazo, registrar, type Tx } from '../nucleo/index.js';
 const router: Router = Router();
 
 const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
-
-async function miTitularidad(base: Pick<Tx, 'comercio_titulares'>, activoId: string, usuarioId: string): Promise<TitularFila> {
-  const fila = await base.comercio_titulares.findFirst({
-    where: {
-      activo_id: activoId,
-      usuario_id: usuarioId,
-      estado: 'comprobado',
-      activo: { estado: { in: ['propuesto', 'aprobado'] }, visibilidad: { not: 'restricted' } },
-    },
-  });
-  if (fila === null) throw new Rechazo(404, 'comercio no encontrado');
-  return fila as TitularFila;
-}
-
-/** `true` si el código es bueno; si no, ya respondió. */
-async function conCodigo(res: Response, codigo: string): Promise<boolean> {
-  if (!segundoPasoDisponible()) {
-    res.status(503).json({ success: false, error: 'segundo paso no disponible: falta SEGUNDO_PASO_KEY' });
-    return false;
-  }
-  const paso = await prisma.segundo_paso.findUnique({ where: { usuario_id: yo(res) } });
-  if (!paso?.activo_en) {
-    res.status(409).json({ success: false, codigo: 'segundo_paso', error: 'primero activá el segundo paso' });
-    return false;
-  }
-  const comprobado = await comprobarCodigo(paso, codigo);
-  if (comprobado === 'bien') return true;
-  if (comprobado === 'mal') res.status(403).json({ success: false, codigo: 'codigo', error: 'ese código no es: probá con el que ves ahora' });
-  else responder429(res, comprobado.esperar);
-  return false;
-}
 
 const ruta =
   (nombre: string, atender: (req: Request, res: Response) => Promise<void>) =>

@@ -1,7 +1,7 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { prisma, Prisma } from '@delocalsoy/db';
-import type { FaltaParaPublicar, FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
-import { seudonimo, turno, type Tx } from '../nucleo/index.js';
+import { LETRAS_DEL_PASE, type FaltaParaPublicar, type FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
+import { Rechazo, seudonimo, turno, type Tx } from '../nucleo/index.js';
 import { avisar } from './avisar.js';
 import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
 import { lugarAbierto, rubroHabilitado } from './mercadoApertura.js';
@@ -32,6 +32,8 @@ export interface TitularFila {
   por_revisar_desde: Date | null;
   /** A un titular comprobado le pidieron corregir algo: no vende hasta que se revise. */
   correccion_pedida: boolean;
+  /** Entró con el código de quien es titular. */
+  con_codigo: boolean;
   creado_en: Date;
   comprobado_en: Date | null;
   terminado_en: Date | null;
@@ -48,6 +50,27 @@ export async function esTitular(usuarioId: string, activoId: string): Promise<bo
     select: { id: true },
   });
   return fila !== null;
+}
+
+/** Se puede reclamar, recibir y ver quién vende. */
+export const comercioQueSeVe = {
+  estado: { in: ['propuesto', 'aprobado'] },
+  visibilidad: { not: 'restricted' },
+  comercio_ficha: { isNot: null },
+};
+
+/** La fila del titular comprobado, si es esta cuenta; para los demás, el comercio no está. */
+export async function miTitularidad(base: Pick<Tx, 'comercio_titulares'>, activoId: string, usuarioId: string): Promise<TitularFila> {
+  const fila = await base.comercio_titulares.findFirst({
+    where: {
+      activo_id: activoId,
+      usuario_id: usuarioId,
+      estado: 'comprobado',
+      activo: { estado: { in: ['propuesto', 'aprobado'] }, visibilidad: { not: 'restricted' } },
+    },
+  });
+  if (fila === null) throw new Rechazo(404, 'comercio no encontrado');
+  return fila as TitularFila;
 }
 
 /** Uno a la vez por comercio: se pide adentro de la transacción, antes de leer. */
@@ -81,15 +104,18 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
       visibilidad: true,
       nodo_key: true,
       comercio_ficha: { select: { rubro_id: true } },
-      titulares: { where: { estado: 'comprobado' } },
+      titulares: { where: { OR: [{ estado: 'comprobado' }, { estado: { in: ABIERTOS }, con_codigo: true }] } },
     },
   });
-  const titular = (activo?.titulares[0] ?? null) as TitularFila | null;
+  const filas = (activo?.titulares ?? []) as TitularFila[];
+  const titular = filas.find((t) => t.estado === 'comprobado') ?? null;
   const falta: FaltaParaPublicar[] = [];
   if (titular === null || titular.usuario_id === null) falta.push('titular');
   else {
     if (!aLaVista(titular)) falta.push('datos_legales');
     if (!(await segundoPasoActivo(titular.usuario_id, base))) falta.push('segundo_paso');
+    // Lo está pasando con su código. Un reclamo ajeno no frena a un comercio que ya vende.
+    if (filas.length > 1) falta.push('cambio_de_titular');
   }
   if (activo?.estado !== 'aprobado' || activo.visibilidad !== 'public') falta.push('comercio_no_visible');
   if (!rubroHabilitado(activo?.comercio_ficha?.rubro_id ?? '')) falta.push('rubro_en_espera');
@@ -210,6 +236,8 @@ export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.
     where: { activo_id: fila.activo_id, estado: 'comprobado', id: { not: fila.id } },
     data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
   });
+  // El código que hubiera creado quien termina ya no sirve.
+  await tx.comercio_pases.deleteMany({ where: { activo_id: fila.activo_id } });
   await tx.comercio_titulares.updateMany({
     where: { activo_id: fila.activo_id, estado: { in: ABIERTOS }, id: { not: fila.id } },
     data: {
@@ -241,20 +269,40 @@ export async function cerrarReclamo(tx: Tx, fila: TitularFila, estado: 'desistid
   if (estado === 'no_comprobado') {
     await avisar(tx, { para: [fila.usuario_id], clase: 'titular_no_comprobado', objeto: { tipo: 'comercio', id: fila.activo_id }, hecho: hechoDe(fila) });
   }
+  // El comercio vuelve a vender: quien lo estaba pasando tiene que saberlo.
+  if (fila.con_codigo) await avisarAlTitular(tx, fila, 'pase_sin_terminar');
+}
+
+/** A quien es titular hoy, de lo que pasa con el código que creó. */
+export async function avisarAlTitular(tx: Tx, reclamo: { id: string; activo_id: string }, clase: 'pase_usado' | 'pase_sin_terminar'): Promise<void> {
+  const titular = await tx.comercio_titulares.findFirst({
+    where: { activo_id: reclamo.activo_id, estado: 'comprobado' },
+    select: { usuario_id: true },
+  });
+  await avisar(tx, { para: [titular?.usuario_id ?? null], clase, objeto: { tipo: 'comercio', id: reclamo.activo_id }, hecho: reclamo.id });
 }
 
 // ── El número de expediente ──
 
 /** null si falta TITULARES_KEY (32 caracteres o más): no se reclama con expediente. */
-export function huellaDeExpediente(expediente: string): string | null {
+export const huellaDeExpediente = (expediente: string): string | null =>
+  huella('expediente', expediente.replace(/\s+/g, '').toUpperCase());
+
+function huella(de: 'expediente' | 'pase', limpio: string): string | null {
   const llave = process.env.TITULARES_KEY;
   if (!llave || llave.length < 32) return null;
-  const limpio = expediente.replace(/\s+/g, '').toUpperCase();
-  return createHmac('sha256', llave).update('expediente|' + limpio).digest('hex');
+  return createHmac('sha256', llave).update(de + '|' + limpio).digest('hex');
 }
 
 export const mismaHuella = (a: string, b: string): boolean =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+// ── El código para pasar un comercio ──
+
+export const DIAS_DEL_PASE = 7;
+export const nuevoPase = (): string => Array.from({ length: 6 }, () => LETRAS_DEL_PASE[randomInt(LETRAS_DEL_PASE.length)]).join('');
+/** Como la del expediente. Sin llave, seis letras se adivinan probando. */
+export const huellaDePase = (codigo: string): string | null => huella('pase', codigo);
 
 /**
  * El mensaje de un error de base puede traer lo que se quiso guardar. En estas

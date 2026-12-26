@@ -251,7 +251,12 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
         </p>
       )}
       {t.que_es === 'cambio_de_titular' && (
-        <p>Ya vende con otro titular, y sigue vendiendo hasta que decidas. Si confirmás a esta persona, la anterior deja de serlo.</p>
+        <p>
+          {t.con_codigo
+            ? 'Quien es titular se lo está pasando. El comercio no publica ni recibe pedidos hasta que decidas.'
+            : 'Ya vende con otro titular, y sigue vendiendo hasta que decidas.'}{' '}
+          Si confirmás a esta persona, la anterior deja de serlo.
+        </p>
       )}
       {yaEsTitular && (
         <p>Ya es titular y cambió su nombre, su CUIT o algo que le pediste. No publica ni recibe pedidos hasta que termines.</p>
@@ -284,7 +289,9 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
           id="ok_comercio"
           titulo="El comercio es suyo"
           ayuda={
-            t.metodo === 'expediente'
+            t.con_codigo
+              ? 'Se lo pasó quien es titular hoy, con un código. Fijate que la constancia o la habilitación ya nombren a esta persona, o preguntale a quien lo pasa.'
+              : t.metodo === 'expediente'
               ? 'Pedile al municipio el número de expediente de la habilitación y comparalo.'
               : 'Eligió comprobarlo con el CUIT: fijate que la constancia o la habilitación nombren a este comercio.'
           }
