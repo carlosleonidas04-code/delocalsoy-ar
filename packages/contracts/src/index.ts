@@ -62,6 +62,7 @@ export const UsuarioRegistroSchema = z.object({
 // MARKET-CAP MK-1 fase 1 (#243, PR #246): dominio del Mercado de Proximidad —
 // re-export del modulo comercios (conflict-neutral v2: zona prefijo común).
 export * from './comercios.js';
+export * from './titulares.js';
 export * from './enlace.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).

@@ -131,6 +131,8 @@ export const TIPOS_SOLO_CONTEO = [
   'system.user_registered',
   'system.user_session',
   'system.segundo_paso',
+  // Que a un comercio le estén corrigiendo los datos le sirve a un estafador.
+  'comercio.titular_datos',
 ];
 
 /**

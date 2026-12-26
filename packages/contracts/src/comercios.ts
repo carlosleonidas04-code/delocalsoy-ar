@@ -84,7 +84,8 @@ export const ComercioEdicionSchema = z
 // la moderación rechaza el reclamo con motivo público y el ciudadano puede
 // volver a reclamar). El identificador (expediente/cuit) se persiste SOLO
 // como hash en el sello (Ley 25.326). Solo titularidad 'verificada' habilita
-// la edicion por el titular.
+// la edicion por el titular. Desde el 5.7 este JSON es un reflejo público de
+// comercio_titulares: quién es el titular lo contesta apps/api/src/lib/titular.ts.
 export const ComercioTitularidadSchema = z.object({
   estado: z.enum(['sin_reclamo', 'reclamada', 'verificada', 'desistida', 'rechazada']).default('sin_reclamo'),
   metodo: z.enum(['expediente', 'cuit']).optional(),
@@ -216,6 +217,7 @@ export const COMERCIO_SELLOS_HISTORIAL = [
   'comercio.titularidad_verificada',
   'comercio.titularidad_rechazada',
   'comercio.titularidad_desistida',
+  'comercio.titular_cambiado',
   'comercio.habilitacion_actualizada',
   'comercio.atributos_editados',
 ] as const;
@@ -253,6 +255,10 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     type: z.literal('comercio.titularidad_desistida'),
     metodo: z.string().nullable(),
     occurred_at: z.string(), // SIN desistido_por_hash en la salida pública
+  }).strict(),
+  z.object({
+    type: z.literal('comercio.titular_cambiado'), // 5.7: desde cuándo es otra persona
+    occurred_at: z.string(),
   }).strict(),
   z.object({
     type: z.literal('comercio.habilitacion_actualizada'),

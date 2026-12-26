@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@delocalsoy/db';
 import { ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
+import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, type TitularFila } from '../lib/titular.js';
 import { cerrarTodas } from '../lib/sesiones.js';
 
 /**
@@ -151,6 +152,12 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { occurred_at: 'asc' },
       select: { type: true, payload: true, occurred_at: true },
     });
+    // Sin la huella del expediente: no dice nada que la persona no sepa.
+    const reclamos = (await prisma.comercio_titulares.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { creado_en: 'asc' },
+    })) as TitularFila[];
+    const comercios_reclamados = reclamos.map(({ expediente_huella: _huella, usuario_id: _cuenta, ...propio }) => propio);
     const sesiones = await prisma.sesiones.findMany({
       where: { usuario_id: session.id },
       orderBy: { creada_en: 'asc' },
@@ -172,6 +179,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
           practica_acreditada_en: usuario.practica_acreditada_en,
           session_epoch: usuario.session_epoch,
         },
+        comercios_reclamados,
         sellos,
         sesiones,
       },
@@ -181,6 +189,46 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
     // AUD-06 (#100): el detalle queda server-side, nunca en la respuesta.
     console.error('[me] export:', error instanceof Error ? error.message : String(error));
     res.status(500).json({ success: false, error: 'fallo al exportar los datos de la cuenta' });
+  }
+});
+
+// GET /api/me/comercios — los comercios que reclamó esta cuenta: en qué quedó
+// cada uno, sus propios datos y, si es titular, qué le falta para vender (5.7).
+router.get('/comercios', requireJwt, async (_req: Request, res: Response) => {
+  const usuario = (res.locals.usuario as { id: string }).id;
+  try {
+    const filas = (await prisma.comercio_titulares.findMany({
+      where: { usuario_id: usuario, estado: { in: ['comprobado', ...ABIERTOS, 'no_comprobado'] } },
+      include: { activo: { select: { titulo: true, nodo_key: true, subnodo_key: true } } },
+      orderBy: [{ creado_en: 'desc' }, { id: 'asc' }],
+      take: 100,
+    })) as Array<TitularFila & { activo: { titulo: string; nodo_key: string; subnodo_key: string | null } }>;
+    // Un comercio, una fila: el titular comprobado, o el reclamo más nuevo.
+    const porComercio = new Map<string, (typeof filas)[number]>();
+    for (const f of filas) if (!porComercio.has(f.activo_id) || f.estado === 'comprobado') porComercio.set(f.activo_id, f);
+    const data = await Promise.all(
+      [...porComercio.values()].map(async (f) => ({
+        comercio_id: f.activo_id,
+        ...f.activo,
+        estado: f.estado,
+        en_revision: f.por_revisar_desde !== null,
+        metodo: f.metodo,
+        correccion_pedida: f.estado === 'a_corregir' || f.correccion_pedida,
+        motivo: f.motivo,
+        nombre_legal: f.nombre_legal,
+        cuit: f.cuit,
+        domicilio: f.domicilio,
+        domicilio_es_para_reclamos: f.domicilio_es_para_reclamos,
+        correo_atencion: f.correo_atencion,
+        data_fiscal_url: f.data_fiscal_url,
+        falta_para_publicar: f.estado === 'comprobado' ? await faltaParaPublicar(f.activo_id) : null,
+        falta_para_recibir_pedidos: f.estado === 'comprobado' ? await faltaParaRecibirPedidos(prisma, f.activo_id) : null,
+      })),
+    );
+    res.json({ success: true, data, count: data.length, segundo_paso_activo: await segundoPasoActivo(usuario) });
+  } catch (err) {
+    console.error('[me] comercios:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener tus comercios' });
   }
 });
 

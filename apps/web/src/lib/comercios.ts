@@ -285,6 +285,7 @@ export type ComercioHistorialEntrada =
       occurred_at: string;
       sintetico: boolean;
     }
+  | { type: 'comercio.titular_cambiado'; occurred_at: string; sintetico: boolean }
   | { type: 'comercio.titularidad_desistida'; metodo: string | null; occurred_at: string; sintetico: boolean }
   | {
       type: 'comercio.titularidad_rechazada';
@@ -313,6 +314,7 @@ export const ETIQUETAS_SELLO_HISTORIAL: Record<string, string> = {
   'comercio.titularidad_verificada': 'Titularidad verificada',
   'comercio.titularidad_rechazada': 'Reclamo de titularidad rechazado',
   'comercio.titularidad_desistida': 'Reclamo de titularidad desistido',
+  'comercio.titular_cambiado': 'Cambio de titular',
   'comercio.habilitacion_actualizada': 'Habilitación actualizada',
   'comercio.atributos_editados': 'Atributos editados por el titular',
 };
@@ -377,6 +379,9 @@ export function normalizarComercioHistorial(payload: unknown): ComercioHistorial
           occurred_at,
           sintetico: false,
         });
+        break;
+      case 'comercio.titular_cambiado':
+        entradas.push({ type: 'comercio.titular_cambiado', occurred_at, sintetico: false });
         break;
       case 'comercio.titularidad_desistida':
         entradas.push({

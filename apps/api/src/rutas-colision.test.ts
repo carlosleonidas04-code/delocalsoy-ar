@@ -376,7 +376,7 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 //   (3) la lista completa de pares método+camino, que era la registrada
 //       por los 54 app.use escritos a mano. Derivada por extracción
 //       estática de los 54 routers sobre main @ 7b7b032 y confirmada
-//       contra la openapi 7.104.0 (docs/api/): las 246 operaciones
+//       contra la openapi 7.104.0 (docs/api/): las 256 operaciones
 //       documentadas siguen todas registradas, con un hallazgo de drift
 //       declarado en su PR y corregido (openapi y código declaran
 //       GET /api/fuentes/{clave}). Las 8 registradas que la openapi no
@@ -389,12 +389,14 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/auth',
   '/api/auth/segundo-paso',
   '/api/gestion',
+  '/api/gestion',
   '/api/me',
   '/api/health/detailed',
   '/api/health',
   '/api/territorios',
   '/api/nodos',
   '/api/activos',
+  '/api/comercios',
   '/api/comercios',
   '/api/corredores',
   '/api/fichas-valoracion',
@@ -445,6 +447,7 @@ const PREFIJOS_FIJADOS: string[] = [
 ];
 
 const OPERACIONES_OPENAPI: string[] = [
+  'DELETE /api/comercios/:id/reclamos/mio',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
   'GET /api/actores-sociales',
@@ -463,6 +466,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/comercios',
   'GET /api/comercios/:id',
   'GET /api/comercios/:id/historial',
+  'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
   'GET /api/comercios/relay/mios',
   'GET /api/comision/cobertura',
@@ -489,6 +493,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/gestion/titulares',
+  'GET /api/gestion/titulares/:reclamoId/datos',
   'GET /api/health',
   'GET /api/health/detailed',
   'GET /api/hogares/agregado',
@@ -497,6 +503,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/ingestas',
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
+  'GET /api/me/comercios',
   'GET /api/me/export',
   'GET /api/me/oportunidades',
   'GET /api/mediadores',
@@ -575,8 +582,10 @@ const OPERACIONES_OPENAPI: string[] = [
   'PATCH /api/asistente/capacidades/:id/estado',
   'PATCH /api/capacidades/perfil',
   'PATCH /api/comercios/:id',
+  'PATCH /api/comercios/:id/datos-legales',
   'PATCH /api/comercios/:id/estado',
   'PATCH /api/comercios/:id/habilitacion',
+  'PATCH /api/comercios/:id/reclamos/mio',
   'PATCH /api/destrezas/:id/estado',
   'PATCH /api/fichas-valoracion/:id/estado',
   'PATCH /api/health/mode',
@@ -621,6 +630,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
+  'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
   'POST /api/comercios/:id/titular',
   'POST /api/comision/mandatos',
@@ -644,6 +654,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/destrezas',
   'POST /api/events',
   'POST /api/fichas-valoracion',
+  'POST /api/gestion/titulares/:reclamoId/comparar',
+  'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
   'POST /api/indice-acogida/versiones',
   'POST /api/ingestas',
@@ -700,6 +712,7 @@ const OPERACIONES_OPENAPI: string[] = [
 ];
 
 const LISTA_COMPLETA: string[] = [
+  'DELETE /api/comercios/:id/reclamos/mio',
   'DELETE /api/territorios/:id',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
@@ -721,6 +734,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/comercios/:id',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/ofertas',
+  'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
   'GET /api/comercios/relay/mios',
   'GET /api/comision/cobertura',
@@ -749,6 +763,8 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/fuentes/:clave',
   'GET /api/gestion/comercios',
   'GET /api/gestion/pendientes',
+  'GET /api/gestion/titulares',
+  'GET /api/gestion/titulares/:reclamoId/datos',
   'GET /api/health',
   'GET /api/health/detailed',
   'GET /api/hogares/agregado',
@@ -757,6 +773,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/ingestas',
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
+  'GET /api/me/comercios',
   'GET /api/me/export',
   'GET /api/me/oportunidades',
   'GET /api/mediadores',
@@ -837,8 +854,10 @@ const LISTA_COMPLETA: string[] = [
   'PATCH /api/asistente/capacidades/:id/estado',
   'PATCH /api/capacidades/perfil',
   'PATCH /api/comercios/:id',
+  'PATCH /api/comercios/:id/datos-legales',
   'PATCH /api/comercios/:id/estado',
   'PATCH /api/comercios/:id/habilitacion',
+  'PATCH /api/comercios/:id/reclamos/mio',
   'PATCH /api/destrezas/:id/estado',
   'PATCH /api/fichas-valoracion/:id/estado',
   'PATCH /api/health/mode',
@@ -886,6 +905,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
+  'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
   'POST /api/comercios/:id/titular',
   'POST /api/comision/mandatos',
@@ -910,6 +930,8 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/destrezas',
   'POST /api/events',
   'POST /api/fichas-valoracion',
+  'POST /api/gestion/titulares/:reclamoId/comparar',
+  'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
   'POST /api/indice-acogida/versiones',
   'POST /api/ingestas',
@@ -968,8 +990,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 56 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(56);
+  it('la tabla tiene los 58 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(58);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 
@@ -984,7 +1006,7 @@ describe('WP-1.4: registro de módulos (modulos.ts)', () => {
     }
   });
 
-  it('la superficie pública documentada no cambió: las 246 operaciones de la openapi 7.104.0 siguen registradas', () => {
+  it('la superficie pública documentada no cambió: las 256 operaciones de la openapi 7.104.0 siguen registradas', () => {
     const rutas = rutasDeApp(createApp());
     const claves = new Set(rutas.map((r) => r.metodo.toUpperCase() + ' ' + r.camino));
     const faltantes = OPERACIONES_OPENAPI.filter((op) => !claves.has(op));

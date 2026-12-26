@@ -46,6 +46,8 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `comercio.atributos_editados` | comercios | #248 → #300 | main |
 | `comercio.habilitacion_actualizada` | comercios (MK-2) | #254 → #302 (EV-073) | main |
 | `comercio.titularidad_desistida` | comercios (MK-2) | #254 → #302 | main |
+| `comercio.titular_cambiado` | comercios (5.7) | EV-326 | main |
+| `comercio.titular_datos` | comercios (5.7) | EV-326 | main |
 | `capa.registrada` | capas (seed de vocabulario) | NCAP-R1 #369 (EV-079) · VIG-010 #383 (EV-083) | main |
 | `corredor.creado` | corredores | NCAP-R4 #365 (EV-077) | main |
 | `mediador.registrado` | mediadores (AMC) | VIG-011 #385 (EV-084) | main |

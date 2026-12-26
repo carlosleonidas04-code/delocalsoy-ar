@@ -3,6 +3,7 @@ import { consumeOnce, ensureGroup } from './consume.js';
 import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
+import { limpiarVencidos } from './limpieza.js';
 import { logJson } from './logger.js';
 
 /**
@@ -28,6 +29,9 @@ const STOP_AFTER_PASSES = Number(process.env.WORKER_STOP_AFTER_PASSES ?? 0);
 // ventana deslizante — la pasada de arranque es completa (ventana null).
 const RECONCILE_INTERVAL_MS = Number(process.env.RECONCILE_INTERVAL_MS ?? 60000);
 const RECONCILE_WINDOW_MS = Number(process.env.RECONCILE_WINDOW_MS ?? 86400000);
+
+// Borrado de datos vencidos: al arrancar y una vez por día (5.7, D-MA-23).
+const LIMPIEZA_INTERVAL_MS = 86_400_000;
 
 let running = true;
 process.on('SIGINT', () => { running = false; });
@@ -63,6 +67,7 @@ async function main(): Promise<void> {
   } catch (err) {
       logJson('error', 'reconciliada_fallo', { pass: 'arranque', error: err instanceof Error ? err.message : String(err) });
   }
+  let lastLimpiezaAt = -Infinity;
   let passes = 0;
   while (running) {
     try {
@@ -102,6 +107,14 @@ async function main(): Promise<void> {
         }
       } catch (err) {
         logJson('error', 'reconciliada_fallo', { pass: passes, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    if (Date.now() - lastLimpiezaAt >= LIMPIEZA_INTERVAL_MS) {
+      lastLimpiezaAt = Date.now();
+      try {
+        logJson('info', 'limpieza', { ...(await limpiarVencidos()) });
+      } catch (err) {
+        logJson('error', 'limpieza_fallo', { error: err instanceof Error ? err.name : 'error' });
       }
     }
     if (STOP_AFTER_PASSES > 0 && passes >= STOP_AFTER_PASSES) break;

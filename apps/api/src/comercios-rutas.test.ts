@@ -395,8 +395,8 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
       where: { type: 'comercio.titularidad_reclamada', payload: { path: ['comercio_id'], equals: id } },
     });
     expect(sello, 'falta el sello comercio.titularidad_reclamada').not.toBeNull();
-    expect(sello.payload.identificador_hash).toMatch(/^[0-9a-f]{32}$/);
-    expect(sello.payload.reclamado_por_hash).toMatch(/^[0-9a-f]{32}$/);
+    // Desde el 5.7 el sello no lleva nada que salga del número ni de la cuenta.
+    expect(Object.keys(sello.payload).sort()).toEqual(['comercio_id', 'metodo', 'reclamo_id']);
     expect(JSON.stringify(sello)).not.toContain('EXP-2026');
 
     // edición del titular verificado → 200
