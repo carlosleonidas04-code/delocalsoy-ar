@@ -7,7 +7,7 @@
 import type { ComercioFichaPublica, FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
 import { nombreDepartamento } from './departamentos';
 import { fechaCorta } from './fechas';
-import { conPermiso, type Escritura } from './gestion';
+import { conPermiso, YA_SE_DECIDIO, type Escritura } from './gestion';
 import { leerCuerpo, type Transporte } from './lectura';
 
 // ── Direcciones ──
@@ -16,6 +16,7 @@ export const MI_COMERCIO = '#mi-comercio';
 export const hashEsMio = (id: string): string => `#/comercio/${encodeURIComponent(id)}/es-mio`;
 export const hashQuienVende = (id: string): string => `#/comercio/${encodeURIComponent(id)}/quien-vende`;
 export const hashMisDatos = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/datos`;
+export const hashCuentaCobro = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/cobro`;
 
 // ── Lo que se lee ──
 
@@ -88,11 +89,11 @@ export const leerQuienVende = async (id: string): Promise<QuienVende> =>
 
 export type Respuesta<T = Record<string, unknown>> =
   | { ok: true; datos: T }
-  | { ok: false; estado: number; error: string; falta: string[] };
+  | { ok: false; estado: number; error: string; falta: string[]; /** Qué pasó, si la ruta lo dice con una clave. */ codigo?: string };
 
 /** Manda y devuelve lo que contestó. `estado` 0: se cortó la conexión y no se sabe si llegó. */
 export async function mandar<T>(
-  metodo: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  metodo: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   camino: string,
   cuerpo?: object,
   escribir: Escritura = (ruta, init) => fetch(ruta, init),
@@ -108,17 +109,18 @@ export async function mandar<T>(
   } catch {
     return { ok: false, estado: 0, error: '', falta: [] };
   }
-  const leido = (await respuesta.json().catch(() => ({}))) as { data?: T; error?: unknown; falta?: unknown };
+  const leido = (await respuesta.json().catch(() => ({}))) as { data?: T; error?: unknown; falta?: unknown; codigo?: unknown };
   if (respuesta.ok && leido.data !== undefined) return { ok: true, datos: leido.data };
   return {
     ok: false,
     estado: respuesta.ok ? 500 : respuesta.status,
     error: String(leido.error ?? ''),
     falta: Array.isArray(leido.falta) ? leido.falta.map(String) : [],
+    ...(typeof leido.codigo === 'string' ? { codigo: leido.codigo } : {}),
   };
 }
 
-type Fallo = Extract<Respuesta, { ok: false }>;
+export type Fallo = Extract<Respuesta, { ok: false }>;
 
 /** Por qué no se guardó, en palabras. Nunca repite lo que contestó el servidor. */
 export function porQueNo({ estado }: Fallo): string {
@@ -246,3 +248,31 @@ export const FALTA_PARA_CONFIRMAR: Record<string, string> = {
   datos_legales: 'Le falta alguno de los cuatro datos. Pedile que los complete.',
   cuenta: 'La cuenta que reclamó ya no existe. No se puede confirmar.',
 };
+
+/** Por qué no se guardó lo que decidió quien modera. */
+export function enPalabrasDeModeracion(r: Fallo): string {
+  if (r.falta.length > 0) {
+    return r.falta.map((f) => FALTA_PARA_CONFIRMAR[f]).find((t) => t !== undefined) ?? 'Faltan comprobaciones.';
+  }
+  switch (r.estado) {
+    case 0:
+      return 'Se cortó la conexión y no sabemos si se guardó. Volvé a la lista para ver cómo está.';
+    case 400:
+      if (r.error.includes('datos personales')) return 'El motivo parece incluir datos personales. Sacalos y probá de nuevo.';
+      if (r.error.includes('también reclamaste')) return 'También reclamaste este comercio. Volvé a la lista y abrilo de nuevo para decidir diciéndolo.';
+      return 'No pudimos guardarlo así. Revisá lo que marcaste y probá de nuevo.';
+    case 401:
+      return 'Tu sesión se venció y no se guardó nada. Ingresá de nuevo: lo que marcaste sigue acá.';
+    case 403:
+      return 'Tu cuenta no tiene permiso para decidir sobre esto.';
+    case 404:
+    case 409:
+      return YA_SE_DECIDIO;
+    case 429:
+      return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';
+    case 503:
+      return 'Al servidor le falta la llave para comparar. Avisale a quien lo administra.';
+    default:
+      return 'Algo salió mal de nuestro lado y no se guardó nada. Probá de nuevo en unos minutos.';
+  }
+}

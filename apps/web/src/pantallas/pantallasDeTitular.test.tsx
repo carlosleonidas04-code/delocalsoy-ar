@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EstadoDeMisComercios } from '../components/titulares/EstadoDeMisComercios';
 import { FallaLectura } from '../lib/lectura';
 import type { MiComercio, TitularPorRevisar } from '../lib/titulares';
+import type { Cuenta, CuentaPorRevisar, MiCuenta } from '../lib/cuentaCobro';
+import PantallaCuentaCobro from './PantallaCuentaCobro';
 import PantallaEsMio from './PantallaEsMio';
 import PantallaMisDatos from './PantallaMisDatos';
 import PantallaQuienVende from './PantallaQuienVende';
@@ -159,13 +161,92 @@ describe('Comprobar titulares', () => {
     mundo.rol = 'moderador';
     mundo.lecturas.leerTitulares = listo({ data: [fila], total: 1, por_pagina: 10 });
     expect(texto()).toContain('Dos personas lo reclaman Kiosco de ejemplo Reclamó el 10 dic 2026 · Trinidad, Capital');
-    expect(mundo.claves).toEqual(['/api/gestion/titulares?pagina=1']);
+    expect(mundo.claves).toEqual(['/api/gestion/titulares?pagina=1', '/api/gestion/cuentas-cobro?pagina=1']);
+  });
+  it('las cuentas para cobrar, sin el alias ni de quién son', () => {
+    mundo.rol = 'moderador';
+    const cuenta: CuentaPorRevisar = {
+      cuenta_id: 'q1', comercio_id: 'c1', comercio: 'Taller de ejemplo', nodo_key: 'capital', subnodo_key: null, entro: '2026-12-14T15:00:00.000Z', propio: false,
+    };
+    mundo.lecturas.leerCuentasPorRevisar = listo({ data: [cuenta], total: 1, por_pagina: 10 });
+    expect(texto()).toContain('Cuentas para cobrar Taller de ejemplo Espera desde el 14 dic 2026 · Capital');
   });
   it('sin permiso no pide nada', () => {
     for (const rol of ['ciudadano', null]) {
       mundo.rol = rol;
       expect(texto()).toContain('Esta parte es solo para quienes moderan.');
     }
+    expect(mundo.claves).toEqual([]);
+  });
+});
+
+describe('Mi cuenta para cobrar', () => {
+  const texto = () => textoDe(renderToStaticMarkup(createElement(PantallaCuentaCobro, { comercioId: 'c1' })));
+  const cuenta = (algo: Partial<Cuenta> = {}): Cuenta => ({
+    tipo: 'alias', valor: 'panaderia.ejemplo', enlace_pago: null, estado: 'comprobada', comprobada_en: '2026-12-12T15:00:00.000Z',
+    visible_desde: '2026-12-12T15:00:00.000Z', ...algo,
+  });
+  const con = (mia: Partial<MiCuenta> | null, segundoPaso = true, deComercio: Partial<MiComercio> = {}) =>
+    (mundo.lecturas.leerCobro = listo({
+      mio: mio({ estado: 'comprobado', en_revision: false, ...deComercio }), segundoPaso,
+      cuenta: mia === null ? null : { cuenta: null, cambio: null, se_muestra: false, ultima: null, ...mia },
+    }));
+  const enManana = () => new Date(Date.now() + 86_400_000).toISOString();
+
+  it('sin cuenta: dice a dónde va la plata, pide el alias y no trae nada marcado', () => {
+    con({});
+    for (const t of ['te paga directo', 'La plataforma no recibe la plata', 'Alias o CBU', 'a nombre de quien es titular', 'Ahora no']) expect(texto()).toContain(t);
+    expect(renderToStaticMarkup(createElement(PantallaCuentaCobro, { comercioId: 'c1' }))).not.toContain('checked');
+  });
+  it('sin el segundo paso no deja escribir nada', () => {
+    con({}, false);
+    expect(texto()).toContain('primero activá el segundo paso');
+    expect(texto()).not.toContain('Alias o CBU');
+  });
+  it('la primera que se comprueba: no hay cambio que frenar', () => {
+    con({ cambio: cuenta({ estado: 'por_comprobar', comprobada_en: null, visible_desde: null }), ultima: 'por_comprobar' });
+    expect(texto()).toContain('La estamos comprobando');
+    expect(texto()).toContain('Dejar todo como estaba');
+    expect(texto()).not.toContain('No fui yo');
+  });
+  it('comprobada: cómo se ve, a nombre de quién y qué se puede hacer', () => {
+    con({ cuenta: cuenta(), se_muestra: true, ultima: 'comprobada' });
+    for (const t of ['Comprobada el 12 dic 2026', 'panaderia.ejemplo', 'A nombre de Ana Pérez', 'Cambiar la cuenta', 'Dejar de cobrar por acá']) expect(texto()).toContain(t);
+  });
+  it('un cambio en espera se puede frenar, y si no hay otra no promete volver a la de antes', () => {
+    con({ cuenta: cuenta(), cambio: cuenta({ valor: 'panaderia.nueva', estado: 'por_comprobar', comprobada_en: null, visible_desde: enManana() }) });
+    for (const t of ['Cambio en espera', 'panaderia.nueva', 'falta comprobar', 'ninguna de las dos', 'No fui yo: frenar el cambio', 'dejar la de antes']) expect(texto()).toContain(t);
+    expect(texto()).not.toContain('panaderia.ejemplo');
+    con({ cambio: cuenta({ visible_desde: enManana() }) });
+    expect(texto()).toContain('Me arrepentí, no mostrarla');
+    expect(texto()).not.toContain('de antes');
+  });
+  it('si cambió el nombre del titular, se comprueba de nuevo', () => {
+    con({ cuenta: cuenta({ estado: 'por_comprobar' }) }, true, { en_revision: true });
+    expect(texto()).toContain('La estamos comprobando de nuevo');
+    expect(texto()).not.toContain('Se ve solo en un pedido');
+    expect(texto()).not.toContain('Cobra por acá');
+    expect(texto()).toContain('La cuenta se mira después de eso.');
+  });
+  it('la que no coincidió, la que se quitó, y la de antes cuando la nueva no coincidió', () => {
+    con({ ultima: 'no_coincide' });
+    expect(texto()).toContain('No la pudimos comprobar');
+    for (const ultima of ['quitada', 'frenada'] as const) {
+      con({ ultima });
+      expect(texto()).toContain('No estás cobrando por acá');
+    }
+    con({ cuenta: cuenta(), se_muestra: true, ultima: 'no_coincide' });
+    expect(texto()).toContain('Sigue la de antes.');
+  });
+  it('quien todavía no es titular, o no tiene ese comercio', () => {
+    con(null, true, { estado: 'reclamado' });
+    expect(texto()).toContain('Primero hay que comprobar que sos titular.');
+    mundo.lecturas.leerCobro = listo({ mio: null, segundoPaso: true, cuenta: null });
+    expect(texto()).toContain('Este comercio no está entre los tuyos.');
+  });
+  it('sin sesión no lee nada', () => {
+    mundo.rol = null;
+    expect(texto()).toContain('Para ver tu cuenta para cobrar necesitás ingresar.');
     expect(mundo.claves).toEqual([]);
   });
 });

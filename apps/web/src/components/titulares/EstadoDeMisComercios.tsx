@@ -9,6 +9,7 @@ import { hashDeComercio } from '../../lib/navegacionIA';
 import {
   comoEsta,
   FALTA_EN_PALABRAS,
+  hashCuentaCobro,
   hashEsMio,
   hashMisDatos,
   hashQuienVende,
@@ -92,6 +93,7 @@ function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: b
   if (c.estado === 'no_comprobado') enlaces.push(['Reclamar de nuevo', hashEsMio(c.comercio_id)]);
   if (c.estado === 'a_corregir' || (c.estado === 'comprobado' && c.correccion_pedida)) enlaces.push(['Corregir lo que te pidieron', hashMisDatos(c.comercio_id)]);
   else if (c.estado === 'comprobado') enlaces.push(['Mis datos de quien vende', hashMisDatos(c.comercio_id)]);
+  if (c.estado === 'comprobado') enlaces.push(['Mi cuenta para cobrar', hashCuentaCobro(c.comercio_id)]);
   if (c.estado === 'comprobado') enlaces.push(['Ver cómo lo ve quien compra', hashQuienVende(c.comercio_id)]);
   const ficha = hashDeComercio(c.comercio_id);
   if (ficha !== null) enlaces.push(['Ver la ficha', ficha]);

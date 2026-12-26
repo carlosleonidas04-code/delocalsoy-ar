@@ -157,6 +157,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['esMio', 'Es mi comercio'],
     ['quienVende', 'quien-vende'],
     ['misDatos', 'Mis datos de quien vende'],
+    ['cuentaCobro', 'Mi cuenta para cobrar'],
     ['cuenta', '#/como-se-ve'],
     ['comoSeVe', 'como-se-ve-lector'],
     ['ayuda', 'ayuda-emergencia'],
