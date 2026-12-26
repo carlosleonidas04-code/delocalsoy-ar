@@ -112,9 +112,10 @@ describe.skipIf(!dbUp)('avisar que algo está mal', () => {
     const r = await Promise.all([1, 2, 3].map(() => avisar('oferta', o, 'falso', V)));
     expect(r.every((x) => x.status < 300)).toBe(true);
     expect((await caso(o)).avisos).toBe(1);
-    // Aunque la primera la saque de la vista.
+    // Aunque la primera la saque de la vista. Con otra cuenta: a la vez, cada una gasta de las del día.
+    const W = await persona();
     const otra = await oferta(await nuevoComercio());
-    const s = await Promise.all([1, 2, 3].map(() => avisar('oferta', otra, DATO, V)));
+    const s = await Promise.all([1, 2, 3].map(() => avisar('oferta', otra, DATO, W)));
     expect(s.map((x) => [x.body.data?.ya_estaba, x.body.data?.oculto]).sort()).toEqual([[false, true], [true, true], [true, true]]);
   });
 

@@ -103,7 +103,7 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
   try {
     const visto = await objetoDe(prisma, objeto_tipo, objeto_id);
     const abierto = visto === null ? null : await casoAbierto(prisma, objeto_tipo, objeto_id);
-    // Repetirlo no suma, y tampoco gasta de los del día.
+    // Repetirlo no suma, y tampoco gasta de los del día (salvo que lleguen a la vez).
     const repetido =
       quien !== null
         ? abierto !== null && (await prisma.avisos_de_contenido.count({ where: { caso_id: abierto.id, usuario_id: quien } })) > 0
