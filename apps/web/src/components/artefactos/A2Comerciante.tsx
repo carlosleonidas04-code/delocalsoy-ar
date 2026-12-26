@@ -8,7 +8,7 @@
  * del sprint: búsqueda por facetas reales del directorio (?nodo ?rubro
  * ?subnodo ?habilitacion — rubro y subnodo por CÓDIGO, nunca por nombre;
  * faceta subnodo MK-3b #426), camino completo
- * buscar → ver ficha → reclamar / editar / cambiar habilitación con un click,
+ * buscar → ver ficha → editar / cambiar habilitación con un click,
  * y frontera honesta de la edición v0.2 verificada en vivo: los atributos
  * SÍ se editan (PATCH /:id), la descripción solo en el alta, el horario
  * declarado NO existe en el contrato MK-1 — sin campo no hay vista (R15).
@@ -32,8 +32,7 @@
  * sin cambio de API.
  *
  * Reglas vivas: R5 (errores visibles, jamás []) · R15 (sin simulación: el alta
- * nace propuesto y la moderación ES la validación; el identificador del
- * reclamo viaja una sola vez y vuelve SOLO como hash — Ley 25.326) · ADR-027
+ * nace propuesto y la moderación ES la validación) · ADR-027
  * (consentimiento nunca pre-marcado) · ADR-035 (habilitación verificada SOLO
  * con evidencia primaria) · ADR-038 (justificación pública >=10) · techo por
  * rol real (carga perezosa: el visitante tiene 10 req/min — no quemarlos al
@@ -61,12 +60,10 @@ import {
   validarAtributosComercio,
   validarHabilitacionComercio,
   validarJustificacion,
-  validarReclamoTitularidad,
   validarBusquedaComercio,
   type BusquedaComercio,
   NODOS_COMERCIO,
   TIPOS_COMERCIO,
-  METODOS_TITULARIDAD,
   PAGOS_COMERCIO,
   ACCESIBILIDAD_COMERCIO,
   ESTADOS_HABILITACION_COMERCIO,
@@ -78,12 +75,12 @@ import {
   type EstadoHabilitacionComercio,
   type HabilitacionComercio,
   type MedioPago,
-  type MetodoTitularidad,
   type NodoKeyComercio,
   type TipoComercio,
   type TipoHabilitacionComercio,
   type VistaA2,
 } from '../../lib/artefactoA2';
+import { hashEsMio } from '../../lib/titulares';
 import {
   etiquetaDualComercio,
   etiquetaHabilitacion,
@@ -370,7 +367,7 @@ export function A2Comerciante() {
     });
   }, [cliente, conCarga]);
 
-  /* ---------- búsqueda del directorio (AR2 #401: buscar → ver → reclamar) ---------- */
+  /* ---------- búsqueda del directorio (AR2 #401: buscar → ver) ---------- */
 
   const [busquedaNodo, setBusquedaNodo] = useState<NodoKeyComercio | ''>('');
   const [busquedaRubro, setBusquedaRubro] = useState('');
@@ -580,116 +577,6 @@ export function A2Comerciante() {
       conCarga,
       cargarDirectorio,
     ]
-  );
-
-  /* ---------- reclamo de titularidad ---------- */
-
-  const [reclamoId, setReclamoId] = useState('');
-  const [reclamoMetodo, setReclamoMetodo] = useState<MetodoTitularidad>('cuit');
-  const [reclamoIdentificador, setReclamoIdentificador] = useState('');
-  const [reclamoConsentimiento, setReclamoConsentimiento] = useState(false);
-  const [exitoReclamo, setExitoReclamo] = useState<string | null>(null);
-  const [errorReclamo, setErrorReclamo] = useState<string | null>(null);
-  const [enviandoReclamo, setEnviandoReclamo] = useState(false);
-
-  const enviarReclamo = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault();
-      setErrorReclamo(null);
-      setExitoReclamo(null);
-      if (!caps.puedeEscribir) {
-        setErrorReclamo('el reclamo exige sesión iniciada — es un acto con consentimiento, no una demo');
-        return;
-      }
-      const errValidacion = validarReclamoTitularidad(reclamoMetodo, reclamoIdentificador, reclamoConsentimiento);
-      if (errValidacion !== null) {
-        setErrorReclamo(errValidacion);
-        return;
-      }
-      setEnviandoReclamo(true);
-      try {
-        const r = await cliente.reclamar(reclamoId.trim(), {
-          metodo: reclamoMetodo,
-          identificador: reclamoIdentificador,
-          declaracion_consentimiento: true,
-        });
-        setExitoReclamo(
-          'titularidad ' + r.estado + ' del comercio ' + r.activo_id +
-            ' — el identificador se guardó SOLO como hash: ni vos lo volvés a ver en claro (Ley 25.326); moderación lo verifica'
-        );
-        setReclamoIdentificador('');
-        setReclamoConsentimiento(false);
-      } catch (err) {
-        setErrorReclamo(mensajeDe(err, 'no se pudo reclamar la titularidad'));
-      } finally {
-        setEnviandoReclamo(false);
-      }
-    },
-    [caps.puedeEscribir, cliente, reclamoConsentimiento, reclamoId, reclamoIdentificador, reclamoMetodo]
-  );
-
-  /* ---------- desistimiento del reclamo ---------- */
-
-  const [desistirId, setDesistirId] = useState('');
-  const [desistirConsentimiento, setDesistirConsentimiento] = useState(false);
-  const [exitoDesistir, setExitoDesistir] = useState<string | null>(null);
-  const [errorDesistir, setErrorDesistir] = useState<string | null>(null);
-  const [enviandoDesistir, setEnviandoDesistir] = useState(false);
-
-  const enviarDesistir = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault();
-      setErrorDesistir(null);
-      setExitoDesistir(null);
-      if (!caps.puedeEscribir) {
-        setErrorDesistir('el desistimiento exige sesión iniciada — solo quien reclamó puede desistir');
-        return;
-      }
-      if (!desistirConsentimiento) {
-        setErrorDesistir('la declaración de consentimiento es explícita y obligatoria — nunca pre-marcada');
-        return;
-      }
-      setEnviandoDesistir(true);
-      try {
-        const r = await cliente.desistir(desistirId.trim());
-        setExitoDesistir('reclamo desistido del comercio ' + r.activo_id + ' — la respuesta pública es saneada (sin hashes)');
-        setDesistirConsentimiento(false);
-      } catch (err) {
-        setErrorDesistir(mensajeDe(err, 'no se pudo desistir'));
-      } finally {
-        setEnviandoDesistir(false);
-      }
-    },
-    [caps.puedeEscribir, cliente, desistirConsentimiento, desistirId]
-  );
-
-  /* ---------- verificación de titularidad (moderación) ---------- */
-
-  const [verificarId, setVerificarId] = useState('');
-  const [exitoVerificar, setExitoVerificar] = useState<string | null>(null);
-  const [errorVerificar, setErrorVerificar] = useState<string | null>(null);
-  const [enviandoVerificar, setEnviandoVerificar] = useState(false);
-
-  const enviarVerificar = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault();
-      setErrorVerificar(null);
-      setExitoVerificar(null);
-      if (!caps.puedeModerar) {
-        setErrorVerificar('la verificación de titularidad es moderación — la API exige rol moderador o admin (403 real)');
-        return;
-      }
-      setEnviandoVerificar(true);
-      try {
-        const r = await cliente.verificarTitularidad(verificarId.trim());
-        setExitoVerificar('titularidad ' + r.estado + ' del comercio ' + r.activo_id + ' — habilita la edición del titular');
-      } catch (err) {
-        setErrorVerificar(mensajeDe(err, 'no se pudo verificar la titularidad'));
-      } finally {
-        setEnviandoVerificar(false);
-      }
-    },
-    [caps.puedeModerar, cliente, verificarId]
   );
 
   /* ---------- edición de atributos (titular verificado) ---------- */
@@ -1136,103 +1023,6 @@ export function A2Comerciante() {
 
           </>
           )}
-          {vista === 'titularidad' && (
-          <>
-      <h3>Reclamar titularidad (CUIT o expediente SIIC)</h3>
-      {!caps.puedeEscribir && <p role="note">el reclamo exige sesión iniciada — es un acto con consentimiento.</p>}
-      <p>
-        <small>
-          transparencia del reclamo: el estado es público en la ficha (sin_reclamo → reclamada →
-          verificada), cada paso queda en el historial F-3 (sellos comercio.titularidad_*) y la
-          la moderación justifica en público — después de reclamar, volvé a «ver ficha» para
-          seguir el estado.
-        </small>
-      </p>
-      {caps.puedeEscribir && (
-        <form onSubmit={enviarReclamo}>
-          <label>
-            id del comercio <input value={reclamoId} onChange={(e) => setReclamoId(e.target.value)} required />
-          </label>{' '}
-          <label>
-            método{' '}
-            <select value={reclamoMetodo} onChange={(e) => setReclamoMetodo(e.target.value as MetodoTitularidad)}>
-              {METODOS_TITULARIDAD.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </label>{' '}
-          <label>
-            identificador (viaja SOLO como hash){' '}
-            <input
-              type="password"
-              value={reclamoIdentificador}
-              onChange={(e) => setReclamoIdentificador(e.target.value)}
-              required
-            />
-          </label>{' '}
-          <label>
-            <input
-              type="checkbox"
-              checked={reclamoConsentimiento}
-              onChange={(e) => setReclamoConsentimiento(e.target.checked)}
-            />{' '}
-            declaro ser el titular y consiento el tratamiento (nunca pre-marcado)
-          </label>{' '}
-          <button type="submit" disabled={enviandoReclamo}>
-            {enviandoReclamo ? 'reclamando…' : 'reclamar titularidad'}
-          </button>
-          {errorReclamo !== null && <p role="alert">{errorReclamo}</p>}
-          {exitoReclamo !== null && <p role="status">{exitoReclamo}</p>}
-        </form>
-      )}
-
-      <h3>Desistir mi reclamo</h3>
-      {!caps.puedeEscribir && <p role="note">el desistimiento exige sesión — solo quien reclamó puede desistir.</p>}
-      {caps.puedeEscribir && (
-        <form onSubmit={enviarDesistir}>
-          <label>
-            id del comercio <input value={desistirId} onChange={(e) => setDesistirId(e.target.value)} required />
-          </label>{' '}
-          <label>
-            <input
-              type="checkbox"
-              checked={desistirConsentimiento}
-              onChange={(e) => setDesistirConsentimiento(e.target.checked)}
-            />{' '}
-            declaro desistir el reclamo de titularidad
-          </label>{' '}
-          <button type="submit" disabled={enviandoDesistir}>
-            {enviandoDesistir ? 'desistiendo…' : 'desistir'}
-          </button>
-          {errorDesistir !== null && <p role="alert">{errorDesistir}</p>}
-          {exitoDesistir !== null && <p role="status">{exitoDesistir}</p>}
-        </form>
-      )}
-
-      <h3>Verificar titularidad (moderación)</h3>
-      {!caps.puedeModerar && (
-        <p role="note">
-          la verificación es moderación — sin el rol la plataforma rechaza con su error real. La verificación habilita
-          la edición del titular.
-        </p>
-      )}
-      {caps.puedeModerar && (
-        <form onSubmit={enviarVerificar}>
-          <label>
-            id del comercio <input value={verificarId} onChange={(e) => setVerificarId(e.target.value)} required />
-          </label>{' '}
-          <button type="submit" disabled={enviandoVerificar}>
-            {enviandoVerificar ? 'verificando…' : 'verificar titularidad reclamada'}
-          </button>
-          {errorVerificar !== null && <p role="alert">{errorVerificar}</p>}
-          {exitoVerificar !== null && <p role="status">{exitoVerificar}</p>}
-        </form>
-      )}
-
-          </>
-          )}
           {vista === 'edicion' && (
           <>
       <h3>Editar atributos (solo el titular verificado)</h3>
@@ -1363,9 +1153,7 @@ export function A2Comerciante() {
             <script type="application/ld+json">{JSON.stringify(jsonLdComercio(detalle.ficha))}</script>
           </div>
           <p>
-            <button type="button" onClick={() => { setReclamoId(detalle.ficha.id); irA('titularidad'); }}>
-              reclamar titularidad de esta ficha
-            </button>{' '}
+            <a href={'/' + hashEsMio(detalle.ficha.id)}>es mi comercio</a>{' '}
             <button type="button" onClick={() => { setEditarId(detalle.ficha.id); irA('edicion'); }}>
               editar atributos de esta ficha
             </button>{' '}

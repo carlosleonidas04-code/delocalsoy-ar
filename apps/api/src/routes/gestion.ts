@@ -33,14 +33,6 @@ const pendientes = (quienDecide: string) => Prisma.sql`
     LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
    WHERE a.estado = 'propuesto' AND a.visibilidad <> 'restricted'
   UNION ALL
-  SELECT 'titularidad', a.id, a.titulo, a.descripcion, 'reclamada',
-         a.nodo_key, a.subnodo_key,
-         t.por_revisar_desde,
-         a.is_synthetic, NULL, NULL, NULL, NULL, NULL, NULL
-    FROM comercio_titulares t
-    JOIN activos a ON a.id = t.activo_id
-   WHERE t.estado = 'reclamado' AND t.cuit IS NULL AND a.visibilidad <> 'restricted'
-  UNION ALL
   SELECT 'oferta', p.id, p.nombre, NULL, p.estado,
          a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL, NULL, NULL, NULL, NULL
     FROM productos p
@@ -74,7 +66,7 @@ const pendientes = (quienDecide: string) => Prisma.sql`
     FROM sellos_ess s
    WHERE s.estado = 'solicitado' AND s.solicitante_hash <> ${quienDecide}`;
 
-// GET /api/gestion/pendientes?tipo=comercio,titularidad&pagina=1
+// GET /api/gestion/pendientes?tipo=comercio,sello&pagina=1
 router.get('/pendientes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
   const consulta = GestionPendientesQuerySchema.safeParse(req.query);
   if (!consulta.success) {

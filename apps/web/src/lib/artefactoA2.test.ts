@@ -10,7 +10,6 @@ import {
   validarAtributosComercio,
   validarHabilitacionComercio,
   validarJustificacion,
-  validarReclamoTitularidad,
   validarBusquedaComercio,
   ErrorA2,
   NODOS_COMERCIO,
@@ -208,12 +207,6 @@ describe('ART-R4 — validadores de pre-check (la API es la compuerta real)', ()
     expect(validarJustificacion('actualización con evidencia SIIC del expediente')).toBeNull();
   });
 
-  it('reclamo: identificador 4–60 y consentimiento EXPLÍCITO (nunca pre-marcado, ADR-027)', () => {
-    expect(validarReclamoTitularidad('cuit', '20-12345678-9', true)).toBeNull();
-    expect(validarReclamoTitularidad('cuit', '20', true)).toContain('identificador');
-    expect(validarReclamoTitularidad('cuit', '20-12345678-9', false)).toContain('consentimiento');
-    expect(validarReclamoTitularidad('dni' as never, 'x', true)).toContain('método');
-  });
 });
 
 describe('AR2 (#401, épica #399) — búsqueda del directorio: buscar → ver → reclamar', () => {
@@ -406,89 +399,6 @@ describe('ART-R4 — alta ciudadana (nace propuesto, idempotente)', () => {
   });
 });
 
-describe('ART-R4 — puerta de titularidad (reclamo / desistir / verificar)', () => {
-  it('reclamo: 201 con declaracion_consentimiento explícita; identificador SOLO hash (Ley 25.326)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-ciudadano' });
-    t.programar([
-      {
-        status: 201,
-        cuerpo: {
-          success: true,
-          data: { activo_id: 'c1', titularidad: { estado: 'reclamada', metodo: 'cuit', reclamado_por_hash: 'h1' } },
-        },
-      },
-    ]);
-    const r = await cliente.reclamar('c1', { metodo: 'cuit', identificador: '20-12345678-9', declaracion_consentimiento: true });
-    expect(r.estado).toBe('reclamada');
-    expect(r.activo_id).toBe('c1');
-    expect(r.metodo).toBe('cuit');
-    const init = t.llamadas[0].init as Record<string, unknown>;
-    expect(init.method).toBe('POST');
-    expect(t.llamadas[0].ruta).toBe('/api/comercios/c1/titular');
-    const body = JSON.parse(init.body as string) as Record<string, unknown>;
-    expect(body.declaracion_consentimiento).toBe(true);
-    expect(body.identificador).toBe('20-12345678-9');
-  });
-
-  it('reclamo: 409 si ya está reclamada o verificada → ya_estado', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-ciudadano' });
-    t.programar([{ status: 409, cuerpo: { success: false, error: 'la titularidad ya está reclamada o verificada' } }]);
-    await expect(
-      cliente.reclamar('c1', { metodo: 'cuit', identificador: '20-12345678-9', declaracion_consentimiento: true })
-    ).rejects.toMatchObject({ codigo: 'ya_estado' });
-  });
-
-  it('desistir: 200 con respuesta SANEADA {estado: desistida} — sin hashes', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-ciudadano' });
-    t.programar([
-      {
-        status: 200,
-        cuerpo: { success: true, data: { activo_id: 'c1', titularidad: { estado: 'desistida' } } },
-      },
-    ]);
-    const r = await cliente.desistir('c1');
-    expect(r.estado).toBe('desistida');
-    const init = t.llamadas[0].init as Record<string, unknown>;
-    const body = JSON.parse(init.body as string) as Record<string, unknown>;
-    expect(body.accion).toBe('desistir');
-    expect(body.declaracion_consentimiento).toBe(true);
-  });
-
-  it('desistir: 403 si NO es el reclamante → permiso (solo quien reclamó)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-otro' });
-    t.programar([{ status: 403, cuerpo: { success: false, error: 'solo quién reclamó la titularidad puede desistir' } }]);
-    await expect(cliente.desistir('c1')).rejects.toMatchObject({ codigo: 'permiso' });
-  });
-
-  it('verificarTitularidad: 200 de moderación (reclamada → verificada)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-mod' });
-    t.programar([
-      {
-        status: 200,
-        cuerpo: {
-          success: true,
-          data: { activo_id: 'c1', titularidad: { estado: 'verificada', metodo: 'cuit', verificado_at: '2026-10-22' } },
-        },
-      },
-    ]);
-    const r = await cliente.verificarTitularidad('c1');
-    expect(r.estado).toBe('verificada');
-    expect(t.llamadas[0].ruta).toBe('/api/comercios/c1/titular');
-  });
-
-  it('verificarTitularidad: 409 si la titularidad NO está reclamada', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA2({ transporte: t.transporte, token: () => 'jwt-mod' });
-    t.programar([{ status: 409, cuerpo: { success: false, error: 'la titularidad no está reclamada' } }]);
-    await expect(cliente.verificarTitularidad('c1')).rejects.toMatchObject({ codigo: 'ya_estado' });
-  });
-});
-
 describe('ART-R4 — edición de atributos (solo titular verificado)', () => {
   it('PATCH con body exacto {atributos}; 200 devuelve los atributos', async () => {
     const t = crearTransporte();
@@ -616,11 +526,6 @@ describe('ART-R4 — red caída (R5: jamás [])', () => {
     await expect(cliente.historial('c1')).rejects.toMatchObject({ codigo: 'no_disponible' });
     await expect(cliente.alta(ALTA_EJEMPLO)).rejects.toMatchObject({ codigo: 'no_disponible' });
     await expect(
-      cliente.reclamar('c1', { metodo: 'cuit', identificador: '20-12345678-9', declaracion_consentimiento: true })
-    ).rejects.toMatchObject({ codigo: 'no_disponible' });
-    await expect(cliente.desistir('c1')).rejects.toMatchObject({ codigo: 'no_disponible' });
-    await expect(cliente.verificarTitularidad('c1')).rejects.toMatchObject({ codigo: 'no_disponible' });
-    await expect(
       cliente.editarAtributos('c1', { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' })
     ).rejects.toMatchObject({ codigo: 'no_disponible' });
     await expect(
@@ -630,9 +535,9 @@ describe('ART-R4 — red caída (R5: jamás [])', () => {
 });
 
 describe('PROT-A2 R3 (#425, épica #418) — vistas del artefacto (mini-router)', () => {
-  it('las 7 vistas: ids únicos e inicio primero', () => {
-    expect(VISTAS_A2).toHaveLength(7);
-    expect(new Set(VISTAS_A2.map((v) => v.id)).size).toBe(7);
+  it('las 6 vistas: ids únicos e inicio primero', () => {
+    expect(VISTAS_A2).toHaveLength(6);
+    expect(new Set(VISTAS_A2.map((v) => v.id)).size).toBe(6);
     expect(VISTAS_A2[0].id).toBe('inicio');
   });
 
@@ -643,8 +548,8 @@ describe('PROT-A2 R3 (#425, épica #418) — vistas del artefacto (mini-router)'
     }
   });
 
-  it('escritura marcada = alta | titularidad | edicion | habilitacion (guards honestos)', () => {
+  it('escritura marcada = alta | edicion | habilitacion (guards honestos)', () => {
     const conEscritura = VISTAS_A2.filter((v) => v.escritura).map((v) => v.id);
-    expect(conEscritura).toEqual(['alta', 'titularidad', 'edicion', 'habilitacion']);
+    expect(conEscritura).toEqual(['alta', 'edicion', 'habilitacion']);
   });
 });

@@ -11,7 +11,6 @@ import { CLAVE_TOKEN_SESION } from './sesion';
 
 export type TipoPendiente =
   | 'reporte'
-  | 'titularidad'
   | 'oferta'
   | 'comercio'
   | 'recurso'
@@ -49,7 +48,6 @@ export interface PaginaDeGestion {
 /** Cómo se nombra cada tipo en la fila, y en «Vas a pasar {el reporte} a…». */
 export const TIPOS: Record<TipoPendiente, { nombre: string; conArticulo: string }> = {
   reporte: { nombre: 'Reporte', conArticulo: 'el reporte' },
-  titularidad: { nombre: 'Reclamo de titularidad', conArticulo: 'el reclamo' },
   oferta: { nombre: 'Oferta', conArticulo: 'la oferta' },
   comercio: { nombre: 'Comercio nuevo', conArticulo: 'el comercio' },
   recurso: { nombre: 'Recurso propuesto', conArticulo: 'el recurso' },
@@ -66,7 +64,7 @@ export const FILTROS = [
   { clave: 'todo', texto: 'Todo', tipos: [] },
   { clave: 'reportes', texto: 'Reportes', tipos: ['reporte'] },
   { clave: 'ofertas', texto: 'Ofertas', tipos: ['oferta'] },
-  { clave: 'altas', texto: 'Altas, reclamos y sello', tipos: ['comercio', 'titularidad', 'sello'] },
+  { clave: 'altas', texto: 'Altas y sello', tipos: ['comercio', 'sello'] },
   { clave: 'comercios', texto: 'Comercios', tipos: [] },
   { clave: 'recursos', texto: 'Recursos propuestos', tipos: ['recurso'] },
   { clave: 'oportunidades', texto: 'Oportunidades', tipos: ['oportunidad'] },
@@ -106,7 +104,6 @@ export function lugarDelPendiente(p: Pendiente): string | null {
 export const cuandoEntro = (p: Pendiente): string => `Entró ${fechaYHora(p.entro)?.split(',')[0] ?? 'sin fecha'}`;
 
 const ESTADOS: Partial<Record<TipoPendiente, Record<string, string>>> = {
-  titularidad: { reclamada: 'Por revisar' },
   oferta: { propuesto: 'Pendiente de validación' },
   comercio: { propuesto: 'Por revisar', aprobado: 'Publicado' },
   recurso: { propuesto: 'Propuesto' },
@@ -129,7 +126,7 @@ export interface Opcion {
   queda: string;
   /** Dónde se va a poder leer el motivo. */
   seLee: string;
-  pedido: (id: string, motivo: string) => { metodo: 'PATCH' | 'POST'; camino: string; cuerpo: Record<string, string> };
+  pedido: (id: string, motivo: string) => { metodo: 'PATCH'; camino: string; cuerpo: Record<string, string> };
 }
 
 const EN_EL_HISTORIAL = 'El motivo ya se puede leer en el historial.';
@@ -168,18 +165,6 @@ const DE_REPORTE: Record<string, Opcion[]> = {
   in_progress: [deReporte('resolved', 'Resuelto'), NO_CORRESPONDE],
 };
 
-const delTitular = (accion: 'verificar' | 'rechazar', texto: string, queda: string): Opcion => ({
-  clave: accion,
-  texto,
-  queda,
-  seLee: EN_EL_HISTORIAL,
-  pedido: (id, motivo) => ({
-    metodo: 'POST',
-    camino: `/api/comercios/${encodeURIComponent(id)}/titular`,
-    cuerpo: { accion, motivo },
-  }),
-});
-
 /** Para un comercio que todavía no se publicó, también cuando se llega por su código. */
 export const DE_COMERCIO_NUEVO: Opcion[] = [
   opcion('comercios', 'justificacion', 'aprobado', 'Publicar', 'Publicado', EN_EL_HISTORIAL),
@@ -204,11 +189,6 @@ export function opcionesDe(p: Pendiente): Opcion[] {
   switch (p.tipo) {
     case 'reporte':
       return DE_REPORTE[p.estado] ?? [];
-    case 'titularidad':
-      return [
-        delTitular('verificar', 'Confirmar que es titular', 'Titular comprobado'),
-        delTitular('rechazar', 'No se puede confirmar', 'No confirmado'),
-      ];
     case 'oferta':
       return [
         opcion('productos', 'motivo', 'aprobado', 'Publicar', 'Publicada'),
@@ -268,13 +248,12 @@ export async function guardarDecision(
   elegida: Opcion,
   id: string,
   motivo: string,
-  visto: Pick<Pendiente, 'estado' | 'entro'>,
+  visto: Pick<Pendiente, 'estado'>,
   escribir: Escritura = (camino, init) => fetch(camino, init),
   permiso: () => Record<string, string> = conPermiso,
 ): Promise<Resultado> {
   const { metodo, camino, cuerpo } = elegida.pedido(id, motivo.trim());
-  // Un reclamo de titularidad se reconoce por cuándo entró: el estado es el mismo si ahora lo pide otra persona.
-  const conLoVisto = { ...cuerpo, ...(metodo === 'POST' ? { entro: visto.entro } : { desde: visto.estado }) };
+  const conLoVisto = { ...cuerpo, desde: visto.estado };
   const no = (que: 'motivo' | 'cambio' | 'sesion' | 'otra', texto: string): Resultado => ({ ok: false, que, texto });
   let respuesta: Response;
   try {

@@ -29,14 +29,14 @@ const MOTIVO = '  Se revisó y corresponde.  ';
 describe('qué se pide', () => {
   it('cada filtro con sus tipos y su página; Comercios va aparte y busca por nombre', () => {
     expect(caminoDeGestion('todo', 1)).toBe('/api/gestion/pendientes?pagina=1');
-    expect(caminoDeGestion('altas', 2)).toBe('/api/gestion/pendientes?pagina=2&tipo=comercio%2Ctitularidad%2Csello');
+    expect(caminoDeGestion('altas', 2)).toBe('/api/gestion/pendientes?pagina=2&tipo=comercio%2Csello');
     expect(caminoDeGestion('comercios', 1, ' pan y más ')).toBe('/api/gestion/comercios?pagina=1&q=pan+y+m%C3%A1s');
     expect(caminoDeGestion('comercios', 1, '  ')).toBe('/api/gestion/comercios?pagina=1');
   });
-  it('entre todos los filtros están los ocho tipos, una sola vez', () => {
+  it('entre todos los filtros están los siete tipos, una sola vez', () => {
     const tipos = FILTROS.flatMap((f) => [...f.tipos]);
-    expect(tipos).toHaveLength(8);
-    expect(new Set(tipos).size).toBe(8);
+    expect(tipos).toHaveLength(7);
+    expect(new Set(tipos).size).toBe(7);
   });
   it('sin sesión lo dice como sesión vencida, no como lista vacía', async () => {
     await expect(leerGestion('/x', async () => new Response('{}', { status: 401 }))).rejects.toMatchObject({ causa: 'sesionVencida' });
@@ -70,7 +70,7 @@ describe('a qué puede pasar', () => {
     expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: true }))).toEqual(['Validada (se publica)', 'No sigue']);
   });
   it('nunca dice «borrar»', () => {
-    const casos = [pendiente('oferta', 'propuesto'), pendiente('comercio', 'aprobado'), pendiente('recurso', 'propuesto'), pendiente('sello', 'solicitado'), pendiente('titularidad', 'reclamada'), pendiente('ficha', 'testimonio')];
+    const casos = [pendiente('oferta', 'propuesto'), pendiente('comercio', 'aprobado'), pendiente('recurso', 'propuesto'), pendiente('sello', 'solicitado'), pendiente('ficha', 'testimonio')];
     for (const p of casos) {
       const opciones = opcionesDe(p);
       expect(opciones.length, p.tipo).toBeGreaterThan(1);
@@ -108,16 +108,12 @@ describe('guardar', () => {
       expect(resultado).toEqual({ ok: true });
       expect(pedidos).toEqual([{ camino, metodo: 'PATCH', cuerpo }]);
     }
-    expect((await guardar(pendiente('titularidad', 'reclamada'), 'Confirmar que es titular')).pedidos).toEqual([
-      { camino: '/api/comercios/x%2F1/titular', metodo: 'POST', cuerpo: { accion: 'verificar', motivo, entro: '2026-12-04T02:00:00.000Z' } },
-    ]);
   });
 
   it('403, 409 por otra decisión, 409 por mismo estado y datos personales, sin repetir lo escrito', async () => {
     const casos: [number, string, string][] = [
       [403, 'rol insuficiente', 'Tu cuenta no tiene permiso para decidir sobre esto.'],
       [409, 'el estado cambió mientras se decidía (cambio concurrente)', 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.'],
-      [409, 'la titularidad no está reclamada', 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.'],
       [409, "el reporte ya está en estado 'evaluating'", 'Ya estaba en ese estado.'],
       [400, 'payload rechazado: contiene datos personales identificables (email)', 'El motivo parece incluir datos personales. Sacalos y probá de nuevo.'],
     ];

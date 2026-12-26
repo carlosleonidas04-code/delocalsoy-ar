@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { comprobarDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
 
 // Quien vende desde su casa no publica dónde vive (ADR-027, Ley 25.326): el
 // punto de un comercio sale solo si su titular comprobado dijo que tiene local
@@ -54,10 +55,7 @@ describe.skipIf(!dbUp)('el punto exacto de un comercio', () => {
     if (rol) await prisma.usuarios.update({ where: { email: datos.email }, data: { rol } });
     return (await pedir('/api/auth/login', '', 'POST', datos)).body.data.token;
   }
-  const reclamar = (token: string) =>
-    pedir(`/api/comercios/${comercio}/titular`, token, 'POST', {
-      metodo: 'expediente', identificador: 'EXP-PUNTO-1', declaracion_consentimiento: true,
-    });
+  const reclamar = (token: string) => reclamarDePrueba(base, comercio, token);
   const declarar = (token: string, local_a_la_calle: boolean) =>
     pedir(`/api/comercios/${comercio}`, token, 'PATCH', { local_a_la_calle });
   const ids = async (ruta: string) => (await pedir(ruta)).body.data.map((c: any) => c.id);
@@ -141,7 +139,7 @@ describe.skipIf(!dbUp)('el punto exacto de un comercio', () => {
   });
 
   it('con la marca sale el punto, y se puede sacar', async () => {
-    expect((await pedir(`/api/comercios/${comercio}/titular`, moderacion, 'POST', {})).status).toBe(200);
+    expect((await comprobarDePrueba(base, comercio, moderacion)).status).toBe(200);
     expect((await ficha()).lat).toBeNull();
     expect((await declarar(titular, true)).body.data).toMatchObject(CASA);
     expect(await ficha()).toMatchObject({ ...CASA, local_a_la_calle: true });

@@ -18,17 +18,21 @@ import {
   PantallaComprobar,
   PantallaCuenta,
   PantallaDatos,
+  PantallaEsMio,
   PantallaGestion,
   PantallaDondeEsta,
   PantallaInicio,
   PantallaLugar,
   PantallaMapa,
   PantallaMas,
+  PantallaMisDatos,
   PantallaPortal,
   PantallaPreguntar,
+  PantallaQuienVende,
   PantallaReporte,
   PantallaReportar,
   PantallaSellos,
+  PantallaTitulares,
 } from '.';
 import { LimitePantalla } from './diferida';
 
@@ -88,6 +92,10 @@ export function DestinoActivo({
       {destino === 'comprobar' && <PantallaComprobar {...ruta.comprobar} />}
       {destino === 'gestion' && <PantallaGestion />}
       {destino === 'cargas' && <PantallaCargas departamento={elegido?.departamento ?? null} />}
+      {destino === 'titulares' && <PantallaTitulares />}
+      {destino === 'esMio' && ruta.titularDe !== null && <PantallaEsMio key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'quienVende' && ruta.titularDe !== null && <PantallaQuienVende key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
       {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}
       {destino === 'comoSeVe' && <PantallaComoSeVe {...comoSeVe} />}
@@ -97,7 +105,7 @@ export function DestinoActivo({
   );
   // Un solo proveedor por encima de los destinos que usan la cuenta: la
   // sesión no se vuelve a pedir al pasar de uno a otro (hallazgo del 18-dic).
-  return ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'cuenta'].includes(destino) ? (
+  return ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuenta'].includes(destino) ? (
     <SesionProvider>{pantalla}</SesionProvider>
   ) : (
     pantalla
