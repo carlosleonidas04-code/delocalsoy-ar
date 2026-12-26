@@ -5,6 +5,7 @@ import { prisma } from '@delocalsoy/db';
 import { ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { requireJwt, requireRole, type Rol } from '../lib/auth.js';
 import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, type TitularFila } from '../lib/titular.js';
+import { cerrarTodas } from '../lib/sesiones.js';
 
 /**
  * Dominio «mi cuenta» — ARTEFACTOS-ROLES AR1 (#400, épica #399).
@@ -157,6 +158,11 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
     })) as TitularFila[];
     const comercios_reclamados = reclamos.map(({ expediente_huella: _huella, usuario_id: _cuenta, ...propio }) => propio);
+    const sesiones = await prisma.sesiones.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { creada_en: 'asc' },
+      select: { rol: true, creada_en: true, vence_en: true },
+    });
     res.json({
       success: true,
       data: {
@@ -175,6 +181,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         },
         comercios_reclamados,
         sellos,
+        sesiones,
       },
       meta: { derecho: 'ARCO acceso (Ley 25.326)', alcance: 'datos propios — jamás terceros' },
     });
@@ -245,8 +252,8 @@ router.get('/oportunidades', requireJwt, async (_req: Request, res: Response) =>
 
 // POST /api/me/logout-all — derecho de revocación (Ley 25.326 / RFC-006):
 // incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido
-// (401 en requireJwt) aunque no haya expirado. SIN tabla de sesiones
-// (stateless se conserva: la columna es un contador, no un registro). Solo
+// (401 en requireJwt) aunque no haya expirado. Sin mirar una tabla
+// (la columna es un contador). También caen las sesiones largas (WP-8.1). Solo
 // la sesión VIGENTE puede revocar: un token viejo ya quedó afuera por
 // requireJwt; un token sin claim ses (pruebas locales) no acredita estar al
 // día → fail-closed (R8). Cualquier rol autenticado revoca sus sesiones.
@@ -274,10 +281,13 @@ router.post('/logout-all', requireJwt, async (req: Request, res: Response) => {
       data: { session_epoch: { increment: 1 } },
       select: { session_epoch: true },
     });
+    await cerrarTodas(res, session.id).catch((err: unknown) =>
+      console.error('[me] borrar sesiones:', err instanceof Error ? err.message : String(err)),
+    );
     res.json({
       success: true,
       data: { session_epoch: actualizado.session_epoch },
-      meta: { efecto: 'todo JWT emitido antes de este momento queda inválido (401), sin tabla de sesiones' },
+      meta: { efecto: 'todo JWT emitido antes de este momento queda inválido (401), y ninguna sesión se renueva' },
     });
   } catch (error) {
     console.error('[me] logout-all:', error instanceof Error ? error.message : String(error));

@@ -48,8 +48,7 @@ function jwtSecret(): string | null {
   return s && s.length >= 16 ? s : null;
 }
 
-// Access token 15 min (ADR-031). Refresh queda para una etapa posterior:
-// no se especula infraestructura antes de que exista el producto (R15).
+// Access token 15 min (ADR-031). Lo renueva la sesión larga (lib/sesiones.ts).
 const TOKEN_TTL_SEG = 15 * 60;
 
 function firmar(datos: Record<string, unknown>, duracionSeg: number): string {
@@ -139,6 +138,10 @@ function admitir(req: Request, res: Response, next: NextFunction, user: UsuarioJ
 
 // Guard de sesión (R8): sin JWT_SECRET la identidad queda cerrada (503).
 export function requireJwt(req: Request, res: Response, next: NextFunction): void {
+  // La página renueva el pase y repite el pedido solo si el 401 salió de acá.
+  const sinPase = (error: string) => {
+    res.status(401).set('WWW-Authenticate', 'Bearer').json({ success: false, error });
+  };
   const s = process.env.JWT_SECRET;
   if (!s || s.length < 16) {
     res.status(503).json({ success: false, error: 'identidad no disponible: falta JWT_SECRET (>= 16 chars)' });
@@ -148,7 +151,7 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
   const token = auth.startsWith('Bearer ') ? auth.slice('Bearer '.length) : '';
   const user = token ? verifyToken(token) : null;
   if (!user) {
-    res.status(401).json({ success: false, error: 'no autorizado: se requiere Bearer token válido' });
+    sinPase('no autorizado: se requiere Bearer token válido');
     return;
   }
   // RFC-006 (#577): si el token trae el claim ses (emitido por login/register
@@ -163,17 +166,17 @@ export function requireJwt(req: Request, res: Response, next: NextFunction): voi
       .findUnique({ where: { id: user.id }, select: { session_epoch: true, rol: true } })
       .then((u: { session_epoch: number; rol: string } | null) => {
         if (u === null) {
-          res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+          sinPase('sesión inválida: el usuario no existe');
           return;
         }
         if (u.session_epoch !== user.ses) {
-          res.status(401).json({ success: false, error: 'sesión revocada: volvé a iniciar sesión' });
+          sinPase('sesión revocada: volvé a iniciar sesión');
           return;
         }
         // Un pase no conserva un rol de gestión que la cuenta ya perdió. Al
         // revés sí vale: un pase con menos permisos que la cuenta es legítimo.
         if (esGestion(user) && u.rol !== user.rol) {
-          res.status(401).json({ success: false, error: 'el rol de la cuenta cambió: volvé a iniciar sesión' });
+          sinPase('el rol de la cuenta cambió: volvé a iniciar sesión');
           return;
         }
         admitir(req, res, next, user);

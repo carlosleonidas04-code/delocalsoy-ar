@@ -26,6 +26,7 @@ import {
   type SegundoPasoIngreso,
   type UsuarioSesion,
 } from '../../lib/sesion';
+import { recuperarSesion } from '../../lib/renovarSesion';
 import { pideCodigo } from '../../lib/ingresoCuenta';
 
 const transporteNavegador = (
@@ -90,6 +91,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const refrescar = useCallback(async () => {
     setCargando(true);
     try {
+      await recuperarSesion();
       setEstado(await sesion.quienSoy());
     } finally {
       setCargando(false);

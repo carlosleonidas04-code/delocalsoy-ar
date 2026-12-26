@@ -17,8 +17,10 @@
 - **RFC-006 (#577)**: `requireJwt` valida además el epoch de sesión (claim
   `ses` del JWT contra la columna `usuarios.session_epoch`) cuando el
   token lo trae; `POST /api/me/logout-all` incrementa la columna y todo JWT
-  emitido antes queda inválido (401), sin tabla de sesiones (stateless se
-  conserva: la columna es un contador, no un registro de sesión).
+  emitido antes queda inválido (401), y las sesiones largas de esa cuenta
+  se borran.
+- **Sesión larga (WP-8.1, ADR-097)**: vive en una cookie que la página no
+  puede leer y solo sirve para pedir otro pase de 15 minutos.
 - **Visitante de solo lectura**: lo controla `requireJwt`, no cada ruta. Lo
   único que escribe es `POST /api/me/logout-all`.
 - **Rol perdido**: un pase de moderador o admin deja de servir apenas la cuenta
@@ -57,7 +59,7 @@
 | `apoyoLaboral.ts` | 5 | `requireJwt` | — |
 | `asistente.ts` | 4 | `requireJwt` | — |
 | `atlas.ts` | 1 | público | — |
-| `auth.ts` | 4 | `requireJwt` | — |
+| `auth.ts` | 6 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 12 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
@@ -118,7 +120,8 @@
   POR ARCHIVO contra el código real (PR A #949: matriz recalculada).
 
 - `auth.ts`: register / register-visitante / login son públicos (rate
-  limit R5a); `GET /api/auth/me` exige `requireJwt` con cualquier rol.
+  limit R5a); renovar / salir se identifican con la cookie de la sesión
+  larga (WP-8.1); `GET /api/auth/me` exige `requireJwt` con cualquier rol.
 - `me.ts` (RFC-006): `PUT /residencia` ciudadano|moderador|admin (el
   visitante es solo lectura); `GET /export` y `POST /logout-all` aceptan
   cualquier rol autenticado — todo titular ejerce ARCO sobre SUS datos.
