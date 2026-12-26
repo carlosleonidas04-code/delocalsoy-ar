@@ -135,6 +135,8 @@ export const TIPOS_SOLO_CONTEO = [
   'comercio.titular_datos',
   // Que un comercio esté cambiando de cuenta, también.
   'comercio.cuenta_cobro',
+  // Y que lo estén pasando a otra persona.
+  'comercio.pase',
 ];
 
 /**

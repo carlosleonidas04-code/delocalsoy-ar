@@ -25,6 +25,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'quienVende',
       'misDatos',
       'cuentaCobro',
+      'pasar',
+      'recibir',
       'lugar',
       'donde',
       'expediente',
@@ -124,6 +126,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/datos', 'misDatos', 'Mis datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/cobro', 'cuentaCobro', 'Mi cuenta para cobrar', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/pasar', 'pasar', 'Pasarlo a otra persona', { id: 'c-1' }],
+      ['#/mi/recibir-comercio', 'recibir', 'Recibir un comercio', {}],
     ] as const;
     for (const [hash, destino, titulo, parametros] of casos) {
       expect(resolverRuta(hash), hash).toMatchObject({ ruta: { destino }, parametros });

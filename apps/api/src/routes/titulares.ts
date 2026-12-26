@@ -8,6 +8,7 @@ import {
   ABIERTOS,
   aLaVista,
   cerrarReclamo,
+  comercioQueSeVe,
   cuentaVisible,
   datosCompletos,
   faltaParaPublicar,
@@ -37,12 +38,7 @@ const UN_DIA = 86_400;
 const noEsta = (res: Response) => res.status(404).json({ success: false, error: 'comercio no encontrado' });
 const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
 
-const seVe = (id: string) => ({
-  id,
-  estado: { in: ['propuesto', 'aprobado'] },
-  visibilidad: { not: 'restricted' },
-  comercio_ficha: { isNot: null },
-});
+const seVe = (id: string) => ({ id, ...comercioQueSeVe });
 
 function fallo(res: Response, err: unknown, donde: string): void {
   if (err instanceof Rechazo) {

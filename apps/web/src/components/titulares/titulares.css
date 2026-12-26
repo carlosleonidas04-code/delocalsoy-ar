@@ -19,3 +19,4 @@
 .mis-comercios p:focus { outline: none; }
 /* Enlaces con forma de botón, también en la vitrina de comercios. */
 a.vitrina-comercios__boton { display: inline-flex; align-items: center; text-decoration: none; }
+.titular-codigo { margin: 12px 0; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.08em; user-select: all; }

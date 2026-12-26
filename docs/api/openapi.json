@@ -1834,6 +1834,196 @@
         }
       }
     },
+    "/api/comercios/{id}/pasar": {
+      "get": {
+        "summary": "5.7: para quien es titular, si hay un código sin usar y si el cambio está en marcha. No dice quién lo recibe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{codigo: {vence_en} | null, en_curso: {desde, a_corregir} | null}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "post": {
+        "summary": "5.7: crear el código para pasar el comercio. Pide el código de la aplicación. Vale 7 días y una vez; es la única vez que se ve y reemplaza al anterior (D-MA-32)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PasarComercioSchema: codigo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "{pase, vence_en}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "El código de la aplicación no es correcto"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "409": {
+            "description": "Falta activar el segundo paso, o ya hay un cambio en marcha (codigo: segundo_paso | en_curso)"
+          },
+          "429": {
+            "description": "Demasiados intentos (Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta SEGUNDO_PASO_KEY o TITULARES_KEY"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.7: anular el código o, si ya se usó, cortar el cambio antes de que se decida. No pide código",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{accion: anulado | cortado}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "409": {
+            "description": "No hay ningún código ni cambio en marcha"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/reclamos/ver-codigo": {
+      "post": {
+        "summary": "5.7: qué comercio es, antes de escribir los datos. No gasta el código",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "VerPaseSchema: codigo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{comercio_id, comercio, nodo_key, lugar, segundo_paso_activo}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "409": {
+            "description": "El código no sirve (venció, se usó, se anuló o no existe: la respuesta es la misma), o esta cuenta ya es titular o ya lo reclamó (codigo: pase | ya_titular | ya_reclamado)"
+          },
+          "429": {
+            "description": "Demasiados intentos (Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta TITULARES_KEY"
+          }
+        }
+      }
+    },
+    "/api/comercios/reclamos/con-codigo": {
+      "post": {
+        "summary": "5.7: recibir un comercio con los cuatro datos que ve quien compra. Gasta el código y abre un reclamo; hasta que se decide, el comercio no vende",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RecibirComercioSchema: codigo, nombre_legal, cuit, domicilio, domicilio_es_para_reclamos, correo_atencion, declaracion_consentimiento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "{comercio_id, estado}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "409": {
+            "description": "El código no sirve, falta el segundo paso, o esta cuenta ya es titular o ya lo reclamó (codigo: pase | segundo_paso | ya_titular | ya_reclamado)"
+          },
+          "429": {
+            "description": "Demasiados intentos (Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta TITULARES_KEY"
+          }
+        }
+      }
+    },
     "/api/comercios/{id}/quien-vende": {
       "get": {
         "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP",

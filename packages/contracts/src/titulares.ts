@@ -61,6 +61,31 @@ export const ReclamoTitularSchema = z
     path: ['expediente'],
   });
 
+/** Sin las letras y los números que se confunden al dictarlo: 0, 1, I, L y O. */
+export const LETRAS_DEL_PASE = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const PASE = new RegExp(`^PC([${LETRAS_DEL_PASE}]{6})$`);
+
+/** El código para pasar un comercio: `PC-XXXXXX`, también en minúsculas o con espacios. Sale sin el PC, como se guarda. */
+export const CodigoDePaseSchema = z
+  .string()
+  .max(20)
+  .transform((s) => PASE.exec(s.replace(/[\s-]/g, '').toUpperCase())?.[1] ?? '')
+  .refine((s) => s !== '', 'el código empieza con PC y sigue con 6 letras y números');
+
+/** Quien es titular crea el código: pide el de la aplicación. */
+export const PasarComercioSchema = z.object({ codigo: z.string().min(6).max(20) }).strict();
+export const VerPaseSchema = z.object({ codigo: CodigoDePaseSchema }).strict();
+
+/** Quien lo recibe. No elige con qué se comprueba: viene de quien ya es titular. */
+export const RecibirComercioSchema = z
+  .object({
+    ...LosCuatroDatos,
+    codigo: CodigoDePaseSchema,
+    domicilio_es_para_reclamos: z.boolean().default(false),
+    declaracion_consentimiento: z.literal(true), // nunca viene marcado (ADR-027)
+  })
+  .strict();
+
 const algo = (o: object): boolean => Object.keys(o).length > 0;
 const Editables = {
   nombre_legal: LosCuatroDatos.nombre_legal.optional(),
@@ -112,5 +137,12 @@ export const GestionTitularesQuerySchema = z.object({ pagina: z.coerce.number().
 export type DecisionTitular = z.infer<typeof DecisionTitularSchema>;
 
 /** Qué le falta a un comercio para publicar, y además para recibir pedidos (5.7, §5). */
-export type FaltaParaPublicar = 'titular' | 'datos_legales' | 'segundo_paso' | 'comercio_no_visible' | 'rubro_en_espera';
+export type FaltaParaPublicar =
+  | 'titular'
+  | 'datos_legales'
+  | 'segundo_paso'
+  /** Quien es titular lo está pasando y falta decidirlo. */
+  | 'cambio_de_titular'
+  | 'comercio_no_visible'
+  | 'rubro_en_espera';
 export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir';

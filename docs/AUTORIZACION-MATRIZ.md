@@ -48,7 +48,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (61 archivos de ruta)
+## Matriz (62 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -92,6 +92,7 @@
 | `nodos.ts` | 12 | público | — |
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `participacion.ts` | 17 | `requireJwt` | — |
+| `pases.ts` | 5 | `requireJwt` | — |
 | `patrimonio.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `pedidos.ts` | 4 | `requireJwt` | `requireRole('admin')` |
 | `portafolios.ts` | 4 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
