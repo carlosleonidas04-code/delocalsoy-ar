@@ -263,3 +263,13 @@ Además: el ejemplo del RFC 8291 da el mismo resultado; sin permiso, todo el cam
 6. **El 8.1, sesión que se renueva, va antes** de la parte del teléfono (§9).
 
 Para el abogado, sin frenar este paquete: si mandar por un servicio de afuera del país pide algo más que decirlo. Ya está en la lista de la sección 15 del ADR-095.
+
+## 12. Cómo quedó la parte A (EV-330)
+
+- **El catálogo** está en `packages/contracts/src/avisosPropios.ts`, con las siete clases que ya andan: cuatro de titulares y tres de la cuenta para cobrar. «Dejaste de ser titular» no estaba en la tabla del §3 y se suma. Las demás las trae cada paquete.
+- **`avisar()` está en `apps/api/src/lib/avisar.ts`**, porque hoy solo avisa la API. Pasa a `packages/db` cuando el worker necesite avisar.
+- **Las columnas del teléfono** (`telefono`, `telefono_desde`, `telefono_hasta`, `telefono_intentos`) van con la parte C, que es quien las usa.
+- **Hoy no se puede apagar ningún grupo:** las siete clases te pueden hacer perder un plazo o plata. `PUT /avisos/preferencias` ya funciona y lo dice.
+- **`POST /avisos/vistos` pide `hasta`**, la fecha del más nuevo que se ve. Uno que entra mientras se toca el botón no queda visto.
+- **El nombre del comercio** se muestra solo a quien es titular, tiene un reclamo abierto o uno sin comprobar. A quien dejó de serlo le llega el aviso sin nombre ni enlace.
+- **La limpieza del worker** pasa a correr cada hora.

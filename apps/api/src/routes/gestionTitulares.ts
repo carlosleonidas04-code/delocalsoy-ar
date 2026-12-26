@@ -7,6 +7,7 @@ import {
   GestionTitularesQuerySchema,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
+import { avisar } from '../lib/avisar.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { OtroReclamo, responderQueCambio } from '../lib/decision.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
@@ -17,6 +18,7 @@ import {
   datosCompletos,
   DIAS_SIN_COMPROBAR,
   enDias,
+  hechoDe,
   huellaDeExpediente,
   mismaHuella,
   reflejar,
@@ -252,6 +254,7 @@ router.post('/titulares/:reclamoId/decision', requireJwt, requireRole('moderador
             },
           });
           await reflejar(tx, comercio);
+          await avisar(tx, { para: [fila.usuario_id], clase: 'titular_a_corregir', objeto: { tipo: 'comercio', id: comercio }, hecho: hechoDe(fila) });
         } else {
           if (yaEsTitular) throw new Rechazo(409, 'ya es titular: pedile que corrija el dato');
           await cerrarReclamo(tx, fila, 'no_comprobado', motivo);

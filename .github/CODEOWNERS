@@ -5,3 +5,5 @@
 /docs/EVIDENCIA.md            @carlosleonidas04-code
 /docs/GOBERNANZA.md           @carlosleonidas04-code
 /docs/DECISIONES.md          @carlosleonidas04-code
+# 5.19: qué avisos existen y cuáles van al teléfono.
+/packages/contracts/src/avisosPropios.ts @carlosleonidas04-code

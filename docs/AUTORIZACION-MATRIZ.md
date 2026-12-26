@@ -48,7 +48,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (58 archivos de ruta)
+## Matriz (61 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -60,6 +60,7 @@
 | `asistente.ts` | 4 | `requireJwt` | — |
 | `atlas.ts` | 1 | público | — |
 | `auth.ts` | 6 | `requireJwt` | — |
+| `avisosPropios.ts` | 6 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 12 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
@@ -67,6 +68,7 @@
 | `conexiones.ts` | 4 | `requireJwt` | — |
 | `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
 | `corredores.ts` | 2 | público | — |
+| `cuentaCobro.ts` | 4 | `requireJwt` | — |
 | `cuidados.ts` | 13 | `requireJwt` | — |
 | `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `destrezas.ts` | 4 | `requireJwt` | — |
@@ -76,6 +78,7 @@
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestion.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
+| `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |

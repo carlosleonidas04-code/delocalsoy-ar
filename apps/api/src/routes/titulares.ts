@@ -2,11 +2,13 @@ import { Router, type Request, type Response } from 'express';
 import { prisma } from '@delocalsoy/db';
 import { CorreccionReclamoSchema, DatosLegalesSchema, ReclamoTitularSchema } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
+import { VIVAS } from '../lib/cuentaCobro.js';
 import { pasoElLimite, pasoElLimitePorIp } from '../lib/rate-limit.js';
 import {
   ABIERTOS,
   aLaVista,
   cerrarReclamo,
+  cuentaVisible,
   datosCompletos,
   faltaParaPublicar,
   huellaDeExpediente,
@@ -243,6 +245,13 @@ router.patch('/:id/datos-legales', requireJwt, async (req: Request, res: Respons
             correccion_pedida: fila.correccion_pedida && !porRevisar,
           },
         });
+        // La cuenta se comprobó contra el nombre y el CUIT de antes. Las 24 horas no se reinician.
+        if (despues.nombre_legal !== fila.nombre_legal || despues.cuit !== fila.cuit) {
+          await tx.comercio_cuentas_cobro.updateMany({
+            where: { titular_id: fila.id, estado: { in: VIVAS } },
+            data: { estado: 'por_comprobar' },
+          });
+        }
         return fila;
       },
       sello: (fila) => ({
@@ -293,6 +302,8 @@ router.get('/:id/quien-vende', async (req: Request, res: Response) => {
         data_fiscal_url,
         comprobado: ['cuit', 'comercio', 'persona'],
         comprobado_en,
+        // Si se le puede pagar por acá. La cuenta la ve quien compra, con el pedido aceptado.
+        cobra_por_aca: (await cuentaVisible(id)) !== null,
       },
     });
   } catch (err) {
