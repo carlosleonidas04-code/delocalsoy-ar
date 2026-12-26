@@ -54,6 +54,8 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
   beforeAll(async () => {
     server = createApp().listen(0);
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    // Quién decidió queda guardado: tiene que ser una cuenta de verdad.
+    await prisma.usuarios.create({ data: { id: MOD, email: `${MOD}@example.test`, password_hash: 'x', rol: 'moderador' } });
     const nodo = await prisma.nodos.upsert({
       where: { key: 'capital' },
       update: {},
@@ -86,6 +88,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     await prisma.oportunidades.deleteMany({ where: { hash: marca } });
     await prisma.fichas_valoracion.deleteMany({ where: { hash: marca } });
     await prisma.activos.deleteMany({ where: { id: { in: activos } } });
+    await prisma.usuarios.deleteMany({ where: { id: MOD } });
     await new Promise((listo) => server.close(listo));
   });
 
