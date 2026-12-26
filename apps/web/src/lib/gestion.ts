@@ -126,11 +126,14 @@ export interface Opcion {
   queda: string;
   /** Dónde se va a poder leer el motivo. */
   seLee: string;
+  /** No va al registro: lo lee solo el comercio. */
+  soloDelComercio?: boolean;
   pedido: (id: string, motivo: string) => { metodo: 'PATCH'; camino: string; cuerpo: Record<string, string> };
 }
 
 const EN_EL_HISTORIAL = 'El motivo ya se puede leer en el historial.';
 const EN_EL_REGISTRO = 'El motivo queda en el registro público de la plataforma.';
+const EN_SUS_OFERTAS = 'El motivo lo lee solo el comercio.';
 const EN_SUS_REPORTES = 'El motivo lo lee quien hizo el reporte, en «Tus reportes».';
 
 function opcion(
@@ -192,8 +195,10 @@ export function opcionesDe(p: Pendiente): Opcion[] {
     case 'oferta':
       return [
         opcion('productos', 'motivo', 'aprobado', 'Publicar', 'Publicada'),
-        opcion('productos', 'motivo', 'rechazado', 'No publicar', 'No publicada'),
-        opcion('productos', 'motivo', 'archivado', 'Retirar de la vista pública', 'Retirada de la vista pública'),
+        ...[
+          opcion('productos', 'motivo', 'rechazado', 'No publicar', 'No publicada', EN_SUS_OFERTAS),
+          opcion('productos', 'motivo', 'archivado', 'Retirar de la vista pública', 'Retirada de la vista pública', EN_SUS_OFERTAS),
+        ].map((o) => (p.comercio === null ? { ...o, seLee: EN_EL_REGISTRO } : { ...o, soloDelComercio: true })),
       ];
     case 'comercio':
       return p.estado === 'aprobado'
@@ -275,11 +280,13 @@ export async function guardarDecision(
       if (error.includes('datos personales')) {
         return no('motivo', 'El motivo parece incluir datos personales. Sacalos y probá de nuevo.');
       }
+      if (error.includes('el motivo tiene')) return no('motivo', 'El motivo tiene un enlace o una cuenta. Sacalo y probá de nuevo.');
       if (error.includes('transición')) return no('cambio', 'Desde el estado en que está ahora no puede pasar a ese.');
       return no('motivo', 'No pudimos guardar con ese motivo. Escribilo de otra forma y probá de nuevo.');
     case 401:
       return no('sesion', 'Tu sesión se venció y no se guardó nada. Ingresá de nuevo: lo que escribiste sigue acá.');
     case 403:
+      if (error.includes('tu comercio')) return no('otra', 'Es de tu comercio: la tiene que mirar otra persona del equipo.');
       return no('otra', 'Tu cuenta no tiene permiso para decidir sobre esto.');
     case 404:
       return no('otra', 'No lo encontramos. Puede que ya no exista o que el código esté incompleto.');

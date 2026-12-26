@@ -487,7 +487,10 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     // altaComercio ya consumió el body con .json() — no se re-lee (fix
     // TypeError: Body is unusable, traza del CI 2026-11-01)
 
-    const completa = await altaComercio(token, 'Comercio test MK-1 H2 ' + ts, {
+    // 5.13: comprobada la carga solo la moderación.
+    await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
+    const deModeracion = await registrarYLoguear(email);
+    const completa = await altaComercio(deModeracion, 'Comercio test MK-1 H2 ' + ts, {
       habilitacion: {
         estado: 'verificada',
         tipo: 'municipal',

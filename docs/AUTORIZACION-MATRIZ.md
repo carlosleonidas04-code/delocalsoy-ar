@@ -79,6 +79,7 @@
 | `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
 | `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `gestionOfertas.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |

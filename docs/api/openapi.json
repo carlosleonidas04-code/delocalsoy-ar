@@ -158,7 +158,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data, count}"
+            "description": "OK — envelope {success, data, count}. En un comercio, solo las aprobadas (5.13)"
           },
           "404": {
             "description": "Activo no encontrado o restricted — 404 sin eco (honesto, ADR-036/R15)"
@@ -182,10 +182,10 @@
         ],
         "responses": {
           "201": {
-            "description": "Producto creado (estado: propuesto) + sello en events_raw"
+            "description": "Producto creado (estado: propuesto) + sello en events_raw. En un comercio, freno dice por qué la tiene que mirar una persona (5.13)"
           },
           "400": {
-            "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor"
+            "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor. También un enlace o una cuenta para cobrar, si es de un comercio (codigo: texto)"
           },
           "401": {
             "description": "Bearer token ausente o inválido"
@@ -1455,7 +1455,7 @@
             "description": "Bearer token ausente o inválido"
           },
           "403": {
-            "description": "Rol insuficiente o no titular verificado (sin eco del motivo, Ley 25.326)"
+            "description": "Rol insuficiente o no titular verificado (sin eco del motivo, Ley 25.326). Verificada y silencio_positivo los pone solo la moderación (codigo: la_comprueba_moderacion)"
           },
           "404": {
             "description": "Comercio no encontrado (honesto, R15)"
@@ -1519,7 +1519,7 @@
             "description": "Relay aceptado — envelope {success, data: {relay_id, estado: aceptado}} + sello comercio.relay_recibido en events_raw"
           },
           "400": {
-            "description": "Datos inválidos (RelayMensajeSchema: mensaje trim 10-500, strict) o PII detectada (sin eco del valor, ADR-020 cond. 1)"
+            "description": "Datos inválidos (RelayMensajeSchema: mensaje trim 10-500, strict) o PII detectada (sin eco del valor, ADR-020 cond. 1). También un enlace o una cuenta para cobrar (codigo: texto)"
           },
           "401": {
             "description": "Bearer token ausente o inválido"
@@ -5091,6 +5091,112 @@
         }
       }
     },
+    "/api/gestion/ofertas-frenadas": {
+      "get": {
+        "summary": "5.13: ofertas de comercios que frenó el control, de la más vieja a la más nueva, o las publicadas y en pausa — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "ver",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "frenadas",
+                "publicadas"
+              ],
+              "default": "frenadas"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Parte del nombre, desde 2 letras.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página, con el total. freno: causa (no_se_vende | sin_comprobar | otra_persona), palabra y el cambio que espera. visto se manda al decidir"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/ofertas/{id}/decision": {
+      "post": {
+        "summary": "5.13: publicar, pedir un cambio, no publicar, pausar, sacar o volver a mostrar una oferta — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DecisionDeOfertaSchema: accion, visto, sin_relacion y motivo (10 letras, salvo publicar y volver_a_mostrar)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decidido"
+          },
+          "400": {
+            "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente, o quien decide es titular de ese comercio"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "404": {
+            "description": "Oferta no encontrada"
+          },
+          "409": {
+            "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente)"
+          }
+        }
+      }
+    },
     "/api/gestion/cuentas-cobro": {
       "get": {
         "summary": "5.7: cuentas para cobrar por comprobar, de la más vieja a la más nueva y sin datos personales — requireRole moderador|admin",
@@ -7324,7 +7430,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Oferta actualizada + campos_editados + sello en events_raw"
+            "description": "Oferta actualizada + campos_editados + sello en events_raw. Si el control frena el cambio, la oferta sigue como estaba y freno dice por qué (5.13)"
           },
           "400": {
             "description": "Datos inválidos, PATCH vacío, precio float, ventana de vigencia invertida o PII — sin eco del valor"
@@ -7377,7 +7483,7 @@
             "description": "Producto no encontrado (honesto, R15)"
           },
           "409": {
-            "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
+            "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"

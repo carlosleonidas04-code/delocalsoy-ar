@@ -391,6 +391,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/gestion',
   '/api/gestion',
   '/api/gestion',
+  '/api/gestion',
   '/api/me',
   '/api/me',
   '/api/health/detailed',
@@ -504,6 +505,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/fuentes/:clave',
   'GET /api/gestion/cuentas-cobro',
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
+  'GET /api/gestion/ofertas-frenadas',
   'GET /api/gestion/reportes/:id/confirmaciones',
   'GET /api/gestion/titulares',
   'GET /api/gestion/titulares/:reclamoId/datos',
@@ -680,6 +682,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/events',
   'POST /api/fichas-valoracion',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
+  'POST /api/gestion/ofertas/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
   'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
@@ -799,6 +802,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/gestion/comercios',
   'GET /api/gestion/cuentas-cobro',
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
+  'GET /api/gestion/ofertas-frenadas',
   'GET /api/gestion/pendientes',
   'GET /api/gestion/reportes/:id/confirmaciones',
   'GET /api/gestion/titulares',
@@ -985,6 +989,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/events',
   'POST /api/fichas-valoracion',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
+  'POST /api/gestion/ofertas/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
   'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
@@ -1050,8 +1055,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 63 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(63);
+  it('la tabla tiene los 64 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(64);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

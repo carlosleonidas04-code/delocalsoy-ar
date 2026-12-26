@@ -4,14 +4,16 @@ import { prisma } from '@delocalsoy/db';
 import { ProductoAltaSchema, ProductoEdicionSchema, ProductoEstadoCambioSchema, ProductoFiltroSchema, TAXONOMIA_CANONICA_DELOCALSOY, TAXONOMIA_DIRECTORIO_CANONICA } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
+import { loQueNoSeGuarda, loQueNoSeManda, porQueEspera, type Freno } from '../lib/controlOferta.js';
+import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
 // createHash sueltos pasan a nucleo/ (§3 de la especificación).
 // registrar() escribe la fila y el sello en la MISMA transacción: sin
 // sello no hay escritura acreditada y sin escritura no hay sello
 // huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
-import { registrar, seudonimo } from '../nucleo/index.js';
+import { cambioParaGuardar, frenoAbierto, paraEscribir, turnoDeLaOferta, type CambioDeOferta } from '../lib/frenosDeOfertas.js';
+import { Rechazo, registrar, seudonimo } from '../nucleo/index.js';
 import { esTitular } from '../lib/titular.js';
 import { sinAutor } from '../lib/fila-publica.js';
 
@@ -41,10 +43,14 @@ const router: Router = Router();
 
 // GET /api/activos/:id/productos — catálogo del activo (público anónimo).
 // Visible: propuesto|aprobado (la propuesta es registro comunitario);
-// rechazado|archivado nunca se publican.
+// rechazado|archivado nunca se publican. En un comercio, solo lo aprobado: una
+// oferta que espera revisión todavía no se lee (5.13, §2).
 router.get('/activos/:id/productos', async (req: Request, res: Response) => {
   try {
-    const activo = await prisma.activos.findUnique({ where: { id: req.params.id } });
+    const activo = await prisma.activos.findUnique({
+      where: { id: req.params.id },
+      include: { comercio_ficha: { select: { activo_id: true } } },
+    });
     if (activo === null || activo.visibilidad === 'restricted') {
       // ADR-036 sin excepción ratificada: restricted ni siquiera confirma
       // existencia — 404 sin eco.
@@ -52,7 +58,7 @@ router.get('/activos/:id/productos', async (req: Request, res: Response) => {
       return;
     }
     const productos = await prisma.productos.findMany({
-      where: { activo_id: activo.id, estado: { in: ['propuesto', 'aprobado'] } },
+      where: { activo_id: activo.id, estado: { in: activo.comercio_ficha === null ? ['propuesto', 'aprobado'] : ['aprobado'] } },
       orderBy: { created_at: 'desc' },
     });
     res.json({ success: true, data: productos.map(sinAutor), count: productos.length });
@@ -94,10 +100,20 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
   const autor = seudonimo(usuario.id);
 
   try {
-    const activo = await prisma.activos.findUnique({ where: { id: activoId } });
+    const activo = await prisma.activos.findUnique({
+      where: { id: activoId },
+      include: { comercio_ficha: { select: { activo_id: true } } },
+    });
     if (activo === null || activo.visibilidad === 'restricted') {
       res.status(404).json({ success: false, error: 'activo no encontrado' });
       return;
+    }
+    // 5.13: lo que no se guarda, y por qué tiene que mirarla una persona.
+    const esComercio = activo.comercio_ficha !== null;
+    let freno: Freno | null = null;
+    if (esComercio) {
+      if (noSeGuarda(res, [parsed.nombre, parsed.categoria, parsed.slug.replace(/-/g, ' ')])) return;
+      freno = porQueEspera({ nombre: parsed.nombre, categoria: parsed.categoria ?? null }, !(await esTitular(usuario.id, activo.id)));
     }
 
     // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin
@@ -118,6 +134,7 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
             estado: 'propuesto',
             procedencia: parsed.procedencia ?? undefined, // ADR-035: opcional para el ciudadano
             created_by_hash: autor,
+            ...(freno === null ? {} : { frenos: { create: freno } }),
           },
         });
         return fila;
@@ -127,7 +144,8 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
         payload: {
           producto_id: fila.id,
           activo_id: activo.id,
-          slug: fila.slug,
+          // El de un comercio dice el nombre, y el libro es público: espera a que se vea.
+          slug: esComercio ? null : fila.slug,
           nodo_key: activo.nodo_key,
           subnodo_key: activo.subnodo_key ?? null,
           estado: fila.estado,
@@ -144,7 +162,7 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
     }
     const producto = r.fila;
 
-    res.status(201).json({ success: true, data: producto });
+    res.status(201).json({ success: true, data: producto, ...(freno === null ? {} : { freno }) });
   } catch (err) {
     console.error('[productos] crear:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al crear el producto' });
@@ -188,7 +206,10 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
     // H8 (MARKET-CAP MK-3a #426): el activo declara el territorio del sello —
     // sin nodo_key el consumer vig003-kpi descarta la entrada y la aprobación
     // de un producto no dispara el recompute del nodo.
-    const activoDelProducto = await prisma.activos.findUnique({ where: { id: producto.activo_id } });
+    const activoDelProducto = await prisma.activos.findUnique({
+      where: { id: producto.activo_id },
+      include: { comercio_ficha: { select: { activo_id: true } } },
+    });
     if (activoDelProducto === null) {
       res.status(404).json({ success: false, error: 'producto no encontrado' });
       return;
@@ -199,8 +220,29 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
     }
 
     if (yaCambio(res, parsed.desde, producto.estado)) return;
+    // En un comercio, acá se decide solo la que espera y el control no frenó. Lo demás
+    // guarda qué decidió la moderación, y va por «Ofertas frenadas» (5.13).
+    const esComercio = activoDelProducto.comercio_ficha !== null;
+    if (esComercio && (producto.estado !== 'propuesto' || (await frenoAbierto(prisma, productoId)) !== null)) {
+      res.status(409).json({ success: false, codigo: 'ofertas_frenadas', error: 'esta oferta se decide en «Ofertas frenadas»' });
+      return;
+    }
 
-    const moderadorHash = seudonimo((res.locals.usuario as { id: string }).id);
+    const quien = (res.locals.usuario as { id: string }).id;
+    if (esComercio && (await esTitular(quien, producto.activo_id))) {
+      res.status(403).json({ success: false, error: 'es de tu comercio: la tiene que mirar otra persona' });
+      return;
+    }
+    const motivo = parsed.motivo ?? null;
+    const que = esComercio && motivo !== null ? loQueNoSeManda(motivo) : null;
+    if (que !== null) {
+      res.status(400).json({ success: false, codigo: 'texto', error: 'el motivo tiene ' + que + ': escribilo sin eso' });
+      return;
+    }
+    // Nunca se vio: por qué no sale lo lee solo el comercio, y no va al libro.
+    const soloDelComercio = esComercio && parsed.estado !== 'aprobado';
+
+    const moderadorHash = seudonimo(quien);
     // WP-1.3: transición y sello 'producto.estado_cambiado' en la misma
     // transacción (nucleo.registrar): sin sello no hay transición
     // acreditada y sin transición no hay sello huérfano (R4/R15) — el
@@ -208,10 +250,17 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
     // payload es NO-PII por construcción.
     const r = await registrar({
       escribir: async (tx) => {
+        await turnoDeLaOferta(tx, productoId);
+        if (esComercio && (await frenoAbierto(tx, productoId)) !== null) throw new Rechazo(409, 'la oferta cambió mientras se decidía');
         const actualizado = await tx.productos.update({
           where: { id: productoId, estado: producto.estado },
           data: { estado: parsed.estado },
         });
+        if (soloDelComercio) {
+          await tx.oferta_frenos.create({
+            data: { producto_id: productoId, causa: 'moderacion', estado: 'no_se_publica', motivo, decidido_por: quien, decidido_en: new Date() },
+          });
+        }
         return actualizado;
       },
       sello: () => ({
@@ -219,13 +268,13 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
         payload: {
           producto_id: productoId,
           activo_id: producto.activo_id,
-          slug: producto.slug,
+          slug: esComercio ? null : producto.slug,
           // H8 (MK-3a #426): corrección aditiva del disparo — el sello declara
           // el territorio (mismo patrón que producto.propuesto).
           nodo_key: activoDelProducto.nodo_key,
           subnodo_key: activoDelProducto.subnodo_key ?? null,
           estado: parsed.estado,
-          motivo: parsed.motivo ?? null,
+          motivo: soloDelComercio ? null : motivo,
           moderador_hash: moderadorHash,
         },
       }),
@@ -242,6 +291,10 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
 
     res.json({ success: true, data: actualizado });
   } catch (err) {
+    if (err instanceof Rechazo) {
+      responderQueCambio(res);
+      return;
+    }
     if (perdioLaCarrera(res, err)) return;
     console.error('[productos] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
@@ -254,6 +307,14 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
 // dentro de MK-3b mismo PR; faceta subnodo junto a las existentes; q = LIKE
 // simple por nombre. PATCH de oferta: titular verificado del comercio padre
 // o moderador|admin (patrón PATCH habilitación MK-2 #254).
+
+/** 400 si el texto trae un dato, un enlace o una cuenta. Dice qué es, sin repetirlo. */
+function noSeGuarda(res: Response, textos: Array<string | null | undefined>): boolean {
+  const que = loQueNoSeGuarda(textos);
+  if (que === null) return false;
+  res.status(400).json({ success: false, codigo: 'texto', error: 'no se guardó: el texto tiene ' + que + '. Sacalo y probá de nuevo' });
+  return true;
+}
 
 // Resolución de rubro por CÓDIGO (verbatim comercios.ts #248): canon de 11
 // ratificado primero, legados cat-* después; código desconocido => label null
@@ -393,6 +454,8 @@ router.get('/productos', async (req: Request, res: Response) => {
   }
 });
 
+const CAMPOS_DE_OFERTA = ['nombre', 'categoria', 'temporada_meses', 'precio_centavos', 'vigencia_desde', 'vigencia_hasta'] as const;
+
 // GET /api/productos/:productoId — ficha pública de la oferta (MK-3b): el
 // «producto específico buscado». 404 honesto y SIN eco (R15/ADR-036):
 // inexistente, propuesto, archivado, commerce padre no aprobado/púbico o
@@ -474,46 +537,73 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
 
     // Edición PARCIAL: solo los campos presentes viajan; null limpia el campo
     // declarado (sin precio / sin ventana de vigencia — R15).
-    const campos: string[] = [];
-    const data: Record<string, unknown> = {};
-    if (parsed.nombre !== undefined) { data.nombre = parsed.nombre; campos.push('nombre'); }
-    if (parsed.categoria !== undefined) { data.categoria = parsed.categoria; campos.push('categoria'); }
-    if (parsed.temporada_meses !== undefined) { data.temporada_meses = parsed.temporada_meses; campos.push('temporada_meses'); }
-    if (parsed.precio_centavos !== undefined) { data.precio_centavos = parsed.precio_centavos; campos.push('precio_centavos'); }
-    if (parsed.vigencia_desde !== undefined) {
-      data.vigencia_desde = parsed.vigencia_desde === null ? null : new Date(parsed.vigencia_desde + 'T00:00:00.000Z');
-      campos.push('vigencia_desde');
-    }
-    if (parsed.vigencia_hasta !== undefined) {
-      data.vigencia_hasta = parsed.vigencia_hasta === null ? null : new Date(parsed.vigencia_hasta + 'T00:00:00.000Z');
-      campos.push('vigencia_hasta');
-    }
+    const { justificacion, ...pedido } = parsed;
+    const cambio: CambioDeOferta = Object.fromEntries(Object.entries(pedido).filter(([, v]) => v !== undefined));
+    const campos = CAMPOS_DE_OFERTA.filter((c) => cambio[c] !== undefined);
+    const esComercio = activo.comercio_ficha !== null;
+    if (esComercio && noSeGuarda(res, [parsed.nombre, parsed.categoria, parsed.justificacion])) return;
+    const deTitular = esComercio && (await esTitular(usuario.id, producto.activo_id));
+    // Qué encontró el control, y si la versión de antes sigue a la vista.
+    const control: { freno: Freno | null; espera: boolean } = { freno: null, espera: false };
 
-    // WP-1.3: edición y sello 'producto.atributos_editados' en la misma
-    // transacción (nucleo.registrar): sin sello no hay edición acreditada
-    // y sin edición no hay sello huérfano (R4/R15) — el revert manual y
-    // la re-lectura se retiran (update devuelve la fila actualizada). El
-    // payload es NO-PII por construcción.
+    // WP-1.3: edición y sello en la misma transacción (nucleo.registrar): sin
+    // sello no hay edición acreditada (R4/R15). El payload es NO-PII por
+    // construcción.
     const r = await registrar({
       escribir: async (tx) => {
-        const actualizado = await tx.productos.update({ where: { id: productoId }, data: data as never });
-        return actualizado;
+        await turnoDeLaOferta(tx, productoId);
+        const antes = await tx.productos.findUniqueOrThrow({ where: { id: productoId } });
+        const escribir = (c: CambioDeOferta) => tx.productos.update({ where: { id: productoId }, data: paraEscribir(c) });
+        // Lo que ya no se ve ni espera vuelve a pasar por el control al publicarse otra vez (5.8).
+        if (!esComercio || !['aprobado', 'propuesto'].includes(antes.estado)) return escribir(cambio);
+
+        const abierto = await frenoAbierto(tx, productoId);
+        const seVe = antes.estado === 'aprobado';
+        const pendiente = seVe ? (abierto?.cambio ?? {}) : {};
+        if (seVe && cambio.nombre === undefined && cambio.categoria === undefined) {
+          // El texto no cambia: no hay nada que mirar. Si otro cambio espera, estos campos ya no van con él.
+          if (abierto !== null) {
+            const queda = Object.fromEntries(Object.entries(pendiente).filter(([c]) => cambio[c as keyof CambioDeOferta] === undefined));
+            await tx.oferta_frenos.update({ where: { id: abierto.id }, data: { cambio: cambioParaGuardar(queda) } });
+          }
+          return escribir(cambio);
+        }
+
+        const junto = { ...pendiente, ...cambio };
+        const texto = { nombre: junto.nombre ?? antes.nombre, categoria: junto.categoria ?? antes.categoria };
+        const elMismo = seVe && texto.nombre === antes.nombre && texto.categoria === antes.categoria;
+        // Que la cargó otra persona se resuelve cuando la edita el titular.
+        const freno = elMismo ? null : porQueEspera(texto, abierto?.causa === 'otra_persona' && !deTitular);
+        if (freno === null) {
+          if (abierto !== null) await tx.oferta_frenos.update({ where: { id: abierto.id }, data: { estado: 'corregida', decidido_en: new Date() } });
+          return escribir(junto);
+        }
+        control.freno = freno;
+        control.espera = seVe;
+        const fila = { ...freno, cambio: cambioParaGuardar(seVe ? junto : null), estado: 'espera', motivo: null, decidido_por: null, decidido_en: null };
+        if (abierto === null) await tx.oferta_frenos.create({ data: { ...fila, producto_id: productoId } });
+        else await tx.oferta_frenos.update({ where: { id: abierto.id }, data: fila });
+        // Si ya se ve, sigue como estaba: el cambio se aplica al aprobarse.
+        return seVe ? antes : escribir(cambio);
       },
-      sello: () => ({
-        tipo: 'producto.atributos_editados',
-        payload: {
-          producto_id: productoId,
-          activo_id: producto.activo_id,
-          slug: producto.slug,
-          // H8 (MK-3a #426): el sello declara el territorio — mismo patrón que
-          // producto.estado_cambiado / producto.propuesto.
-          nodo_key: activo.nodo_key,
-          subnodo_key: activo.subnodo_key ?? null,
-          campos_editados: campos,
-          justificacion: parsed.justificacion,
-          actualizado_por_hash: seudonimo(usuario.id),
-        },
-      }),
+      sello: () =>
+        control.espera
+          ? { tipo: 'producto.frenado', payload: { producto_id: productoId, activo_id: producto.activo_id, causa: control.freno?.causa, accion: 'espera' } }
+          : {
+              tipo: 'producto.atributos_editados',
+              payload: {
+                producto_id: productoId,
+                activo_id: producto.activo_id,
+                slug: esComercio ? null : producto.slug,
+                // H8 (MK-3a #426): el sello declara el territorio — mismo patrón que
+                // producto.estado_cambiado / producto.propuesto.
+                nodo_key: activo.nodo_key,
+                subnodo_key: activo.subnodo_key ?? null,
+                campos_editados: campos,
+                justificacion,
+                actualizado_por_hash: seudonimo(usuario.id),
+              },
+            },
     });
     if (r.estado === 'duplicado') {
       // La edición no declara hash propio: un P2002 acá es un error de
@@ -524,7 +614,7 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
       return;
     }
     const actualizado = r.fila;
-    res.json({ success: true, data: actualizado, campos_editados: campos });
+    res.json({ success: true, data: actualizado, campos_editados: control.espera ? [] : campos, ...(control.freno === null ? {} : { freno: control.freno }) });
   } catch (err) {
     console.error('[productos] editar oferta:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al editar la oferta' });

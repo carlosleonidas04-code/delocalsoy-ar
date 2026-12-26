@@ -49,6 +49,7 @@ import fuentesRouter from './routes/fuentes.js';
 import gestionRouter from './routes/gestion.js';
 import gestionCuentasCobroRouter from './routes/gestionCuentasCobro.js';
 import gestionTitularesRouter from './routes/gestionTitulares.js';
+import gestionOfertasRouter from './routes/gestionOfertas.js';
 import healthDetailedRouter from './routes/healthDetailed.js';
 import healthRouter from './routes/health.js';
 import hogaresRouter from './routes/hogares.js';
@@ -138,6 +139,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion-titulares',
     nota: '5.7, parte A (ADR-095): comprobar quién es titular de un comercio. Abrir los datos queda anotado en accesos_a_datos; sin las tres comprobaciones y el segundo paso no se confirma.',
+  },
+  {
+    prefijo: '/api/gestion',
+    router: gestionOfertasRouter,
+    plano: 'decision',
+    modulo: 'gestion-ofertas',
+    nota: '5.13, parte A (ADR-095, D-MA-31): las ofertas que frenó el control y las publicadas que se pueden pausar o sacar. Quien es titular del comercio no decide sobre él.',
   },
   {
     prefijo: '/api/gestion',

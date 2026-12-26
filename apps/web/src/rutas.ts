@@ -44,6 +44,7 @@ export type RutaId =
   | 'gestion'
   | 'cargas'
   | 'titulares'
+  | 'ofertas'
   | 'cuenta'
   | 'comoSeVe'
   | 'ayuda'
@@ -106,6 +107,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
   { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
   { id: 'titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
+  { id: 'ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
   { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|segundo-paso)$/, destino: 'cuenta', parametros: ['bloque'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.

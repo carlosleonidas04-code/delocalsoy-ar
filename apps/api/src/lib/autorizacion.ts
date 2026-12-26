@@ -61,6 +61,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'fichasValoracion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] },
   { archivo: 'fuentes.ts', rutas: 6, jwtRefs: 3, roles: ['admin'] },
   { archivo: 'gestion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
+  { archivo: 'gestionOfertas.ts', rutas: 2, jwtRefs: 3, roles: ['admin', 'moderador'] }, // 5.13: decidir ofertas frenadas; 403 a quien es titular del comercio
   { archivo: 'gestionTitulares.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.7: comprobar titulares; ver los datos queda anotado en accesos_a_datos
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },

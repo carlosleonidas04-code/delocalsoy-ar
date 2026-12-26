@@ -58,7 +58,7 @@ async function comercio(extra: object = {}): Promise<string> {
   const fila = await prisma.activos.create({
     data: {
       tipo: 'local', titulo: `${marca} panadería`, nodo_key: 'jachal', estado: 'aprobado', created_by_hash: 'x', ...extra,
-      comercio_ficha: { create: { rubro_id: 'food_drink', atributos: {}, habilitacion: {}, titularidad: { estado: 'sin_reclamo' } } },
+      comercio_ficha: { create: { rubro_id: 'food_drink', atributos: {}, habilitacion: { estado: 'verificada' }, titularidad: { estado: 'sin_reclamo' } } },
     },
   });
   comercios.push(fila.id);

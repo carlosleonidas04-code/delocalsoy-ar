@@ -49,7 +49,7 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
     expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0 });
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0 });
   });
 
   it('la cuenta para cobrar de antes se borra recién cuando la nueva ya se ve, y los avisos a los 90 días', async () => {

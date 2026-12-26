@@ -4,7 +4,7 @@ import { LETRAS_DEL_PASE, type FaltaParaPublicar, type FaltaParaRecibirPedidos }
 import { Rechazo, seudonimo, turno, type Tx } from '../nucleo/index.js';
 import { avisar } from './avisar.js';
 import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
-import { lugarAbierto, rubroHabilitado } from './mercadoApertura.js';
+import { habilitado, lugarAbierto, rubroHabilitado, vendeComida } from './mercadoApertura.js';
 
 /**
  * Quién es titular de un comercio, y si ese comercio puede vender (5.7, §5).
@@ -103,7 +103,7 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
       estado: true,
       visibilidad: true,
       nodo_key: true,
-      comercio_ficha: { select: { rubro_id: true } },
+      comercio_ficha: { select: { rubro_id: true, habilitacion: true } },
       titulares: { where: { OR: [{ estado: 'comprobado' }, { estado: { in: ABIERTOS }, con_codigo: true }] } },
     },
   });
@@ -119,6 +119,7 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
   }
   if (activo?.estado !== 'aprobado' || activo.visibilidad !== 'public') falta.push('comercio_no_visible');
   if (!rubroHabilitado(activo?.comercio_ficha?.rubro_id ?? '')) falta.push('rubro_en_espera');
+  else if (vendeComida(activo?.comercio_ficha?.rubro_id ?? '') && !habilitado(activo?.comercio_ficha?.habilitacion)) falta.push('habilitacion');
   return { falta, nodo: activo?.nodo_key ?? null };
 }
 
