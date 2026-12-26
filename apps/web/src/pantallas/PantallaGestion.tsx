@@ -164,7 +164,7 @@ function ComercioPorCodigo({ alGuardar }: { alGuardar: () => void }) {
         }
         faltaAntes={() => (codigo.trim() === '' ? 'Escribí el código del comercio.' : null)}
         guardar={async (elegida, motivo) => {
-          const r = await guardarDecision(elegida, codigo.trim(), motivo, { estado: 'propuesto', entro: '' });
+          const r = await guardarDecision(elegida, codigo.trim(), motivo, { estado: 'propuesto' });
           return !r.ok && r.texto === YA_SE_DECIDIO ? { ...r, que: 'otra', texto: YA_NO_ESTA_PENDIENTE } : r;
         }}
         alGuardar={alGuardar}
@@ -253,6 +253,11 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
       <p>
         <a className="datos-enlace" href="#/gestion/fuentes">
           Cargas de datos
+        </a>
+      </p>
+      <p>
+        <a className="datos-enlace" href="#/gestion/titulares">
+          Comprobar titulares
         </a>
       </p>
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">

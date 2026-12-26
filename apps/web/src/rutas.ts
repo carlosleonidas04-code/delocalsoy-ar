@@ -27,6 +27,9 @@ export type RutaId =
   | 'comparar'
   | 'subnodo'
   | 'comercio'
+  | 'esMio'
+  | 'quienVende'
+  | 'misDatos'
   | 'lugar'
   | 'datos'
   | 'sellos'
@@ -34,6 +37,7 @@ export type RutaId =
   | 'comprobarCodigo'
   | 'gestion'
   | 'cargas'
+  | 'titulares'
   | 'cuenta'
   | 'comoSeVe'
   | 'ayuda'
@@ -75,6 +79,10 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'nodo', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
   { id: 'subnodo', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
   { id: 'comercio', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
+  // De quién es un comercio (5.7, parte C).
+  { id: 'esMio', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/es-mio$/, destino: 'esMio', parametros: ['id'] },
+  { id: 'quienVende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
+  { id: 'misDatos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
@@ -83,13 +91,14 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'comprobarCodigo', patron: /^#\/comprobar\/codigo\/([A-Za-z0-9_-]{1,64})$/, destino: 'comprobar', parametros: ['codigo'] },
   { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
   { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
+  { id: 'titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
   { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes)$/, destino: 'cuenta', parametros: ['bloque'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.
   { id: 'comoSeVe', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
   { id: 'ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },
   { id: 'bienvenida', patron: /^#\/bienvenida$/, destino: 'bienvenida' },
-  { id: 'seccionMas', patron: /^#(mercado-proximidad|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
+  { id: 'seccionMas', patron: /^#(mercado-proximidad|mi-comercio|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
   { id: 'lab', patron: /^#lab$/, destino: 'lab' },
   { id: 'demo', patron: /^#demo$/, destino: null },
 ] as const;

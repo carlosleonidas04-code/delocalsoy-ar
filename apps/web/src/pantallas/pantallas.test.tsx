@@ -151,6 +151,10 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['comprobar', 'comprobar-codigo'],
     ['gestion', 'Gestión'],
     ['cargas', 'cargas-publicadas'],
+    ['titulares', 'Comprobar titulares'],
+    ['esMio', 'Es mi comercio'],
+    ['quienVende', 'quien-vende'],
+    ['misDatos', 'Mis datos de quien vende'],
     ['cuenta', '#/como-se-ve'],
     ['comoSeVe', 'como-se-ve-lector'],
     ['ayuda', 'ayuda-emergencia'],
@@ -161,7 +165,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     if (destino === 'mas') {
       vi.stubGlobal('window', { localStorage: { getItem: () => null }, location: { hash: '#mas' } });
     }
-    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, anclaMas: null, bloqueCuenta: null, comprobar: { vista: 'codigo', codigo: null } } as unknown as RutaProducto;
+    const ruta = { destino, rutaNodoKey: null, subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, lugarId: null, titularDe: 'c1', anclaMas: null, bloqueCuenta: null, comprobar: { vista: 'codigo', codigo: null } } as unknown as RutaProducto;
     const html = await render(
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, comoSeVe: { ajustes: COMO_VIENE, cambiar: nada, guardado: true } }),
     );

@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { comprobarDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
 
 // MARKET-CAP MK-3b (#426, sub-épica #152): ofertas del Mercado de Proximidad.
 // Decisiones ratificadas por la DH 2026-11-07: catálogo público de ofertas
@@ -128,17 +129,9 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     expect(aprobar.status, 'aprobar ' + titulo).toBe(200);
 
     // reclamo + verificación de titularidad (identificador SOLO como hash)
-    const reclamo = await fetch(base + '/api/comercios/' + comercioId + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'cuit', identificador: '20-12345678-' + (ts % 100), declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, comercioId, tokenTitular);
     expect(reclamo.status, 'reclamo ' + titulo).toBe(201);
-    const verificar = await fetch(base + '/api/comercios/' + comercioId + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificar = await comprobarDePrueba(base, comercioId, tokenModerador);
     expect(verificar.status, 'verificar ' + titulo).toBe(200);
     return { comercioId, tokenTitular, tokenModerador };
   }

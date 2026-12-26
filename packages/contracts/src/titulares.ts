@@ -110,3 +110,7 @@ export const CompararExpedienteSchema = z.object({ expediente: Expediente }).str
 export const GestionTitularesQuerySchema = z.object({ pagina: z.coerce.number().int().min(1).max(10_000).default(1) });
 
 export type DecisionTitular = z.infer<typeof DecisionTitularSchema>;
+
+/** Qué le falta a un comercio para publicar, y además para recibir pedidos (5.7, §5). */
+export type FaltaParaPublicar = 'titular' | 'datos_legales' | 'segundo_paso' | 'comercio_no_visible' | 'rubro_en_espera';
+export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir';

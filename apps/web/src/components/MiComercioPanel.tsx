@@ -16,6 +16,7 @@ import { Package } from 'lucide-react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { TEXTO_BOTON_INGRESAR } from '../lib/ingresoCuenta';
 import { IngresarCuenta } from './IngresarCuenta';
+import { EstadoDeMisComercios } from './titulares/EstadoDeMisComercios';
 import {
   cargarBandejas,
   ErrorMiComercio,
@@ -26,11 +27,10 @@ import {
   TEXTO_CANAL_UNA_VIA,
   TEXTO_CARGANDO,
   TEXTO_RECORTE,
-  TEXTO_SIN_COMERCIOS,
   TEXTO_SIN_MENSAJES,
   TEXTO_SIN_SESION_BANDEJA,
-  textoEstadoTitularidad,
   textoMensajesEnEspera,
+  TITULO_MENSAJES,
   TITULO_MI_COMERCIO,
   type BandejaComercio,
 } from '../lib/miComercio';
@@ -109,6 +109,10 @@ export function MiComercioPanel() {
           <span>Preparar productos (borrador local)</span>
         </a>
       </div>
+      {estado.tipo !== 'sin_sesion' && (
+        <EstadoDeMisComercios alVencerse={() => setEstado({ tipo: 'sin_sesion' })} alCambiar={() => void cargar()} />
+      )}
+      <h4 id="mi-comercio-mensajes">{TITULO_MENSAJES}</h4>
       <p className="vitrina-comercios__nota">{INTRO_MI_COMERCIO}</p>
       <p className="vitrina-comercios__nota">{TEXTO_CANAL_UNA_VIA}</p>
       {estado.tipo === 'sin_sesion' && !ingresando && (
@@ -151,20 +155,14 @@ export function MiComercioPanel() {
           </button>
         </p>
       )}
-      {estado.tipo === 'ok' && estado.bandejas.length === 0 && (
-        <p className="vitrina-comercios__nota">{TEXTO_SIN_COMERCIOS}</p>
-      )}
       {estado.tipo === 'ok' &&
-        estado.bandejas.map((b) => (
+        estado.bandejas.filter((b) => b.titularidadEstado !== 'rechazada' || b.mensajes.length > 0).map((b) => (
           <article key={b.comercioId} aria-labelledby={'mi-comercio-' + b.comercioId}>
-            <h4 id={'mi-comercio-' + b.comercioId}>{b.titulo}</h4>
-            <p className="vitrina-comercios__nota">{textoEstadoTitularidad(b.titularidadEstado)}</p>
+            <h5 id={'mi-comercio-' + b.comercioId}>{b.titulo}</h5>
             {b.mensajes.length === 0 ? (
-              b.titularidadEstado !== 'rechazada' && (
-                <p className="vitrina-comercios__nota">
-                  {b.enEspera > 0 ? textoMensajesEnEspera(b.enEspera) : TEXTO_SIN_MENSAJES}
-                </p>
-              )
+              <p className="vitrina-comercios__nota">
+                {b.enEspera > 0 ? textoMensajesEnEspera(b.enEspera) : TEXTO_SIN_MENSAJES}
+              </p>
             ) : (
               <ul>
                 {b.mensajes.map((m) => (

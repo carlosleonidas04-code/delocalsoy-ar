@@ -77,9 +77,9 @@ const sellos = async (id: string): Promise<string[]> =>
   (await prisma.events_raw.findMany({ where: { payload: { path: ['comercio_id'], equals: id } }, orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }] })).map(
     (e: { type: string }) => e.type.replace('comercio.', ''),
   );
-// El límite diario se prueba aparte: acá cada comercio lo reclama una cuenta con el contador en cero.
+// Los límites se prueban aparte: acá cada comercio lo reclama una cuenta con el contador en cero.
 const { redisCommand } = await import('@delocalsoy/redis');
-const contadorEnCero = () => Promise.all(['ana', 'beto', 'mod'].map((n) => redisCommand(['DEL', 'rl:auth:reclamos:' + cuenta(n)]).catch(() => null)));
+const contadorEnCero = () => Promise.all(['ana', 'beto', 'mod'].map((n) => redisCommand(['DEL', 'rl:auth:reclamos:' + cuenta(n), 'rl:auth:escrituras:' + cuenta(n)]).catch(() => null)));
 
 describe('el CUIT', () => {
   it('se controla con su dígito verificador', () => {
@@ -188,8 +188,6 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     expect(nada.status).toBe(409);
     expect(nada.body.falta).toEqual(['ok_cuit', 'ok_comercio', 'ok_persona', 'persona_como', 'segundo_paso']);
     expect((await decidir(id, 'sinpaso', { accion: 'comprobar', ...VISTO, ok_persona: false })).body.falta).toEqual(['ok_persona', 'segundo_paso']);
-    // Con la ruta de antes tampoco se saltea la lista.
-    expect((await pedir('POST', `/api/comercios/${id}/titular`, MOD, {})).status).toBe(409);
     expect((await fila(id, 'sinpaso')).estado).toBe('reclamado');
     expect(await sellos(id)).toEqual(['titularidad_reclamada']);
   });
@@ -218,6 +216,18 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
       expect(r.map((x) => x.status).sort()).toEqual([200, 409]);
       expect(await prisma.comercio_titulares.count({ where: { activo_id: id, estado: 'comprobado' } })).toBe(1);
       expect((await sellos(id)).filter((s) => s !== 'titularidad_reclamada')).toEqual(['titularidad_verificada']);
+    }
+  });
+
+  it('confirmar y rechazar a la vez el mismo reclamo: vale una sola', async () => {
+    for (let n = 0; n < 4; n += 1) {
+      await contadorEnCero();
+      const id = await comercio();
+      await reclamar(id, ANA);
+      const r = await Promise.all([comprobar(id, 'ana'), decidir(id, 'ana', { accion: 'no_comprobar', motivo: MOTIVO })]);
+      expect(r.map((x) => x.status).sort()).toEqual([200, 409]);
+      expect(await sellos(id)).toEqual(['titularidad_reclamada', 'titularidad_' + (await estadoPublico(id))]);
+      expect((await fila(id, 'ana')).estado).toBe(r[0].status === 200 ? 'comprobado' : 'no_comprobado');
     }
   });
 
@@ -263,6 +273,38 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     // Quien miraba el de antes no decide sobre el corregido.
     expect((await decidir(id, 'ana', { accion: 'comprobar', ...VISTO, entro: viejo })).status).toBe(409);
     expect((await comprobar(id, 'ana')).status).toBe(200);
+  });
+
+  it('un reclamo de antes, sin los cuatro datos, no vuelve a la lista hasta que se completan', async () => {
+    await contadorEnCero();
+    const id = await comercio();
+    const { id: viejo } = await prisma.comercio_titulares.create({
+      data: { activo_id: id, usuario_id: cuenta('ana'), metodo: 'cuit', estado: 'a_corregir', motivo: MOTIVO },
+    });
+    const corregir = (cuerpo: object) => pedir('PATCH', `/api/comercios/${id}/reclamos/mio`, ANA, cuerpo);
+    const { metodo: _m, declaracion_consentimiento: _d, ...completos } = DATOS;
+    for (const falta of ['nombre_legal', 'cuit', 'domicilio', 'correo_atencion']) {
+      expect((await corregir({ ...completos, [falta]: undefined })).status, falta).toBe(400);
+    }
+    expect(await prisma.comercio_titulares.findUniqueOrThrow({ where: { id: viejo } })).toMatchObject({ estado: 'a_corregir', cuit: null });
+    expect((await corregir(completos)).status).toBe(200);
+    expect((await todaLaLista()).filter((f) => f.comercio_id === id)).toHaveLength(1);
+    expect((await comprobar(id, 'ana')).status).toBe(200);
+  });
+
+  it('desistir y comprobar a la vez: vale una sola, y el sello dice lo mismo que la ficha', async () => {
+    for (let n = 0; n < 6; n += 1) {
+      await contadorEnCero();
+      const id = await comercio();
+      await reclamar(id, ANA);
+      const { id: reclamo, por_revisar_desde } = await fila(id, 'ana');
+      const r = await Promise.all([
+        pedir('DELETE', `/api/comercios/${id}/reclamos/mio`, ANA),
+        pedir('POST', `/api/gestion/titulares/${reclamo}/decision`, MOD, { accion: 'comprobar', ...VISTO, entro: por_revisar_desde!.toISOString(), sin_relacion: true }),
+      ]);
+      expect(r.filter((x) => x.status === 200)).toHaveLength(1);
+      expect(await sellos(id)).toEqual(['titularidad_reclamada', 'titularidad_' + (await estadoPublico(id))]);
+    }
   });
 
   it('desistir libera el comercio, y solo desiste quien reclamó', async () => {
@@ -354,17 +396,6 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     expect((await decidir(id, 'ana', no)).status).toBe(400);
     expect((await decidir(id, 'ana', { ...no, sin_relacion: undefined, propio: true })).status).toBe(200);
     expect(await ultimo(id, 'titularidad_rechazada')).toMatchObject({ propio: true });
-
-    // Por la ruta de antes no se pregunta, pero queda en el sello.
-    const viejo = await comercio();
-    await reclamar(viejo, ANA);
-    await reclamar(viejo, MOD);
-    expect((await pedir('POST', `/api/comercios/${viejo}/titular`, MOD, { accion: 'rechazar', motivo: MOTIVO })).status).toBe(200);
-    expect(await ultimo(viejo, 'titularidad_rechazada')).toMatchObject({ propio: true });
-    const migrado = await comercio();
-    await prisma.comercio_titulares.create({ data: { activo_id: migrado, usuario_id: cuenta('mod'), metodo: 'cuit', por_revisar_desde: new Date() } });
-    expect((await pedir('POST', `/api/comercios/${migrado}/titular`, MOD, {})).status).toBe(200);
-    expect(await ultimo(migrado, 'titularidad_verificada')).toMatchObject({ propio: true });
   });
 
   it('«quién vende» no muestra a nadie si al comercio le falta algo para publicar', async () => {

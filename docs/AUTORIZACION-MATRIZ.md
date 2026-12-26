@@ -62,7 +62,7 @@
 | `auth.ts` | 6 | `requireJwt` | — |
 | `avisosPropios.ts` | 6 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
-| `comercios.ts` | 12 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `conexiones.ts` | 4 | `requireJwt` | — |

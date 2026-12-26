@@ -21,6 +21,9 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'nodo',
       'subnodo',
       'comercio',
+      'esMio',
+      'quienVende',
+      'misDatos',
       'lugar',
       'datos',
       'sellos',
@@ -28,6 +31,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'comprobarCodigo',
       'gestion',
       'cargas',
+      'titulares',
       'cuenta',
       'bloqueCuenta',
       'comoSeVe',
@@ -107,6 +111,21 @@ describe('WP-2.1 — la tabla de rutas', () => {
     for (const h of ['#gestion', '#/gestion/', '#/Gestion']) expect(resolverRuta(h), h).toBeNull();
     expect(destinoEnBarra('gestion')).toBe('mas');
     expect(tituloDeDestino('gestion')).toBe('Gestión');
+  });
+
+  it('5.7, parte C: las cuatro pantallas de titular, dentro de Más y con su comercio', () => {
+    const casos = [
+      ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
+      ['#/comercio/c-1/es-mio', 'esMio', 'Es mi comercio', { id: 'c-1' }],
+      ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/datos', 'misDatos', 'Mis datos de quien vende', { id: 'c-1' }],
+    ] as const;
+    for (const [hash, destino, titulo, parametros] of casos) {
+      expect(resolverRuta(hash), hash).toMatchObject({ ruta: { destino }, parametros });
+      expect(destinoEnBarra(destino)).toBe('mas');
+      expect(tituloDeDestino(destino)).toBe(titulo);
+    }
+    for (const h of ['#/comercio/c-1', '#/comercio//es-mio', '#/comercio/c 1/es-mio', '#/mi/comercio/c-1']) expect(resolverRuta(h), h).toBeNull();
   });
 
   it('WP-2.13: «#/gestion/fuentes» abre Cargas de datos, dentro de Más', () => {

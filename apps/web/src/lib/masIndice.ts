@@ -109,6 +109,7 @@ export function planosVisibles({
 /** Qué fila abre cada dirección que lleva a una sección de Más (rutas.ts, «seccionMas»). */
 const SECCION_POR_DIRECCION: Readonly<Record<string, SeccionMas>> = {
   'mercado-proximidad': 'comercios',
+  'mi-comercio': 'mi-comercio',
   'productos-comercio': 'mi-comercio',
 };
 

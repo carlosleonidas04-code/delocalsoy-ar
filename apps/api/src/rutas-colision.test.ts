@@ -376,7 +376,7 @@ describe('Guardián WP-0.3: colisiones de rutas en createApp()', () => {
 //   (3) la lista completa de pares método+camino, que era la registrada
 //       por los 54 app.use escritos a mano. Derivada por extracción
 //       estática de los 54 routers sobre main @ 7b7b032 y confirmada
-//       contra la openapi 7.104.0 (docs/api/): las 269 operaciones
+//       contra la openapi 7.104.0 (docs/api/): las 268 operaciones
 //       documentadas siguen todas registradas, con un hallazgo de drift
 //       declarado en su PR y corregido (openapi y código declaran
 //       GET /api/fuentes/{clave}). Las 8 registradas que la openapi no
@@ -643,7 +643,6 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/comercios/:id/cuenta-cobro/frenar',
   'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
-  'POST /api/comercios/:id/titular',
   'POST /api/comision/mandatos',
   'POST /api/comision/mandatos/:id/ratificar',
   'POST /api/comision/resoluciones',
@@ -931,7 +930,6 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/comercios/:id/cuenta-cobro/frenar',
   'POST /api/comercios/:id/reclamos',
   'POST /api/comercios/:id/relay',
-  'POST /api/comercios/:id/titular',
   'POST /api/comision/mandatos',
   'POST /api/comision/mandatos/:id/ratificar',
   'POST /api/comision/resoluciones',
@@ -1035,7 +1033,7 @@ describe('WP-1.4: registro de módulos (modulos.ts)', () => {
     }
   });
 
-  it('la superficie pública documentada no cambió: las 269 operaciones de la openapi 7.104.0 siguen registradas', () => {
+  it('la superficie pública documentada no cambió: las 268 operaciones de la openapi 7.104.0 siguen registradas', () => {
     const rutas = rutasDeApp(createApp());
     const claves = new Set(rutas.map((r) => r.metodo.toUpperCase() + ' ' + r.camino));
     const faltantes = OPERACIONES_OPENAPI.filter((op) => !claves.has(op));
