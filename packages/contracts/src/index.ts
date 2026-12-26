@@ -65,6 +65,8 @@ export * from './comercios.js';
 export * from './titulares.js';
 export * from './cuentaCobro.js';
 export * from './avisosPropios.js';
+export * from './noSeVende.js';
+export * from './frenosDeOfertas.js';
 export * from './enlace.js';
 export * from './territorio.js';
 
@@ -1243,7 +1245,8 @@ export const PatrimonioFichaSchema = z.object({
 // por la DH 2026-10-14, traza #174 comment 6160361362). Alta ciudadana
 // autenticada con moderación: nace 'propuesto'; 'archivado' retira del
 // catálogo vivo sin borrar la historia (mismo ciclo honesto que activos).
-export const ProductoEstadoSchema = z.enum(["propuesto", "aprobado", "rechazado", "archivado"]);
+// `pausado`: la moderación la sacó de la vista mientras averigua (5.13).
+export const ProductoEstadoSchema = z.enum(["propuesto", "aprobado", "rechazado", "archivado", "pausado"]);
 
 // Alta de producto (VIG-005): el slug es único por activo; la temporada se
 

@@ -80,6 +80,7 @@ describe('Mensaje al comercio — contrato real del servidor', () => {
     expect(await caso(429, { error: 'too many' })).toBe('demasiados');
     expect(await caso(500, { success: false, error: 'fallo al enviar el relay' })).toBe('servidor');
     expect(await caso(400, { success: false, error: 'datos inválidos', details: [] })).toBe('mensaje_invalido');
+    expect(await caso(400, { success: false, codigo: 'texto', error: 'no se guardó: el mensaje tiene un enlace' })).toBe('enlace_o_cuenta');
     expect(await caso(400, { error: 'payload rechazado: contiene datos personales identificables (email) — ADR-020 cond. 1, Ley 25.326' })).toBe('datos_personales');
   });
 
@@ -133,7 +134,7 @@ describe('Mensaje al comercio — ausencia declarada y validación (R15, R5)', (
 });
 
 describe('Mensaje al comercio — anti-eco y lenguaje de vecino (Ley 25.326, OP-R1)', () => {
-  const CODIGOS: CodigoErrorRelay[] = ['sin_sesion', 'mensaje_invalido', 'datos_personales', 'no_encontrado', 'sin_titular', 'demasiados', 'servidor', 'red'];
+  const CODIGOS: CodigoErrorRelay[] = ['sin_sesion', 'mensaje_invalido', 'datos_personales', 'enlace_o_cuenta', 'no_encontrado', 'sin_titular', 'demasiados', 'servidor', 'red'];
 
   it('el error nunca contiene el texto que devolvió el servidor ni el mensaje enviado', async () => {
     const secreto = 'ADR-020 cond. 1 contacto 2644123456';

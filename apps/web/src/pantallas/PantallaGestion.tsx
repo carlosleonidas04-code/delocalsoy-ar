@@ -268,6 +268,11 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
           Comprobar titulares
         </a>
       </p>
+      <p>
+        <a className="datos-enlace" href="#/gestion/ofertas">
+          Ofertas frenadas
+        </a>
+      </p>
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
         {FILTROS.map((f) => (
           <button

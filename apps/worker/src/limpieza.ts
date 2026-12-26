@@ -4,11 +4,13 @@ import { prisma } from '@delocalsoy/db';
  * Borrado de cada hora (D-MA-23): los datos de quien reclamó o fue titular de un
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
  * registro de quién miró un dato, al año; los
- * códigos vencidos para pasar un comercio; y los avisos propios, a los 90 días.
+ * códigos vencidos para pasar un comercio; los avisos propios, a los 90 días; y
+ * lo que decidió la moderación sobre una oferta, a los 3 años (5.13).
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
 const AVISOS_MS = 90 * 86_400_000;
+const FRENOS_MS = 3 * UN_ANIO_MS;
 
 export interface Limpieza {
   titulares: number;
@@ -16,10 +18,11 @@ export interface Limpieza {
   cuentas: number;
   avisos: number;
   pases: number;
+  frenos: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
-  const [titulares, , accesos, cuentas, avisos, pases] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases, frenos] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -38,6 +41,10 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
                         AND (nueva.creada_en, nueva.id) > (vieja.creada_en, vieja.id))`,
     prisma.avisos_propios.deleteMany({ where: { creado_en: { lt: new Date(ahora.getTime() - AVISOS_MS) } } }),
     prisma.comercio_pases.deleteMany({ where: { vence_en: { lte: ahora } } }),
+    // La que sigue fuera de la vista no se borra: con ella el titular la podría volver a publicar.
+    prisma.oferta_frenos.deleteMany({
+      where: { decidido_en: { lt: new Date(ahora.getTime() - FRENOS_MS) }, estado: { notIn: ['pausada', 'sacada'] } },
+    }),
   ]);
-  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count, pases: pases.count };
+  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count, pases: pases.count, frenos: frenos.count };
 }

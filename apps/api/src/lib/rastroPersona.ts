@@ -139,6 +139,8 @@ export const TIPOS_SOLO_CONTEO = [
   'comercio.cuenta_cobro',
   // Y que lo estén pasando a otra persona.
   'comercio.pase',
+  // Decir que a un comercio le frenaron algo, antes de mirarlo, le hace daño.
+  'producto.frenado',
 ];
 
 /**

@@ -34,11 +34,14 @@ const pendientes = (quienDecide: string) => Prisma.sql`
     LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
    WHERE a.estado = 'propuesto' AND a.visibilidad <> 'restricted'
   UNION ALL
-  SELECT 'oferta', p.id, p.nombre, NULL, p.estado,
-         a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, a.titulo, NULL, NULL, NULL, NULL, NULL
+  SELECT 'oferta', p.id, p.nombre, CASE WHEN cf.activo_id IS NULL THEN 'De ' || a.titulo END, p.estado,
+         a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, CASE WHEN cf.activo_id IS NOT NULL THEN a.titulo END, NULL, NULL, NULL, NULL, NULL
     FROM productos p
     JOIN activos a ON a.id = p.activo_id
+    LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
+   -- Las que frenó el control van en «Ofertas frenadas» (5.13).
    WHERE p.estado = 'propuesto' AND a.visibilidad <> 'restricted'
+     AND NOT EXISTS (SELECT 1 FROM oferta_frenos f WHERE f.producto_id = p.id AND f.estado IN ('espera', 'a_corregir'))
   UNION ALL
   SELECT 'oportunidad', o.id, o.titulo, o.descripcion, o.estado,
          o.nodo_key, o.subnodo_key, o.created_at, false, NULL,

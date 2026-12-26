@@ -144,5 +144,7 @@ export type FaltaParaPublicar =
   /** Quien es titular lo está pasando y falta decidirlo. */
   | 'cambio_de_titular'
   | 'comercio_no_visible'
+  /** Vende comida y la moderación todavía no comprobó su habilitación (5.13, §4). */
+  | 'habilitacion'
   | 'rubro_en_espera';
 export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir';

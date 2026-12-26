@@ -50,7 +50,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 
 NO IMPLEMENTADO (v0.1). Política objetivo (mejora D3): backup diario de Postgres + simulacro de restauración documentado. `events_raw` es la única fuente de verdad — el backup de Postgres ES el backup de la plataforma.
 
-**Después de restaurar una copia vieja:** vuelven las cuentas que se borraron después de esa copia. Hay que borrarlas de nuevo antes de abrir la plataforma (EV-338). Hoy se hace a mano: cada baja queda en el sello `system.cuenta` con acción `borrada`, que dice cuándo, no de quién.
+**Al restaurar una copia vieja** vuelven las cuentas borradas después de esa copia. Antes de pisar la base, guardar los `id` de `usuarios` que existen en ese momento. Después de restaurar y antes de abrir, borrar de la copia las cuentas que no estén en esa lista (EV-338). Si la base se perdió y no hay lista, no se puede saber cuáles eran: el sello `system.cuenta` con acción `borrada` dice cuándo hubo una baja, no de quién.
 
 ## 8. CI caído / restauración de Actions
 

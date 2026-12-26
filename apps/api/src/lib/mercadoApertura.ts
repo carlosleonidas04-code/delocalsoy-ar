@@ -22,3 +22,8 @@ const RUBROS_HABILITADOS: ReadonlySet<string> = new Set([
 
 export const lugarAbierto = (nodoKey: string): boolean => LUGARES_ABIERTOS.has(nodoKey);
 export const rubroHabilitado = (rubroId: string): boolean => RUBROS_HABILITADOS.has(rubroId);
+
+export const vendeComida = (rubroId: string): boolean => /^food_drink(\.|$)/.test(rubroId);
+/** Comprobada o por silencio positivo. Esos dos estados los pone solo la moderación (5.13, §4). */
+export const habilitado = (habilitacion: unknown): boolean =>
+  ['verificada', 'silencio_positivo'].includes(String((habilitacion as { estado?: unknown } | null)?.estado));

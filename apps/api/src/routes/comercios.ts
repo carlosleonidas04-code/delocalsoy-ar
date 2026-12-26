@@ -22,6 +22,9 @@ import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-pub
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
+import { loQueNoSeManda } from '../lib/controlOferta.js';
+import type { FrenoFila } from '../lib/frenosDeOfertas.js';
+import { habilitado } from '../lib/mercadoApertura.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
@@ -104,6 +107,8 @@ function resolverRubro(rubroId: string): { id: string; rama: string | null; labe
   return { id: rubroId, rama: null, label: null };
 }
 
+const SOLO_MODERACION_HABILITA = 'la habilitación la comprueba la moderación: cargá el número y ponela en trámite';
+
 // Mapa a los 4 estados honestos de UI (ComercioFichaPublicaSchema): la
 // habilitación 'verificada' acredita evidencia primaria completa (ADR-035)
 // => verified; cualquier otro comercio aprobado ES validación comunitaria
@@ -180,8 +185,12 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
     return;
   }
 
-  const usuario = res.locals.usuario as { id: string };
+  const usuario = res.locals.usuario as { id: string; rol: string };
   const autor = seudonimo(usuario.id);
+  if (!['moderador', 'admin'].includes(usuario.rol) && habilitado(parsed.habilitacion)) {
+    res.status(403).json({ success: false, codigo: 'la_comprueba_moderacion', error: SOLO_MODERACION_HABILITA });
+    return;
+  }
 
   // Robustez multinodo (R15): el enum del contrato acredita la forma; la tabla
   // acredita la existencia del nodo del vocabulario.
@@ -505,6 +514,10 @@ router.patch('/:id/habilitacion', requireJwt, async (req: Request, res: Response
       res.status(403).json({ success: false, error: 'solo el titular verificado o moderación puede cambiar la habilitación' });
       return;
     }
+    if (!esModeracion && habilitado(parsed.habilitacion)) {
+      res.status(403).json({ success: false, codigo: 'la_comprueba_moderacion', error: SOLO_MODERACION_HABILITA });
+      return;
+    }
     const anterior = ((ficha.habilitacion ?? {}) as { estado?: string }).estado ?? 'sin_dato';
     if (anterior === parsed.habilitacion.estado) {
       res.status(409).json({ success: false, error: 'la habilitación ya está en estado ' + anterior });
@@ -599,6 +612,10 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
           orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
         })) as SelloRow[]);
 
+    const frenos = (await prisma.oferta_frenos.findMany({
+      where: { producto_id: { in: ids } },
+      orderBy: { creado_en: 'asc' },
+    })) as FrenoFila[];
     const ofertas = armarOfertasPropias(
       productos.map((producto: {
         id: string;
@@ -621,6 +638,7 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
         occurred_at: sello.occurred_at.toISOString(),
         payload: sello.payload,
       })),
+      frenos,
     );
     res.json({ success: true, data: ofertas, count: ofertas.length });
   } catch (err) {
@@ -936,6 +954,12 @@ router.post('/:id/relay', requireJwt, async (req: Request, res: Response) => {
     res.status(400).json({
       error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
     });
+    return;
+  }
+  // 5.13: por el mensaje tampoco pasa un enlace ni una cuenta para cobrar.
+  const queTrae = loQueNoSeManda(parsed.mensaje);
+  if (queTrae !== null) {
+    res.status(400).json({ success: false, codigo: 'texto', error: 'no se guardó: el mensaje tiene ' + queTrae + '. Sacalo y probá de nuevo' });
     return;
   }
 

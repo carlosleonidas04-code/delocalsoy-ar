@@ -240,3 +240,20 @@ Además, accesibilidad AA de las pantallas a 390 y 360 px, en claro y oscuro. Lo
 **Antes de abrir alcanza con una persona con permiso de moderación** (decisión de la DH, 24-dic-2026). Si hay más de una, la segunda revisión no la puede hacer quien decidió primero; si hay una sola, la contesta la misma persona.
 
 Para el abogado, sin frenar este paquete: en cuánto tiempo hay que sacar algo después de un aviso, y si «Todavía no pagues» le puede traer un reclamo del comercio a la plataforma.
+
+## 13. Cómo quedó la parte A (EV-337)
+
+Está hecho el control al cargar y al editar, la lista de lo que no se vende, la habilitación, `oferta_frenos`, las decisiones y la pantalla «Ofertas frenadas» (`#/gestion/ofertas`). Lo que cambió al programarla:
+
+- **Todavía no sale nada en el momento.** Publicar solo es del 5.8, que suma los datos que la ley pide junto al precio. Hasta entonces, la que carga el titular y el control no frena espera en Gestión, como antes. La que el control frenó va a la lista nueva y no a las dos.
+- **El precio fuera de lo común no se controla.** Necesita la unidad de venta, que guarda el 5.8 (§3): entra con ella, y con ella la causa `precio`.
+- **Editar.** Si el cambio trae un texto que se frena, espera entero, con el precio que venía con él. Si después se cambia solo el precio, sale en el momento. Corregir el texto cierra el freno (estado `corregida`).
+- **Quien decide manda lo que tenía a la vista** (`visto`). Si quien vende la editó mientras tanto, 409: no se publica un texto que nadie miró.
+- **La moderación que pausa o saca** una oferta sin que nadie la haya avisado usa la causa `moderacion`. «Dejarla como está» llega con los avisos, en la parte B.
+- **El sello `producto.frenado` va en solo conteo**, y los de una oferta de comercio ya no llevan el `slug`, que es el nombre: por ahí se leía una oferta que esperaba. El motivo de una que nunca se vio lo lee solo el comercio. El de una que se pausa o se saca es público.
+- **La ruta de antes** (`PATCH /api/productos/:id/estado`) decide en un comercio solo la que espera sin freno, con las mismas reglas: no decide quien es titular, y el motivo de no publicarla lo lee solo el comercio. Para lo demás contesta 409.
+- **La comida.** `faltaParaPublicar` suma `habilitacion`. También se cerró el alta: un comercio nuevo no puede nacer con la habilitación verificada si no lo carga la moderación.
+- **El control de enlaces y cuentas** corre también sobre los mensajes a un comercio y sobre los motivos. Ahí se puede preguntar cómo se paga («¿cuál es tu alias?»): se frena recién cuando el mensaje da la cuenta. Un alias se reconoce si la oferta dice «alias», si tiene tres palabras con puntos o si termina en «.mp». Uno de dos palabras pasa, y para eso están los avisos de la gente. Tres palabras comunes pegadas con puntos («lunes.martes.jueves») se confunden con un alias: hay que escribirlas con espacios.
+- **Una en pausa que se edita** no se frena en el momento, porque no se ve. Antes de volver a mostrarla, la pantalla dice qué encuentra el control.
+
+Falta la pantalla donde quien vende lee por qué se frenó: es «Mi comercio · ofertas», del 5.8. El servidor ya se lo contesta en `GET /api/comercios/:id/ofertas`. También falta la pantalla con la que moderación carga la habilitación: hoy se hace por la API.

@@ -162,9 +162,9 @@ export function FormularioDecision({
           </label>
         ))}
       </fieldset>
-      <label htmlFor={`${id}-motivo`}>Motivo público</label>
+      <label htmlFor={`${id}-motivo`}>{elegida?.soloDelComercio ? 'Motivo para el comercio' : 'Motivo público'}</label>
       <p id={`${id}-aviso`} className="datos-nota">
-        {aviso}
+        {elegida?.soloDelComercio ? 'Lo lee solo el comercio. No escribas nombres, teléfonos ni direcciones.' : aviso}
       </p>
       <textarea
         id={`${id}-motivo`}
