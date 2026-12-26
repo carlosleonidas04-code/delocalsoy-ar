@@ -91,6 +91,8 @@ export interface UsuarioSesion {
   practica_acreditada_en?: string | null;
   /** Modera o administra y todavía no activó el segundo paso: entró como ciudadano. */
   falta_segundo_paso?: boolean;
+  /** Solo al entrar con un código de repuesto: cuántos le quedan. */
+  repuestos_quedan?: number;
 }
 
 export type EstadoSesion =
@@ -114,10 +116,13 @@ export type CodigoErrorSesion =
 
 export class SesionError extends Error {
   codigo: CodigoErrorSesion;
-  constructor(codigo: CodigoErrorSesion, mensaje: string) {
+  /** Con `codigo_malo`: cuántos intentos quedan antes de tener que esperar. */
+  quedan?: number;
+  constructor(codigo: CodigoErrorSesion, mensaje: string, quedan?: number) {
     super(mensaje);
     this.name = 'SesionError';
     this.codigo = codigo;
+    if (quedan !== undefined) this.quedan = quedan;
   }
 }
 
@@ -175,6 +180,7 @@ interface RespuestaLogin {
   token: string;
   usuario: RespuestaAuth;
   dispositivo?: string;
+  repuestos_quedan?: number;
 }
 
 function parseUsuario(crudo: RespuestaAuth): UsuarioSesion {
@@ -353,15 +359,20 @@ export function crearSesion(opts: OpcionesSesion): Sesion {
       // Anti-PII: persistimos SOLO los pases, nunca el email (Ley 25.326 / ADR-027).
       opts.almacen.setItem(CLAVE_TOKEN_SESION, data.token);
       if (data.dispositivo) opts.almacen.setItem(CLAVE_TELEFONO_RECONOCIDO, data.dispositivo);
-      return parseUsuario(data.usuario);
+      return {
+        ...parseUsuario(data.usuario),
+        ...(data.repuestos_quedan !== undefined ? { repuestos_quedan: data.repuestos_quedan } : {}),
+      };
     }
     if (res.status === 401) {
-      const paso = (cuerpo as { segundo_paso?: unknown }).segundo_paso;
+      const { segundo_paso: paso, quedan } = cuerpo as { segundo_paso?: unknown; quedan?: unknown };
       if (paso === 'pedir') {
+        // El pase de este teléfono ya no sirve (venció o se cerraron las sesiones).
+        opts.almacen.removeItem(CLAVE_TELEFONO_RECONOCIDO);
         throw new SesionError('falta_codigo', 'escribí el código de 6 números de tu aplicación');
       }
       if (paso === 'mal') {
-        throw new SesionError('codigo_malo', 'ese código no sirve: esperá a que cambie y escribí el nuevo');
+        throw new SesionError('codigo_malo', 'ese código no sirve: esperá a que cambie y escribí el nuevo', typeof quedan === 'number' ? quedan : undefined);
       }
       throw new SesionError('credenciales', 'credenciales invalidas');
     }

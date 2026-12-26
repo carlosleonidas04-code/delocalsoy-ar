@@ -138,12 +138,12 @@ const SinSegundoPaso = () => (
   <>
     <p>Quien te compra te paga directo a tu cuenta. La plataforma no recibe la plata y no cobra comisión.</p>
     <p>
-      <strong>Para cargarla o cambiarla, primero activá el segundo paso en Mi cuenta.</strong> Es un código de tu teléfono: así
+      <strong>Para cargarla o cambiarla, primero activá el segundo paso.</strong> Es un código de tu teléfono: así
       nadie más puede cambiar a dónde va tu plata.
     </p>
     <p>
-      <a className="datos-enlace" href="#/mi">
-        Ir a Mi cuenta
+      <a className="datos-enlace" href="#/mi/segundo-paso">
+        Activar el segundo paso
       </a>
     </p>
   </>
@@ -371,8 +371,8 @@ function Frenado({ comercio, habiaOtra, alIngresar }: { comercio: string; habiaO
         <strong>Alguien pudo entrar a tu cuenta.</strong> Por eso cerramos todas tus sesiones, también esta.
       </p>
       <p>
-        Al ingresar, andá a <a className="titular-enlace" href="#/mi">Mi cuenta</a>, quitá el segundo paso y activalo de nuevo: así dejan de servir los códigos
-        de antes. La contraseña todavía no se puede cambiar desde acá.
+        Al ingresar, andá a <a className="titular-enlace" href="#/mi/segundo-paso">Segundo paso</a>, tocá «Cambié de teléfono» y sumá la cuenta de nuevo, aunque
+        sea en el mismo teléfono: así dejan de servir la clave y los códigos de antes. La contraseña todavía no se puede cambiar desde acá.
       </p>
       <button type="button" className="datos-boton gestion-principal" onClick={alIngresar}>
         Ingresar de nuevo

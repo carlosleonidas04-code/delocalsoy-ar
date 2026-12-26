@@ -3,10 +3,11 @@ import { randomBytes } from 'node:crypto';
 import { SegundoPasoActivarSchema, SegundoPasoClaveSchema, SegundoPasoDesactivarSchema } from '@delocalsoy/contracts';
 import { requireJwt, signToken, verifyPassword, type Rol } from '../lib/auth.js';
 import prisma from '../lib/prisma.js';
-import { consumirIntentos } from '../lib/rate-limit.js';
+import { consumirIntentos, olvidarIntentos } from '../lib/rate-limit.js';
 import {
   aBase32,
   cifrar,
+  comprobarClaveNueva,
   comprobarCodigo,
   hashRepuesto,
   nuevosRepuestos,
@@ -18,9 +19,10 @@ import { abrirSesion } from '../lib/sesiones.js';
 import { registrar } from '../nucleo/registrar.js';
 
 /**
- * Segundo paso de la propia cuenta: verlo, prepararlo, activarlo y quitarlo.
- * Preparar y quitar piden la contraseña otra vez: con un pase robado no
- * alcanza. Activar o quitar sube session_epoch, así caen los pases viejos.
+ * Segundo paso de la propia cuenta: verlo, prepararlo, activarlo, quitarlo,
+ * hacer repuestos nuevos y pasarlo a otro teléfono. Todo lo que cambia algo
+ * pide la contraseña otra vez: con un pase robado no alcanza. Activar, quitar o
+ * cambiar de teléfono sube session_epoch, así caen los pases viejos.
  *
  * El sello 'system.segundo_paso' dice qué pasó y con qué rol, nunca de quién
  * es la cuenta (Ley 25.326). No se lista en el libro público (TIPOS_SOLO_CONTEO).
@@ -36,7 +38,7 @@ function demasiados(res: Response, segundos: number): void {
     .json({ success: false, error: 'demasiados intentos: reintentá en ' + segundos + 's' });
 }
 
-const sello = (rol: string, accion: 'activado' | 'desactivado') => ({
+const sello = (rol: string, accion: 'activado' | 'desactivado' | 'repuestos_nuevos' | 'otro_telefono') => ({
   tipo: 'system.segundo_paso',
   payload: { rol, accion },
 });
@@ -44,7 +46,8 @@ const sello = (rol: string, accion: 'activado' | 'desactivado') => ({
 /** La cuenta, si la contraseña es la suya; si no, ya respondió. */
 async function conContrasena(res: Response, password: string) {
   const id = cuentaDe(res);
-  const intentos = await consumirIntentos('segundo-paso-clave:' + id);
+  const clave = 'segundo-paso-clave:' + id;
+  const intentos = await consumirIntentos(clave);
   if (!intentos.permitido) {
     demasiados(res, intentos.reintentoSeg);
     return null;
@@ -55,8 +58,51 @@ async function conContrasena(res: Response, password: string) {
     res.status(403).json({ success: false, error: 'la contraseña no coincide' });
     return null;
   }
+  await olvidarIntentos(clave);
   return usuario;
 }
+
+const codigoMalo = (res: Response, quedan: number): void => {
+  res.status(400).json({ success: false, error: 'el código no coincide', quedan });
+};
+
+/** La contraseña, el segundo paso activo y un código suyo; si algo no está, ya respondió. */
+async function conLosDosPasos(req: Request, res: Response) {
+  const cuerpo = SegundoPasoDesactivarSchema.safeParse(req.body ?? {});
+  if (!cuerpo.success) {
+    datosInvalidos(res);
+    return null;
+  }
+  const usuario = await conContrasena(res, cuerpo.data.password);
+  if (!usuario) return null;
+  const fila = await prisma.segundo_paso.findUnique({ where: { usuario_id: usuario.id } });
+  if (!fila || fila.activo_en === null) {
+    res.status(409).json({ success: false, error: 'el segundo paso no está activo' });
+    return null;
+  }
+  return { usuario, fila, comprobar: async (): Promise<boolean> => {
+    const comprobado = await comprobarCodigo(fila, cuerpo.data.codigo);
+    if ('esperar' in comprobado) demasiados(res, comprobado.esperar);
+    else if (!comprobado.bien) codigoMalo(res, comprobado.quedan);
+    else return true;
+    return false;
+  } };
+}
+
+/** Quien modera, administra o vende no lo saca: solo lo pasa a otro teléfono. */
+const sePuedeQuitar = async (usuario: { id: string; rol: string }): Promise<boolean> =>
+  !rolExigeSegundoPaso(usuario.rol as Rol) &&
+  (await prisma.comercio_titulares.count({ where: { usuario_id: usuario.id, estado: 'comprobado' } })) === 0;
+
+const claveNueva = (usuario: { id: string; email: string }) => {
+  const clave = randomBytes(20);
+  const secreto = aBase32(clave);
+  const cuenta = encodeURIComponent('DELocalSoy.AR:' + usuario.email);
+  return {
+    cifrada: cifrar(clave, usuario.id),
+    respuesta: { clave: secreto, enlace: `otpauth://totp/${cuenta}?secret=${secreto}&issuer=DELocalSoy.AR` },
+  };
+};
 
 /** Express 4 no atrapa las promesas: un fallo de base no deja el pedido colgado. */
 const ruta =
@@ -93,8 +139,10 @@ router.get(
       success: true,
       data: {
         activo,
+        desde: usuario.segundo_paso?.activo_en ?? null,
         repuestos: activo ? usuario.segundo_paso.repuestos.length : 0,
         obligatorio: rolExigeSegundoPaso(usuario.rol as Rol),
+        se_puede_quitar: await sePuedeQuitar(usuario),
       },
     });
   }),
@@ -110,20 +158,15 @@ router.post(
     const usuario = await conContrasena(res, cuerpo.data.password);
     if (!usuario) return;
 
-    const clave = randomBytes(20);
-    const datos = { clave_cifrada: cifrar(clave, usuario.id) };
+    const { cifrada, respuesta } = claveNueva(usuario);
+    const datos = { clave_cifrada: cifrada };
     await prisma.segundo_paso.createMany({ data: { usuario_id: usuario.id, ...datos }, skipDuplicates: true });
     const { count } = await prisma.segundo_paso.updateMany({ where: { usuario_id: usuario.id, activo_en: null }, data: datos });
     if (count === 0) {
       res.status(409).json({ success: false, error: 'el segundo paso ya está activo: desactivalo antes de cambiarlo' });
       return;
     }
-    const secreto = aBase32(clave);
-    const cuenta = encodeURIComponent('DELocalSoy.AR:' + usuario.email);
-    res.set('Cache-Control', 'no-store').status(201).json({
-      success: true,
-      data: { clave: secreto, enlace: `otpauth://totp/${cuenta}?secret=${secreto}&issuer=DELocalSoy.AR` },
-    });
+    res.set('Cache-Control', 'no-store').status(201).json({ success: true, data: respuesta });
   }),
 );
 
@@ -142,11 +185,8 @@ router.post(
       return;
     }
     const comprobado = await comprobarCodigo(fila, cuerpo.data.codigo);
-    if (typeof comprobado === 'object') return demasiados(res, comprobado.esperar);
-    if (comprobado === 'mal') {
-      res.status(400).json({ success: false, error: 'el código no coincide' });
-      return;
-    }
+    if ('esperar' in comprobado) return demasiados(res, comprobado.esperar);
+    if (!comprobado.bien) return codigoMalo(res, comprobado.quedan);
     // El rol de la base y no el del pase: sin segundo paso, el pase es de ciudadano.
     const { rol: suRol, session_epoch: epoch } = fila.usuario;
     if (rolExigeSegundoPaso(suRol as Rol) && !permisoValido(cuerpo.data.permiso ?? '', id, epoch)) {
@@ -182,21 +222,14 @@ router.post(
   '/desactivar',
   requireJwt,
   ruta('desactivar', async (req, res) => {
-    const cuerpo = SegundoPasoDesactivarSchema.safeParse(req.body ?? {});
-    if (!cuerpo.success) return datosInvalidos(res);
-    const usuario = await conContrasena(res, cuerpo.data.password);
-    if (!usuario) return;
-    const fila = await prisma.segundo_paso.findUnique({ where: { usuario_id: usuario.id } });
-    if (!fila || fila.activo_en === null) {
-      res.status(409).json({ success: false, error: 'el segundo paso no está activo' });
+    const pasos = await conLosDosPasos(req, res);
+    if (!pasos) return;
+    const { usuario } = pasos;
+    if (!(await sePuedeQuitar(usuario))) {
+      res.status(409).json({ success: false, codigo: 'no_se_quita', error: 'esta cuenta modera, administra o vende: no puede quedar sin el segundo paso' });
       return;
     }
-    const comprobado = await comprobarCodigo(fila, cuerpo.data.codigo);
-    if (typeof comprobado === 'object') return demasiados(res, comprobado.esperar);
-    if (comprobado === 'mal') {
-      res.status(400).json({ success: false, error: 'el código no coincide' });
-      return;
-    }
+    if (!(await pasos.comprobar())) return;
     const quitado = await registrar({
       escribir: async (tx) => {
         await tx.segundo_paso.delete({ where: { usuario_id: usuario.id } });
@@ -206,6 +239,87 @@ router.post(
     });
     if (quitado.estado === 'duplicado') throw new Error('sello duplicado');
     res.json({ success: true, data: { activo: false } });
+  }),
+);
+
+// POST /repuestos — ocho códigos nuevos. Los de antes dejan de servir.
+router.post(
+  '/repuestos',
+  requireJwt,
+  ruta('repuestos', async (req, res) => {
+    const pasos = await conLosDosPasos(req, res);
+    if (!pasos || !(await pasos.comprobar())) return;
+    const { usuario, fila } = pasos;
+    const repuestos = nuevosRepuestos();
+    const hecho = await registrar({
+      escribir: (tx) =>
+        // Con la clave que se comprobó: si en el medio cambió de teléfono, no los pisa.
+        tx.segundo_paso.update({
+          where: { usuario_id: usuario.id, clave_cifrada: fila.clave_cifrada },
+          data: { repuestos: repuestos.map((r) => hashRepuesto(usuario.id, r)) },
+        }),
+      sello: () => sello(usuario.rol, 'repuestos_nuevos'),
+    });
+    if (hecho.estado === 'duplicado') throw new Error('sello duplicado');
+    res.set('Cache-Control', 'no-store').json({ success: true, data: { repuestos } });
+  }),
+);
+
+// POST /telefono — la clave para la aplicación del teléfono nuevo. La de antes
+// vale hasta que se prueba un código de esta.
+router.post(
+  '/telefono',
+  requireJwt,
+  ruta('telefono', async (req, res) => {
+    const pasos = await conLosDosPasos(req, res);
+    if (!pasos || !(await pasos.comprobar())) return;
+    const { cifrada, respuesta } = claveNueva(pasos.usuario);
+    await prisma.segundo_paso.update({ where: { usuario_id: pasos.usuario.id }, data: { clave_nueva_cifrada: cifrada } });
+    res.set('Cache-Control', 'no-store').status(201).json({ success: true, data: respuesta });
+  }),
+);
+
+// POST /telefono/activar — con un código de la clave nueva. Como activar: ocho
+// repuestos por única vez, un pase nuevo, y los anteriores dejan de servir.
+router.post(
+  '/telefono/activar',
+  requireJwt,
+  ruta('telefono/activar', async (req, res) => {
+    const cuerpo = SegundoPasoActivarSchema.safeParse(req.body ?? {});
+    if (!cuerpo.success) return datosInvalidos(res);
+    const id = cuentaDe(res);
+    const nueva = (await prisma.segundo_paso.findUnique({ where: { usuario_id: id } }))?.clave_nueva_cifrada ?? null;
+    if (nueva === null) {
+      res.status(409).json({ success: false, error: 'primero prepará la clave' });
+      return;
+    }
+    const comprobado = await comprobarClaveNueva(id, nueva, cuerpo.data.codigo);
+    if ('esperar' in comprobado) return demasiados(res, comprobado.esperar);
+    if ('quedan' in comprobado) return codigoMalo(res, comprobado.quedan);
+    const repuestos = nuevosRepuestos();
+    const cambiado = await registrar({
+      escribir: async (tx) => {
+        await tx.segundo_paso.update({
+          where: { usuario_id: id, clave_nueva_cifrada: nueva },
+          data: {
+            clave_cifrada: nueva,
+            clave_nueva_cifrada: null,
+            ultimo_intervalo: comprobado.intervalo,
+            activo_en: new Date(),
+            repuestos: repuestos.map((r) => hashRepuesto(id, r)),
+          },
+        });
+        return tx.usuarios.update({ where: { id }, data: { session_epoch: { increment: 1 } } });
+      },
+      sello: (cuenta) => sello(cuenta.rol, 'otro_telefono'),
+    });
+    if (cambiado.estado === 'duplicado') throw new Error('sello duplicado');
+    const { rol, session_epoch } = cambiado.fila;
+    await abrirSesion(req, res, { usuarioId: id, rol: rol as Rol, epoch: session_epoch });
+    res.set('Cache-Control', 'no-store').json({
+      success: true,
+      data: { repuestos, token: signToken({ id, rol: rol as Rol, ses: session_epoch }) },
+    });
   }),
 );
 

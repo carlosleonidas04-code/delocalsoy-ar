@@ -665,7 +665,7 @@ Son tres pasos y lleva unos minutos.
 
 (si falta algo o hay un error, uno por vez)
 Son 6 números.
-Ese código no es. Revisá que la hora del teléfono sea automática.
+Ese código no es. Si ya lo usaste, esperá el próximo: cada uno sirve una sola vez. Si es nuevo, revisá que la hora del teléfono sea automática.
 Guardalos primero y marcá la casilla.
 
 (al tocar «Empezar»)

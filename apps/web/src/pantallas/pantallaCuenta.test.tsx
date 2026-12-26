@@ -133,7 +133,8 @@ describe('Mi cuenta, según quién entra', () => {
 
   it('a quien le dieron un rol le dice dónde activar el segundo paso', () => {
     conSesion({ falta_segundo_paso: true });
-    expect(textoDe(dibujar())).toContain('activá el segundo paso más abajo, en «Tus datos»');
+    expect(textoDe(dibujar())).toContain('Para moderar o administrar, activá el segundo paso .');
+    expect(dibujar()).toContain('href="#/mi/segundo-paso"');
   });
 });
 
