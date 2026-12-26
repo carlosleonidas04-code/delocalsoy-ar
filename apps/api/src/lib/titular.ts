@@ -1,0 +1,222 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { prisma, Prisma } from '@delocalsoy/db';
+import { seudonimo, turno, type Tx } from '../nucleo/index.js';
+import { lugarAbierto, rubroHabilitado } from './mercadoApertura.js';
+
+/**
+ * Quién es titular de un comercio, y si ese comercio puede vender (5.7, §5).
+ * Las demás rutas preguntan acá: ninguna compara por su cuenta.
+ */
+
+export interface TitularFila {
+  id: string;
+  activo_id: string;
+  usuario_id: string | null;
+  estado: string;
+  metodo: string;
+  expediente_huella: string | null;
+  nombre_legal: string | null;
+  cuit: string | null;
+  domicilio: string | null;
+  domicilio_es_para_reclamos: boolean;
+  correo_atencion: string | null;
+  data_fiscal_url: string | null;
+  ok_cuit: boolean | null;
+  ok_comercio: boolean | null;
+  ok_persona: boolean | null;
+  persona_como: string | null;
+  motivo: string | null;
+  por_revisar_desde: Date | null;
+  /** A un titular comprobado le pidieron corregir algo: no vende hasta que se revise. */
+  correccion_pedida: boolean;
+  creado_en: Date;
+  comprobado_en: Date | null;
+  terminado_en: Date | null;
+  borrar_en: Date | null;
+}
+
+type Lector = Pick<Tx, 'comercio_titulares' | 'activos' | 'segundo_paso'>;
+
+export const ABIERTOS = ['reclamado', 'a_corregir'];
+
+export async function esTitular(usuarioId: string, activoId: string): Promise<boolean> {
+  const fila = await prisma.comercio_titulares.findFirst({
+    where: { activo_id: activoId, usuario_id: usuarioId, estado: 'comprobado' },
+    select: { id: true },
+  });
+  return fila !== null;
+}
+
+/** Uno a la vez por comercio: se pide adentro de la transacción, antes de leer. */
+export const turnoDelComercio = (tx: Tx, activoId: string): Promise<void> => turno(tx, 'titular:' + activoId);
+
+export const datosCompletos = (t: TitularFila): boolean =>
+  Boolean(t.nombre_legal && t.cuit && t.domicilio && t.correo_atencion);
+
+export const todoComprobado = (t: TitularFila): boolean =>
+  t.ok_cuit === true && t.ok_comercio === true && t.ok_persona === true;
+
+/** Hay titular, sus cuatro datos están, moderación los vio y no queda nada por corregir ni por revisar. */
+export const aLaVista = (t: TitularFila | null): t is TitularFila =>
+  t !== null &&
+  t.usuario_id !== null &&
+  datosCompletos(t) &&
+  todoComprobado(t) &&
+  !t.correccion_pedida &&
+  t.por_revisar_desde === null;
+
+export async function segundoPasoActivo(usuarioId: string, base: Lector = prisma): Promise<boolean> {
+  const fila = await base.segundo_paso.findUnique({ where: { usuario_id: usuarioId }, select: { activo_en: true } });
+  return Boolean(fila?.activo_en);
+}
+
+export type FaltaParaPublicar = 'titular' | 'datos_legales' | 'segundo_paso' | 'comercio_no_visible' | 'rubro_en_espera';
+
+async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaParaPublicar[]; nodo: string | null }> {
+  const activo = await base.activos.findUnique({
+    where: { id: activoId },
+    select: {
+      estado: true,
+      visibilidad: true,
+      nodo_key: true,
+      comercio_ficha: { select: { rubro_id: true } },
+      titulares: { where: { estado: 'comprobado' } },
+    },
+  });
+  const titular = (activo?.titulares[0] ?? null) as TitularFila | null;
+  const falta: FaltaParaPublicar[] = [];
+  if (titular === null || titular.usuario_id === null) falta.push('titular');
+  else {
+    if (!aLaVista(titular)) falta.push('datos_legales');
+    if (!(await segundoPasoActivo(titular.usuario_id, base))) falta.push('segundo_paso');
+  }
+  if (activo?.estado !== 'aprobado' || activo.visibilidad !== 'public') falta.push('comercio_no_visible');
+  if (!rubroHabilitado(activo?.comercio_ficha?.rubro_id ?? '')) falta.push('rubro_en_espera');
+  return { falta, nodo: activo?.nodo_key ?? null };
+}
+
+/** Vacío: puede publicar. La usa el 5.8. */
+export const faltaParaPublicar = async (activoId: string): Promise<FaltaParaPublicar[]> =>
+  (await queFalta(prisma, activoId)).falta;
+
+/**
+ * Vacío: puede recibir un pedido. La usa el 5.11, adentro de la transacción. El
+ * 5.13 le suma los frenos, que también miran quién compra.
+ */
+export async function faltaParaRecibirPedidos(
+  tx: Lector,
+  activoId: string,
+): Promise<(FaltaParaPublicar | 'lugar_sin_abrir')[]> {
+  const { falta, nodo } = await queFalta(tx, activoId);
+  return nodo !== null && lugarAbierto(nodo) ? falta : [...falta, 'lugar_sin_abrir'];
+}
+
+// ── Las palabras de siempre ──
+
+const COMO_SE_LLAMABA: Record<string, string> = {
+  reclamado: 'reclamada',
+  a_corregir: 'reclamada',
+  comprobado: 'verificada',
+  no_comprobado: 'rechazada',
+  desistido: 'desistida',
+  terminado: 'sin_reclamo',
+};
+export const estadoDeSiempre = (estado: string): string => COMO_SE_LLAMABA[estado] ?? 'sin_reclamo';
+
+/**
+ * Deja en `comercio_ficha.titularidad` el reflejo que leen las listas públicas:
+ * el estado y cómo se comprobó, sin datos. El seudónimo va solo con titular
+ * comprobado, porque la regla del punto exacto lo compara (lib/punto-publico.ts).
+ */
+export async function reflejar(tx: Tx, activoId: string): Promise<void> {
+  const filas = (await tx.comercio_titulares.findMany({
+    where: { activo_id: activoId },
+    orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
+  })) as TitularFila[];
+  const fila =
+    filas.find((f) => f.estado === 'comprobado') ?? filas.find((f) => ABIERTOS.includes(f.estado)) ?? filas[0];
+  const estado = estadoDeSiempre(fila?.estado ?? '');
+  const titularidad = {
+    estado,
+    ...(fila === undefined || estado === 'sin_reclamo' ? {} : { metodo: fila.metodo }),
+    ...(estado === 'verificada' && fila?.comprobado_en ? { verificado_at: fila.comprobado_en.toISOString().slice(0, 10) } : {}),
+    ...(estado === 'verificada' && fila?.usuario_id ? { reclamado_por_hash: seudonimo(fila.usuario_id) } : {}),
+  };
+  await tx.comercio_ficha.update({ where: { activo_id: activoId }, data: { titularidad: titularidad as Prisma.InputJsonObject } });
+}
+
+// ── Decidir ──
+
+/**
+ * Quien decide reclamó este comercio alguna vez, o es su titular. Se mira el
+ * comercio y no solo el reclamo que se decide: rechazar a otra persona también
+ * es decidir sobre lo propio. No lo impide (lo decidió la DH el 24-dic-2026):
+ * hace que quede dicho.
+ */
+export const tieneRelacion = async (base: Pick<Tx, 'comercio_titulares'>, usuarioId: string, activoId: string): Promise<boolean> =>
+  (await base.comercio_titulares.count({ where: { activo_id: activoId, usuario_id: usuarioId } })) > 0;
+
+const DIA = 86_400_000;
+export const enDias = (dias: number): Date => new Date(Date.now() + dias * DIA);
+/** Lo que no llegó a comprobarse (5.7, §3). */
+export const DIAS_SIN_COMPROBAR = 90;
+/** Los datos de quien fue titular: 3 años (D-MA-23). */
+const DIAS_TERMINADO = 3 * 365 + 1;
+
+/**
+ * `fila` pasa a ser la titular comprobada. Quien lo era antes termina, y los
+ * otros reclamos abiertos quedan sin comprobar. Devuelve si cambió de persona.
+ */
+export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.comercio_titularesUncheckedUpdateInput): Promise<boolean> {
+  const ahora = new Date();
+  const { count } = await tx.comercio_titulares.updateMany({
+    where: { activo_id: fila.activo_id, estado: 'comprobado', id: { not: fila.id } },
+    data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
+  });
+  await tx.comercio_titulares.updateMany({
+    where: { activo_id: fila.activo_id, estado: { in: ABIERTOS }, id: { not: fila.id } },
+    data: {
+      estado: 'no_comprobado',
+      motivo: 'Se comprobó a otra persona como titular de este comercio.',
+      por_revisar_desde: null,
+      borrar_en: enDias(DIAS_SIN_COMPROBAR),
+    },
+  });
+  await tx.comercio_titulares.update({
+    where: { id: fila.id },
+    data: { ...datos, estado: 'comprobado', comprobado_en: ahora, por_revisar_desde: null, correccion_pedida: false, borrar_en: null },
+  });
+  await reflejar(tx, fila.activo_id);
+  return count > 0;
+}
+
+/** Un reclamo abierto se cierra sin comprobar: se desiste, o moderación dice que no. */
+export async function cerrarReclamo(tx: Tx, fila: TitularFila, estado: 'desistido' | 'no_comprobado', motivo?: string): Promise<void> {
+  await tx.comercio_titulares.update({
+    where: { id: fila.id },
+    data: { estado, por_revisar_desde: null, borrar_en: enDias(DIAS_SIN_COMPROBAR), ...(motivo === undefined ? {} : { motivo }) },
+  });
+  await reflejar(tx, fila.activo_id);
+}
+
+// ── El número de expediente ──
+
+/** null si falta TITULARES_KEY (32 caracteres o más): no se reclama con expediente. */
+export function huellaDeExpediente(expediente: string): string | null {
+  const llave = process.env.TITULARES_KEY;
+  if (!llave || llave.length < 32) return null;
+  const limpio = expediente.replace(/\s+/g, '').toUpperCase();
+  return createHmac('sha256', llave).update('expediente|' + limpio).digest('hex');
+}
+
+export const mismaHuella = (a: string, b: string): boolean =>
+  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/**
+ * El mensaje de un error de base puede traer lo que se quiso guardar. En estas
+ * rutas eso es un CUIT o un domicilio: al registro del servidor va solo el tipo.
+ */
+export const sinDatos = (err: unknown): string => {
+  const e = err as { code?: unknown; name?: unknown } | null;
+  return String(e?.code ?? e?.name ?? 'error');
+};

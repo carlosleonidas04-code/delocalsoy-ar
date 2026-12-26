@@ -48,7 +48,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (56 archivos de ruta)
+## Matriz (58 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -61,7 +61,7 @@
 | `atlas.ts` | 1 | público | — |
 | `auth.ts` | 6 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
-| `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `comercios.ts` | 12 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
 | `conexiones.ts` | 4 | `requireJwt` | — |
@@ -76,12 +76,13 @@
 | `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
 | `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestion.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
+| `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
 | `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
 | `hogares.ts` | 2 | `requireJwt` | — |
 | `indiceAcogida.ts` | 3 | `requireJwt` | — |
 | `lecturaFacil.ts` | 3 | `requireJwt` | — |
-| `me.ts` | 3 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
+| `me.ts` | 5 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `modeloFederado.ts` | 1 | público | — |
@@ -107,6 +108,7 @@
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
 | `territorio.ts` | 5 | público | — |
 | `territorios.ts` | 5 | público | — |
+| `titulares.ts` | 5 | `requireJwt`, salvo «quién vende» | — |
 | `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |
 

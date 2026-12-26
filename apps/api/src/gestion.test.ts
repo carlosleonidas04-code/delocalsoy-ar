@@ -69,7 +69,13 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     id.comercio = await activo('kiosco', 4, {}, { estado: 'no_reclamada' });
     id.recurso = await activo('canchita', 5);
     id.restringido = await activo('sitio reservado', 6, { visibilidad: 'restricted' });
-    id.reclamado = await activo('panadería', 7, { estado: 'aprobado' }, { estado: 'reclamada', metodo: 'cuit', reclamado_por_hash: 'autor-secreto' });
+    for (const quien of ['vecino', 'a', 'b']) {
+      await prisma.usuarios.create({ data: { id: `${marca}-${quien}`, email: `${marca}-${quien}@example.test`, password_hash: 'x' } });
+    }
+    id.reclamado = await activo('panadería', 7, { estado: 'aprobado' }, { estado: 'reclamada', metodo: 'cuit' });
+    await prisma.comercio_titulares.create({
+      data: { activo_id: id.reclamado, usuario_id: marca + '-vecino', metodo: 'cuit', creado_en: dia(7), por_revisar_desde: dia(7) },
+    });
     id.oferta = (await prisma.productos.create({ data: { activo_id: id.reclamado, slug: marca, nombre: 'Facturas', temporada_meses: [], created_by_hash: 'autor-secreto', created_at: dia(8) } })).id;
     const sello = (nombre: string, solicitante_hash: string) =>
       prisma.sellos_ess.create({ data: { nodo_key: 'capital', organizacion_nombre: `${marca} ${nombre}`, reciprocidad: true, trabajo_digno: true, precios_declarados: true, sin_descarte: true, solicitante_hash, hash: marca + nombre, created_at: dia(9) } as any });
@@ -86,6 +92,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
     await prisma.oportunidades.deleteMany({ where: { hash: marca } });
     await prisma.fichas_valoracion.deleteMany({ where: { hash: marca } });
     await prisma.activos.deleteMany({ where: { id: { in: activos } } });
+    await prisma.usuarios.deleteMany({ where: { id: { startsWith: marca } } });
     await new Promise((listo) => server.close(listo));
   });
 

@@ -135,6 +135,8 @@ export function descripcionHistorialVecino(e: ComercioHistorialEntrada): string 
       return 'Alguien reclamó ser titular del comercio.';
     case 'comercio.titularidad_verificada':
       return 'La moderación verificó quién es titular del comercio.';
+    case 'comercio.titular_cambiado':
+      return 'El comercio cambió de titular. Lo comprobó la moderación.';
     case 'comercio.titularidad_desistida':
       return 'Se retiró el reclamo de titularidad.';
     case 'comercio.titularidad_rechazada':

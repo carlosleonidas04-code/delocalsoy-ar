@@ -421,9 +421,9 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
       where: { type: 'comercio.titularidad_desistida', payload: { path: ['comercio_id'], equals: id } },
     });
     expect(sello, 'falta el sello comercio.titularidad_desistida').not.toBeNull();
-    expect(sello.payload.desistido_por_hash).toMatch(/^[0-9a-f]{32}$/); // vive en el sello (append-only)…
+    expect(Object.keys(sello.payload).sort()).toEqual(['comercio_id', 'metodo', 'reclamo_id']); // 5.7: el sello no dice quién…
     const ficha: any = await prisma.comercio_ficha.findUnique({ where: { activo_id: id } });
-    expect(JSON.stringify(ficha.titularidad)).not.toContain('reclamado_por_hash'); // …pero la ficha queda sana
+    expect(JSON.stringify(ficha.titularidad)).not.toContain('reclamado_por_hash'); // …y la ficha tampoco
     expect(ficha.titularidad.estado).toBe('desistida');
     // la ficha desistida vuelve a ser reclamable: otro ciudadano reclama → 201 (ciclo completo, DH §7.2)
     const reclamo2 = await fetch(base + '/api/comercios/' + id + '/titular', {

@@ -12,6 +12,7 @@ import { perdioLaCarrera, yaCambio } from '../lib/decision.js';
 // sello no hay escritura acreditada y sin escritura no hay sello
 // huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
 import { registrar, seudonimo } from '../nucleo/index.js';
+import { esTitular } from '../lib/titular.js';
 import { sinAutor } from '../lib/fila-publica.js';
 
 /**
@@ -465,14 +466,8 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
       return;
     }
     const activo = (producto as unknown as { activo: ProductoConPadre['activo'] }).activo;
-    const ficha = activo.comercio_ficha;
-    const titularidad = ((ficha?.titularidad ?? {}) as { estado?: string; reclamado_por_hash?: string });
-    const esTitular =
-      ficha !== null &&
-      titularidad.estado === 'verificada' &&
-      titularidad.reclamado_por_hash === seudonimo(usuario.id);
     const esModeracion = usuario.rol === 'moderador' || usuario.rol === 'admin';
-    if (!esTitular && !esModeracion) {
+    if (!esModeracion && !(await esTitular(usuario.id, producto.activo_id))) {
       res.status(403).json({ success: false, error: 'solo el titular verificado del comercio o moderación puede editar la oferta' });
       return;
     }

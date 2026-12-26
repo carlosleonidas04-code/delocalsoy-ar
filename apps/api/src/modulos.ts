@@ -47,6 +47,7 @@ import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesAutorizadasRouter from './routes/fuentesAutorizadas.js';
 import fuentesRouter from './routes/fuentes.js';
 import gestionRouter from './routes/gestion.js';
+import gestionTitularesRouter from './routes/gestionTitulares.js';
 import healthDetailedRouter from './routes/healthDetailed.js';
 import healthRouter from './routes/health.js';
 import hogaresRouter from './routes/hogares.js';
@@ -78,6 +79,7 @@ import showcaseRouter from './routes/showcase.js';
 import tallerTransitoRouter from './routes/tallerTransito.js';
 import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
+import titularesRouter from './routes/titulares.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
 
@@ -127,6 +129,13 @@ export const MODULOS: Modulo[] = [
     nota: 'WP-2.12: lo que espera una decisión, del más antiguo al más nuevo, y los comercios publicados. Solo lectura, para moderador y admin; cada decisión sigue en la ruta de lo que se decide.',
   },
   {
+    prefijo: '/api/gestion',
+    router: gestionTitularesRouter,
+    plano: 'decision',
+    modulo: 'gestion-titulares',
+    nota: '5.7, parte A (ADR-095): comprobar quién es titular de un comercio. Abrir los datos queda anotado en accesos_a_datos; sin las tres comprobaciones y el segundo paso no se confirma.',
+  },
+  {
     prefijo: '/api/me',
     router: meRouter,
     plano: 'cuenta',
@@ -174,6 +183,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'comercios',
     nota: 'MARKET-CAP MK-1 (#243, sub-épica #152): alta ciudadana con moderación (nace «propuesto»), ficha 1:1 comercio_ficha y lectura pública multinodo (facetas + bbox).',
+  },
+  {
+    prefijo: '/api/comercios',
+    router: titularesRouter,
+    plano: 'economia',
+    modulo: 'titulares',
+    nota: '5.7, parte A (ADR-095, D-MA-15): reclamar un comercio con los cuatro datos, corregirlos, desistir, y «quién vende» para quien compra. Los datos personales van en comercio_titulares, fuera de los sellos.',
   },
   {
     prefijo: '/api/corredores',

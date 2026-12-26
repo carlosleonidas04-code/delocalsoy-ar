@@ -1484,7 +1484,7 @@
     },
     "/api/comercios/{id}/titular": {
       "post": {
-        "summary": "MARKET-CAP MK-1 (#243): reclamo de titularidad ciudadano (requireJwt — la titularidad nace reclamada con método declarado y pseudónimo del reclamante) o verificación de moderación (moderador|admin sobre un reclamo pendiente) — el identificador (expediente/cuit) es PII POR DISEÑO: no pasa el anti-PII de texto libre, se hashea ANTES de persistir y nunca sale en claro (Ley 25.326; solo su hash vive en el sello); relay por plataforma sin contacto en v1; sellos comercio.titularidad_reclamada y comercio.titularidad_verificada con rollback; la titularidad verificada habilita la edición del titular (PATCH /api/comercios/{id}) — la verificación acepta un motivo público de 10 a 500 caracteres, que se lee en el historial (WP-2.12)",
+        "summary": "Reclamo de titularidad que usan las pantallas de hoy (se retira en la parte C del 5.7; la nueva es /api/comercios/{id}/reclamos). La cuenta reclama o desiste; moderador|admin verifica o rechaza, con motivo público de 10 a 500 caracteres. El número no se guarda ni va en el sello: del expediente queda una huella con clave. Lo que se comprueba por acá no alcanza para vender: faltan los cuatro datos",
         "parameters": [
           {
             "name": "id",
@@ -1516,6 +1516,206 @@
           },
           "503": {
             "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/reclamos": {
+      "post": {
+        "summary": "5.7: pedir figurar como titular, con los cuatro datos que ve quien compra (D-MA-15)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ReclamoTitularSchema: metodo, expediente (solo con ese método), nombre_legal, cuit, domicilio, domicilio_es_para_reclamos, correo_atencion, data_fiscal_url, declaracion_consentimiento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reclamo recibido: {reclamo_id, estado, correo_igual_al_de_la_cuenta}"
+          },
+          "400": {
+            "description": "Datos inválidos: CUIT con dígito verificador, correo, domicilio de 8 a 160 letras"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+          },
+          "409": {
+            "description": "Esta cuenta ya tiene un reclamo abierto o es titular"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/reclamos/mio": {
+      "patch": {
+        "summary": "5.7: corregir lo que pidió moderación",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CorreccionReclamoSchema: uno o más de los datos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vuelve a estar en revisión"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+          },
+          "409": {
+            "description": "El reclamo se está revisando"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.7: desistir del reclamo propio",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reclamo retirado"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/datos-legales": {
+      "patch": {
+        "summary": "5.7: el titular comprobado cambia sus datos. Con otro nombre o CUIT se comprueba de nuevo y, mientras tanto, el comercio no vende",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DatosLegalesSchema: uno o más de los datos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Guardado: {por_revisar, correo_igual_al_de_la_cuenta}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/quien-vende": {
+      "get": {
+        "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Si el comercio puede publicar (lo mismo que falta_para_publicar vacío): nombre_legal, cuit, domicilio, correo_atencion, data_fiscal_url, comprobado y comprobado_en. Si no: {puede_vender: false}"
+          },
+          "404": {
+            "description": "Comercio no encontrado"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
           }
         }
       }
@@ -4191,6 +4391,174 @@
           },
           "503": {
             "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/gestion/titulares": {
+      "get": {
+        "summary": "5.7: reclamos de titularidad por revisar, del más antiguo al más nuevo y sin datos personales — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página, con el total. que_es: primera_vez | dos_personas | cambio_de_titular | cambio_de_datos"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/titulares/{reclamoId}/datos": {
+      "get": {
+        "summary": "5.7: los datos de un reclamo. Queda anotado quién los abrió; si no se puede anotar, no se muestran — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "reclamoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los cuatro datos, el método y cuándo entró"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "404": {
+            "description": "Reclamo no encontrado o ya decidido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/titulares/{reclamoId}/comparar": {
+      "post": {
+        "summary": "5.7: compara un número de expediente con la huella guardada — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "reclamoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "expediente"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{igual: true|false}"
+          },
+          "400": {
+            "description": "Falta el número"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "404": {
+            "description": "Reclamo no encontrado o sin expediente"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+          }
+        }
+      }
+    },
+    "/api/gestion/titulares/{reclamoId}/decision": {
+      "post": {
+        "summary": "5.7: comprobar, pedir una corrección o no comprobar — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "reclamoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DecisionTitularSchema: accion, entro, ok_cuit, ok_comercio, ok_persona, persona_como, motivo, y sin_relacion o propio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decidido"
+          },
+          "400": {
+            "description": "Datos inválidos, motivo con datos personales, o no se dijo que quien decide también reclamó el comercio"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "404": {
+            "description": "Reclamo no encontrado"
+          },
+          "409": {
+            "description": "Falta algo para comprobar (codigo: falta, con la lista), o el reclamo cambió mientras se decidía"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
           }
         }
       }
@@ -9981,6 +10349,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/me/comercios": {
+      "get": {
+        "summary": "5.7: los comercios que reclamó esta cuenta, sus propios datos y qué le falta a cada uno para vender",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data, count, segundo_paso_activo}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
           }
         }
       }
