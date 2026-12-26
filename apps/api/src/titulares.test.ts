@@ -219,6 +219,18 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     }
   });
 
+  it('confirmar y rechazar a la vez el mismo reclamo: vale una sola', async () => {
+    for (let n = 0; n < 4; n += 1) {
+      await contadorEnCero();
+      const id = await comercio();
+      await reclamar(id, ANA);
+      const r = await Promise.all([comprobar(id, 'ana'), decidir(id, 'ana', { accion: 'no_comprobar', motivo: MOTIVO })]);
+      expect(r.map((x) => x.status).sort()).toEqual([200, 409]);
+      expect(await sellos(id)).toEqual(['titularidad_reclamada', 'titularidad_' + (await estadoPublico(id))]);
+      expect((await fila(id, 'ana')).estado).toBe(r[0].status === 200 ? 'comprobado' : 'no_comprobado');
+    }
+  });
+
   it('un reclamo ajeno no le cambia nada a quien ya vende; si se comprueba, el titular cambia', async () => {
     await contadorEnCero();
     const id = await comercio();

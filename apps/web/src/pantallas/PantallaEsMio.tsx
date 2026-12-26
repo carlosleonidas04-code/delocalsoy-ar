@@ -280,7 +280,11 @@ export default function PantallaEsMio({ comercioId }: { comercioId: string }) {
         </a>
       </p>
       <TituloDePantalla>Es mi comercio</TituloDePantalla>
-      <ConMiCuenta para="Para reclamar un comercio necesitás ingresar con tu cuenta." volver={hashDeComercio(comercioId) ?? '#mas'}>
+      <ConMiCuenta
+        para="Para reclamar un comercio necesitás ingresar con tu cuenta."
+        volver={hashDeComercio(comercioId) ?? '#mas'}
+        visitante="Entraste como visitante, y esa cuenta solo puede mirar. Para reclamar un comercio necesitás una cuenta propia."
+      >
         <Reclamo comercioId={comercioId} />
       </ConMiCuenta>
     </div>

@@ -15,7 +15,7 @@ vi.mock('../components/artefactos/SesionProvider', () => ({ useSesion: () => ({ 
 vi.mock('../hooks/useQuienEntra', () => ({
   useQuienEntra: () => ({
     revision: mundo.revision, causa: 'servidor', revisar: () => {}, refrescar: async () => {},
-    sinSesion: mundo.rol === null, faltaSegundoPaso: false, puedeModerar: mundo.rol === 'moderador',
+    sinSesion: mundo.rol === null, esVisitante: mundo.rol === 'visitante', faltaSegundoPaso: false, puedeModerar: mundo.rol === 'moderador',
   }),
 }));
 vi.mock('../hooks/useLectura', () => ({
@@ -59,6 +59,14 @@ describe('Es mi comercio', () => {
   it('sin sesión pide ingresar y no lee nada de la cuenta', () => {
     mundo.rol = null;
     expect(textoDe(html())).toContain('Para reclamar un comercio necesitás ingresar');
+    expect(mundo.claves).toEqual([]);
+  });
+  it('a una cuenta de visitante se lo dice antes de pedirle los datos', () => {
+    mundo.rol = 'visitante';
+    const texto = textoDe(html());
+    expect(texto).toContain('esa cuenta solo puede mirar');
+    expect(texto).toContain('Ingresar con otra cuenta');
+    expect(texto).not.toContain('CUIT');
     expect(mundo.claves).toEqual([]);
   });
   it('con mi reclamo en revisión no lo deja mandar otra vez, y avisa si falta el segundo paso', () => {

@@ -315,7 +315,14 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
           void decidir(pideCorregir ? 'pedir_correccion' : 'comprobar');
         }}
       >
-        <LoQueMando t={t} datos={datos} alLeer={setDatos} />
+        <LoQueMando
+          t={t}
+          datos={datos}
+          alLeer={(d) => {
+            setDatos(d);
+            setFallo(null); // «Primero mirá los datos» ya no vale
+          }}
+        />
         <Comprobar
           id="ok_cuit"
           titulo="El CUIT es suyo"

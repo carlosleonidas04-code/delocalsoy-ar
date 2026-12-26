@@ -31,6 +31,8 @@ import {
   type QueFalta,
 } from '../lib/titulares';
 
+const TITULO = 'mis-datos-comercio';
+
 type Que = 'contacto' | 'persona' | 'corregir';
 
 const estaCompleto = (c: MiComercio): boolean =>
@@ -149,6 +151,9 @@ const Guardan = () => (
   <p className="datos-nota">Se guardan mientras vendas y 3 años más, por si alguien reclama. Después se borran solos.</p>
 );
 
+/** Al volver, el botón que se tocó ya no está: el foco va al nombre del comercio, que sigue a la vista. */
+const alTitulo = () => document.getElementById(TITULO)?.focus();
+
 function UnComercio({ c, alCambiar }: { c: MiComercio; alCambiar: () => void }) {
   const [que, setQue] = useState<'contacto' | 'persona' | null>(null);
   const [listo, setListo] = useState<{ por_revisar: boolean; mismoCorreo: boolean } | null>(null);
@@ -156,7 +161,8 @@ function UnComercio({ c, alCambiar }: { c: MiComercio; alCambiar: () => void }) 
   if (listo !== null) {
     return (
       <>
-        <TituloDePantalla nivel={2}>Listo</TituloDePantalla>
+        {/* Con otra clave que el del formulario: si React lo reusa, el foco no llega. */}
+        <TituloDePantalla key="listo" nivel={2}>Listo</TituloDePantalla>
         <p>{c.titulo}</p>
         {listo.por_revisar ? (
           <>
@@ -176,6 +182,7 @@ function UnComercio({ c, alCambiar }: { c: MiComercio; alCambiar: () => void }) 
             onClick={() => {
               setListo(null);
               setQue(null);
+              alTitulo();
               alCambiar();
             }}
           >
@@ -226,7 +233,7 @@ function UnComercio({ c, alCambiar }: { c: MiComercio; alCambiar: () => void }) 
   if (que !== null) {
     return (
       <>
-        <TituloDePantalla nivel={2}>{que === 'contacto' ? 'Corregir mis datos' : 'Cambiar el nombre o el CUIT'}</TituloDePantalla>
+        <TituloDePantalla key={que} nivel={2}>{que === 'contacto' ? 'Corregir mis datos' : 'Cambiar el nombre o el CUIT'}</TituloDePantalla>
         <p>{c.titulo}</p>
         {que === 'persona' && (
           <>
@@ -234,7 +241,15 @@ function UnComercio({ c, alCambiar }: { c: MiComercio; alCambiar: () => void }) 
             <p>Mientras tanto no publicás ni recibís pedidos nuevos, y tu cuenta para cobrar también se comprueba de nuevo.</p>
           </>
         )}
-        <Formulario c={c} que={que} alGuardar={setListo} alVolver={() => setQue(null)} />
+        <Formulario
+          c={c}
+          que={que}
+          alGuardar={setListo}
+          alVolver={() => {
+            setQue(null);
+            alTitulo();
+          }}
+        />
       </>
     );
   }
@@ -275,7 +290,7 @@ function MisDatos({ comercioId }: { comercioId: string }) {
   const mio = lectura.datos?.data.find((c) => c.comercio_id === comercioId);
   return (
     <SeccionDeLectura<MisComercios>
-      id="mis-datos-comercio"
+      id={TITULO}
       titulo={mio?.titulo ?? 'Tu comercio'}
       lectura={lectura}
       espera="Cargando tus datos…"
