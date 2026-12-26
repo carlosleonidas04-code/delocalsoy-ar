@@ -38,6 +38,7 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'comercio.titularidad_desistida': 'Se retiró un pedido de titularidad de un comercio.',
   'comercio.titular_cambiado': 'Un comercio cambió de titular.',
   'comercio.titular_datos': 'Se revisaron los datos de quien es titular de un comercio.',
+  'comercio.cuenta_cobro': 'Cambió la cuenta para cobrar de un comercio, o se comprobó.',
   'capa.registrada': 'Se agregó un tema al mapa.',
   'corredor.creado': 'Se agregó un recorrido al mapa.',
   'mediador.registrado': 'Se registró a alguien que carga reportes en papel o por mensaje.',

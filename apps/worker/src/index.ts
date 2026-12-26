@@ -30,8 +30,8 @@ const STOP_AFTER_PASSES = Number(process.env.WORKER_STOP_AFTER_PASSES ?? 0);
 const RECONCILE_INTERVAL_MS = Number(process.env.RECONCILE_INTERVAL_MS ?? 60000);
 const RECONCILE_WINDOW_MS = Number(process.env.RECONCILE_WINDOW_MS ?? 86400000);
 
-// Borrado de datos vencidos: al arrancar y una vez por día (5.7, D-MA-23).
-const LIMPIEZA_INTERVAL_MS = 86_400_000;
+// Borrado de datos vencidos: al arrancar y cada hora (5.7 y 5.19, D-MA-23).
+const LIMPIEZA_INTERVAL_MS = 3_600_000;
 
 let running = true;
 process.on('SIGINT', () => { running = false; });

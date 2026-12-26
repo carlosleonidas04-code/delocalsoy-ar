@@ -84,7 +84,7 @@ export async function consumirIntentos(clave: string, maximo = MAX_INTENTOS, ven
   }
 }
 
-function responder429(res: Response, reintentoSeg: number): void {
+export function responder429(res: Response, reintentoSeg: number): void {
   res
     .status(429)
     .set('Retry-After', String(reintentoSeg))

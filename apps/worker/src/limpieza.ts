@@ -1,19 +1,23 @@
 import { prisma } from '@delocalsoy/db';
 
 /**
- * Borrado diario (D-MA-23): los datos de quien reclamó o fue titular de un
- * comercio, cuando vence su plazo, y el registro de quién miró un dato, al año.
+ * Borrado de cada hora (D-MA-23): los datos de quien reclamó o fue titular de un
+ * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
+ * registro de quién miró un dato, al año; y los avisos propios, a los 90 días.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
+const AVISOS_MS = 90 * 86_400_000;
 
 export interface Limpieza {
   titulares: number;
   accesos: number;
+  cuentas: number;
+  avisos: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
-  const [titulares, , accesos] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -22,6 +26,15 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
          AND NOT EXISTS (SELECT 1 FROM comercio_titulares t
                           WHERE t.activo_id = cf.activo_id AND t.estado IN ('reclamado', 'a_corregir'))`,
     prisma.accesos_a_datos.deleteMany({ where: { en: { lt: new Date(ahora.getTime() - UN_ANIO_MS) } } }),
+    // La de antes se guarda por si se frena el cambio. Cuando la nueva ya se ve, no hace falta.
+    prisma.$executeRaw`
+      UPDATE comercio_cuentas_cobro vieja SET estado = 'quitada', valor = NULL, enlace_pago = NULL
+       WHERE vieja.estado IN ('por_comprobar', 'comprobada')
+         AND EXISTS (SELECT 1 FROM comercio_cuentas_cobro nueva
+                      WHERE nueva.titular_id = vieja.titular_id AND nueva.estado = 'comprobada'
+                        AND nueva.visible_desde <= ${ahora}
+                        AND (nueva.creada_en, nueva.id) > (vieja.creada_en, vieja.id))`,
+    prisma.avisos_propios.deleteMany({ where: { creado_en: { lt: new Date(ahora.getTime() - AVISOS_MS) } } }),
   ]);
-  return { titulares: titulares.count, accesos: accesos.count };
+  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count };
 }

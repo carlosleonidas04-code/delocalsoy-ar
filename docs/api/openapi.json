@@ -1691,6 +1691,187 @@
         }
       }
     },
+    "/api/comercios/{id}/cuenta-cobro": {
+      "get": {
+        "summary": "5.7: la cuenta para cobrar, para el titular comprobado: la que vale y el cambio que espera",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{cuenta, cambio, se_muestra, ultima}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "put": {
+        "summary": "5.7: cargar o cambiar la cuenta para cobrar. Pide el código de la aplicación. Un cambio se muestra cuando está comprobado y pasaron 24 horas",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CuentaCobroSchema: tipo (alias|cbu), valor, enlace_pago, es_del_titular, codigo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Guardada, por comprobar"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "El código no es correcto"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "409": {
+            "description": "La cuenta no tiene activado el segundo paso"
+          },
+          "429": {
+            "description": "Demasiados intentos (Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta SEGUNDO_PASO_KEY"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.7: dejar de cobrar por acá. Pide el código de la aplicación",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{codigo}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quitada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "El código no es correcto"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "409": {
+            "description": "No hay ninguna cuenta cargada, o falta activar el segundo paso"
+          },
+          "429": {
+            "description": "Demasiados intentos (Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/cuenta-cobro/frenar": {
+      "post": {
+        "summary": "5.7: frenar un cambio que todavía no se mostró; vuelve la cuenta de antes. No pide código",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{no_fui_yo}: con true se cierran todas las sesiones"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{frenada, sesiones_cerradas}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+          },
+          "409": {
+            "description": "No hay un cambio en espera"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
     "/api/comercios/{id}/quien-vende": {
       "get": {
         "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP",
@@ -4556,6 +4737,122 @@
           },
           "409": {
             "description": "Falta algo para comprobar (codigo: falta, con la lista), o el reclamo cambió mientras se decidía"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/cuentas-cobro": {
+      "get": {
+        "summary": "5.7: cuentas para cobrar por comprobar, de la más vieja a la más nueva y sin datos personales — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página, con el total"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/cuentas-cobro/{cuentaId}/datos": {
+      "get": {
+        "summary": "5.7: el nombre y el CUIT comprobados y la cuenta, para comparar. Queda anotado quién los abrió; si no se puede anotar, no se muestran — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "cuentaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "nombre_legal, cuit, tipo, valor, enlace_pago y entro"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "404": {
+            "description": "Cuenta no encontrada o ya decidida"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/cuentas-cobro/{cuentaId}/decision": {
+      "post": {
+        "summary": "5.7: la cuenta coincide o no con el titular — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "cuentaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DecisionCuentaSchema: accion (coincide|no_coincide), entro, motivo, y sin_relacion o propio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decidido"
+          },
+          "400": {
+            "description": "Datos inválidos, motivo con datos personales, o no se dijo que quien decide también reclamó el comercio"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "404": {
+            "description": "Cuenta no encontrada"
+          },
+          "409": {
+            "description": "La cuenta cambió mientras se decidía"
           },
           "500": {
             "description": "Error interno sanitizado"
@@ -9525,6 +9822,167 @@
         "responses": {
           "200": {
             "description": "Envelope {success, data, count, segundo_paso_activo}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos": {
+      "get": {
+        "summary": "5.19: los avisos de esta cuenta, de a 30 y lo más nuevo primero. Frases fijas; el nombre del comercio va solo si la cuenta todavía lo puede ver",
+        "parameters": [
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "description": "Un grupo del catálogo.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "antes",
+            "in": "query",
+            "required": false,
+            "description": "El id del último que ya se ve.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data, hay_mas, nuevos}"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "El aviso de «antes» no es de esta cuenta"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos/nuevos": {
+      "get": {
+        "summary": "5.19: cuántos avisos sin ver tiene esta cuenta",
+        "responses": {
+          "200": {
+            "description": "{nuevos}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos/vistos": {
+      "post": {
+        "summary": "5.19: marcar vistos los avisos hasta una fecha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AvisosVistosSchema: hasta (la fecha del más nuevo que se ve) y grupo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{vistos}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos/{id}/visto": {
+      "post": {
+        "summary": "5.19: marcar visto un aviso",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{visto}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Aviso no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos/preferencias": {
+      "get": {
+        "summary": "5.19: qué grupos de avisos ve esta cuenta",
+        "responses": {
+          "200": {
+            "description": "Los grupos, con prendido y se_apaga"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "put": {
+        "summary": "5.19: prender o apagar un grupo de avisos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AvisosPreferenciaSchema: grupo y prendido"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{grupo, prendido}"
+          },
+          "400": {
+            "description": "Datos inválidos, o ese grupo no se puede apagar"
           },
           "401": {
             "description": "Bearer token ausente o inválido"
