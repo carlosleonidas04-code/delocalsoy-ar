@@ -71,7 +71,9 @@ const viva = (id: string) =>
   prisma.comercio_cuentas_cobro.findFirstOrThrow({ where: { activo_id: id, estado: { in: ['por_comprobar', 'comprobada'] } }, orderBy: { creada_en: 'desc' } });
 async function decidir(id: string, accion: string, cambios: object = {}, token = MOD): Promise<Respuesta> {
   const c = await viva(id);
-  return pedir('POST', `/api/gestion/cuentas-cobro/${c.id}/decision`, token, { accion, entro: c.creada_en.toISOString(), sin_relacion: true, ...cambios });
+  const t = await prisma.comercio_titulares.findUniqueOrThrow({ where: { id: c.titular_id } });
+  const entro = new Date(Math.max(c.creada_en.getTime(), t.comprobado_en?.getTime() ?? 0));
+  return pedir('POST', `/api/gestion/cuentas-cobro/${c.id}/decision`, token, { accion, entro: entro.toISOString(), sin_relacion: true, ...cambios });
 }
 async function conCuenta(valor: string): Promise<string> {
   const id = await comercio();
@@ -177,6 +179,34 @@ describe.skipIf(!dbUp)('la cuenta para cobrar', () => {
     await cargar(id, 'pan.nueva');
     await correr(id, 25 * HORA);
     expect(await seVe(id)).toBeNull();
+  });
+
+  it('una sin comprobar no reemplaza a la de antes aunque pasen las 24 horas', async () => {
+    const id = await conCuenta('pan.vieja');
+    await cargar(id, 'pan.ladron');
+    await correr(id, 30 * HORA);
+    expect((await pedir('GET', ruta(id), ANA)).body.data).toMatchObject({ cuenta: { valor: 'pan.vieja' }, cambio: { valor: 'pan.ladron' } });
+    await cargar(id, 'pan.tercera');
+    const vivas = await prisma.comercio_cuentas_cobro.findMany({ where: { activo_id: id, valor: { not: null } }, orderBy: { creada_en: 'asc' } });
+    expect(vivas.map((c: { valor: string }) => c.valor)).toEqual(['pan.vieja', 'pan.tercera']);
+    await correr(id, 30 * HORA);
+    expect((await pedir('POST', ruta(id) + '/frenar', ANA, { no_fui_yo: false })).status).toBe(200);
+    expect(await seVe(id)).toBe('pan.vieja');
+  });
+
+  it('si el titular cambió de nombre después de abrir los datos, esa comparación no vale', async () => {
+    const id = await comercio();
+    await cargar(id, 'pan.de.ana');
+    const c = await viva(id);
+    const datos = () => pedir('GET', `/api/gestion/cuentas-cobro/${c.id}/datos`, MOD);
+    const coincide = (entro: string) => pedir('POST', `/api/gestion/cuentas-cobro/${c.id}/decision`, MOD, { accion: 'coincide', entro, sin_relacion: true });
+    const abierto = (await datos()).body.data.entro;
+    await pedir('PATCH', `/api/comercios/${id}/datos-legales`, ANA, { nombre_legal: 'Otra Persona' });
+    const t = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: id } });
+    await pedir('POST', `/api/gestion/titulares/${t.id}/decision`, MOD, { accion: 'comprobar', entro: (t.por_revisar_desde as Date).toISOString(), sin_relacion: true, ...VISTO });
+    expect((await coincide(abierto)).status).toBe(409);
+    expect(await seVe(id)).toBeNull();
+    expect((await coincide((await datos()).body.data.entro)).status).toBe(200);
   });
 
   it('frenar deja la de antes y cierra las sesiones; arrepentirse no las cierra', async () => {

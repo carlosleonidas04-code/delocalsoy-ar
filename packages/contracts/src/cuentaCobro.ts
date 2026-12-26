@@ -56,7 +56,7 @@ export const FrenarCuentaSchema = z.object({ no_fui_yo: z.boolean() }).strict();
 export const DecisionCuentaSchema = z
   .object({
     accion: z.enum(['coincide', 'no_coincide']),
-    /** Cuándo se cargó la que se miraba: si es otra, 409. */
+    /** El `entro` de lo que se miraba: con otra cuenta u otro titular comprobado, 409. */
     entro: z.string().datetime(),
     motivo: z.string().trim().min(10).max(500).optional(),
     sin_relacion: z.literal(true).optional(),

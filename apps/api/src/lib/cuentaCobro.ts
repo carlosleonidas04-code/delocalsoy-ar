@@ -32,9 +32,12 @@ export const cuentasVivas = async (base: Lector, titularId: string): Promise<Cue
     orderBy: [{ creada_en: 'desc' }, { id: 'desc' }],
   })) as CuentaFila[];
 
-/** La nueva todavía no se mostró a nadie: se puede frenar. */
+/**
+ * Todavía no se mostró a nadie: se puede frenar. Una que nunca se comprobó sigue
+ * en espera aunque pasen las 24 horas: no reemplaza a la de antes.
+ */
 export const enEspera = (c: CuentaFila, ahora = Date.now()): boolean =>
-  c.visible_desde === null || c.visible_desde.getTime() > ahora;
+  c.comprobada_en === null || c.visible_desde === null || c.visible_desde.getTime() > ahora;
 
 /** Se muestra: comprobada y pasadas las 24 horas si fue un cambio. */
 export const seMuestra = (c: CuentaFila | undefined, ahora = Date.now()): c is CuentaFila =>

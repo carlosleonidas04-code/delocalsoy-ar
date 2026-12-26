@@ -35,7 +35,15 @@ const ESPERAN = {
   activo: { visibilidad: { not: 'restricted' } },
 };
 
-type ConTitular = CuentaFila & { titular: { usuario_id: string; nombre_legal: string; cuit: string } };
+type ConTitular = CuentaFila & { titular: { usuario_id: string; nombre_legal: string; cuit: string; comprobado_en: Date | null } };
+
+/**
+ * Desde cuándo se puede comparar: cuando se cargó la cuenta o cuando se comprobó
+ * al titular, lo último. Si el titular cambió de nombre después de abrir los
+ * datos, lo que se comparó ya no vale y la decisión responde 409.
+ */
+const entroDe = (cuenta: { creada_en: Date }, titular: { comprobado_en: Date | null }): Date =>
+  titular.comprobado_en !== null && titular.comprobado_en > cuenta.creada_en ? titular.comprobado_en : cuenta.creada_en;
 
 // GET /api/gestion/cuentas-cobro?pagina=1 — de la más vieja a la más nueva, sin datos personales.
 router.get('/cuentas-cobro', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
@@ -53,6 +61,7 @@ router.get('/cuentas-cobro', requireJwt, requireRole('moderador', 'admin'), asyn
           id: true,
           activo_id: true,
           creada_en: true,
+          titular: { select: { comprobado_en: true } },
           activo: {
             select: { titulo: true, nodo_key: true, subnodo_key: true, titulares: { where: { usuario_id: yo(res) }, select: { id: true }, take: 1 } },
           },
@@ -67,6 +76,7 @@ router.get('/cuentas-cobro', requireJwt, requireRole('moderador', 'admin'), asyn
         id: string;
         activo_id: string;
         creada_en: Date;
+        titular: { comprobado_en: Date | null };
         activo: { titulo: string; nodo_key: string; subnodo_key: string | null; titulares: unknown[] };
       }>,
       number,
@@ -79,7 +89,7 @@ router.get('/cuentas-cobro', requireJwt, requireRole('moderador', 'admin'), asyn
         comercio: f.activo.titulo,
         nodo_key: f.activo.nodo_key,
         subnodo_key: f.activo.subnodo_key,
-        entro: f.creada_en,
+        entro: entroDe(f, f.titular),
         propio: f.activo.titulares.length > 0,
       })),
       total,
@@ -115,7 +125,7 @@ router.get('/cuentas-cobro/:cuentaId/datos', requireJwt, requireRole('moderador'
         tipo: fila.tipo,
         valor: fila.valor,
         enlace_pago: fila.enlace_pago,
-        entro: fila.creada_en,
+        entro: entroDe(fila, fila.titular),
       },
     });
   } catch (err) {
@@ -153,7 +163,7 @@ router.post('/cuentas-cobro/:cuentaId/decision', requireJwt, requireRole('modera
           where: { ...ESPERAN, id: cuentaId },
           include: { titular: true },
         })) as ConTitular | null;
-        if (fila === null || fila.creada_en.getTime() !== Date.parse(entro)) throw new OtroReclamo();
+        if (fila === null || entroDe(fila, fila.titular).getTime() !== Date.parse(entro)) throw new OtroReclamo();
         if ((await tieneRelacion(tx, quien, comercio)) !== (propio === true)) {
           throw new Rechazo(400, propio ? 'no reclamaste este comercio' : 'también reclamaste este comercio: hay que decirlo');
         }

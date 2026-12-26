@@ -280,13 +280,16 @@ Lo que cambió respecto de lo escrito arriba, y por qué:
 
 - **Las 24 horas corren desde que se pide el cambio.** Vale para toda cuenta que se carga cuando este titular ya tuvo una comprobada, también si la había quitado. La primera se ve apenas se comprueba.
 - **Hasta dos cuentas conservan su dato:** la de antes y la nueva. Un cambio pedido sobre otro que espera lo reemplaza. Cuando la nueva ya se ve, el worker borra el dato de la vieja en la hora.
+- **Una cuenta que nunca se comprobó sigue en espera** aunque pasen las 24 horas: se puede frenar y no reemplaza a la de antes.
 - **La base no deja guardar el dato de una cuenta que no sirve** (`no_coincide`, `frenada`, `quitada`): se borra en la misma escritura.
 - **Si no coincide, el cambio termina y vuelve la de antes.** El titular recibe un aviso para cargar otra.
 - **Frenar pregunta si fuiste vos** (`no_fui_yo`). Con «No fui yo» se cierran todas las sesiones y la pantalla pide cambiar la contraseña. Con «Me arrepentí» solo se frena. Ninguna pide código.
-- **Con otro nombre legal o CUIT, la cuenta se comprueba de nuevo**, sin reiniciar las 24 horas. No se decide mientras el titular tenga algo por revisar.
+- **Con otro nombre legal o CUIT, la cuenta se comprueba de nuevo**, sin reiniciar las 24 horas. No se decide mientras el titular tenga algo por revisar. Si se lo comprobó de nuevo después de abrir los datos, la decisión responde 409: hay que volver a comparar (`entro`).
 - **Si cambia el titular, sus cuentas se borran** en la misma transacción.
 - **La lista de medios con enlace empieza vacía** (`MEDIOS_CON_ENLACE`): todo enlace se rechaza y se ofrece el alias. Cada medio se suma con un enlace real a la vista.
 - **Moderación tiene una lista aparte**, `GET /api/gestion/cuentas-cobro`, y no la mezcla con los reclamos: se mira otra cosa. Abrir los datos queda anotado igual.
 - **`quien-vende` suma `cobra_por_aca`**, sí o no. La cuenta la da `cuentaVisible`, y ninguna ruta la muestra hasta el 5.11.
 - **El sello es `comercio.cuenta_cobro`**, con qué comercio y qué se hizo. Se cuenta, pero no se lista.
 - **El QR** va con el 5.9.
+
+**Para tener en cuenta:** `cobra_por_aca` pasa a «no» durante un cambio, así que quien mira seguido puede deducirlo; no dice cuál es la cuenta. Y `cuentaVisible` no mira si el comercio sigue aprobado: el 5.11 pregunta antes con `faltaParaRecibirPedidos`.
