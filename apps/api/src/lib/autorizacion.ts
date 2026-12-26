@@ -37,6 +37,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'amenazas.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'apoyoLaboral.ts', rutas: 5, jwtRefs: 5, roles: [] }, // M5-S2 #496: apoyo_laboral (ADR-059) — alta/estado con sesión (SOLO la persona titular decide su ciclo; preparador R9/D4 acompaña y valida revisiones, jamás decide), preparador/revision con sesión, cobertura pública k≥5 ADR-069 (agregado sobre personas; sin lectura individual de inserciones, Ley 25.326)
   { archivo: 'asistente.ts', rutas: 4, jwtRefs: 4, roles: [] }, // M8-S1 #523: capacidades_asistente (ADR-081) — alta/estado/evaluaciones con sesión, catálogo público de lectura pura
+  { archivo: 'avisosDeContenido.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.13: avisar se puede sin cuenta; quién avisó no sale en ninguna respuesta; 403 a quien es titular del comercio
   { archivo: 'avisosPropios.ts', rutas: 6, jwtRefs: 7, roles: [] }, // 5.19: cada cuenta sus avisos (404 si no es suyo)
   { archivo: 'cuentaCobro.ts', rutas: 4, jwtRefs: 5, roles: [] }, // 5.7: solo el titular comprobado (404 para los demás); cargar y quitar piden además el código de la aplicación
   { archivo: 'fuentesAutorizadas.ts', rutas: 3, jwtRefs: 3, roles: ['admin', 'moderador'] }, // M8-S2 #524 (ADR-080): fuentes_autorizadas versionadas con stale visible — alta/versiones con sesión, catálogo público. Archivo separado de fuentes.ts por #1000 (ADR-085): el catálogo espacial + pipeline de ingesta queda en fuentes.ts

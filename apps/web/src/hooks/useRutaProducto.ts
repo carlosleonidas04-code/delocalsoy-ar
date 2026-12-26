@@ -8,6 +8,7 @@
  *   llegan no se dice que falte.
  * - En el producto «#lab» lleva a lab.html (WP-2.4); en el laboratorio, no.
  */
+import type { ObjetoDeAviso } from '@delocalsoy/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import type { DestinoIA } from '../lib/navegacionIA';
 import { NODO_CANONICO_SLUG } from '../lib/nodoSlugs';
@@ -80,6 +81,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     /** De qué comercio es el titular o los datos que se piden (5.7, parte C). */
     titularDe: id === 'esMio' || id === 'quienVende' || id === 'misDatos' || id === 'cuentaCobro' || id === 'pasar' ? ruta!.parametros.id : null,
+    /** De qué se avisa que está mal (5.13, parte B). */
+    avisarDe: id === 'avisarDe' ? { tipo: ruta!.parametros.tipo as ObjetoDeAviso, id: ruta!.parametros.id } : null,
     lugarId: id === 'lugar' ? ruta!.parametros.id : null,
     /** La sección de Más que nombra la dirección (WP-2.15). */
     anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,

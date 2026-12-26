@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { redisCommand } from '@delocalsoy/redis';
 
@@ -112,6 +112,20 @@ export async function pasoElLimitePorIp(req: Request, res: Response, clave: stri
   const ip = req.ip ?? 'sin-ip';
   if (esLocal(ip)) return false;
   return pasoElLimite(res, clave + ':' + ip, maximo, ventanaSeg);
+}
+
+/**
+ * Una sola vez por IP y por cosa. La clave va con la IP tapada: en claro diría desde
+ * dónde se avisó de qué. `yaPaso` no junta a los de la IP local (ver arriba).
+ */
+export function unaVezPorIp(req: Request, cosa: string, ventanaSeg: number) {
+  const ip = req.ip ?? 'sin-ip';
+  const clave = 'una-vez:' + createHmac('sha256', process.env.JWT_SECRET ?? '').update(cosa + '|' + ip).digest('hex').slice(0, 32);
+  return {
+    yaPaso: async (): Promise<boolean> => !esLocal(ip) && !(await consumirIntentos(clave, 1, ventanaSeg)).permitido,
+    /** No quedó guardado: la próxima cuenta como la primera. */
+    olvidar: (): Promise<void> => olvidarIntentos(clave),
+  };
 }
 
 /** `true` si ya respondió 429. */

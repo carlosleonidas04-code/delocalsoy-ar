@@ -5192,7 +5192,146 @@
             "description": "Oferta no encontrada"
           },
           "409": {
-            "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente)"
+            "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente), o tiene un aviso de la gente sin contestar (codigo: tiene_aviso)"
+          }
+        }
+      }
+    },
+    "/api/avisos-de-contenido": {
+      "post": {
+        "summary": "5.13: avisar que una oferta o un comercio publicado está mal, con o sin cuenta. Con cuenta, «datos_de_persona» puede sacarlo de la vista hasta que lo mire una persona",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AvisoDeContenidoSchema: objeto_tipo (oferta | comercio), objeto_id, que_tiene y detalle (obligatorio solo con «otra», 10 letras)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ya lo había avisado: no suma"
+          },
+          "201": {
+            "description": "Recibido. oculto dice si dejó de verse"
+          },
+          "400": {
+            "description": "Datos inválidos, o un detalle con datos personales (codigo: texto)"
+          },
+          "401": {
+            "description": "Mandó un pase que no vale: no se toma como un aviso sin cuenta"
+          },
+          "404": {
+            "description": "Eso no está a la vista"
+          },
+          "429": {
+            "description": "5 por día con cuenta, 3 por día sin cuenta"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/avisos-de-contenido": {
+      "get": {
+        "summary": "5.13: lo que avisó esta cuenta y qué se decidió, con el motivo; las últimas 30",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data}"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/avisos-de-contenido": {
+      "get": {
+        "summary": "5.13: lo que avisó la gente, una fila por publicación; primero lo que hay que mirar — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página, con el total. Nunca dice quién avisó. visto se manda al decidir"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/avisos-de-contenido/{id}/decision": {
+      "post": {
+        "summary": "5.13: sacar, pedir que se corrija o dejar como está algo que avisó la gente — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DecisionDeAvisoSchema: accion (sacar | corregir | dejar), visto, motivo (10 letras) y sin_relacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decidido"
+          },
+          "400": {
+            "description": "Datos inválidos, un motivo con datos personales, un enlace o una cuenta, o algo que no se puede corregir"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente, o quien decide es titular de ese comercio"
+          },
+          "404": {
+            "description": "Aviso no encontrado"
+          },
+          "409": {
+            "description": "Cambió mientras se decidía (codigo: cambio_concurrente)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
           }
         }
       }

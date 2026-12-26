@@ -7,6 +7,7 @@ import { z } from 'zod';
  */
 export const GRUPOS_DE_AVISO = {
   mercado: 'Mis pedidos y mi comercio',
+  avisados: 'Lo que avisé que está mal',
 } as const;
 export type GrupoDeAviso = keyof typeof GRUPOS_DE_AVISO;
 
@@ -14,7 +15,7 @@ export interface DefinicionDeAviso {
   grupo: GrupoDeAviso;
   frase: string;
   /** A qué pantalla lleva. */
-  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar';
+  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise';
   /** Hay que hacer algo: «Te toca contestar». */
   te_toca: boolean;
   /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
@@ -36,6 +37,11 @@ export const AVISOS = {
   oferta_a_corregir: { ...fijo, frase: 'Hay que cambiar algo de una oferta de tu comercio', pantalla: 'mi-comercio', te_toca: true },
   oferta_no_se_publica: { ...fijo, frase: 'Una oferta de tu comercio no se publica', pantalla: 'mi-comercio' },
   oferta_fuera: { ...fijo, frase: 'Una oferta de tu comercio dejó de verse', pantalla: 'mi-comercio' },
+  oferta_oculta: { ...fijo, frase: 'Avisaron algo de una oferta de tu comercio. No se ve mientras la miramos', pantalla: 'mi-comercio' },
+  descripcion_oculta: { ...fijo, frase: 'Avisaron algo de la descripción de tu comercio. No se ve mientras la miramos', pantalla: 'mi-comercio' },
+  descripcion_se_ve: { ...fijo, frase: 'Miramos la descripción de tu comercio: ya se ve', pantalla: 'mi-comercio' },
+  descripcion_fuera: { ...fijo, frase: 'La descripción de tu comercio dejó de verse', pantalla: 'mi-comercio' },
+  aviso_contestado: { ...fijo, grupo: 'avisados', frase: 'Se decidió sobre algo que avisaste', pantalla: 'lo-que-avise', se_apaga: true },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
   cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },
   cuenta_no_coincide: { ...fijo, frase: 'Tu cuenta para cobrar no está a nombre del titular', pantalla: 'cuenta-para-cobrar', te_toca: true },

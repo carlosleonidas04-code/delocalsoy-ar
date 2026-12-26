@@ -8,7 +8,9 @@ export type CausaDeFreno =
   /** La cargó alguien que no es titular. */
   | 'otra_persona'
   /** La pausó o la sacó la moderación, sin que el control la frenara. */
-  | 'moderacion';
+  | 'moderacion'
+  /** Alguien avisó que tiene algo mal (parte B). */
+  | 'avisada';
 
 /** Con `a_corregir`, el turno es del comercio. */
 export const FRENO_ABIERTO = ['espera', 'a_corregir'] as const;

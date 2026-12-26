@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'avisar' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -53,6 +53,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   cargas: 'Cargas de datos',
   titulares: 'Comprobar titulares',
   ofertas: 'Ofertas frenadas',
+  avisosDeContenido: 'Avisos sobre lo publicado',
+  avisar: 'Avisar que algo está mal',
   esMio: 'Es mi comercio',
   quienVende: 'Datos de quien vende',
   misDatos: 'Mis datos de quien vende',
@@ -97,6 +99,8 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
+ * - '#/gestion/avisos' → 'avisosDeContenido', y '#/avisar' o '#/avisar/oferta|comercio/:id' →
+ *   'avisar' (5.13, parte B; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15); '#/mi/segundo-paso' es una pantalla suya (WP-8.1).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).

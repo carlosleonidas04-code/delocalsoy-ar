@@ -5,12 +5,16 @@ import { prisma } from '@delocalsoy/db';
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
  * registro de quién miró un dato, al año; los
  * códigos vencidos para pasar un comercio; los avisos propios, a los 90 días; y
- * lo que decidió la moderación sobre una oferta, a los 3 años (5.13).
+ * lo que decidió la moderación sobre una oferta o un aviso, a los 3 años (5.13).
+ * Quién avisó que algo estaba mal se borra a los 90 días de la decisión, y la
+ * descripción que se sacó, a los 45: hasta ahí se puede pedir otra revisión.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
 const AVISOS_MS = 90 * 86_400_000;
 const FRENOS_MS = 3 * UN_ANIO_MS;
+const QUIEN_AVISO_MS = 90 * 86_400_000;
+const DESCRIPCION_MS = 45 * 86_400_000;
 
 export interface Limpieza {
   titulares: number;
@@ -19,10 +23,14 @@ export interface Limpieza {
   avisos: number;
   pases: number;
   frenos: number;
+  quienes_avisaron: number;
+  descripciones: number;
+  casos: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
-  const [titulares, , accesos, cuentas, avisos, pases, frenos] = await prisma.$transaction([
+  const hace = (ms: number) => ({ lt: new Date(ahora.getTime() - ms) });
+  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -45,6 +53,25 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     prisma.oferta_frenos.deleteMany({
       where: { decidido_en: { lt: new Date(ahora.getTime() - FRENOS_MS) }, estado: { notIn: ['pausada', 'sacada'] } },
     }),
+    prisma.avisos_de_contenido.updateMany({
+      where: { usuario_id: { not: null }, caso: { estado: 'cerrado', decidido_en: hace(QUIEN_AVISO_MS) } },
+      data: { usuario_id: null },
+    }),
+    prisma.casos_de_contenido.updateMany({
+      where: { estado: 'cerrado', guardado: { not: null }, decidido_en: hace(DESCRIPCION_MS) },
+      data: { guardado: null },
+    }),
+    prisma.casos_de_contenido.deleteMany({ where: { estado: 'cerrado', decidido_en: hace(FRENOS_MS) } }),
   ]);
-  return { titulares: titulares.count, accesos: accesos.count, cuentas, avisos: avisos.count, pases: pases.count, frenos: frenos.count };
+  return {
+    titulares: titulares.count,
+    accesos: accesos.count,
+    cuentas,
+    avisos: avisos.count,
+    pases: pases.count,
+    frenos: frenos.count,
+    quienes_avisaron: quienes.count,
+    descripciones: descripciones.count,
+    casos: casos.count,
+  };
 }

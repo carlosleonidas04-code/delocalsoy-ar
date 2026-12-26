@@ -69,6 +69,13 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
         '¿Qué hago si algo salió mal?',
         <p>Hablalo con el comercio. Los pedidos y los reclamos todavía no se hacen desde la plataforma.</p>,
       ],
+      [
+        '¿Y si una oferta o un comercio tiene algo mal?',
+        <>
+          <p>Tocá «Avisar que algo está mal» ahí mismo, con o sin cuenta. Lo mira una persona, y no se muestra quién avisó.</p>
+          <Enlace a="#/avisar">Lo que avisaste</Enlace>
+        </>,
+      ],
       ['¿Cuánto cuesta publicar?', <p>Nada. No hay comisión ni avisos pagos.</p>],
     ],
   },

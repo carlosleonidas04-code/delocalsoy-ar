@@ -8,15 +8,12 @@ import '../components/datos/datos.css';
 import { Paginador } from '../components/datos/Paginador';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
-import { Esperando } from '../components/Esperando';
-import { FallaEnPalabras } from '../components/FallaEnPalabras';
-import { FaltaSegundoPaso } from '../components/gestion/FaltaSegundoPaso';
 import '../components/gestion/gestion.css';
+import { SoloQuienModera } from '../components/gestion/SoloQuienModera';
 import { IngresarCuenta } from '../components/IngresarCuenta';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
-import { useQuienEntra } from '../hooks/useQuienEntra';
 import { MINIMO_DEL_MOTIVO, largoDelMotivo } from '../lib/gestion';
 import {
   CAUSAS,
@@ -333,45 +330,9 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
 }
 
 export default function PantallaOfertas() {
-  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
-  const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
   return (
-    <div className="card pantalla-datos">
-      <p>
-        <a className="datos-enlace" href="#/gestion">
-          Gestión
-        </a>
-      </p>
-      <TituloDePantalla>Ofertas frenadas</TituloDePantalla>
-      <p>Las que el control automático no dejó salir solas.</p>
-      {puedeModerar ? (
-        <Lista
-          alIngresar={() => {
-            alTitulo();
-            void refrescar().catch(() => undefined);
-          }}
-        />
-      ) : revision === 'pendiente' ? (
-        <Esperando texto="Cargando las ofertas…" onReintentar={revisar} />
-      ) : revision === 'falla' ? (
-        <FallaEnPalabras causa={causa} onReintentar={revisar} />
-      ) : (
-        <>
-          <p>Esta parte es solo para quienes moderan.</p>
-          {faltaSegundoPaso && <FaltaSegundoPaso />}
-          {sinSesion && (
-            <IngresarCuenta
-              onListo={() => {
-                alTitulo();
-                revisar();
-              }}
-              onCancelar={() => {
-                window.location.hash = '#mas';
-              }}
-            />
-          )}
-        </>
-      )}
-    </div>
+    <SoloQuienModera titulo="Ofertas frenadas" para="Las que el control automático no dejó salir solas." espera="Cargando las ofertas…">
+      {(alIngresar) => <Lista alIngresar={alIngresar} />}
+    </SoloQuienModera>
   );
 }

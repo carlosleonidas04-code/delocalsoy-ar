@@ -446,7 +446,7 @@ describe.skipIf(!dbUp)('los avisos de adentro', () => {
   it('lo que hace perder un plazo no se apaga', async () => {
     const LEE = pase('lee');
     const r = '/api/me/avisos/preferencias';
-    expect((await pedir('GET', r, LEE)).body.data).toEqual([{ grupo: 'mercado', nombre: 'Mis pedidos y mi comercio', prendido: true, se_apaga: false }]);
+    expect((await pedir('GET', r, LEE)).body.data).toEqual([{ grupo: 'mercado', nombre: 'Mis pedidos y mi comercio', prendido: true, se_apaga: false }, { grupo: 'avisados', nombre: 'Lo que avisé que está mal', prendido: true, se_apaga: true }]);
     expect((await pedir('PUT', r, LEE, { grupo: 'mercado', prendido: false })).status).toBe(400);
     expect((await pedir('PUT', r, LEE, { grupo: 'mercado', prendido: true })).status).toBe(200);
     for (const a of Object.values(AVISOS)) if (a.te_toca) expect(a.se_apaga).toBe(false);

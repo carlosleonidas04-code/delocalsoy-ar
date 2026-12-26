@@ -139,6 +139,8 @@ export const TIPOS_SOLO_CONTEO = [
   'comercio.pase',
   // Decir que a un comercio le frenaron algo, antes de mirarlo, le hace daño.
   'producto.frenado',
+  // Que alguien avisó de una publicación, o qué se decidió de ese aviso, también.
+  'contenido.avisado',
 ];
 
 /**
