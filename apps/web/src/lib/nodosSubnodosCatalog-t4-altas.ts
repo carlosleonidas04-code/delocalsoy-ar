@@ -160,8 +160,8 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Barrio J. B. Alberdi».',
-    matchIds: ['sj_santa_lucia_b_barrio_j_b_alberdi'],
-    matchKeywords: ['barrio j. b. alberdi'],
+    matchIds: ['sj_santa_lucia_b_barrio_j_b_alberdi', 'sj_santa_lucia_b_alberdi'],
+    matchKeywords: ['barrio j. b. alberdi', 'barrio alberdi'],
   },
   {
     id: 'sj_santa_lucia_b_barrio_jana',
@@ -272,7 +272,7 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Barrio Kennedy».',
-    matchIds: ['sj_santa_lucia_b_barrio_kennedy'],
+    matchIds: ['sj_santa_lucia_b_barrio_kennedy', 'sj_santa_lucia_b_kennedy'],
     matchKeywords: ['barrio kennedy'],
   },
   {
@@ -342,7 +342,7 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Barrio Las Moreras».',
-    matchIds: ['sj_santa_lucia_b_barrio_las_moreras'],
+    matchIds: ['sj_santa_lucia_b_barrio_las_moreras', 'sj_santa_lucia_b_las_moreras'],
     matchKeywords: ['barrio las moreras'],
   },
   {
@@ -944,8 +944,8 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Barrio Cooperativa Villa María».',
-    matchIds: ['sj_santa_lucia_b_barrio_cooperativa_villa_maria'],
-    matchKeywords: ['barrio cooperativa villa maría'],
+    matchIds: ['sj_santa_lucia_b_barrio_cooperativa_villa_maria', 'sj_santa_lucia_b_villa_maria'],
+    matchKeywords: ['barrio cooperativa villa maría', 'villa maria'],
   },
   {
     id: 'sj_santa_lucia_b_barrio_difunta_correa',
@@ -1770,8 +1770,8 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Villa Don Arturo».',
-    matchIds: ['sj_santa_lucia_b_villa_don_arturo'],
-    matchKeywords: ['villa don arturo'],
+    matchIds: ['sj_santa_lucia_b_villa_don_arturo', 'sj_santa_lucia_b_la_don_arturo'],
+    matchKeywords: ['villa don arturo', 'villa la don arturo'],
   },
   {
     id: 'sj_albardon_b_villa_evita',
@@ -2386,8 +2386,8 @@ export const ALTAS_GSN_TANDA_4: SubnodoNavItem[] = [
     zoom: 12,
     coordsProtected: false,
     notaR15: 'Punto medio del barrio según el directorio GEOSanJuan (sanjuan.geodestinos.ar, fuente alternativa ratificada por la DH 15/12/2026); sin centroide oficial BAHRA (ADR-036). Ficha: «Barrio Campodónico (ex Barrio Gobernador Ingeniero David Chávez)».',
-    matchIds: ['sj_santa_lucia_b_barrio_campodonico_ex_barrio_gobernador_ingeniero_david_chavez'],
-    matchKeywords: ['barrio campodónico (ex barrio gobernador ingeniero david chávez)'],
+    matchIds: ['sj_santa_lucia_b_barrio_campodonico_ex_barrio_gobernador_ingeniero_david_chavez', 'sj_santa_lucia_b_campodonico'],
+    matchKeywords: ['barrio campodónico (ex barrio gobernador ingeniero david chávez)', 'barrio campodonico'],
   },
   {
     id: 'sj_santa_lucia_b_barrio_carolina_iii',
