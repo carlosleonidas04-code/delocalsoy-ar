@@ -117,7 +117,7 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
           </strong>
         </p>
       )}
-      {conVecinos && !guardado && <ConfirmacionesDeVecinos lectura={vecinos} cerrado={p.estado === 'resolved'} />}
+      {conVecinos && !guardado && <ConfirmacionesDeVecinos lectura={vecinos} />}
       <FormularioDecision
         que={TIPOS[p.tipo].conArticulo}
         opciones={conObservado(opcionesDe(p), observado)}

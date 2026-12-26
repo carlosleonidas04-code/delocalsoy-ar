@@ -35,7 +35,6 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `reporte.recibido` | reportes | CORE-005 R2 (#209, EV-052) | main |
 | `reporte.corroborado` | reportes | CORE-005 R4 (#219, EV-055) | main — fila tardía (deuda regla 5 saldada en esta revisión) |
 | `reporte.confirmado` | confirmaciones (POST de quien pasó por el lugar) | WP-3.4a | main |
-| `reporte.observacion_revisada` | reportes (revisión de un «sigue igual») | WP-3.4a | main |
 | `reporte.estado_cambiado` | reportes | CORE-005 R3 (#211, EV-053) | main |
 | `fuente.registrada` | fuentes (seed) | #200 (EV-049) | main |
 | `ingesta.creada` | ingestas | #200 | main |

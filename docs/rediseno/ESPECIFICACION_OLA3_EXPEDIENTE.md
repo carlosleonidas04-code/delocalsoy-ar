@@ -141,7 +141,7 @@ Precisiones del 26-dic-2026, al programarlo:
 - Cada fila se calcula en la vista `senales_calculadas`. La usan el worker, con su grupo `ola3-senales`, y el control que compara y repara todas al arrancar y con el reconciliador.
 - Con el worker detenido, la lista queda como estaba y la cifra del resumen, que se cuenta al leer, sigue al día.
 
-`observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» después del último cambio de estado.
+`observado` no es un estado nuevo del contrato: se deriva en lectura. Es verdadero si alguien respondió «sigue igual» y nadie dijo después que cambió (§4.4).
 
 ### 4.3 WP-3.5 Detalle del reporte
 
@@ -178,9 +178,11 @@ Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Proje
 **Precisiones del 26-dic-2026, al programarlo:**
 
 - **La cuenta de visitante no confirma.** Ese rol solo lee en toda la API (ADR-031, `lib/auth.ts`), y abrirle una escritura es otra decisión. La pantalla se lo dice.
-- **Cómo deja de estar observado un reporte (la decide la DH; programado según la recomendación).** Hasta el 3.4b, un reporte en gestión con un «sigue igual» no se podía cerrar nunca: no vuelve a un estado anterior y «se arregló» pide una foto. Quien modera lo revisa con `POST /api/reportes/{id}/observacion/revision` (`observado_desde`, `justificacion`), sello `reporte.observacion_revisada`. Lo que comprobó se lee en el historial público (`revisiones`, sin quién), y recién ahí se puede cerrar. Si después de lo que tenía a la vista llegó otro «sigue igual», responde 409 `hay_otra`.
-- **Observado** es un «sigue igual» posterior al último cambio de estado y a la última revisión (vista `reportes_observados`).
-- **Un reporte ya resuelto que alguien dice que sigue igual vuelve a «Pendientes».** Sin eso quedaba observado y nadie se enteraba. Ahí solo se puede revisar: «resuelto» es final (ADR-038).
+- **Cómo deja de estar observado un reporte (decidido por la DH, 26-dic-2026: «Lo destraba otro vecino»).** Hace falta que otra persona diga después que cambió: «cambió en parte» o «se arregló». Quien dijo «sigue igual» no lo destraba, porque responde una sola vez, y quien modera tampoco puede levantarlo con su cargo. Si nadie más pasa, el reporte queda abierto aunque esté arreglado: es lo que se eligió. Hasta el 3.4b, antes del cierre solo sirve «cambió en parte», porque «se arregló» pide una foto.
+- **Observado** es un «sigue igual» sin que otra persona haya dicho después que cambió (vista `reportes_observados`). Un cambio de estado no lo levanta: si no, pasarlo de «En evaluación» a «En gestión» alcanzaría para cerrarlo. Mientras está observado admite respuestas aunque no hayan pasado los 30 días de la D-O3-6, para que alguien pueda destrabarlo. Si dos respuestas caen en el mismo milisegundo, queda observado.
+- **Un reporte ya resuelto que alguien dice que sigue igual queda observado a la vista de todos, y no vuelve a «Pendientes».** «Resuelto» es final (ADR-038) y ahí no habría nada para decidir.
+- **El cierre y las respuestas toman el reporte antes de mirar.** Un «sigue igual» que llega a la vez que el cierre entra antes (y no se cierra) o después (y queda observado): nunca se pierde.
+- **La nota tampoco lleva una ubicación escrita** (coordenadas o un enlace a un mapa): 400 `ubicacion_en_la_nota`.
 - **F-6 vive en «Decidir», dentro de `#/gestion`**, y no en `#/gestion/cierre`: es la misma decisión, con lo que contaron los vecinos a la vista. La justificación prellenada con 3 «se arregló» llega con el 3.4b; hasta entonces ese caso no puede darse antes del cierre.
 - **Estaba cerca** queda vacío si el teléfono no sabe la ubicación con esa precisión.
 - **«Novedad»** se compara con el último cambio que esa cuenta ya vio en ese teléfono, no con la hora del teléfono.
@@ -411,7 +413,7 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
   - la justificación, que se edita, y el botón «Marcar como resuelto».
 - **Justificación prellenada** cuando hay 3 «Se arregló» de personas distintas: «Tres vecinos que pasaron por el lugar confirman que se arregló ({fechas}).»
 - **Estados:**
-  - observado: el botón no está disponible, con la línea «No se puede marcar como resuelto: alguien dijo que sigue igual el {fecha}. Revisalo o esperá otra confirmación.»;
+  - observado: el botón no está disponible, con la línea «No se puede marcar como resuelto: alguien dijo que sigue igual el {fecha}. Hace falta que otra persona pase y diga que cambió.»;
   - sin 3 confirmaciones: se puede cerrar, con el campo de justificación vacío y la ayuda «Contá qué evidencia tenés: respuesta del organismo, inspección u otra.» (D-O3-4).
 - **Paso del ciclo:** cerrar.
 - **Aceptación:**

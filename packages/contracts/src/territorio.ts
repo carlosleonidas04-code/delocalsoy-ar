@@ -153,7 +153,7 @@ export const ReportesDeLugarSchema = z.object({
       /** El nombre de la categoría en su departamento, o null si ya no está en la lista. */
       categoria: z.string().nullable(),
       estado: EstadoPublicoDeReporteSchema,
-      /** Alguien que pasó dice que sigue igual, y todavía no se revisó. */
+      /** Alguien que pasó dice que sigue igual, y nadie dijo después que cambió. */
       observado: z.boolean(),
       cambio_en: z.string(),
       lugar: LugarRefSchema,
@@ -188,8 +188,6 @@ export const ReporteDetalleSchema = z
     punto: z.object({ lat: z.number(), lng: z.number() }).strict().nullable(),
     /** Del cambio más viejo al más nuevo. */
     historial: z.array(z.object({ de: z.string(), a: z.string(), en: z.string(), justificacion: z.string() }).strict()),
-    /** Qué comprobó quien modera después de un «sigue igual». */
-    revisiones: z.array(z.object({ en: z.string(), justificacion: z.string() }).strict()),
     corroboraciones: CorroboracionesPublicasSchema,
   })
   .strict();
@@ -206,15 +204,6 @@ export const ConfirmacionAltaSchema = z
     respuesta: RespuestaConfirmacionSchema,
     estaba_cerca: z.boolean().nullable().default(null),
     nota: z.string().trim().max(LARGO_NOTA_CONFIRMACION).optional(),
-  })
-  .strict();
-
-/** Quien modera revisa un «sigue igual» y cuenta en público qué comprobó. */
-export const RevisionDeObservacionSchema = z
-  .object({
-    /** La observación que tenía a la vista: si después llegó otra, 409 y se vuelve a mirar. */
-    observado_desde: z.string().datetime(),
-    justificacion: z.string().trim().min(10).max(500),
   })
   .strict();
 

@@ -26,16 +26,12 @@ const fecha = (iso: string) => fechaCorta(iso) ?? 'sin fecha';
 export function HistorialDelReporte({ reporte }: { reporte: ReporteDetalle }) {
   return (
     <ol className="reporte-historial" aria-label="Del cambio más nuevo al más viejo">
-      {[
-        ...reporte.historial.map((c) => ({ ...c, que: `Pasó a ${vozEstadoReporte(c.a)?.texto ?? 'un estado sin clasificar'}` })),
-        ...reporte.revisiones.map((r) => ({ ...r, que: 'Se revisó lo que contó alguien que pasó' })),
-      ]
-        .sort((x, y) => y.en.localeCompare(x.en))
-        .map(({ en, que, justificacion }) => (
-          <li key={en}>
-            {fecha(en)} · {que}: {justificacion.trim() === '' ? 'sin explicación.' : justificacion}
-          </li>
-        ))}
+      {[...reporte.historial].reverse().map((c) => (
+        <li key={c.en}>
+          {fecha(c.en)} · Pasó a {vozEstadoReporte(c.a)?.texto ?? 'un estado sin clasificar'}:{' '}
+          {c.justificacion.trim() === '' ? 'sin explicación.' : c.justificacion}
+        </li>
+      ))}
       <li>{fecha(reporte.creado_en)} · Recibido.</li>
     </ol>
   );

@@ -13,7 +13,7 @@ const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
 const { signToken } = await import('./lib/auth.js');
 const { seudonimo } = await import('./nucleo/index.js');
-const { traeUbicacion } = await import('./lib/confirmaciones.js');
+const { traeCoordenadas, traeUbicacion } = await import('./lib/confirmaciones.js');
 const { ConfirmacionesDeReporteSchema, ReporteDetalleSchema, ReporteSeguidoSchema } = await import('@delocalsoy/contracts');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -25,7 +25,7 @@ let nodoId = '';
 const idsDeCuentas: string[] = [];
 
 const cuenta = async (rol: 'ciudadano' | 'visitante' | 'moderador' = 'ciudadano') => {
-  const u = await prisma.usuarios.create({ data: { email: `${marca}-${idsDeCuentas.length}@example.test`, password_hash: 'x', rol } });
+  const u = await prisma.usuarios.create({ data: { email: `${randomUUID()}@example.test`, password_hash: 'x', rol } });
   idsDeCuentas.push(u.id);
   return { id: u.id as string, token: signToken({ id: u.id, rol }) };
 };
@@ -55,6 +55,13 @@ describe('la ubicación en el cuerpo', () => {
   it('se reconoce con cualquier nombre y en cualquier nivel, y lo demás pasa', () => {
     for (const c of [{ lat: 1 }, { LNG: 1 }, { a: { coords: [] } }, { nota: 'x', ubicacion: null }, [{ longitude: 1 }]]) expect(traeUbicacion(c)).toBe(true);
     for (const c of [{ respuesta: 'sigue_igual', nota: 'lat' }, null, 'lat', []]) expect(traeUbicacion(c)).toBe(false);
+  });
+});
+
+describe('la ubicación escrita en la nota', () => {
+  it('se reconoce, y no confunde otros números', () => {
+    for (const t of ['-31.5375, -68.5364', '-31,5375 -68,5364', '31°32′15″S', 'google.com/maps/@-31', 'https://maps.app.goo.gl/x']) expect(traeCoordenadas(t), t).toBe(true);
+    for (const t of ['Mide 1,5 por 2,5 metros.', 'Faltan 3 de 12.', 'Pasé el 12/12, a las 20.30.', 'Costó 12.500, 13.200 o más.']) expect(traeCoordenadas(t), t).toBe(false);
   });
 });
 
@@ -102,6 +109,9 @@ describe.skipIf(!dbUp)('¿Pasaste por ahí? (WP-3.4a)', () => {
     const id = await reporte('resolved');
     const { token } = await cuenta();
     expect((await contar(id, token, { respuesta: 'se_arreglo', lat: -31.5, lng: -68.5 })).body.codigo).toBe('coordenadas_no');
+    for (const nota of ['-31.5375, -68.5364', 'Está en https://maps.app.goo.gl/abc']) {
+      expect((await contar(id, token, { respuesta: 'se_arreglo', nota })).body.codigo).toBe('ubicacion_en_la_nota');
+    }
     expect((await contar(id, token, { respuesta: 'se_arreglo', nota: 'Llamar a vecina@correo.com' })).body.codigo).toBe('datos_personales');
     for (const mal of [{}, { respuesta: 'otra' }, { respuesta: 'se_arreglo', quien: 'x' }, { respuesta: 'se_arreglo', nota: 'a'.repeat(281) }]) {
       expect((await contar(id, token, mal)).status).toBe(400);
@@ -141,47 +151,55 @@ describe.skipIf(!dbUp)('¿Pasaste por ahí? (WP-3.4a)', () => {
     expect((await detalle(id)).estado).toBe('in_progress');
   });
 
-  it('quien modera lo revisa en público y recién ahí se cierra; si llegó otra respuesta, tiene que mirarla', async () => {
-    const [mod, vecina] = [await cuenta('moderador'), await cuenta()];
+  it('lo destraba otra persona que dice que cambió; quien lo trabó no puede, y quien modera tampoco', async () => {
+    const [vecina, otra, mod] = [await cuenta(), await cuenta(), await cuenta('moderador')];
     const id = await reporte('in_progress', 40);
-    const observado = async (): Promise<string | null> =>
-      (await pedir(`/api/gestion/reportes/${id}/confirmaciones`, mod.token)).body.data.observado_desde;
-    const revisar = (cuerpo: object, token = mod.token) => pedir(`/api/reportes/${id}/observacion/revision`, token, { justificacion: 'Fuimos y la luz prende de noche.', ...cuerpo });
-
-    expect((await revisar({ observado_desde: new Date().toISOString() })).body.codigo).toBe('no_observado');
+    // Lo que se dijo antes no destraba lo que se dice después.
+    await contar(id, (await cuenta()).token, { respuesta: 'cambio_parcial' });
     await contar(id, vecina.token, { respuesta: 'sigue_igual' });
-    const primera = await observado();
-    await contar(id, (await cuenta()).token, { respuesta: 'sigue_igual' });
-    expect((await revisar({ observado_desde: primera })).body.codigo).toBe('hay_otra');
-    const segunda = await observado();
-    expect((await revisar({ observado_desde: segunda }, vecina.token)).status).toBe(403);
-    expect((await revisar({ observado_desde: segunda, justificacion: 'corta' })).status).toBe(400);
-    expect((await revisar({ observado_desde: segunda, justificacion: 'Lo vio vecina@correo.com ayer' })).body.codigo).toBe('datos_personales');
-    expect((await cerrar(id, mod.token)).status).toBe(409);
+    expect((await contar(id, vecina.token, { respuesta: 'cambio_parcial' })).body.codigo).toBe('ya_respondiste');
+    expect((await cerrar(id, mod.token)).body.codigo).toBe('observado');
 
-    expect((await revisar({ observado_desde: segunda })).status).toBe(201);
-    const d = await detalle(id);
-    expect([d.observado, d.revisiones.map((r) => r.justificacion)]).toEqual([false, ['Fuimos y la luz prende de noche.']]);
-    expect(d.corroboraciones).toBe('pocas');
+    await contar(id, otra.token, { respuesta: 'cambio_parcial' });
+    expect((await detalle(id)).observado).toBe(false);
+    // Otro «sigue igual» lo vuelve a trabar.
+    await contar(id, (await cuenta()).token, { respuesta: 'sigue_igual' });
+    expect((await cerrar(id, mod.token)).status).toBe(409);
+    await contar(id, (await cuenta()).token, { respuesta: 'cambio_parcial' });
     expect((await cerrar(id, mod.token)).status).toBe(200);
   });
 
-  it('uno ya resuelto que alguien dice que sigue igual vuelve a Pendientes, hasta que se revisa', async () => {
-    const mod = await cuenta('moderador');
+  it('uno resuelto que alguien dice que sigue igual queda observado hasta que otra persona dice que se arregló', async () => {
     const id = await reporte('resolved', 20);
-    const enPendientes = async (): Promise<any> => {
-      for (let pagina = 1; ; pagina += 1) {
-        const { data } = (await pedir(`/api/gestion/pendientes?tipo=reporte&pagina=${pagina}`, mod.token)).body;
-        const mio = data.find((p: { id: string }) => p.id === id);
-        if (mio !== undefined || data.length === 0) return mio;
-      }
-    };
-    expect(await enPendientes()).toBeUndefined();
     await contar(id, (await cuenta()).token, { respuesta: 'sigue_igual' });
-    const { entro, estado } = await enPendientes();
-    expect(estado).toBe('resolved');
-    expect((await pedir(`/api/reportes/${id}/observacion/revision`, mod.token, { observado_desde: entro, justificacion: 'Fuimos y ya estaba arreglado.' })).status).toBe(201);
-    expect(await enPendientes()).toBeUndefined();
+    expect((await detalle(id)).observado).toBe(true);
+    await contar(id, (await cuenta()).token, { respuesta: 'se_arreglo' });
+    expect((await detalle(id)).observado).toBe(false);
+  });
+
+  it('pasarlo a «en gestión» no lo destraba, y otra persona puede contestar enseguida', async () => {
+    const mod = await cuenta('moderador');
+    const id = await reporte('evaluating', 40);
+    await contar(id, (await cuenta()).token, { respuesta: 'sigue_igual' });
+    const paso = await pedir(`/api/reportes/${id}/estado`, mod.token, { estado: 'in_progress', justificacion: 'Se pidió la reparación.' }, 'PATCH');
+    expect(paso.status).toBe(200);
+    expect(await detalle(id)).toMatchObject({ estado: 'in_progress', observado: true, admite_confirmar: true });
+    expect((await cerrar(id, mod.token)).body.codigo).toBe('observado');
+    await contar(id, (await cuenta()).token, { respuesta: 'cambio_parcial' });
+    expect((await cerrar(id, mod.token)).status).toBe(200);
+  });
+
+  it('un «sigue igual» que llega mientras se cierra no se pierde', async () => {
+    const mod = await cuenta('moderador');
+    const vecinas = await Promise.all(Array.from({ length: 25 }, () => cuenta()));
+    for (const { token } of vecinas) {
+      const id = await reporte('in_progress', 40);
+      const [conto, cierre] = await Promise.all([contar(id, token, { respuesta: 'sigue_igual' }), cerrar(id, mod.token)]);
+      const d = await detalle(id);
+      expect(conto.status).toBe(201);
+      // Entró antes: no se cerró. Entró después: se cerró y quedó observado. En los dos casos se ve.
+      expect([cierre.status, d.estado, d.observado]).toEqual([cierre.status, cierre.status === 200 ? 'resolved' : 'in_progress', true]);
+    }
   });
 
   it('las cifras públicas van desde 5; quien modera ve las exactas y las notas, nunca quién', async () => {

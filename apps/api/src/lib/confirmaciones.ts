@@ -1,7 +1,7 @@
 import { prisma, type Prisma } from '@delocalsoy/db';
-import type { ConfirmacionAltaSchema, ConfirmacionesDeReporte, ReporteSeguido, RevisionDeObservacionSchema } from '@delocalsoy/contracts';
+import type { ConfirmacionAltaSchema, ConfirmacionesDeReporte, ReporteSeguido } from '@delocalsoy/contracts';
 import type { z } from 'zod';
-import { registrar } from '../nucleo/index.js';
+import { registrar, type Tx } from '../nucleo/index.js';
 import { admiteConfirmar } from './territorio.js';
 
 /**
@@ -17,9 +17,15 @@ export function traeUbicacion(cuerpo: unknown): boolean {
   );
 }
 
+/** Un texto con una ubicación escrita: dos decimales juntos o un enlace a un mapa. */
+export const traeCoordenadas = (texto: string): boolean =>
+  /-?\d{1,3}[.,]\d{4,}\s*[,;/ ]\s*-?\d{1,3}[.,]\d{4,}/.test(texto) ||
+  /\d\s*°\s*\d+/.test(texto) ||
+  /(maps\.app|goo\.gl|google\.[a-z.]+\/maps|maps\.google|openstreetmap|osm\.org|waze\.com|maps\.apple)/i.test(texto);
+
 /** Lo que corta la transacción: la respuesta ya está decidida. */
 class NoSeGuarda extends Error {
-  constructor(readonly codigo: 'no_existe' | 'no_admite' | 'requiere_foto' | 'no_observado' | 'hay_otra') {
+  constructor(readonly codigo: 'no_existe' | 'no_admite' | 'requiere_foto') {
     super(codigo);
   }
 }
@@ -36,12 +42,13 @@ export async function confirmarReporte(
         const [reporte] = (await tx.$queryRaw`
           SELECT r.estado, r.created_at, r.created_by_hash, n.key AS nodo_key,
                  (SELECT max(e.occurred_at) FROM events_raw e
-                   WHERE e.payload->>'reporte_id' = r.id AND e.type = 'reporte.estado_cambiado') AS cambio
+                   WHERE e.payload->>'reporte_id' = r.id AND e.type = 'reporte.estado_cambiado') AS cambio,
+                 EXISTS (SELECT 1 FROM reportes_observados o WHERE o.reporte_id = r.id) AS observado
             FROM reportes r JOIN nodos n ON n.id = r.nodo_id
            WHERE r.id = ${reporteId} AND r.is_synthetic = false AND r.estado <> 'descartado'
-             FOR UPDATE OF r`) as { estado: string; created_at: Date; created_by_hash: string | null; nodo_key: string; cambio: Date | null }[];
+             FOR UPDATE OF r`) as { estado: string; created_at: Date; created_by_hash: string | null; nodo_key: string; cambio: Date | null; observado: boolean }[];
         if (reporte === undefined) throw new NoSeGuarda('no_existe');
-        if (!admiteConfirmar(reporte.estado, reporte.cambio ?? reporte.created_at)) throw new NoSeGuarda('no_admite');
+        if (!admiteConfirmar(reporte.estado, reporte.cambio ?? reporte.created_at, reporte.observado)) throw new NoSeGuarda('no_admite');
         if (alta.respuesta === 'se_arreglo' && reporte.estado !== 'resolved') throw new NoSeGuarda('requiere_foto');
         const fila = await tx.confirmaciones.create({
           data: {
@@ -71,41 +78,8 @@ export async function confirmarReporte(
   }
 }
 
-/** Quien modera comprobó lo que dijo el vecino: deja de estar observado y se puede cerrar. */
-export async function revisarObservacion(
-  reporteId: string,
-  moderador: string,
-  { observado_desde, justificacion }: z.infer<typeof RevisionDeObservacionSchema>,
-): Promise<'revisada' | 'no_existe' | 'no_observado' | 'hay_otra'> {
-  try {
-    await registrar({
-      escribir: async (tx) => {
-        // Tomado: no entra otra respuesta mientras se guarda la revisión.
-        const [reporte] = (await tx.$queryRaw`
-          SELECT n.key AS nodo_key FROM reportes r JOIN nodos n ON n.id = r.nodo_id
-           WHERE r.id = ${reporteId} AND r.is_synthetic = false AND r.estado <> 'descartado'
-             FOR UPDATE OF r`) as { nodo_key: string }[];
-        if (reporte === undefined) throw new NoSeGuarda('no_existe');
-        const [fila] = (await tx.$queryRaw`SELECT desde FROM reportes_observados WHERE reporte_id = ${reporteId}`) as { desde: Date }[];
-        if (fila === undefined) throw new NoSeGuarda('no_observado');
-        if (fila.desde.getTime() !== Date.parse(observado_desde)) throw new NoSeGuarda('hay_otra');
-        return reporte;
-      },
-      sello: ({ nodo_key }) => ({
-        tipo: 'reporte.observacion_revisada',
-        payload: { reporte_id: reporteId, nodo_key, observado_desde, justificacion, moderador_hash: moderador },
-        ocurrido: new Date(),
-      }),
-    });
-    return 'revisada';
-  } catch (err) {
-    if (err instanceof NoSeGuarda) return err.codigo as 'no_existe' | 'no_observado' | 'hay_otra';
-    throw err;
-  }
-}
-
-export async function observadoDesde(reporteId: string): Promise<Date | null> {
-  const [fila] = (await prisma.$queryRaw`SELECT desde FROM reportes_observados WHERE reporte_id = ${reporteId}`) as { desde: Date }[];
+export async function observadoDesde(reporteId: string, base: Pick<Tx, '$queryRaw'> = prisma): Promise<Date | null> {
+  const [fila] = (await base.$queryRaw`SELECT desde FROM reportes_observados WHERE reporte_id = ${reporteId}`) as { desde: Date }[];
   return fila?.desde ?? null;
 }
 

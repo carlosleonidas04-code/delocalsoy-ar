@@ -20,16 +20,17 @@ CREATE INDEX "confirmaciones_confirmante_hash_idx" ON "confirmaciones" ("confirm
 -- «Reportes que seguís» busca lo que corroboró una persona.
 CREATE INDEX "events_raw_corroborado_por_idx" ON "events_raw" ((payload->>'reportante_hash')) WHERE "type" = 'reporte.corroborado';
 
--- Observado no es un estado: es un «sigue igual» posterior al último cambio de
--- estado y a la última revisión de quien modera.
+-- Observado no es un estado: es un «sigue igual» sin que otra persona haya
+-- dicho después que cambió. Como cada persona responde una sola vez, la
+-- respuesta posterior siempre es de otra. Un cambio de estado no lo levanta:
+-- si no, pasarlo a «en gestión» alcanzaría para cerrarlo.
 CREATE VIEW "reportes_observados" AS
 SELECT c."objeto_id" AS "reporte_id", max(c."creado_en") AS "desde"
 FROM "confirmaciones" c
 WHERE c."objeto_tipo" = 'reporte' AND c."respuesta" = 'sigue_igual'
   AND NOT EXISTS (
-    SELECT 1 FROM "events_raw" e
-    WHERE e."payload"->>'reporte_id' = c."objeto_id"
-      AND e."type" IN ('reporte.estado_cambiado', 'reporte.observacion_revisada')
-      AND e."occurred_at" >= c."creado_en"
+    SELECT 1 FROM "confirmaciones" d
+    WHERE d."objeto_tipo" = c."objeto_tipo" AND d."objeto_id" = c."objeto_id"
+      AND d."respuesta" <> 'sigue_igual' AND d."creado_en" > c."creado_en"
   )
 GROUP BY c."objeto_id";

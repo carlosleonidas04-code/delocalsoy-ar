@@ -101,7 +101,7 @@
 | `reciprocidad.ts` | 14 | `requireJwt` | — |
 | `referenciasExternas.ts` | 2 | `requireJwt` | — |
 | `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `reportes.ts` | 8 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `reportes.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |

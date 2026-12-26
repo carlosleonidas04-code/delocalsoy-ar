@@ -52,6 +52,7 @@ function Formulario({ reporte, alVencerse }: { reporte: ReporteDetalle; alVencer
       setListo(`Gracias. Tu respuesta ya cuenta.${pedirla && estaba_cerca === null ? ' No pudimos saber si estabas cerca: se guardó sin ese dato.' : ''}`);
     } else if (r === 'ya_respondiste') setListo(YA_CONTASTE);
     else if (r === 'datos_personales') setAviso({ texto: 'La nota parece incluir datos personales. Sacalos y probá de nuevo.' });
+    else if (r === 'ubicacion_en_la_nota') setAviso({ texto: 'La nota trae una ubicación. Sacala y probá de nuevo: el lugar ya está en el reporte.' });
     else if (r.causa === 'sesionVencida') {
       setAviso({ texto: 'Tu sesión se venció y no se guardó nada. Ingresá de nuevo: lo que escribiste sigue acá.' });
       alVencerse();

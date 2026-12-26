@@ -56,7 +56,7 @@ export interface Respuesta {
   estaba_cerca: boolean | null;
   nota: string;
 }
-export type ResultadoDeContar = 'guardada' | 'ya_respondiste' | 'datos_personales' | { causa: CausaFalla };
+export type ResultadoDeContar = 'guardada' | 'ya_respondiste' | 'datos_personales' | 'ubicacion_en_la_nota' | { causa: CausaFalla };
 
 export async function contarComoEsta(
   id: string,
@@ -79,7 +79,7 @@ export async function contarComoEsta(
     .json()
     .then((c: { codigo?: unknown }) => c.codigo)
     .catch(() => null);
-  if (codigo === 'ya_respondiste' || codigo === 'datos_personales') return codigo;
+  if (codigo === 'ya_respondiste' || codigo === 'datos_personales' || codigo === 'ubicacion_en_la_nota') return codigo;
   return { causa: respuesta.status === 403 ? 'visitante' : deducirCausa({ estado: respuesta.status }) };
 }
 
@@ -94,25 +94,11 @@ export async function leerConfirmaciones(id: string): Promise<ConfirmacionesDeRe
 }
 
 export const noSePuedeCerrar = (desde: string): string =>
-  `No se puede marcar como resuelto: alguien dijo que sigue igual el ${fechaCorta(desde) ?? 'día que pasó'}. Revisalo o esperá otra confirmación.`;
+  `No se puede marcar como resuelto: alguien dijo que sigue igual el ${fechaCorta(desde) ?? 'día que pasó'}. Hace falta que otra persona pase y diga que cambió.`;
 
-/** Mientras esté observado, el paso posible es contar en público qué se comprobó. */
-export function conObservado(opciones: readonly Opcion[], desde: string | null): readonly Opcion[] {
-  if (desde === null) return opciones;
-  const revisar: Opcion = {
-    clave: 'observacion-revisada',
-    texto: 'Revisé lo que contaron (todavía no se cierra)',
-    queda: 'Revisado',
-    seLee: 'Ya se puede leer en el historial. Si no estaba resuelto, ahora se puede marcar como resuelto.',
-    pedido: (id, motivo) => ({
-      metodo: 'POST',
-      camino: `/api/reportes/${encodeURIComponent(id)}/observacion/revision`,
-      cuerpo: { observado_desde: desde, justificacion: motivo },
-      yaLlevaLoVisto: true,
-    }),
-  };
-  return [revisar, ...opciones.filter((o) => o.clave !== 'resolved')];
-}
+/** Mientras esté observado no se ofrece resolverlo. */
+export const conObservado = (opciones: readonly Opcion[], desde: string | null): readonly Opcion[] =>
+  desde === null ? opciones : opciones.filter((o) => o.clave !== 'resolved');
 
 export const leerSeguidos = (_cuenta?: string): Promise<ReporteSeguido[]> => leerLista<ReporteSeguido>('/api/me/reportes-seguidos', conCuenta);
 

@@ -322,9 +322,13 @@ function lugaresCon(arbol: Arbol, filas: readonly { clave: string }[]): Set<stri
 
 const corroboracionesPublicas = (n: number): number | 'pocas' => (n >= MINIMO_REPORTES_PARA_CIFRA ? n : 'pocas');
 
-/** Cuándo se puede contar cómo está (D-O3-6): resuelto, o en curso y sin cambios hace 30 días. */
-export const admiteConfirmar = (estado: string, ultimoCambio: Date, ahora = new Date()): boolean =>
+/**
+ * Cuándo se puede contar cómo está (D-O3-6): resuelto, o en curso y sin cambios
+ * hace 30 días. Uno observado, siempre: si no, nadie podría destrabarlo.
+ */
+export const admiteConfirmar = (estado: string, ultimoCambio: Date, observado: boolean, ahora = new Date()): boolean =>
   estado === 'resolved' ||
+  observado ||
   (['evaluating', 'in_progress'].includes(estado) && ahora.getTime() - ultimoCambio.getTime() >= DIAS_SIN_CAMBIOS * 86_400_000);
 
 const ESTADOS_DEL_FILTRO = {
@@ -418,7 +422,7 @@ export async function leerReporte(id: string, ahora = new Date()): Promise<Repor
     prisma.$queryRaw`
       SELECT type, occurred_at, payload->>'estado_anterior' AS de, payload->>'estado_nuevo' AS a, payload->>'justificacion' AS justificacion
         FROM events_raw
-       WHERE payload->>'reporte_id' = ${id} AND type IN ('reporte.estado_cambiado', 'reporte.corroborado', 'reporte.observacion_revisada')
+       WHERE payload->>'reporte_id' = ${id} AND type IN ('reporte.estado_cambiado', 'reporte.corroborado')
        ORDER BY occurred_at, id` as Promise<
       { type: string; occurred_at: Date; de: string | null; a: string | null; justificacion: string | null }[]
     >,
@@ -433,7 +437,7 @@ export async function leerReporte(id: string, ahora = new Date()): Promise<Repor
     descripcion: r.descripcion ?? '',
     estado: r.estado,
     observado: r.observado,
-    admite_confirmar: admiteConfirmar(r.estado, cambios.at(-1)?.occurred_at ?? r.created_at, ahora),
+    admite_confirmar: admiteConfirmar(r.estado, cambios.at(-1)?.occurred_at ?? r.created_at, r.observado, ahora),
     se_arreglo: corroboracionesPublicas(r.se_arreglo),
     creado_en: r.created_at.toISOString(),
     lugar: { ...ref(unidades.get(r.clave)!), migas: migasDe(unidades, r.clave) },
@@ -444,10 +448,7 @@ export async function leerReporte(id: string, ahora = new Date()): Promise<Repor
       en: s.occurred_at.toISOString(),
       justificacion: s.justificacion ?? '',
     })),
-    revisiones: sellos
-      .filter((s) => s.type === 'reporte.observacion_revisada')
-      .map((s) => ({ en: s.occurred_at.toISOString(), justificacion: s.justificacion ?? '' })),
-    corroboraciones: corroboracionesPublicas(sellos.filter((s) => s.type === 'reporte.corroborado').length),
+    corroboraciones: corroboracionesPublicas(sellos.length - cambios.length),
   };
 }
 

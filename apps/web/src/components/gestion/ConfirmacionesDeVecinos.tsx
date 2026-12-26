@@ -9,11 +9,8 @@ const ORDEN: readonly RespuestaConfirmacion[] = ['se_arreglo', 'sigue_igual', 'c
 
 export function ConfirmacionesDeVecinos({
   lectura,
-  cerrado,
 }: {
   lectura: Lectura<ConfirmacionesDeReporte> & { reintentar: () => void };
-  /** Ya está resuelto: no hay nada que cerrar. */
-  cerrado: boolean;
 }) {
   const { estado, datos, falla, reintentar } = lectura;
   if (estado === 'cargando') return <Esperando texto="Cargando lo que contaron los vecinos…" onReintentar={reintentar} />;
@@ -53,13 +50,7 @@ export function ConfirmacionesDeVecinos({
           ))}
         </>
       )}
-      {observado_desde !== null && (
-        <p>
-          {cerrado
-            ? `Alguien dijo que sigue igual el ${fechaCorta(observado_desde) ?? 'día que pasó'}, después de que se marcó como resuelto. Contá qué comprobaste.`
-            : noSePuedeCerrar(observado_desde)}
-        </p>
-      )}
+      {observado_desde !== null && <p>{noSePuedeCerrar(observado_desde)}</p>}
     </section>
   );
 }
