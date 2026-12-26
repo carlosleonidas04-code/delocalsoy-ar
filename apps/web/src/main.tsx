@@ -43,8 +43,11 @@ import './styles.css';
 import './styles/como-se-ve.css';
 import './platform/bootstrap';
 import { HASH_BIENVENIDA, tocaBienvenida } from './lib/bienvenida';
+import { instalarRenovacion } from './lib/renovarSesion';
 import { precargarDestino } from './pantallas';
 import { resolverRuta } from './rutas';
+
+instalarRenovacion(); // WP-8.1: antes de cualquier pedido
 
 // WP-2.17: la primera vez en este teléfono, Inicio abre la bienvenida. Reemplaza
 // la dirección: «atrás» sale del sitio, no vuelve a una pantalla que no se vio.

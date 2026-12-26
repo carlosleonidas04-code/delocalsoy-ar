@@ -12,7 +12,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 function leerEnv() {
@@ -44,11 +44,15 @@ function sh(cmd, args, capture) {
 
 // 1) dump físico consistente (-Fc custom format)
 console.log('pg_dump (docker exec delocalsoy-db) →', dumpPath);
-const dump = sh('docker', ['exec', 'delocalsoy-db', 'pg_dump', '-U', PGUSER, '-d', PGDB, '-Fc'], true);
-writeFileSync(dumpPath, dump, 'binary');
+// Directo al archivo: leerlo como texto lo rompe (es binario, auditoría del #1173).
+const salida = openSync(dumpPath, 'w');
+execFileSync('docker', ['exec', 'delocalsoy-db', 'pg_dump', '-U', PGUSER, '-d', PGDB, '-Fc'], {
+  stdio: ['ignore', salida, 'inherit'],
+});
+closeSync(salida);
 
 // 2) sha256 + tamaño
-const sha = createHash('sha256').update(dump).digest('hex');
+const sha = createHash('sha256').update(readFileSync(dumpPath)).digest('hex');
 const bytes = statSync(dumpPath).size;
 
 // 3) manifiesto: fecha, sha, tamaño, conteo EXACTO de filas por tabla (ambos

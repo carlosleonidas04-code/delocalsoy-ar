@@ -8,7 +8,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 
 - Las 353 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 83 en 14 paquetes nuevos que propongo (§7).
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
-- **Desde el 1-feb-2027**: el resto de la Ola 2, las cuentas de la Ola 8 y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main). La Ola 3 empieza cuando la DH decida D-O3-1 a 3 (11-ene).
+- **Desde el 25-dic-2026**, por pedido de la DH («Continuemos programando las olas», «Si adelantado mercado para ahora»): la Ola 3, que ya tiene sus siete reglas, las cuentas de la Ola 8 que no esperan un gasto y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
 - **Después de abrir** (2-ago-2027): 5.6, 5.14, 5.15, 5.16, 5.18 y tres de los nuevos: Organizaciones, Dar y reusar, y Trabajo y estudio.
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
@@ -126,7 +126,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** Sigue. Reparto propuesto: entrar, el código, el segundo paso y recuperar una cuenta sin teléfono. Va antes del 5.7 o junto: el 5.7 pide el segundo paso a quien reclama un comercio. El #1144 ya hizo una primera versión del segundo paso. Lo programa Claude.
+**Estado:** La sesión que se renueva está programada (ADR-097). Quedan las pantallas. Reparto propuesto: entrar, el código, el segundo paso y recuperar una cuenta sin teléfono. Va antes del 5.7 o junto: el 5.7 pide el segundo paso a quien reclama un comercio. El #1144 ya hizo una primera versión del segundo paso. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -221,7 +221,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 3.1 · Lectura de cada lugar
 
-**Estado:** Espera una decisión. Servidor, sin pantallas. Espera D-O3-1 a 3 (11-ene) y el 1.7, que espera lo mismo. El 1.5 y el 1.6 ya están hechos.
+**Estado:** Sigue, después del 1.7. Servidor, sin pantallas. D-O3-1 a 3 están ratificadas (25-dic-2026). El 1.5 y el 1.6 ya están hechos.
 
 ### 3.2 · Mi lugar y Expediente
 
@@ -256,14 +256,14 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.4a · «¿Pasaste por ahí?», sin fotos
 
-**Estado:** Espera una decisión. Espera D-O3-4 a 6. Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
+**Estado:** Sigue, después del 3.5. D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
 
 - «Gestión · Cierre con confirmaciones» · Ola 3 F-6 · `ola3-cierre`
 - **También toca:** «Detalle del reporte · ¿Pasaste por ahí?» (`ola3-detalle`, del 3.5), «Mi cuenta» (`ola2-micuenta`, del 2.9).
 
 ### 3.4b · Fotos de «Se arregló»
 
-**Estado:** Espera una decisión. Espera D-O3-7. Suma la foto al bloque del detalle.
+**Estado:** Espera el 7.10 (guardado de fotos) y su gasto. D-O3-7 está ratificada (25-dic-2026). Suma la foto al bloque del detalle.
 
 - **También toca:** «Detalle del reporte · ¿Pasaste por ahí?» (`ola3-detalle`, del 3.5).
 

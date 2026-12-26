@@ -14,6 +14,7 @@ import {
   rolExigeSegundoPaso,
   segundoPasoDisponible,
 } from '../lib/segundoPaso.js';
+import { abrirSesion } from '../lib/sesiones.js';
 import { registrar } from '../nucleo/registrar.js';
 
 /**
@@ -168,6 +169,7 @@ router.post(
     });
     if (activado.estado === 'duplicado') throw new Error('sello duplicado');
     const { rol, session_epoch } = activado.fila;
+    await abrirSesion(req, res, { usuarioId: id, rol: rol as Rol, epoch: session_epoch });
     res.set('Cache-Control', 'no-store').json({
       success: true,
       data: { repuestos, token: signToken({ id, rol: rol as Rol, ses: session_epoch }) },

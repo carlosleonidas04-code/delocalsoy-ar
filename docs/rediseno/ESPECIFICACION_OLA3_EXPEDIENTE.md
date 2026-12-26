@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. Pide WP-1.5 a WP-1.7 hechos (§2), la Ola 2 terminada y las decisiones D-O3-1 a D-O3-7 (§9) |
+| Estado | PROPUESTO. Pide WP-1.5 a WP-1.7 hechos (§2), la Ola 2 terminada. Las decisiones D-O3-1 a D-O3-7 (§9) están ratificadas desde el 25-dic-2026 |
 | Fecha | 19-dic-2026 |
 | Base | `main @ 7b7b032`: lectura del código, de `docs/api/openapi.json` 7.104.0 y del esquema Prisma |
 | Autor | Claude (diseño y auditoría). Implementa agent-vibe, un paquete por PR; la DH ratifica cada PR con el resultado a la vista |
@@ -144,7 +144,7 @@ Sigue el diseño del cierre del ciclo (`DISENO_CIERRE_DEL_CICLO.md`, en el Proje
 - **Regla en la transición a resuelto** (`PATCH /api/reportes/{id}/estado`): si el reporte está observado, la API responde 409 `observado`. Con 3 «se arregló» de personas distintas, la pantalla prellena la justificación; sin ellas, quien modera puede cerrar igual con la justificación de otra evidencia (D-O3-4). La justificación sigue la regla del ADR-038.
 - **Devolución** (P-5): `GET /api/me/reportes-seguidos`, con los reportes que la persona reportó, corroboró o confirmó, su estado, `observado`, el último cambio (`a`, `en`, `justificacion`) y la relación de la persona (`reporte`, `corroboracion`, `confirmacion`). Las corroboraciones viven en los sellos (`reporte.corroborado`, con el seudónimo en `reportante_hash`). Solo dentro de la app (#594): la web marca «Novedad» comparando la fecha del último cambio con la última visita, guardada en el teléfono.
 
-### 4.5 WP-3.4b Fotos (espera la D-O3-7)
+### 4.5 WP-3.4b Fotos (D-O3-7: aparte, con el 7.10)
 
 La API de hoy no recibe archivos: no hay subida ni almacenamiento de fotos. La foto que la DH pidió para «se arregló» necesita infraestructura nueva:
 
@@ -426,7 +426,9 @@ Cada medida va con su cobertura y sin comparar lugares (I5):
 - cuántos lugares hay en cada estado de activación;
 - cuántos reportes cerrados en el período tuvieron al menos una confirmación, «N de M».
 
-## 9. Decisiones para la DH
+## 9. Decisiones de la DH
+
+**Ratificadas las siete por la DH el 25-dic-2026**, como están en la columna «Recomendación» (respondió «Sí, las siete» a la lista en el hilo del lanzamiento). El 3.4b sigue esperando el guardado de fotos (7.10) y su gasto, que está suspendido.
 
 | ID | Decisión | Recomendación |
 |---|---|---|

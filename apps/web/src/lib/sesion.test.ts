@@ -166,8 +166,8 @@ describe('sesion ART-R0 — identidad y logout', () => {
   it.each([200, 401, 500, 'red'] as const)('si se cerró la sesión mientras /me contestaba (%s), no vuelve a abrirse', async (como) => {
     const e = crearEntorno();
     e.almacenMap.set(CLAVE_TOKEN_SESION, 'jwt-viejo');
-    const transporte: TransporteSesion = async () => {
-      sesion.cerrarSesion();
+    const transporte: TransporteSesion = async (ruta) => {
+      if (ruta.endsWith('/me')) sesion.cerrarSesion();
       if (como === 'red') throw new Error('red caida');
       return { ok: como === 200, status: como, json: async () => ({ success: como === 200, data: usuarioDemo }) };
     };
