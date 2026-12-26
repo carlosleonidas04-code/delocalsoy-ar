@@ -206,6 +206,7 @@ router.get('/comercios', requireJwt, async (_req: Request, res: Response) => {
         estado: f.estado,
         en_revision: f.por_revisar_desde !== null,
         metodo: f.metodo,
+        correccion_pedida: f.estado === 'a_corregir' || f.correccion_pedida,
         motivo: f.motivo,
         nombre_legal: f.nombre_legal,
         cuit: f.cuit,

@@ -1671,7 +1671,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Con titular comprobado: nombre_legal, cuit, domicilio, correo_atencion, data_fiscal_url, comprobado y comprobado_en. Si no: {puede_vender: false}"
+            "description": "Si el comercio puede publicar (lo mismo que falta_para_publicar vacío): nombre_legal, cuit, domicilio, correo_atencion, data_fiscal_url, comprobado y comprobado_en. Si no: {puede_vender: false}"
           },
           "404": {
             "description": "Comercio no encontrado"
@@ -4508,7 +4508,7 @@
             "description": "Decidido"
           },
           "400": {
-            "description": "Datos inválidos, motivo con datos personales, o no se dijo que el reclamo es propio"
+            "description": "Datos inválidos, motivo con datos personales, o no se dijo que quien decide también reclamó el comercio"
           },
           "401": {
             "description": "Bearer token ausente o inválido"

@@ -20,6 +20,7 @@ CREATE TABLE "comercio_titulares" (
     "persona_como" TEXT,
     "motivo" TEXT,
     "por_revisar_desde" TIMESTAMP(3),
+    "correccion_pedida" BOOLEAN NOT NULL DEFAULT false,
     "creado_en" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "comprobado_en" TIMESTAMP(3),
     "terminado_en" TIMESTAMP(3),

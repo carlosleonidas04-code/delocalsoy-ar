@@ -762,6 +762,7 @@ model comercio_titulares {
   persona_como               String?   @map("persona_como") // visita | videollamada | llamada
   motivo                     String?   @map("motivo") // lo lee quien reclamó
   por_revisar_desde          DateTime? @map("por_revisar_desde") // con fecha: espera a moderación
+  correccion_pedida Boolean @default(false)
   creado_en                  DateTime  @default(now()) @map("creado_en")
   comprobado_en              DateTime? @map("comprobado_en")
   terminado_en               DateTime? @map("terminado_en")

@@ -265,9 +265,13 @@ Lo que cambió respecto de lo escrito arriba, y por qué:
 - **`por_revisar_desde`, un campo más en `comercio_titulares`.** Dice si la fila espera a moderación y desde cuándo. Hace falta porque un titular comprobado que cambia su nombre o su CUIT también espera, sin dejar de ser titular. Es el `entro` que controla la decisión.
 - **`comercio.titular_datos`, un sello más.** Las correcciones y los cambios de datos también escriben, y toda escritura lleva su sello. Dice qué comercio y qué se hizo (`corregidos`, `cambiados`, `correccion_pedida`), nunca cuál dato. Se cuenta, pero no se lista (`TIPOS_SOLO_CONTEO`).
 - **Los sellos de titularidad dejan de llevar cualquier huella de la persona que reclama**, no solo la del expediente. Llevan `reclamo_id`. Siguen llevando el seudónimo de quien modera.
-- **A un titular comprobado se le puede pedir una corrección, pero no sacarlo** con «no comprobar». Queda sin vender hasta corregir.
+- **A un titular comprobado se le puede pedir una corrección, pero no sacarlo** con «no comprobar». Queda sin vender hasta que corrige y se revisa, aunque las tres comprobaciones estén bien (`correccion_pedida`).
+- **La relación se mira con el comercio, no solo con el reclamo.** Si quien decide reclamó alguna vez ese comercio, tiene que mandar `propio: true` también para rechazar a otra persona o pedirle una corrección, y el sello lo dice. La ruta vieja no lo pregunta: lo anota sola.
+- **`quien-vende` usa la misma cuenta que `falta_para_publicar`.** Un comercio sin aprobar, con el rubro en espera o con el titular sin segundo paso no muestra los datos de nadie.
 - **`reclamado_por_hash` sigue en la ficha solo del comercio comprobado.** Lo usa la regla del punto exacto (#1159). No da permisos.
 - **La ruta de hoy, `POST /:id/titular`, sigue hasta la parte C**, escrita sobre la tabla nueva. Lo que se comprueba por ahí no alcanza para vender: faltan los cuatro datos. Un reclamo hecho por la ruta nueva no se puede comprobar por la vieja.
 - **`faltaParaRecibirPedidos` todavía no pregunta por la cuenta que compra.** Ese dato lo suma el 5.13, que es quien lo usa.
 - **La tabla de cuentas para cobrar pasa a la parte B**, con sus rutas.
 - **Cuatro rubros de la D-MA-37 no tienen código propio en el catálogo** (ferretería, bicicletería, costura y oficios). Quedan en espera hasta que se sumen.
+
+**Para antes del borrado de cuentas (ola 8):** al borrar una cuenta, la fila comprobada queda sin cuenta, pero con sus datos y sin `borrar_en`. Ese borrado tiene que terminarla y ponerle fecha. Tampoco tiene fecha un reclamo que nadie decide.

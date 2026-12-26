@@ -8,6 +8,7 @@ import {
   aLaVista,
   cerrarReclamo,
   datosCompletos,
+  faltaParaPublicar,
   huellaDeExpediente,
   reflejar,
   sinDatos,
@@ -225,7 +226,9 @@ router.patch('/:id/datos-legales', requireJwt, async (req: Request, res: Respons
       escribir: async (tx) => {
         const fila = await laMia(tx, id, usuario, ['comprobado']);
         const despues = { ...fila, ...datos, ...porVolverAVer(fila, datos) } as TitularFila;
-        porRevisar = datosCompletos(despues) && !todoComprobado(despues);
+        // Lo que se pidió corregir se mira siempre, aunque las tres marcas sigan bien.
+        const faltaVer = !todoComprobado(despues) || fila.correccion_pedida || fila.por_revisar_desde !== null;
+        porRevisar = datosCompletos(despues) && faltaVer;
         const { ok_cuit, ok_comercio, ok_persona, persona_como } = despues;
         await tx.comercio_titulares.update({
           where: { id: fila.id },
@@ -237,6 +240,7 @@ router.patch('/:id/datos-legales', requireJwt, async (req: Request, res: Respons
             persona_como,
             motivo: null,
             por_revisar_desde: porRevisar ? new Date() : null,
+            correccion_pedida: fila.correccion_pedida && !porRevisar,
           },
         });
         return fila;
@@ -263,16 +267,16 @@ router.get('/:id/quien-vende', async (req: Request, res: Response) => {
   res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' });
   try {
     if (await pasoElLimitePorIp(req, res, 'quien-vende', 30, 3600)) return;
-    const activo = await prisma.activos.findFirst({
-      where: seVe(id),
-      select: { titulares: { where: { estado: 'comprobado' } } },
-    });
-    if (activo === null) {
+    if ((await prisma.activos.count({ where: seVe(id) })) === 0) {
       noEsta(res);
       return;
     }
-    const titular = (activo.titulares[0] ?? null) as TitularFila | null;
-    if (!aLaVista(titular)) {
+    // La misma cuenta que ve quien vende: si le falta algo, sus datos no salen.
+    const falta = await faltaParaPublicar(id);
+    const titular = (await prisma.comercio_titulares.findFirst({
+      where: { activo_id: id, estado: 'comprobado' },
+    })) as TitularFila | null;
+    if (falta.length > 0 || !aLaVista(titular)) {
       res.json({ success: true, data: { puede_vender: false } });
       return;
     }

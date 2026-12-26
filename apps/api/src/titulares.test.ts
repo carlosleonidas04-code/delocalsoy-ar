@@ -315,6 +315,76 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     expect((await decidir(ajeno, 'ana', { accion: 'comprobar', ...VISTO, sin_relacion: undefined, propio: true, motivo: MOTIVO })).status).toBe(400);
   });
 
+  it('un titular al que le piden corregir no vende hasta que se revisa, aunque las tres marcas estén bien', async () => {
+    await contadorEnCero();
+    const id = await comercio();
+    await reclamar(id, ANA);
+    await comprobar(id, 'ana');
+    const ruta = `/api/comercios/${id}/datos-legales`;
+    await pedir('PATCH', ruta, ANA, { nombre_legal: 'Ana Quiroga' });
+    const { ok_cuit, ok_comercio, ok_persona } = VISTO;
+    expect((await decidir(id, 'ana', { accion: 'pedir_correccion', motivo: MOTIVO, ok_cuit, ok_comercio, ok_persona })).status).toBe(200);
+    const vende = async () => (await pedir('GET', `/api/comercios/${id}/quien-vende`, null)).body.data.puede_vender;
+    const enLista = async () => (await todaLaLista()).some((f) => f.comercio_id === id);
+    expect([await vende(), await faltaParaPublicar(id), await enLista()]).toEqual([false, ['datos_legales'], false]);
+    expect((await pedir('GET', '/api/me/comercios', ANA)).body.data.find((c: any) => c.comercio_id === id)).toMatchObject({
+      estado: 'comprobado', correccion_pedida: true, motivo: MOTIVO,
+    });
+    // Dos cambios seguidos: el segundo tampoco lo deja vender sin revisar.
+    for (const domicilio of ['Calle Mendoza 455 sur', 'Calle Mendoza 457 sur']) {
+      expect((await pedir('PATCH', ruta, ANA, { domicilio })).body.data.por_revisar).toBe(true);
+      expect([await vende(), await enLista()]).toEqual([false, true]);
+    }
+    expect((await comprobar(id, 'ana')).status).toBe(200);
+    expect([await vende(), await faltaParaPublicar(id)]).toEqual([true, []]);
+  });
+
+  it('quien modera no puede decidir sobre su rival sin decir que también reclamó', async () => {
+    const ultimo = async (id: string, tipo: string) =>
+      (await prisma.events_raw.findFirstOrThrow({ where: { type: 'comercio.' + tipo, payload: { path: ['comercio_id'], equals: id } } })).payload;
+    await contadorEnCero();
+    const id = await comercio();
+    await reclamar(id, ANA);
+    await reclamar(id, MOD);
+    expect((await todaLaLista()).filter((f) => f.comercio_id === id).map((f) => f.propio)).toEqual([true, true]);
+    const no = { accion: 'no_comprobar', motivo: MOTIVO };
+    expect((await decidir(id, 'ana', no)).status).toBe(400);
+    // Desistir antes no borra la relación.
+    await pedir('DELETE', `/api/comercios/${id}/reclamos/mio`, MOD);
+    expect((await decidir(id, 'ana', no)).status).toBe(400);
+    expect((await decidir(id, 'ana', { ...no, sin_relacion: undefined, propio: true })).status).toBe(200);
+    expect(await ultimo(id, 'titularidad_rechazada')).toMatchObject({ propio: true });
+
+    // Por la ruta de antes no se pregunta, pero queda en el sello.
+    const viejo = await comercio();
+    await reclamar(viejo, ANA);
+    await reclamar(viejo, MOD);
+    expect((await pedir('POST', `/api/comercios/${viejo}/titular`, MOD, { accion: 'rechazar', motivo: MOTIVO })).status).toBe(200);
+    expect(await ultimo(viejo, 'titularidad_rechazada')).toMatchObject({ propio: true });
+    const migrado = await comercio();
+    await prisma.comercio_titulares.create({ data: { activo_id: migrado, usuario_id: cuenta('mod'), metodo: 'cuit', por_revisar_desde: new Date() } });
+    expect((await pedir('POST', `/api/comercios/${migrado}/titular`, MOD, {})).status).toBe(200);
+    expect(await ultimo(migrado, 'titularidad_verificada')).toMatchObject({ propio: true });
+  });
+
+  it('«quién vende» no muestra a nadie si al comercio le falta algo para publicar', async () => {
+    await contadorEnCero();
+    const id = await comercio({ estado: 'propuesto' });
+    await reclamar(id, ANA);
+    await comprobar(id, 'ana');
+    const quien = async () => (await pedir('GET', `/api/comercios/${id}/quien-vende`, null)).body.data;
+    expect(await quien()).toEqual({ puede_vender: false });
+    await prisma.activos.update({ where: { id }, data: { estado: 'aprobado' } });
+    expect((await quien()).puede_vender).toBe(true);
+    const paso = { where: { usuario_id: cuenta('ana') } };
+    await prisma.segundo_paso.update({ ...paso, data: { activo_en: null } });
+    try {
+      expect(await quien()).toEqual({ puede_vender: false });
+    } finally {
+      await prisma.segundo_paso.update({ ...paso, data: { activo_en: new Date() } });
+    }
+  });
+
   it('abrir los datos queda anotado, y si no se puede anotar no salen', async () => {
     await contadorEnCero();
     const id = await comercio();

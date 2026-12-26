@@ -22,6 +22,7 @@ import {
   reflejar,
   segundoPasoActivo,
   sinDatos,
+  tieneRelacion,
   turnoDelComercio,
   type TitularFila,
 } from '../lib/titular.js';
@@ -94,6 +95,11 @@ router.get('/titulares', requireJwt, requireRole('moderador', 'admin'), async (r
       key: string;
       label: string;
     }>;
+    const mios = (await prisma.comercio_titulares.findMany({
+      where: { usuario_id: yo(res), activo_id: { in: filas.map((f) => f.activo_id) } },
+      select: { activo_id: true },
+    })) as Array<{ activo_id: string }>;
+    const conRelacion = new Set(mios.map((m) => m.activo_id));
     const nombre = new Map(lugares.map((l) => [l.key, l.label]));
     res.json({
       success: true,
@@ -106,7 +112,8 @@ router.get('/titulares', requireJwt, requireRole('moderador', 'admin'), async (r
         lugar: f.activo.subnodo_key === null ? null : (nombre.get(f.activo.subnodo_key) ?? null),
         metodo: f.metodo,
         entro: f.por_revisar_desde,
-        propio: f.usuario_id === yo(res),
+        // Reclamó este comercio, con este reclamo o con otro: al decidir hay que decirlo.
+        propio: conRelacion.has(f.activo_id),
         ok_cuit: f.ok_cuit,
         ok_comercio: f.ok_comercio,
         ok_persona: f.ok_persona,
@@ -219,9 +226,9 @@ router.post('/titulares/:reclamoId/decision', requireJwt, requireRole('moderador
           where: { ...ESPERAN, id: req.params.reclamoId },
         })) as TitularFila | null;
         if (fila === null || fila.por_revisar_desde?.getTime() !== Date.parse(entro)) throw new OtroReclamo();
-        // Lo compara el servidor: quien decide no puede ocultar que es suyo.
-        if ((fila.usuario_id === quien) !== (propio === true)) {
-          throw new Rechazo(400, propio ? 'este reclamo no es tuyo' : 'este reclamo es tuyo: hay que decirlo');
+        // Lo compara el servidor: quien decide no puede ocultar que también lo reclamó.
+        if ((await tieneRelacion(tx, quien, comercio)) !== (propio === true)) {
+          throw new Rechazo(400, propio ? 'no reclamaste este comercio' : 'también reclamaste este comercio: hay que decirlo');
         }
         const vistos = { ok_cuit, ok_comercio, ok_persona, persona_como, motivo: motivo ?? null };
         const yaEsTitular = fila.estado === 'comprobado';
@@ -241,7 +248,7 @@ router.post('/titulares/:reclamoId/decision', requireJwt, requireRole('moderador
               ...vistos,
               por_revisar_desde: null,
               // A quien ya es titular no se le saca: queda sin vender hasta corregir.
-              ...(yaEsTitular ? {} : { estado: 'a_corregir', borrar_en: enDias(DIAS_SIN_COMPROBAR) }),
+              ...(yaEsTitular ? { correccion_pedida: true } : { estado: 'a_corregir', borrar_en: enDias(DIAS_SIN_COMPROBAR) }),
             },
           });
           await reflejar(tx, comercio);
@@ -252,7 +259,7 @@ router.post('/titulares/:reclamoId/decision', requireJwt, requireRole('moderador
         return fila;
       },
       sello: (fila) => {
-        const base = { comercio_id: comercio, reclamo_id: fila.id };
+        const base = { comercio_id: comercio, reclamo_id: fila.id, ...(propio ? { propio } : {}) };
         if (accion === 'pedir_correccion') return { tipo: 'comercio.titular_datos', payload: { ...base, accion: 'correccion_pedida' } };
         if (accion === 'no_comprobar') {
           return {
@@ -260,10 +267,10 @@ router.post('/titulares/:reclamoId/decision', requireJwt, requireRole('moderador
             payload: { ...base, metodo: fila.metodo, motivo, rechazado_por_hash: seudonimo(quien) },
           };
         }
-        if (cambio) return { tipo: 'comercio.titular_cambiado', payload: { ...base, ...(propio ? { propio } : {}) } };
+        if (cambio) return { tipo: 'comercio.titular_cambiado', payload: base };
         return {
           tipo: 'comercio.titularidad_verificada',
-          payload: { ...base, metodo: fila.metodo, motivo: motivo ?? null, ...(propio ? { propio } : {}), verificado_por_hash: seudonimo(quien) },
+          payload: { ...base, metodo: fila.metodo, motivo: motivo ?? null, verificado_por_hash: seudonimo(quien) },
         };
       },
     });

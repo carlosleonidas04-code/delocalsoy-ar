@@ -27,6 +27,8 @@ export interface TitularFila {
   persona_como: string | null;
   motivo: string | null;
   por_revisar_desde: Date | null;
+  /** A un titular comprobado le pidieron corregir algo: no vende hasta que se revise. */
+  correccion_pedida: boolean;
   creado_en: Date;
   comprobado_en: Date | null;
   terminado_en: Date | null;
@@ -54,9 +56,14 @@ export const datosCompletos = (t: TitularFila): boolean =>
 export const todoComprobado = (t: TitularFila): boolean =>
   t.ok_cuit === true && t.ok_comercio === true && t.ok_persona === true;
 
-/** Hay titular, sus cuatro datos están y moderación los vio. */
+/** Hay titular, sus cuatro datos están, moderación los vio y no queda nada por corregir ni por revisar. */
 export const aLaVista = (t: TitularFila | null): t is TitularFila =>
-  t !== null && t.usuario_id !== null && datosCompletos(t) && todoComprobado(t);
+  t !== null &&
+  t.usuario_id !== null &&
+  datosCompletos(t) &&
+  todoComprobado(t) &&
+  !t.correccion_pedida &&
+  t.por_revisar_desde === null;
 
 export async function segundoPasoActivo(usuarioId: string, base: Lector = prisma): Promise<boolean> {
   const fila = await base.segundo_paso.findUnique({ where: { usuario_id: usuarioId }, select: { activo_en: true } });
@@ -140,6 +147,15 @@ export async function reflejar(tx: Tx, activoId: string): Promise<void> {
 
 // ── Decidir ──
 
+/**
+ * Quien decide reclamó este comercio alguna vez, o es su titular. Se mira el
+ * comercio y no solo el reclamo que se decide: rechazar a otra persona también
+ * es decidir sobre lo propio. No lo impide (lo decidió la DH el 24-dic-2026):
+ * hace que quede dicho.
+ */
+export const tieneRelacion = async (base: Pick<Tx, 'comercio_titulares'>, usuarioId: string, activoId: string): Promise<boolean> =>
+  (await base.comercio_titulares.count({ where: { activo_id: activoId, usuario_id: usuarioId } })) > 0;
+
 const DIA = 86_400_000;
 export const enDias = (dias: number): Date => new Date(Date.now() + dias * DIA);
 /** Lo que no llegó a comprobarse (5.7, §3). */
@@ -168,7 +184,7 @@ export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.
   });
   await tx.comercio_titulares.update({
     where: { id: fila.id },
-    data: { ...datos, estado: 'comprobado', comprobado_en: ahora, por_revisar_desde: null, borrar_en: null },
+    data: { ...datos, estado: 'comprobado', comprobado_en: ahora, por_revisar_desde: null, correccion_pedida: false, borrar_en: null },
   });
   await reflejar(tx, fila.activo_id);
   return count > 0;

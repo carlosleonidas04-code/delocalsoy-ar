@@ -35,6 +35,7 @@ import {
   huellaDeExpediente,
   reflejar,
   sinDatos,
+  tieneRelacion,
   turnoDelComercio,
   type TitularFila,
 } from '../lib/titular.js';
@@ -837,6 +838,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
         return;
       }
       let cambio = false;
+      let propio = {};
       const r = await registrar({
         escribir: async (tx) => {
           const abiertos = await reclamosAbiertos(tx);
@@ -844,6 +846,8 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
           // Quien decide manda cuándo entró el que miraba: si ya es otro, no se decide.
           const fila = entro === undefined ? abiertos[0] : abiertos.find((f) => f.por_revisar_desde?.getTime() === Date.parse(entro));
           if (fila === undefined) throw new OtroReclamo();
+          // Esta pantalla no lo pregunta: lo mira el servidor y queda en el sello.
+          if (await tieneRelacion(tx, usuario.id, id)) propio = { propio: true };
           if (rechazar) await cerrarReclamo(tx, fila, 'no_comprobado', motivo);
           else if (fila.cuit !== null) throw new Rechazo(409, 'este reclamo se comprueba con la lista de tres cosas');
           else cambio = await comprobarTitular(tx, fila, {});
@@ -853,10 +857,10 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
           rechazar
             ? {
                 tipo: 'comercio.titularidad_rechazada',
-                payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo, motivo, rechazado_por_hash: seudonimo(usuario.id) },
+                payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo, motivo, ...propio, rechazado_por_hash: seudonimo(usuario.id) },
               }
             : cambio
-              ? { tipo: 'comercio.titular_cambiado', payload: { comercio_id: id, reclamo_id: fila.id } }
+              ? { tipo: 'comercio.titular_cambiado', payload: { comercio_id: id, reclamo_id: fila.id, ...propio } }
               : {
                   tipo: 'comercio.titularidad_verificada',
                   payload: {
@@ -864,6 +868,7 @@ router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
                     reclamo_id: fila.id,
                     metodo: fila.metodo,
                     motivo: motivo ?? null,
+                    ...propio,
                     verificado_por_hash: seudonimo(usuario.id),
                   },
                 },
