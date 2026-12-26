@@ -66,10 +66,11 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
       });
     for (const dias of [44, 46, 89, 91, 3 * 365 + 1]) await caso(dias);
     await caso(100, 'a_corregir');
+    await caso(101, 'espera');
     await limpiarVencidos(ahora);
     const quedan = (await prisma.casos_de_contenido.findMany({ where: { activo_id: activo.id }, include: { avisos: true } })) as Array<{ objeto_id: string; guardado: string | null; avisos: Array<{ usuario_id: string | null }> }>;
     expect(Object.fromEntries(quedan.map((c) => [c.objeto_id, [c.guardado !== null, c.avisos[0].usuario_id !== null]]))).toEqual({
-      44: [true, true], 46: [false, true], 89: [false, true], 91: [false, false], 100: [true, true],
+      44: [true, true], 46: [false, true], 89: [false, true], 91: [false, false], 100: [true, false], 101: [true, true],
     });
     await prisma.usuarios.delete({ where: { id: usuario.id } });
   });

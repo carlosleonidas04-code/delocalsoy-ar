@@ -53,8 +53,9 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     prisma.oferta_frenos.deleteMany({
       where: { decidido_en: { lt: new Date(ahora.getTime() - FRENOS_MS) }, estado: { notIn: ['pausada', 'sacada'] } },
     }),
+    // También si se pidió corregir y nadie lo corrigió: la decisión ya se le contó.
     prisma.avisos_de_contenido.updateMany({
-      where: { usuario_id: { not: null }, caso: { estado: 'cerrado', decidido_en: hace(QUIEN_AVISO_MS) } },
+      where: { usuario_id: { not: null }, caso: { estado: { not: 'espera' }, decidido_en: hace(QUIEN_AVISO_MS) } },
       data: { usuario_id: null },
     }),
     prisma.casos_de_contenido.updateMany({

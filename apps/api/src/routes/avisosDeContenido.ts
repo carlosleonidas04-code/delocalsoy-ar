@@ -78,6 +78,12 @@ async function ocultar(tx: Tx, o: Objeto): Promise<string | null> {
   return null;
 }
 
+class YaEstaba extends Error {
+  constructor(readonly oculto: boolean) {
+    super();
+  }
+}
+
 // POST /api/avisos-de-contenido
 router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Response) => {
   const pedido = AvisoDeContenidoSchema.safeParse(req.body);
@@ -106,8 +112,8 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
       res.json({ success: true, data: { recibido: true, ya_estaba: true, oculto: abierto?.oculto ?? false } });
       return;
     }
-    quedaPorGuardar = quien === null;
     if (visto === null || !visto.seVe) throw new Rechazo(404, 'eso ya no está a la vista');
+    quedaPorGuardar = quien === null;
     if (
       quien === null
         ? await pasoElLimitePorIp(req, res, 'avisos-de-contenido', LIMITES_DE_AVISO.por_ip_y_dia, UN_DIA_SEG)
@@ -120,10 +126,14 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
         await turnoDeLosAvisos(tx, visto.activo_id);
         if (objeto_tipo === 'oferta') await turnoDeLaOferta(tx, objeto_id);
         const o = await objetoDe(tx, objeto_tipo, objeto_id);
+        const antes = await casoAbierto(tx, objeto_tipo, objeto_id);
+        // La misma cuenta, dos veces a la vez: la primera pudo sacarla de la vista.
+        if (quien !== null && antes !== null && (await tx.avisos_de_contenido.count({ where: { caso_id: antes.id, usuario_id: quien } })) > 0) {
+          throw new YaEstaba(antes.oculto);
+        }
         if (o === null || !o.seVe) throw new Rechazo(404, 'eso ya no está a la vista');
         const oculto = que_tiene === 'datos_de_persona' && quien !== null && (await seOculta(tx, o, quien));
         const guardado = oculto ? await ocultar(tx, o) : null;
-        const antes = await casoAbierto(tx, objeto_tipo, objeto_id);
         const caso =
           antes ??
           ((await tx.casos_de_contenido.create({ data: { objeto_tipo, objeto_id, activo_id: o.activo_id } })) as CasoFila);
@@ -143,14 +153,11 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
       sello: ({ oculto }) => ({ tipo: 'contenido.avisado', payload: { objeto_tipo, accion: oculto ? 'se_oculta' : 'se_avisa' } }),
     });
     quedaPorGuardar = false;
-    // La misma cuenta, dos veces a la vez.
-    if (r.estado === 'duplicado') {
-      res.json({ success: true, data: { recibido: true, ya_estaba: true, oculto: (await casoAbierto(prisma, objeto_tipo, objeto_id))?.oculto ?? false } });
-      return;
-    }
+    if (r.estado === 'duplicado') throw new Error('única violada');
     res.status(201).json({ success: true, data: { recibido: true, ya_estaba: false, oculto: r.fila.oculto } });
   } catch (err) {
-    fallo(res, 'avisar', err);
+    if (err instanceof YaEstaba) res.json({ success: true, data: { recibido: true, ya_estaba: true, oculto: err.oculto } });
+    else fallo(res, 'avisar', err);
   } finally {
     // Si lo frenó el tope del día, mañana no puede decirle que ya lo había avisado.
     if (quedaPorGuardar) await desdeAca.olvidar();
@@ -246,7 +253,7 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             alerta: oferta ? porQueEspera({ nombre: primero ?? '', categoria }, false) : null,
             // La descripción de un comercio todavía no se puede editar.
             se_puede_corregir: oferta && c.activo.titulares.length > 0,
-            visto: vistoDelCaso(c, o),
+            visto: vistoDelCaso(c, o, c.avisos),
           },
         ];
       }),
@@ -366,7 +373,8 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
         if (antes.objeto_tipo === 'oferta') await turnoDeLaOferta(tx, antes.objeto_id);
         const caso = (await tx.casos_de_contenido.findUnique({ where: { id: req.params.id } })) as CasoFila | null;
         const o = await objetoDe(tx, antes.objeto_tipo as ObjetoDeAviso, antes.objeto_id);
-        if (caso === null || o === null || caso.estado === 'cerrado' || vistoDelCaso(caso, o) !== visto) throw new Cambio();
+        const avisos = await tx.avisos_de_contenido.findMany({ where: { caso_id: req.params.id }, select: { que_tiene: true } });
+        if (caso === null || o === null || caso.estado === 'cerrado' || vistoDelCaso(caso, o, avisos) !== visto) throw new Cambio();
         return decidir(tx, caso, o, accion, motivo, quien);
       },
       sello: (d) => selloDe(d, accion, quien, antes.activo),

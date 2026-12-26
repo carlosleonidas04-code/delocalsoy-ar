@@ -54,13 +54,13 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
   beforeAll(async () => {
     server = createApp().listen(0);
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    // Quién decidió queda guardado: tiene que ser una cuenta de verdad.
-    await prisma.usuarios.create({ data: { id: MOD, email: `${MOD}@example.test`, password_hash: 'x', rol: 'moderador' } });
     const nodo = await prisma.nodos.upsert({
       where: { key: 'capital' },
       update: {},
       create: { key: 'capital', nombre: 'Capital', subtitle: 'Centro', foco: 'Prueba', centro_lat: -31.5, centro_lng: -68.5, poblacion: 0 },
     });
+    // Rechazar una oferta anota quién decidió: la cuenta tiene que existir.
+    await prisma.usuarios.create({ data: { id: MOD, email: `${MOD}@example.test`, password_hash: 'x', rol: 'moderador' } });
     const reporte = (n: number, estado: string) =>
       prisma.reportes.create({
         data: { nodo_id: nodo.id, categoria: 'no-existe', descripcion: marca, estado, lat: -31.5, lng: -68.5, hash: `${marca}-${n}`, created_at: dia(n), created_by_hash: 'autor-secreto', reportado_por: 'alias-secreto' },

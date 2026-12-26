@@ -65,9 +65,15 @@ export const casoAbierto = async (base: Pick<Tx, 'casos_de_contenido'>, tipo: Ob
 
 export const huellaDe = (texto: Objeto['texto']): string => hashContenido(JSON.stringify(texto));
 
-/** Cambia si cambia lo que se lee o en qué está. No cambia porque llegue otro aviso. */
-export const vistoDelCaso = (caso: CasoFila, o: Objeto): string =>
-  hashContenido(JSON.stringify([caso.estado, caso.oculto, caso.guardado, o.estado, o.texto])).slice(0, 40);
+/**
+ * Cambia si cambia lo que se lee, en qué está o si avisan de algo distinto: nadie
+ * cierra un motivo que no vio. Otro aviso por lo mismo no lo cambia, así juntar
+ * avisos no traba a quien decide.
+ */
+export const vistoDelCaso = (caso: CasoFila, o: Objeto, avisos: Array<{ que_tiene: string }>): string =>
+  hashContenido(
+    JSON.stringify([caso.estado, caso.oculto, caso.guardado, o.estado, o.texto, [...new Set(avisos.map((a) => a.que_tiene))].sort()]),
+  ).slice(0, 40);
 
 /**
  * Si este aviso la saca de la vista (§8). Solo el que dice que muestra datos de

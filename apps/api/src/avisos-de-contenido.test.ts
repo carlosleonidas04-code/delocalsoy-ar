@@ -112,6 +112,10 @@ describe.skipIf(!dbUp)('avisar que algo está mal', () => {
     const r = await Promise.all([1, 2, 3].map(() => avisar('oferta', o, 'falso', V)));
     expect(r.every((x) => x.status < 300)).toBe(true);
     expect((await caso(o)).avisos).toBe(1);
+    // Aunque la primera la saque de la vista.
+    const otra = await oferta(await nuevoComercio());
+    const s = await Promise.all([1, 2, 3].map(() => avisar('oferta', otra, DATO, V)));
+    expect(s.map((x) => [x.body.data?.ya_estaba, x.body.data?.oculto]).sort()).toEqual([[false, true], [true, true], [true, true]]);
   });
 
   it('pide lo que falta y no guarda un dato de más', async () => {
@@ -255,6 +259,28 @@ describe.skipIf(!dbUp)('avisar que algo está mal', () => {
     expect(sello.payload).toMatchObject({ estado: 'archivado', motivo: null });
     // Ya decidida, no está en la lista ni se decide otra vez.
     expect(await caso(o)).toBeUndefined();
+  });
+
+  it('nadie cierra un motivo que no vio, y avisar otra vez de lo mismo no traba', async () => {
+    const o = await oferta(await nuevoComercio());
+    await avisar('oferta', o, 'repetido', await persona());
+    const { visto } = await caso(o);
+    await avisar('oferta', o, 'repetido', await persona());
+    expect((await caso(o)).visto).toBe(visto);
+    await avisar('oferta', o, 'riesgo', await persona(), { detalle: 'Le falta la protección.' });
+    expect((await decidir(o, 'dejar', { visto })).status).toBe(409);
+    expect((await caso(o)).que_tiene.sort()).toEqual(['repetido', 'riesgo']);
+    expect((await decidir(o, 'dejar')).status).toBe(200);
+  });
+
+  it('sin cuenta, un pedido que llega con la oferta oculta no borra que ya avisó', async () => {
+    const o = await oferta(await nuevoComercio());
+    const desde = otraIp();
+    await avisar('oferta', o, 'falso', null, {}, desde);
+    await avisar('oferta', o, DATO, await persona());
+    expect((await avisar('oferta', o, 'falso', null, {}, desde)).status).toBe(404);
+    expect((await decidir(o, 'dejar')).status).toBe(200);
+    expect((await avisar('oferta', o, 'falso', null, {}, desde)).body.data.ya_estaba).toBe(true);
   });
 
   it('10: quien es titular del comercio no decide', async () => {

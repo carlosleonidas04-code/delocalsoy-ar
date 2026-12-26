@@ -258,7 +258,7 @@ Está hecho el control al cargar y al editar, la lista de lo que no se vende, la
 
 Falta la pantalla donde quien vende lee por qué se frenó: es «Mi comercio · ofertas», del 5.8. El servidor ya se lo contesta en `GET /api/comercios/:id/ofertas`. También falta la pantalla con la que moderación carga la habilitación: hoy se hace por la API.
 
-## 14. Cómo quedaron los avisos de la parte B (EV-338)
+## 14. Cómo quedaron los avisos de la parte B (EV-339)
 
 La parte B va en dos entregas. Acá están los avisos: `casos_de_contenido`, `avisos_de_contenido`, «Avisar que algo está mal» (`#/avisar/oferta/:id` y `#/avisar/comercio/:id`), «Lo que avisaste» (`#/avisar`) y «Avisos sobre lo publicado» (`#/gestion/avisos`). Faltan las segundas revisiones. Lo que cambió al programarlos:
 
@@ -267,10 +267,11 @@ La parte B va en dos entregas. Acá están los avisos: `casos_de_contenido`, `av
 - **Cuándo oculta un aviso** (§8): es de una cuenta, dice que muestra datos de una persona, el comercio tiene menos de 2 ofertas ocultas, la cuenta ocultó menos de 3 publicaciones en 24 horas y nadie dijo antes que ese texto está bien. Si falta algo de eso, el aviso entra igual y la publicación se sigue viendo.
 - **Sin cuenta** se avisa hasta 3 veces por día por conexión. Repetirlo desde la misma conexión no suma, y la clave que lo recuerda por un día lleva la IP tapada. No se le puede contar qué se decidió, y la pantalla lo dice. La cuenta de visitante, que solo mira, avisa como quien no tiene cuenta. Un pase vencido da 401: no se toma como un aviso sin cuenta.
 - **El orden de la lista:** primero lo que hay que mirar y, de eso, lo que muestra datos, pone en riesgo o es una estafa; después, lo más viejo. Al final, lo que espera que lo corrijan.
+- **Nadie cierra un motivo que no vio.** Si mientras se mira entra un aviso por algo distinto, 409. Otro aviso por lo mismo no traba.
 - **Corregir.** Cuando cambia el nombre o la categoría, vuelve a la lista. Si estaba oculta, sigue oculta hasta que una persona la mire. Cambiar el precio no alcanza.
 - **Con un aviso sin contestar, «Ofertas frenadas» no la pausa ni la saca** (409 `tiene_aviso`): se decide en los avisos, y así le llega la respuesta a quien avisó.
 - **El motivo es obligatorio también para dejarla como está.** Lo leen quien publicó y quien avisó, y no va al libro de sellos. `contenido.avisado` va en solo conteo y no dice de qué publicación se avisó.
-- **Qué se borra** (§9): quién avisó, a los 90 días de la decisión; la descripción que se sacó, a los 45, para que alcance a pedirse la segunda revisión; el caso, a los 3 años.
+- **Qué se borra** (§9): quién avisó, a los 90 días de la decisión, también si se pidió corregir y nadie lo hizo; la descripción que se sacó, a los 45, para que alcance a pedirse la segunda revisión; el caso, a los 3 años.
 - **Los avisos propios** suman cinco clases. «Se decidió sobre algo que avisaste» es la primera que se puede apagar, con su grupo «Lo que avisé que está mal».
 
 Falta la pantalla donde quien vende lee el motivo: el servidor ya lo contesta en `GET /api/comercios/:id/ofertas` (`freno` y `pedido`). Va con las segundas revisiones.
