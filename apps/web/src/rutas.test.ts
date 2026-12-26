@@ -24,6 +24,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'esMio',
       'quienVende',
       'misDatos',
+      'cuentaCobro',
       'lugar',
       'donde',
       'expediente',
@@ -116,12 +117,13 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(tituloDeDestino('gestion')).toBe('Gestión');
   });
 
-  it('5.7, parte C: las cuatro pantallas de titular, dentro de Más y con su comercio', () => {
+  it('5.7: las cinco pantallas de titular, dentro de Más y con su comercio', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
       ['#/comercio/c-1/es-mio', 'esMio', 'Es mi comercio', { id: 'c-1' }],
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/datos', 'misDatos', 'Mis datos de quien vende', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/cobro', 'cuentaCobro', 'Mi cuenta para cobrar', { id: 'c-1' }],
     ] as const;
     for (const [hash, destino, titulo, parametros] of casos) {
       expect(resolverRuta(hash), hash).toMatchObject({ ruta: { destino }, parametros });

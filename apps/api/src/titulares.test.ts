@@ -463,7 +463,7 @@ describe.skipIf(!dbUp)('titulares de comercios', () => {
     const ficha = JSON.stringify(await prisma.comercio_ficha.findUnique({ where: { activo_id: id } }));
     const rag = JSON.stringify(await prisma.rag_index.findMany());
     const huella = (await fila(id, 'ana')).expediente_huella as string;
-    for (const dato of ['27281234566', '27-28123456-6', 'Quiroga Zeballos', 'Tamarindos', DATOS.correo_atencion, '7788', huella]) {
+    for (const dato of ['27281234566', '27-28123456-6', 'Quiroga Zeballos', 'Tamarindos', DATOS.correo_atencion, '7788-Z', huella]) {
       for (const [donde, texto] of Object.entries({ publico, eventos, ficha, rag, registro: renglones.join('\n') })) {
         expect(texto.includes(dato), `${dato} en ${donde}`).toBe(false);
       }

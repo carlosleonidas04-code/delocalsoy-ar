@@ -46,7 +46,7 @@ describe('mandar', () => {
     expect(pedidos[0]).toMatchObject({ camino: '/x', init: { method: 'PATCH', body: '{"a":1}', headers: { Authorization: 'Bearer t' } } });
   });
   it('lo que falta para confirmar llega como lista', async () => {
-    expect(await con(409, { codigo: 'falta', error: 'x', falta: ['segundo_paso'] }).ir()).toEqual({ ok: false, estado: 409, error: 'x', falta: ['segundo_paso'] });
+    expect(await con(409, { codigo: 'falta', error: 'x', falta: ['segundo_paso'] }).ir()).toEqual({ ok: false, codigo: 'falta', estado: 409, error: 'x', falta: ['segundo_paso'] });
   });
   it('sin conexión no dice que no se guardó: no se sabe', async () => {
     const r = await mandar('DELETE', '/x', undefined, async () => { throw new TypeError('x'); }, () => ({}));

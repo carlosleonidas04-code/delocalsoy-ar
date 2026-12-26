@@ -66,6 +66,7 @@ function Vende({ d, comercio }: { d: Datos; comercio: string }) {
           <dd>los declara el comercio</dd>
         </div>
       </dl>
+      {d.cobra_por_aca && <p>Cobra por acá: le pagás directo a su cuenta, que está a nombre del titular.</p>}
       {d.data_fiscal_url !== null && (
         <p>
           <a className="datos-enlace" href={d.data_fiscal_url} target="_blank" rel="noopener noreferrer nofollow">

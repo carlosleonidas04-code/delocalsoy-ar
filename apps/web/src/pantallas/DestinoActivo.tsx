@@ -18,6 +18,7 @@ import {
   PantallaComoSeVe,
   PantallaComprobar,
   PantallaCuenta,
+  PantallaCuentaCobro,
   PantallaDatos,
   PantallaEsMio,
   PantallaGestion,
@@ -54,7 +55,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuenta', 'reporte'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuentaCobro', 'cuenta', 'reporte'];
 
 export function DestinoActivo({
   ruta,
@@ -100,6 +101,7 @@ export function DestinoActivo({
       {destino === 'esMio' && ruta.titularDe !== null && <PantallaEsMio key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'quienVende' && ruta.titularDe !== null && <PantallaQuienVende key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'cuentaCobro' && ruta.titularDe !== null && <PantallaCuentaCobro key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
       {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}
       {destino === 'comoSeVe' && <PantallaComoSeVe {...comoSeVe} />}

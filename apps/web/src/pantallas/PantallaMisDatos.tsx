@@ -103,47 +103,50 @@ function Formulario({
   };
 
   return (
-    <form className="gestion-paso" onSubmit={(e) => void guardar(e)} noValidate>
-      <CamposDeQuienVende
-        id="mis-datos"
-        escrito={escrito}
-        alCambiar={(cambio) => setEscrito((antes) => ({ ...antes, ...cambio }))}
-        mal={falta?.campo ?? null}
-        grupos={GRUPOS[que]}
-        conDataFiscal={que !== 'persona'}
-      />
-      {esReclamo && (
-        <Campo
-          id="mis-datos-expediente"
-          titulo="Número de expediente de la habilitación (opcional)"
-          ayuda="Escribilo si te lo pidieron o si el que mandaste estaba mal. No lo ve nadie: guardamos solo una huella."
-          valor={expediente}
-          alCambiar={setExpediente}
-          mal={falta?.campo === 'expediente'}
-          largo={60}
-          sinCorregir
+    <>
+      <form className="gestion-paso" onSubmit={(e) => void guardar(e)} noValidate>
+        <CamposDeQuienVende
+          id="mis-datos"
+          escrito={escrito}
+          alCambiar={(cambio) => setEscrito((antes) => ({ ...antes, ...cambio }))}
+          mal={falta?.campo ?? null}
+          grupos={GRUPOS[que]}
+          conDataFiscal={que !== 'persona'}
         />
-      )}
-      {que === 'contacto' && (
-        <p className="datos-nota">Cambia en el momento. La copia de un pedido ya confirmado guarda los datos de ese día.</p>
-      )}
-      {falta !== null && (
-        <div className="gestion-falla" role="alert">
-          <p>{falta.texto}</p>
-        </div>
-      )}
-      {fallo !== null && <NoSeGuardo {...fallo} alIngresar={() => setFallo(null)} />}
-      <div className="gestion-botones">
-        <button type="submit" className="datos-boton gestion-principal" disabled={guardando}>
-          {guardando ? 'Guardando…' : que === 'contacto' ? 'Guardar' : 'Mandar a comprobar'}
-        </button>
-        {alVolver !== undefined && (
-          <button type="button" className="datos-boton" onClick={alVolver}>
-            Volver
-          </button>
+        {esReclamo && (
+          <Campo
+            id="mis-datos-expediente"
+            titulo="Número de expediente de la habilitación (opcional)"
+            ayuda="Escribilo si te lo pidieron o si el que mandaste estaba mal. No lo ve nadie: guardamos solo una huella."
+            valor={expediente}
+            alCambiar={setExpediente}
+            mal={falta?.campo === 'expediente'}
+            largo={60}
+            sinCorregir
+          />
         )}
-      </div>
-    </form>
+        {que === 'contacto' && (
+          <p className="datos-nota">Cambia en el momento. La copia de un pedido ya confirmado guarda los datos de ese día.</p>
+        )}
+        {falta !== null && (
+          <div className="gestion-falla" role="alert">
+            <p>{falta.texto}</p>
+          </div>
+        )}
+        <div className="gestion-botones">
+          <button type="submit" className="datos-boton gestion-principal" disabled={guardando}>
+            {guardando ? 'Guardando…' : que === 'contacto' ? 'Guardar' : 'Mandar a comprobar'}
+          </button>
+          {alVolver !== undefined && (
+            <button type="button" className="datos-boton" onClick={alVolver}>
+              Volver
+            </button>
+          )}
+        </div>
+      </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
+      {fallo !== null && <NoSeGuardo {...fallo} alIngresar={() => setFallo(null)} />}
+    </>
   );
 }
 

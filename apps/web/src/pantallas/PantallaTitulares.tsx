@@ -4,7 +4,7 @@
  * expediente se escribe para comparar y no se guarda. Quién puede y qué falta
  * lo controla el servidor en cada pedido.
  */
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { COMPROBACIONES } from '@delocalsoy/contracts';
 import '../components/datos/datos.css';
 import { Paginador } from '../components/datos/Paginador';
@@ -15,27 +15,28 @@ import { FallaEnPalabras } from '../components/FallaEnPalabras';
 import { FaltaSegundoPaso } from '../components/gestion/FaltaSegundoPaso';
 import '../components/gestion/gestion.css';
 import { IngresarCuenta } from '../components/IngresarCuenta';
+import { Comprobar, type Marca } from '../components/titulares/Comprobar';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
+import { DecidirCuenta, desdeCuandoEspera } from '../components/titulares/DecidirCuenta';
 import { DatosALaVista } from '../components/titulares/DatosALaVista';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
 import { useQuienEntra } from '../hooks/useQuienEntra';
+import { leerCuentasPorRevisar, type CuentaPorRevisar, type PaginaDeCuentas } from '../lib/cuentaCobro';
 import { MINIMO_DEL_MOTIVO, YA_SE_DECIDIO, largoDelMotivo } from '../lib/gestion';
 import {
-  FALTA_PARA_CONFIRMAR,
   QUE_ES,
   cuandoReclamo,
+  enPalabrasDeModeracion,
   leerTitulares,
   lugarDe,
   mandar,
   type DatosDeQuienVende,
   type PaginaDeTitulares,
-  type Respuesta,
   type TitularPorRevisar,
 } from '../lib/titulares';
 
 type Comprobacion = (typeof COMPROBACIONES)[number];
-type Marca = boolean | null;
 type Accion = 'comprobar' | 'pedir_correccion' | 'no_comprobar';
 
 const COMO = [
@@ -50,45 +51,30 @@ const QUEDO: Record<Accion, { texto: string; despues: string }> = {
   no_comprobar: { texto: '✓ El reclamo quedó sin confirmar.', despues: 'Lee tu motivo en Mi comercio y puede reclamar de nuevo.' },
 };
 
-function enPalabrasDeModeracion(r: Extract<Respuesta, { ok: false }>): string {
-  if (r.falta.length > 0) {
-    return r.falta.map((f) => FALTA_PARA_CONFIRMAR[f]).find((t) => t !== undefined) ?? 'Faltan comprobaciones.';
-  }
-  switch (r.estado) {
-    case 0:
-      return 'Se cortó la conexión y no sabemos si se guardó. Volvé a la lista para ver cómo está.';
-    case 400:
-      if (r.error.includes('datos personales')) return 'El motivo parece incluir datos personales. Sacalos y probá de nuevo.';
-      if (r.error.includes('también reclamaste')) return 'También reclamaste este comercio. Volvé a la lista y abrilo de nuevo para decidir diciéndolo.';
-      return 'No pudimos guardarlo así. Revisá lo que marcaste y probá de nuevo.';
-    case 401:
-      return 'Tu sesión se venció y no se guardó nada. Ingresá de nuevo: lo que marcaste sigue acá.';
-    case 403:
-      return 'Tu cuenta no tiene permiso para decidir sobre esto.';
-    case 404:
-    case 409:
-      return YA_SE_DECIDIO;
-    case 429:
-      return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';
-    case 503:
-      return 'Al servidor le falta la llave para comparar. Avisale a quien lo administra.';
-    default:
-      return 'Algo salió mal de nuestro lado y no se guardó nada. Probá de nuevo en unos minutos.';
-  }
-}
+type FalloALaVista = { texto: string; vencida: boolean };
 
-function LoQueMando({ t, datos, alLeer }: { t: TitularPorRevisar; datos: DatosDeQuienVende | null; alLeer: (d: DatosDeQuienVende) => void }) {
+function LoQueMando({
+  t,
+  datos,
+  alLeer,
+  alFallar,
+}: {
+  t: TitularPorRevisar;
+  datos: DatosDeQuienVende | null;
+  alLeer: (d: DatosDeQuienVende) => void;
+  /** Lo muestra quien la usa: esto va adentro de un formulario. */
+  alFallar: (fallo: FalloALaVista | null) => void;
+}) {
   const [abriendo, setAbriendo] = useState(false);
-  const [fallo, setFallo] = useState<{ texto: string; vencida: boolean } | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const abrir = async () => {
     setAbriendo(true);
-    setFallo(null);
+    alFallar(null);
     const r = await mandar<DatosDeQuienVende & { entro: string }>('GET', `/api/gestion/titulares/${encodeURIComponent(t.reclamo_id)}/datos`);
     setAbriendo(false);
-    if (!r.ok) setFallo({ texto: enPalabrasDeModeracion(r), vencida: r.estado === 401 });
+    if (!r.ok) alFallar({ texto: enPalabrasDeModeracion(r), vencida: r.estado === 401 });
     // Lo mandó de nuevo después de cargar la lista: lo que se marque valdría para lo de antes.
-    else if (r.datos.entro !== t.entro) setFallo({ texto: YA_SE_DECIDIO, vencida: false });
+    else if (r.datos.entro !== t.entro) alFallar({ texto: YA_SE_DECIDIO, vencida: false });
     else {
       alLeer(r.datos);
       titulo.current?.focus();
@@ -105,7 +91,6 @@ function LoQueMando({ t, datos, alLeer }: { t: TitularPorRevisar; datos: DatosDe
           <button type="button" id="titular-ver-datos" className="datos-boton" disabled={abriendo} onClick={() => void abrir()}>
             {abriendo ? 'Abriendo…' : 'Ver los datos'}
           </button>
-          {fallo !== null && <NoSeGuardo {...fallo} alIngresar={() => setFallo(null)} />}
         </>
       ) : (
         <>
@@ -121,42 +106,6 @@ function LoQueMando({ t, datos, alLeer }: { t: TitularPorRevisar; datos: DatosDe
         </>
       )}
     </section>
-  );
-}
-
-function Comprobar({
-  id,
-  titulo,
-  ayuda,
-  valor,
-  alMarcar,
-  children,
-}: {
-  id: Comprobacion;
-  titulo: string;
-  ayuda: string;
-  valor: Marca;
-  alMarcar: (m: Marca) => void;
-  children?: ReactNode;
-}) {
-  return (
-    <fieldset aria-describedby={`titular-${id}-ayuda`}>
-      <legend>{titulo}</legend>
-      <p id={`titular-${id}-ayuda`}>{ayuda}</p>
-      {children}
-      {(
-        [
-          [true, 'Coincide'],
-          [false, 'No coincide'],
-          [null, 'Todavía no lo vi'],
-        ] as const
-      ).map(([marca, texto]) => (
-        <label key={texto} className="gestion-opcion">
-          <input type="radio" name={`titular-${id}`} checked={valor === marca} onChange={() => alMarcar(marca)} />
-          {texto}
-        </label>
-      ))}
-    </fieldset>
   );
 }
 
@@ -229,7 +178,7 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
   if (quedo !== null) {
     return (
       <>
-        <TituloDePantalla nivel={2}>Listo</TituloDePantalla>
+        <TituloDePantalla key="listo" nivel={2}>Listo</TituloDePantalla>
         <p>{t.comercio}</p>
         <p>{QUEDO[quedo].texto}</p>
         <p>{QUEDO[quedo].despues}</p>
@@ -318,6 +267,7 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
         <LoQueMando
           t={t}
           datos={datos}
+          alFallar={setFallo}
           alLeer={(d) => {
             setDatos(d);
             setFallo(null); // «Primero mirá los datos» ya no vale
@@ -385,7 +335,6 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
             No tengo relación con ninguna de las partes ni con un comercio que compita.
           </label>
         )}
-        {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
         <div className="gestion-botones">
           <button type="submit" className="datos-boton gestion-principal" disabled={guardando}>
             {guardando ? 'Guardando…' : pideCorregir ? 'Pedir que lo corrija' : 'Confirmar al titular'}
@@ -403,41 +352,51 @@ function Decidir({ t, alVolver }: { t: TitularPorRevisar; alVolver: () => void }
         </div>
         <p className="datos-nota">Queda registrado con fecha. No se publica quién lo hizo.</p>
       </form>
+      {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
+      {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
     </>
   );
 }
 
+const LISTA_DE_CUENTAS = 'cuentas-lista';
+
 function Lista({ alIngresar }: { alIngresar: () => void }) {
+  const [abierto, setAbierto] = useState<{ titular: TitularPorRevisar } | { cuenta: CuentaPorRevisar } | null>(null);
+  const [volvioA, setVolvioA] = useState<string | null>(null);
   const [pagina, setPagina] = useState(1);
-  const [abierto, setAbierto] = useState<TitularPorRevisar | null>(null);
-  const [volvio, setVolvio] = useState(false);
+  const [paginaDeCuentas, setPaginaDeCuentas] = useState(1);
   const lectura = useLectura(leerTitulares, `/api/gestion/titulares?pagina=${pagina}`);
-  const { datos, falla, estado, reintentar } = lectura;
+  const cuentas = useLectura(leerCuentasPorRevisar, `/api/gestion/cuentas-cobro?pagina=${paginaDeCuentas}`);
+  const reintentar = () => {
+    lectura.reintentar();
+    cuentas.reintentar();
+  };
 
   // Se decidió lo último de la última página: se muestra la anterior.
   useEffect(() => {
-    if (datos !== null && datos.data.length === 0 && pagina > 1) setPagina(pagina - 1);
-  }, [datos, pagina]);
+    if (lectura.datos?.data.length === 0 && pagina > 1) setPagina(pagina - 1);
+  }, [lectura.datos, pagina]);
   useEffect(() => {
-    if (!volvio || abierto !== null || estado === 'cargando') return;
-    document.getElementById('titulares-lista')?.focus();
-    setVolvio(false);
-  }, [volvio, abierto, estado]);
+    if (cuentas.datos?.data.length === 0 && paginaDeCuentas > 1) setPaginaDeCuentas(paginaDeCuentas - 1);
+  }, [cuentas.datos, paginaDeCuentas]);
+  // Las dos listas: si llega primero la de arriba, corre a la otra de lugar.
+  const esperando = lectura.estado === 'cargando' || cuentas.estado === 'cargando';
+  useEffect(() => {
+    if (volvioA === null || abierto !== null || esperando) return;
+    document.getElementById(volvioA)?.focus();
+    setVolvioA(null);
+  }, [volvioA, abierto, esperando]);
 
-  if (abierto !== null) {
-    return (
-      <Decidir
-        key={abierto.reclamo_id}
-        t={abierto}
-        alVolver={() => {
-          setAbierto(null);
-          setVolvio(true);
-          reintentar();
-        }}
-      />
-    );
+  const volverA = (lista: string) => () => {
+    setAbierto(null);
+    setVolvioA(lista);
+    reintentar();
+  };
+  if (abierto !== null && 'titular' in abierto) {
+    return <Decidir key={abierto.titular.reclamo_id} t={abierto.titular} alVolver={volverA('titulares-lista')} />;
   }
-  if (falla?.causa === 'sesionVencida') {
+  if (abierto !== null) return <DecidirCuenta key={abierto.cuenta.cuenta_id} c={abierto.cuenta} alVolver={volverA(LISTA_DE_CUENTAS)} />;
+  if (lectura.falla?.causa === 'sesionVencida' || cuentas.falla?.causa === 'sesionVencida') {
     return (
       <IngresarCuenta
         motivo="Tu sesión se venció. Ingresá de nuevo para seguir."
@@ -453,42 +412,81 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
     );
   }
   return (
-    <SeccionDeLectura<PaginaDeTitulares>
-      id="titulares-lista"
-      titulo="Por comprobar · del más viejo al más nuevo"
-      lectura={lectura}
-      espera="Cargando los reclamos…"
-      vacio="No hay nadie esperando. Todos los reclamos ya tienen respuesta."
-      estaVacia={({ data }) => data.length === 0}
-      lleno={({ data, total, por_pagina }, encabezado) => (
-        <>
-          <ul>
-            {data.map((t) => (
-              <li key={t.reclamo_id}>
-                <button type="button" className="gestion-fila" onClick={() => setAbierto(t)}>
-                  <span className="datos-nota">{QUE_ES[t.que_es]}</span>
-                  <strong>{t.comercio}</strong>
-                  <span>
-                    {cuandoReclamo(t)} · {lugarDe(t.nodo_key, t.lugar)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Paginador
-            titulo="Por comprobar"
-            pagina={pagina}
-            porPagina={por_pagina}
-            total={total}
-            onPasar={(nueva) => {
-              encabezado.current?.focus();
-              setPagina(nueva);
-            }}
-          />
-          <p className="datos-nota">Mientras esperan, la ficha se ve. Un reclamo nuevo no frena a un comercio que ya tiene titular.</p>
-        </>
-      )}
-    />
+    <>
+      <SeccionDeLectura<PaginaDeTitulares>
+        id="titulares-lista"
+        titulo="Por comprobar · del más viejo al más nuevo"
+        lectura={lectura}
+        espera="Cargando los reclamos…"
+        vacio="No hay nadie esperando. Todos los reclamos ya tienen respuesta."
+        estaVacia={({ data }) => data.length === 0}
+        lleno={({ data, total, por_pagina }, encabezado) => (
+          <>
+            <ul>
+              {data.map((t) => (
+                <li key={t.reclamo_id}>
+                  <button type="button" className="gestion-fila" onClick={() => setAbierto({ titular: t })}>
+                    <span className="datos-nota">{QUE_ES[t.que_es]}</span>
+                    <strong>{t.comercio}</strong>
+                    <span>
+                      {cuandoReclamo(t)} · {lugarDe(t.nodo_key, t.lugar)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Paginador
+              titulo="Por comprobar"
+              pagina={pagina}
+              porPagina={por_pagina}
+              total={total}
+              onPasar={(nueva) => {
+                encabezado.current?.focus();
+                setPagina(nueva);
+              }}
+            />
+            <p className="datos-nota">
+              Mientras esperan, la ficha se ve. Un reclamo nuevo no frena a un comercio que ya tiene titular.
+            </p>
+          </>
+        )}
+      />
+      <SeccionDeLectura<PaginaDeCuentas>
+        id={LISTA_DE_CUENTAS}
+        titulo="Cuentas para cobrar"
+        lectura={cuentas}
+        espera="Cargando las cuentas…"
+        vacio="No hay ninguna cuenta esperando."
+        estaVacia={({ data }) => data.length === 0}
+        lleno={({ data, total, por_pagina }, encabezado) => (
+          <>
+            <ul>
+              {data.map((c) => (
+                <li key={c.cuenta_id}>
+                  <button type="button" className="gestion-fila" onClick={() => setAbierto({ cuenta: c })}>
+                    <strong>{c.comercio}</strong>
+                    <span>
+                      {desdeCuandoEspera(c)} · {lugarDe(c.nodo_key)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Paginador
+              titulo="Cuentas para cobrar"
+              pagina={paginaDeCuentas}
+              porPagina={por_pagina}
+              total={total}
+              onPasar={(nueva) => {
+                encabezado.current?.focus();
+                setPaginaDeCuentas(nueva);
+              }}
+            />
+            <p className="datos-nota">Mientras esperan no se muestran a nadie, y se cobra en efectivo.</p>
+          </>
+        )}
+      />
+    </>
   );
 }
 
