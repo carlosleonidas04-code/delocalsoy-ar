@@ -101,7 +101,7 @@
 | `reciprocidad.ts` | 14 | `requireJwt` | — |
 | `referenciasExternas.ts` | 2 | `requireJwt` | — |
 | `referentes.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `reportes.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `reportes.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |
@@ -109,6 +109,7 @@
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |
+| `territorio.ts` | 5 | público | — |
 | `territorios.ts` | 5 | público | — |
 | `titulares.ts` | 5 | `requireJwt`, salvo «quién vende» | — |
 | `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |

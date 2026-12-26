@@ -31,6 +31,9 @@ export type RutaId =
   | 'quienVende'
   | 'misDatos'
   | 'lugar'
+  | 'donde'
+  | 'expediente'
+  | 'reporte'
   | 'datos'
   | 'sellos'
   | 'comprobar'
@@ -84,6 +87,11 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'quienVende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
   { id: 'misDatos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
   { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
+  // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
+  { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },
+  { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
+  // El detalle de un reporte (WP-3.5): cualquiera puede compartir su dirección.
+  { id: 'reporte', patron: /^#\/senal\/([A-Za-z0-9_-]{1,64})$/, destino: 'reporte', parametros: ['id'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
   { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
   // «#/comprobar» sola abre «Con un código» (WP-2.18).

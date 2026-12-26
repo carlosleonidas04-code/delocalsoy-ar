@@ -18,6 +18,9 @@
 .marco-mapa__marco--pantalla {
   height: 360px;
 }
+.marco-mapa__marco--reporte {
+  height: 200px;
+}
 
 .marco-mapa__lienzo {
   position: absolute;

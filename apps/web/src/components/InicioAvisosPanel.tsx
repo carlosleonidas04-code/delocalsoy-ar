@@ -29,10 +29,10 @@ const cliente = crearClienteAvisos({
 type EstadoSuperficie = 'cargando' | 'ok' | 'vacias' | 'sinconexion';
 
 const MENSAJES_SUPERFICIE: Record<EstadoSuperficie, string> = {
-  cargando: 'cargando avisos del nodo…',
+  cargando: 'Cargando los avisos…',
   ok: '',
-  vacias: 'Sin avisos publicados',
-  sinconexion: 'sin conexión a la plataforma en este momento',
+  vacias: 'No hay avisos publicados.',
+  sinconexion: 'No pudimos traer los avisos.',
 };
 
 /** Etiqueta humana por tipo (el código de la clave nunca se muestra — REF-R4). */
@@ -82,9 +82,11 @@ function AvisoTarjeta({ aviso }: { aviso: AvisoPublico }) {
 export interface InicioAvisosPanelProps {
   /** Clave del nodo actual (estado de navegación de App, no sesión). */
   nodoKey: string;
+  /** Los avisos son del departamento entero, y se dice (WP-3.2). */
+  departamento: string;
 }
 
-export function InicioAvisosPanel({ nodoKey }: InicioAvisosPanelProps) {
+export function InicioAvisosPanel({ nodoKey, departamento }: InicioAvisosPanelProps) {
   const [avisos, setAvisos] = useState<AvisoPublico[] | null>(null);
   const [estado, setEstado] = useState<EstadoSuperficie>('cargando');
 
@@ -112,7 +114,7 @@ export function InicioAvisosPanel({ nodoKey }: InicioAvisosPanelProps) {
 
   return (
     <section className="inicio-avisos" id="inicio-avisos" aria-labelledby="inicio-avisos-titulo">
-      <h3 id="inicio-avisos-titulo">Avisos del nodo</h3>
+      <h2 id="inicio-avisos-titulo">Avisos de {departamento}</h2>
       {estado === 'ok' && avisos !== null ? (
         <div className="inicio-avisos__lista">
           {avisos.map((a) => (

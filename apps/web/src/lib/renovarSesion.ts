@@ -43,6 +43,15 @@ function renovar(pedir: Pedir): Promise<Renovado> {
   return enCurso;
 }
 
+/** Puede haber una sesión: conviene esperar a saberlo antes de mostrar otra cosa. */
+export function puedeHaberSesion(): boolean {
+  try {
+    return guardado() !== null || document.cookie.includes(SENAL_DE_SESION + '=1');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Safari borra lo que guarda una página si no se la visita por 7 días, pero no
  * la cookie: con la señal se sabe que hay sesión y se pide el pase de nuevo.

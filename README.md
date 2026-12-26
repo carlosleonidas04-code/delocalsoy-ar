@@ -173,7 +173,7 @@ pnpm --filter @delocalsoy/db db:seed
 
 # 5) Tres terminales
 pnpm --filter @delocalsoy/api dev      # T1 — API Express en :3001
-pnpm --filter @delocalsoy/worker dev   # T2 — 3 consumer groups (core004, vig003, vig006)
+pnpm --filter @delocalsoy/worker dev   # T2 — 4 consumer groups (core004, vig003, vig006, ola3-senales)
 pnpm --filter @delocalsoy/web dev      # T3 — Vite en :3000, proxy /api -> :3001
 ```
 
@@ -241,7 +241,7 @@ pnpm install
 pnpm --filter @delocalsoy/db db:generate
 pnpm --filter @delocalsoy/db db:deploy
 pnpm --filter @delocalsoy/db db:seed   # 18 SQL en 1 lote (advisory lock)
-# T1 api :3001 · T2 worker (3 consumer groups) · T3 web VITE_REAL_API=1 :3000
+# T1 api :3001 · T2 worker (4 consumer groups) · T3 web VITE_REAL_API=1 :3000
 curl -s http://127.0.0.1:3001/api/health
 curl -s http://127.0.0.1:3001/api/nodos/iglesia/subnodos
 curl -s http://127.0.0.1:3001/api/sellos/tipos

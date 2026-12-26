@@ -1,0 +1,5 @@
+/* El detalle de un reporte (WP-3.5). Solo tokens; el punto lleva los colores del pin. */
+.reporte-descripcion { white-space: pre-line; overflow-wrap: anywhere; }
+.reporte-historial { margin: 0; padding: 0; list-style: none; }
+.reporte-historial li { padding: 0.5rem 0; border-bottom: 1px solid var(--color-border-default); }
+.mapa-reporte__punto { fill: #0d3b66; fill-opacity: 1; stroke: #ffffff; stroke-width: 3; }

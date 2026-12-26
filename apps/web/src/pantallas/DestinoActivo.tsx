@@ -5,6 +5,7 @@
 import { SesionProvider } from '../components/artefactos/SesionProvider';
 import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { EstadoComoSeVe } from '../hooks/useComoSeVe';
+import type { MiLugar } from '../hooks/useLugarElegido';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
 import type { LugarElegido } from '../lib/lugarElegido';
@@ -19,13 +20,16 @@ import {
   PantallaDatos,
   PantallaEsMio,
   PantallaGestion,
+  PantallaDondeEsta,
   PantallaInicio,
+  PantallaLugar,
   PantallaMapa,
   PantallaMas,
   PantallaMisDatos,
   PantallaPortal,
   PantallaPreguntar,
   PantallaQuienVende,
+  PantallaReporte,
   PantallaReportar,
   PantallaSellos,
   PantallaTitulares,
@@ -43,6 +47,8 @@ export interface PropsDestinoActivo {
   onElegirLugar?: (elegido: LugarElegido) => void;
   /** Abre la hoja para elegir el lugar; el laboratorio no la lleva. */
   onAbrirSelector?: () => void;
+  /** De dónde salió el lugar elegido; el laboratorio no lo lleva. */
+  miLugar?: MiLugar;
   comoSeVe: EstadoComoSeVe;
 }
 
@@ -55,12 +61,18 @@ export function DestinoActivo({
   elegido = null,
   onElegirLugar,
   onAbrirSelector,
+  miLugar,
   comoSeVe,
 }: PropsDestinoActivo) {
   const { destino } = ruta;
   const pantalla = (
     <LimitePantalla key={destino} enInicio={destino === 'inicio'}>
-      {destino === 'inicio' && <PantallaInicio nodoKey={nodoKey} territorios={datos.territoriosItems} />}
+      {destino === 'inicio' && <PantallaInicio elegido={elegido} miLugar={miLugar} onElegirLugar={onAbrirSelector} />}
+      {ruta.reporteId !== null && destino === 'reporte' && <PantallaReporte id={ruta.reporteId} />}
+      {ruta.expediente !== null && destino === 'expediente' && (
+        <PantallaLugar {...ruta.expediente} onElegirLugar={onAbrirSelector} />
+      )}
+      {destino === 'donde' && <PantallaDondeEsta />}
       {destino === 'mapa' && (
         <PantallaMapa
           datos={datos}
@@ -93,7 +105,7 @@ export function DestinoActivo({
   );
   // Un solo proveedor por encima de los destinos que usan la cuenta: la
   // sesión no se vuelve a pedir al pasar de uno a otro (hallazgo del 18-dic).
-  return ['reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuenta'].includes(destino) ? (
+  return ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'esMio', 'misDatos', 'cuenta'].includes(destino) ? (
     <SesionProvider>{pantalla}</SesionProvider>
   ) : (
     pantalla
