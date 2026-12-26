@@ -6,6 +6,9 @@
 .pantalla-datos button + h2 { margin-top: 12px; }
 .titular-pasos { margin: 8px 0; padding: 0; list-style: none; line-height: 1.45; }
 .titular-pasos li { padding: 4px 0; }
+.pantalla-datos .titular-pasos li { display: block; }
+.pantalla-datos .gestion-campo + .gestion-opcion { margin-top: 12px; }
+.titular-enlace { color: inherit; text-underline-offset: 3px; }
 .titular-motivo { margin: 12px 0; padding-left: 12px; border-left: 3px solid var(--color-border-strong); }
 /* Dentro de «Mi comercio», que todavía es un panel de Más. */
 .mis-comercios > ul { margin: 0; padding: 0; list-style: none; }

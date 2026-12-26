@@ -320,3 +320,24 @@ Cuatro pantallas nuevas y la lista de comercios dentro de «Mi comercio»:
 - **En «Datos de quien vende» faltan** el horario para consultas (5.17), y «Avisar que un dato está mal», «Dónde reclamar» y «Bloquear» (5.12).
 - **«Mi cuenta para cobrar»** y su caso en «Comprobar titulares» van en la parte D; **«Pasarlo a otra persona»**, en la E.
 - **El laboratorio (A2)** pierde sus pasos de reclamo y enlaza a la pantalla real.
+
+## 16. Cómo quedó la parte D (EV-334)
+
+| Pantalla | Dirección | Quién entra |
+|---|---|---|
+| Mi cuenta para cobrar | `#/mi/comercio/:id/cobro`, desde «Mi comercio» | El titular comprobado |
+| Comprobar titulares · «Cuentas para cobrar» | `#/gestion/titulares` | Moderación |
+
+El servidor es el de la parte B, sin cambios. «Datos de quien vende» suma «Cobra por acá», sin el alias.
+
+**Diferencias con las fichas:**
+
+- **Primero se escribe la cuenta y después el código.** El código cambia cada medio minuto y va en el mismo pedido: si se pidiera antes, vencería mientras se escribe el alias.
+- **Dejar de mostrarla también pide el código**, porque el servidor lo exige.
+- **La lista de cuentas va aparte de la de reclamos**, en la misma pantalla. Dice desde cuándo espera, no cuándo se cargó: si el titular se comprobó después, vale ese día.
+- **«No fui yo» avisa que cierra todas las sesiones** y manda a renovar el segundo paso. La ficha llevaba a cambiar la contraseña, que todavía no se puede.
+- **No se promete un aviso al teléfono**: hoy el aviso es solo de adentro (5.19, parte A).
+- **Quien perdió la aplicación y los códigos de repuesto no puede cambiar la cuenta.** «Comprobarlo de nuevo» espera a «Recuperar una cuenta» (8.1).
+- **Una cuenta frenada sin otra anterior** muestra «No estás cobrando por acá», igual que una quitada.
+
+**Falta:** el QR (5.9), los enlaces de pago (la lista de medios sigue vacía), «Pedir otra revisión» (5.13) y que quien compra la vea en su pedido (5.11).
