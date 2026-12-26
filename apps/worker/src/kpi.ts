@@ -37,10 +37,10 @@ export type KpiConsumeResult = {
   errors: number;
 };
 
-type StreamEntry = [string, string[]];
+export type StreamEntry = [string, string[]];
 
 // XREADGROUP: [[stream, [[id, [campo, valor, ...]], ...]]] | null
-function readEntries(reply: unknown): StreamEntry[] {
+export function readEntries(reply: unknown): StreamEntry[] {
   const out: StreamEntry[] = [];
   if (!Array.isArray(reply)) return out;
   for (const item of reply) {
@@ -57,7 +57,7 @@ function readEntries(reply: unknown): StreamEntry[] {
 }
 
 // XAUTOCLAIM: [cursor, [[id, [campo, valor, ...]], ...], [borradas]] | null
-function claimedEntries(reply: unknown): StreamEntry[] {
+export function claimedEntries(reply: unknown): StreamEntry[] {
   const out: StreamEntry[] = [];
   if (!Array.isArray(reply) || !Array.isArray(reply[1])) return out;
   for (const entry of reply[1]) {
@@ -68,7 +68,7 @@ function claimedEntries(reply: unknown): StreamEntry[] {
   return out;
 }
 
-function fieldsToMap(fields: string[]): Record<string, string> {
+export function fieldsToMap(fields: string[]): Record<string, string> {
   const map: Record<string, string> = {};
   for (let i = 0; i + 1 < fields.length; i += 2) {
     map[fields[i]] = fields[i + 1];

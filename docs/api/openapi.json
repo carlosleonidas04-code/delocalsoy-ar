@@ -7796,6 +7796,213 @@
         }
       }
     },
+    "/api/reportes/{id}": {
+      "get": {
+        "operationId": "reporteDetalle",
+        "summary": "El detalle público de un reporte (WP-3.5)",
+        "description": "Categoría en palabras, descripción, estado, lugar con sus migas, punto, historial del cambio más viejo al más nuevo y corroboraciones (el número desde 5). Nunca trae datos de quien lo cargó ni de quien lo moderó. Un reporte descartado o de muestra da 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El reporte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "categoria",
+                        "descripcion",
+                        "estado",
+                        "creado_en",
+                        "lugar",
+                        "punto",
+                        "historial",
+                        "corroboraciones"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "categoria": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "descripcion": {
+                          "type": "string"
+                        },
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "received",
+                            "evaluating",
+                            "in_progress",
+                            "resolved"
+                          ]
+                        },
+                        "creado_en": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "lugar": {
+                          "type": "object",
+                          "required": [
+                            "clave",
+                            "nombre",
+                            "escalon",
+                            "migas"
+                          ],
+                          "properties": {
+                            "clave": {
+                              "type": "string"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "escalon": {
+                              "type": "string",
+                              "enum": [
+                                "departamento",
+                                "distrito",
+                                "localidad",
+                                "barrio",
+                                "paraje",
+                                "subparaje"
+                              ]
+                            },
+                            "migas": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "clave",
+                                  "nombre",
+                                  "escalon"
+                                ],
+                                "properties": {
+                                  "clave": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  },
+                                  "escalon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "departamento",
+                                      "distrito",
+                                      "localidad",
+                                      "barrio",
+                                      "paraje",
+                                      "subparaje"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "punto": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "lat",
+                                "lng"
+                              ],
+                              "properties": {
+                                "lat": {
+                                  "type": "number"
+                                },
+                                "lng": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "historial": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "de",
+                              "a",
+                              "en",
+                              "justificacion"
+                            ],
+                            "properties": {
+                              "de": {
+                                "type": "string"
+                              },
+                              "a": {
+                                "type": "string"
+                              },
+                              "en": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "justificacion": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "corroboraciones": {
+                          "description": "el número desde 5; por debajo, pocas",
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 5
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "pocas"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reporte no encontrado o descartado (nunca publicable — honesto, R15)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
     "/api/salud": {
       "get": {
         "summary": "Salud urbana — catálogo público de agregados federados (LIC-DLUI LIC-R6, #449, épica #448)",
@@ -8297,6 +8504,633 @@
           },
           "404": {
             "description": "404 — taller no encontrado"
+          }
+        }
+      }
+    },
+    "/api/territorio": {
+      "get": {
+        "operationId": "territorioDepartamentos",
+        "summary": "Los 19 departamentos con su estado (WP-3.1)",
+        "description": "En orden alfabético, y cuántos hay en cada estado. El estado se calcula al leer y no se guarda.",
+        "responses": {
+          "200": {
+            "description": "Los departamentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "lugares",
+                        "por_estado"
+                      ],
+                      "properties": {
+                        "lugares": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "clave",
+                              "nombre",
+                              "escalon",
+                              "estado"
+                            ],
+                            "properties": {
+                              "clave": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "escalon": {
+                                "type": "string",
+                                "enum": [
+                                  "departamento",
+                                  "distrito",
+                                  "localidad",
+                                  "barrio",
+                                  "paraje",
+                                  "subparaje"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "mapeado",
+                                  "con_fuente",
+                                  "en_activacion",
+                                  "activo"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "por_estado": {
+                          "type": "object",
+                          "required": [
+                            "mapeado",
+                            "con_fuente",
+                            "en_activacion",
+                            "activo"
+                          ],
+                          "properties": {
+                            "mapeado": {
+                              "type": "integer"
+                            },
+                            "con_fuente": {
+                              "type": "integer"
+                            },
+                            "en_activacion": {
+                              "type": "integer"
+                            },
+                            "activo": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/territorio/buscar": {
+      "get": {
+        "operationId": "territorioBuscar",
+        "summary": "Buscar un lugar por su nombre (WP-3.1)",
+        "description": "Hasta 20 lugares con el camino que los contiene. No distingue acentos ni mayúsculas: primero los que empiezan con el texto y después los que lo contienen, cada grupo en orden alfabético.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los lugares encontrados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "lugares"
+                      ],
+                      "properties": {
+                        "lugares": {
+                          "type": "array",
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "clave",
+                              "nombre",
+                              "escalon",
+                              "migas"
+                            ],
+                            "properties": {
+                              "clave": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "escalon": {
+                                "type": "string",
+                                "enum": [
+                                  "departamento",
+                                  "distrito",
+                                  "localidad",
+                                  "barrio",
+                                  "paraje",
+                                  "subparaje"
+                                ]
+                              },
+                              "migas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "clave",
+                                    "nombre",
+                                    "escalon"
+                                  ],
+                                  "properties": {
+                                    "clave": {
+                                      "type": "string"
+                                    },
+                                    "nombre": {
+                                      "type": "string"
+                                    },
+                                    "escalon": {
+                                      "type": "string",
+                                      "enum": [
+                                        "departamento",
+                                        "distrito",
+                                        "localidad",
+                                        "barrio",
+                                        "paraje",
+                                        "subparaje"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Menos de 2 letras"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/territorio/{clave}": {
+      "get": {
+        "operationId": "territorioExpediente",
+        "summary": "Un lugar: su estado, qué hay, qué pasa y quién lo cuida (WP-3.1)",
+        "description": "Cada bloque es con_dato, insuficiente_datos o sin_dato. Con 1 a 4 reportes no se publica la cifra del lugar y va la del primer lugar de arriba que llega a 5. Contrato: ExpedienteSchema en packages/contracts/src/territorio.ts.",
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "clave de un departamento (capital) o de un lugar de adentro (sj_capital_centro)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El expediente del lugar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "lugar",
+                        "hay",
+                        "pasa",
+                        "cuida",
+                        "hijos",
+                        "generado_en"
+                      ],
+                      "properties": {
+                        "lugar": {
+                          "type": "object"
+                        },
+                        "hay": {
+                          "type": "object"
+                        },
+                        "pasa": {
+                          "type": "object"
+                        },
+                        "cuida": {
+                          "type": "object"
+                        },
+                        "hijos": {
+                          "type": "object"
+                        },
+                        "generado_en": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe un lugar con esa clave (codigo: no_existe)"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/territorio/{clave}/hijos": {
+      "get": {
+        "operationId": "territorioHijos",
+        "summary": "Los lugares de adentro, con su estado (WP-3.1)",
+        "description": "Todos los que están adentro, también los de un distrito: 50 por página, en orden alfabético. arriba dice en qué distrito está cada uno, o null si depende directo del lugar pedido.",
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "clave de un departamento (capital) o de un lugar de adentro (sj_capital_centro)"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página de lugares",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "lugares",
+                        "pagina",
+                        "paginas",
+                        "total"
+                      ],
+                      "properties": {
+                        "lugares": {
+                          "type": "array",
+                          "maxItems": 50,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "clave",
+                              "nombre",
+                              "escalon",
+                              "estado",
+                              "arriba"
+                            ],
+                            "properties": {
+                              "clave": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "escalon": {
+                                "type": "string",
+                                "enum": [
+                                  "departamento",
+                                  "distrito",
+                                  "localidad",
+                                  "barrio",
+                                  "paraje",
+                                  "subparaje"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "mapeado",
+                                  "con_fuente",
+                                  "en_activacion",
+                                  "activo"
+                                ]
+                              },
+                              "arriba": {
+                                "type": "object",
+                                "required": [
+                                  "clave",
+                                  "nombre",
+                                  "escalon"
+                                ],
+                                "properties": {
+                                  "clave": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  },
+                                  "escalon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "departamento",
+                                      "distrito",
+                                      "localidad",
+                                      "barrio",
+                                      "paraje",
+                                      "subparaje"
+                                    ]
+                                  }
+                                },
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "pagina": {
+                          "type": "integer"
+                        },
+                        "paginas": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La página no es un número desde 1"
+          },
+          "404": {
+            "description": "No existe un lugar con esa clave (codigo: no_existe)"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
+          }
+        }
+      }
+    },
+    "/api/territorio/{clave}/reportes": {
+      "get": {
+        "operationId": "territorioReportes",
+        "summary": "Los reportes de un lugar y de los de adentro (WP-3.3)",
+        "description": "Del cambio más reciente al más viejo, 20 por página; nunca por cantidad de corroboraciones. No trae los descartados ni los de muestra. Se leen de una proyección que escribe el worker: un reporte nuevo aparece a los pocos segundos. convergencia dice qué categorías tienen reportes abiertos del último año, sin cifras, o null si no llegan a dos.",
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "clave de un departamento (capital) o de un lugar de adentro (sj_capital_centro)"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "abiertos",
+                "resueltos",
+                "todos"
+              ],
+              "default": "abiertos"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página de reportes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "reportes",
+                        "pagina",
+                        "paginas",
+                        "total",
+                        "convergencia"
+                      ],
+                      "properties": {
+                        "reportes": {
+                          "type": "array",
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "categoria",
+                              "estado",
+                              "cambio_en",
+                              "lugar",
+                              "corroboraciones"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "categoria": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "received",
+                                  "evaluating",
+                                  "in_progress",
+                                  "resolved"
+                                ]
+                              },
+                              "cambio_en": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "lugar": {
+                                "type": "object",
+                                "required": [
+                                  "clave",
+                                  "nombre",
+                                  "escalon"
+                                ],
+                                "properties": {
+                                  "clave": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  },
+                                  "escalon": {
+                                    "type": "string",
+                                    "enum": [
+                                      "departamento",
+                                      "distrito",
+                                      "localidad",
+                                      "barrio",
+                                      "paraje",
+                                      "subparaje"
+                                    ]
+                                  }
+                                }
+                              },
+                              "corroboraciones": {
+                                "description": "el número desde 5; por debajo, pocas",
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 5
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "pocas"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "pagina": {
+                          "type": "integer"
+                        },
+                        "paginas": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "convergencia": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La página no es un número desde 1"
+          },
+          "404": {
+            "description": "No existe un lugar con esa clave (codigo: no_existe)"
+          },
+          "500": {
+            "description": "Fallo interno; el detalle queda en el servidor"
           }
         }
       }

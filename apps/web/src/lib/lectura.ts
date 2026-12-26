@@ -36,3 +36,13 @@ export async function leerCuerpo<T>(
 /** La lista que devuelve una ruta pública en `data`. */
 export const leerLista = async <T>(camino: string, transporte?: Transporte): Promise<T[]> =>
   (await leerCuerpo<{ data: T[] }>(camino, ['data'], transporte)).data;
+
+/** Lo que devuelve la ruta en `data`, o null si dice que no existe: eso es una respuesta, no una falla. */
+export async function leerUno<T>(camino: string, transporte?: Transporte): Promise<T | null> {
+  try {
+    return (await leerCuerpo<{ data: T }>(camino, [], transporte)).data;
+  } catch (error) {
+    if (error instanceof FallaLectura && error.codigo === '404') return null;
+    throw error;
+  }
+}

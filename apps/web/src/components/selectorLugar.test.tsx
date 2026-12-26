@@ -31,7 +31,7 @@ const nivel = (n: Nivel, elegido: LugarElegido | null = null, conLista = true) =
 describe('las migas del Mapa', () => {
   it('el último tramo va en negrita y sin enlace; los otros llevan a su lugar', () => {
     const html = migas(lugar('capital', 'centro'));
-    expect(html).toContain('<a href="#portal">San Juan</a>');
+    expect(html).toContain('<a href="#/territorio">San Juan</a>');
     expect(html).toContain('<a href="#nodo/capital">Capital</a>');
     expect(html).toContain('<strong aria-current="page">Centro</strong>');
     expect(html.match(/aria-current/g)).toHaveLength(1);
@@ -57,7 +57,9 @@ describe('la franja de las demás pantallas', () => {
 describe('de qué lugar habla la pantalla', () => {
   const caucete: LugarElegido = { departamento: 'caucete', lugar: null };
   it('sin elegir: Capital donde se muestran sus datos, San Juan en las demás', () => {
-    expect(lugarALaVista('inicio', null, null, null)?.departamento).toBe('capital');
+    expect(lugarALaVista('preguntar', null, null, null)?.departamento).toBe('capital');
+    // Mi lugar pide elegir uno (WP-3.2): no muestra Capital a quien no la eligió.
+    expect(lugarALaVista('inicio', null, null, null)).toBeNull();
     expect(lugarALaVista('mapa', null, null, null)).toBeNull();
     expect(lugarALaVista('reportar', null, null, null)).toBeNull();
   });

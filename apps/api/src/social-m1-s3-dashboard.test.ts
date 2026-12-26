@@ -38,6 +38,8 @@ beforeAll(async () => {
 }, 60000);
 
 afterAll(async () => {
+  // La prueba del catálogo de corredores espera solo los cargados: no se dejan los de acá.
+  if (dbUp) await prisma.corredores.deleteMany({ where: { key: { startsWith: 'cor_m1s3' } } });
   await new Promise((resolve, reject) => {
     server.close((err: any) => {
       if (err) reject(err);
