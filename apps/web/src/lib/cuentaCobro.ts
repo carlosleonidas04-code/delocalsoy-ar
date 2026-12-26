@@ -119,7 +119,7 @@ export function revisarCodigo(codigo: string, tipo: TipoDeCodigo): string | null
 /** Por qué no salió. Nunca repite lo que contestó el servidor. */
 export function porQueNoLaCuenta({ estado, codigo }: Fallo): string {
   if (codigo === 'codigo') return 'Ese código no es. Probá con el que ves ahora.';
-  if (codigo === 'segundo_paso') return 'Ya no tenés activo el segundo paso. Activalo en Mi cuenta y volvé.';
+  if (codigo === 'segundo_paso') return 'Ya no tenés activo el segundo paso. Activalo desde Mi cuenta y volvé.';
   switch (estado) {
     case 0:
       return 'Se cortó la conexión y no sabemos si llegó. Volvé a abrir esta pantalla antes de probar de nuevo.';

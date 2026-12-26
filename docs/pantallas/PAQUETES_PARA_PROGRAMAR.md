@@ -1,12 +1,12 @@
 # Paquetes para programar: qué pantallas van en cada uno
 
-Estado: RATIFICADO por la DH el 25-dic-2026, con los 14 paquetes nuevos y el reparto de pantallas (#1149). Ordena las 353 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, el paquete nuevo queda marcado «nuevo». No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
+Estado: RATIFICADO por la DH el 25-dic-2026, con los 14 paquetes nuevos y el reparto de pantallas (#1149). Ordena las 357 pantallas del [lienzo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP) en los paquetes del tablero del plan, en el orden ratificado. Donde una pantalla no tenía paquete, el paquete nuevo queda marcado «nuevo». No cambia ningún texto de las fichas ni el estado de ningún paquete: el tablero lo cambia la DH.
 
 Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7tfhr3sqGfcQLja8Rfg9RU) (24-dic-2026: 113 paquetes, 42 hechos), `../rediseno/FICHA_RATIFICACION_DESTRABE_PANTALLAS.md` §3 (orden de la Ola 2, ratificado el 20-dic-2026), `../rediseno/PLAN_OLAS_REDISENO_VIBE.md` §4, `../rediseno/ESPECIFICACION_OLA3_EXPEDIENTE.md` §7, `../mercado/ADR-095_MERCADO_ABIERTO_Y_PAGO_DIRECTO.md` §6 y §10 a §13, la especificación del 5.7 (PR #1151, sin firmar) y el encabezado de cada ficha.
 
 ## En corto
 
-- Las 353 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 83 en 14 paquetes nuevos que propongo (§7).
+- Las 357 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 87 en 15 paquetes nuevos (§7). El 4.8, con las 4 pantallas del 26-dic, espera la firma de la DH (ADR-098).
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 25-dic-2026**, por pedido de la DH («Continuemos programando las olas», «Si adelantado mercado para ahora»): la Ola 3, que ya tiene sus siete reglas, las cuentas de la Ola 8 que no esperan un gasto y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
@@ -126,7 +126,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** La sesión que se renueva está programada (ADR-097). Quedan las pantallas. Reparto propuesto: entrar, el código, el segundo paso y recuperar una cuenta sin teléfono. Va antes del 5.7 o junto: el 5.7 pide el segundo paso a quien reclama un comercio. El #1144 ya hizo una primera versión del segundo paso. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (PR #1185, espera la firma). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -256,7 +256,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.4a · «¿Pasaste por ahí?», sin fotos
 
-**Estado:** Programado (PR #1182, espera la firma). D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
+**Estado:** Programado (PR #1182, FUSIONADO el 26-dic-2026). D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
 
 - «Gestión · Cierre con confirmaciones» · Ola 3 F-6 · `ola3-cierre`
 - **También toca:** «Detalle del reporte · ¿Pasaste por ahí?» (`ola3-detalle`, del 3.5), «Mi cuenta» (`ola2-micuenta`, del 2.9).
@@ -476,6 +476,15 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Una mesa por sorteo» · Decidir juntos · `decidir-mesa`
 - «Votaciones» · Decidir juntos · `decidir-decisiones`
 - «Votar» · Decidir juntos · `decidir-votar`
+
+### 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» (nuevo, propuesto el 26-dic)
+
+**Estado:** Propuesto por el ADR-098, espera la firma de la DH. Va después del 4.6 y del 3.2 (Mi lugar). Pide rutas nuevas al servidor (ADR-098, §7). Toca además, para sumar el efecto por dimensión y «Tu mirada», pantallas de otros paquetes: las de paradas P1, P6, P7, P8 y P13 y Planificación del lugar (4.1 y 4.2), sombra y luz (4.4), ruido, calor, agua y residuos (4.5), localidad, barrio y cuadra (4.6), Mi lugar (3.2), Datos abiertos (2.10, ya programado), «Qué circula» (5.3), el portal (3.7 y 4.4), murales (3.10) y Social (5.6). Cada uno suma su parte cuando se programa; ninguno espera al 4.8.
+
+- «245 · Cómo está este lugar» · Dimensiones · `dim-lugar`
+- «246 · Contar cómo lo ves» · Dimensiones · `dim-contar`
+- «247 · Una parte del lugar» · Dimensiones · `dim-una`
+- «248 · Indicadores por dimensión» · Dimensiones · `dim-tecnico`
 
 **Ola 5, lo que falta para abrir**
 
@@ -765,6 +774,7 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 4.5 · Los otros temas, un PR por tema | 25 | 22-mar a 16-may |
 | 4.6 · El lugar en la planificación: localidad, barrio, cuadra y corredor | 7 | 22-mar a 16-may |
 | 4.7 · Decidir juntos | 7 | 22-mar a 16-may |
+| 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» | 4 | 22-mar a 16-may (propuesto el 26-dic, ADR-098) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -800,3 +810,5 @@ Reglas:
 ## 10. Comprobación
 
 Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con las 335 fichas de esta carpeta y las 18 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
+
+El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.

@@ -92,6 +92,7 @@ export const SegundoPasoActivarSchema = z.object({
   /** El que da el servidor a quien modera o administra (scripts/segundo-paso.ts). */
   permiso: z.string().max(40).optional(),
 });
+/** Quitarlo, hacer repuestos nuevos o cambiar de teléfono: la contraseña y un código, de la aplicación o de repuesto. */
 export const SegundoPasoDesactivarSchema = z.object({
   password: z.string().min(1),
   codigo: z.string().trim().min(6).max(20),

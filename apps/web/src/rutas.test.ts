@@ -154,6 +154,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
   });
 
   it('WP-2.15: Más abre un bloque de Mi cuenta, y dos anclas abren su sección de Más', () => {
+    expect(resolverRuta('#/mi/segundo-paso')).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque: 'segundo-paso' } });
     expect(resolverRuta('#/mi/reportes')).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque: 'reportes' } });
     for (const ancla of ['mercado-proximidad', 'productos-comercio']) {
       expect(resolverRuta(`#${ancla}`)).toMatchObject({ ruta: { destino: 'mas' }, parametros: { ancla } });

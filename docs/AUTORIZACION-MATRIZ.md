@@ -107,7 +107,7 @@
 | `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `scoringSocial.ts` | 1 | público | — |
-| `segundoPaso.ts` | 4 | `requireJwt` | — |
+| `segundoPaso.ts` | 7 | `requireJwt` | — |
 | `sellos.ts` | 2 | público | — |
 | `showcase.ts` | 1 | público | — |
 | `tallerTransito.ts` | 5 | `requireJwt` | — |

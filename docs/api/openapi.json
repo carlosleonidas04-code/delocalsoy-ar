@@ -649,13 +649,13 @@
         "summary": "CORE-004 R3: login → access token JWT HS256 (15 min); sella system.user_session sin PII",
         "responses": {
           "200": {
-            "description": "Token + usuario (con el rol del token). segundo_paso configurar: modera o administra sin segundo paso, el token es de ciudadano. dispositivo: teléfono reconocido por 12 horas"
+            "description": "Token + usuario (con el rol del token). segundo_paso configurar: modera o administra sin segundo paso, el token es de ciudadano. dispositivo: teléfono reconocido por 12 horas. repuestos_quedan: si entró con un código de repuesto"
           },
           "400": {
             "description": "Datos inválidos"
           },
           "401": {
-            "description": "Credenciales inválidas (genérico — mismo costo scrypt exista o no el email, R5a #99). Con la contraseña correcta y el segundo paso activo: segundo_paso 'pedir' (falta el código) o 'mal'"
+            "description": "Credenciales inválidas (genérico — mismo costo scrypt exista o no el email, R5a #99). Con la contraseña correcta y el segundo paso activo: segundo_paso 'pedir' (falta el código) o 'mal' (con quedan: intentos que quedan)"
           },
           "429": {
             "description": "Demasiados intentos: rate limit por IP+hash(email), reintentar según Retry-After (R5a, #101)"
@@ -671,7 +671,7 @@
     },
     "/api/auth/segundo-paso": {
       "get": {
-        "summary": "Segundo paso de la propia cuenta: si está activo, repuestos que quedan y si el rol lo exige",
+        "summary": "Segundo paso de la propia cuenta: si está activo y desde cuándo, repuestos que quedan, si el rol lo exige y si se puede quitar",
         "responses": {
           "200": {
             "description": "Estado del segundo paso"
@@ -765,7 +765,97 @@
             "description": "La contraseña no coincide"
           },
           "409": {
-            "description": "No corresponde al estado actual (ya activo, o sin preparar)"
+            "description": "No está activo, o la cuenta modera, administra o vende (codigo no_se_quita)"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso/repuestos": {
+      "post": {
+        "summary": "Ocho códigos de repuesto nuevos (contraseña y código); los de antes dejan de servir. Sella system.segundo_paso",
+        "responses": {
+          "200": {
+            "description": "Ocho códigos de repuesto (única vez)"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "La contraseña no coincide"
+          },
+          "409": {
+            "description": "El segundo paso no está activo"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso/telefono": {
+      "post": {
+        "summary": "Prepara la clave para otro teléfono (contraseña y código). La de antes vale hasta activar la nueva",
+        "responses": {
+          "201": {
+            "description": "Clave en base32 y enlace otpauth:// (se muestra una vez)"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "La contraseña no coincide"
+          },
+          "409": {
+            "description": "El segundo paso no está activo"
+          },
+          "429": {
+            "description": "Demasiados intentos: reintentar según Retry-After"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET o sin SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/auth/segundo-paso/telefono/activar": {
+      "post": {
+        "summary": "Pasa el segundo paso al otro teléfono con un código de la clave nueva; cierra las demás sesiones y sella system.segundo_paso",
+        "responses": {
+          "200": {
+            "description": "Ocho códigos de repuesto (única vez) y un token nuevo"
+          },
+          "400": {
+            "description": "Datos inválidos o el código no coincide"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "409": {
+            "description": "No hay una clave preparada"
           },
           "429": {
             "description": "Demasiados intentos: reintentar según Retry-After"

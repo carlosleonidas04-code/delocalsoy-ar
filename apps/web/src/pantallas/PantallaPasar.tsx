@@ -202,12 +202,12 @@ function Codigo({
       <>
         <QuePasa />
         <p>
-          <strong>Para pasarlo, primero activá el segundo paso en Mi cuenta.</strong> Es un código de tu teléfono: así nadie más
+          <strong>Para pasarlo, primero activá el segundo paso para entrar.</strong> Es un código de tu teléfono: así nadie más
           puede pasar tu comercio.
         </p>
         <p>
-          <a className="datos-enlace" href="#/mi">
-            Ir a Mi cuenta
+          <a className="datos-enlace" href="#/mi/segundo-paso">
+            Activarlo
           </a>
         </p>
       </>

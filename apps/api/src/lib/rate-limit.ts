@@ -41,7 +41,7 @@ const MAX_POR_IP = enteroEnv('RATE_LIMIT_IP_MAX', 60);
 const MAX_ESCRITURAS = enteroEnv('RATE_LIMIT_ESCRITURAS_MAX', 60);
 const VENTANA_ESCRITURAS_SEG = 60;
 
-type Veredicto = { permitido: boolean; reintentoSeg: number };
+type Veredicto = { permitido: boolean; reintentoSeg: number; quedan: number };
 
 // Fallback en memoria (fail-open): una ventana deslizante por clave.
 const memoria = new Map<string, { intentos: number; reiniciaEnMs: number }>();
@@ -65,23 +65,30 @@ export async function consumirIntentos(clave: string, maximo = MAX_INTENTOS, ven
       // Sin vencimiento (el EXPIRE no llegó a correr), el bloqueo sería para siempre.
       if (ttl === -1) await redisCommand(['EXPIRE', bucket, String(ventanaSeg)]);
       const reintentoSeg = typeof ttl === 'number' && ttl > 0 ? ttl : ventanaSeg;
-      return { permitido: false, reintentoSeg };
+      return { permitido: false, reintentoSeg, quedan: 0 };
     }
-    return { permitido: true, reintentoSeg: 0 };
+    return { permitido: true, reintentoSeg: 0, quedan: typeof n === 'number' ? maximo - n : maximo };
   } catch {
     const ahora = Date.now();
     const entrada = memoria.get(clave);
     if (!entrada || entrada.reiniciaEnMs <= ahora) {
       olvidarVencidas(ahora);
       memoria.set(clave, { intentos: 1, reiniciaEnMs: ahora + ventanaSeg * 1000 });
-      return { permitido: true, reintentoSeg: 0 };
+      return { permitido: true, reintentoSeg: 0, quedan: maximo - 1 };
     }
     entrada.intentos += 1;
     if (entrada.intentos > maximo) {
-      return { permitido: false, reintentoSeg: Math.ceil((entrada.reiniciaEnMs - ahora) / 1000) };
+      return { permitido: false, reintentoSeg: Math.ceil((entrada.reiniciaEnMs - ahora) / 1000), quedan: 0 };
     }
-    return { permitido: true, reintentoSeg: 0 };
+    return { permitido: true, reintentoSeg: 0, quedan: maximo - entrada.intentos };
   }
+}
+
+/** Acertó: lo gastado hasta acá no cuenta para la próxima. */
+export async function olvidarIntentos(clave: string): Promise<void> {
+  memoria.delete(clave);
+  // Sin Redis no hay nada que borrar ahí.
+  await redisCommand(['DEL', 'rl:auth:' + clave]).catch(() => undefined);
 }
 
 export function responder429(res: Response, reintentoSeg: number): void {
@@ -131,10 +138,13 @@ export async function rateLimitAuth(req: Request, res: Response, next: NextFunct
   const huella = email
     ? createHash('sha256').update(email).digest('hex').slice(0, 32)
     : 'sin-email';
-  const veredicto = await consumirIntentos(ip + ':' + huella);
+  const clave = ip + ':' + huella;
+  const veredicto = await consumirIntentos(clave);
   if (!veredicto.permitido) {
     responder429(res, veredicto.reintentoSeg);
     return;
   }
+  res.locals.intentosQuedan = veredicto.quedan;
+  res.locals.claveDeIntentos = clave;
   next();
 }

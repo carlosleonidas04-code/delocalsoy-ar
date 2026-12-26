@@ -299,6 +299,7 @@ model sesiones {
 model segundo_paso {
   usuario_id       String    @id @map("usuario_id")
   clave_cifrada    String    @map("clave_cifrada") // AES-256-GCM con SEGUNDO_PASO_KEY
+  clave_nueva_cifrada String? @map("clave_nueva_cifrada") // la del teléfono nuevo, hasta que se prueba un código suyo
   activo_en        DateTime? @map("activo_en")
   ultimo_intervalo Int       @default(0) @map("ultimo_intervalo") // cada código sirve una vez
   repuestos        String[]  @default([]) @map("repuestos") // sha256; el usado se borra

@@ -227,7 +227,7 @@ export function comoEsta(c: MiComercio): string {
 export const FALTA_EN_PALABRAS: Record<FaltaParaRecibirPedidos, { texto: string; enlace?: (id: string) => string; ir?: string }> = {
   titular: { texto: 'Que se compruebe al titular.' },
   datos_legales: { texto: 'Los datos de quien vende: completos y comprobados.', enlace: hashMisDatos, ir: 'Ver mis datos' },
-  segundo_paso: { texto: 'El segundo paso para entrar.', enlace: () => '#/mi', ir: 'Activarlo en Mi cuenta' },
+  segundo_paso: { texto: 'El segundo paso para entrar.', enlace: () => '#/mi/segundo-paso', ir: 'Activarlo' },
   cambio_de_titular: { texto: 'Que se decida el cambio de titular que está en marcha.', enlace: hashPasar, ir: 'Ver cómo va' },
   comercio_no_visible: { texto: 'Que se publique la ficha del comercio. La revisa la moderación.' },
   habilitacion: { texto: 'La habilitación, comprobada por la moderación: vendés comida.' },
