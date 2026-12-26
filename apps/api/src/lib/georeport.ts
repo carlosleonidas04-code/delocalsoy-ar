@@ -75,7 +75,10 @@ function fecha(nombre: string, valor: unknown): Date | null {
   // W3C: día solo, o con hora y zona. Sin zona no se sabe qué momento es.
   const bien = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/.test(texto);
   const leida = new Date(texto);
-  if (!bien || otras.length > 0 || Number.isNaN(leida.getTime())) {
+  // 2026-02-31 se leería como 3 de marzo, y la base no llega a cualquier año.
+  const [anio, mes, dia] = texto.split(/[-T]/).map(Number);
+  const existe = anio >= 1900 && anio <= 2200 && new Date(Date.UTC(anio, mes - 1, dia)).getUTCDate() === dia;
+  if (!bien || !existe || otras.length > 0 || Number.isNaN(leida.getTime())) {
     throw new PedidoInvalido(400, `${nombre} tiene que ser una fecha con hora y zona, como 2027-01-31T00:00:00Z`);
   }
   return leida;
@@ -132,9 +135,7 @@ interface Fila {
   estado: string;
   precision: string | null;
   observado: boolean;
-  justificacion: string | null;
   created_at: Date;
-  cambio_en: Date | null;
   clave: string;
   lat: number;
   lng: number;
@@ -144,29 +145,31 @@ async function leer(donde: Prisma.Sql): Promise<Pedido[]> {
   const [filas, unidades] = await Promise.all([
     prisma.$queryRaw`
       SELECT r.id, r.categoria, c.label AS nombre, r.descripcion, r.estado, r."precision", r.created_at, r.lat, r.lng,
-             COALESCE(s.key, n.key) AS clave, ultimo.en AS cambio_en, ultimo.justificacion,
+             COALESCE(s.key, n.key) AS clave,
              EXISTS (SELECT 1 FROM reportes_observados o WHERE o.reporte_id = r.id) AS observado
         FROM reportes r
         JOIN nodos n ON n.id = r.nodo_id
         LEFT JOIN subnodos s ON s.key = r.subnodo_key AND s.nodo_key = n.key
         LEFT JOIN categorias c ON c.nodo_id = n.id AND c.code = r.categoria
-        LEFT JOIN LATERAL (
-          SELECT e.occurred_at AS en, e.payload->>'justificacion' AS justificacion
-            FROM events_raw e
-           WHERE e.payload->>'reporte_id' = r.id AND e.type = 'reporte.estado_cambiado'
-           ORDER BY e.occurred_at DESC, e.id DESC LIMIT 1
-        ) ultimo ON true
        WHERE n.key = ${JURISDICCION} AND r.is_synthetic = false AND r.estado <> 'descartado' AND ${donde}
        ORDER BY r.created_at DESC, r.id
        LIMIT ${TOPE_DE_REPORTES}` as Promise<Fila[]>,
     leerUnidades(JURISDICCION),
   ]);
+  // Aparte y solo de los que salen: junto con los reportes, la base buscaba el
+  // último cambio de todos antes de cortar en el tope.
+  const cambios = (await prisma.$queryRaw`
+    SELECT DISTINCT ON (payload->>'reporte_id') payload->>'reporte_id' AS id, occurred_at AS en, payload->>'justificacion' AS justificacion
+      FROM events_raw
+     WHERE payload->>'reporte_id' = ANY(${filas.map((f) => f.id)}) AND type = 'reporte.estado_cambiado'
+     ORDER BY payload->>'reporte_id', occurred_at DESC, events_raw.id DESC`) as { id: string; en: Date; justificacion: string | null }[];
+  const ultimo = new Map(cambios.map((c) => [c.id, c]));
   return filas.map((f) => ({
     service_request_id: f.id,
     status: f.estado === 'resolved' ? 'closed' : 'open',
     status_notes: [
       EN_PALABRAS[f.estado],
-      f.justificacion,
+      ultimo.get(f.id)?.justificacion,
       f.observado ? 'Un vecino contó que sigue igual.' : null,
       f.precision === 'referencial' || f.precision === 'aproximado' ? 'La ubicación es aproximada.' : null,
     ]
@@ -178,7 +181,7 @@ async function leer(donde: Prisma.Sql): Promise<Pedido[]> {
     agency_responsible: null,
     service_notice: null,
     requested_datetime: f.created_at.toISOString(),
-    updated_datetime: (f.cambio_en ?? f.created_at).toISOString(),
+    updated_datetime: (ultimo.get(f.id)?.en ?? f.created_at).toISOString(),
     expected_datetime: null,
     // De lo más chico a lo más grande, como pide el estándar.
     address: [...caminoDe(unidades, f.clave), 'San Juan', 'Argentina'].join(', '),
@@ -202,7 +205,7 @@ export const leerPedidos = (f: Filtro): Promise<Pedido[]> => {
 };
 
 export async function leerPedido(id: string): Promise<Pedido[]> {
-  const pedido = await leerPedidos({ ...leerFiltro({}), ids: lista(id).slice(0, 1) });
+  const pedido = id.includes('\0') ? [] : await leer(Prisma.sql`r.id = ${id}`);
   if (pedido.length === 0) throw new PedidoInvalido(404, 'service_request_id no existe');
   return pedido;
 }

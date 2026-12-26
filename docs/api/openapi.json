@@ -6023,7 +6023,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Hasta cuándo, con hora y zona"
+            "description": "Hasta cuándo, con hora y zona. Un día sin hora vale las 00:00 UTC y deja ese día afuera"
           },
           {
             "name": "status",

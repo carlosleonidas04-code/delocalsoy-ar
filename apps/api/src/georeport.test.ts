@@ -51,7 +51,7 @@ describe('el pedido', () => {
 
   it('dice qué está mal', () => {
     for (const mal of [
-      { start_date: 'ayer' }, { start_date: '2026-13-01T00:00:00Z' }, { start_date: '2026-01-01T00:00:00' }, { status: 'resuelto' },
+      { start_date: 'ayer' }, { start_date: '2026-13-01T00:00:00Z' }, { start_date: '2026-02-31T00:00:00Z' }, { start_date: '9999-12-01T00:00:00Z' }, { end_date: '0000-01-01' }, { start_date: '2026-01-01T00:00:00' }, { status: 'resuelto' },
       { start_date: '2026-01-01T00:00:00Z', end_date: '2026-04-02T00:00:00Z' }, { start_date: '2026-02-01T00:00:00Z', end_date: '2026-01-01T00:00:00Z' },
     ]) expect(() => leerFiltro(mal, ahora), JSON.stringify(mal)).toThrow();
   });
@@ -145,7 +145,7 @@ describe.skipIf(!dbUp)('GeoReport v2 de la Capital', () => {
   it('un pedido mal hecho contesta como pide el estándar, en el mismo formato', async () => {
     for (const [ruta, codigo] of [
       ['requests.json?start_date=ayer', 400], ['requests.json?status=x', 400], ['requests.json?jurisdiction_id=caucete', 404],
-      ['requests/no-existe.json', 404], ['requests/a%00b.json', 404], ['services.csv', 400],
+      ['requests/no-existe.json', 404], ['requests/a%00b.json', 404], ['requests/%20.json', 404], ['requests/,.json', 404], ['requests.json?start_date=9999-12-01T00:00:00Z', 400], ['services.csv', 400],
     ] as const) {
       const r = await pedir(ruta);
       expect(r.status, ruta).toBe(codigo);
