@@ -17,6 +17,8 @@ const { CodigoDePaseSchema } = await import('@delocalsoy/contracts');
 const { cuentaVisible, esTitular, faltaParaPublicar } = await import('./lib/titular.js');
 const { cifrar, codigoDe, intervaloDe } = await import('./lib/segundoPaso.js');
 const { redisCommand } = await import('@delocalsoy/redis');
+// La limpieza de verdad, la que corre cada hora en el worker.
+const { limpiarVencidos } = await import('../../worker/src/limpieza.js');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
 const marca = `pase-${Date.now()}`;
@@ -152,7 +154,8 @@ describe.skipIf(!dbUp)('pasar un comercio', () => {
     expect((await decidir(id, 'beto', { accion: 'comprobar', ...VISTO })).status).toBe(200);
     // Los mensajes de antes no pasan; los de ahora, sí.
     await mensaje('para el titular nuevo');
-    expect((await pedir('GET', `/api/comercios/${id}/relay`, BETO)).body.data.map((m: { mensaje: string }) => m.mensaje)).toEqual(['para el titular nuevo']);
+    const lee = async () => (await pedir('GET', `/api/comercios/${id}/relay`, BETO)).body.data.map((m: { mensaje: string }) => m.mensaje);
+    expect(await lee()).toEqual(['para el titular nuevo']);
     expect(await esTitular(cuenta('beto'), id)).toBe(true);
     expect(await esTitular(cuenta('ana'), id)).toBe(false);
     expect(await faltaParaPublicar(id)).toEqual([]);
@@ -160,6 +163,12 @@ describe.skipIf(!dbUp)('pasar un comercio', () => {
     expect(await prisma.comercio_cuentas_cobro.count({ where: { activo_id: id, valor: { not: null } } })).toBe(0);
     expect((await prisma.comercio_titulares.findUniqueOrThrow({ where: { id: titular.id } })).estado).toBe('terminado');
     expect(await avisosDe('ana', id)).toEqual(['pase_usado', 'titular_terminado']);
+    // A los 3 años la limpieza borra la fila de quien lo pasó: sus mensajes siguen sin pasar.
+    await prisma.comercio_titulares.update({ where: { id: titular.id }, data: { borrar_en: new Date() } });
+    await limpiarVencidos();
+    expect(await prisma.comercio_titulares.count({ where: { id: titular.id } })).toBe(0);
+    expect(await lee()).toEqual(['para el titular nuevo']);
+    expect(JSON.stringify((await pedir('GET', `/api/comercios/${id}`, null)).body)).not.toContain('mensajes_desde');
     // Con la sesión abierta de antes, quien lo pasó ya no entra a nada (§10.8).
     for (const [metodo, camino, cuerpo] of [
       ['GET', ruta(id), undefined], ['DELETE', ruta(id), undefined], ['POST', ruta(id), { codigo: '123456' }],

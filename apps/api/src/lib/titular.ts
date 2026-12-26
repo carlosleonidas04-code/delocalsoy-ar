@@ -236,6 +236,8 @@ export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.
     where: { activo_id: fila.activo_id, estado: 'comprobado', id: { not: fila.id } },
     data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
   });
+  // En el comercio y no en la fila de quien termina: esa se borra a los 3 años, y los mensajes no.
+  if (count > 0) await tx.comercio_ficha.update({ where: { activo_id: fila.activo_id }, data: { mensajes_desde: ahora } });
   // El código que hubiera creado quien termina ya no sirve.
   await tx.comercio_pases.deleteMany({ where: { activo_id: fila.activo_id } });
   await tx.comercio_titulares.updateMany({

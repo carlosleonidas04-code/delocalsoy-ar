@@ -363,7 +363,7 @@ El código vive en `comercio_pases`, uno por comercio y solo su huella (`TITULAR
 
 - **Quien es titular puede cortar el cambio hasta que se decida.** Si no, un comercio podría quedar 90 días sin vender esperando una corrección.
 - **Para recibirlo hace falta tener ya activo el segundo paso.** El comercio deja de vender al mandarlo: no puede esperar a alguien que no se puede comprobar.
-- **Los mensajes de los vecinos anteriores al cambio no pasan** al titular nuevo. A quien reclama un comercio que ya tiene titular tampoco se le cuenta cuántos hay.
+- **Los mensajes de los vecinos anteriores al cambio no pasan** al titular nuevo. La fecha queda en el comercio (`mensajes_desde`), porque la fila de quien terminó se borra a los 3 años y los mensajes no. A quien reclama un comercio que ya tiene titular tampoco se le cuenta cuántos hay.
 - **Vencido, usado, anulado o mal escrito dan la misma respuesta**, para no confirmar qué códigos existieron.
 - **El libro de sellos no dice de qué comercio se está pasando el código** (`comercio.pase` se publica solo como conteo). El cambio, una vez comprobado, sí.
 

@@ -847,13 +847,9 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
 // Vacío honesto (null ≠ 0, R15). take 100 = recorte honesto declarado (MK-0 §2.5).
 // Los que se le escribieron al titular anterior no pasan al nuevo (D-MA-32).
 const mensajesDe = async (comercioId: string) => {
-  const anterior = await prisma.comercio_titulares.findFirst({
-    where: { activo_id: comercioId, estado: 'terminado', terminado_en: { not: null } },
-    orderBy: { terminado_en: 'desc' },
-    select: { terminado_en: true },
-  });
+  const ficha = await prisma.comercio_ficha.findUnique({ where: { activo_id: comercioId }, select: { mensajes_desde: true } });
   return prisma.comercio_relay.findMany({
-    where: { comercio_id: comercioId, ...(anterior?.terminado_en ? { created_at: { gt: anterior.terminado_en } } : {}) },
+    where: { comercio_id: comercioId, ...(ficha?.mensajes_desde ? { created_at: { gt: ficha.mensajes_desde } } : {}) },
     orderBy: { created_at: 'asc' },
     take: 100,
     select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
