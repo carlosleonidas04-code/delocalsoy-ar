@@ -129,12 +129,12 @@ function LoQueSeRecibe({
       {!conSegundoPaso ? (
         <>
           <p>
-            <strong>Falta activar el segundo paso para entrar.</strong> Sin eso no se puede comprobar que sos titular. Activalo en Mi
-            cuenta y volvé a poner el código: sigue sirviendo.
+            <strong>Falta activar el segundo paso para entrar.</strong> Sin eso no se puede comprobar que sos titular. Activalo
+            y volvé a poner el código: sigue sirviendo.
           </p>
           <div className="gestion-botones">
-            <a className="datos-enlace" href="#/mi">
-              Ir a Mi cuenta
+            <a className="datos-enlace" href="#/mi/segundo-paso">
+              Activarlo
             </a>
             <button type="button" className="datos-boton" onClick={alVolver}>
               Volver

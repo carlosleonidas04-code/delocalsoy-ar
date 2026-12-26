@@ -115,7 +115,7 @@ function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: b
           <ComoVaElReclamo />
           {!segundoPaso && (
             <p>
-              Para que se pueda confirmar, activá el segundo paso para entrar en <a href="#/mi">Mi cuenta</a>.
+              Para que se pueda confirmar, <a href="#/mi/segundo-paso">activá el segundo paso para entrar</a>.
             </p>
           )}
           <p>Todavía no podés leer los mensajes de los vecinos ni cambiar la ficha.</p>

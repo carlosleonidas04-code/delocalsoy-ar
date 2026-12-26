@@ -1,7 +1,6 @@
-/** «Tus datos» de Mi cuenta (WP-2.9): descargarlos, el segundo paso y cerrar todas las sesiones. */
+/** «Tus datos» de Mi cuenta (WP-2.9): descargarlos, ir al segundo paso y cerrar todas las sesiones. */
 import { useRef, useState } from 'react';
 import { causaDeCuenta } from '../../lib/cuentaEnPalabras';
-import { SegundoPaso } from '../artefactos/SegundoPaso';
 import { FallaEnPalabras, type CausaFalla } from '../FallaEnPalabras';
 import { clienteCuenta } from './clienteCuenta';
 
@@ -90,7 +89,16 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
       <p className="datos-nota">Una copia de los datos de tu cuenta y de los registros de lo que hiciste.</p>
       <p role="status">{descarga === 'lista' && '✓ La copia quedó en tus descargas.'}</p>
       {fallaDe('descarga')}
-      {!esVisitante && <SegundoPaso />}
+      {!esVisitante && (
+        <>
+          <p>
+            <a className="datos-enlace" href="#/mi/segundo-paso">
+              Segundo paso para entrar
+            </a>
+          </p>
+          <p className="datos-nota">Un código de tu teléfono, además de la contraseña.</p>
+        </>
+      )}
       {preguntando ? (
         <div className="cuenta-pregunta" role="group" aria-labelledby="cuenta-pregunta">
           <p id="cuenta-pregunta" tabIndex={-1} ref={(p) => p?.focus()}>

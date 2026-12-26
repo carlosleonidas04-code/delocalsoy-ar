@@ -1,0 +1,15 @@
+/* 8.1: ingresar, el código y el segundo paso. Suma a «crear-cuenta-vecino», que es de styles.css. */
+.ingreso-clave { display: flex; gap: 0.5rem; align-items: stretch; }
+.ingreso-clave input { flex: 1; min-width: 0; }
+.ingreso-clave .crear-cuenta-vecino__boton { margin: 0.25rem 0 0; }
+.ingreso-guardamos summary { min-height: var(--touch-target-min); display: flex; align-items: center; cursor: pointer; font-size: 0.875rem; text-decoration: underline; }
+.ingreso-guardamos ul { margin: 0; padding-left: 1.2rem; }
+.segundo-paso input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: var(--touch-target-min); margin-top: 0.25rem; padding: 0.25rem 0.5rem; font-size: 1rem; }
+.segundo-paso .ingreso-clave input { width: 0; }
+.ingreso-codigo { overflow-wrap: anywhere; font-size: 1.1rem; }
+.ingreso-repuestos { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.25rem 1rem; padding-left: 1.2rem; }
+.segundo-paso p:focus, .crear-cuenta-vecino :is(h2, h3, h4, p):focus { outline: none; }
+a.crear-cuenta-vecino__boton { display: inline-flex; align-items: center; text-decoration: none; }
+.pantalla-datos .crear-cuenta-vecino__consentimiento { display: flex; align-items: center; }
+.pantalla-datos .crear-cuenta-vecino__consentimiento input { width: auto; margin-top: 0; }
+.pantalla-datos.segundo-paso h2 { margin-top: 20px; }

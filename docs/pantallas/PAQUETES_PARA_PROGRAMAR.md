@@ -126,7 +126,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** La sesión que se renueva está programada (ADR-097). Quedan las pantallas. Reparto propuesto: entrar, el código, el segundo paso y recuperar una cuenta sin teléfono. Va antes del 5.7 o junto: el 5.7 pide el segundo paso a quien reclama un comercio. El #1144 ya hizo una primera versión del segundo paso. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (PR #1185, espera la firma). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -256,7 +256,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.4a · «¿Pasaste por ahí?», sin fotos
 
-**Estado:** Programado (PR #1182, espera la firma). D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
+**Estado:** Programado (PR #1182, FUSIONADO el 26-dic-2026). D-O3-4 a 6 están ratificadas (25-dic-2026). Suma el bloque «¿Pasaste por ahí?» del detalle y «Reportes que seguís» en Mi cuenta.
 
 - «Gestión · Cierre con confirmaciones» · Ola 3 F-6 · `ola3-cierre`
 - **También toca:** «Detalle del reporte · ¿Pasaste por ahí?» (`ola3-detalle`, del 3.5), «Mi cuenta» (`ola2-micuenta`, del 2.9).

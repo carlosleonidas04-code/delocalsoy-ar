@@ -96,7 +96,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
- *   bloque '#/mi/reportes' (WP-2.15).
+ *   bloque '#/mi/reportes' (WP-2.15); '#/mi/segundo-paso' es una pantalla suya (WP-8.1).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
  * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
  * - '#/senal/:id' → 'reporte', el detalle de un reporte (WP-3.5).
