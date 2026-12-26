@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 import { SUBNODOS_NAV_CATALOG } from '../../../apps/web/src/lib/nodosSubnodosCatalog';
+import { BARRIOS_REPETIDOS } from '../../../apps/web/src/lib/nodosSubnodosRepetidos';
 
 const DESTINO = fileURLToPath(new URL('../../../apps/web/src/lib/lugaresDatos.ts', import.meta.url));
 const REPETIDOS = fileURLToPath(
@@ -24,7 +25,11 @@ const TIPOS: Record<string, string> = { district: 'd', locality: 'l', barrio: 'b
 const canonicoDe = new Map(
   [...readFileSync(REPETIDOS, 'utf8').matchAll(/^\|[^|]+\| `(sj_\w+)` \| `(sj_\w+)` \|$/gm)].map((m) => [m[1], m[2]]),
 );
-const enCatalogo = new Map(SUBNODOS_NAV_CATALOG.flatMap((s) => [s.id, ...s.matchIds].map((clave) => [clave, s] as const)));
+// Los repetidos van al final: su clave también está en matchIds del que queda, y
+// acá hace falta su propia dirección y su propio nombre.
+const enCatalogo = new Map(
+  [...SUBNODOS_NAV_CATALOG, ...BARRIOS_REPETIDOS].flatMap((s) => [s.id, ...s.matchIds].map((clave) => [clave, s] as const)),
+);
 
 const prisma = new PrismaClient();
 const filas = await prisma.subnodos.findMany({ orderBy: { key: 'asc' } });

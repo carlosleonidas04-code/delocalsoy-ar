@@ -6,6 +6,7 @@ import { DEPARTAMENTOS } from './departamentos';
 import { hashDeLugar, tramosDe } from './lugarElegido';
 import { NODO_CANONICO_SLUG } from './nodoSlugs';
 import { SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
+import { BARRIOS_REPETIDOS } from './nodosSubnodosRepetidos';
 import { resolverRuta } from '../rutas';
 
 const nombres = (lista: readonly { nombre: string }[]) => lista.map((l) => l.nombre);
@@ -45,7 +46,8 @@ describe('la lista', () => {
     for (const [, repetido, queda] of pares) {
       expect(aLaVista.has(repetido), repetido).toBe(false);
       expect(aLaVista.has(queda), queda).toBe(true);
-      const web = SUBNODOS_NAV_CATALOG.find((s) => s.id === repetido || s.matchIds.includes(repetido))!;
+      const web = BARRIOS_REPETIDOS.find((s) => s.id === repetido)!;
+      expect(web.quedaEn).toBe(queda);
       const departamento = LUGARES_A_LA_VISTA.find((l) => l.clave === queda)!.departamento;
       expect(buscarPorSlug(departamento, web.slug)?.clave).toBe(queda);
     }
