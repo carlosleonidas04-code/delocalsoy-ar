@@ -38,6 +38,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'gestion',
       'cargas',
       'titulares',
+      'ofertas',
       'cuenta',
       'bloqueCuenta',
       'comoSeVe',
@@ -122,6 +123,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
   it('5.7: las cinco pantallas de titular, dentro de Más y con su comercio', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
+      ['#/gestion/ofertas', 'ofertas', 'Ofertas frenadas', {}],
       ['#/comercio/c-1/es-mio', 'esMio', 'Es mi comercio', { id: 'c-1' }],
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/datos', 'misDatos', 'Mis datos de quien vende', { id: 'c-1' }],

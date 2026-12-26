@@ -127,7 +127,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     return body.data.map((c: any) => c.id as string);
   }
 
-  it('1. PATCH /:id/habilitacion por el titular verificado con evidencia completa: 200, ficha verificada, sello comercio.habilitacion_actualizada (DH §7.1)', async () => {
+  it('1. PATCH /:id/habilitacion: el titular verificado no se la comprueba solo (403, 5.13); la moderación, con evidencia completa, sí: 200, ficha verificada, sello comercio.habilitacion_actualizada (DH §7.1)', async () => {
     const emailAlta = 'mk2-' + ts + '-a@example.test';
     const id = await altaYAprobada(emailAlta, 'A');
     const tokenModerador = await registrarYLoguear(emailAlta);
@@ -139,9 +139,9 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     const verificacion = await comprobarDePrueba(base, id, tokenModerador);
     expect(verificacion.status).toBe(200);
     await verificacion.arrayBuffer();
-    const patch = await fetch(base + '/api/comercios/' + id + '/habilitacion', {
+    const cambiar = (token: string) => fetch(base + '/api/comercios/' + id + '/habilitacion', {
       method: 'PATCH',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
+      headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
       body: JSON.stringify({
         habilitacion: {
           estado: 'verificada',
@@ -154,6 +154,8 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
         justificacion: 'carga de la habilitacion verificada del test MK-2 A',
       }),
     });
+    expect((await cambiar(tokenTitular)).status).toBe(403);
+    const patch = await cambiar(tokenModerador);
     expect(patch.status).toBe(200);
     const bodyPatch: any = await patch.json();
     expect(bodyPatch.data.habilitacion.estado).toBe('verificada');

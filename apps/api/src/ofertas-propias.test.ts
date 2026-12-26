@@ -24,6 +24,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
           payload: { producto_id: 'p1', estado: 'rechazado', motivo: 'El nombre no describe lo que se vende' },
         },
       ],
+      [],
       AHORA,
     );
     expect(ofertas).toHaveLength(1);
@@ -43,7 +44,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
         payload: { producto_id: 'p1', estado: 'aprobado', motivo: null },
       },
     ];
-    const ofertas = armarOfertasPropias([producto({ id: 'p1', estado: 'aprobado' })], sellos, AHORA);
+    const ofertas = armarOfertasPropias([producto({ id: 'p1', estado: 'aprobado' })], sellos, [], AHORA);
     expect(ofertas[0].se_lee).toBe('Visible para los vecinos');
     expect(ofertas[0].motivo).toBeNull();
     expect(ofertas[0].estado_vigencia).toBe('sin_vigencia');
@@ -52,6 +53,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
   it('una oferta programada dice desde qué día se ve', () => {
     const ofertas = armarOfertasPropias(
       [producto({ id: 'p1', estado: 'aprobado', vigencia_desde: new Date('2026-12-01T00:00:00.000Z') })],
+      [],
       [],
       AHORA,
     );
@@ -62,6 +64,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
   it('una vencida sigue dicha como vencida, no desaparece', () => {
     const ofertas = armarOfertasPropias(
       [producto({ id: 'p1', estado: 'aprobado', vigencia_hasta: new Date('2026-01-01T00:00:00.000Z') })],
+      [],
       [],
       AHORA,
     );
@@ -80,6 +83,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
           payload: { producto_id: 'b', estado: 'archivado', motivo: 'Terminó la temporada' },
         },
       ],
+      [],
       AHORA,
     );
     expect(ofertas[0].se_lee).toBe('En revisión · todavía no la ven los vecinos');
@@ -98,6 +102,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
           payload: { producto_id: 'p1', estado: 'rechazado', motivo: 'escribile a ana@correo.test' },
         },
       ],
+      [],
       AHORA,
     );
     expect(ofertas[0].se_lee).toBe('No aprobada');
@@ -110,6 +115,7 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
     const ofertas = armarOfertasPropias(
       [producto({ id: 'p1', estado: 'rechazado' })],
       [{ occurred_at: '2026-06-01T10:00:00.000Z', payload: { estado: 'rechazado', motivo: 'sin id' } }],
+      [],
       AHORA,
     );
     expect(ofertas[0].motivo).toBeNull();

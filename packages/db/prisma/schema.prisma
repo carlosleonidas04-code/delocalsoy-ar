@@ -270,6 +270,7 @@ model usuarios {
   comercios_reclamados comercio_titulares[]
 
   avisos_propios      avisos_propios[]
+  frenos_decididos    oferta_frenos[]
   avisos_preferencias avisos_preferencias[]
 
   @@map("usuarios")
@@ -601,10 +602,36 @@ model productos {
   updated_at      DateTime @updatedAt @map("updated_at")
 
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  frenos oferta_frenos[]
 
   @@unique([activo_id, slug])
   @@index([estado])
   @@map("productos")
+}
+
+/// Por qué una oferta espera a una persona, y qué se decidió (5.13, parte A). No
+/// es público. Los dos índices únicos parciales (uno abierto, una fuera de la
+/// vista) están en la migración 20261231130000_frenos_de_ofertas.
+model oferta_frenos {
+  id             String    @id @default(cuid())
+  producto_id    String
+  causa          String // packages/contracts/src/frenosDeOfertas.ts
+  palabra        String? // la de la lista, para decírsela a quien vende
+  cambio         Json? // nombre y lo demás que espera, si la oferta ya se veía
+  estado         String    @default("espera")
+  motivo         String?
+  decidido_por   String?
+  creado_en      DateTime  @default(now())
+  actualizado_en DateTime  @updatedAt
+  decidido_en    DateTime?
+
+  producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+  usuario  usuarios? @relation(fields: [decidido_por], references: [id], onDelete: SetNull)
+
+  @@index([producto_id])
+  @@index([decidido_por])
+  @@index([estado, creado_en])
+  @@map("oferta_frenos")
 }
 
 /// Operativa del activo (1:1): horario, temporada, capacidad y seguridad.
