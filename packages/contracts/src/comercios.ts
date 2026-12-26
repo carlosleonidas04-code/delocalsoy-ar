@@ -82,8 +82,8 @@ export const ComercioEdicionSchema = z
 
 // sin_reclamo -> reclamada -> verificada (+ desistida, + rechazada M-A:
 // la moderación rechaza el reclamo con motivo público y el ciudadano puede
-// volver a reclamar). El identificador (expediente/cuit) se persiste SOLO
-// como hash en el sello (Ley 25.326). Solo titularidad 'verificada' habilita
+// volver a reclamar). Los sellos no llevan ningún dato de la persona (Ley
+// 25.326); los de quien vende están en titulares.ts. Solo titularidad 'verificada' habilita
 // la edicion por el titular. Desde el 5.7 este JSON es un reflejo público de
 // comercio_titulares: quién es el titular lo contesta apps/api/src/lib/titular.ts.
 export const ComercioTitularidadSchema = z.object({
@@ -137,15 +137,6 @@ export const ComercioEstadoCambioSchema = z.object({
 });
 export type ComercioEstadoCambio = z.infer<typeof ComercioEstadoCambioSchema>;
 
-// ─── Reclamo de titularidad (ciudadano -> verificacion moderador|admin) ───
-
-export const ComercioReclamoTitularSchema = z.object({
-  metodo: z.enum(['expediente', 'cuit']),
-  identificador: z.string().min(4).max(60), // se persiste SOLO como hash (Ley 25.326)
-  declaracion_consentimiento: z.literal(true), // nunca pre-marcado (ADR-027)
-});
-export type ComercioReclamoTitular = z.infer<typeof ComercioReclamoTitularSchema>;
-
 // ─── Ficha publica (lectura GET /api/comercios/:id) ───
 
 // estado_epistemico mapea la ficha a los 4 estados honestos de UI:
@@ -174,34 +165,6 @@ export const ComercioHabilitacionCambioSchema = z.object({
   justificacion: z.string().min(10, 'ADR-038: justificación pública obligatoria'),
 }).strict();
 export type ComercioHabilitacionCambio = z.infer<typeof ComercioHabilitacionCambioSchema>;
-
-// MK-2: desistimiento del reclamo (ratificado §7.5)
-export const ComercioTitularidadDesistimientoSchema = z.object({
-  accion: z.literal('desistir'),
-  declaracion_consentimiento: z.literal(true), // nunca pre-marcado (ADR-027)
-}).strict();
-export type ComercioTitularidadDesistimiento = z.infer<typeof ComercioTitularidadDesistimientoSchema>;
-
-/** La fecha del reclamo que se miraba, como la da la bandeja: si ahora hay otro, no se decide (WP-2.12). */
-const EntroSchema = z.string().datetime().optional();
-
-// M-A (Hilo B): rechazo de moderación del reclamo de titularidad (ADR-038) —
-// motivo público obligatorio (mínimo 10), anti-PII en la ruta (ADR-020 cond. 1).
-// El reclamo queda 'rechazada': el ciudadano puede volver a reclamar con otro
-// método (el guard del reclamo solo bloquea reclamada|verificada).
-export const ComercioTitularidadRechazoSchema = z.object({
-  accion: z.literal('rechazar'),
-  motivo: z.string().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)'),
-  entro: EntroSchema,
-}).strict();
-export type ComercioTitularidadRechazo = z.infer<typeof ComercioTitularidadRechazoSchema>;
-
-/** Verificar con motivo público (WP-2.12). Sin cuerpo también verifica, como antes. */
-export const ComercioTitularidadVerificacionSchema = z.object({
-  accion: z.literal('verificar'),
-  motivo: z.string().trim().min(10, 'ADR-038: motivo público obligatorio (mínimo 10)').max(500),
-  entro: EntroSchema,
-}).strict();
 
 // MK-2: titularidad pública (sin hash del reclamante, DH §7.2)
 export const ComercioTitularidadPublicaSchema = z.object({

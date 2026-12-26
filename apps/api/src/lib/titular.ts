@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { prisma, Prisma } from '@delocalsoy/db';
+import type { FaltaParaPublicar, FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
 import { seudonimo, turno, type Tx } from '../nucleo/index.js';
 import { avisar } from './avisar.js';
 import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
@@ -72,8 +73,6 @@ export async function segundoPasoActivo(usuarioId: string, base: Lector = prisma
   return Boolean(fila?.activo_en);
 }
 
-export type FaltaParaPublicar = 'titular' | 'datos_legales' | 'segundo_paso' | 'comercio_no_visible' | 'rubro_en_espera';
-
 async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaParaPublicar[]; nodo: string | null }> {
   const activo = await base.activos.findUnique({
     where: { id: activoId },
@@ -108,7 +107,7 @@ export const faltaParaPublicar = async (activoId: string): Promise<FaltaParaPubl
 export async function faltaParaRecibirPedidos(
   tx: Lector,
   activoId: string,
-): Promise<(FaltaParaPublicar | 'lugar_sin_abrir')[]> {
+): Promise<FaltaParaRecibirPedidos[]> {
   const { falta, nodo } = await queFalta(tx, activoId);
   return nodo !== null && lugarAbierto(nodo) ? falta : [...falta, 'lugar_sin_abrir'];
 }

@@ -1,0 +1,171 @@
+/** 5.7, parte C: qué muestra cada pantalla de titular según lo que contesta el servidor. */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EstadoDeMisComercios } from '../components/titulares/EstadoDeMisComercios';
+import { FallaLectura } from '../lib/lectura';
+import type { MiComercio, TitularPorRevisar } from '../lib/titulares';
+import PantallaEsMio from './PantallaEsMio';
+import PantallaMisDatos from './PantallaMisDatos';
+import PantallaQuienVende from './PantallaQuienVende';
+import PantallaTitulares from './PantallaTitulares';
+
+const mundo = vi.hoisted(() => ({ rol: 'ciudadano' as string | null, revision: 'lista', lecturas: {} as Record<string, object>, claves: [] as (string | null)[] }));
+vi.mock('../components/artefactos/SesionProvider', () => ({ useSesion: () => ({ estado: {}, refrescar: async () => {} }) }));
+vi.mock('../hooks/useQuienEntra', () => ({
+  useQuienEntra: () => ({
+    revision: mundo.revision, causa: 'servidor', revisar: () => {}, refrescar: async () => {},
+    sinSesion: mundo.rol === null, esVisitante: mundo.rol === 'visitante', faltaSegundoPaso: false, puedeModerar: mundo.rol === 'moderador',
+  }),
+}));
+vi.mock('../hooks/useLectura', () => ({
+  useLectura: (leer: { name: string }, clave: string | null) => {
+    mundo.claves.push(clave);
+    return { ...(mundo.lecturas[leer.name] ?? { estado: 'cargando', datos: null, falla: null }), reintentar: () => {} };
+  },
+}));
+
+const listo = (datos: unknown) => ({ estado: 'listo', datos, falla: null });
+const falla = (codigo: string) => ({ estado: 'falla', datos: null, falla: new FallaLectura('noExiste' as never, '/x', codigo) });
+const DATOS = {
+  nombre_legal: 'Ana Pérez', cuit: '27281234566', domicilio: 'Los Tamarindos 123', domicilio_es_para_reclamos: false,
+  correo_atencion: 'ventas@example.org', data_fiscal_url: null,
+};
+const mio = (algo: Partial<MiComercio> = {}): MiComercio => ({
+  ...DATOS, comercio_id: 'c1', titulo: 'Panadería de ejemplo', nodo_key: 'capital', estado: 'reclamado', en_revision: true, metodo: 'cuit',
+  correccion_pedida: false, motivo: null, falta_para_publicar: null, falta_para_recibir_pedidos: null, ...algo,
+});
+const tengo = (mios: MiComercio[], segundo_paso_activo = true) => (mundo.lecturas.leerMisComercios = listo({ data: mios, segundo_paso_activo }));
+const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+beforeEach(() => {
+  mundo.rol = 'ciudadano';
+  mundo.revision = 'lista';
+  mundo.claves = [];
+  mundo.lecturas = { leerFicha: listo({ id: 'c1', titulo: 'Panadería de ejemplo' }) };
+  tengo([]);
+});
+
+describe('Es mi comercio', () => {
+  const html = () => renderToStaticMarkup(createElement(PantallaEsMio, { comercioId: 'c1' }));
+  it('pide los cuatro datos, dice quién los ve y no trae nada marcado', () => {
+    const texto = textoDe(html());
+    for (const t of ['¿Con qué lo comprobamos?', 'Lo pide la ley, antes de cada compra.', 'Nombre o razón social', 'CUIT', 'Domicilio', 'Correo de atención', 'la moderación']) {
+      expect(texto).toContain(t);
+    }
+    expect(html()).not.toContain('checked');
+    expect(texto).not.toContain('Número de expediente (');
+  });
+  it('sin sesión pide ingresar y no lee nada de la cuenta', () => {
+    mundo.rol = null;
+    expect(textoDe(html())).toContain('Para reclamar un comercio necesitás ingresar');
+    expect(mundo.claves).toEqual([]);
+  });
+  it('a una cuenta de visitante se lo dice antes de pedirle los datos', () => {
+    mundo.rol = 'visitante';
+    const texto = textoDe(html());
+    expect(texto).toContain('esa cuenta solo puede mirar');
+    expect(texto).toContain('Ingresar con otra cuenta');
+    expect(texto).not.toContain('CUIT');
+    expect(mundo.claves).toEqual([]);
+  });
+  it('con mi reclamo en revisión no lo deja mandar otra vez, y avisa si falta el segundo paso', () => {
+    tengo([mio()], false);
+    const texto = textoDe(html());
+    expect(texto).toContain('Reclamado · en revisión');
+    expect(texto).toContain('activá el segundo paso');
+    expect(texto).not.toContain('Enviar el reclamo');
+  });
+  it('si no se confirmó, se puede reclamar de nuevo', () => {
+    tengo([mio({ estado: 'no_comprobado', en_revision: false })]);
+    expect(textoDe(html())).toContain('Enviar el reclamo');
+  });
+  it('un comercio que no está', () => {
+    mundo.lecturas.leerFicha = falla('404');
+    expect(textoDe(html())).toContain('No encontramos este comercio.');
+  });
+});
+
+describe('Datos de quien vende', () => {
+  const html = () => renderToStaticMarkup(createElement(PantallaQuienVende, { comercioId: 'c1' }));
+  it('muestra los datos, qué se comprobó y qué declara el comercio', () => {
+    mundo.lecturas.leerQuienVende = listo({ puede_vender: true, ...DATOS, comprobado_en: '2026-12-12T15:00:00.000Z', cobra_por_aca: false });
+    const texto = textoDe(html());
+    for (const t of ['Ana Pérez', '27-28123456-6', 'Los Tamarindos 123', 'comprobado el 12 dic 2026', 'los declara el comercio']) expect(texto).toContain(t);
+    expect(texto).not.toContain('Data Fiscal');
+  });
+  it('si no puede vender, lo dice y no muestra datos', () => {
+    mundo.lecturas.leerQuienVende = listo({ puede_vender: false });
+    const texto = textoDe(html());
+    expect(texto).toContain('Todavía no puede vender por acá.');
+    expect(texto).not.toContain('CUIT');
+  });
+});
+
+describe('Mis datos de quien vende', () => {
+  const html = () => renderToStaticMarkup(createElement(PantallaMisDatos, { comercioId: 'c1' }));
+  it('el titular comprobado los ve y elige qué cambiar', () => {
+    tengo([mio({ estado: 'comprobado', en_revision: false })]);
+    const texto = textoDe(html());
+    expect(texto).toContain('Corregir el domicilio, el correo o la Data Fiscal');
+    expect(texto).toContain('Cambiar el nombre o el CUIT');
+    expect(html()).not.toContain('<form');
+  });
+  it('con una corrección pedida: el motivo y el formulario con lo que mandó', () => {
+    tengo([mio({ estado: 'a_corregir', en_revision: false, correccion_pedida: true, motivo: 'El CUIT no está a ese nombre.' })]);
+    expect(textoDe(html())).toContain('El CUIT no está a ese nombre.');
+    expect(html()).toContain('value="27-28123456-6"');
+    expect(textoDe(html())).toContain('Número de expediente de la habilitación (opcional)');
+  });
+  it('mientras se revisa no se cambia', () => {
+    tengo([mio()]);
+    expect(html()).not.toContain('<form');
+  });
+  it('un titular de antes, sin los datos, los completa', () => {
+    tengo([mio({ estado: 'comprobado', en_revision: false, cuit: null, domicilio: null })]);
+    expect(textoDe(html())).toContain('Faltan datos');
+    expect(html()).toContain('<form');
+  });
+  it('un comercio ajeno no muestra nada', () => {
+    expect(textoDe(html())).toContain('Este comercio no está entre los tuyos.');
+  });
+});
+
+describe('Mi comercio, en qué está', () => {
+  const texto = () => textoDe(renderToStaticMarkup(createElement(EstadoDeMisComercios, { alVencerse: () => {}, alCambiar: () => {} })));
+  it('dice qué falta para vender y no promete lo que no está', () => {
+    tengo([mio({ estado: 'comprobado', en_revision: false, falta_para_publicar: ['segundo_paso'], falta_para_recibir_pedidos: ['segundo_paso', 'lugar_sin_abrir'] })]);
+    expect(texto()).toContain('Para vender falta: El segundo paso para entrar. Activarlo en Mi cuenta Que abran las compras en tu lugar.');
+  });
+  it('el motivo se lee, y el reclamo abierto se puede dejar', () => {
+    tengo([mio({ estado: 'a_corregir', en_revision: false, correccion_pedida: true, motivo: 'Falta el domicilio.' }), mio({ comercio_id: 'c2', estado: 'no_comprobado', motivo: 'Es de otro comercio.' })]);
+    expect(texto()).toContain('Falta el domicilio.');
+    expect(texto()).toContain('Es de otro comercio.');
+    expect(texto().match(/Dejar el reclamo/g)).toHaveLength(1);
+    expect(texto()).toContain('Reclamar de nuevo');
+  });
+  it('sin comercios dice cómo empezar', () => {
+    expect(texto()).toContain('Todavía no tenés un comercio acá.');
+  });
+});
+
+describe('Comprobar titulares', () => {
+  const texto = () => textoDe(renderToStaticMarkup(createElement(PantallaTitulares)));
+  const fila: TitularPorRevisar = {
+    reclamo_id: 't1', que_es: 'dos_personas', comercio_id: 'c1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', lugar: 'Trinidad', metodo: 'cuit',
+    entro: '2026-12-10T15:00:00.000Z', propio: false, ok_cuit: null, ok_comercio: null, ok_persona: null,
+  };
+  it('la lista, sin datos de nadie', () => {
+    mundo.rol = 'moderador';
+    mundo.lecturas.leerTitulares = listo({ data: [fila], total: 1, por_pagina: 10 });
+    expect(texto()).toContain('Dos personas lo reclaman Kiosco de ejemplo Reclamó el 10 dic 2026 · Trinidad, Capital');
+    expect(mundo.claves).toEqual(['/api/gestion/titulares?pagina=1']);
+  });
+  it('sin permiso no pide nada', () => {
+    for (const rol of ['ciudadano', null]) {
+      mundo.rol = rol;
+      expect(texto()).toContain('Esta parte es solo para quienes moderan.');
+    }
+    expect(mundo.claves).toEqual([]);
+  });
+});

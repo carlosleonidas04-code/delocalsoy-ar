@@ -293,3 +293,30 @@ Lo que cambió respecto de lo escrito arriba, y por qué:
 - **El QR** va con el 5.9.
 
 **Para tener en cuenta:** `cobra_por_aca` pasa a «no» durante un cambio, así que quien mira seguido puede deducirlo; no dice cuál es la cuenta. Y `cuentaVisible` no mira si el comercio sigue aprobado: el 5.11 pregunta antes con `faltaParaRecibirPedidos`.
+
+## 15. Cómo quedó la parte C (EV-332)
+
+Cuatro pantallas nuevas y la lista de comercios dentro de «Mi comercio»:
+
+| Pantalla | Dirección | Quién entra |
+|---|---|---|
+| Es mi comercio | `#/comercio/:id/es-mio` | Cualquier cuenta que no sea visitante |
+| Mis datos de quien vende | `#/mi/comercio/:id/datos` | Quien reclamó o es titular |
+| Datos de quien vende | `#/comercio/:id/quien-vende` | Cualquiera, sin cuenta |
+| Comprobar titulares | `#/gestion/titulares` | Moderación |
+| Mi comercio | `#mi-comercio` (abre su bloque en Más) | Cada cuenta ve los suyos |
+
+- **Se retiró `POST /api/comercios/:id/titular`.** Dejaba reclamar sin los datos que pide la ley. Queda un solo camino: `POST /:id/reclamos` y la decisión en `/api/gestion/titulares`. La bandeja de Gestión deja de listar reclamos y enlaza a «Comprobar titulares».
+- **Los reclamos de antes sin los cuatro datos vuelven a quien los hizo** (`a_corregir`, con el motivo escrito y 90 días para completarlos; migración `20261231100000`). Quien ya estaba comprobado sigue siéndolo y completa sus datos cuando quiera vender.
+- **Una corrección incompleta no vuelve a la lista**: responde 400 hasta que estén los cuatro.
+
+**Diferencias con las fichas:**
+
+- **Dos personas que reclaman lo mismo se miran por separado.** Confirmar a una cierra las otras; «No confirmar este reclamo» cierra solo ese. La ficha tenía una pantalla con las dos juntas.
+- **«¿Cómo lo comprobaste?»** (visita, videollamada o llamada) se suma, porque el servidor lo guarda.
+- **«Ver cómo queda»** muestra los datos en la misma pantalla.
+- **A quien reclama se le dice que active el segundo paso**: sin eso no se lo puede confirmar.
+- **No se promete todavía** publicar al instante ni recibir pedidos: llegan con el 5.8 y el 5.11.
+- **En «Datos de quien vende» faltan** el horario para consultas (5.17), y «Avisar que un dato está mal», «Dónde reclamar» y «Bloquear» (5.12).
+- **«Mi cuenta para cobrar»** y su caso en «Comprobar titulares» van en la parte D; **«Pasarlo a otra persona»**, en la E.
+- **El laboratorio (A2)** pierde sus pasos de reclamo y enlaza a la pantalla real.

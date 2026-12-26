@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { comprobarDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
 
 // MARKET-CAP MK-4a (#427, épica #422): relay por plataforma del Mercado de
 // Proximidad. Decisiones ratificadas por la DH 2026-11-07: el relay cursa con
@@ -122,24 +123,12 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
   // Reclamo ciudadano de titularidad (el identificador SOLO viaja como hash
   // en el sello, Ley 25.326): abre el canal del relay con estado 'reclamada'.
   async function reclamarTitularidad(comercioId: string, tokenTitular: string): Promise<void> {
-    const reclamo = await fetch(base + '/api/comercios/' + comercioId + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({
-        metodo: 'expediente',
-        identificador: 'EX-2026-' + (ts % 10000),
-        declaracion_consentimiento: true,
-      }),
-    });
+    const reclamo = await reclamarDePrueba(base, comercioId, tokenTitular);
     expect(reclamo.status, 'reclamo de titularidad').toBe(201);
   }
 
   async function verificarTitularidad(comercioId: string, tokenModerador: string): Promise<void> {
-    const verificar = await fetch(base + '/api/comercios/' + comercioId + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificar = await comprobarDePrueba(base, comercioId, tokenModerador);
     expect(verificar.status, 'verificación de titularidad').toBe(200);
   }
 

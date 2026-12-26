@@ -3,25 +3,16 @@ import {
   BANDEJA_TOPE_POR_COMERCIO,
   cargarBandejas,
   ErrorMiComercio,
-  ETIQUETA_METODO,
   formatearFecha,
   INTRO_MI_COMERCIO,
   mensajeErrorMiComercio,
   normalizarBandejas,
-  reclamarTitularidad,
-  TEXTO_AYUDA_RECLAMO,
-  TEXTO_BOTON_RECLAMAR,
   TEXTO_COMERCIO_NO_ESTA,
   TEXTO_CANAL_UNA_VIA,
-  TEXTO_CONSENTIMIENTO_RECLAMO,
-  TEXTO_RECLAMO_LISTO,
   TEXTO_RECORTE,
-  TEXTO_SIN_COMERCIOS,
   TEXTO_SIN_MENSAJES,
   TEXTO_SIN_SESION_BANDEJA,
-  textoEstadoTitularidad,
   textoMensajesEnEspera,
-  validarReclamo,
   type CodigoErrorMiComercio,
   type DependenciasMiComercio,
 } from './miComercio';
@@ -125,62 +116,16 @@ describe('cargarBandejas', () => {
   });
 });
 
-describe('reclamarTitularidad', () => {
-  const OK = { metodo: 'cuit' as const, identificador: '20123456789', consentimiento: true };
-  it('envía método, identificador y consentimiento', async () => {
-    const d = deps(201, {});
-    await reclamarTitularidad(d, 'c 1', OK);
-    const llamada = JSON.stringify(d.llamadas[0]);
-    expect(llamada).toContain('/api/comercios/c%201/titular');
-    expect(llamada).toContain('declaracion_consentimiento');
-  });
-  it('sin consentimiento o identificador corto no llama a la red', async () => {
-    const d = deps(201, {});
-    expect(await codigo(reclamarTitularidad(d, 'c1', { ...OK, consentimiento: false }))).toBe('datos_invalidos');
-    expect(await codigo(reclamarTitularidad(d, 'c1', { ...OK, identificador: 'abc' }))).toBe('datos_invalidos');
-    expect(d.llamadas.length).toBe(0);
-  });
-  it('traduce 401, 404, 409, 429 y otros', async () => {
-    expect(await codigo(reclamarTitularidad(deps(401, {}), 'c1', OK))).toBe('sin_sesion');
-    expect(await codigo(reclamarTitularidad(deps(404, {}), 'c1', OK))).toBe('no_encontrado');
-    expect(await codigo(reclamarTitularidad(deps(409, {}), 'c1', OK))).toBe('ya_reclamado');
-    expect(await codigo(reclamarTitularidad(deps(429, {}), 'c1', OK))).toBe('demasiados');
-    expect(await codigo(reclamarTitularidad(deps(500, {}), 'c1', OK))).toBe('servidor');
-  });
-  it('ningún mensaje de error repite el identificador', async () => {
-    try {
-      await reclamarTitularidad(deps(409, { error: '20123456789' }), 'c1', OK);
-    } catch (e) {
-      expect(String((e as Error).message)).not.toContain('20123456789');
-    }
-  });
-});
-
-describe('validarReclamo', () => {
-  it('exige largo y consentimiento', () => {
-    expect(validarReclamo({ metodo: 'cuit', identificador: '1234', consentimiento: true })).toBeNull();
-    expect(validarReclamo({ metodo: 'cuit', identificador: '123', consentimiento: true })).not.toBeNull();
-    expect(validarReclamo({ metodo: 'cuit', identificador: 'x'.repeat(61), consentimiento: true })).not.toBeNull();
-    expect(validarReclamo({ metodo: 'cuit', identificador: '1234', consentimiento: false })).not.toBeNull();
-  });
-});
-
-describe('formatearFecha / estado', () => {
+describe('formatearFecha', () => {
   it('declara «sin fecha» y formatea fechas válidas', () => {
     expect(formatearFecha(null)).toBe('sin fecha');
     expect(formatearFecha('basura')).toBe('sin fecha');
     expect(formatearFecha('2026-12-01T10:00:00.000Z')).toMatch(/2026/);
   });
-  it('estados de titularidad en palabras', () => {
-    expect(textoEstadoTitularidad('verificada')).toMatch(/verificada/i);
-    expect(textoEstadoTitularidad('reclamada')).toMatch(/sin verificar/);
-    expect(textoEstadoTitularidad('rechazada')).toMatch(/rechazada por moderación/i);
-    expect(textoEstadoTitularidad('')).toMatch(/sin definir/);
-  });
 });
 
 describe('textos visibles', () => {
-  const CODIGOS: CodigoErrorMiComercio[] = ['sin_sesion', 'datos_invalidos', 'no_encontrado', 'ya_reclamado', 'demasiados', 'servidor', 'red'];
+  const CODIGOS: CodigoErrorMiComercio[] = ['sin_sesion', 'demasiados', 'servidor', 'red'];
   it('todos los códigos tienen texto de vecino sin jerga', () => {
     for (const c of CODIGOS) {
       const t = mensajeErrorMiComercio(c);
@@ -190,9 +135,8 @@ describe('textos visibles', () => {
   });
   it('los textos fijos no usan jerga', () => {
     for (const t of [
-      INTRO_MI_COMERCIO, TEXTO_CANAL_UNA_VIA, TEXTO_SIN_SESION_BANDEJA, TEXTO_SIN_COMERCIOS, TEXTO_SIN_MENSAJES,
-      TEXTO_RECORTE, TEXTO_COMERCIO_NO_ESTA, TEXTO_BOTON_RECLAMAR, TEXTO_AYUDA_RECLAMO, TEXTO_CONSENTIMIENTO_RECLAMO, TEXTO_RECLAMO_LISTO,
-      ...Object.values(ETIQUETA_METODO),
+      INTRO_MI_COMERCIO, TEXTO_CANAL_UNA_VIA, TEXTO_SIN_SESION_BANDEJA, TEXTO_SIN_MENSAJES,
+      TEXTO_RECORTE, TEXTO_COMERCIO_NO_ESTA,
     ]) {
       expect(t).not.toMatch(JERGA);
     }

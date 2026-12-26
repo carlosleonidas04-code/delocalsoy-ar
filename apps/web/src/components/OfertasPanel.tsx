@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { SanJuanNodeSlugSchema } from '@delocalsoy/contracts';
 import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
 import * as O from '../lib/ofertasVitrina';
+import { hashQuienVende } from '../lib/titulares';
 import { TITULARIDAD_DESCONOCIDA } from '../lib/comercioRelay';
 import { ComercioRelayForm } from './ComercioRelayForm';
 import { hashDeComercio } from '../lib/navegacionIA';
@@ -136,6 +137,11 @@ export function OfertasPanel() {
                   {o.comercio.id !== null && hashDeComercio(o.comercio.id) !== null && (
                     <a className="ofertas__boton" href={hashDeComercio(o.comercio.id) ?? undefined}>
                       {O.TEXTO_VER_COMERCIO}
+                    </a>
+                  )}
+                  {o.comercio.id !== null && (
+                    <a className="ofertas__boton" href={hashQuienVende(o.comercio.id)}>
+                      Datos de quien vende
                     </a>
                   )}
                   {o.comercio.id !== null && (

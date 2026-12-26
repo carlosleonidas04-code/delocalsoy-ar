@@ -34,6 +34,8 @@ export function useQuienEntra() {
     revisar,
     refrescar,
     sinSesion: estado.tipo === 'sin_sesion',
+    /** Entró con una cuenta que solo mira. */
+    esVisitante: estado.tipo === 'sesion' && estado.usuario.rol === 'visitante',
     /** Tiene el rol, pero todavía entra como cualquier vecino. */
     faltaSegundoPaso: estado.tipo === 'sesion' && estado.usuario.falta_segundo_paso === true,
     puedeModerar,

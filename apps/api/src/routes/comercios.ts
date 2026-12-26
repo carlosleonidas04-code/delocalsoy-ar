@@ -12,10 +12,6 @@ import {
   ComercioHabilitacionEstadoSchema,
   ComercioHistorialSchema,
   ComercioNodoKeySchema,
-  ComercioReclamoTitularSchema,
-  ComercioTitularidadDesistimientoSchema,
-  ComercioTitularidadRechazoSchema,
-  ComercioTitularidadVerificacionSchema,
   RelayMensajeSchema,
   TAXONOMIA_CANONICA_DELOCALSOY,
   TAXONOMIA_DIRECTORIO_CANONICA,
@@ -25,20 +21,8 @@ import { sinAutor } from '../lib/fila-publica.js';
 import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-publico.js';
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { OtroReclamo, responderQueCambio, yaCambio } from '../lib/decision.js';
-import {
-  ABIERTOS,
-  cerrarReclamo,
-  comprobarTitular,
-  estadoDeSiempre,
-  esTitular,
-  huellaDeExpediente,
-  reflejar,
-  sinDatos,
-  tieneRelacion,
-  turnoDelComercio,
-  type TitularFila,
-} from '../lib/titular.js';
+import { yaCambio } from '../lib/decision.js';
+import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
 // alta, hash de relay, hash del identificador de titularidad) pasan a
@@ -46,7 +30,7 @@ import {
 // en la MISMA transacción: sin sello no hay escritura acreditada y sin
 // escritura no hay sello huérfano (R4/R15) — los deshacer a mano de este
 // archivo se retiran.
-import { hashContenido, Rechazo, registrar, seudonimo, transicionar, type Tx } from '../nucleo/index.js';
+import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
 /**
  * MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — ruta del
  * dominio comercial. Diseño MK-0 ratificado por la DH (2026-10-17, traza #243).
@@ -791,154 +775,6 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
   } catch (err) {
     console.error('[comercios] cambiar estado:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar el estado' });
-  }
-});
-
-// POST /api/comercios/:id/titular — la ruta que usan las pantallas de hoy. Se
-// retira cuando las del 5.7 estén (parte C); la nueva es /:id/reclamos. Mientras
-// tanto escribe en la misma tabla, sin los cuatro datos: un comercio comprobado
-// por acá tiene titular, pero no puede vender hasta cargarlos.
-router.post('/:id/titular', requireJwt, async (req: Request, res: Response) => {
-  const id = req.params.id;
-  const usuario = res.locals.usuario as { id: string; rol: string };
-  const cuerpo = (req.body ?? {}) as { accion?: unknown };
-  const noValido = (error: z.ZodError) => res.status(400).json({ success: false, error: 'datos inválidos', details: error.issues });
-
-  try {
-    const activo = await prisma.activos.findUnique({ where: { id }, include: { comercio_ficha: true } });
-    if (!activo || !activo.comercio_ficha) {
-      res.status(404).json({ success: false, error: 'comercio no encontrado' });
-      return;
-    }
-    const reclamosAbiertos = async (tx: Tx, donde: object = {}): Promise<TitularFila[]> => {
-      await turnoDelComercio(tx, id);
-      return (await tx.comercio_titulares.findMany({
-        where: { activo_id: id, estado: { in: ABIERTOS }, ...donde },
-        orderBy: { creado_en: 'asc' },
-      })) as TitularFila[];
-    };
-
-    if (usuario.rol === 'moderador' || usuario.rol === 'admin') {
-      const rechazar = cuerpo.accion === 'rechazar';
-      const decision = rechazar
-        ? ComercioTitularidadRechazoSchema.safeParse(req.body)
-        : cuerpo.accion === undefined
-          ? null
-          : ComercioTitularidadVerificacionSchema.safeParse(req.body);
-      if (decision !== null && !decision.success) {
-        noValido(decision.error);
-        return;
-      }
-      const { motivo, entro } = decision?.data ?? {};
-      const pii = motivo === undefined ? null : detectaPII(motivo);
-      if (pii) {
-        res.status(400).json({
-          error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
-        });
-        return;
-      }
-      let cambio = false;
-      let propio = {};
-      const r = await registrar({
-        escribir: async (tx) => {
-          const abiertos = await reclamosAbiertos(tx);
-          if (abiertos.length === 0) throw new Rechazo(409, 'la titularidad no está reclamada');
-          // Quien decide manda cuándo entró el que miraba: si ya es otro, no se decide.
-          const fila = entro === undefined ? abiertos[0] : abiertos.find((f) => f.por_revisar_desde?.getTime() === Date.parse(entro));
-          if (fila === undefined) throw new OtroReclamo();
-          // Esta pantalla no lo pregunta: lo mira el servidor y queda en el sello.
-          if (await tieneRelacion(tx, usuario.id, id)) propio = { propio: true };
-          if (rechazar) await cerrarReclamo(tx, fila, 'no_comprobado', motivo);
-          else if (fila.cuit !== null) throw new Rechazo(409, 'este reclamo se comprueba con la lista de tres cosas');
-          else cambio = await comprobarTitular(tx, fila, {});
-          return fila;
-        },
-        sello: (fila) =>
-          rechazar
-            ? {
-                tipo: 'comercio.titularidad_rechazada',
-                payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo, motivo, ...propio, rechazado_por_hash: seudonimo(usuario.id) },
-              }
-            : cambio
-              ? { tipo: 'comercio.titular_cambiado', payload: { comercio_id: id, reclamo_id: fila.id, ...propio } }
-              : {
-                  tipo: 'comercio.titularidad_verificada',
-                  payload: {
-                    comercio_id: id,
-                    reclamo_id: fila.id,
-                    metodo: fila.metodo,
-                    motivo: motivo ?? null,
-                    ...propio,
-                    verificado_por_hash: seudonimo(usuario.id),
-                  },
-                },
-      });
-      if (r.estado === 'duplicado') throw new Error('única violada al decidir');
-      const titularidad = rechazar
-        ? { estado: 'rechazada' }
-        : { estado: 'verificada', metodo: r.fila.metodo, verificado_at: new Date().toISOString().slice(0, 10) };
-      res.json({ success: true, data: { activo_id: id, titularidad } });
-      return;
-    }
-
-    if (ComercioTitularidadDesistimientoSchema.safeParse(req.body).success) {
-      const r = await registrar({
-        escribir: async (tx) => {
-          const [fila] = await reclamosAbiertos(tx, { usuario_id: usuario.id });
-          if (fila === undefined) throw new Rechazo(403, 'solo quién reclamó la titularidad puede desistir');
-          await cerrarReclamo(tx, fila, 'desistido');
-          return fila;
-        },
-        sello: (fila) => ({
-          tipo: 'comercio.titularidad_desistida',
-          payload: { comercio_id: id, reclamo_id: fila.id, metodo: fila.metodo },
-        }),
-      });
-      if (r.estado === 'duplicado') throw new Error('única violada al desistir');
-      res.json({ success: true, data: { activo_id: id, titularidad: { estado: 'desistida' } } });
-      return;
-    }
-
-    // Reclamo ciudadano: consentimiento explícito (ADR-027, nunca pre-marcado).
-    const reclamo = ComercioReclamoTitularSchema.safeParse(req.body);
-    if (!reclamo.success) {
-      noValido(reclamo.error);
-      return;
-    }
-    const { metodo, identificador } = reclamo.data;
-    const r = await registrar({
-      escribir: async (tx) => {
-        await turnoDelComercio(tx, id);
-        const hay = await tx.comercio_titulares.count({ where: { activo_id: id, estado: { in: ['comprobado', ...ABIERTOS] } } });
-        if (hay > 0) throw new Rechazo(409, 'la titularidad ya está reclamada o verificada');
-        const fila = await tx.comercio_titulares.create({
-          data: {
-            activo_id: id,
-            usuario_id: usuario.id,
-            metodo,
-            // El CUIT de esta pantalla no se guarda: prometió no hacerlo.
-            expediente_huella: metodo === 'expediente' ? huellaDeExpediente(identificador) : null,
-            por_revisar_desde: new Date(),
-          },
-        });
-        await reflejar(tx, id);
-        return fila;
-      },
-      sello: (fila) => ({ tipo: 'comercio.titularidad_reclamada', payload: { comercio_id: id, reclamo_id: fila.id, metodo } }),
-    });
-    if (r.estado === 'duplicado') throw new Error('única violada al reclamar');
-    res.status(201).json({ success: true, data: { activo_id: id, titularidad: { estado: 'reclamada', metodo } } });
-  } catch (err) {
-    if (err instanceof OtroReclamo) {
-      responderQueCambio(res);
-      return;
-    }
-    if (err instanceof Rechazo) {
-      res.status(err.status).json({ success: false, error: err.message });
-      return;
-    }
-    console.error('[comercios] titularidad:', sinDatos(err));
-    res.status(500).json({ success: false, error: 'fallo al procesar la titularidad' });
   }
 });
 

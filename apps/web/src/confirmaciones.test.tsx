@@ -80,7 +80,7 @@ describe('cerrar un reporte con lo que contaron', () => {
   });
 
   it('si alguien contó algo mientras tanto, lo dice', async () => {
-    const r = await guardarDecision(opcionesDe(p)[0], 'r1', 'x'.repeat(10), { estado: 'in_progress', entro: '' }, responde(409, { error: 'No se puede marcar como resuelto: alguien que pasó dijo que sigue igual.' }), () => ({}));
+    const r = await guardarDecision(opcionesDe(p)[0], 'r1', 'x'.repeat(10), { estado: 'in_progress' }, responde(409, { error: 'No se puede marcar como resuelto: alguien que pasó dijo que sigue igual.' }), () => ({}));
     expect(r).toMatchObject({ que: 'cambio', texto: expect.stringContaining('sigue igual') });
   });
 

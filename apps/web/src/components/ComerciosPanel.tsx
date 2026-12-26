@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Package, RotateCcw, Search } from 'lucide-react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
-import { ReclamarTitularidad } from './ReclamarTitularidad';
-import { puedeEnviarRelay } from '../lib/comercioRelay';
+import { hashEsMio, hashQuienVende } from '../lib/titulares';
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
@@ -42,6 +41,7 @@ import {
 } from '../lib/marketplaceCatalog';
 import { useCatalogoLugares } from '../lib/catalogoLugares';
 import { FallaLugares } from './FallaLugares';
+import './titulares/titulares.css';
 
 const SIN_LUGARES = [] as const;
 
@@ -258,8 +258,15 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
             titularidadEstado={c.titularidad_estado}
           />
         )}
-        {!esOrigenSintetico(c) && !puedeEnviarRelay(c.titularidad_estado) && (
-          <ReclamarTitularidad comercioId={c.id} nombre={c.titulo} />
+        {!esOrigenSintetico(c) && (
+          <p className="vitrina-comercios__etiquetas">
+            <a className="vitrina-comercios__boton" href={hashQuienVende(c.id)}>
+              Datos de quien vende<span className="sr-only">: {c.titulo}</span>
+            </a>
+            <a className="vitrina-comercios__boton" href={hashEsMio(c.id)}>
+              Es mi comercio<span className="sr-only">: {c.titulo}</span>
+            </a>
+          </p>
         )}
       </li>
     );

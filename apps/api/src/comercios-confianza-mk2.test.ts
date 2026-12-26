@@ -1,13 +1,14 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CUIT_DE_PRUEBA, comprobarDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
 
 // MARKET-CAP MK-2 (#243, sub-épica #152): confianza — suite E2E de las
 // superficies nuevas del Mercado de Proximidad (design doc
 // MARKET-CAP-DISENO-MK2.md §9.5, ratificado 5/5 por la DH 2026-10-18,
 // traza #243): PATCH /api/comercios/:id/habilitacion (titular verificado
 // o moderación, DH §7.1), GET /api/comercios/:id/historial (F-3, ciclo
-// completo, DH §7.2) y desistir dentro de POST /:id/titular (DH §7.5).
+// completo, DH §7.2) y desistir por DELETE /:id/reclamos/mio (DH §7.5).
 // H1: titularidadPublica — el hash del reclamante JAMÁS sale en salida
 // pública (Ley 25.326). Justificación pública ≥ 10 (ADR-038) con anti-PII
 // (ADR-020 cond. 1); sello + rollback (R4/R15); guard 404 idéntico al de
@@ -132,18 +133,10 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     const tokenModerador = await registrarYLoguear(emailAlta);
     const emailTitular = 'mk2-' + ts + '-a2@example.test';
     const tokenTitular = await registrarYLoguear(emailTitular);
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, tokenTitular);
     expect(reclamo.status).toBe(201);
     await reclamo.arrayBuffer();
-    const verificacion = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificacion = await comprobarDePrueba(base, id, tokenModerador);
     expect(verificacion.status).toBe(200);
     await verificacion.arrayBuffer();
     const patch = await fetch(base + '/api/comercios/' + id + '/habilitacion', {
@@ -266,20 +259,12 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     expect(body1.data[0].type).toBe('comercio.ingestado');
     expect(Object.keys(body1.data[0]).sort()).toEqual(['occurred_at', 'type']);
     // ciclo completo: reclamar + verificar + editar atributos → 4 entradas encadenadas
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, token);
     expect(reclamo.status).toBe(201);
     await reclamo.arrayBuffer();
     await prisma.usuarios.update({ where: { email }, data: { rol: 'moderador' } });
     const tokenModerador = await registrarYLoguear(email);
-    const verificacion = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificacion = await comprobarDePrueba(base, id, tokenModerador, true);
     expect(verificacion.status).toBe(200);
     await verificacion.arrayBuffer();
     const edicion = await fetch(base + '/api/comercios/' + id, {
@@ -336,18 +321,10 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     const tokenModerador = await registrarYLoguear(emailAlta);
     const emailTitular = 'mk2-' + ts + '-g2@example.test';
     const tokenTitular = await registrarYLoguear(emailTitular);
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, tokenTitular);
     expect(reclamo.status).toBe(201);
     await reclamo.arrayBuffer();
-    const verificacion = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
-      body: JSON.stringify({}),
-    });
+    const verificacion = await comprobarDePrueba(base, id, tokenModerador);
     expect(verificacion.status).toBe(200);
     await verificacion.arrayBuffer();
     const historial = await fetch(base + '/api/comercios/' + id + '/historial');
@@ -356,7 +333,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     expect(texto).not.toContain('identificador_hash');
     expect(texto).not.toContain('reclamado_por_hash');
     expect(texto).not.toContain('desistido_por_hash');
-    expect(texto).not.toContain('EXP-2026'); // el identificador jamás en claro
+    expect(texto).not.toContain(CUIT_DE_PRUEBA); // el identificador jamás en claro
     // y la ficha pública tampoco (H1): titularidad saneada a { estado }
     const ficha = await fetch(base + '/api/comercios/' + id);
     const bodyFicha: any = await ficha.json();
@@ -384,39 +361,32 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     expect(sellos).toBe(0);
   });
 
-  it('9. desistir (DH §7.5): el reclamante → 200 desistida + sello; un no-reclamante → 403; la ficha vuelve a ser reclamable (ciclo completo)', async () => {
+  it('9. desistir (DH §7.5): el reclamante → 200 desistida + sello; un no-reclamante → 404; la ficha vuelve a ser reclamable (ciclo completo)', async () => {
     const emailAlta = 'mk2-' + ts + '-i@example.test';
     const id = await altaYAprobada(emailAlta, 'I');
     const tokenModerador = await registrarYLoguear(emailAlta);
     const emailReclamante = 'mk2-' + ts + '-i2@example.test';
     const tokenReclamante = await registrarYLoguear(emailReclamante);
-    const reclamo = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenReclamante },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts, declaracion_consentimiento: true }),
-    });
+    const reclamo = await reclamarDePrueba(base, id, tokenReclamante);
     expect(reclamo.status).toBe(201);
     await reclamo.arrayBuffer();
-    // un no-reclamante no puede desistir → 403 sin eco
+    // un no-reclamante no puede desistir → 404 sin eco
     const emailAjeno = 'mk2-' + ts + '-i3@example.test';
     const tokenAjeno = await registrarYLoguear(emailAjeno);
-    const desistirAjeno = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAjeno },
-      body: JSON.stringify({ accion: 'desistir', declaracion_consentimiento: true }),
+    const desistirAjeno = await fetch(base + '/api/comercios/' + id + '/reclamos/mio', {
+      method: 'DELETE',
+      headers: { authorization: 'Bearer ' + tokenAjeno },
     });
-    expect(desistirAjeno.status).toBe(403);
+    expect(desistirAjeno.status).toBe(404);
     await desistirAjeno.arrayBuffer();
-    // el reclamante desiste → 200 con respuesta saneada { estado: 'desistida' }
-    const desistir = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenReclamante },
-      body: JSON.stringify({ accion: 'desistir', declaracion_consentimiento: true }),
+    // el reclamante desiste → 200 con respuesta saneada { estado: 'desistido' }
+    const desistir = await fetch(base + '/api/comercios/' + id + '/reclamos/mio', {
+      method: 'DELETE',
+      headers: { authorization: 'Bearer ' + tokenReclamante },
     });
     expect(desistir.status).toBe(200);
     const bodyDesistir: any = await desistir.json();
-    expect(bodyDesistir.data.titularidad.estado).toBe('desistida');
-    expect(Object.keys(bodyDesistir.data.titularidad).sort()).toEqual(['estado']); // respuesta saneada (H1)
+    expect(bodyDesistir.data).toEqual({ estado: 'desistido' }); // respuesta saneada (H1)
     const sello: any = await prisma.events_raw.findFirst({
       where: { type: 'comercio.titularidad_desistida', payload: { path: ['comercio_id'], equals: id } },
     });
@@ -426,11 +396,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     expect(JSON.stringify(ficha.titularidad)).not.toContain('reclamado_por_hash'); // …y la ficha tampoco
     expect(ficha.titularidad.estado).toBe('desistida');
     // la ficha desistida vuelve a ser reclamable: otro ciudadano reclama → 201 (ciclo completo, DH §7.2)
-    const reclamo2 = await fetch(base + '/api/comercios/' + id + '/titular', {
-      method: 'POST',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAjeno },
-      body: JSON.stringify({ metodo: 'expediente', identificador: 'EXP-2026-' + ts + '-B', declaracion_consentimiento: true }),
-    });
+    const reclamo2 = await reclamarDePrueba(base, id, tokenAjeno);
     expect(reclamo2.status).toBe(201);
     await reclamo2.arrayBuffer();
   });

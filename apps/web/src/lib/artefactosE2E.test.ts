@@ -368,7 +368,7 @@ const decidirReporte = (almacen: AlmacenSesion, id: string, estado: string, text
     elegida,
     id,
     motivo,
-    { estado, entro: '' },
+    { estado },
     (camino, init) => servidor.transporte(camino, init as Parameters<TransporteSesion>[1]) as Promise<Response>,
     () => ({ Authorization: 'Bearer ' + almacen.getItem(CLAVE_TOKEN_SESION) }),
   );
