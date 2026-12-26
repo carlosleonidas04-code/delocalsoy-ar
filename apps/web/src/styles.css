@@ -2738,8 +2738,6 @@ code {
   cursor: pointer;
 }
 
-a.vitrina-comercios__boton { display: inline-flex; align-items: center; text-decoration: none; }
-
 .vitrina-comercios__historial {
   margin-top: 0.5rem;
 }

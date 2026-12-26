@@ -41,6 +41,7 @@ import {
 } from '../lib/marketplaceCatalog';
 import { useCatalogoLugares } from '../lib/catalogoLugares';
 import { FallaLugares } from './FallaLugares';
+import './titulares/titulares.css';
 
 const SIN_LUGARES = [] as const;
 

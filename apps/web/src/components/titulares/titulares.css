@@ -14,3 +14,5 @@
 .mis-comercios p { margin: 8px 0; line-height: 1.45; }
 .mis-comercios p:empty { margin: 0; }
 .mis-comercios p:focus { outline: none; }
+/* Enlaces con forma de botón, también en la vitrina de comercios. */
+a.vitrina-comercios__boton { display: inline-flex; align-items: center; text-decoration: none; }
