@@ -109,7 +109,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
   { id: 'ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
-  { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|segundo-paso)$/, destino: 'cuenta', parametros: ['bloque'] },
+  { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|segundo-paso|corregir|borrar)$/, destino: 'cuenta', parametros: ['bloque'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.
   { id: 'comoSeVe', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
   { id: 'ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },

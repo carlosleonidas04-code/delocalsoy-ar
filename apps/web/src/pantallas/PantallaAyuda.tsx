@@ -19,7 +19,7 @@ function Enlace({ a, children }: { a: string; children: ReactNode }) {
   );
 }
 
-/** Lo que falta programar (recuperar la contraseña, borrar la cuenta) se dice, no se promete. */
+/** Lo que falta programar (recuperar la contraseña) se dice, no se promete. */
 const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArray<[string, ReactNode]> }> = [
   {
     id: 'reportar',
@@ -50,7 +50,13 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
           desde acá.
         </p>,
       ],
-      ['¿Cómo borro mi cuenta?', <p>Todavía no se puede desde acá. Lo estamos haciendo.</p>],
+      [
+        '¿Cómo borro mi cuenta?',
+        <>
+          <p>Desde «Mi cuenta». Es en el momento y no se puede deshacer.</p>
+          <Enlace a="#/mi/borrar">Borrar mi cuenta</Enlace>
+        </>,
+      ],
       [
         '¿Qué guardan de mí?',
         <>

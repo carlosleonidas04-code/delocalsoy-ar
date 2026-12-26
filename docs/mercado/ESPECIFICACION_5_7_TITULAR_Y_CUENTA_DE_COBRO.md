@@ -274,7 +274,7 @@ Lo que cambió respecto de lo escrito arriba, y por qué:
 - **La tabla de cuentas para cobrar pasa a la parte B**, con sus rutas.
 - **Cuatro rubros de la D-MA-37 no tienen código propio en el catálogo** (ferretería, bicicletería, costura y oficios). Quedan en espera hasta que se sumen.
 
-**Para antes del borrado de cuentas (ola 8):** al borrar una cuenta, la fila comprobada queda sin cuenta, pero con sus datos y sin `borrar_en`. Ese borrado tiene que terminarla y ponerle fecha. Tampoco tiene fecha un reclamo que nadie decide.
+**Para antes del borrado de cuentas (ola 8):** al borrar una cuenta, la fila comprobada queda sin cuenta, pero con sus datos y sin `borrar_en`. Ese borrado tiene que terminarla y ponerle fecha. Tampoco tiene fecha un reclamo que nadie decide. **Hecho en el 8.4 (EV-338):** borrar la cuenta termina la fila comprobada, le pone fecha a 3 años y quita la cuenta para cobrar; un reclamo sin comprobar se borra entero. Sigue sin fecha el reclamo que nadie decide de una cuenta que sigue abierta.
 
 ## 14. Cómo quedó la parte B (EV-330)
 

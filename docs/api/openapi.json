@@ -5757,6 +5757,78 @@
         }
       }
     },
+    "/api/me/nombre": {
+      "put": {
+        "summary": "Cambia el nombre visible de la propia cuenta (3 a 80 letras). Lo ve solo la persona. Cualquier rol autenticado (WP-8.4).",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: {display_name}}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06, #100)"
+          }
+        }
+      }
+    },
+    "/api/me/contrasena": {
+      "put": {
+        "summary": "Cambia la contraseña con la de ahora; cierra las demás sesiones y sella system.cuenta (WP-8.4).",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: {token}}: el pase nuevo de esta sesión"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "La contraseña no es la de la cuenta"
+          },
+          "429": {
+            "description": "Demasiados intentos (header Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06, #100)"
+          }
+        }
+      }
+    },
+    "/api/me/borrar": {
+      "post": {
+        "summary": "Derecho de supresión (Ley 25.326, WP-8.4): borra la cuenta en el momento, con la contraseña y entiendo: true. Lo publicado queda sin nombre, los comercios quedan sin titular y se sella system.cuenta.",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data: {borrada: true}}"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "La contraseña no es la de la cuenta"
+          },
+          "409": {
+            "description": "La cuenta modera o administra: primero hay que quitarle esa tarea"
+          },
+          "429": {
+            "description": "Demasiados intentos (header Retry-After)"
+          },
+          "500": {
+            "description": "Error interno sanitizado (AUD-06, #100)"
+          }
+        }
+      }
+    },
     "/api/me/oportunidades": {
       "get": {
         "summary": "Lo que anotó esta cuenta en el Banco de Potencialidades, en cualquier estado (hasta 100, lo más nuevo primero)",

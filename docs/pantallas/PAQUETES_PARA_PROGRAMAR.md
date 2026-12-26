@@ -126,7 +126,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (PR #1185, espera la firma). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -142,7 +142,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.4 · Borrar y corregir la cuenta
 
-**Estado:** Sigue. Cambiar el correo espera el 8.2. Lo programa Claude.
+**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (EV-338, espera la firma). Cambiar el correo espera el 8.2 y «No me acuerdo de la de ahora», el 8.3. Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
 
 - «Corregir mis datos» · Cuenta y gestión · `ola2-corregir`
 - «Borrar mi cuenta» · Cuenta y gestión · `ola2-borrar`
