@@ -421,6 +421,15 @@ Las maquetas son bocetos de baja fidelidad. Las cifras y los estados que muestra
 - **Paso del ciclo:** ver.
 - **Aceptación:** orden alfabético y estado con texto, nunca un ranking ni un mapa de calor de departamentos.
 
+### Precisiones del 26-dic-2026, al programar F-1, F-2 y F-8 (WP-3.2)
+
+- «Dónde está la plataforma» es una pantalla propia, `#/territorio`, como en el dibujo, y se abre desde el Portal. «San Juan», en las migas, lleva ahí.
+- La pestaña «Qué pasa» llega con el WP-3.3. Hasta entonces su tarjeta muestra la cifra y no abre nada. Tampoco se muestran los enlaces a pantallas que todavía no existen.
+- Se dice «lugares y servicios», y no «lugares públicos»: en la base también hay servicios y cooperativas.
+- Con cuenta manda la zona declarada, salvo que en esta visita se haya elegido otro lugar. El teléfono recuerda solo lo que se eligió en él: la zona de una cuenta y su lectura no se guardan, porque el teléfono puede ser compartido.
+- Entrar a la ficha de un lugar es elegirlo, igual que entrar a su dirección en el mapa.
+- Los datos generales del nodo que mostraba Inicio siguen en el recorrido del lugar, en el Mapa.
+
 ## 7. Paquetes
 
 | Paquete | Toca | No toca | Mandato | Pantalla | Aceptación principal |

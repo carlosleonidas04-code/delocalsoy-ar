@@ -6,6 +6,8 @@ import type { DestinoIA } from '../lib/navegacionIA';
 import { pantallaDiferida } from './diferida';
 
 export const PantallaInicio = pantallaDiferida(() => import('./PantallaInicio'));
+export const PantallaLugar = pantallaDiferida(() => import('./PantallaLugar'));
+export const PantallaDondeEsta = pantallaDiferida(() => import('./PantallaDondeEsta'));
 export const PantallaMapa = pantallaDiferida(() => import('./PantallaMapa'));
 export const DetalleNodo = pantallaDiferida(() => import('./DetalleNodo'));
 export const PantallaMas = pantallaDiferida(() => import('./PantallaMas'));
@@ -30,6 +32,8 @@ export const PantallaPreguntar = pantallaDiferida(() =>
 
 const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   inicio: PantallaInicio,
+  expediente: PantallaLugar,
+  donde: PantallaDondeEsta,
   mapa: PantallaMapa,
   mas: PantallaMas,
   datos: PantallaDatos,

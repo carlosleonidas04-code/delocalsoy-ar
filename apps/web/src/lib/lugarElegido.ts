@@ -49,5 +49,14 @@ export function tramosDe(elegido: LugarElegido | null): Tramo[] {
   ];
 }
 
+export type VistaExpediente = 'resumen' | 'hay' | 'cuida';
+
+/** La dirección de la ficha de un lugar (WP-3.2). */
+export const hashDeExpediente = (clave: string, vista: VistaExpediente = 'resumen'): string =>
+  `#/territorio/${clave}${vista === 'resumen' ? '' : `/${vista}`}`;
+
+/** La clave del lugar más chico elegido, como la nombra la API. */
+export const claveDe = ({ departamento, lugar }: LugarElegido): string => lugar?.clave ?? departamento;
+
 export const mismoLugar = (a: LugarElegido | null, b: LugarElegido | null): boolean =>
   a?.departamento === b?.departamento && a?.lugar?.clave === b?.lugar?.clave;

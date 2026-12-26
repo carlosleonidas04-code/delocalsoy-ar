@@ -22,6 +22,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'subnodo',
       'comercio',
       'lugar',
+      'donde',
+      'expediente',
       'datos',
       'sellos',
       'comprobar',

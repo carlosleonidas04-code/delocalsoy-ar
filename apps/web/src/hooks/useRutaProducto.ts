@@ -13,7 +13,8 @@ import type { DestinoIA } from '../lib/navegacionIA';
 import { NODO_CANONICO_SLUG } from '../lib/nodoSlugs';
 import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
-import type { LugarElegido } from '../lib/lugarElegido';
+import type { LugarElegido, VistaExpediente } from '../lib/lugarElegido';
+import { nombreDepartamento } from '../lib/departamentos';
 import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import { resolverRuta, type RutaResuelta } from '../rutas';
 
@@ -43,13 +44,19 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
   const sub = id === 'subnodo' ? ruta!.parametros.sub : null;
   const canonico = nodo === null ? null : NODO_CANONICO_SLUG[nodo] ?? null;
   const pideLugar = canonico !== null && sub !== null;
-  const lugares = useArbolLugares(pideLugar);
+  // La ficha de un lugar trae su clave y no su dirección (WP-3.2).
+  const clave = id === 'expediente' ? ruta!.parametros.clave : null;
+  const deptoDeLaClave = clave !== null && nombreDepartamento(clave) !== null;
+  const buscaClave = clave !== null && !deptoDeLaClave;
+  const lugares = useArbolLugares(pideLugar || buscaClave);
   const lugar = pideLugar ? lugares.catalogo?.buscarPorSlug(nodo!, sub) ?? null : null;
   const existe = canonico !== null;
-  const deLaRuta = useMemo<LugarElegido | null>(
-    () => (existe ? { departamento: nodo!, lugar } : null),
-    [existe, nodo, lugar],
-  );
+  const deLaClave = buscaClave ? lugares.catalogo?.buscarPorClave(clave) ?? null : null;
+  const deLaRuta = useMemo<LugarElegido | null>(() => {
+    if (existe) return { departamento: nodo!, lugar };
+    if (deptoDeLaClave) return { departamento: clave!, lugar: null };
+    return deLaClave === null ? null : { departamento: deLaClave.departamento, lugar: deLaClave };
+  }, [existe, nodo, lugar, deptoDeLaClave, clave, deLaClave]);
   // Sin lugar en la ruta manda el nodo elegido; último recurso declarado: Capital.
   const canonicoActivo: NodoCanonicoId = canonico ?? NODO_CANONICO_SLUG[selectedNodeKey] ?? 'nodo-capital-san-juan';
 
@@ -59,6 +66,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     /** Clave de «#nodo/:clave», exista o no en el catálogo. */
     rutaNodoKey: nodo,
     canonicoActivo,
+    /** La ficha de un lugar: su clave, exista o no, y qué parte se mira (WP-3.2). */
+    expediente: clave === null ? null : { clave, vista: (ruta!.parametros.vista ?? 'resumen') as VistaExpediente },
     /** El lugar que nombra la dirección; mientras la lista no llega, su departamento. */
     deLaRuta,
     subInexistente: pideLugar && lugares.catalogo !== null && lugar === null,
