@@ -65,6 +65,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'gestion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
   { archivo: 'gestionOfertas.ts', rutas: 2, jwtRefs: 3, roles: ['admin', 'moderador'] }, // 5.13: decidir ofertas frenadas; 403 a quien es titular del comercio
   { archivo: 'gestionFrenos.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // 5.13: frenar un comercio y sacar el freno; 403 a quien es su titular
+  { archivo: 'gestionFrenosDeLugar.ts', rutas: 4, jwtRefs: 5, roles: ['admin'] }, // 5.13: frenar los pedidos de un lugar, con el código de la aplicación
   { archivo: 'gestionTitulares.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.7: comprobar titulares; ver los datos queda anotado en accesos_a_datos
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },
@@ -73,6 +74,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'me.ts', rutas: 9, jwtRefs: 12, roles: ['admin', 'ciudadano', 'moderador'] },
     { archivo: 'mercado.ts', rutas: 14, jwtRefs: 10, roles: ['admin', 'moderador'] }, // M2-S1 #503: ciclos_pedido (ADR-062/D22) — alta y estado con sesión (actor organizacional JAMÁS persona ADR-041; matriz cerrada; SOLO quien declaró decide; cancelado exige motivo D23), catálogo público honesto sin hashes (recursos, no personas: 0 honesto DL-5; sin pagos ADR-064) + M2-S2 #504: pedidos del ciclo monetaria|mixta (solo ciclos abiertos 409; precio declarado JAMÁS comparado R5/ADR-036; mixta liquida horas M3 C14 sin conversión ADR-054; entregado exige evidencia de liquidación externa ADR-064; catálogo público sin hashes y sin orden por precio) + M2-S3 #505: demanda_ancla institucional (institución ancla con sesión ADR-041; respuestas de emprendimientos federados; adjudicación humana bilateral SOLO quien publicó; deuda sin_ofertas/sin_respuesta COMPUTADA visible R15/DL-5) + M2-S4 #506: GET /consumo lectura pura (agregado bien común k≥5 ADR-069, sin filas por persona ni emprendimiento, insuficiente_datos honesto) + M2-S5 #507: sello_ess por principios (organización declara con sesión ADR-041; verificación humana JAMÁS auto 409; revalidación anual; retiro con resolución citada; validador anti-ranking A NIVEL CONTRATO ADR-065)
   { archivo: 'mediadores.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'mercadoFrenos.ts', rutas: 1, jwtRefs: 0, roles: [] }, // 5.13, parte C: qué freno hay en un lugar. Lo lee cualquiera; no dice quién lo puso
   { archivo: 'modeloFederado.ts', rutas: 1, jwtRefs: 0, roles: [] },
   { archivo: 'nodos.ts', rutas: 12, jwtRefs: 0, roles: [] },
   { archivo: 'oportunidades.ts', rutas: 9, jwtRefs: 7, roles: ['admin', 'moderador'] },

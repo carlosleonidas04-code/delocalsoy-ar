@@ -736,16 +736,18 @@ model segundas_revisiones {
 /// además un índice único parcial: un solo freno puesto por alcance y clave.
 model frenos_pedidos {
   id                String    @id @default(cuid())
-  alcance           String // comercio
-  clave             String // de un comercio, su id
+  alcance           String // comercio | lugar | departamento | todo
+  clave             String // el id del comercio, la clave del lugar o «todo»
   activo_id         String?
   causa             String // packages/contracts/src/frenosDePedidos.ts
-  motivo            String // no se publica: lo leen el comercio y quien modera
+  motivo            String? // el de un comercio no se publica; el de un lugar, sí
   puesto_por        String?
   puesto_en         DateTime  @default(now())
   motivo_al_sacarlo String?
   sacado_por        String?
   sacado_en         DateTime?
+  revisar_en        DateTime? // cuándo se mira de nuevo el de un lugar: no se saca solo
+  recordatorios     Int       @default(0) // cuántas veces se recordó desde esa hora
 
   activo activos?  @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   puso   usuarios? @relation("puso", fields: [puesto_por], references: [id], onDelete: SetNull)

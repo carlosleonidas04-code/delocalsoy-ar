@@ -5,7 +5,7 @@ import { prisma } from '@delocalsoy/db';
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
  * registro de quién miró un dato, al año; los
  * códigos vencidos para pasar un comercio; los avisos propios, a los 90 días; y
- * lo que decidió la moderación sobre una oferta, un aviso, una segunda revisión o el freno de un comercio, a los 3 años (5.13).
+ * lo que decidió la moderación sobre una oferta, un aviso, una segunda revisión o un freno de pedidos, a los 3 años (5.13).
  * Quién avisó que algo estaba mal se borra a los 90 días de la decisión, y la
  * descripción que se sacó, a los 45: hasta ahí se puede pedir otra revisión.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.

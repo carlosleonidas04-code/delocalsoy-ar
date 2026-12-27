@@ -182,6 +182,14 @@ function ComoVaLaRevision({ revision, alRetirar }: { revision: NonNullable<MiDec
 }
 
 function ComercioFrenado({ d }: { d: MiDecision }) {
+  if (d.ya_no) {
+    return (
+      <>
+        <p>Ya no sos titular de este comercio. Acá queda lo que pediste, no cómo está hoy.</p>
+        <h3>Por qué se había frenado</h3>
+      </>
+    );
+  }
   if (d.sacado !== null) {
     return (
       <>
@@ -225,7 +233,7 @@ export function UnaDecision({ d, alVolver }: { d: MiDecision; alVolver: () => vo
       <button type="button" className="datos-boton" onClick={alVolver}>
         Volver a la lista
       </button>
-      <TituloDePantalla nivel={2}>{d.de !== 'freno' ? sobreQue(d) : d.sacado === null ? 'Tu comercio está frenado' : 'Se sacó el freno'}</TituloDePantalla>
+      <TituloDePantalla nivel={2}>{d.de !== 'freno' ? sobreQue(d) : d.ya_no ? 'Se había frenado' : d.sacado === null ? 'Tu comercio está frenado' : 'Se sacó el freno'}</TituloDePantalla>
       {(d.objeto_tipo === 'oferta' || d.de === 'freno') && d.comercio !== null && <p className="datos-nota">{d.comercio}</p>}
       {d.de === 'freno' && <ComercioFrenado d={d} />}
       <p>

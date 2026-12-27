@@ -42,6 +42,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'cargas',
       'titulares',
       'ofertas',
+      'frenarUnLugar',
       'avisosDeContenido',
       'cuidarPatrimonio',
       'cuidarUnPatrimonio',
@@ -134,6 +135,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
       ['#/gestion/ofertas', 'ofertas', 'Ofertas frenadas', {}],
+      ['#/gestion/frenar-un-lugar', 'frenarUnLugar', 'Frenar los pedidos de un lugar', {}],
       ['#/gestion/avisos', 'avisosDeContenido', 'Avisos y segundas revisiones', {}],
       ['#/mi/decisiones', 'decisiones', 'Qué se decidió sobre lo tuyo', {}],
       ['#/gestion/patrimonio', 'cuidarPatrimonio', 'Cuidar el patrimonio', {}],

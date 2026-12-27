@@ -156,6 +156,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['cargas', 'cargas-publicadas'],
     ['titulares', 'Comprobar titulares'],
     ['ofertas', 'Ofertas frenadas'],
+    ['frenarUnLugar', 'Frenar los pedidos de un lugar'],
     ['avisosDeContenido', 'Avisos y segundas revisiones'],
     ['decisiones', 'Qué se decidió sobre lo tuyo'],
     ['cuidarPatrimonio', 'Cuidar el patrimonio'],

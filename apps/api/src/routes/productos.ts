@@ -585,7 +585,11 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
         const texto = { nombre: junto.nombre ?? antes.nombre, categoria: junto.categoria ?? antes.categoria };
         const elMismo = seVe && texto.nombre === antes.nombre && texto.categoria === antes.categoria;
         // Que la cargó otra persona se resuelve cuando la edita el titular.
-        const freno = elMismo ? null : porQueEspera(texto, abierto?.causa === 'otra_persona' && !deTitular);
+        // Con el comercio frenado, cambiarle el nombre a una que se ve sería publicar otra.
+        const frenado = !elMismo && seVe && deTitular && (await frenoPuesto(tx, producto.activo_id)) !== null;
+        const freno: Freno | null = elMismo
+          ? null
+          : (porQueEspera(texto, abierto?.causa === 'otra_persona' && !deTitular) ?? (frenado ? { causa: 'comercio_frenado', palabra: null } : null));
         if (freno === null) {
           if (abierto !== null) await tx.oferta_frenos.update({ where: { id: abierto.id }, data: { estado: 'corregida', decidido_en: new Date() } });
           return escribir(junto);

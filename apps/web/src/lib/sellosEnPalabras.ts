@@ -46,6 +46,7 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'contenido.avisado': 'Alguien avisó que algo publicado está mal, o se decidió sobre un aviso.',
   'contenido.segunda_revision': 'Se pidió que otra persona mire una decisión, o se contestó.',
   'comercio.freno': 'Se frenó un comercio por un tiempo, o se sacó el freno.',
+  'mercado.freno_lugar': 'Se frenaron los pedidos de un lugar, se cambió la hora o se sacó el freno.',
   'comercio.pase': 'Un titular creó o anuló un código para pasar su comercio.',
   'capa.registrada': 'Se agregó un tema al mapa.',
   'corredor.creado': 'Se agregó un recorrido al mapa.',

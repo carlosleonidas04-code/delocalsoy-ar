@@ -7,6 +7,7 @@ import { esGestion, hashPassword, requireJwt, requireRole, signToken, type Rol }
 import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
 import { conContrasena } from '../lib/contrasena.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
+import { frenosQueLeTocan, loQueSeLee } from '../lib/frenosDeLugar.js';
 import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
 import { abrirSesion, cerrarTodas } from '../lib/sesiones.js';
 import { Rechazo, registrar } from '../nucleo/index.js';
@@ -254,23 +255,28 @@ router.get('/comercios', requireJwt, async (_req: Request, res: Response) => {
     const porComercio = new Map<string, (typeof filas)[number]>();
     for (const f of filas) if (!porComercio.has(f.activo_id) || f.estado === 'comprobado') porComercio.set(f.activo_id, f);
     const data = await Promise.all(
-      [...porComercio.values()].map(async (f) => ({
-        comercio_id: f.activo_id,
-        ...f.activo,
-        estado: f.estado,
-        en_revision: f.por_revisar_desde !== null,
-        metodo: f.metodo,
-        correccion_pedida: f.estado === 'a_corregir' || f.correccion_pedida,
-        motivo: f.motivo,
-        nombre_legal: f.nombre_legal,
-        cuit: f.cuit,
-        domicilio: f.domicilio,
-        domicilio_es_para_reclamos: f.domicilio_es_para_reclamos,
-        correo_atencion: f.correo_atencion,
-        data_fiscal_url: f.data_fiscal_url,
-        falta_para_publicar: f.estado === 'comprobado' ? await faltaParaPublicar(f.activo_id) : null,
-        falta_para_recibir_pedidos: f.estado === 'comprobado' ? await faltaParaRecibirPedidos(prisma, f.activo_id) : null,
-      })),
+      [...porComercio.values()].map(async (f) => {
+        const faltaParaRecibir = f.estado === 'comprobado' ? await faltaParaRecibirPedidos(prisma, f.activo_id) : null;
+        return {
+          comercio_id: f.activo_id,
+          ...f.activo,
+          estado: f.estado,
+          en_revision: f.por_revisar_desde !== null,
+          metodo: f.metodo,
+          correccion_pedida: f.estado === 'a_corregir' || f.correccion_pedida,
+          motivo: f.motivo,
+          nombre_legal: f.nombre_legal,
+          cuit: f.cuit,
+          domicilio: f.domicilio,
+          domicilio_es_para_reclamos: f.domicilio_es_para_reclamos,
+          correo_atencion: f.correo_atencion,
+          data_fiscal_url: f.data_fiscal_url,
+          falta_para_publicar: f.estado === 'comprobado' ? await faltaParaPublicar(f.activo_id) : null,
+          falta_para_recibir_pedidos: faltaParaRecibir,
+          // Por qué no entran pedidos en su lugar, como lo lee cualquiera.
+          frenos_de_lugar: faltaParaRecibir?.includes('lugar_frenado') ? (await frenosQueLeTocan(prisma, f.activo.nodo_key, f.activo.subnodo_key)).map(loQueSeLee) : [],
+        };
+      }),
     );
     res.json({ success: true, data, count: data.length, segundo_paso_activo: await segundoPasoActivo(usuario) });
   } catch (err) {

@@ -53,6 +53,7 @@ export const CAUSAS: Record<CausaDeFreno, string> = {
   no_se_vende: 'Nombra algo que no se vende',
   sin_comprobar: 'Promete que no tiene gluten',
   otra_persona: 'La cargó otra persona',
+  comercio_frenado: 'La cambió un comercio frenado',
   moderacion: 'La sacó de la vista la moderación',
   avisada: 'Alguien avisó que está mal',
 };
@@ -66,6 +67,8 @@ export function porQueSeFreno(freno: { causa: CausaDeFreno; palabra: string | nu
       return [`Dice «${freno.palabra}» y nadie lo comprobó.`, 'Para una persona celíaca es un riesgo. Si no lo podés comprobar, pedile que saque la frase.'];
     case 'otra_persona':
       return ['Quien la cargó no es titular comprobado.', 'Por eso siempre la mira una persona antes de que se vea.'];
+    case 'comercio_frenado':
+      return ['El comercio está frenado y cambió una oferta que ya se ve.', 'Lo de antes sigue a la vista hasta que alguien mire el cambio.'];
     default:
       return [];
   }

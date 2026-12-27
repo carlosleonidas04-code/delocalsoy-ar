@@ -26,6 +26,8 @@ export interface MiDecision {
   motivo: string | null;
   decidida_en: string;
   pedir_hasta: string | null;
+  /** Ya no es titular de ese comercio. */
+  ya_no?: boolean;
   /** El freno de un comercio ya se sacó, y por qué. */
   sacado: { en: string; motivo: string | null } | null;
   revision: {
@@ -47,7 +49,8 @@ export const sobreQue = (d: Pick<MiDecision, 'de' | 'objeto_tipo' | 'nombre' | '
   d.de === 'freno' ? `Comercio ${d.comercio ?? 'sin nombre'}` : d.objeto_tipo === 'oferta' ? `Oferta «${d.nombre ?? 'sin nombre'}»` : `Descripción de ${d.comercio ?? 'tu comercio'}`;
 
 /** «Hay que cambiarla», o que el cambio no salió y lo de antes sigue. */
-export function queSeDecidioEn(d: Pick<MiDecision, 'que' | 'era_un_cambio'> & Partial<Pick<MiDecision, 'sacado'>>): string {
+export function queSeDecidioEn(d: Pick<MiDecision, 'que' | 'era_un_cambio'> & Partial<Pick<MiDecision, 'sacado' | 'ya_no'>>): string {
+  if (d.que === 'frenado' && d.ya_no) return 'Se frenó';
   if (d.sacado) return 'Estuvo frenado';
   if (!d.era_un_cambio) return QUE_SE_DECIDIO[d.que];
   return d.que === 'a_corregir' ? 'Hay que corregir el cambio. Lo de antes sigue igual' : 'El cambio no se publica. Lo de antes sigue igual';

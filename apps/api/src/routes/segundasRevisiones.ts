@@ -119,6 +119,8 @@ router.get('/me/decisiones', requireJwt, async (_req: Request, res: Response) =>
         decidida_en: comun.decidida_en,
         /** Hasta cuándo se puede pedir; `null` si ya no. */
         pedir_hasta: d !== null && r === null && pedirHasta(d).getTime() > ahora ? pedirHasta(d) : null,
+        /** Ya no es titular: lee lo que pidió, no cómo está el comercio hoy. */
+        ya_no: !activos.includes(comun.activo_id),
         /** El freno ya se sacó, y por qué. */
         sacado: sacado && { en: sacado.sacado_en, motivo: sacado.motivo_al_sacarlo },
         revision:
