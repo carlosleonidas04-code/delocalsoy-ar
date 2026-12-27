@@ -40,6 +40,9 @@ export const NodoKeyAvisoSchema = z
   .min(3)
   .max(64);
 
+/** Un aviso para toda la provincia no es de ningún departamento, y se ve en todos (3.7). */
+export const TODO_SAN_JUAN = "san_juan";
+
 // FUENTE OBLIGATORIA (DL-13.1): sin esto el alta entera es inválida — un
 // aviso sin fuente no se publica, no existe.
 export const FuenteAvisoSchema = z.object({
@@ -49,6 +52,8 @@ export const FuenteAvisoSchema = z.object({
     .regex(/^[a-z0-9_-]+$/, "fuente_key: slug de la fuente oficial (p.ej. smn, hidraulica-sj, municipio-capital)")
     .min(3)
     .max(96),
+  /** Quién lo dice, como se escribe: la clave sola pierde los acentos (3.7). */
+  fuente_nombre: z.string().trim().min(3).max(120).optional(),
   fuente_url: enlaceWeb().optional(),
   fecha_corte: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_corte: YYYY-MM-DD (fuente + fecha + certeza, regla 13)"),
   certeza: CertezaAvisoSchema,
@@ -67,8 +72,11 @@ export const AvisoAltaSchema = z
     caduca_en: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "caduca_en: YYYY-MM-DD").optional(),
   })
   .extend(FuenteAvisoSchema.shape)
-  .refine((a) => a.tipo === "comunitario" || !!a.caduca_en, {
+  .refine((a) => a.tipo === "comunitario" || a.tipo === "desmentido" || !!a.caduca_en, {
     message: "los avisos de riesgo llevan fecha de caducidad honesta (DL-13.3)",
+  })
+  .refine((a) => a.caduca_en === undefined || a.caduca_en >= a.fecha_corte, {
+    message: "el vencimiento no puede ser antes que la fecha de la fuente",
   })
   .refine((a) => a.tipo !== "desmentido" || a.certeza === "rumor_descartado", {
     message: "un desmentido se publica con certeza rumor_descartado (DL-13.4)",

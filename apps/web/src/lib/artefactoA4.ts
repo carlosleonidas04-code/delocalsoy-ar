@@ -12,7 +12,6 @@
  *   GET  /api/fuentes             (público) catálogo de procedencia con cautelas (#147)
  *   GET  /api/ingestas?nodo=      (público) SOLO estado='publicado' (#200)
  *   GET  /api/nodos/:key/kpis     (público) valor null != 0 (R15)
- *   GET  /api/patrimonio/:activoId (público) ficha SIN sensible/sensible_nota (ADR-036)
  *   GET  /api/sellos?nodo=&type=    (público) libro contable AR4 (#403): lo lee lib/libroSellos.ts (WP-2.11)
  *   GET  /api/sellos/tipos          (público) conteo por type (cobertura vs MATRIZ_SELLOS v0.2)
  *
@@ -51,8 +50,6 @@ import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from './sesion';
 import type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
 // Re-export de tipos compartidos: los paneles A4 consumen UNA sola fuente web de contratos.
 export type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
-import type { FichaPatrimonio } from './artefactoA3';
-export type { FichaPatrimonio } from './artefactoA3';
 
 /* ------------------------------------------------------------------ */
 /* Componentes del artefacto (ARTEFACTO_A4_AUDITOR_DATOS_ABIERTOS v0.1) */
@@ -280,10 +277,6 @@ function texto(crudo: unknown): string {
   return typeof crudo === 'string' ? crudo : '';
 }
 
-function textoOnulo(crudo: unknown): string | null {
-  return typeof crudo === 'string' ? crudo : null;
-}
-
 function numeroOnulo(crudo: unknown): number | null {
   return typeof crudo === 'number' ? crudo : null;
 }
@@ -341,32 +334,10 @@ function parseKpi(crudo: Record<string, unknown>): KpiSnapshot {
   };
 }
 
-function parseFichaPatrimonio(crudo: Record<string, unknown>): FichaPatrimonio {
-  return {
-    activo_id: texto(crudo.activo_id),
-    titulo: texto(crudo.titulo),
-    tipo: texto(crudo.tipo),
-    proteccion_nivel: texto(crudo.proteccion_nivel),
-    proteccion_norma: texto(crudo.proteccion_norma),
-    conservacion_estado: textoOnulo(crudo.conservacion_estado),
-    acceso_lat: numeroOnulo(crudo.acceso_lat),
-    acceso_lng: numeroOnulo(crudo.acceso_lng),
-    reglas_acceso: Array.isArray(crudo.reglas_acceso)
-      ? (crudo.reglas_acceso as Array<Record<string, unknown>>).map((r) => ({
-          regla: texto(r.regla),
-          fuente: texto(r.fuente),
-        }))
-      : [],
-    sensible_status: texto(crudo.sensible_status),
-    visibilidad: texto(crudo.visibilidad),
-  };
-}
-
 export interface OpcionesClienteA4 {
   transporte: TransporteSesion;
   baseReportes?: string;
   baseNodos?: string;
-  basePatrimonio?: string;
   baseHealth?: string;
 }
 
@@ -385,7 +356,6 @@ export interface ClienteA4 {
   // KPIs honestos: valor null ≠ 0 (R15).
   kpis(nodoKey: string): Promise<KpiSnapshot[]>;
   // Ficha pública patrimonial SIN sensible/sensible_nota (ADR-036).
-  fichaPatrimonio(activoId: string): Promise<FichaPatrimonio>;
 }
 
 interface Envelope {
@@ -397,7 +367,6 @@ interface Envelope {
 export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
   const baseReportes: string = opts.baseReportes ?? '/api/reportes';
   const baseNodos: string = opts.baseNodos ?? '/api/nodos';
-  const basePatrimonio: string = opts.basePatrimonio ?? '/api/patrimonio';
   const baseHealth: string = opts.baseHealth ?? '/api/health';
 
   const llamar = async (
@@ -493,17 +462,11 @@ export function crearClienteA4(opts: OpcionesClienteA4): ClienteA4 {
     return lista(data).map(parseKpi);
   };
 
-  const fichaPatrimonio = async (activoId: string): Promise<FichaPatrimonio> => {
-    const data = await lectura(basePatrimonio + '/' + encodeURIComponent(activoId));
-    return parseFichaPatrimonio(data as Record<string, unknown>);
-  };
-
   return {
     salud,
     reportesDeNodo,
     historialReporte,
     kpis,
-    fichaPatrimonio,
   };
 }
 
@@ -542,6 +505,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'patrimonio.ingestado', dominio: 'patrimonio (seed VIG-004)', origen: '#186' },
   { sello: 'patrimonio.custodiado', dominio: 'patrimonio (PATCH custodia)', origen: '#186' },
   { sello: 'patrimonio.observado', dominio: 'patrimonio_observaciones', origen: 'VIG-009 (#253 → #301, EV-072)' },
+  { sello: 'patrimonio.testimonio_revisado', dominio: 'patrimonio_observaciones (3.7)', origen: 'EV-343' },
   { sello: 'operativa.ingestado', dominio: 'activos_operativa (seed VIG-005)', origen: '#189' },
   { sello: 'producto.propuesto', dominio: 'productos', origen: '#189' },
   { sello: 'producto.estado_cambiado', dominio: 'productos', origen: '#189' },

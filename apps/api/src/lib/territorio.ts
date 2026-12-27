@@ -457,6 +457,12 @@ export async function leerReporte(id: string, ahora = new Date()): Promise<Repor
 
 export const hoyEnSanJuan = (ahora: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora);
 
+/** «2027-02-31» tiene la forma de una fecha, pero ese día no existe. */
+export const esUnDia = (fecha: string): boolean => {
+  const dia = new Date(fecha + 'T00:00:00Z');
+  return !Number.isNaN(dia.getTime()) && dia.toISOString().slice(0, 10) === fecha;
+};
+
 export async function leerExpediente(clave: string, ahora = new Date()): Promise<Expediente | null> {
   const nodo = await nodoDe(clave);
   if (nodo === null) return null;

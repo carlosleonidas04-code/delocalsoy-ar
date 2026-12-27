@@ -4,7 +4,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { SanJuanNodeSlugSchema } from '@delocalsoy/contracts';
-import { NODOS_PATRIMONIO } from './patrimonio';
 import * as O from './ofertasVitrina';
 
 const PROHIBIDAS = [
@@ -143,7 +142,7 @@ describe('Ofertas — lista de nodos', () => {
   it('el filtro usa la lista canónica del contrato (19 nodos); patrimonio conserva sus 3 pantallas publicadas', () => {
     expect(SanJuanNodeSlugSchema.options).toHaveLength(19); // expansión 19 nodos (mandato DH)
     // Los nodos con pantalla de patrimonio son un subconjunto del contrato.
-    for (const n of NODOS_PATRIMONIO) {
+    for (const n of ['capital', 'caucete', 'iglesia']) {
       expect((SanJuanNodeSlugSchema.options as readonly string[]).includes(n), 'falta ' + n).toBe(true);
     }
   });

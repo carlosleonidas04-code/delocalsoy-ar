@@ -71,6 +71,7 @@ export * from './avisosDeContenido.js';
 export * from './segundasRevisiones.js';
 export * from './enlace.js';
 export * from './territorio.js';
+export * from './patrimonio.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';
@@ -1212,8 +1213,9 @@ export const PatrimonioReglaSchema = z.object({
 // (decisión DH ratificada 2026-10-14, traza #173 comment 6159546907).
 export const PatrimonioCustodiaSchema = z.object({
   proteccion_nivel: PatrimonioProteccionNivelSchema.optional(),
-  proteccion_norma: z.string().trim().min(3).max(240).optional(),
-  conservacion_estado: z.string().trim().min(3).max(400).optional(),
+  // Vacío: se quita lo que decía.
+  proteccion_norma: z.string().trim().max(240).optional(),
+  conservacion_estado: z.string().trim().max(400).optional(),
   acceso_lat: z.number().min(-90).max(90).optional(),
   acceso_lng: z.number().min(-180).max(180).optional(),
   reglas_acceso: z.array(PatrimonioReglaSchema).max(10).optional(),
@@ -1221,6 +1223,8 @@ export const PatrimonioCustodiaSchema = z.object({
   sensible_status: PatrimonioSensibleStatusSchema.optional(),
   sensible_nota: z.string().trim().max(400).optional(),
   visibilidad: ActivoVisibilidadSchema.optional(),
+  /** Público: se lee en el historial de la ficha (3.7). */
+  motivo: z.string().trim().min(10, "el motivo necesita al menos 10 caracteres").max(500),
 });
 
 // Ficha patrimonial pública (GET /api/patrimonio/:activoId): declaratoria +
@@ -1929,7 +1933,7 @@ export const PatrimonioObservacionAltaSchema = z.object({
   fecha_observacion: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_observacion: YYYY-MM-DD"),
   checklist: PatrimonioObservacionChecklistSchema,
   nota: z.string().trim().max(2000).optional(),
-  evidencia: PatrimonioObservacionEvidenciaSchema,
+  evidencia: PatrimonioObservacionEvidenciaSchema.optional(),
 });
 
 // Alcance granular del consentimiento de custodia (VIG-009 R3, patrón ficha de
@@ -2510,7 +2514,7 @@ export * from './social.js';
 
 // ─── WP-2.12: bandeja de gestión (solo lectura, moderador|admin) ───
 
-export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha"] as const;
+export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha", "testimonio"] as const;
 export type PendienteTipo = (typeof PENDIENTE_TIPOS)[number];
 
 const PaginaSchema = z.coerce.number().int().min(1).max(10_000).default(1);

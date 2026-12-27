@@ -96,7 +96,7 @@
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `participacion.ts` | 17 | `requireJwt` | — |
 | `pases.ts` | 5 | `requireJwt` | — |
-| `patrimonio.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `patrimonio.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `pedidos.ts` | 4 | `requireJwt` | `requireRole('admin')` |
 | `portafolios.ts` | 4 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
 | `pps.ts` | 3 | `requireJwt` | `requireRole('admin')` |

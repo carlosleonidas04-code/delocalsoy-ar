@@ -5,8 +5,7 @@
  * una decisión está en Gestión (WP-2.12): pantallas/PantallaGestion.tsx.
  *
  * Reglas vivas: R5 (errores visibles, jamás []) · R15 (el pipeline en
- * curso NO es listable y no se inventa una bandeja de pendientes) · ADR-036
- * (sensible_nota se escribe pero JAMÁS vuelve por GET) · Ley 25.326/
+ * curso NO es listable y no se inventa una bandeja de pendientes) · Ley 25.326/
  * ADR-027 (el gestor opera sobre hashes, nunca identidades) · techo por
  * rol real (carga perezosa por sección: moderador 100 req/min, visitante
  * 10 — no quemarlos al montar es diseño honesto).
@@ -25,29 +24,10 @@ import {
   ErrorA3,
   type CapacidadesA3,
   type ClienteA3,
-  type CambioCustodia,
-  type FichaPatrimonio,
   type FuenteEspacial,
   type KpiSnapshot,
-  type ProteccionNivel,
-  type SensibleStatus,
-  type VisibilidadActivo,
   type AcreditacionPractica,
 } from '../../lib/artefactoA3';
-import {
-  crearClienteAvisos,
-  ErrorAvisos,
-  TIPOS_AVISO,
-  CERTEZAS_AVISO,
-  validarAltaAviso,
-  type AvisoAltaInput,
-  type ClienteAvisos,
-  TIPOS_DE_RIESGO,
-  TEXTO_NO_ALERTA,
-  type CertezaAviso,
-  type TipoAviso,
-} from '../../lib/avisos';
-
 const NODOS = ['capital', 'caucete', 'iglesia'] as const;
 
 function mensajeError(e: unknown): string {
@@ -64,16 +44,6 @@ function A3GestorAdmin() {
   const cliente = useMemo(
     () =>
       crearClienteA3({
-        transporte: (ruta, init) => fetch(ruta, init),
-        token: () => window.localStorage.getItem(CLAVE_TOKEN_SESION),
-      }),
-    []
-  );
-
-  // OP-R4 (#726, épica #724): cliente de avisos del nodo (POST solo admin).
-  const clienteAvisos = useMemo(
-    () =>
-      crearClienteAvisos({
         transporte: (ruta, init) => fetch(ruta, init),
         token: () => window.localStorage.getItem(CLAVE_TOKEN_SESION),
       }),
@@ -117,11 +87,11 @@ function A3GestorAdmin() {
 
       {caps.puedeModerar && (
         <p>
-          Lo que espera una decisión se resuelve en <a href="#/gestion">Gestión</a>.
+          Lo que espera una decisión se resuelve en <a href="#/gestion">Gestión</a>. También se cuida el patrimonio y se publican los avisos desde
+          ahí.
         </p>
       )}
 
-      <CustodiaPatrimonial cliente={cliente} caps={caps} />
       <FuentesEIngestas cliente={cliente} caps={caps} />
       <AcreditarPractica cliente={cliente} caps={caps} />
       <KpisNodo cliente={cliente} />
@@ -143,11 +113,6 @@ function A3GestorAdmin() {
         </li>
       </ul>
 
-      {/* OP-R4 (#726, épica #724): alta curada de avisos del nodo (SOLO admin,
-      compuerta real DL-13). */}
-      {caps.puedeAdministrarIngestas ? (
-        <TarjetaPublicarAviso cliente={clienteAvisos} />
-      ) : null}
     </section>
   );
 }
@@ -155,190 +120,6 @@ function A3GestorAdmin() {
 interface PropsSeccion {
   cliente: ClienteA3;
   caps: CapacidadesA3;
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: custodia patrimonial (ADR-036, ADR-027)                     */
-/* ------------------------------------------------------------------ */
-
-const NIVELES_PROTECCION: ReadonlyArray<{ valor: ProteccionNivel; etiqueta: string }> = [
-  { valor: 'nacional_decreto', etiqueta: 'nacional (decreto)' },
-  { valor: 'nacional_ley', etiqueta: 'nacional (ley)' },
-  { valor: 'provincial_ley', etiqueta: 'provincial (ley)' },
-  { valor: 'municipal', etiqueta: 'municipal' },
-  { valor: 'sin_declaratoria', etiqueta: 'sin declaratoria' },
-];
-
-const VISIBILIDADES: ReadonlyArray<VisibilidadActivo> = ['public', 'generalized', 'restricted'];
-
-const SENSIBLE_STATUS: ReadonlyArray<SensibleStatus> = ['sin_relevamiento', 'relevado_restringido'];
-
-function CustodiaPatrimonial({ cliente, caps }: PropsSeccion) {
-  const [activoId, setActivoId] = useState('');
-  const [ficha, setFicha] = useState<FichaPatrimonio | null>(null);
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [exito, setExito] = useState<string | null>(null);
-
-  // Formulario de cambio (TODO opcional: solo las claves llenas viajan).
-  const [proteccionNivel, setProteccionNivel] = useState('');
-  const [proteccionNorma, setProteccionNorma] = useState('');
-  const [conservacionEstado, setConservacionEstado] = useState('');
-  const [visibilidad, setVisibilidad] = useState('');
-  const [sensibleStatus, setSensibleStatus] = useState('');
-  const [sensibleNota, setSensibleNota] = useState('');
-  const [trabajando, setTrabajando] = useState(false);
-
-  const cargar = async () => {
-    if (activoId.trim() === '') {
-      setError('indicá el id del activo patrimonial');
-      return;
-    }
-    setCargando(true);
-    setError(null);
-    setExito(null);
-    try {
-      // Lectura PÚBLICA: sin sensible/sensible_nota por diseño (ADR-036).
-      setFicha(await cliente.patrimonioFicha(activoId.trim()));
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const custodiar = async () => {
-    setError(null);
-    setExito(null);
-    if (!caps.puedeModerar) {
-      setError('la custodia patrimonial exige rol moderador o admin');
-      return;
-    }
-    if (activoId.trim() === '') {
-      setError('indicá el id del activo patrimonial');
-      return;
-    }
-    // Solo las claves con valor viajan: el PATCH es upsert de lo declarado.
-    const cambio: CambioCustodia = {};
-    if (proteccionNivel !== '') cambio.proteccion_nivel = proteccionNivel as ProteccionNivel;
-    if (proteccionNorma.trim() !== '') cambio.proteccion_norma = proteccionNorma.trim();
-    if (conservacionEstado.trim() !== '') cambio.conservacion_estado = conservacionEstado.trim();
-    if (visibilidad !== '') cambio.visibilidad = visibilidad as VisibilidadActivo;
-    if (sensibleStatus !== '') cambio.sensible_status = sensibleStatus as SensibleStatus;
-    if (sensibleNota.trim() !== '') cambio.sensible_nota = sensibleNota.trim();
-    if (Object.keys(cambio).length === 0) {
-      setError('completá al menos un campo del cambio de custodia');
-      return;
-    }
-    setTrabajando(true);
-    try {
-      const actualizada = await cliente.custodiarPatrimonio(activoId.trim(), cambio);
-      setExito('custodia sellada (patrimonio.custodiado) — visibilidad ' + actualizada.visibilidad);
-      setSensibleNota('');
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setTrabajando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Custodia patrimonial">
-      <h3>Custodia patrimonial</h3>
-      <p>
-        <input
-          value={activoId}
-          onChange={(e) => setActivoId(e.target.value)}
-          placeholder="id del activo patrimonial"
-          aria-label="id del activo patrimonial"
-        />{' '}
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'cargando…' : 'ver ficha pública'}
-        </button>
-      </p>
-      {ficha !== null && (
-        <p>
-          <strong>{ficha.titulo}</strong> — visibilidad {ficha.visibilidad}
-          {ficha.proteccion_nivel !== '' ? ' · protección ' + ficha.proteccion_nivel : ''}
-          {ficha.conservacion_estado !== null && ficha.conservacion_estado !== '' ? ' · conservación ' + ficha.conservacion_estado : ''}
-          . La ficha pública nunca incluye las notas sensibles.
-        </p>
-      )}
-      {caps.puedeModerar ? (
-        <form
-          onSubmit={(e: FormEvent) => {
-            e.preventDefault();
-            void custodiar();
-          }}
-        >
-          <p>
-            <select
-              value={proteccionNivel}
-              onChange={(e) => setProteccionNivel(e.target.value)}
-              aria-label="nivel de protección"
-            >
-              <option value="">protección: sin cambio</option>
-              {NIVELES_PROTECCION.map((n) => (
-                <option key={n.valor} value={n.valor}>
-                  {n.etiqueta}
-                </option>
-              ))}
-            </select>{' '}
-            <input
-              value={proteccionNorma}
-              onChange={(e) => setProteccionNorma(e.target.value)}
-              placeholder="norma (opcional)"
-              aria-label="norma de protección"
-            />{' '}
-            <input
-              value={conservacionEstado}
-              onChange={(e) => setConservacionEstado(e.target.value)}
-              placeholder="estado de conservación (opcional)"
-              aria-label="estado de conservación"
-            />
-          </p>
-          <p>
-            <select value={visibilidad} onChange={(e) => setVisibilidad(e.target.value)} aria-label="visibilidad">
-              <option value="">visibilidad: sin cambio</option>
-              {VISIBILIDADES.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>{' '}
-            <select
-              value={sensibleStatus}
-              onChange={(e) => setSensibleStatus(e.target.value)}
-              aria-label="estado del relevamiento sensible"
-            >
-              <option value="">sensible: sin cambio</option>
-              {SENSIBLE_STATUS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </p>
-          <p>
-            <textarea
-              value={sensibleNota}
-              onChange={(e) => setSensibleNota(e.target.value)}
-              placeholder="nota sensible (solo gestión interna: se escribe, nunca vuelve por lectura)"
-              aria-label="nota sensible"
-              rows={2}
-            />
-          </p>
-          <button type="submit" disabled={trabajando}>
-            {trabajando ? 'sellando custodia…' : 'aplicar cambio de custodia'}
-          </button>
-        </form>
-      ) : (
-        <p>la escritura de custodia exige sesión de moderador/admin (la lectura es pública).</p>
-      )}
-      {exito !== null && <p role="status" aria-live="polite">{exito}</p>}
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-    </section>
-  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -720,175 +501,6 @@ function AcreditarPractica({ cliente, caps }: PropsSeccion) {
           compuerta (403 real, nada simulado).
         </p>
       )}
-    </section>
-  );
-}
-
-// OP-R4 (#726, épica #724): tarjeta de alta curada de avisos del nodo.
-// SOLO admin (compuerta real: 403 sin sello de admin). Sin eco del valor:
-// los mensajes vienen de las reglas DL-13 o de la API, jamás de lo ingresado.
-function TarjetaPublicarAviso({ cliente }: { cliente: ClienteAvisos }) {
-  const [titulo, setTitulo] = useState('');
-  const [cuerpo, setCuerpo] = useState('');
-  const [tipo, setTipo] = useState<TipoAviso>('riesgo_climatico');
-  const [nodoKey, setNodoKey] = useState<string>('capital');
-  const [fuenteKey, setFuenteKey] = useState('');
-  const [fuenteUrl, setFuenteUrl] = useState('');
-  const [fechaCorte, setFechaCorte] = useState('');
-  const [certeza, setCerteza] = useState<CertezaAviso>('verificado');
-  const [caducaEn, setCaducaEn] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [exito, setExito] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const enviar = async (evento: FormEvent) => {
-    evento.preventDefault();
-    setEnviando(true);
-    setError(null);
-    setExito(null);
-    const input: AvisoAltaInput = {
-      nodo_key: nodoKey,
-      titulo: titulo.trim(),
-      cuerpo: cuerpo.trim(),
-      tipo: tipo,
-      fuente_key: fuenteKey.trim(),
-      fecha_corte: fechaCorte,
-      certeza: certeza,
-      caduca_en: caducaEn.trim() === '' ? undefined : caducaEn.trim(),
-    };
-    if (fuenteUrl.trim() !== '') {
-      input.fuente_url = fuenteUrl.trim();
-    }
-    const problemas = validarAltaAviso(input);
-    if (tipo === 'desmentido' && certeza !== 'rumor_descartado') {
-      problemas.unshift('el desmentido exige certeza rumor_descartado (DL-13.4)');
-    }
-    if (problemas.length > 0) {
-      setError(problemas[0]);
-      setEnviando(false);
-      return;
-    }
-    try {
-      const aviso = await cliente.publicar(input);
-      setExito('aviso publicado en el nodo (estado ' + aviso.estado + ')');
-      setTitulo('');
-      setCuerpo('');
-      setFuenteKey('');
-      setFuenteUrl('');
-      setFechaCorte('');
-      setCaducaEn('');
-    } catch (e) {
-      if (e instanceof ErrorAvisos) {
-        setError(e.message);
-      } else {
-        setError('error inesperado');
-      }
-    } finally {
-      setEnviando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Publicar aviso del nodo (SOLO admin)">
-      <h3>Publicar aviso del nodo (SOLO admin)</h3>
-      <p>
-        Alta curada bajo DL-13: sin fuente no hay aviso (DL-13.1), la plataforma traduce
-        jamás alerta (DL-13.2), caducidad obligatoria salvo comunitario (DL-13.3) y
-        desmentido con certeza rumor_descartado (DL-13.4). La compuerta real es la API.
-      </p>
-      {exito !== null && <p role="status" aria-live="polite">{exito}</p>}
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      <form onSubmit={(evento: FormEvent) => void enviar(evento)}>
-        <p>
-          <label htmlFor="aviso-titulo">Título (8 a 180 caracteres)</label>{' '}
-          <input
-            id="aviso-titulo"
-            value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            autoComplete="off"
-            required
-          />
-        </p>
-        <p>
-          <label htmlFor="aviso-cuerpo">Cuerpo (20 a 4000 caracteres)</label>
-          <br />
-          <textarea
-            id="aviso-cuerpo"
-            value={cuerpo}
-            onChange={(e) => setCuerpo(e.target.value)}
-            rows={4}
-            required
-          />
-        </p>
-        <p>
-          <label htmlFor="aviso-tipo">Tipo de aviso</label>{' '}
-          <select id="aviso-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as TipoAviso)}>
-            {TIPOS_AVISO.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </p>
-        {TIPOS_DE_RIESGO.includes(tipo) && <p role="note">{TEXTO_NO_ALERTA}</p>}
-        <p>
-          <label htmlFor="aviso-nodo">Nodo de origen</label>{' '}
-          <select id="aviso-nodo" value={nodoKey} onChange={(e) => setNodoKey(e.target.value)}>
-            {NODOS.map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </p>
-        <p>
-          <label htmlFor="aviso-fuente">Clave de la fuente oficial (p.ej. smn, hidraulica-sj)</label>{' '}
-          <input
-            id="aviso-fuente"
-            value={fuenteKey}
-            onChange={(e) => setFuenteKey(e.target.value)}
-            autoComplete="off"
-            required
-          />
-        </p>
-        <p>
-          <label htmlFor="aviso-fuente-url">URL de la fuente (opcional)</label>{' '}
-          <input
-            id="aviso-fuente-url"
-            value={fuenteUrl}
-            onChange={(e) => setFuenteUrl(e.target.value)}
-            type="url"
-            autoComplete="off"
-          />
-        </p>
-        <p>
-          <label htmlFor="aviso-fecha">Fecha de corte de la fuente</label>{' '}
-          <input
-            id="aviso-fecha"
-            value={fechaCorte}
-            onChange={(e) => setFechaCorte(e.target.value)}
-            type="date"
-            required
-          />
-        </p>
-        <p>
-          <label htmlFor="aviso-certeza">Certeza de la fuente</label>{' '}
-          <select id="aviso-certeza" value={certeza} onChange={(e) => setCerteza(e.target.value as CertezaAviso)}>
-            {CERTEZAS_AVISO.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-        </p>
-        <p>
-          <label htmlFor="aviso-caduca">Caducidad {tipo === 'comunitario' ? '(opcional para aviso comunitario)' : '(obligatoria, DL-13.3)'}</label>{' '}
-          <input
-            id="aviso-caduca"
-            value={caducaEn}
-            onChange={(e) => setCaducaEn(e.target.value)}
-            type="date"
-            required={tipo !== 'comunitario'}
-          />
-        </p>
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'publicando…' : 'publicar aviso'}
-        </button>
-      </form>
     </section>
   );
 }

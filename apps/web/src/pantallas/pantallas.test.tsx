@@ -158,6 +158,8 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['ofertas', 'Ofertas frenadas'],
     ['avisosDeContenido', 'Avisos y segundas revisiones'],
     ['decisiones', 'Qué se decidió sobre lo tuyo'],
+    ['cuidarPatrimonio', 'Cuidar el patrimonio'],
+    ['publicarAviso', 'Publicar un aviso'],
     ['avisar', 'Lo que avisaste'],
     ['esMio', 'Es mi comercio'],
     ['quienVende', 'quien-vende'],

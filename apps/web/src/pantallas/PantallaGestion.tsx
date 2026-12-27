@@ -34,6 +34,7 @@ import {
   type ClaveFiltro,
   type Pendiente,
 } from '../lib/gestion';
+import { PUBLICAR_UN_AVISO } from '../lib/publicarAviso';
 
 const AYUDA_PARA_CERRAR = 'Contá qué evidencia tenés: respuesta del organismo, inspección u otra.';
 const leer = (camino: string) => leerGestion(camino);
@@ -184,7 +185,7 @@ function ComercioPorCodigo({ alGuardar }: { alGuardar: () => void }) {
   );
 }
 
-function Bandeja({ alIngresar }: { alIngresar: () => void }) {
+function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; alIngresar: () => void }) {
   const [filtro, setFiltro] = useState<ClaveFiltro>('todo');
   const [pagina, setPagina] = useState(1);
   const [escrito, setEscrito] = useState('');
@@ -278,6 +279,18 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
           Avisos y segundas revisiones
         </a>
       </p>
+      <p>
+        <a className="datos-enlace" href="#/gestion/patrimonio">
+          Cuidar el patrimonio
+        </a>
+      </p>
+      {puedeAdministrar && (
+        <p>
+          <a className="datos-enlace" href={PUBLICAR_UN_AVISO}>
+            Publicar un aviso
+          </a>
+        </p>
+      )}
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
         {FILTROS.map((f) => (
           <button
@@ -352,7 +365,7 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
 }
 
 export default function PantallaGestion() {
-  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
+  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar, puedeAdministrarIngestas } = useQuienEntra();
   const [ingresando, setIngresando] = useState(false);
 
   const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
@@ -361,6 +374,7 @@ export default function PantallaGestion() {
       <TituloDePantalla>Gestión</TituloDePantalla>
       {puedeModerar ? (
         <Bandeja
+          puedeAdministrar={puedeAdministrarIngestas}
           alIngresar={() => {
             alTitulo();
             void refrescar().catch(() => undefined);

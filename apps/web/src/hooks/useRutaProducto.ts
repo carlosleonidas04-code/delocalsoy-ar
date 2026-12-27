@@ -88,6 +88,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
       avisoId: id === 'aviso' ? ruta!.parametros.id : null,
       lugarId: id === 'lugar' ? ruta!.parametros.id : null,
     },
+    /** El lugar que se cuida; sin él, la lista para elegirlo (WP-3.7). */
+    patrimonioACuidar: id === 'cuidarUnPatrimonio' ? ruta!.parametros.id : null,
     /** De qué se avisa que está mal (5.13, parte B). */
     avisarDe: id === 'avisarDe' ? { tipo: ruta!.parametros.tipo as ObjetoDeAviso, id: ruta!.parametros.id } : null,
     /** La sección de Más que nombra la dirección (WP-2.15). */
