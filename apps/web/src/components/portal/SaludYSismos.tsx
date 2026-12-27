@@ -113,6 +113,8 @@ export function MapasDeSismos({ nodos }: { nodos: readonly AmenazaNodo[] }) {
             <dd>Publicado</dd>
             <dd className="datos-nota">
               Fuente: {quienLoDice(ingesta!.fuente_key)} · {corte === null ? 'sin fecha' : `al ${corte}`}
+              {ingesta!.escala_precision !== '' && ` · Escala: ${ingesta!.escala_precision}`}
+              {ingesta!.licencia !== null && ` · Licencia: ${ingesta!.licencia}`}
             </dd>
           </div>
         );

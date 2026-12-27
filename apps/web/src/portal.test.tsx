@@ -94,7 +94,9 @@ describe('salud y sismos', () => {
     expect(texto(h(MapasDeSismos, { nodos: [nodo] })).match(/Sin cargar/g)).toHaveLength(3);
     const con = { ...nodo, ingesta: { source_id: 's', fuente_key: 'inpres', fecha_corte: '2026-10-01', crs_normalizado: '', escala_precision: '', licencia: null } };
     const t = texto(h(MapasDeSismos, { nodos: [con] }));
-    expect(t).toContain('Zonas de peligro sísmico, Caucete Publicado Fuente: Instituto Nacional de Prevención Sísmica · al 1 oct 2026');
+    expect(t).toContain('Zonas de peligro sísmico, Caucete Publicado Fuente: Instituto Nacional de Prevención Sísmica · al 1 oct 2026 Fallas');
+    const completo = { ...con, ingesta: { ...con.ingesta, escala_precision: '1:50.000', licencia: 'CC BY 4.0' } };
+    expect(texto(h(MapasDeSismos, { nodos: [completo] }))).toContain('al 1 oct 2026 · Escala: 1:50.000 · Licencia: CC BY 4.0');
     expect(t.match(/Sin cargar/g)).toHaveLength(2);
   });
 

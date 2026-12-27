@@ -87,11 +87,6 @@ export function PpsPanel() {
           ))}
         </ul>
       )}
-      {estado.status === 'ok' && estado.pagina.orden !== '' && (
-        <p>
-          <small>Orden del listado: {estado.pagina.orden}</small>
-        </p>
-      )}
       <p>
         <small>
           Los proyectos los declara la curaduría institucional (solo admin) y

@@ -2,6 +2,7 @@
  * Portal, la portada (WP-3.7, `#portal`): qué es la plataforma y cómo llegar a
  * todo lo público, sin cuenta. Lo que todavía no existe no se nombra.
  */
+import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { ListaDeEntradas } from '../components/portal/Piezas';
 import { useLectura, type Lectura } from '../hooks/useLectura';
 import { leerDepartamentos, type TerritorioSanJuan } from '../lib/expediente';
@@ -29,7 +30,7 @@ export default function PantallaPortal({ departamento }: { departamento: string 
   const losAvisos = useLectura(avisos, 'avisos');
   return (
     <div className="card pantalla-datos pantalla-lugar">
-      <h1>Portal</h1>
+      <TituloDePantalla>Portal</TituloDePantalla>
       <p>La plataforma territorial de San Juan.</p>
       <section className="datos-seccion">
         <h2>Qué es</h2>

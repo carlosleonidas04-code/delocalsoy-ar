@@ -114,8 +114,10 @@ jobs:
             n=$(grep -o -F "$s" "$CHUNK" | wc -l || true)
             echo "$s: $n"
           done
-          echo "=== Superficie de producto (productoTexto + cabecera + qué es): GATE DURO ==="
-          for f in apps/web/src/lib/productoTexto.ts apps/web/src/components/TopBarHeader.tsx apps/web/src/components/InicioQueEs.tsx; do
+          echo "=== Superficie de producto (productoTexto + cabecera + Portal): GATE DURO ==="
+          for f in apps/web/src/lib/productoTexto.ts apps/web/src/components/TopBarHeader.tsx apps/web/src/pantallas/PantallaPortal.tsx apps/web/src/components/portal/TextosFijos.tsx; do
+            # Un archivo que cambió de nombre no puede pasar sin revisarse.
+            test -f "$f" || { echo "FALTA EL ARCHIVO DE LA GUARDIA: $f"; exit 1; }
             for s in 'HITUB' 'PostGIS' 'SHA-256' 'Ed25519' 'CORE-0' 'Track A' 'Sincronizar núcleo'; do
               if grep -q -F "$s" "$f"; then
                 echo "JERGA ENCONTRADA EN $f: $s"

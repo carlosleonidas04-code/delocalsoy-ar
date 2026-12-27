@@ -22,7 +22,7 @@ export const QUE_CUBRE: ReadonlyArray<{ parte: string; cubre: string; noCubre: s
     cubre: 'Lo que cuentan los vecinos y otras personas corroboran. Corroborado no es verificado.',
     noCubre: 'Emergencias.',
   },
-  { parte: 'Salud', cubre: 'Totales oficiales del departamento.', noCubre: 'Ninguna persona ni caso individual.' },
+  { parte: 'Salud', cubre: 'Totales oficiales del departamento, cuando el organismo los publica.', noCubre: 'Ninguna persona ni caso individual.' },
 ];
 
 export function QueCubre() {
