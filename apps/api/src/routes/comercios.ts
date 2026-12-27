@@ -640,7 +640,13 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       })),
       frenos,
     );
-    res.json({ success: true, data: ofertas, count: ofertas.length });
+    // Lo que hay que corregir de una que se sigue viendo: no tiene freno que lo diga.
+    const pedidos = (await prisma.casos_de_contenido.findMany({
+      where: { objeto_tipo: 'oferta', objeto_id: { in: ids }, estado: 'a_corregir' },
+      select: { objeto_id: true, motivo: true },
+    })) as Array<{ objeto_id: string; motivo: string | null }>;
+    const pedidoDe = new Map(pedidos.map((p) => [p.objeto_id, p.motivo]));
+    res.json({ success: true, data: ofertas.map((o) => ({ ...o, pedido: pedidoDe.get(o.id) ?? null })), count: ofertas.length });
   } catch (err) {
     console.error('[comercios] ofertas propias:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las ofertas del comercio' });

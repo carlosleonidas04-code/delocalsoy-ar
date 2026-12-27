@@ -232,4 +232,15 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
     expect(await prisma.avisos_propios.count({ where: { usuario_id: titular.id, clase: 'pase_sin_terminar' } })).toBe(1);
     expect((await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: id } })).titularidad).toMatchObject({ estado: 'verificada' });
   });
+
+  it('lo que avisó que estaba mal queda, sin decir quién avisó', async () => {
+    const c = await cuenta('avisa');
+    const id = await comercio([]);
+    const aviso = { objeto_tipo: 'comercio', objeto_id: id, que_tiene: 'falso', detalle: 'esa casa cerró' };
+    expect((await pedir('POST', '/api/avisos-de-contenido', c.token, aviso)).status).toBe(201);
+    expect((await borrar(c.token)).status).toBe(200);
+    const caso = await prisma.casos_de_contenido.findFirstOrThrow({ where: { objeto_id: id }, include: { avisos: true } });
+    expect(caso.estado).toBe('espera');
+    expect(caso.avisos).toMatchObject([{ usuario_id: null, detalle: aviso.detalle }]);
+  });
 });

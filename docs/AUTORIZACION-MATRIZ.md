@@ -60,6 +60,7 @@
 | `asistente.ts` | 4 | `requireJwt` | — |
 | `atlas.ts` | 1 | público | — |
 | `auth.ts` | 6 | `requireJwt` | — |
+| `avisosDeContenido.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `avisosPropios.ts` | 6 | `requireJwt` | — |
 | `capacidades.ts` | 5 | `requireJwt` | — |
 | `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |

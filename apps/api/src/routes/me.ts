@@ -180,6 +180,12 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       where: { usuario_id: session.id },
       select: { grupo: true, prendido: true },
     });
+    // Qué avisó que está mal. Lo que se decidió está en «Lo que avisaste».
+    const lo_que_aviso = (await prisma.avisos_de_contenido.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { creado_en: 'asc' },
+      select: { que_tiene: true, detalle: true, creado_en: true, caso: { select: { objeto_tipo: true, objeto_id: true } } },
+    })) as Array<{ caso: object }>;
     const sesiones = await prisma.sesiones.findMany({
       where: { usuario_id: session.id },
       orderBy: { creada_en: 'asc' },
@@ -212,6 +218,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         codigos_para_pasar,
         avisos,
         avisos_elegidos,
+        lo_que_aviso: lo_que_aviso.map(({ caso, ...propio }) => ({ ...propio, ...caso })),
         sellos,
         sesiones,
         confirmaciones,

@@ -10,6 +10,7 @@ import {
   type EstadoDeFreno,
 } from '@delocalsoy/contracts';
 import { avisar } from '../lib/avisar.js';
+import { casoAbierto, seCorrigio } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
@@ -111,6 +112,8 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
 });
 
 class Cambio extends Error {}
+/** Hay un aviso de la gente sin contestar: se decide allá, y le llega la respuesta a quien avisó. */
+class TieneAviso extends Error {}
 
 type Accion = DecisionDeOferta['accion'];
 interface Decidido {
@@ -152,11 +155,13 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
     await cerrar(abierto.id, 'aprobada');
     const cambio = abierto.cambio ?? {};
     const estado = p.estado === 'propuesto' ? 'aprobado' : p.estado;
+    if (cambio.nombre !== undefined || cambio.categoria !== undefined) await seCorrigio(tx, p.id);
     await tx.productos.update({ where: { id: p.id }, data: { ...paraEscribir(cambio), estado } });
     if (estado === 'aprobado') await avisarle('oferta_se_ve');
     return { producto: p, estado, campos: Object.keys(cambio) };
   }
 
+  if ((await casoAbierto(tx, 'oferta', p.id)) !== null) throw new TieneAviso();
   const fuera = await fueraPorModeracion(tx, p.id);
   if (accion === 'volver_a_mostrar') {
     if (p.estado !== 'pausado' || fuera === null) throw new Cambio();
@@ -238,6 +243,9 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
     res.json({ success: true, data: { id: r.fila.producto.id, estado: r.fila.estado, accion } });
   } catch (err) {
     if (err instanceof Cambio) responderQueCambio(res);
+    else if (err instanceof TieneAviso) {
+      res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos sobre lo publicado»' });
+    }
     else if (err instanceof Rechazo) res.status(err.status).json({ success: false, error: err.message });
     else {
       console.error('[gestion] decidir una oferta:', err instanceof Error ? err.message : String(err));
