@@ -235,6 +235,7 @@ export const FALTA_EN_PALABRAS: Record<FaltaParaRecibirPedidos, { texto: string;
   cambio_de_titular: { texto: 'Que se decida el cambio de titular que está en marcha.', enlace: hashPasar, ir: 'Ver cómo va' },
   comercio_no_visible: { texto: 'Que se publique la ficha del comercio. La revisa la moderación.' },
   habilitacion: { texto: 'La habilitación, comprobada por la moderación: vendés comida.' },
+  comercio_frenado: { texto: 'Que se saque el freno que le puso la moderación.', enlace: () => LO_QUE_SE_DECIDIO, ir: 'Ver por qué' },
   rubro_en_espera: { texto: 'Que se abra tu rubro. Por ahora aparece en la guía, sin ofertas ni pedidos.' },
   lugar_sin_abrir: { texto: 'Que abran las compras en tu lugar.' },
 };

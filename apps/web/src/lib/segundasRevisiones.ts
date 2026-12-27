@@ -26,6 +26,8 @@ export interface MiDecision {
   motivo: string | null;
   decidida_en: string;
   pedir_hasta: string | null;
+  /** El freno de un comercio ya se sacó, y por qué. */
+  sacado: { en: string; motivo: string | null } | null;
   revision: {
     id: string;
     estado: 'espera' | 'retirada' | 'igual' | 'cambio';
@@ -41,17 +43,19 @@ export interface MiDecision {
 export const leerMisDecisiones = (_cuenta: string): Promise<{ data: MiDecision[] }> => leerCuerpo<{ data: MiDecision[] }>('/api/me/decisiones', ['data'], conSesion);
 
 export const claveDeDecision = (d: MiDecision): string => [d.de, d.decision_id, d.decidida_en].join('|');
-export const sobreQue = (d: Pick<MiDecision, 'objeto_tipo' | 'nombre' | 'comercio'>): string =>
-  d.objeto_tipo === 'oferta' ? `Oferta «${d.nombre ?? 'sin nombre'}»` : `Descripción de ${d.comercio ?? 'tu comercio'}`;
+export const sobreQue = (d: Pick<MiDecision, 'de' | 'objeto_tipo' | 'nombre' | 'comercio'>): string =>
+  d.de === 'freno' ? `Comercio ${d.comercio ?? 'sin nombre'}` : d.objeto_tipo === 'oferta' ? `Oferta «${d.nombre ?? 'sin nombre'}»` : `Descripción de ${d.comercio ?? 'tu comercio'}`;
 
 /** «Hay que cambiarla», o que el cambio no salió y lo de antes sigue. */
-export function queSeDecidioEn(d: Pick<MiDecision, 'que' | 'era_un_cambio'>): string {
+export function queSeDecidioEn(d: Pick<MiDecision, 'que' | 'era_un_cambio'> & Partial<Pick<MiDecision, 'sacado'>>): string {
+  if (d.sacado) return 'Estuvo frenado';
   if (!d.era_un_cambio) return QUE_SE_DECIDIO[d.que];
   return d.que === 'a_corregir' ? 'Hay que corregir el cambio. Lo de antes sigue igual' : 'El cambio no se publica. Lo de antes sigue igual';
 }
 
 /** En qué anda el pedido, para la lista. */
-export function comoVa({ revision, pedir_hasta }: MiDecision): string {
+export function comoVa({ revision, pedir_hasta, sacado }: MiDecision): string {
+  if (sacado !== null) return `El freno se sacó el ${dia(sacado.en)}`;
   switch (revision?.estado) {
     case 'espera':
       return `Pediste otra revisión: se contesta hasta el ${dia(revision.contestar_hasta)}`;
@@ -102,6 +106,7 @@ export const porQueNoSeRetiro = (r: Fallo): string =>
 
 export interface RevisionParaMirar {
   id: string;
+  de: DeDonde;
   objeto_tipo: ObjetoDeAviso;
   comercio: string;
   nodo_key: string;
@@ -145,6 +150,7 @@ export function porQueLeTocaAOtra(r: RevisionParaMirar): string | null {
 
 /** Qué pasa si se cambia, dicho antes de elegir. */
 export function siSeCambia(r: RevisionParaMirar): string {
+  if (r.de === 'freno') return 'Se saca el freno del comercio.';
   if (r.objeto_tipo === 'comercio') return 'La descripción se ve de nuevo.';
   return r.cambio === null ? 'La oferta queda a la vista.' : 'Se hace el cambio que se había frenado.';
 }

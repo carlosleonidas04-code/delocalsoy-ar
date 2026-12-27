@@ -281,7 +281,8 @@ router.get('/:id/quien-vende', async (req: Request, res: Response) => {
       return;
     }
     // La misma cuenta que ve quien vende: si le falta algo, sus datos no salen.
-    const falta = await faltaParaPublicar(id);
+    // Un freno no los tapa: quien ya compró tiene que saber a quién reclamarle, y afuera no se dice que está frenado.
+    const falta = (await faltaParaPublicar(id)).filter((f) => f !== 'comercio_frenado');
     const titular = (await prisma.comercio_titulares.findFirst({
       where: { activo_id: id, estado: 'comprobado' },
     })) as TitularFila | null;

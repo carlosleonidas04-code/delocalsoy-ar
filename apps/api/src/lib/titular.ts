@@ -40,7 +40,7 @@ export interface TitularFila {
   borrar_en: Date | null;
 }
 
-type Lector = Pick<Tx, 'comercio_titulares' | 'activos' | 'segundo_paso'>;
+type Lector = Pick<Tx, 'comercio_titulares' | 'activos' | 'segundo_paso' | 'frenos_pedidos'>;
 
 export const ABIERTOS = ['reclamado', 'a_corregir'];
 
@@ -120,6 +120,7 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
   if (activo?.estado !== 'aprobado' || activo.visibilidad !== 'public') falta.push('comercio_no_visible');
   if (!rubroHabilitado(activo?.comercio_ficha?.rubro_id ?? '')) falta.push('rubro_en_espera');
   else if (vendeComida(activo?.comercio_ficha?.rubro_id ?? '') && !habilitado(activo?.comercio_ficha?.habilitacion)) falta.push('habilitacion');
+  if (activo !== null && (await base.frenos_pedidos.count({ where: { alcance: 'comercio', clave: activoId, sacado_en: null } })) > 0) falta.push('comercio_frenado');
   return { falta, nodo: activo?.nodo_key ?? null };
 }
 

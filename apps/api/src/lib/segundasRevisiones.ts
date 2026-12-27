@@ -1,15 +1,16 @@
 import { DIAS_PARA_PEDIRLA, type DeDonde, type ObjetoDeAviso, type PorQueDeNuevo, type QueSeDecidio } from '@delocalsoy/contracts';
 import { hashContenido, type Tx } from '../nucleo/index.js';
 import type { CasoFila } from './avisosDeContenido.js';
+import { PUESTO, type FrenoDeComercio } from './frenosDePedidos.js';
 import type { CambioDeOferta, FrenoFila } from './frenosDeOfertas.js';
 
 /**
  * Las decisiones en contra de quien vende que siguen valiendo, y quién puede
  * mirarlas de nuevo (5.13, parte B). Una decisión deja de valer cuando la oferta
- * se corrige o se decide otra cosa: ahí ya no hay nada para cambiar.
+ * se corrige, se saca el freno o se decide otra cosa: ahí ya no hay nada para cambiar.
  */
 
-type Lector = Pick<Tx, 'productos' | 'activos' | 'casos_de_contenido' | 'oferta_frenos'>;
+type Lector = Pick<Tx, 'productos' | 'activos' | 'casos_de_contenido' | 'oferta_frenos' | 'frenos_pedidos'>;
 
 export interface Decision {
   de: DeDonde;
@@ -86,6 +87,22 @@ function valeElCaso(c: CasoFila, estado: string, descripcion: string | null): bo
   return c.objeto_tipo === 'oferta' ? estado === 'archivado' : descripcion === null && c.guardado !== null;
 }
 
+export const decisionDelFreno = (f: FrenoDeComercio): Decision => ({
+  de: 'freno',
+  id: f.id,
+  activo_id: f.activo_id,
+  objeto_tipo: 'comercio',
+  objeto_id: f.activo_id,
+  que: 'frenado',
+  motivo: f.motivo,
+  decidida_en: f.puesto_en,
+  decidida_por: f.puesto_por,
+  nombre: null,
+  categoria: null,
+  descripcion: null,
+  cambio: null,
+});
+
 /** Las que valen de estos comercios. Las de un aviso salen de su caso y no de `oferta_frenos`, donde también quedan. */
 export async function decisionesQueValen(base: Lector, activos: string[]): Promise<Decision[]> {
   if (activos.length === 0) return [];
@@ -154,7 +171,8 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
       },
     ];
   });
-  return [...deFrenos, ...deCasos];
+  const deComercios = ((await base.frenos_pedidos.findMany({ where: { ...PUESTO, activo_id: { in: activos } } })) as FrenoDeComercio[]).map(decisionDelFreno);
+  return [...deComercios, ...deFrenos, ...deCasos];
 }
 
 type DeQuien = { de: DeDonde; id: string; decidida_en: Date };

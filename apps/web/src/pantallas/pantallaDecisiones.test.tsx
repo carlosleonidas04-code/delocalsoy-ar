@@ -27,13 +27,13 @@ const nada = () => {};
 const DIA = '2026-12-20T15:00:00.000Z';
 const mia = (algo: Partial<MiDecision> = {}): MiDecision => ({
   de: 'oferta', decision_id: 'f1', objeto_tipo: 'oferta', nombre: 'Pan casero', era_un_cambio: false, comercio_id: 'c1', comercio: 'Panadería de ejemplo',
-  que: 'no_se_publica', motivo: 'No se entiende qué es.', decidida_en: DIA, pedir_hasta: '2027-01-19T15:00:00.000Z', revision: null, ...algo,
+  que: 'no_se_publica', motivo: 'No se entiende qué es.', decidida_en: DIA, pedir_hasta: '2027-01-19T15:00:00.000Z', revision: null, sacado: null, ...algo,
 });
 const revision = (algo: Partial<NonNullable<MiDecision['revision']>> = {}) => ({
   id: 'r1', estado: 'espera' as const, pedida_en: DIA, contestar_hasta: '2026-12-28T15:00:00.000Z', contestada_en: null, motivo: null, detalle: 'Es pan de molde.', se_puede_retirar: true, ...algo,
 });
 const paraMirar = (algo: Partial<RevisionParaMirar> = {}): RevisionParaMirar => ({
-  id: 'r1', objeto_tipo: 'oferta', comercio: 'Panadería de ejemplo', nodo_key: 'capital', nombre: 'Pan casero', categoria: 'pan_dulce', descripcion: null, cambio: null, que: 'no_se_publica',
+  id: 'r1', de: 'oferta', objeto_tipo: 'oferta', comercio: 'Panadería de ejemplo', nodo_key: 'capital', nombre: 'Pan casero', categoria: 'pan_dulce', descripcion: null, cambio: null, que: 'no_se_publica',
   motivo_primero: 'No se entiende qué es.', decidida_en: DIA, por_que: 'no_vieron', detalle: 'Es pan de molde.', pedida_en: DIA, contestar_hasta: '2026-12-28T15:00:00.000Z',
   se_puede_cambiar: true, alerta: null, es_tuyo: false, la_decidiste: false, le_toca_a_otra: false, visto: 'v', ...algo,
 });
@@ -81,6 +81,16 @@ describe('Qué se decidió sobre lo tuyo', () => {
     expect(queSeDecidioEn(mia({ era_un_cambio: true }))).toContain('Lo de antes sigue igual');
     expect(queSeDecidioEn(mia({ era_un_cambio: true, que: 'a_corregir' }))).toContain('corregir el cambio');
   });
+  it('un comercio frenado: qué cambia, quién lee el motivo y cómo pedir otra revisión', () => {
+    const freno = { de: 'freno', objeto_tipo: 'comercio', nombre: null, que: 'frenado', motivo: 'Cobró y no entregó.' } as const;
+    const t = dibujar(createElement(UnaDecision, { d: mia(freno), alVolver: nada }));
+    for (const x of ['Tu comercio está frenado Panadería de ejemplo', 'Pedidos nuevos no entran', 'No se saca solo', 'Motivo: Cobró y no entregó.', 'afuera no se publica', 'Pedir la revisión']) expect(t).toContain(x);
+    const sacado = mia({ ...freno, pedir_hasta: null, sacado: { en: DIA, motivo: 'Los pedidos se entregaron.' } });
+    const s = dibujar(createElement(UnaDecision, { d: sacado, alVolver: nada }));
+    for (const x of ['Se sacó el freno', 'Motivo: Los pedidos se entregaron.', 'Estuvo frenado']) expect(s).toContain(x);
+    for (const x of ['30 días', 'Pedir la revisión', 'no entran']) expect(s).not.toContain(x);
+    expect(comoVa(sacado)).toBe('El freno se sacó el 20 dic 2026');
+  });
   it('por qué no se pidió o no se retiró', () => {
     expect(porQueNoSePidio(fallo(400, 'texto'))).toContain('teléfono');
     expect(porQueNoSePidio(fallo(409, 'ya_pedida'))).toContain('ya se pidió');
@@ -115,6 +125,12 @@ describe('Segundas revisiones, para quien modera', () => {
     const t = dibujar(createElement(MirarloDeNuevo, { r: paraMirar({ la_decidiste: true }), alVolver: nada }));
     expect(t).toContain('así que la mirás vos');
     expect(t).toContain('Contestar');
+  });
+  it('la de un comercio frenado no muestra nada publicado, y dice que se saca el freno', () => {
+    const t = dibujar(createElement(MirarloDeNuevo, { r: paraMirar({ de: 'freno', objeto_tipo: 'comercio', nombre: null, categoria: null, que: 'frenado' }), alVolver: nada }));
+    expect(t).toContain('Comercio Panadería de ejemplo · Capital');
+    expect(t).toContain('Si la cambiás, se saca el freno del comercio');
+    expect(t).not.toContain('Lo que se publicó');
   });
   it('si ya cambió lo publicado, solo se puede dejar igual', () => {
     const t = dibujar(createElement(MirarloDeNuevo, { r: paraMirar({ se_puede_cambiar: false }), alVolver: nada }));

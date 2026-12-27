@@ -3,6 +3,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { caminoDeOfertas, comoQuedo, comoSeVeria, fallaAlDecidir, opcionesDeOferta, precio, type OfertaParaMirar, type Ver } from '../lib/ofertasFrenadas';
+import { FrenarComercio, ListaDeFrenados, UnComercioFrenado } from '../components/gestion/FrenoDeComercio';
+import { fallaDelFreno, queFaltaParaElFreno, type ComercioFrenado } from '../lib/frenosDeComercios';
 import PantallaOfertas, { DecidirOferta } from './PantallaOfertas';
 
 const mundo = vi.hoisted(() => ({ rol: 'moderador' as string | null, datos: null as unknown, claves: [] as (string | null)[] }));
@@ -21,7 +23,7 @@ vi.mock('../hooks/useLectura', () => ({
 }));
 
 const oferta = (algo: Partial<OfertaParaMirar> = {}): OfertaParaMirar => ({
-  id: 'o1', nombre: 'Soporte para garrafa', categoria: 'ferreteria', precio_centavos: 1_200_000, estado: 'propuesto', comercio: 'Ferretería de ejemplo', comercio_id: 'c1',
+  id: 'o1', nombre: 'Soporte para garrafa', categoria: 'ferreteria', precio_centavos: 1_200_000, estado: 'propuesto', comercio: 'Ferretería de ejemplo', comercio_id: 'c1', comercio_frenado: false,
   publicada: '2026-12-02T15:00:00.000Z', visto: '1.2',
   freno: { causa: 'no_se_vende', palabra: 'garrafa', estado: 'espera', desde: '2026-12-12T15:00:00.000Z', cambio: null }, ...algo,
 });
@@ -94,5 +96,44 @@ describe('en palabras', () => {
     expect(r(403, 'es de tu comercio: la tiene que mirar otra persona')).toContain('otra persona del equipo');
     expect(r(400, '', 'texto')).toContain('un enlace');
     expect(r(409)).toContain('Volvé a la lista');
+  });
+});
+
+describe('Frenar un comercio', () => {
+  const nada = () => {};
+  const frenado = (algo: Partial<ComercioFrenado> = {}): ComercioFrenado => ({
+    id: 'f1', comercio_id: 'c1', comercio: 'Ferretería de ejemplo', nodo_key: 'capital', causa: 'engano', motivo: 'Cobró y no entregó.', desde: '2026-12-18T15:00:00.000Z', pidio_revision: false, es_tuyo: false, ...algo,
+  });
+  const dibujar = (e: Parameters<typeof renderToStaticMarkup>[0]) => textoDe(renderToStaticMarkup(e));
+
+  it('se entra desde una oferta, salvo que ya esté frenado', () => {
+    expect(textoDe(decidir(oferta()))).toContain('Frenar Ferretería de ejemplo');
+    const t = textoDe(decidir(oferta({ comercio_frenado: true })));
+    expect(t).toContain('Ferretería de ejemplo está frenado.');
+    expect(t).not.toContain('Frenar Ferretería');
+  });
+  it('antes de frenarlo dice qué corta, qué sigue y quién lee el motivo, sin nada marcado', () => {
+    const html = renderToStaticMarkup(createElement(FrenarComercio, { comercioId: 'c1', comercio: 'Ferretería de ejemplo', alVolver: nada, alFrenar: nada }));
+    for (const x of ['Pedidos nuevos no entran', 'se siguen viendo', 'Sospecha de engaño', 'Afuera no se publica', 'No se saca solo']) expect(textoDe(html)).toContain(x);
+    expect(html).not.toContain('checked');
+  });
+  it('la lista y el que se abre: el motivo, si pidió otra revisión y si es propio', () => {
+    mundo.datos = { data: [frenado({ pidio_revision: true })], total: 1, por_pagina: 10 };
+    expect(dibujar(createElement(ListaDeFrenados, { alIngresar: nada, alAbrir: nada }))).toContain('Pidió otra revisión Ferretería de ejemplo Capital · desde el 18 dic 2026');
+    const t = dibujar(createElement(UnComercioFrenado, { c: frenado({ pidio_revision: true }), alVolver: nada }));
+    for (const x of ['Motivo: Cobró y no entregó.', 'pidió que lo miren de nuevo', 'Por qué lo sacás']) expect(t).toContain(x);
+    const mio = dibujar(createElement(UnComercioFrenado, { c: frenado({ es_tuyo: true }), alVolver: nada }));
+    expect(mio).toContain('lo tiene que mirar otra persona');
+    expect(mio).not.toContain('Por qué lo sacás');
+  });
+  it('lo que falta se dice de a uno, y por qué no se guardó', () => {
+    expect(queFaltaParaElFreno({ causa: null, motivo: '', sinRelacion: false })).toBe('Elegí por qué.');
+    expect(queFaltaParaElFreno({ motivo: 'corto', sinRelacion: true })).toContain('al menos 10 letras');
+    expect(queFaltaParaElFreno({ causa: 'otro', motivo: 'No entrega lo que cobra.', sinRelacion: false })).toContain('relación');
+    expect(queFaltaParaElFreno({ causa: 'otro', motivo: 'No entrega lo que cobra.', sinRelacion: true })).toBeNull();
+    const f = (estado: number, error = '') => fallaDelFreno({ ok: false, estado, error, falta: [] });
+    expect(f(409)).toContain('Alguien ya lo frenó');
+    expect(f(403, 'es tu comercio: lo tiene que mirar otra persona')).toContain('Es tu comercio');
+    expect(f(401)).toContain('lo que escribiste sigue acá');
   });
 });

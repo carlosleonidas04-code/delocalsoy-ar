@@ -15,6 +15,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { fueraPorModeracion, paraEscribir, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
+import { PUESTO } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
 import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
 
@@ -82,6 +83,9 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
         prisma.productos.count({ where }),
       ])) as [OfertaFila[], number];
     }
+    const frenados = new Set(
+      ((await prisma.frenos_pedidos.findMany({ where: { ...PUESTO, activo_id: { in: filas.map((p) => p.activo_id) } }, select: { activo_id: true } })) as Array<{ activo_id: string }>).map((f) => f.activo_id),
+    );
     res.json({
       success: true,
       data: filas.map((p) => {
@@ -94,6 +98,7 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
           estado: p.estado,
           comercio: p.activo.titulo,
           comercio_id: p.activo_id,
+          comercio_frenado: frenados.has(p.activo_id),
           publicada: p.created_at,
           freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: freno.cambio },
           // La pudo editar mientras estaba en pausa: quien la vuelve a mostrar tiene que saberlo.

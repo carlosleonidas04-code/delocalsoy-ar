@@ -294,3 +294,17 @@ La pantalla donde quien vende lee el motivo entró con las segundas revisiones (
 - **Qué se borra:** el pedido, 3 años después de contestarlo o retirarlo. La descripción que se sacó no se borra a los 45 días si hay una revisión esperando. Si después se sacó el comercio entero, nadie la va a contestar: la descripción se borra a los 45 días, y el pedido, a los 3 años de vencido. Al borrar la cuenta se borran los pedidos que hizo, también el que espera; la decisión queda.
 
 Falta la pantalla para editar una oferta (5.8): hoy, si le piden que la cambie, quien vende lee qué cambiar pero todavía no lo hace desde una pantalla.
+
+## 16. Cómo quedó el freno de un comercio de la parte C (EV-345)
+
+La parte C va en dos entregas. Acá está el freno de un comercio: `frenos_pedidos`, «Frenar» y «Comercios frenados» adentro de «Ofertas frenadas» (`#/gestion/ofertas`), y «Tu comercio está frenado» adentro de «Qué se decidió sobre lo tuyo» (`#/mi/decisiones`). Falta el freno de un lugar. Lo que cambió al programarlo:
+
+- **Qué corta hoy:** cargar ofertas. Los pedidos llegan con el 5.11, que ya encuentra el freno en `faltaParaRecibirPedidos`. Con él llegan también «Por ahora no toma pedidos» y «Todavía no pagues». Hasta entonces afuera no se dice nada: hoy ningún comercio toma pedidos, y decirlo de uno solo lo señalaría.
+- **Los datos de quien vende se siguen viendo.** Quien ya compró tiene que saber a quién reclamarle.
+- **Una oferta que manda otra persona** espera como siempre, sin decirle que el comercio está frenado.
+- **La causa la elige quien modera** entre «Sospecha de engaño» y «Otro motivo». El comercio lee el motivo escrito, no la causa. Las automáticas llegan con la parte E.
+- **Lo saca cualquier persona que modere** y no sea titular de ese comercio, también quien lo puso, siempre con un motivo.
+- **Si el comercio había pedido otra revisión,** sacarlo desde la lista la contesta: le llega el mismo motivo. Si la revisión se contesta con «cambiar la decisión», se saca.
+- **Si cambia el titular, el freno sigue.** Pasar el comercio a otra persona no lo saca. Quien lo recibe lee el motivo.
+- **Cuando se saca,** el titular lo sigue leyendo 90 días, con los dos motivos. La fila se borra a los 3 años.
+- **`comercio.freno` va en solo conteo:** dice que se puso o se sacó un freno, no de qué comercio.

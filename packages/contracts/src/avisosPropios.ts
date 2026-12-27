@@ -41,6 +41,8 @@ export const AVISOS = {
   descripcion_oculta: { ...fijo, frase: 'Avisaron algo de la descripción de tu comercio. No se ve mientras la miramos', pantalla: 'mi-comercio' },
   descripcion_se_ve: { ...fijo, frase: 'Miramos la descripción de tu comercio: ya se ve', pantalla: 'mi-comercio' },
   descripcion_fuera: { ...fijo, frase: 'La descripción de tu comercio dejó de verse', pantalla: 'lo-que-se-decidio' },
+  comercio_frenado: { ...fijo, frase: 'Tu comercio está frenado: no puede publicar ni recibir pedidos', pantalla: 'lo-que-se-decidio' },
+  comercio_sin_freno: { ...fijo, frase: 'Se sacó el freno de tu comercio', pantalla: 'lo-que-se-decidio' },
   revision_contestada: { ...fijo, frase: 'Contestaron tu segunda revisión', pantalla: 'lo-que-se-decidio' },
   aviso_contestado: { ...fijo, grupo: 'avisados', frase: 'Se decidió sobre algo que avisaste', pantalla: 'lo-que-avise', se_apaga: true },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },

@@ -9,6 +9,7 @@ import { Paginador } from '../components/datos/Paginador';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import '../components/gestion/gestion.css';
+import { FrenarComercio, ListaDeFrenados } from '../components/gestion/FrenoDeComercio';
 import { SoloQuienModera } from '../components/gestion/SoloQuienModera';
 import { IngresarCuenta } from '../components/IngresarCuenta';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
@@ -43,8 +44,10 @@ export function DecidirOferta({ o, ver, alVolver }: { o: OfertaParaMirar; ver: V
   const [fallo, setFallo] = useState<{ texto: string; vencida: boolean } | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [quedo, setQuedo] = useState<Accion | null>(null);
+  const [frenando, setFrenando] = useState(false);
   const cambio = o.freno?.cambio ?? null;
 
+  if (frenando) return <FrenarComercio comercioId={o.comercio_id} comercio={o.comercio} alVolver={() => setFrenando(false)} alFrenar={alVolver} />;
   if (quedo !== null) {
     return (
       <>
@@ -188,12 +191,24 @@ export function DecidirOferta({ o, ver, alVolver }: { o: OfertaParaMirar; ver: V
       </form>
       {/* Afuera del formulario: el de ingreso no puede ir adentro de otro. */}
       {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
+      <section>
+        <h3>El comercio</h3>
+        {o.comercio_frenado ? (
+          <p>{o.comercio} está frenado. El freno se saca desde «Comercios frenados».</p>
+        ) : (
+          <>
+            <p>Si el problema no es esta oferta sino el comercio, lo podés frenar entero.</p>
+            <button type="button" className="datos-boton" onClick={() => setFrenando(true)}>
+              Frenar {o.comercio}
+            </button>
+          </>
+        )}
+      </section>
     </>
   );
 }
 
-function Lista({ alIngresar }: { alIngresar: () => void }) {
-  const [ver, setVer] = useState<Ver>('frenadas');
+function Lista({ ver, alIngresar, alAbrir }: { ver: Ver; alIngresar: () => void; alAbrir: (hayUna: boolean) => void }) {
   const [pagina, setPagina] = useState(1);
   const [nombre, setNombre] = useState('');
   const [buscado, setBuscado] = useState('');
@@ -201,6 +216,7 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
   const [volvio, setVolvio] = useState(false);
   const lectura = useLectura(leerOfertas, caminoDeOfertas(ver, pagina, ver === 'publicadas' ? buscado : ''));
 
+  useEffect(() => alAbrir(abierta !== null), [alAbrir, abierta]);
   // Se decidió lo último de la última página: se muestra la anterior.
   useEffect(() => {
     if (lectura.datos?.data.length === 0 && pagina > 1) setPagina(pagina - 1);
@@ -243,27 +259,6 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
   const frenadas = ver === 'frenadas';
   return (
     <>
-      <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
-        {(
-          [
-            ['frenadas', 'Frenadas'],
-            ['publicadas', 'Ya publicadas'],
-          ] as const
-        ).map(([clave, texto]) => (
-          <button
-            key={clave}
-            type="button"
-            className="datos-boton"
-            aria-pressed={ver === clave}
-            onClick={() => {
-              setVer(clave);
-              setPagina(1);
-            }}
-          >
-            {texto}
-          </button>
-        ))}
-      </div>
       {!frenadas && (
         <form
           className="gestion-paso"
@@ -329,10 +324,36 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
   );
 }
 
+function LasListas({ alIngresar }: { alIngresar: () => void }) {
+  const [ver, setVer] = useState<Ver | 'comercios'>('frenadas');
+  const [hayUna, setHayUna] = useState(false);
+  return (
+    <>
+      {/* Con una abierta no están: cambiar de lista borraría lo escrito. */}
+      {!hayUna && (
+        <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
+          {(
+            [
+              ['frenadas', 'Frenadas'],
+              ['publicadas', 'Ya publicadas'],
+              ['comercios', 'Comercios frenados'],
+            ] as const
+          ).map(([clave, texto]) => (
+            <button key={clave} type="button" className="datos-boton" aria-pressed={ver === clave} onClick={() => setVer(clave)}>
+              {texto}
+            </button>
+          ))}
+        </div>
+      )}
+      {ver === 'comercios' ? <ListaDeFrenados alIngresar={alIngresar} alAbrir={setHayUna} /> : <Lista key={ver} ver={ver} alIngresar={alIngresar} alAbrir={setHayUna} />}
+    </>
+  );
+}
+
 export default function PantallaOfertas() {
   return (
-    <SoloQuienModera titulo="Ofertas frenadas" para="Las que el control automático no dejó salir solas." espera="Cargando las ofertas…">
-      {(alIngresar) => <Lista alIngresar={alIngresar} />}
+    <SoloQuienModera titulo="Ofertas frenadas" para="Las que el control automático no dejó salir solas, y los comercios frenados." espera="Cargando las ofertas…">
+      {(alIngresar) => <LasListas alIngresar={alIngresar} />}
     </SoloQuienModera>
   );
 }

@@ -277,6 +277,8 @@ model usuarios {
   revisiones_pedidas  segundas_revisiones[] @relation("pidio")
   revisiones_sobre_lo_suyo segundas_revisiones[] @relation("decidio")
   revisiones_contestadas segundas_revisiones[] @relation("contesto")
+  frenos_puestos      frenos_pedidos[] @relation("puso")
+  frenos_sacados      frenos_pedidos[] @relation("saco")
   avisos_preferencias avisos_preferencias[]
 
   @@map("usuarios")
@@ -380,6 +382,7 @@ model activos {
   titulares comercio_titulares[]
   casos_de_contenido casos_de_contenido[]
   segundas_revisiones segundas_revisiones[]
+  frenos_pedidos      frenos_pedidos[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   comercio_relay  comercio_relay[]
@@ -727,6 +730,31 @@ model segundas_revisiones {
   @@index([decidida_por])
   @@index([contestada_por])
   @@map("segundas_revisiones")
+}
+
+/// Frenar los pedidos (5.13, parte C). Por ahora, de un comercio. En la base hay
+/// además un índice único parcial: un solo freno puesto por alcance y clave.
+model frenos_pedidos {
+  id                String    @id @default(cuid())
+  alcance           String // comercio
+  clave             String // de un comercio, su id
+  activo_id         String?
+  causa             String // packages/contracts/src/frenosDePedidos.ts
+  motivo            String // no se publica: lo leen el comercio y quien modera
+  puesto_por        String?
+  puesto_en         DateTime  @default(now())
+  motivo_al_sacarlo String?
+  sacado_por        String?
+  sacado_en         DateTime?
+
+  activo activos?  @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  puso   usuarios? @relation("puso", fields: [puesto_por], references: [id], onDelete: SetNull)
+  saco   usuarios? @relation("saco", fields: [sacado_por], references: [id], onDelete: SetNull)
+
+  @@index([activo_id])
+  @@index([puesto_por])
+  @@index([sacado_por])
+  @@map("frenos_pedidos")
 }
 
 /// Operativa del activo (1:1): horario, temporada, capacidad y seguridad.

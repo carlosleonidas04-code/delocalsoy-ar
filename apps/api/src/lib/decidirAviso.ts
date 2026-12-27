@@ -6,7 +6,7 @@ import { fueraPorModeracion } from './frenosDeOfertas.js';
 
 /** Lo que se decide sobre un aviso de la gente (5.13, parte B), la primera vez y al mirarlo de nuevo. */
 
-export async function avisarAlTitular(tx: Tx, o: Objeto, clase: ClaseDeAviso, hecho: string): Promise<void> {
+export async function avisarAlTitular(tx: Tx, o: Pick<Objeto, 'activo_id'>, clase: ClaseDeAviso, hecho: string): Promise<void> {
   const titular = await tx.comercio_titulares.findFirst({
     where: { activo_id: o.activo_id, estado: 'comprobado' },
     select: { usuario_id: true },
