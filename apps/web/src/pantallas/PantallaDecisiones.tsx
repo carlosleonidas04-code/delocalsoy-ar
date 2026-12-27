@@ -8,6 +8,7 @@ import '../components/datos/datos.css';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import '../components/gestion/gestion.css';
+import { QueCambia } from '../components/gestion/FrenoDeComercio';
 import { ConMiCuenta, NoSeGuardo } from '../components/titulares/ConMiCuenta';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
@@ -24,7 +25,7 @@ import {
   sobreQue,
   type MiDecision,
 } from '../lib/segundasRevisiones';
-import { mandar } from '../lib/titulares';
+import { mandar, MI_COMERCIO } from '../lib/titulares';
 
 const LISTA = 'mis-decisiones';
 const dia = (fecha: string | null) => fechaCorta(fecha ?? '') ?? 'sin fecha';
@@ -180,6 +181,29 @@ function ComoVaLaRevision({ revision, alRetirar }: { revision: NonNullable<MiDec
   );
 }
 
+function ComercioFrenado({ d }: { d: MiDecision }) {
+  if (d.sacado !== null) {
+    return (
+      <>
+        <p>✓ El freno se sacó el {dia(d.sacado.en)}.</p>
+        {d.sacado.motivo !== null && <p className="titular-motivo">Motivo: {d.sacado.motivo}</p>}
+        <p>
+          <a href={MI_COMERCIO}>Ir a Mi comercio</a>
+        </p>
+        <h3>Por qué se había frenado</h3>
+      </>
+    );
+  }
+  return (
+    <>
+      <h3>Qué cambia</h3>
+      <QueCambia />
+      <p>Lo saca una persona de la moderación, con un motivo. No se saca solo.</p>
+      <h3>Por qué</h3>
+    </>
+  );
+}
+
 export function UnaDecision({ d, alVolver }: { d: MiDecision; alVolver: () => void }) {
   const [listo, setListo] = useState<string[] | null>(null);
   if (listo !== null) {
@@ -201,15 +225,17 @@ export function UnaDecision({ d, alVolver }: { d: MiDecision; alVolver: () => vo
       <button type="button" className="datos-boton" onClick={alVolver}>
         Volver a la lista
       </button>
-      <TituloDePantalla nivel={2}>{sobreQue(d)}</TituloDePantalla>
-      {d.objeto_tipo === 'oferta' && d.comercio !== null && <p className="datos-nota">{d.comercio}</p>}
+      <TituloDePantalla nivel={2}>{d.de !== 'freno' ? sobreQue(d) : d.sacado === null ? 'Tu comercio está frenado' : 'Se sacó el freno'}</TituloDePantalla>
+      {(d.objeto_tipo === 'oferta' || d.de === 'freno') && d.comercio !== null && <p className="datos-nota">{d.comercio}</p>}
+      {d.de === 'freno' && <ComercioFrenado d={d} />}
       <p>
         <strong>{queSeDecidioEn(d)}</strong> · {dia(d.decidida_en)}
       </p>
       <p className="titular-motivo">{d.motivo === null ? 'No quedó un motivo escrito.' : `Motivo: ${d.motivo}`}</p>
+      {d.de === 'freno' && <p className="datos-nota">Lo escribió la moderación. Lo leen solo quien es titular y quien modera: afuera no se publica.</p>}
       {d.revision !== null ? (
         <ComoVaLaRevision revision={d.revision} alRetirar={() => setListo(['Lo retiraste', 'La decisión queda como estaba.'])} />
-      ) : d.pedir_hasta === null ? (
+      ) : d.sacado !== null ? null : d.pedir_hasta === null ? (
         <p>Otra revisión se podía pedir hasta 30 días después de la decisión.</p>
       ) : (
         <PedirOtraRevision
@@ -282,7 +308,7 @@ export default function PantallaDecisiones() {
         </a>
       </p>
       <TituloDePantalla>Qué se decidió sobre lo tuyo</TituloDePantalla>
-      <p>Si algo de tus comercios no se publicó, quedó en pausa o se sacó, acá leés por qué. Si no estás de acuerdo, pedís que lo miren de nuevo.</p>
+      <p>Si algo de tus comercios no se publicó, quedó en pausa o se sacó, o si un comercio está frenado, acá leés por qué. Si no estás de acuerdo, pedís que lo miren de nuevo.</p>
       <ConMiCuenta para="Ingresá con la cuenta de tu comercio para ver qué se decidió." volver="#/mi">
         <MisDecisiones />
       </ConMiCuenta>

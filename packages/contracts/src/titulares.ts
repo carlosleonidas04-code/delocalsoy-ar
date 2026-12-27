@@ -146,5 +146,7 @@ export type FaltaParaPublicar =
   | 'comercio_no_visible'
   /** Vende comida y la moderación todavía no comprobó su habilitación (5.13, §4). */
   | 'habilitacion'
+  /** Lo frenó la moderación (5.13, §6). */
+  | 'comercio_frenado'
   | 'rubro_en_espera';
 export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir';

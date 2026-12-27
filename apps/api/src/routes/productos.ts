@@ -15,6 +15,7 @@ import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.j
 import { seCorrigio } from '../lib/avisosDeContenido.js';
 import { cambioParaGuardar, frenoAbierto, paraEscribir, turnoDeLaOferta, type CambioDeOferta } from '../lib/frenosDeOfertas.js';
 import { Rechazo, registrar, seudonimo } from '../nucleo/index.js';
+import { frenoPuesto } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
 import { sinAutor } from '../lib/fila-publica.js';
 
@@ -114,7 +115,13 @@ router.post('/activos/:id/productos', requireJwt, async (req: Request, res: Resp
     let freno: Freno | null = null;
     if (esComercio) {
       if (noSeGuarda(res, [parsed.nombre, parsed.categoria, parsed.slug.replace(/-/g, ' ')])) return;
-      freno = porQueEspera({ nombre: parsed.nombre, categoria: parsed.categoria ?? null }, !(await esTitular(usuario.id, activo.id)));
+      const deTitular = await esTitular(usuario.id, activo.id);
+      // Se le dice solo a quien es titular: la de otra persona espera, como siempre.
+      if (deTitular && (await frenoPuesto(prisma, activo.id)) !== null) {
+        res.status(409).json({ success: false, codigo: 'comercio_frenado', error: 'tu comercio está frenado: no puede publicar' });
+        return;
+      }
+      freno = porQueEspera({ nombre: parsed.nombre, categoria: parsed.categoria ?? null }, !deTitular);
     }
 
     // WP-1.3: fila y sello en la misma transacción (nucleo.registrar): sin

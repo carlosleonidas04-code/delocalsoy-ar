@@ -13,10 +13,12 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { avisarAlTitular, decidirAviso, esperarCuentas } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
+import { PUESTO, sacarElFreno, type FrenoDeComercio } from '../lib/frenosDePedidos.js';
 import { paraEscribir, turnoDeLaOferta, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import {
   claveDe,
   claveDeRevision,
+  decisionDelFreno,
   decisionesQueValen,
   enDiasHabiles,
   porQueLeTocaAOtra,
@@ -36,6 +38,8 @@ import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/in
 const router: Router = Router();
 const POR_PAGINA = 10;
 const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
+/** Cuánto se sigue leyendo un freno que ya se sacó. */
+const SACADO_MS = 90 * 86_400_000;
 const DEL_COMERCIO = { visibilidad: { not: 'restricted' } };
 
 class Cambio extends Error {}
@@ -76,13 +80,15 @@ router.get('/me/decisiones', requireJwt, async (_req: Request, res: Response) =>
       select: { activo_id: true },
     })) as Array<{ activo_id: string }>;
     const activos = mios.map((m) => m.activo_id);
-    const [decisiones, revisiones] = (await Promise.all([
+    const [decisiones, sacados, revisiones] = (await Promise.all([
       decisionesQueValen(prisma, activos),
+      prisma.frenos_pedidos.findMany({ where: { ...PUESTO, activo_id: { in: activos }, sacado_en: { gte: new Date(Date.now() - SACADO_MS) } } }),
       prisma.segundas_revisiones.findMany({ where: { OR: [{ activo_id: { in: activos } }, { usuario_id: quien }] } }),
-    ])) as [Decision[], RevisionFila[]];
+    ])) as [Decision[], FrenoDeComercio[], RevisionFila[]];
     const deCada = new Map(revisiones.map((r) => [claveDeRevision(r), r]));
     const valen = new Map(decisiones.map((d) => [claveDe(d), d]));
-    const ids = [...new Set([...decisiones.map((d) => d.activo_id), ...revisiones.map((r) => r.activo_id)])];
+    const yaSacados = new Map(sacados.map((f) => [claveDe(decisionDelFreno(f)), f]));
+    const ids = [...new Set([...decisiones.map((d) => d.activo_id), ...sacados.map((f) => f.activo_id), ...revisiones.map((r) => r.activo_id)])];
     const nombres = new Map(
       ((await prisma.activos.findMany({ where: { id: { in: ids } }, select: { id: true, titulo: true } })) as Array<{ id: string; titulo: string }>).map((a) => [a.id, a.titulo]),
     );
@@ -93,11 +99,12 @@ router.get('/me/decisiones', requireJwt, async (_req: Request, res: Response) =>
       })) as Array<{ id: string; nombre: string }>).map((p) => [p.id, p.nombre]),
     );
     const ahora = Date.now();
-    const filas = [...new Set([...valen.keys(), ...deCada.keys()])].map((clave) => {
+    const filas = [...new Set([...valen.keys(), ...yaSacados.keys(), ...deCada.keys()])].map((clave) => {
       const d = valen.get(clave) ?? null;
       const r = deCada.get(clave) ?? null;
+      const sacado = yaSacados.get(clave) ?? null;
       const mia = r !== null && r.usuario_id === quien;
-      const comun = d ?? { de: r!.decision_tipo, id: r!.decision_id, activo_id: r!.activo_id, objeto_tipo: r!.objeto_tipo, que: r!.que_se_decidio, motivo: r!.motivo_primero, decidida_en: r!.decidida_en };
+      const comun = d ?? (sacado && decisionDelFreno(sacado)) ?? { de: r!.decision_tipo, id: r!.decision_id, activo_id: r!.activo_id, objeto_tipo: r!.objeto_tipo, que: r!.que_se_decidio, motivo: r!.motivo_primero, decidida_en: r!.decidida_en };
       return {
         de: comun.de,
         decision_id: comun.id,
@@ -112,6 +119,8 @@ router.get('/me/decisiones', requireJwt, async (_req: Request, res: Response) =>
         decidida_en: comun.decidida_en,
         /** Hasta cuándo se puede pedir; `null` si ya no. */
         pedir_hasta: d !== null && r === null && pedirHasta(d).getTime() > ahora ? pedirHasta(d) : null,
+        /** El freno ya se sacó, y por qué. */
+        sacado: sacado && { en: sacado.sacado_en, motivo: sacado.motivo_al_sacarlo },
         revision:
           r === null
             ? null
@@ -150,6 +159,8 @@ router.post('/me/segundas-revisiones', requireJwt, async (req: Request, res: Res
     const fila = (
       de === 'aviso'
         ? await prisma.casos_de_contenido.findUnique({ where: { id: decision_id }, select: { activo_id: true } })
+        : de === 'freno'
+        ? await prisma.frenos_pedidos.findFirst({ where: { id: decision_id, alcance: 'comercio' }, select: { activo_id: true } })
         : (await prisma.oferta_frenos.findUnique({ where: { id: decision_id }, select: { producto: { select: { activo_id: true } } } }))?.producto
     ) as { activo_id: string } | null | undefined;
     // A quien no le toca, la decisión no está.
@@ -240,13 +251,15 @@ router.get('/gestion/segundas-revisiones', requireJwt, requireRole('moderador', 
     const data = await Promise.all(
       filas.map(async (r) => {
         const d = valen.get(claveDeRevision(r)) ?? null;
-        const objeto = d === null ? await objetoDe(prisma, r.objeto_tipo, r.objeto_id) : null;
+        const delFreno = r.decision_tipo === 'freno';
+        const objeto = d === null && !delFreno ? await objetoDe(prisma, r.objeto_tipo, r.objeto_id) : null;
         const [texto = null, categoria = null] = objeto?.texto ?? [];
         const oferta = r.objeto_tipo === 'oferta';
         const decidiste = r.decidida_por === quien;
         const queda = { nombre: d?.cambio?.nombre ?? d?.nombre ?? '', categoria: d?.cambio?.categoria ?? d?.categoria ?? null };
         return {
           id: r.id,
+          de: r.decision_tipo,
           objeto_tipo: r.objeto_tipo,
           comercio: r.activo.titulo,
           nodo_key: r.activo.nodo_key,
@@ -280,6 +293,10 @@ router.get('/gestion/segundas-revisiones', requireJwt, requireRole('moderador', 
 
 /** Deshace la primera decisión. Devuelve el estado nuevo de la oferta, si cambió. */
 async function cambiar(tx: Tx, d: Decision, motivo: string, quien: string): Promise<string | null> {
+  if (d.de === 'freno') {
+    if (!(await sacarElFreno(tx, d, motivo, quien))) throw new Cambio();
+    return null;
+  }
   const o = await objetoDe(tx, d.objeto_tipo, d.objeto_id);
   if (o === null) throw new Cambio();
   if (d.de === 'aviso') {

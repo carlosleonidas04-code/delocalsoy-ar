@@ -5,7 +5,7 @@ import { prisma } from '@delocalsoy/db';
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
  * registro de quién miró un dato, al año; los
  * códigos vencidos para pasar un comercio; los avisos propios, a los 90 días; y
- * lo que decidió la moderación sobre una oferta, un aviso o una segunda revisión, a los 3 años (5.13).
+ * lo que decidió la moderación sobre una oferta, un aviso, una segunda revisión o el freno de un comercio, a los 3 años (5.13).
  * Quién avisó que algo estaba mal se borra a los 90 días de la decisión, y la
  * descripción que se sacó, a los 45: hasta ahí se puede pedir otra revisión.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
@@ -27,11 +27,12 @@ export interface Limpieza {
   descripciones: number;
   casos: number;
   revisiones: number;
+  frenos_de_comercios: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
   const hace = (ms: number) => ({ lt: new Date(ahora.getTime() - ms) });
-  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones, deComercios] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -67,6 +68,7 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
                           WHERE r.decision_tipo = 'aviso' AND r.decision_id = c.id AND r.estado = 'espera')`,
     prisma.casos_de_contenido.deleteMany({ where: { estado: 'cerrado', decidido_en: hace(FRENOS_MS) } }),
     prisma.segundas_revisiones.deleteMany({ where: { OR: [{ contestada_en: hace(FRENOS_MS) }, { estado: 'espera', contestar_hasta: hace(FRENOS_MS) }] } }),
+    prisma.frenos_pedidos.deleteMany({ where: { sacado_en: hace(FRENOS_MS) } }),
   ]);
   return {
     titulares: titulares.count,
@@ -79,5 +81,6 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     descripciones,
     casos: casos.count,
     revisiones: revisiones.count,
+    frenos_de_comercios: deComercios.count,
   };
 }

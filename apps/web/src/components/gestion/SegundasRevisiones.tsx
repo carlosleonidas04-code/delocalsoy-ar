@@ -156,16 +156,18 @@ export function MirarloDeNuevo({ r, alVolver }: { r: RevisionParaMirar; alVolver
         {r.objeto_tipo === 'oferta' && ` · ${r.comercio}`} · {nombreDepartamento(r.nodo_key)}
       </p>
       <p>{hastaCuando(r)}.</p>
-      <section>
-        <h3>{r.cambio === null ? 'Lo que se publicó' : 'El cambio que pidió'}</h3>
-        <p>
-          {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? 'La descripción ya no está guardada.' : `«${r.descripcion}»`) : `«${nombre}»`}
-          {r.objeto_tipo === 'oferta' && categoria !== null && ` · categoría «${categoria.replace(/_/g, ' ')}»`}
-        </p>
-        {porQueSeFreno(r.alerta).map((t) => (
-          <p key={t}>{t}</p>
-        ))}
-      </section>
+      {r.de !== 'freno' && (
+        <section>
+          <h3>{r.cambio === null ? 'Lo que se publicó' : 'El cambio que pidió'}</h3>
+          <p>
+            {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? 'La descripción ya no está guardada.' : `«${r.descripcion}»`) : `«${nombre}»`}
+            {r.objeto_tipo === 'oferta' && categoria !== null && ` · categoría «${categoria.replace(/_/g, ' ')}»`}
+          </p>
+          {porQueSeFreno(r.alerta).map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </section>
+      )}
       <section>
         <h3>La primera decisión</h3>
         <p>
