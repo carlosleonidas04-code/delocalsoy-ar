@@ -162,6 +162,8 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['sumarLugar', 'esperando'],
     ['cuidarPatrimonio', 'Cuidar el patrimonio'],
     ['publicarAviso', 'Publicar un aviso'],
+    ['referentes', 'Referentes'],
+    ['confirmo', 'Lo que confirmo'],
     ['avisar', 'Lo que avisaste'],
     ['esMio', 'Es mi comercio'],
     ['quienVende', 'quien-vende'],

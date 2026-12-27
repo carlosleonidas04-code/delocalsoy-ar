@@ -53,6 +53,8 @@ export type RutaId =
   | 'cuidarPatrimonio'
   | 'cuidarUnPatrimonio'
   | 'publicarAviso'
+  | 'referentes'
+  | 'confirmo'
   | 'avisar'
   | 'avisarDe'
   | 'decisiones'
@@ -134,6 +136,8 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'cuidarPatrimonio', patron: /^#\/gestion\/patrimonio$/, destino: 'cuidarPatrimonio' },
   { id: 'cuidarUnPatrimonio', patron: /^#\/gestion\/patrimonio\/([A-Za-z0-9_-]{1,64})$/, destino: 'cuidarPatrimonio', parametros: ['id'] },
   { id: 'publicarAviso', patron: /^#\/gestion\/publicar-aviso$/, destino: 'publicarAviso' },
+  { id: 'referentes', patron: /^#\/gestion\/referentes$/, destino: 'referentes' },
+  { id: 'confirmo', patron: /^#\/mi\/confirmo$/, destino: 'confirmo' },
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
   { id: 'avisar', patron: /^#\/avisar$/, destino: 'avisar' },
   { id: 'avisarDe', patron: /^#\/avisar\/(oferta|comercio)\/([A-Za-z0-9_-]{1,64})$/, destino: 'avisar', parametros: ['tipo', 'id'] },

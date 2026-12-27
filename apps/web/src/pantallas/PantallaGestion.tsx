@@ -36,6 +36,7 @@ import {
 } from '../lib/gestion';
 import { deQueHabla, queEsYDonde } from '../lib/lugares';
 import { PUBLICAR_UN_AVISO } from '../lib/publicarAviso';
+import { REFERENTES } from '../lib/referentes';
 
 const AYUDA_PARA_CERRAR = 'Contá qué evidencia tenés: respuesta del organismo, inspección u otra.';
 const leer = (camino: string) => leerGestion(camino);
@@ -307,11 +308,18 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
         </a>
       </p>
       {puedeAdministrar && (
-        <p>
-          <a className="datos-enlace" href={PUBLICAR_UN_AVISO}>
-            Publicar un aviso
-          </a>
-        </p>
+        <>
+          <p>
+            <a className="datos-enlace" href={PUBLICAR_UN_AVISO}>
+              Publicar un aviso
+            </a>
+          </p>
+          <p>
+            <a className="datos-enlace" href={REFERENTES}>
+              Proponer y ratificar referentes
+            </a>
+          </p>
+        </>
       )}
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
         {FILTROS.map((f) => (

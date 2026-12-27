@@ -1,155 +1,277 @@
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// Plataforma Social León XIV — M0-S2 (#483, épica #459): referentes
-// territoriales (ADR-044), extremo a extremo contra servicios reales:
-// - nace VACÍA (R15): GET público responde 200 con lista honesta
-// - POST sin sesión → 401; ciudadano → 403 (curaduría institucional, solo admin)
-// - POST admin → 201 estado 'propuesto' (R15); idempotencia sha256 → 409
-// - anti-PII: alias con email → 400 SIN eco (Ley 25.326/ADR-027)
-// - mandato corto → 400; ratificar ciudadano → 403 (la DH ratifica, ADR-031)
-// - ratificar admin → estado 'ratificado' + sello referente.ratificado SIN PII;
-//   re-ratificar → 409 (acto ya sellado); el mandato jamás se persiste ni responde
-// Fixture de ESCRITURA en CAUCETE — capital READ-ONLY (patrón LIC-R2..R8).
-// Requiere Postgres/PostGIS real (job test de CI); sin base el suite se salta.
+// M0-S2 (#483, ADR-044) y WP-3.9: referentes del lugar. Quien propone no
+// ratifica, el acta no se guarda, la cuenta se une con un código de una vez y
+// ninguna lectura dice qué cuenta es ni quién confirmó.
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
-process.env.JWT_SECRET = 'test-jwt-secret-social-m0-s2-483';
+process.env.JWT_SECRET = 'test-jwt-secret-referentes-mas-de-32-letras';
+process.env.SEGUNDO_PASO_KEY = Buffer.alloc(32, 7).toString('base64');
 
 const { createApp } = await import('./app.js');
-const prisma = (await import('./lib/prisma.js')).default;
+const { prisma } = await import('@delocalsoy/db');
+const { signToken } = await import('./lib/auth.js');
+const { cifrar, codigoDe, intervaloDe } = await import('./lib/segundoPaso.js');
+const { seudonimo } = await import('./nucleo/index.js');
 
-const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
+const marca = `ref${Date.now()}`;
+const cuenta = (nombre: string) => `${marca}-${nombre}`;
+const con = (nombre: string, rol: 'ciudadano' | 'admin' | 'moderador' | 'visitante') => signToken({ id: cuenta(nombre), rol });
+const PROPONE = con('propone', 'admin');
+const RATIFICA = con('ratifica', 'admin');
+const MOD = con('mod', 'moderador');
+const [ANA, BETO, CARO] = ['ana', 'beto', 'caro'].map((n) => con(n, 'ciudadano'));
+const CLAVE = Buffer.alloc(20, 3);
+const ACTA = `Acta ${marca} de la asamblea`;
+const PORQUE = 'Lleva seis años en el taller y la conocen las cooperativas.';
+const CENTRO = 'sj_capital_centro';
 
-const dbUp = await prisma
-  .$queryRaw`SELECT 1`
-  .then(() => true)
-  .catch(() => false);
-
-let server: any;
+let server: Server;
 let base = '';
+let otroBarrio = '';
 
-beforeAll(async () => {
-  execSync('pnpm --filter @delocalsoy/db db:seed', { cwd: repoRoot, stdio: 'pipe' });
-  server = createApp().listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  base = 'http://127.0.0.1:' + server.address().port;
-}, 60000);
-
-afterAll(async () => {
-  await new Promise((resolve, reject) => {
-    server.close((err: any) => {
-      if (err) reject(err);
-      else resolve(null);
-    });
-    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+async function pedir(metodo: string, ruta: string, cuerpo?: unknown, token: string | null = null): Promise<{ status: number; body: any }> {
+  const res = await fetch(base + ruta, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json', ...(token === null ? {} : { Authorization: 'Bearer ' + token }) },
+    ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
   });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+/** Cada código de la aplicación vale una vez: se vuelve a dejar disponible. */
+async function deLaAplicacion(nombre: string): Promise<string> {
+  await prisma.segundo_paso.update({ where: { usuario_id: cuenta(nombre) }, data: { ultimo_intervalo: 0 } });
+  return codigoDe(CLAVE, intervaloDe(Date.now()));
+}
+const propuesta = (alias: string, cambios: object = {}) => ({
+  nodo_key: 'capital', subnodo_key: CENTRO, alias: `${marca}_${alias}`, ambito: 'habitat', porque: PORQUE, esta_de_acuerdo: true, no_es_familia: true, ...cambios,
 });
+const proponer = (alias: string, cambios: object = {}, token: string | null = PROPONE) => pedir('POST', '/api/referentes', propuesta(alias, cambios), token);
+const ratificar = async (id: string, token = RATIFICA, nombre = 'ratifica') =>
+  pedir('POST', `/api/referentes/${id}/ratificar`, { acta: ACTA, codigo: await deLaAplicacion(nombre) }, token);
+async function ratificado(alias: string, cambios: object = {}): Promise<string> {
+  const { id } = (await proponer(alias, cambios)).body.data;
+  const r = await ratificar(id);
+  expect(r.status, JSON.stringify(r.body)).toBe(200);
+  return id;
+}
+async function codigoPara(id: string): Promise<string> {
+  const r = await pedir('POST', `/api/referentes/${id}/codigo`, { codigo: await deLaAplicacion('ratifica') }, RATIFICA);
+  expect(r.status, JSON.stringify(r.body)).toBe(201);
+  return r.body.data.codigo;
+}
+const unir = (codigo: string, token: string | null) => pedir('POST', '/api/referentes/unir', { codigo }, token);
+async function conCuenta(alias: string, token: string, cambios: object = {}): Promise<string> {
+  const id = await ratificado(alias, cambios);
+  expect((await unir(await codigoPara(id), token)).status).toBe(200);
+  return id;
+}
+const enGestion = async (id: string, token = RATIFICA) =>
+  (await pedir('GET', '/api/referentes/gestion', undefined, token)).body.data.find((r: any) => r.id === id);
+const mio = async (token: string) => (await pedir('GET', '/api/referentes/mio', undefined, token)).body.data;
+const organizacion = async (nombre: string, extra: object = {}): Promise<string> =>
+  (
+    await prisma.actores_sociales.create({
+      data: { tipo: 'organizacion', nombre_publico: `${marca} ${nombre}`, nodo_key: 'capital', subnodo_key: CENTRO, descripcion: 'Organiza fútbol infantil.', created_by_hash: 'x', hash: `${marca} ${nombre}`, ...extra },
+    })
+  ).id;
+const contestar = (id: string, respuesta: string, token: string) => pedir('PUT', `/api/referentes/mio/organizaciones/${id}`, { respuesta }, token);
+const corregir = (id: string, token: string) => pedir('DELETE', `/api/referentes/mio/organizaciones/${id}`, undefined, token);
+const verificacion = async (id: string) => (await pedir('GET', `/api/actores-sociales/${id}`)).body.data.verificacion;
+const sellos = (tipo: string, campo: string, valor: string) =>
+  prisma.events_raw.findMany({ where: { type: tipo, payload: { path: [campo], equals: valor } }, orderBy: { occurred_at: 'asc' } });
 
-describe.skipIf(!dbUp)('Referentes territoriales (M0-S2 — #483, épica #459)', () => {
-  const ts = Date.now();
-  const jsonHeaders = { 'content-type': 'application/json' };
-  const PASSWORD = 'contrasena-muy-secreta-8+chars';
-  let tokenAdmin = '';
-  let tokenCiudadano = '';
-
-  async function registrarYLoguear(email: string): Promise<string> {
-    const reg = await fetch(base + '/api/auth/register', {
-      method: 'POST',
-      headers: jsonHeaders,
-      body: JSON.stringify({ email, password: PASSWORD }),
-    });
-    expect(reg.status, 'register ' + email).toBe(201);
-    const login = await fetch(base + '/api/auth/login', {
-      method: 'POST',
-      headers: jsonHeaders,
-      body: JSON.stringify({ email, password: PASSWORD }),
-    });
-    expect(login.status, 'login ' + email).toBe(200);
-    const { token } = ((await login.json()) as any).data;
-    return token as string;
-  }
-
+describe.skipIf(!dbUp)('referentes del lugar', () => {
   beforeAll(async () => {
-    tokenCiudadano = await registrarYLoguear('m0s2-ciudadano-' + ts + '@test.local');
-    const emailAdmin = 'm0s2-admin-' + ts + '@test.local';
-    await registrarYLoguear(emailAdmin);
-    await prisma.usuarios.update({ where: { email: emailAdmin }, data: { rol: 'admin' } });
-    const loginAdmin = await fetch(base + '/api/auth/login', {
-      method: 'POST',
-      headers: jsonHeaders,
-      body: JSON.stringify({ email: emailAdmin, password: PASSWORD }),
+    execSync('pnpm --filter @delocalsoy/db db:seed', { cwd: fileURLToPath(new URL('../../../', import.meta.url)), stdio: 'pipe' });
+    server = createApp().listen(0);
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const roles = { propone: 'admin', ratifica: 'admin', mod: 'moderador', ana: 'ciudadano', beto: 'ciudadano', caro: 'ciudadano' };
+    for (const [nombre, rol] of Object.entries(roles)) {
+      const id = cuenta(nombre);
+      await prisma.usuarios.create({ data: { id, email: `${id}@example.test`, password_hash: 'x', rol } });
+      if (rol === 'admin') await prisma.segundo_paso.create({ data: { usuario_id: id, clave_cifrada: cifrar(CLAVE, id), activo_en: new Date(), repuestos: [] } });
+    }
+    otroBarrio = (await prisma.subnodos.findFirstOrThrow({ where: { nodo_key: 'capital', key: { not: CENTRO }, parent_key: { not: CENTRO } } })).key;
+  }, 60_000);
+  afterAll(async () => {
+    await prisma.referentes.deleteMany({ where: { alias: { startsWith: marca } } });
+    await prisma.actores_sociales.deleteMany({ where: { hash: { startsWith: marca } } });
+    await prisma.usuarios.deleteMany({ where: { id: { startsWith: marca } } });
+    server?.close();
+  });
+
+  describe('proponer y ratificar', () => {
+    it('propone solo la administración, y lo propuesto no se ve afuera', async () => {
+      expect((await proponer('a', {}, null)).status).toBe(401);
+      expect((await proponer('a', {}, MOD)).status).toBe(403);
+      const r = await proponer('taller');
+      expect(r.status).toBe(201);
+      const { id } = r.body.data;
+      expect(JSON.stringify(r.body)).not.toContain('seis años');
+      for (const q of ['', '?estado=propuesto', '?nodo=capital']) {
+        expect((await pedir('GET', `/api/referentes${q}`)).body.data.some((x: any) => x.id === id)).toBe(false);
+      }
+      expect((await pedir('GET', '/api/referentes/gestion', undefined, MOD)).status).toBe(403);
+      expect(await enGestion(id)).toMatchObject({ porque: PORQUE, es_propio: false, con_cuenta: false, estado: 'propuesto', lugar: { clave: CENTRO } });
+      expect(await enGestion(id, PROPONE)).toMatchObject({ es_propio: true });
     });
-    expect(loginAdmin.status).toBe(200);
-    tokenAdmin = ((await loginAdmin.json()) as any).data.token;
-  }, 30000);
 
-  it('nace honesto: GET /referentes responde 200 con la lista pública (R15)', async () => {
-    const res = await fetch(base + '/api/referentes');
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as any;
-    expect(body.success).toBe(true);
-    expect(Array.isArray(body.data)).toBe(true);
-  });
+    it.each([
+      ['con espacios en el alias', { alias: 'Ana Quiroga' }],
+      ['sin preguntarle', { esta_de_acuerdo: false }],
+      ['de la familia', { no_es_familia: false }],
+      ['sin contar por qué', { porque: 'corto' }],
+      ['con un teléfono', { porque: 'Se la ubica en el 264 512 3456 a la tarde.' }],
+      ['con un correo de alias', { alias: 'ana@example.test' }],
+      ['con un lugar de otro departamento', { subnodo_key: 'sj_iglesia_angualasto' }],
+      ['con un lugar que no existe', { subnodo_key: 'no_existe' }],
+    ])('no propone %s', async (_que, cambios) => expect((await proponer('mal', cambios)).status).toBe(400));
 
-  it('alta sin sesión → 401; ciudadano → 403 (curaduría institucional, solo admin)', async () => {
-    const payload = { nodo_key: 'caucete', alias: 'ref-anon-' + ts, ambito: 'educacion' };
-    const anon = await fetch(base + '/api/referentes', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(payload) });
-    expect(anon.status).toBe(401);
-    const ciu = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenCiudadano }, body: JSON.stringify(payload) });
-    expect(ciu.status).toBe(403);
-  });
-
-  it('alta admin → 201 estado propuesto (R15); re-post idéntico → 409 (idempotencia sha256)', async () => {
-    const payload = { nodo_key: 'caucete', subnodo_key: 'caucete_centro', alias: 'ref-m0s2-' + ts, ambito: 'produccion', descripcion: 'Referente de prueba del slice M0-S2' };
-    const res = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify(payload) });
-    expect(res.status).toBe(201);
-    const body = (await res.json()) as any;
-    expect(body.data.estado).toBe('propuesto');
-    const res2 = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify(payload) });
-    expect(res2.status).toBe(409);
-  });
-
-  it('anti-PII: alias con email → 400 SIN eco del valor (Ley 25.326/ADR-027)', async () => {
-    const res = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ nodo_key: 'caucete', alias: 'contacto-ejemplo@correo.com', ambito: 'salud' }) });
-    expect(res.status).toBe(400);
-    const body = (await res.json()) as any;
-    expect(JSON.stringify(body)).not.toContain('contacto-ejemplo@correo.com');
-  });
-
-  it('mandato corto → 400; ratificar ciudadano → 403 (la DH ratifica, ADR-031)', async () => {
-    const alta = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ nodo_key: 'caucete', alias: 'ref-ratif-' + ts, ambito: 'habitat' }) });
-    expect(alta.status).toBe(201);
-    const id = ((await alta.json()) as any).data.id as string;
-    const corto = await fetch(base + '/api/referentes/' + id + '/ratificar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ mandato: 'corto' }) });
-    expect(corto.status).toBe(400);
-    const ciu = await fetch(base + '/api/referentes/' + id + '/ratificar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenCiudadano }, body: JSON.stringify({ mandato: 'Resolución DH/2026/' + ts + ' — ratificación de referente' }) });
-    expect(ciu.status).toBe(403);
-  });
-
-  it('ratificación admin → estado ratificado + sello referente.ratificado SIN PII; re-ratificar → 409; el mandato jamás se persiste ni responde', async () => {
-    const MANDATO = 'Resolución DH/2026/' + ts + ' — ratificación de referente territorial (acto institucional)';
-    const alta = await fetch(base + '/api/referentes', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ nodo_key: 'caucete', alias: 'ref-dh-' + ts, ambito: 'comunicacion' }) });
-    expect(alta.status).toBe(201);
-    const id = ((await alta.json()) as any).data.id as string;
-    const rat = await fetch(base + '/api/referentes/' + id + '/ratificar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ mandato: MANDATO }) });
-    expect(rat.status).toBe(200);
-    const body = (await rat.json()) as any;
-    expect(body.data.estado).toBe('ratificado');
-    expect(JSON.stringify(body)).not.toContain(MANDATO);
-    const fila = await prisma.referentes.findUnique({ where: { id } });
-    expect(fila).not.toBeNull();
-    expect((fila as any).estado).toBe('ratificado');
-    expect((fila as any).mandato_hash).not.toBeNull();
-    expect((fila as any).mandato_hash.length).toBe(32);
-    expect(JSON.stringify(fila)).not.toContain(MANDATO);
-    const sello = await prisma.events_raw.findFirst({
-      where: { type: 'referente.ratificado', payload: { path: ['referente_id'], equals: id } },
+    it('no hay dos con el mismo alias, tampoco a la vez ni con otras mayúsculas', async () => {
+      const juntas = await Promise.all([proponer('doble'), proponer('doble', {}, RATIFICA), proponer('DOBLE')]);
+      expect(juntas.map((r) => r.status).sort()).toEqual([201, 409, 409]);
     });
-    expect(sello).not.toBeNull();
-    expect(JSON.stringify(sello)).not.toContain(MANDATO);
-    const re = await fetch(base + '/api/referentes/' + id + '/ratificar', { method: 'POST', headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenAdmin }, body: JSON.stringify({ mandato: MANDATO }) });
-    expect(re.status).toBe(409);
+
+    it('quien propone no ratifica; con el acta y el código, sí, una sola vez', async () => {
+      const { id } = (await proponer('radio', { ambito: 'comunicacion' })).body.data;
+      expect((await ratificar(id, PROPONE, 'propone')).status).toBe(403);
+      expect((await pedir('POST', `/api/referentes/${id}/no-ratificar`, { motivo: 'Falta que la conozcan en el barrio.' }, PROPONE)).status).toBe(403);
+      expect((await pedir('POST', `/api/referentes/${id}/ratificar`, { acta: ACTA }, RATIFICA)).status).toBe(400);
+      expect((await pedir('POST', `/api/referentes/${id}/ratificar`, { acta: ACTA, codigo: '000000' }, RATIFICA)).status).toBe(403);
+      const r = await ratificar(id);
+      expect(r.status).toBe(200);
+      expect((await ratificar(id)).status).toBe(409);
+      expect((await pedir('GET', '/api/referentes?ambito=comunicacion')).body.data).toContainEqual(expect.objectContaining({ id, estado: 'ratificado' }));
+      const fila = await prisma.referentes.findUniqueOrThrow({ where: { id } });
+      const [sello] = await sellos('referente.ratificado', 'referente_id', id);
+      expect(fila.mandato_hash).toHaveLength(32);
+      expect(JSON.stringify([fila, sello, r.body])).not.toContain(ACTA);
+    });
+
+    it('no ratificar pide un motivo, que lee solo quien propuso, y se puede volver a proponer', async () => {
+      const { id } = (await proponer('feria')).body.data;
+      const mandar = (motivo: string) => pedir('POST', `/api/referentes/${id}/no-ratificar`, { motivo }, RATIFICA);
+      expect((await mandar('corto')).status).toBe(400);
+      expect((await mandar('Falta que la conozcan en el barrio.')).status).toBe(200);
+      expect(await enGestion(id, PROPONE)).toMatchObject({ estado: 'no_ratificado', motivo: 'Falta que la conozcan en el barrio.' });
+      expect(await enGestion(id)).toBeUndefined();
+      expect(JSON.stringify(await sellos('referente.no_ratificado', 'referente_id', id))).not.toContain('conozcan');
+      expect((await proponer('feria')).status).toBe(201);
+    });
+  });
+
+  describe('unir la cuenta', () => {
+    it('el código sirve una vez, y no lo usa quien propuso ni una cuenta de visitante', async () => {
+      const id = await ratificado('biblio');
+      expect(await mio(ANA)).toBeNull();
+      const codigo = await codigoPara(id);
+      expect(codigo).toMatch(/^RF-[2-9A-Z]{5}-[2-9A-Z]{5}$/);
+      expect(await enGestion(id)).toMatchObject({ con_cuenta: false, codigo_vence_en: expect.any(String) });
+      expect(JSON.stringify(await prisma.referentes.findUnique({ where: { id } }))).not.toContain(codigo.slice(3, 8));
+      expect((await unir(codigo, null)).status).toBe(401);
+      expect((await unir(codigo, PROPONE)).status).toBe(403);
+      expect((await unir(codigo, con('visita', 'visitante'))).status).toBe(403);
+      expect((await unir('RF-22222-22222', ANA)).status).toBe(404);
+      expect((await unir('cualquiera', ANA)).status).toBe(400);
+      const juntas = await Promise.all([unir(codigo.toLowerCase().replace(/-/g, ' '), ANA), unir(codigo, BETO)]);
+      expect(juntas.map((r) => r.status).sort()).toEqual([200, 404]);
+      expect(await enGestion(id)).toMatchObject({ con_cuenta: true, codigo_vence_en: null });
+      const gano = juntas[0].status === 200 ? 'ana' : 'beto';
+      expect(await mio(gano === 'ana' ? ANA : BETO)).toMatchObject({ referente: { alias: `${marca}_biblio`, lugar: { clave: CENTRO } } });
+      // Ni el registro ni la gestión dicen qué cuenta es.
+      const visto = JSON.stringify([await sellos('referente.cuenta', 'referente_id', id), await enGestion(id), (await pedir('GET', '/api/referentes')).body]);
+      expect(visto).not.toContain(cuenta(gano));
+      expect(visto).not.toContain(seudonimo(cuenta(gano)));
+      // Otro código le saca la confirmación a la cuenta de antes.
+      await codigoPara(id);
+      expect(await mio(gano === 'ana' ? ANA : BETO)).toBeNull();
+    });
+
+    it('un código vencido no sirve, y sin ratificar no hay código', async () => {
+      const id = await ratificado('vencido');
+      const codigo = await codigoPara(id);
+      await prisma.referentes.update({ where: { id }, data: { codigo_vence_en: new Date(Date.now() - 1000) } });
+      expect((await unir(codigo, CARO)).status).toBe(404);
+      expect(await enGestion(id)).toMatchObject({ codigo_vence_en: null });
+      const { id: sin } = (await proponer('sin_ratificar')).body.data;
+      expect((await pedir('POST', `/api/referentes/${sin}/codigo`, { codigo: await deLaAplicacion('ratifica') }, RATIFICA)).status).toBe(404);
+    });
+  });
+
+  describe('confirmar organizaciones', () => {
+    it('ve las de su lugar, menos las que cargó', async () => {
+      await conCuenta('huerta', CARO);
+      const club = await organizacion('club');
+      const deTodaCapital = await organizacion('de capital', { subnodo_key: null });
+      const lejos = await organizacion('de otro barrio', { subnodo_key: otroBarrio });
+      const propia = await organizacion('propia', { created_by_hash: seudonimo(cuenta('caro')) });
+      const persona = await organizacion('persona', { tipo: 'persona', nombre_publico: null });
+      const { por_contestar, esperan } = await mio(CARO);
+      const ids = por_contestar.map((o: any) => o.id);
+      expect(ids).toEqual(expect.arrayContaining([club, deTodaCapital]));
+      for (const id of [lejos, propia, persona]) expect(ids).not.toContain(id);
+      expect(esperan).toBeGreaterThanOrEqual(2);
+      expect(por_contestar.find((o: any) => o.id === club)).toMatchObject({ nombre: `${marca} club`, dice: 'Organiza fútbol infantil.', lugar: { clave: CENTRO } });
+
+      expect((await contestar(lejos, 'confirma', CARO)).status).toBe(404);
+      expect((await contestar(persona, 'confirma', CARO)).status).toBe(404);
+      expect((await contestar(propia, 'confirma', CARO)).status).toBe(403);
+      expect((await contestar(club, 'confirma', MOD)).status).toBe(403);
+      expect((await contestar(club, 'otra', CARO)).status).toBe(400);
+      expect(await verificacion(club)).toBe('declarado');
+    });
+
+    it('confirmar se publica sin decir quién, y corregir lo deshace', async () => {
+      const id = await organizacion('unión');
+      expect((await contestar(id, 'confirma', CARO)).status).toBe(200);
+      expect(await verificacion(id)).toBe('validado_por_referente');
+      expect((await contestar(id, 'confirma', CARO)).status).toBe(200); // un reintento no lo anota dos veces
+      const antes = await mio(CARO);
+      expect(antes.por_contestar.some((o: any) => o.id === id)).toBe(false);
+      expect(antes.contestadas[0]).toMatchObject({ id, respuesta: 'confirma' });
+      expect((await corregir(id, CARO)).status).toBe(200);
+      expect(await verificacion(id)).toBe('declarado');
+      expect((await mio(CARO)).por_contestar.some((o: any) => o.id === id)).toBe(true);
+      const anotado = await sellos('social.actor_confirmado', 'actor_id', id);
+      expect(anotado.map((s: any) => s.payload)).toEqual([
+        { actor_id: id, ambito: 'habitat', accion: 'confirma', confirmada: true },
+        { actor_id: id, ambito: 'habitat', accion: 'deja_de_confirmar', confirmada: false },
+      ]);
+    });
+
+    it('no conocerla no se publica, y con dos que confirman alcanza que quede uno', async () => {
+      const id = await organizacion('cooperativa', { tipo: 'cooperativa' });
+      expect((await contestar(id, 'no_la_conoce', CARO)).status).toBe(200);
+      expect(await verificacion(id)).toBe('declarado');
+      expect(await sellos('social.actor_confirmado', 'actor_id', id)).toEqual([]);
+      expect((await mio(CARO)).contestadas).toContainEqual(expect.objectContaining({ id, respuesta: 'no_la_conoce' }));
+
+      const otra = (await mio(ANA)) === null ? ANA : BETO;
+      await conCuenta('salita', otra, { subnodo_key: undefined, ambito: 'salud' });
+      const suyo = await mio(otra);
+      expect(suyo.por_contestar.some((o: any) => o.id === id)).toBe(true);
+      expect(JSON.stringify(suyo)).not.toContain('no_la_conoce');
+      const juntas = await Promise.all([contestar(id, 'confirma', otra), contestar(id, 'confirma', CARO)]);
+      expect(juntas.map((r) => r.status)).toEqual([200, 200]);
+      expect((await contestar(id, 'de_cerca', CARO)).status).toBe(200);
+      expect(await verificacion(id)).toBe('validado_por_referente');
+      expect((await corregir(id, otra)).status).toBe(200);
+      expect(await verificacion(id)).toBe('declarado');
+    });
+
+    it('al borrar la cuenta, el alias queda y nadie confirma con él', async () => {
+      const id = await ratificado('se_va');
+      const quien = cuenta('se-va');
+      await prisma.usuarios.create({ data: { id: quien, email: `${quien}@example.test`, password_hash: 'x', rol: 'ciudadano' } });
+      expect((await unir(await codigoPara(id), signToken({ id: quien, rol: 'ciudadano' }))).status).toBe(200);
+      await prisma.usuarios.delete({ where: { id: quien } });
+      expect(await enGestion(id)).toMatchObject({ estado: 'ratificado', con_cuenta: false });
+    });
   });
 });

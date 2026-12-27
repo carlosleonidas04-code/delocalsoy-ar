@@ -479,7 +479,7 @@ export const MODULOS: Modulo[] = [
     router: referentesRouter,
     plano: 'social',
     modulo: 'referentes',
-    nota: 'M0-S2 (#483, épica #459): ADR-044/D4 — validan, no deciden. GET público con estados honestos y orden cronológico anti-ranking; POST solo admin (nace «propuesto»), ratificación acto de la DH (ADR-031: el mandato jamás persiste, solo su hash). Alias pseudónimo. Alimenta «quién lo cuida».',
+    nota: 'M0-S2 (#483, épica #459): ADR-044/D4 — validan, no deciden. GET público solo de los ratificados, con orden cronológico anti-ranking; Proponer y ratificar, solo admin y con dos personas (3.9): del acta queda la huella (ADR-031). La cuenta se une con un código. Alias pseudónimo. Alimenta «quién lo cuida».',
   },
   {
     prefijo: '/api/cuidados',

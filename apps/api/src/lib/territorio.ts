@@ -78,6 +78,9 @@ function cadena(unidades: Map<string, Unidad>, clave: string): Unidad[] {
 /** Los nombres del lugar y de los que lo contienen, de adentro hacia afuera. */
 export const caminoDe = (unidades: Map<string, Unidad>, clave: string): string[] => cadena(unidades, clave).map((u) => u.nombre);
 
+/** Las claves del lugar y de los que lo contienen. */
+export const caminoDeClaves = (unidades: Map<string, Unidad>, clave: string): string[] => cadena(unidades, clave).map((u) => u.clave);
+
 export const migasDe = (unidades: Map<string, Unidad>, clave: string): LugarRef[] =>
   cadena(unidades, clave).slice(1).reverse().map(ref);
 
