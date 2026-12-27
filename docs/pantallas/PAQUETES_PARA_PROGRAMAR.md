@@ -6,7 +6,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 
 ## En corto
 
-- Las 357 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 87 en 15 paquetes nuevos (§7). El 4.8, con las 4 pantallas del 26-dic, espera la firma de la DH (ADR-098).
+- Las 384 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 114 en 19 paquetes nuevos (§7). El 4.8 quedó ratificado el 26-dic (ADR-098). El 4.9, el 5.24, el 5.25 y el 5.26, con las 27 pantallas de la tarde del 26-dic, esperan la firma de la DH.
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 25-dic-2026**, por pedido de la DH («Continuemos programando las olas», «Si adelantado mercado para ahora»): la Ola 3, que ya tiene sus siete reglas, las cuentas de la Ola 8 que no esperan un gasto y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
@@ -126,7 +126,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (PR #1185, espera la firma). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -142,7 +142,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.4 · Borrar y corregir la cuenta
 
-**Estado:** Sigue. Cambiar el correo espera el 8.2. Lo programa Claude.
+**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (EV-338, espera la firma). Cambiar el correo espera el 8.2 y «No me acuerdo de la de ahora», el 8.3. Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
 
 - «Corregir mis datos» · Cuenta y gestión · `ola2-corregir`
 - «Borrar mi cuenta» · Cuenta y gestión · `ola2-borrar`
@@ -477,14 +477,23 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «Votaciones» · Decidir juntos · `decidir-decisiones`
 - «Votar» · Decidir juntos · `decidir-votar`
 
-### 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» (nuevo, propuesto el 26-dic)
+### 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» (nuevo, ratificado el 26-dic)
 
-**Estado:** Propuesto por el ADR-098, espera la firma de la DH. Va después del 4.6 y del 3.2 (Mi lugar). Pide rutas nuevas al servidor (ADR-098, §7). Toca además, para sumar el efecto por dimensión y «Tu mirada», pantallas de otros paquetes: las de paradas P1, P6, P7, P8 y P13 y Planificación del lugar (4.1 y 4.2), sombra y luz (4.4), ruido, calor, agua y residuos (4.5), localidad, barrio y cuadra (4.6), Mi lugar (3.2), Datos abiertos (2.10, ya programado), «Qué circula» (5.3), el portal (3.7 y 4.4), murales (3.10) y Social (5.6). Cada uno suma su parte cuando se programa; ninguno espera al 4.8.
+**Estado:** Ratificado por la DH el 26-dic-2026 (ADR-098, PR #1187). Va después del 4.6 y del 3.2 (Mi lugar). Pide rutas nuevas al servidor (ADR-098, §7). Toca además, para sumar el efecto por dimensión y «Tu mirada», pantallas de otros paquetes: las de paradas P1, P6, P7, P8 y P13 y Planificación del lugar (4.1 y 4.2), sombra y luz (4.4), ruido, calor, agua y residuos (4.5), localidad, barrio y cuadra (4.6), Mi lugar (3.2), Datos abiertos (2.10, ya programado), «Qué circula» (5.3), el portal (3.7 y 4.4), murales (3.10) y Social (5.6). Cada uno suma su parte cuando se programa; ninguno espera al 4.8.
 
 - «245 · Cómo está este lugar» · Dimensiones · `dim-lugar`
 - «246 · Contar cómo lo ves» · Dimensiones · `dim-contar`
 - «247 · Una parte del lugar» · Dimensiones · `dim-una`
 - «248 · Indicadores por dimensión» · Dimensiones · `dim-tecnico`
+
+### 4.9 · El vecino elige: lo que me importa, ideas, avisos y qué cambió (nuevo, propuesto el 26-dic)
+
+**Estado:** Propuesto, espera la firma de la DH (fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`). Va después del 4.8 y del 3.2. Toca además Mi lugar (3.2), Planificación del lugar (4.1) y Más (2.15), cada uno cuando se programa.
+
+- «256 · Lo que me importa» · Personalizar · `vec-importa`
+- «257 · Tengo una idea» · Personalizar · `vec-idea`
+- «258 · Avisos de lo que sigo» · Personalizar · `vec-avisos`
+- «259 · Qué cambió» · Personalizar · `vec-novedades`
 
 **Ola 5, lo que falta para abrir**
 
@@ -555,6 +564,44 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 - «Preguntarle al comercio» · Comercio, apertura · `ola5-preguntar`
 - **También toca:** «Un producto» (`ola5-producto`, del 5.10), «La vidriera de un comercio» (`ola5-comercio`, del 5.10), «Mi comercio · mensajes» (`ola5-mensajes`, del 5.8), «Avisos y segundas revisiones» (`rol-denuncias`, del 5.13).
+
+### 5.24 · Comercio y quien compra eligen (nuevo, propuesto el 26-dic)
+
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.8 y del 5.10. Suma cambios en Mis ofertas, Mi comercio, Mi vidriera, la ficha del comercio, Mercado, Mi lista y Mis pedidos.
+
+- «249 · Publicar rápido» · Personalizar · `ola5-publicarrapido`
+- «250 · Copiar una oferta» · Personalizar · `ola5-copiaroferta`
+- «251 · Mi vidriera por secciones» · Personalizar · `ola5-secciones`
+- «252 · Qué piden los vecinos» · Personalizar · `ola5-piden`
+- «253 · Comercios que sigo» · Personalizar · `ola5-sigo`
+- «254 · Cómo me gusta comprar» · Personalizar · `ola5-preferencias`
+- «255 · Repetir un pedido» · Personalizar · `ola5-repetir`
+
+### 5.25 · La entrega de punta a punta (nuevo, propuesto el 26-dic)
+
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.17. Suma cambios en Cómo lo recibís, Mi encargo, Dónde entrego, Armar la salida y Mis pedidos.
+
+- «260 · Entrega programada» · Entrega · `ola5-programada`
+- «261 · Cambiar la franja» · Entrega · `ola5-cambiarfranja`
+- «262 · Listo para retirar» · Entrega · `ola5-retirar`
+- «263 · Encuentro en un lugar público» · Entrega · `ola5-encuentro`
+- «264 · Revisar el paquete» · Entrega · `ola5-revisar`
+- «265 · Constancia de entrega» · Entrega · `ola5-constancia`
+
+### 5.26 · Quien reparte: su día, su tarifa y la red del lugar (nuevo, propuesto el 26-dic)
+
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.25 y del 5.18. Parte A (266 a 271) para abrir; parte B, la red (272 a 275), puede ir después. La tarifa de referencia pública y la asignación automática no entran: esperan la consulta con el abogado.
+
+- «266 · Mis repartos» · Reparto · `ola5-misrepartos`
+- «267 · Cuándo puedo repartir» · Reparto · `ola5-horariosreparto`
+- «268 · Mi tarifa» · Reparto · `ola5-mitarifa`
+- «269 · El trato» · Reparto · `ola5-trato`
+- «270 · Una salida para vos» · Reparto · `ola5-aceptarsalida`
+- «271 · Lo que cobré» · Reparto · `ola5-locobrado`
+- «272 · Sumarme a la red» · Reparto · `ola5-sumarmered`
+- «273 · Publicar una salida» · Reparto · `ola5-publicarsalida`
+- «274 · Salidas para tomar» · Reparto · `ola5-salidasred`
+- «275 · Oferta y demanda del reparto» · Reparto · `ola5-ofertademanda`
 
 ### 5.3 · Vitrina por lugar
 
@@ -774,7 +821,11 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 4.5 · Los otros temas, un PR por tema | 25 | 22-mar a 16-may |
 | 4.6 · El lugar en la planificación: localidad, barrio, cuadra y corredor | 7 | 22-mar a 16-may |
 | 4.7 · Decidir juntos | 7 | 22-mar a 16-may |
-| 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» | 4 | 22-mar a 16-may (propuesto el 26-dic, ADR-098) |
+| 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» | 4 | 22-mar a 16-may (ratificado el 26-dic, ADR-098) |
+| 4.9 · El vecino elige | 4 | 22-mar a 16-may (propuesto el 26-dic) |
+| 5.24 · Comercio y quien compra eligen | 7 | Para abrir (propuesto el 26-dic) |
+| 5.25 · La entrega de punta a punta | 6 | Para abrir (propuesto el 26-dic) |
+| 5.26 · Quien reparte: su día, su tarifa y la red | 10 | Parte A para abrir; parte B después (propuesto el 26-dic) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -812,3 +863,5 @@ Reglas:
 Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con las 335 fichas de esta carpeta y las 18 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
 
 El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.
+
+El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.

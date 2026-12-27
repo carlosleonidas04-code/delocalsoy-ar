@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | PROPUESTO. Se ratifica con la firma de la DH en su PR (R9) |
+| Estado | RATIFICADO por la DH el 26-dic-2026 (PR #1187) |
 | Fecha | 26-dic-2026 |
 | Autor | Claude (diseño y auditoría) |
 | Pedido | La DH, 26-dic-2026 (ver §1) |

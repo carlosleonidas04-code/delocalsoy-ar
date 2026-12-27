@@ -697,6 +697,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/lectura-facil/evaluaciones',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
+  'POST /api/me/borrar',
   'POST /api/me/logout-all',
   'POST /api/mediadores',
   'POST /api/mercado/anclas',
@@ -747,6 +748,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/voluntariado/fondo/horas',
   'PUT /api/comercios/:id/cuenta-cobro',
   'PUT /api/me/avisos/preferencias',
+  'PUT /api/me/contrasena',
+  'PUT /api/me/nombre',
   'PUT /api/me/residencia'
 ];
 
@@ -1008,6 +1011,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/lectura-facil/evaluaciones',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
+  'POST /api/me/borrar',
   'POST /api/me/logout-all',
   'POST /api/mediadores',
   'POST /api/mercado/anclas',
@@ -1059,6 +1063,8 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/voluntariado/fondo/horas',
   'PUT /api/comercios/:id/cuenta-cobro',
   'PUT /api/me/avisos/preferencias',
+  'PUT /api/me/contrasena',
+  'PUT /api/me/nombre',
   'PUT /api/me/residencia',
   'PUT /api/territorios/:id'
 ];

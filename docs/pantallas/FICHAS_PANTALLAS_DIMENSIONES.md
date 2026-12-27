@@ -1,6 +1,6 @@
 # Fichas de pantallas: cómo está el lugar, la rueda vecinal y «Tu mirada»
 
-Estado: PROPUESTAS, dibujadas el 26-dic-2026 a pedido de la DH (ver `../planificacion/ADR-098_EVALUACION_DEL_DESARROLLO.md`, §1). Se ratifican con la firma de la DH en su PR. Paquete 4.8.
+Estado: RATIFICADAS por la DH el 26-dic-2026 con el PR #1187, dibujadas a su pedido (ver `../planificacion/ADR-098_EVALUACION_DEL_DESARROLLO.md`, §1). Paquete 4.8.
 
 Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798314139-aeae). Cada dibujo se abre con `#artboard-<nombre>`.
 
