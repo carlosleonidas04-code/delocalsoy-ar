@@ -338,10 +338,12 @@ Además, tres ajustes al freno de un comercio (§16), que marcó la auditoría:
 - **El comercio bloquea desde un mensaje,** porque todavía no hay pedidos. Ve lo que le escribieron y la fecha, no quién. Quedan marcados todos los mensajes de esa persona. Con el 5.11 se suma el número de pedido.
 - **La bandeja del comercio ya no trae el seudónimo de quien escribe.** Lo mandaba el servidor aunque la pantalla no lo mostraba.
 - **«Dejar de recibir mensajes» es nuevo,** en «Mi comercio». Quien está bloqueado lee lo mismo que si el comercio los apagó, y para que eso sea cierto hay que poder apagarlos. Desde afuera no se dice que un comercio los apagó: se lee al escribirle.
+- **Lo público tampoco los distingue.** Apagar los mensajes lleva el mismo sello que bloquear, que solo se cuenta. `comercio.relay_recibido` pasa a contarse sin listarse, también los ya escritos: si no, quien leyó «no recibe mensajes» vería que el comercio recibió otro después.
 - **Quien bloqueó a un comercio tampoco le puede escribir,** y a esa persona sí se le dice por qué.
 - **La lista del comercio es de su titular.** Si el comercio cambia de manos o queda sin titular, se borra, y los mensajes vuelven a estar prendidos. Lo que bloqueó quien compra queda.
 - **Los mensajes de antes se siguen leyendo.** Bloquear no borra nada.
 - **La copia de los datos propios** trae a quiénes bloqueó la persona, no que un comercio la bloqueó. Al borrar la cuenta se van los dos.
 - **Hasta 30 por día** por cuenta.
+- **La copia de los datos de quien es titular** no trae a quiénes bloqueó desde su comercio: eso está en «A quiénes bloqueé» del comercio.
 
 Límite conocido: quien está bloqueado puede escribir desde otra cuenta, y así darse cuenta.

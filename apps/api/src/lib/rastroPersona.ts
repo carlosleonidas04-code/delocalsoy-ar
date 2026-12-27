@@ -150,6 +150,8 @@ export const TIPOS_SOLO_CONTEO = [
   'comercio.freno',
   // Que alguien bloqueó, y cuándo: la otra parte lo podría unir con un mensaje que no pudo mandar.
   'mercado.bloqueo',
+  // Quien está bloqueado lee que el comercio no recibe mensajes: que recibió otro después lo delataría.
+  'comercio.relay_recibido',
 ];
 
 /**

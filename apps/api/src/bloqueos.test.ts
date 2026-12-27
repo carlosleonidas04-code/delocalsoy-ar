@@ -119,6 +119,16 @@ describe.skipIf(!dbUp)('bloquear', () => {
     const [bloqueado, apagado] = [await escribir(a), await escribir(b)];
     expect(bloqueado.status).toBe(409);
     expect(bloqueado).toEqual(apagado);
+    // Lo público tampoco los distingue: ni al cortar, ni cuando después les escribe otra persona.
+    await mensajeDe(a, CARLA);
+    expect((await escribir(b, CARLA)).status).toBe(409);
+    const publico = async (c: string) => {
+      const [sellos, historial] = [await pedir('GET', '/api/sellos?limit=200', null), await pedir('GET', `/api/comercios/${c}/historial`, null)];
+      expect([sellos.status, historial.status]).toEqual([200, 200]);
+      const suyos = (sellos.body.data as Array<{ type: string; payload: unknown }>).filter((s) => JSON.stringify(s.payload).includes(c)).map((s) => s.type);
+      return { suyos, historial: JSON.parse(JSON.stringify(historial.body.data).replaceAll(c, 'C')) };
+    };
+    expect(await publico(a)).toEqual(await publico(b));
     // Afuera no se ve que los apagó.
     expect(JSON.stringify((await pedir('GET', `/api/comercios/${b}`, null)).body)).not.toContain('recibe_mensajes');
     expect((await bandeja(b)).recibe_mensajes).toBe(false);
@@ -134,6 +144,15 @@ describe.skipIf(!dbUp)('bloquear', () => {
     await prisma.usuarios.delete({ where: { id: cuenta('dora') } });
     expect(await prisma.bloqueos.count({ where: { activo_id: c } })).toBe(0);
     expect((await bloquearPersona(c, deDora)).body.codigo).toBe('sin_cuenta');
+    // Bloquearla justo cuando borra su cuenta: o entra antes y se va con ella, o ya no existe.
+    for (let i = 0; i < 6; i++) {
+      const id = cuenta(`eva${i}`);
+      await prisma.usuarios.create({ data: { id, email: id + '@example.test', password_hash: 'x', rol: 'ciudadano' } });
+      const suyo = await mensajeDe(c, con(`eva${i}`));
+      const [r] = await Promise.all([bloquearPersona(c, suyo), prisma.$transaction(async (tx: Tx) => { await tx.usuarios.delete({ where: { id } }); await new Promise((ok) => setTimeout(ok, i * 15)); })]);
+      expect([201, 409], JSON.stringify(r.body)).toContain(r.status);
+      expect(await prisma.bloqueos.count({ where: { activo_id: c } })).toBe(0);
+    }
     // Los del comercio se van con quien los puso; los de quien compra quedan.
     await bloquearPersona(c, await mensajeDe(c));
     await pedir('POST', '/api/me/bloqueos', CARLA, { comercio_id: c });

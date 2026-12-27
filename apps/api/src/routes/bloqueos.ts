@@ -5,7 +5,7 @@ import { requireJwt } from '../lib/auth.js';
 import type { Lado } from '../lib/bloqueos.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { miTitularidad, turnoDelComercio } from '../lib/titular.js';
-import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
+import { Rechazo, registrar, type Sello, type Tx } from '../nucleo/index.js';
 
 /**
  * Bloquear (5.13, parte D; D-MA-32). Lo hace quien compra o quien vende, corta
@@ -41,8 +41,11 @@ const invalido = (res: Response): void => {
   res.status(400).json({ success: false, error: 'datos inválidos' });
 };
 
-/** Solo conteo, y sin decir de qué lado: quién y a quién no va. */
-const sello = (accion: 'puesto' | 'sacado'): Sello => ({ tipo: 'mercado.bloqueo', payload: { accion } });
+/**
+ * Solo conteo, y sin decir de qué lado: quién y a quién no va. Apagar los mensajes
+ * lleva el mismo sello y no otro: desde afuera tiene que verse igual que bloquear.
+ */
+const sello = (accion: 'puesto' | 'sacado' | 'mensajes_apagados' | 'mensajes_prendidos'): Sello => ({ tipo: 'mercado.bloqueo', payload: { accion } });
 
 type Fila = { usuario_id: string; activo_id: string; lo_puso: Lado; mensaje_id?: string };
 
@@ -162,8 +165,10 @@ router.post(
       })) as { id: string; creado_por_hash: string } | null;
       if (mensaje === null) throw new Rechazo(404, 'mensaje no encontrado');
       // El mensaje guarda solo el seudónimo de quien escribió (nucleo/hash.ts): la cuenta se busca acá y no sale.
+      // Si la está borrando en este momento, se espera a que termine.
       const [quien] = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id FROM usuarios WHERE left(encode(sha256(convert_to(id, 'UTF8')), 'hex'), 32) = ${mensaje.creado_por_hash}`;
+        SELECT id FROM usuarios WHERE left(encode(sha256(convert_to(id, 'UTF8')), 'hex'), 32) = ${mensaje.creado_por_hash}
+           FOR KEY SHARE`;
       if (quien === undefined) throw new ConClave('sin_cuenta', 'esa cuenta ya no existe');
       if (quien.id === yo(res)) throw new ConClave('propio', 'ese mensaje es tuyo');
       return { usuario_id: quien.id, activo_id: id, lo_puso: 'comercio', mensaje_id: mensaje.id };
@@ -194,8 +199,7 @@ router.patch(
         await miTitularidad(tx, id, yo(res));
         return tx.comercio_ficha.update({ where: { activo_id: id }, data: { recibe_mensajes: pedido.data.recibe }, select: { recibe_mensajes: true } });
       },
-      // El mismo sello que otro cambio en la ficha: afuera no se dice que apagó los mensajes.
-      sello: () => ({ tipo: 'comercio.atributos_editados', payload: { comercio_id: id, titular_hash: seudonimo(yo(res)) } }),
+      sello: () => sello(pedido.data.recibe ? 'mensajes_prendidos' : 'mensajes_apagados'),
     });
     if (r.estado === 'duplicado') throw new Error('única violada');
     res.json({ success: true, data: { recibe: r.fila.recibe_mensajes } });
