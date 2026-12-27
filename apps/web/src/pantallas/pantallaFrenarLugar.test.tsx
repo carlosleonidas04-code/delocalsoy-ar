@@ -110,6 +110,7 @@ describe('Frenar los pedidos de un lugar', () => {
     expect(al(CAPITAL, [], [{}, { lugar: 'Concepción' }])).toContain('✓ Ya entran pedidos en el resto de Capital. Centro y Concepción siguen frenados.');
     expect(al({}, [TODO], [], 0)).toContain('Todavía no entran pedidos en Centro: sigue puesto el freno de todos los lugares.');
     expect(al({ ...CAPITAL, comercios: 0 }, [], [{}], 0)).toContain('Ahí todavía no se puede comprar. Centro sigue frenado.');
+    expect(al({}, [TODO], [], 0)).toContain('No avisamos a nadie.');
     expect(al({})).toContain('Avisamos a quienes llevan 2 comercios');
   });
 

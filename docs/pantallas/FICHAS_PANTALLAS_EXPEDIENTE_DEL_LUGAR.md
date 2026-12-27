@@ -1016,3 +1016,13 @@ Encontrar y entender
 - Las rutas del servidor para bajar las cifras de un lugar (WP-6.3).
 - Quién mantiene cada cosa pública: lo averigua la DH. Hasta entonces dice «A confirmar».
 - «Qué circula» usa lo que declaran los comercios y las ofertas: depende de `FICHAS_PANTALLAS_MERCADO.md` §3.
+
+## 4. Qué cambió al programar «Un lugar público» y «Sumar un lugar que falta» (3.8, EV-346)
+
+- **Un lugar público:** tiene dirección propia (`#/que-hay/…`). Se abre desde «Qué hay», que suma «Ver los N» para leer todos los de un tipo. Un comercio abre su ficha y un patrimonio, la suya. Un comercio sin ficha no abre nada.
+- **«Contar algo que sé»** suma «Si el baño es accesible»: sin esa opción nadie podía completar el «Baño accesible» de la ficha.
+- **Lo que cuenta un vecino** se ve recién cuando lo revisa otra persona, en Gestión, en «Datos de lugares». Se muestra el último publicado de cada cosa, con su día.
+- **Reportes y propuestas de acá:** los reportes todavía no se enlazan con un lugar exacto. En su lugar va «Qué pasa en…», que lleva a los del barrio o la localidad. Las propuestas llegan con la ola 4.
+- **Sumar un lugar que falta:** no pide el punto. Por eso el lugar aprobado aparece en «Qué hay» y no en el mapa, y el texto lo dice así. Si el nombre se parece a uno que ya está, se avisa y se puede seguir.
+- **«Lo que propusiste»** es nuevo: el estado de cada propuesta y el motivo de quien la revisó.
+- Si la ubicación está en «solo la zona», no se dice dónde queda. Si está en reserva, la ficha no se abre.

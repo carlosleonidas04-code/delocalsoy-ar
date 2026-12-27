@@ -14,11 +14,13 @@ import {
   type FuenteDeLugar,
   type LugarConEstado,
   type LugarRef,
+  type QueAbre,
   type QueHay,
   type ReporteDetalle,
   type ReportesDeLugar,
 } from '@delocalsoy/contracts';
 import { Prisma } from '@delocalsoy/db';
+import { lugaresPublicados, nombreDelTipo } from './lugaresPublicados.js';
 import prisma from './prisma.js';
 
 /**
@@ -31,7 +33,7 @@ import prisma from './prisma.js';
 
 /** Semanas completas seguidas con actividad que pide «activo» (D-LR-3). */
 const SEMANAS = 8;
-const ZONA = 'America/Argentina/San_Juan';
+export const ZONA = 'America/Argentina/San_Juan';
 
 export interface Unidad extends LugarRef {
   padre: string | null;
@@ -55,11 +57,11 @@ export interface Arbol {
   adentro: Map<string, Unidad[]>;
 }
 
-const alfabetico = new Intl.Collator('es-AR', { sensitivity: 'base', numeric: true });
+export const alfabetico = new Intl.Collator('es-AR', { sensitivity: 'base', numeric: true });
 const porNombre = (a: LugarRef, b: LugarRef): number =>
   alfabetico.compare(a.nombre, b.nombre) || a.clave.localeCompare(b.clave);
 
-const ref = (u: LugarRef): LugarRef => ({ clave: u.clave, nombre: u.nombre, escalon: u.escalon });
+export const ref = (u: LugarRef): LugarRef => ({ clave: u.clave, nombre: u.nombre, escalon: u.escalon });
 
 /** El lugar y los que lo contienen, de adentro hacia afuera. */
 function cadena(unidades: Map<string, Unidad>, clave: string): Unidad[] {
@@ -76,7 +78,7 @@ function cadena(unidades: Map<string, Unidad>, clave: string): Unidad[] {
 /** Los nombres del lugar y de los que lo contienen, de adentro hacia afuera. */
 export const caminoDe = (unidades: Map<string, Unidad>, clave: string): string[] => cadena(unidades, clave).map((u) => u.nombre);
 
-const migasDe = (unidades: Map<string, Unidad>, clave: string): LugarRef[] =>
+export const migasDe = (unidades: Map<string, Unidad>, clave: string): LugarRef[] =>
   cadena(unidades, clave).slice(1).reverse().map(ref);
 
 /** Suma cada dato al lugar donde está y a todos los que lo contienen. */
@@ -97,7 +99,7 @@ export async function leerUnidades(nodo: string | null): Promise<Map<string, Uni
 }
 
 /** El departamento de un lugar, o null si el lugar no existe. */
-async function nodoDe(clave: string): Promise<string | null> {
+export async function nodoDe(clave: string): Promise<string | null> {
   if (clave.includes('\0')) return null; // la base no admite ese carácter
   const filas = (await prisma.$queryRaw`
     SELECT nodo_key FROM unidades_territoriales WHERE clave = ${clave} LIMIT 1`) as { nodo_key: string }[];
@@ -232,7 +234,7 @@ export async function leerHijos(clave: string): Promise<(LugarConEstado & { arri
   });
 }
 
-const sinAcentos = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const sinAcentos = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export async function buscarLugares(q: string): Promise<BusquedaDeLugares['lugares']> {
   const unidades = await leerUnidades(null);
@@ -249,37 +251,16 @@ export async function buscarLugares(q: string): Promise<BusquedaDeLugares['lugar
     .map((u) => ({ ...ref(u), migas: migasDe(unidades, u.clave) }));
 }
 
-const NOMBRE_DE_ACTIVO: Record<string, string> = {
-  inmueble: 'Inmuebles',
-  infraestructura: 'Infraestructura',
-  servicio: 'Servicios',
-  patrimonio: 'Patrimonio',
-  local: 'Locales',
-  prestador: 'Prestadores',
-  experiencia: 'Experiencias',
-  observacion: 'Observaciones',
-  otro: 'Otros',
-};
-
-interface FilaHay { clave: string; tipo: string; nombre: string; cantidad: number; fuente: string | null; fecha: string | null; ejemplos: { nombre: string; protegido: boolean }[] }
+interface FilaHay { clave: string; tipo: string; nombre: string; cantidad: number; fuente: string | null; fecha: string | null; ejemplos: { id: string; nombre: string; abre: QueAbre; protegido: boolean }[] }
 interface FilaPasa { clave: string; estado: 'received' | 'evaluating' | 'in_progress' | 'resolved'; cantidad: number }
 
 async function leerQueHay(nodo: string): Promise<FilaHay[]> {
   const filas = (await prisma.$queryRaw`
-    SELECT COALESCE(s.key, a.nodo_key) AS clave, a.tipo, NULL AS nombre, count(*)::int AS cantidad,
-           a.procedencia->>'fuente' AS fuente, max(a.procedencia->>'fecha') AS fecha,
-           jsonb_agg(jsonb_build_object('nombre', a.titulo, 'protegido', a.visibilidad = 'generalized')) AS ejemplos
-      FROM activos a LEFT JOIN subnodos s ON s.key = a.subnodo_key AND s.nodo_key = a.nodo_key
-     WHERE a.nodo_key = ${nodo} AND a.estado = 'aprobado' AND a.is_synthetic = false AND a.visibilidad <> 'restricted'
-     GROUP BY 1, 2, 5
-    UNION ALL
-    SELECT n.key, 'capa:' || c.key, c.nombre, count(*)::int, f.fuente_label,
-           to_char(max(f.observado_at) AT TIME ZONE 'UTC' AT TIME ZONE ${ZONA}, 'YYYY-MM-DD'),
-           jsonb_agg(jsonb_build_object('nombre', f.titulo, 'protegido', false))
-      FROM features f JOIN nodos n ON n.id = f.nodo_id JOIN capas c ON c.id = f.capa_id
-     WHERE n.key = ${nodo} AND f.is_synthetic = false AND f.estado IN ('declared', 'verified', 'in_execution', 'completed')
-     GROUP BY 1, 2, 3, 5`) as (Omit<FilaHay, 'nombre'> & { nombre: string | null })[];
-  return filas.map((f) => ({ ...f, nombre: f.nombre ?? NOMBRE_DE_ACTIVO[f.tipo] ?? f.tipo }));
+    SELECT clave, tipo, capa AS nombre, count(*)::int AS cantidad, fuente, max(fecha) AS fecha,
+           jsonb_agg(jsonb_build_object('id', id, 'nombre', nombre, 'abre', abre, 'protegido', protegido)) AS ejemplos
+      FROM ${lugaresPublicados(nodo)} l
+     GROUP BY clave, tipo, capa, fuente`) as (Omit<FilaHay, 'nombre'> & { nombre: string | null })[];
+  return filas.map((f) => ({ ...f, nombre: nombreDelTipo(f.tipo, f.nombre) }));
 }
 
 /** Cada fuente una vez, con su fecha más nueva. */

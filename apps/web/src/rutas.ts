@@ -38,6 +38,8 @@ export type RutaId =
   | 'lugar'
   | 'donde'
   | 'expediente'
+  | 'sumarLugar'
+  | 'lugarPublico'
   | 'reporte'
   | 'datos'
   | 'sellos'
@@ -115,6 +117,9 @@ export const RUTAS: readonly Ruta[] = [
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
   { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },
   { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
+  // Proponer un lugar que falta y la ficha de uno (WP-3.8).
+  { id: 'sumarLugar', patron: /^#\/territorio\/([a-z0-9_]{1,200})\/sumar$/, destino: 'sumarLugar', parametros: ['clave'] },
+  { id: 'lugarPublico', patron: /^#\/que-hay\/([A-Za-z0-9_-]{1,64})$/, destino: 'lugarPublico', parametros: ['id'] },
   // El detalle de un reporte (WP-3.5): cualquiera puede compartir su dirección.
   { id: 'reporte', patron: /^#\/senal\/([A-Za-z0-9_-]{1,64})$/, destino: 'reporte', parametros: ['id'] },
   { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },

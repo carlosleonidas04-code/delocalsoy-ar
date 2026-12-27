@@ -57,6 +57,7 @@ import hogaresRouter from './routes/hogares.js';
 import indiceAcogidaRouter from './routes/indiceAcogida.js';
 import lecturaFacilRouter from './routes/lecturaFacil.js';
 import mediadoresRouter from './routes/mediadores.js';
+import lugaresRouter from './routes/lugares.js';
 import mercadoRouter from './routes/mercado.js';
 import meRouter from './routes/me.js';
 import modeloFederadoRouter from './routes/modeloFederado.js';
@@ -292,6 +293,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'oportunidades',
     nota: 'NCAP-R6 (#158, Bloque 9 Banco de Potencialidades): registro con evidencia obligatoria, ciclo por matriz de transiciones sellada; «discarded» nunca se publica.',
+  },
+  {
+    prefijo: '/api/lugares',
+    router: lugaresRouter,
+    plano: 'territorio',
+    modulo: 'lugares',
+    nota: 'WP-3.8 (ola 3): la ficha de un lugar público, contar lo que uno sabe y proponer uno que falta. Nada se ve hasta que lo revisa otra persona; ninguna lectura dice quién.',
   },
   {
     prefijo: '/api/patrimonio',

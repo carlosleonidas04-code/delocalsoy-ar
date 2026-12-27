@@ -15,7 +15,7 @@ import { PedirCodigo } from '../components/titulares/PedirCodigo';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
 import {
-  aQuienes,
+  avisamosA,
   caminoDeFrenos,
   caminoDeUnFreno,
   CAUSAS_DE_LUGAR,
@@ -105,7 +105,7 @@ export function PonerUnFreno({
       <>
         <TituloDePantalla key="listo" nivel={2}>Pedidos frenados</TituloDePantalla>
         <p>✓ {siguenFrenados(donde)}</p>
-        <p>Avisamos a {aQuienes(avisados)}. Los pedidos aceptados hay que entregarlos igual.</p>
+        <p>{avisamosA(avisados)} Los pedidos aceptados hay que entregarlos igual.</p>
         <button type="button" className="datos-boton" onClick={alPoner}>
           Ver los frenos
         </button>
@@ -267,7 +267,8 @@ export function FrenoFuera({ f, sacado, alVolver }: { f: FrenoPuesto; sacado: Fr
       <TituloDePantalla nivel={2}>Listo</TituloDePantalla>
       <p>El freno se sacó.</p>
       <p>{comoQueda(f, sacado)}</p>
-      <Datos filas={[['Estuvo frenado', cuantoDuro(sacado.desde, sacado.hasta)], ['Avisamos a', aQuienes(sacado.avisados)]]} />
+      <Datos filas={[['Estuvo frenado', cuantoDuro(sacado.desde, sacado.hasta)]]} />
+      <p>{avisamosA(sacado.avisados)}</p>
       <p className="datos-nota">Queda en el registro el lugar, el motivo y las horas.</p>
       <div className="gestion-botones">
         <button type="button" className="datos-boton" onClick={alVolver}>

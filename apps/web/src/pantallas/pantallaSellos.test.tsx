@@ -73,8 +73,8 @@ describe('Libro de sellos', () => {
     expect(html).not.toContain('nuevo.tipo');
   });
 
-  it('la cobertura suma las 144 filas', () => {
-    expect(dibujar()).toContain('Documentamos 144 tipos de sellos. 2 ya tienen movimientos y 142 todavía no.');
+  it('la cobertura suma las 146 filas', () => {
+    expect(dibujar()).toContain('Documentamos 146 tipos de sellos. 2 ya tienen movimientos y 144 todavía no.');
   });
 
   it('lo que solo se cuenta no se ofrece en el filtro, y se explica', () => {

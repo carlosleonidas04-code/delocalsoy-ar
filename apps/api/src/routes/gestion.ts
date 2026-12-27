@@ -13,7 +13,8 @@ import { seudonimo } from '../nucleo/index.js';
  *
  * No devuelve hashes ni alias de personas. Lo de visibilidad 'restricted' no
  * entra (ADR-036), salvo lo que contaron de un lugar con ficha de patrimonio.
- * Nadie ve su propio pedido de sello ni su testimonio: no los puede decidir.
+ * Nadie ve su propio pedido de sello, ni su testimonio, ni el lugar que propuso o
+ * lo que contó de uno: no los puede decidir.
  */
 const router: Router = Router();
 const POR_PAGINA = 10;
@@ -30,10 +31,14 @@ const pendientes = (quienDecide: string) => Prisma.sql`
    WHERE r.estado IN ('received', 'evaluating', 'in_progress')
   UNION ALL
   SELECT CASE WHEN cf.activo_id IS NULL THEN 'recurso' ELSE 'comercio' END, a.id, a.titulo, a.descripcion, a.estado,
-         a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL, NULL, NULL, NULL, NULL
+         a.nodo_key, a.subnodo_key, a.created_at, a.is_synthetic, NULL, NULL, NULL, NULL, NULL,
+         -- De un lugar que propuso un vecino (3.8), qué dice que es y dónde queda.
+         lp.que_es || '|' || lp.donde
     FROM activos a
     LEFT JOIN comercio_ficha cf ON cf.activo_id = a.id
+    LEFT JOIN lugares_publicos lp ON lp.activo_id = a.id
    WHERE a.estado = 'propuesto' AND a.visibilidad <> 'restricted'
+     AND (lp.activo_id IS NULL OR a.created_by_hash <> ${quienDecide})
   UNION ALL
   SELECT 'oferta', p.id, p.nombre, CASE WHEN cf.activo_id IS NULL THEN 'De ' || a.titulo END, p.estado,
          a.nodo_key, a.subnodo_key, p.created_at, a.is_synthetic, CASE WHEN cf.activo_id IS NOT NULL THEN a.titulo END, NULL, NULL, NULL, NULL, NULL
@@ -83,7 +88,18 @@ const pendientes = (quienDecide: string) => Prisma.sql`
            'el ' || substr(o.fecha_observacion, 9, 2) || '/' || substr(o.fecha_observacion, 6, 2) || '/' || left(o.fecha_observacion, 4))
     FROM patrimonio_observaciones o
     JOIN activos a ON a.id = o.activo_id
-   WHERE o.estado = 'espera' AND o.created_by_hash <> ${quienDecide}`;
+   WHERE o.estado = 'espera' AND o.created_by_hash <> ${quienDecide}
+  UNION ALL
+  -- Lo que un vecino sabe de un lugar que ya está (3.8). «tambien» dice de qué habla y si del lugar se muestra solo la zona.
+  SELECT 'aporte', x.id, COALESCE(a.titulo, f.titulo), x.texto, x.estado,
+         COALESCE(a.nodo_key, n.key), a.subnodo_key, x.creado_en, false, NULL, NULL, NULL, NULL, NULL,
+         x.de_que || CASE WHEN a.visibilidad = 'generalized' THEN '|zona' ELSE '' END
+    FROM lugar_aportes x
+    LEFT JOIN activos a ON a.id = x.activo_id
+    LEFT JOIN features f ON f.id = x.feature_id
+    LEFT JOIN nodos n ON n.id = f.nodo_id
+   WHERE x.estado = 'espera' AND x.created_by_hash <> ${quienDecide}
+     AND (a.id IS NULL OR a.visibilidad <> 'restricted')`;
 
 // GET /api/gestion/pendientes?tipo=comercio,sello&pagina=1
 router.get('/pendientes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {

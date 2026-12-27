@@ -101,7 +101,8 @@ export function comoQueda(f: Donde & { comercios: number }, { siguen: { encima, 
 }
 export const cuantosComercios = (n: number): string => (n === 0 ? 'ninguno por ahora' : String(n));
 /** Quien lleva más de uno recibe un solo aviso: no se cuentan avisos, se cuentan comercios. */
-export const aQuienes = (n: number): string => (n === 0 ? 'nadie' : n === 1 ? 'quien lleva 1 comercio' : `quienes llevan ${n} comercios`);
+export const avisamosA = (n: number): string =>
+  n === 0 ? 'No avisamos a nadie.' : n === 1 ? 'Avisamos a quien lleva 1 comercio.' : `Avisamos a quienes llevan ${n} comercios.`;
 export const cuando = (fecha: string): string => fechaYHora(fecha) ?? 'sin fecha';
 export const yaEsHora = (f: Pick<FrenoALaVista, 'revisar_en'>, ahora = Date.now()): boolean => new Date(f.revisar_en).getTime() <= ahora;
 

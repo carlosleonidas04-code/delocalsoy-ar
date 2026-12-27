@@ -411,6 +411,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/corredores',
   '/api/fichas-valoracion',
   '/api/oportunidades',
+  '/api/lugares',
   '/api/patrimonio',
   '/api/pedidos',
   '/api/portafolios',
@@ -533,6 +534,10 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/ingestas',
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
+  'GET /api/lugares',
+  'GET /api/lugares/:id',
+  'GET /api/lugares/mios',
+  'GET /api/lugares/parecidos',
   'GET /api/me/avisos',
   'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
@@ -635,6 +640,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'PATCH /api/gestion/frenos/:id',
   'PATCH /api/health/mode',
   'PATCH /api/ingestas/:id/estado',
+  'PATCH /api/lugares/aportes/:aporteId/estado',
   'PATCH /api/mercado/anclas/:id/estado',
   'PATCH /api/mercado/ciclos/:id/estado',
   'PATCH /api/mercado/pedidos/:id/estado',
@@ -717,6 +723,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/ingestas',
   'POST /api/lectura-facil/adaptaciones',
   'POST /api/lectura-facil/evaluaciones',
+  'POST /api/lugares',
+  'POST /api/lugares/:id/aportes',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
   'POST /api/me/borrar',
@@ -856,6 +864,10 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/ingestas',
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
+  'GET /api/lugares',
+  'GET /api/lugares/:id',
+  'GET /api/lugares/mios',
+  'GET /api/lugares/parecidos',
   'GET /api/me/avisos',
   'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
@@ -960,6 +972,7 @@ const LISTA_COMPLETA: string[] = [
   'PATCH /api/gestion/frenos/:id',
   'PATCH /api/health/mode',
   'PATCH /api/ingestas/:id/estado',
+  'PATCH /api/lugares/aportes/:aporteId/estado',
   'PATCH /api/mercado/anclas/:id/estado',
   'PATCH /api/mercado/ciclos/:id/estado',
   'PATCH /api/mercado/pedidos/:id/estado',
@@ -1049,6 +1062,8 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/ingestas',
   'POST /api/lectura-facil/adaptaciones',
   'POST /api/lectura-facil/evaluaciones',
+  'POST /api/lugares',
+  'POST /api/lugares/:id/aportes',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
   'POST /api/me/borrar',
@@ -1111,8 +1126,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 70 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(70);
+  it('la tabla tiene los 71 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(71);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

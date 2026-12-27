@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -74,6 +74,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
 /** Las del lugar (WP-3.2) se abren desde Inicio y desde el Portal. */
 const DE_UN_LUGAR: Partial<Record<DestinoIA, { barra: DestinoIA; titulo: string }>> = {
   expediente: { barra: 'inicio', titulo: 'La ficha del lugar' },
+  sumarLugar: { barra: 'inicio', titulo: 'Sumar un lugar que falta' },
+  lugarPublico: { barra: 'inicio', titulo: 'Un lugar público' },
   reporte: { barra: 'inicio', titulo: 'El reporte' },
   portalParte: { barra: 'portal', titulo: 'Portal' },
   donde: { barra: 'portal', titulo: 'Dónde está la plataforma' },

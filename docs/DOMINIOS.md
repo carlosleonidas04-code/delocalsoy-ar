@@ -32,7 +32,7 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 <!-- dominios:ci:inicio -->
 ### Totales de contrato por dominio (regenerado por CI)
 
-Fuente: `docs/api/openapi.json` 7.104.0 — 271 paths / 324 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
+Fuente: `docs/api/openapi.json` 7.104.0 — 277 paths / 331 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
 
 | Dominio | Paths | Operaciones |
 |---|---|---|
@@ -66,6 +66,7 @@ Fuente: `docs/api/openapi.json` 7.104.0 — 271 paths / 324 operaciones. Dominio
 | `indice-acogida` | 3 | 3 |
 | `ingestas` | 3 | 4 |
 | `lectura-facil` | 3 | 3 |
+| `lugares` | 6 | 7 |
 | `me` | 18 | 19 |
 | `mediadores` | 1 | 2 |
 | `mercado` | 11 | 15 |
@@ -92,7 +93,7 @@ Fuente: `docs/api/openapi.json` 7.104.0 — 271 paths / 324 operaciones. Dominio
 | `territorios` | 1 | 1 |
 | `visibilizacion` | 4 | 5 |
 | `voluntariado` | 12 | 13 |
-| **TOTAL** | **271** | **324** |
+| **TOTAL** | **277** | **331** |
 <!-- dominios:ci:fin -->
 
 ## Reglas de la matriz

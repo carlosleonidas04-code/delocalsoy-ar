@@ -17,7 +17,8 @@ export type TipoPendiente =
   | 'oportunidad'
   | 'sello'
   | 'ficha'
-  | 'testimonio';
+  | 'testimonio'
+  | 'aporte';
 
 export interface Pendiente {
   tipo: TipoPendiente;
@@ -58,6 +59,7 @@ export const TIPOS: Record<TipoPendiente, { nombre: string; conArticulo: string 
   sello: { nombre: 'Sello de economía social', conArticulo: 'el pedido de sello' },
   ficha: { nombre: 'Ficha', conArticulo: 'la ficha' },
   testimonio: { nombre: 'Testimonio', conArticulo: 'el testimonio' },
+  aporte: { nombre: 'Dato de un lugar', conArticulo: 'el dato' },
 };
 
 export const nombreDelTipo = (p: Pendiente): string =>
@@ -74,6 +76,7 @@ export const FILTROS = [
   { clave: 'oportunidades', texto: 'Oportunidades', tipos: ['oportunidad'] },
   { clave: 'fichas', texto: 'Fichas', tipos: ['ficha'] },
   { clave: 'testimonios', texto: 'Testimonios', tipos: ['testimonio'] },
+  { clave: 'aportes', texto: 'Datos de lugares', tipos: ['aporte'] },
 ] as const satisfies readonly { clave: string; texto: string; tipos: readonly TipoPendiente[] }[];
 
 export type ClaveFiltro = (typeof FILTROS)[number]['clave'];
@@ -116,6 +119,7 @@ const ESTADOS: Partial<Record<TipoPendiente, Record<string, string>>> = {
   sello: { solicitado: 'Por revisar' },
   ficha: { testimonio: 'Testimonio' },
   testimonio: { espera: 'Por revisar' },
+  aporte: { espera: 'Por revisar' },
 };
 
 /** El estado en palabras; en los reportes, con su marca de avance (decorativa). */
@@ -214,10 +218,16 @@ export function opcionesDe(p: Pendiente): Opcion[] {
           ]
         : DE_COMERCIO_NUEVO;
     case 'recurso':
-      return [
-        opcion('activos', 'motivo', 'aprobado', 'Publicar en el mapa', 'Publicado'),
-        opcion('activos', 'motivo', 'rechazado', 'No publicar', 'No publicado'),
-      ];
+      // Un lugar que propuso un vecino no trae el punto, y quien lo propuso lee el motivo (WP-3.8).
+      return p.tambien === null
+        ? [
+            opcion('activos', 'motivo', 'aprobado', 'Publicar en el mapa', 'Publicado'),
+            opcion('activos', 'motivo', 'rechazado', 'No publicar', 'No publicado'),
+          ]
+        : [
+            opcion('activos', 'motivo', 'aprobado', 'Publicar', 'Publicado', 'Ya está en «Qué hay», sin el nombre de quien lo propuso.'),
+            opcion('activos', 'motivo', 'rechazado', 'No publicar', 'No publicado', 'El motivo lo lee quien lo propuso y queda en el registro público.'),
+          ];
     case 'oportunidad':
       return [
         ...(p.estado === 'detected' ? [opcion('oportunidades', 'motivo', 'under_review', 'En revisión', 'En revisión')] : []),
@@ -242,6 +252,11 @@ export function opcionesDe(p: Pendiente): Opcion[] {
       return [
         opcion('patrimonio/observaciones', 'motivo', 'publicado', 'Publicar', 'Publicado', 'Ya se lee en la ficha del lugar, sin el nombre de quien lo contó.'),
         opcion('patrimonio/observaciones', 'motivo', 'no_publicado', 'No publicar', 'No publicado'),
+      ];
+    case 'aporte':
+      return [
+        opcion('lugares/aportes', 'motivo', 'publicado', 'Publicar', 'Publicado', 'Ya se lee en la ficha del lugar, sin el nombre de quien lo contó.'),
+        opcion('lugares/aportes', 'motivo', 'no_publicado', 'No publicar', 'No publicado'),
       ];
   }
 }
@@ -299,6 +314,8 @@ export async function guardarDecision(
     case 403:
       if (error.includes('tu comercio')) return no('otra', 'Es de tu comercio: la tiene que mirar otra persona del equipo.');
       if (error.includes('tu testimonio')) return no('otra', 'Es tu testimonio: lo tiene que mirar otra persona del equipo.');
+      if (error.includes('que propusiste')) return no('otra', 'Es un lugar que propusiste: lo tiene que mirar otra persona del equipo.');
+      if (error.includes('contaste vos')) return no('otra', 'Lo contaste vos: lo tiene que mirar otra persona del equipo.');
       return no('otra', 'Tu cuenta no tiene permiso para decidir sobre esto.');
     case 404:
       return no('otra', 'No lo encontramos. Puede que ya no exista o que el código esté incompleto.');

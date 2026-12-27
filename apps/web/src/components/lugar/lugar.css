@@ -82,6 +82,7 @@
 .lugar-tipo > summary span { font-weight: 400; color: var(--color-text-secondary); }
 .lugar-tipo ul { margin: 0; padding: 0; list-style: none; }
 .lugar-tipo li { padding: 6px 0; }
+.lugar-todos:focus { outline: none; }
 .lugar-tipo li span { display: block; font-size: 0.875rem; color: var(--color-text-secondary); }
 .lugar-pares { margin: 8px 0; }
 .lugar-pares > div {
