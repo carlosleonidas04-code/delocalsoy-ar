@@ -85,6 +85,7 @@ import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
+import bloqueosRouter from './routes/bloqueos.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
@@ -272,6 +273,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'pases',
     nota: '5.7, parte E (D-MA-32): pasar un comercio a otra persona. Quien es titular crea un código que vale 7 días y una vez; quien lo recibe manda sus cuatro datos y lo comprueba moderación. Mientras tanto, el comercio no vende.',
+  },
+  {
+    prefijo: '/api',
+    router: bloqueosRouter,
+    plano: 'economia',
+    modulo: 'bloqueos',
+    nota: '5.13, parte D (ADR-095, D-MA-32): bloquear a un comercio o a quien le escribió, y apagar los mensajes. No avisa, y cada parte ve solo su lista. Declara /me/bloqueos, /comercios/:id/bloqueos y /comercios/:id/recibe-mensajes.',
   },
   {
     prefijo: '/api/corredores',

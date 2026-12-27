@@ -23,7 +23,7 @@ import { IngresarCuenta } from '../components/IngresarCuenta';
 import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { useArbolLugares } from '../lib/catalogoLugares';
-import { LO_QUE_SE_DECIDIO } from '../lib/titulares';
+import { A_QUIENES_BLOQUEE, LO_QUE_SE_DECIDIO } from '../lib/titulares';
 import { fraseDePerfil, nombreDeZona } from '../lib/cuentaEnPalabras';
 import { vaciarTelefono } from '../lib/cuentaPropia';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE, type UsuarioSesion } from '../lib/sesion';
@@ -208,6 +208,11 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
           <p>
             <a className="datos-enlace" href="#/avisar">
               Lo que avisaste que está mal
+            </a>
+          </p>
+          <p>
+            <a className="datos-enlace" href={A_QUIENES_BLOQUEE}>
+              A quiénes bloqueé
             </a>
           </p>
           <p>

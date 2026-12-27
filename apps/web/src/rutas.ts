@@ -56,6 +56,10 @@ export type RutaId =
   | 'publicarAviso'
   | 'avisar'
   | 'avisarDe'
+  | 'bloquear'
+  | 'bloqueados'
+  | 'bloquearPersona'
+  | 'bloqueadosDe'
   | 'decisiones'
   | 'cuenta'
   | 'comoSeVe'
@@ -139,6 +143,11 @@ export const RUTAS: readonly Ruta[] = [
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
   { id: 'avisar', patron: /^#\/avisar$/, destino: 'avisar' },
   { id: 'avisarDe', patron: /^#\/avisar\/(oferta|comercio)\/([A-Za-z0-9_-]{1,64})$/, destino: 'avisar', parametros: ['tipo', 'id'] },
+  // Bloquear (5.13, parte D): quien compra, a un comercio; y un comercio, a quien le escribió.
+  { id: 'bloquear', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear$/, destino: 'bloquear', parametros: ['id'] },
+  { id: 'bloqueados', patron: /^#\/mi\/bloqueados$/, destino: 'bloquear' },
+  { id: 'bloquearPersona', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear\/([A-Za-z0-9_-]{1,64})$/, destino: 'bloquear', parametros: ['id', 'mensaje'] },
+  { id: 'bloqueadosDe', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloqueados$/, destino: 'bloquear', parametros: ['id'] },
   // Qué se decidió sobre lo de cada comercio, y pedir otra revisión (5.13, parte B).
   { id: 'decisiones', patron: /^#\/mi\/decisiones$/, destino: 'decisiones' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },

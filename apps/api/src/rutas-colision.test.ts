@@ -408,6 +408,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/comercios',
   '/api/comercios',
   '/api/comercios',
+  '/api',
   '/api/corredores',
   '/api/fichas-valoracion',
   '/api/oportunidades',
@@ -460,11 +461,13 @@ const PREFIJOS_FIJADOS: string[] = [
 ];
 
 const OPERACIONES_OPENAPI: string[] = [
+  'DELETE /api/comercios/:id/bloqueos/:bloqueoId',
   'DELETE /api/comercios/:id/cuenta-cobro',
   'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
   'DELETE /api/gestion/comercios/:id/freno',
   'DELETE /api/gestion/frenos/:id',
+  'DELETE /api/me/bloqueos/:id',
   'DELETE /api/me/segundas-revisiones/:id',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
@@ -483,6 +486,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/capacidades/perfil/mi',
   'GET /api/comercios',
   'GET /api/comercios/:id',
+  'GET /api/comercios/:id/bloqueos',
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/pasar',
@@ -542,6 +546,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
+  'GET /api/me/bloqueos',
   'GET /api/me/comercios',
   'GET /api/me/decisiones',
   'GET /api/me/export',
@@ -634,6 +639,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'PATCH /api/comercios/:id/datos-legales',
   'PATCH /api/comercios/:id/estado',
   'PATCH /api/comercios/:id/habilitacion',
+  'PATCH /api/comercios/:id/recibe-mensajes',
   'PATCH /api/comercios/:id/reclamos/mio',
   'PATCH /api/destrezas/:id/estado',
   'PATCH /api/fichas-valoracion/:id/estado',
@@ -683,6 +689,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
+  'POST /api/comercios/:id/bloqueos',
   'POST /api/comercios/:id/cuenta-cobro/frenar',
   'POST /api/comercios/:id/pasar',
   'POST /api/comercios/:id/reclamos',
@@ -727,6 +734,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/lugares/:id/aportes',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
+  'POST /api/me/bloqueos',
   'POST /api/me/borrar',
   'POST /api/me/logout-all',
   'POST /api/me/segundas-revisiones',
@@ -785,11 +793,13 @@ const OPERACIONES_OPENAPI: string[] = [
 ];
 
 const LISTA_COMPLETA: string[] = [
+  'DELETE /api/comercios/:id/bloqueos/:bloqueoId',
   'DELETE /api/comercios/:id/cuenta-cobro',
   'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
   'DELETE /api/gestion/comercios/:id/freno',
   'DELETE /api/gestion/frenos/:id',
+  'DELETE /api/me/bloqueos/:id',
   'DELETE /api/me/segundas-revisiones/:id',
   'DELETE /api/territorios/:id',
   'GET /api/activos',
@@ -810,6 +820,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/capacidades/perfil/mi',
   'GET /api/comercios',
   'GET /api/comercios/:id',
+  'GET /api/comercios/:id/bloqueos',
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/ofertas',
@@ -872,6 +883,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
+  'GET /api/me/bloqueos',
   'GET /api/me/comercios',
   'GET /api/me/decisiones',
   'GET /api/me/export',
@@ -966,6 +978,7 @@ const LISTA_COMPLETA: string[] = [
   'PATCH /api/comercios/:id/datos-legales',
   'PATCH /api/comercios/:id/estado',
   'PATCH /api/comercios/:id/habilitacion',
+  'PATCH /api/comercios/:id/recibe-mensajes',
   'PATCH /api/comercios/:id/reclamos/mio',
   'PATCH /api/destrezas/:id/estado',
   'PATCH /api/fichas-valoracion/:id/estado',
@@ -1021,6 +1034,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
+  'POST /api/comercios/:id/bloqueos',
   'POST /api/comercios/:id/cuenta-cobro/frenar',
   'POST /api/comercios/:id/pasar',
   'POST /api/comercios/:id/reclamos',
@@ -1066,6 +1080,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/lugares/:id/aportes',
   'POST /api/me/avisos/:id/visto',
   'POST /api/me/avisos/vistos',
+  'POST /api/me/bloqueos',
   'POST /api/me/borrar',
   'POST /api/me/logout-all',
   'POST /api/me/segundas-revisiones',
@@ -1126,8 +1141,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 71 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(71);
+  it('la tabla tiene los 72 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(72);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

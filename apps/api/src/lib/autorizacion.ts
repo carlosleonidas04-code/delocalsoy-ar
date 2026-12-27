@@ -39,6 +39,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'asistente.ts', rutas: 4, jwtRefs: 4, roles: [] }, // M8-S1 #523: capacidades_asistente (ADR-081) — alta/estado/evaluaciones con sesión, catálogo público de lectura pura
   { archivo: 'avisosDeContenido.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.13: avisar se puede sin cuenta; quién avisó no sale en ninguna respuesta; 403 a quien es titular del comercio
   { archivo: 'avisosPropios.ts', rutas: 6, jwtRefs: 7, roles: [] }, // 5.19: cada cuenta sus avisos (404 si no es suyo)
+  { archivo: 'bloqueos.ts', rutas: 7, jwtRefs: 8, roles: [] }, // 5.13, parte D: cada cuenta ve y saca solo los que puso; los de un comercio, su titular comprobado (404 para los demás). Nunca dice a quién ni quién
   { archivo: 'cuentaCobro.ts', rutas: 4, jwtRefs: 5, roles: [] }, // 5.7: solo el titular comprobado (404 para los demás); cargar y quitar piden además el código de la aplicación
   { archivo: 'fuentesAutorizadas.ts', rutas: 3, jwtRefs: 3, roles: ['admin', 'moderador'] }, // M8-S2 #524 (ADR-080): fuentes_autorizadas versionadas con stale visible — alta/versiones con sesión, catálogo público. Archivo separado de fuentes.ts por #1000 (ADR-085): el catálogo espacial + pipeline de ingesta queda en fuentes.ts
   { archivo: 'gestionCuentasCobro.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // 5.7: comprobar la cuenta para cobrar; ver los datos queda anotado en accesos_a_datos

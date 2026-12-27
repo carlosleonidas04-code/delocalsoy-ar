@@ -148,6 +148,8 @@ export const TIPOS_SOLO_CONTEO = [
   'contenido.segunda_revision',
   // Decir de qué comercio se sospecha, antes de comprobarlo, le hace un daño que no se arregla.
   'comercio.freno',
+  // Que alguien bloqueó, y cuándo: la otra parte lo podría unir con un mensaje que no pudo mandar.
+  'mercado.bloqueo',
 ];
 
 /**

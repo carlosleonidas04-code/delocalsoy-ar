@@ -281,6 +281,7 @@ model usuarios {
   revisiones_contestadas segundas_revisiones[] @relation("contesto")
   frenos_puestos      frenos_pedidos[] @relation("puso")
   frenos_sacados      frenos_pedidos[] @relation("saco")
+  bloqueos            bloqueos[]
   avisos_preferencias avisos_preferencias[]
 
   @@map("usuarios")
@@ -387,6 +388,7 @@ model activos {
   casos_de_contenido casos_de_contenido[]
   segundas_revisiones segundas_revisiones[]
   frenos_pedidos      frenos_pedidos[]
+  bloqueos            bloqueos[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   comercio_relay  comercio_relay[]
@@ -763,6 +765,27 @@ model frenos_pedidos {
   @@map("frenos_pedidos")
 }
 
+/// Bloquear (5.13, parte D; D-MA-32): corta lo nuevo entre una cuenta y un
+/// comercio, y no avisa. Quién bloqueó a quién no sale en ninguna respuesta:
+/// cada parte ve solo su lista. Al desbloquear se borra la fila.
+model bloqueos {
+  id         String   @id @default(cuid())
+  usuario_id String // la cuenta que compra, de los dos lados
+  activo_id  String
+  lo_puso    String // persona | comercio
+  mensaje_id String? // por cuál mensaje la reconoce el comercio
+  creado_en  DateTime @default(now())
+
+  usuario usuarios        @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  activo  activos         @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  mensaje comercio_relay? @relation(fields: [mensaje_id], references: [id], onDelete: SetNull)
+
+  @@unique([usuario_id, activo_id, lo_puso], map: "bloqueos_uno_por_lado")
+  @@index([activo_id, lo_puso])
+  @@index([mensaje_id])
+  @@map("bloqueos")
+}
+
 /// Operativa del activo (1:1): horario, temporada, capacidad y seguridad.
 /// Semilla solo-verificada (decisión DH 2026-10-14): dique Cuesta del Viento
 /// con horario Ley 826-G + temporada de picos + capacity_status 'unknown'
@@ -929,6 +952,7 @@ model comercio_ficha {
   titularidad  Json     @map("titularidad") // ComercioTitularidadSchema (reclamo/verificación — sin PII)
   local_a_la_calle_por String? @map("local_a_la_calle_por") // seudónimo del titular que lo dijo; sin esto el punto no se publica (lib/punto-publico.ts)
   mensajes_desde DateTime? // cuando cambió el titular: los de antes no los lee el nuevo
+  recibe_mensajes Boolean  @default(true) // lo apaga el titular; afuera no se dice (5.13, parte D)
   created_at   DateTime @default(now()) @map("created_at")
   updated_at   DateTime @updatedAt @map("updated_at")
 
@@ -1374,7 +1398,8 @@ model comercio_relay {
   hash            String   @unique @map("hash") // idempotencia del relay
   created_at      DateTime @default(now()) @map("created_at")
 
-  activo activos @relation(fields: [comercio_id], references: [id], onDelete: Cascade)
+  activo   activos    @relation(fields: [comercio_id], references: [id], onDelete: Cascade)
+  bloqueos bloqueos[]
 
   @@index([comercio_id, created_at])
   @@map("comercio_relay")

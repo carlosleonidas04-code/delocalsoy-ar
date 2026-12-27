@@ -188,7 +188,7 @@ describe.skipIf(!dbUp)('Relay MARKET-CAP MK-4a (#427, épica #422)', () => {
     expect(bodyBandeja.count).toBe(2);
     expect(bodyBandeja.data.map((m: any) => m.mensaje).sort()).toEqual([mensaje1, mensaje2].sort());
     for (const m of bodyBandeja.data) {
-      expect(m.creado_por_hash).toMatch(/^[0-9a-f]{32}$/);
+      expect(Object.keys(m).sort()).toEqual(['bloqueada', 'created_at', 'id', 'mensaje']);
     }
   });
 

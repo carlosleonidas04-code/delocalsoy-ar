@@ -70,6 +70,7 @@ export * from './frenosDeOfertas.js';
 export * from './avisosDeContenido.js';
 export * from './segundasRevisiones.js';
 export * from './frenosDePedidos.js';
+export * from './bloqueos.js';
 export * from './enlace.js';
 export * from './territorio.js';
 export * from './patrimonio.js';

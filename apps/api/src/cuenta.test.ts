@@ -153,7 +153,10 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
       prisma.decisiones_ratif.create({ data: { ...en, titulo: marca, descripcion: 'x', opciones: ['a', 'b'], quorum_minimo: 1, apertura: ayer, cierre, reglas_version: 'v', abierta_por_hash: 'x', hash: `${marca}-${cierre}` } });
     const [viva, cerrada] = [await urna(hoy), await urna(ayer)];
     const mesa = await prisma.mesas_redactoras.create({ data: { ...en, titulo: marca, descripcion: 'x', cupos: 2, cupos_por_estrato: {}, semilla_publica: 's', abierta_por_hash: 'x', hash: marca } });
+    const local = await prisma.activos.create({ data: { ...en, tipo: 'local', titulo: marca, created_by_hash: 'x' } });
+    comercios.push(local.id);
     for (const { id, yo } of [c, otra]) {
+      await prisma.bloqueos.create({ data: { usuario_id: id, activo_id: local.id, lo_puso: 'persona' } });
       const hash = `${marca}-${yo}`;
       const demanda = await prisma.cuidado_demandas.create({ data: { ...en, categoria: 'compania', consentimiento_confirmado: true, created_by_hash: yo, hash } });
       await prisma.cuidado_vinculos.create({ data: { ...en, oferta_id: 'x', demanda_id: demanda.id, propuesto_por_hash: 'x', evaluacion_participativa: 'me ayudó', created_by_hash: 'x', hash } });

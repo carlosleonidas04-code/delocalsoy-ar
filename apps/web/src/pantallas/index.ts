@@ -25,6 +25,7 @@ export const PantallaSumarLugar = pantallaDiferida(() => import('./PantallaSumar
 export const PantallaCuidarPatrimonio = pantallaDiferida(() => import('./PantallaCuidarPatrimonio'));
 export const PantallaPublicarAviso = pantallaDiferida(() => import('./PantallaPublicarAviso'));
 export const PantallaDecisiones = pantallaDiferida(() => import('./PantallaDecisiones'));
+export const PantallaBloquear = pantallaDiferida(() => import('./PantallaBloquear'));
 export const PantallaAvisar = pantallaDiferida(() => import('./PantallaAvisar'));
 export const PantallaTitulares = pantallaDiferida(() => import('./PantallaTitulares'));
 export const PantallaEsMio = pantallaDiferida(() => import('./PantallaEsMio'));
@@ -67,6 +68,7 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   cuidarPatrimonio: PantallaCuidarPatrimonio,
   publicarAviso: PantallaPublicarAviso,
   avisar: PantallaAvisar,
+  bloquear: PantallaBloquear,
   decisiones: PantallaDecisiones,
   esMio: PantallaEsMio,
   quienVende: PantallaQuienVende,
