@@ -1708,3 +1708,9 @@ Al 19 dic 2026. Es lo mismo que puede ver cualquiera en las cifras del lugar.
 - Para incidentes: el registro, la cuenta de 72 horas, el aviso por correo, y los nombres de la persona responsable y de quien la reemplaza.
 - Para recuperar una cuenta: el aviso, la espera de 24 horas, «No fui yo» y la confirmación de otra persona. Hoy el PR #1144 lo resuelve con un comando y sin espera. Mientras tanto, la espera se cumple a mano.
 - Para proponer y ratificar referentes: guardar a quien propuso y no dejar que ratifique la misma cuenta. Hoy `POST /api/referentes` y `POST /api/referentes/:id/ratificar` piden solo ser de administración. Faltan también «no ratificar» con su motivo y el código de la aplicación.
+
+## 4. Qué cambió al programar «Cuidar el patrimonio» y «Publicar un aviso» (3.7 parte B, EV-343)
+
+- Las dos se abren desde Gestión, que es adonde vuelven, hasta que se programe «Herramientas por rol». «Publicar un aviso» la ve solo quien administra.
+- **Cuidar el patrimonio:** primero se elige el lugar. Se manda solo lo que cambió. «No cambiaste nada de la ficha.» es un texto nuevo. Al guardar se puede ver también la ficha pública.
+- **Publicar un aviso:** la lista de lugares tiene «Todo San Juan» y los 19 departamentos. «Cómo queda» suma para qué lugar es y qué tan seguro. Un aviso repetido, con la misma fuente y la misma fecha, no se publica dos veces y se dice.

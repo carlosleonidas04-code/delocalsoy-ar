@@ -16,7 +16,8 @@ export type TipoPendiente =
   | 'recurso'
   | 'oportunidad'
   | 'sello'
-  | 'ficha';
+  | 'ficha'
+  | 'testimonio';
 
 export interface Pendiente {
   tipo: TipoPendiente;
@@ -54,6 +55,7 @@ export const TIPOS: Record<TipoPendiente, { nombre: string; conArticulo: string 
   oportunidad: { nombre: 'Oportunidad', conArticulo: 'la oportunidad' },
   sello: { nombre: 'Sello de economía social', conArticulo: 'el pedido de sello' },
   ficha: { nombre: 'Ficha', conArticulo: 'la ficha' },
+  testimonio: { nombre: 'Testimonio', conArticulo: 'el testimonio' },
 };
 
 export const nombreDelTipo = (p: Pendiente): string =>
@@ -69,6 +71,7 @@ export const FILTROS = [
   { clave: 'recursos', texto: 'Recursos propuestos', tipos: ['recurso'] },
   { clave: 'oportunidades', texto: 'Oportunidades', tipos: ['oportunidad'] },
   { clave: 'fichas', texto: 'Fichas', tipos: ['ficha'] },
+  { clave: 'testimonios', texto: 'Testimonios', tipos: ['testimonio'] },
 ] as const satisfies readonly { clave: string; texto: string; tipos: readonly TipoPendiente[] }[];
 
 export type ClaveFiltro = (typeof FILTROS)[number]['clave'];
@@ -110,6 +113,7 @@ const ESTADOS: Partial<Record<TipoPendiente, Record<string, string>>> = {
   oportunidad: { detected: 'Recibida', under_review: 'En revisión' },
   sello: { solicitado: 'Por revisar' },
   ficha: { testimonio: 'Testimonio' },
+  testimonio: { espera: 'Por revisar' },
 };
 
 /** El estado en palabras; en los reportes, con su marca de avance (decorativa). */
@@ -232,6 +236,11 @@ export function opcionesDe(p: Pendiente): Opcion[] {
         opcion('fichas-valoracion', 'motivo', 'corroborada', 'Corroborada en un taller', 'Corroborada en un taller', EN_EL_REGISTRO, { corroboracion: 'taller_comunitario' }),
         opcion('fichas-valoracion', 'motivo', 'descartada', 'No publicar', 'No publicada'),
       ];
+    case 'testimonio':
+      return [
+        opcion('patrimonio/observaciones', 'motivo', 'publicado', 'Publicar', 'Publicado', 'Ya se lee en la ficha del lugar, sin el nombre de quien lo contó.'),
+        opcion('patrimonio/observaciones', 'motivo', 'no_publicado', 'No publicar', 'No publicado'),
+      ];
   }
 }
 
@@ -287,6 +296,7 @@ export async function guardarDecision(
       return no('sesion', 'Tu sesión se venció y no se guardó nada. Ingresá de nuevo: lo que escribiste sigue acá.');
     case 403:
       if (error.includes('tu comercio')) return no('otra', 'Es de tu comercio: la tiene que mirar otra persona del equipo.');
+      if (error.includes('tu testimonio')) return no('otra', 'Es tu testimonio: lo tiene que mirar otra persona del equipo.');
       return no('otra', 'Tu cuenta no tiene permiso para decidir sobre esto.');
     case 404:
       return no('otra', 'No lo encontramos. Puede que ya no exista o que el código esté incompleto.');

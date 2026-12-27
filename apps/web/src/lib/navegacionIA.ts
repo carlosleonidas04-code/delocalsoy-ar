@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -54,6 +54,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   titulares: 'Comprobar titulares',
   ofertas: 'Ofertas frenadas',
   avisosDeContenido: 'Avisos y segundas revisiones',
+  cuidarPatrimonio: 'Cuidar el patrimonio',
+  publicarAviso: 'Publicar un aviso',
   avisar: 'Avisar que algo está mal',
   decisiones: 'Qué se decidió sobre lo tuyo',
   esMio: 'Es mi comercio',
@@ -102,6 +104,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
+ * - '#/gestion/patrimonio' (y '/:id') → 'cuidarPatrimonio'; '#/gestion/publicar-aviso' → 'publicarAviso' (WP-3.7).
  * - '#/gestion/avisos' → 'avisosDeContenido', y '#/avisar' o '#/avisar/oferta|comercio/:id' →
  *   'avisar', y '#/mi/decisiones' → 'decisiones' (5.13, parte B; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su

@@ -273,7 +273,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.7 · Portal: portada y tableros públicos (nuevo)
 
-**Estado:** Parte A programada (EV-341, espera la firma): las 8 pantallas que solo se leen, `#portal` y `#/portal/…`. Falta la B: «Patrimonio», «Publicar un aviso» y «Cuidar el patrimonio». La portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
+**Estado:** Programado en dos partes: la A (PR #1192, EV-341), las 8 pantallas que solo se leen, `#portal` y `#/portal/…`; y la B (EV-343, espera la firma), «Patrimonio», «Publicar un aviso» y «Cuidar el patrimonio». La portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
 
 - «Portal · portada» · Portal · `portal-inicio`
 - «Qué cubre y qué no» · Portal · `portal-cubre`

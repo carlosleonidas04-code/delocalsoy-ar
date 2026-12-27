@@ -1,15 +1,15 @@
 /**
- * Cada parte del Portal (WP-3.7, `#/portal/…`). Obras, pedidos, prácticas y
- * patrimonio muestran el tablero de antes hasta que llegue su paquete (4.4,
- * 4.3, 5.23 y la parte B de este): nada de lo que se veía se pierde.
+ * Cada parte del Portal (WP-3.7, `#/portal/…`). Obras, pedidos y
+ * prácticas muestran el tablero de antes hasta que llegue su paquete (4.4, 4.3
+ * y 5.23): nada de lo que se veía se pierde.
  */
 import type { ReactNode } from 'react';
 import { CorredoresPanel } from '../components/CorredoresPanel';
 import { InfraestructuraMovilidadPanel } from '../components/InfraestructuraMovilidadPanel';
-import { PatrimonioPublicoPanel } from '../components/PatrimonioPublicoPanel';
 import { PedidosDPVPanel } from '../components/PedidosDPVPanel';
 import { PpsPanel } from '../components/PpsPanel';
 import { Avisos, UnAviso } from '../components/portal/Avisos';
+import { Patrimonio, UnLugar } from '../components/portal/Patrimonio';
 import { A_TABLEROS, PantallaDelPortal } from '../components/portal/Piezas';
 import { Salud, Sismos } from '../components/portal/SaludYSismos';
 import { QueCubre, Tableros, Transparencia } from '../components/portal/TextosFijos';
@@ -32,11 +32,7 @@ export default function PantallaPortalParte({ parte, avisoId, lugarId, departame
     salud: () => <Salud departamento={departamento} />,
     sismos: () => <Sismos />,
     transparencia: () => <Transparencia departamento={departamento} />,
-    patrimonio: () => (
-      <PantallaDelPortal titulo="Lugares con valor patrimonial" vuelve={A_TABLEROS}>
-        <PatrimonioPublicoPanel lugarId={lugarId} />
-      </PantallaDelPortal>
-    ),
+    patrimonio: () => (lugarId === null ? <Patrimonio /> : <UnLugar key={lugarId} id={lugarId} />),
     obras: () => (
       <PantallaDelPortal titulo="Obras y movilidad" vuelve={A_TABLEROS}>
         <p>Contamos lo que hay. Una obra anunciada no es una obra hecha.</p>

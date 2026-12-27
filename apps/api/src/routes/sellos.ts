@@ -9,6 +9,7 @@ import {
 } from '@delocalsoy/contracts';
 
 import { selloPublico, TIPOS_SOLO_CONTEO } from '../lib/rastroPersona.js';
+import { lugaresEnReserva, sellosEnReservaDe } from '../lib/ubicacionReservada.js';
 
 /**
  * Dominio sellos — ARTEFACTOS-ROLES AR4 (#403, épica #399): libro contable
@@ -72,6 +73,7 @@ router.get('/', async (req: Request, res: Response) => {
     const where: Record<string, unknown> = { type: { notIn: TIPOS_SOLO_CONTEO } };
     if (q.nodo !== undefined) {
       where.payload = { path: ['nodo_key'], equals: q.nodo };
+      where.id = { notIn: await sellosEnReservaDe(q.nodo) };
     }
     if (q.type !== undefined) {
       where.type = { equals: q.type, notIn: TIPOS_SOLO_CONTEO };
@@ -87,6 +89,7 @@ router.get('/', async (req: Request, res: Response) => {
       prisma.events_raw.count({ where }),
     ]);
 
+    const enReserva = await lugaresEnReserva((rows as SelloRow[]).map((s) => s.payload));
     const data = (rows as SelloRow[]).map((s: any) => {
       // Capa 1 (DH 23-dic-2026, auditoría del #1125): el libro público no
       // publica rastro de persona — el payload se sanea y la respuesta
@@ -95,7 +98,7 @@ router.get('/', async (req: Request, res: Response) => {
         id: s.id,
         type: s.type,
         occurred_at: s.occurred_at.toISOString(),
-        ...selloPublico(s),
+        ...selloPublico(s, enReserva),
       };
     });
 
@@ -162,7 +165,11 @@ router.get('/comprobar', async (req: Request, res: Response) => {
       FROM events_raw e WHERE e.hash = ${q.data.huella}
     `) as (Omit<SelloRow, 'id'> & { control: EstadoControl })[];
     const sello = filas[0];
-    if (sello === undefined || TIPOS_SOLO_CONTEO.includes(sello.type) || selloPublico(sello).hash === null) {
+    if (
+      sello === undefined ||
+      TIPOS_SOLO_CONTEO.includes(sello.type) ||
+      selloPublico(sello, await lugaresEnReserva([sello.payload])).hash === null
+    ) {
       res.status(404).json({ success: false, error: 'no hay un sello público con esa huella' });
       return;
     }

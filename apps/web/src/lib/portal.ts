@@ -2,8 +2,10 @@
  * DELocalSoy.AR — El Portal (WP-3.7): cómo se dicen los avisos, la salud y los
  * mapas de sismos. Los textos son los de docs/pantallas/FICHAS_PANTALLAS_PORTAL.md.
  */
+import { TODO_SAN_JUAN } from '@delocalsoy/contracts';
 import { normalizarAmenazas, type AmenazasCatalogo } from './amenazas';
 import type { AvisoPublico } from './avisos';
+import { nombreDepartamento } from './departamentos';
 import { fechaCorta } from './fechas';
 import { FallaLectura, leerCuerpo, leerLista, type Transporte } from './lectura';
 import { normalizarCatalogoSalud, type CatalogoSalud, type ParSalud } from './saludUrbana';
@@ -29,6 +31,9 @@ export const hashDeAviso = (id: string): string => `#/portal/avisos/${encodeURIC
 
 export const leerAvisos = (transporte?: Transporte): Promise<AvisoPublico[]> =>
   leerLista<AvisoPublico>('/api/comunicacion/avisos', transporte);
+/** Los de un departamento y los que valen en todo San Juan. */
+export const leerAvisosDe = (departamento: string, transporte?: Transporte): Promise<AvisoPublico[]> =>
+  leerLista<AvisoPublico>(`/api/comunicacion/avisos?nodo=${encodeURIComponent(departamento)}`, transporte);
 
 export type GrupoDeAvisos = 'vigentes' | 'vencidos' | 'desmentidos';
 export const GRUPOS_DE_AVISOS: ReadonlyArray<[GrupoDeAvisos, string]> = [
@@ -43,7 +48,7 @@ export function grupoDe({ tipo, estado }: Pick<AvisoPublico, 'tipo' | 'estado'>)
   return estado === 'caducado' ? 'vencidos' : 'vigentes';
 }
 
-const TIPOS: Readonly<Record<AvisoPublico['tipo'], string>> = {
+export const TIPOS_DE_AVISO: Readonly<Record<AvisoPublico['tipo'], string>> = {
   riesgo_climatico: 'Clima',
   aluvional: 'Agua y aluviones',
   vial: 'Rutas y calles',
@@ -51,7 +56,7 @@ const TIPOS: Readonly<Record<AvisoPublico['tipo'], string>> = {
   comunitario: 'Comunitario',
   desmentido: 'Desmentido',
 };
-export const tipoDeAviso = (tipo: AvisoPublico['tipo']): string => TIPOS[tipo] ?? 'Aviso';
+export const tipoDeAviso = (tipo: AvisoPublico['tipo']): string => TIPOS_DE_AVISO[tipo] ?? 'Aviso';
 
 const CERTEZAS: Readonly<Record<AvisoPublico['fuente']['certeza'], string>> = {
   verificado: 'Verificado',
@@ -79,6 +84,13 @@ export function quienLoDice(clave: string): string {
 /** «19 dic 2026» de una fecha sin hora: es ese día en San Juan. */
 export const dia = (fecha: string | null | undefined): string | null =>
   fecha !== null && fecha !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fechaCorta(`${fecha}T12:00:00-03:00`) : null;
+
+/** Cómo se escribió la fuente; los avisos de antes traen solo la clave. */
+export const fuenteDelAviso = ({ fuente }: Pick<AvisoPublico, 'fuente'>): string => fuente.fuente_nombre ?? quienLoDice(fuente.fuente_key);
+
+/** «Jáchal», o «Todo San Juan» si vale en los 19. */
+export const lugarDelAviso = (nodo_key: string): string | null =>
+  nodo_key === TODO_SAN_JUAN ? 'Todo San Juan' : nombreDepartamento(nodo_key);
 
 /** «Vence el 28 dic 2026», «Venció el 5 dic 2026» o, si es un desmentido, que la fuente lo descartó. */
 export function hastaCuando(aviso: AvisoPublico): string {

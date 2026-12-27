@@ -13,12 +13,15 @@ interface Props {
   titulo: string;
   para: string;
   espera: string;
+  /** Moderar no alcanza: hay que administrar. */
+  soloAdministra?: boolean;
   /** Recibe qué hacer cuando la persona vuelve a ingresar. */
   children: (alIngresar: () => void) => ReactNode;
 }
 
-export function SoloQuienModera({ titulo, para, espera, children }: Props) {
-  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar } = useQuienEntra();
+export function SoloQuienModera({ titulo, para, espera, soloAdministra = false, children }: Props) {
+  const { revision, causa, revisar, refrescar, sinSesion, faltaSegundoPaso, puedeModerar, puedeAdministrarIngestas } = useQuienEntra();
+  const puede = soloAdministra ? puedeAdministrarIngestas : puedeModerar;
   const alTitulo = () => document.querySelector<HTMLElement>('.pantalla-datos h1')?.focus();
   return (
     <div className="card pantalla-datos">
@@ -29,7 +32,7 @@ export function SoloQuienModera({ titulo, para, espera, children }: Props) {
       </p>
       <TituloDePantalla>{titulo}</TituloDePantalla>
       <p>{para}</p>
-      {puedeModerar ? (
+      {puede ? (
         children(() => {
           alTitulo();
           void refrescar().catch(() => undefined);
@@ -40,7 +43,7 @@ export function SoloQuienModera({ titulo, para, espera, children }: Props) {
         <FallaEnPalabras causa={causa} onReintentar={revisar} />
       ) : (
         <>
-          <p>Esta parte es solo para quienes moderan.</p>
+          <p>Esta parte es solo para quienes {soloAdministra ? 'administran' : 'moderan'}.</p>
           {faltaSegundoPaso && <FaltaSegundoPaso />}
           {sinSesion && (
             <IngresarCuenta

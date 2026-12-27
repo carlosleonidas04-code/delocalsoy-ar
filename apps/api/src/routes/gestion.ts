@@ -12,7 +12,8 @@ import { seudonimo } from '../nucleo/index.js';
  * sigue en la ruta de lo que se decide, con su motivo y su sello.
  *
  * No devuelve hashes ni alias de personas. Lo de visibilidad 'restricted' no
- * entra (ADR-036). Nadie ve su propio pedido de sello: no lo puede decidir.
+ * entra (ADR-036), salvo lo que contaron de un lugar con ficha de patrimonio.
+ * Nadie ve su propio pedido de sello ni su testimonio: no los puede decidir.
  */
 const router: Router = Router();
 const POR_PAGINA = 10;
@@ -68,7 +69,21 @@ const pendientes = (quienDecide: string) => Prisma.sql`
   SELECT 'sello', s.id, s.organizacion_nombre, s.descripcion, s.estado,
          s.nodo_key, s.subnodo_key, s.created_at, false, NULL, NULL, NULL, NULL, NULL, NULL
     FROM sellos_ess s
-   WHERE s.estado = 'solicitado' AND s.solicitante_hash <> ${quienDecide}`;
+   WHERE s.estado = 'solicitado' AND s.solicitante_hash <> ${quienDecide}
+  UNION ALL
+  -- Lo que contó un vecino de un lugar con ficha de patrimonio (3.7). La ficha
+  -- se lee aunque su ubicación esté en reserva, así que el testimonio también.
+  SELECT 'testimonio', o.id, a.titulo, o.nota, o.estado,
+         a.nodo_key, a.subnodo_key, o.created_at, a.is_synthetic, NULL, NULL,
+         o.evidencia ->> 'descripcion', o.evidencia ->> 'reference_url', NULL,
+         concat_ws(' · ',
+           (SELECT 'vio ' || string_agg(p.palabra, ', ' ORDER BY p.palabra)
+              FROM (VALUES ('cornisas', 'cornisas'), ('grietas', 'grietas'), ('maderos', 'maderas'), ('muros', 'muros'), ('techos', 'techos')) p(clave, palabra)
+             WHERE o.checklist ->> p.clave = 'true'),
+           'el ' || substr(o.fecha_observacion, 9, 2) || '/' || substr(o.fecha_observacion, 6, 2) || '/' || left(o.fecha_observacion, 4))
+    FROM patrimonio_observaciones o
+    JOIN activos a ON a.id = o.activo_id
+   WHERE o.estado = 'espera' AND o.created_by_hash <> ${quienDecide}`;
 
 // GET /api/gestion/pendientes?tipo=comercio,sello&pagina=1
 router.get('/pendientes', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {

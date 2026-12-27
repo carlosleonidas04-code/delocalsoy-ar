@@ -138,6 +138,9 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'pantallas/PantallaDatos.tsx',
     'pantallas/PantallaCargas.tsx',
     'pantallas/PantallaTitulares.tsx',
+    'pantallas/PantallaCuidarPatrimonio.tsx',
+    'pantallas/PantallaPublicarAviso.tsx',
+    'lib/publicarAviso.ts',
     'pantallas/PantallaEsMio.tsx',
     'pantallas/PantallaQuienVende.tsx',
     'pantallas/PantallaMisDatos.tsx',
@@ -196,6 +199,8 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
   Portal: [
     'pantallas/PantallaPortal.tsx',
     'pantallas/PantallaPortalParte.tsx',
+    'components/portal/Patrimonio.tsx',
+    'lib/patrimonio.ts',
     'components/portal/Avisos.tsx',
     'components/portal/Piezas.tsx',
     'components/portal/SaludYSismos.tsx',
@@ -207,7 +212,6 @@ const DESTINOS: Readonly<Record<string, readonly string[]>> = {
     'components/PpsPanel.tsx',
     'components/ProductoAltaPanel.tsx',
     'components/CorredoresPanel.tsx',
-    'components/PatrimonioPublicoPanel.tsx',
   ],
 };
 

@@ -11,6 +11,7 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'patrimonio.ingestado': 'Se cargó un bien patrimonial.',
   'patrimonio.custodiado': 'Se actualizó la ficha de un bien patrimonial.',
   'patrimonio.observado': 'Se anotó una observación sobre un bien patrimonial.',
+  'patrimonio.testimonio_revisado': 'Se revisó lo que alguien contó de un bien patrimonial.',
   'operativa.ingestado': 'Se cargaron los horarios y las reglas de un lugar.',
   'producto.propuesto': 'Se propuso un producto.',
   'producto.estado_cambiado': 'Cambió el estado de un producto.',

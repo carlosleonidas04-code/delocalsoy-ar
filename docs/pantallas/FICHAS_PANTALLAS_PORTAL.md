@@ -560,3 +560,11 @@ Lo que no existe todavía no se nombra. Se suma en el mismo pedido de fusión qu
 - **Salud:** se elige un departamento por vez, y los totales son los cuatro que la plataforma tiene declarados: establecimientos, camas, nacimientos y defunciones. Hoy no hay ninguno cargado.
 - **Sismos:** el mapa publicado dice de qué departamento es, y su escala y su licencia si están.
 - **«Ofrecé un producto de un activo»** estaba en el Portal y pasó a «Más», en Economía. Los totales de convenios y de avisos por departamento ya no se muestran; sus rutas siguen.
+
+## 5. Qué cambió al programar la parte B (EV-343)
+
+- **Patrimonio, la lista:** cada fila suma dónde queda. Si la ubicación está en reserva, no lo dice, ni siquiera el departamento.
+- **Patrimonio, la ficha:** tiene dirección propia (`#lugar/…`). Suma cada testimonio con su día y lo que se marcó, y «Qué cambió en esta ficha», con el motivo.
+- **Estado de conservación:** se muestra solo si alguien lo cargó con su motivo en «Cuidar el patrimonio». Los textos que vinieron con la carga inicial no son un informe técnico: siguen guardados y no se muestran.
+- **Testimonio:** se avisa antes de escribir que hace falta una cuenta. Se revisa en Gestión, en «Testimonios», y no lo revisa quien lo escribió. Los que ya estaban también esperan la revisión.
+- **Avisos:** la fuente se lee como se escribió. Un aviso para todo San Juan sale en cada departamento. En Inicio se ven solo los vigentes, y cada uno lleva al aviso entero.

@@ -36,7 +36,6 @@ import {
   ErrorA4,
   type CapacidadesA4,
   type ClienteA4,
-  type FichaPatrimonio,
   type HealthSnapshot,
   type KpiSnapshot,
   type ReportePublico,
@@ -115,7 +114,9 @@ function A4AuditorDatosAbiertos() {
       <SaludSistema cliente={cliente} />
       <HistorialesPublicos cliente={cliente} />
       <KpisPublicos cliente={cliente} />
-      <FichaPatrimonial cliente={cliente} />
+      <p>
+        La ficha de cada lugar con valor patrimonial está en <a href="#/portal/patrimonio">Patrimonio</a>.
+      </p>
       <VerificacionHuella cliente={cliente} />
 
       <section aria-label="Sin conectar aún">
@@ -346,72 +347,6 @@ function KpisPublicos({ cliente }: PropsSeccion) {
             ))}
           </ul>
         ))}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Sección: ficha patrimonial pública                                   */
-/* ------------------------------------------------------------------ */
-
-function FichaPatrimonial({ cliente }: PropsSeccion) {
-  const [activoId, setActivoId] = useState('');
-  const [ficha, setFicha] = useState<FichaPatrimonio | null>(null);
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cargar = async () => {
-    if (activoId.trim() === '') {
-      setError('indicá el id del activo patrimonial');
-      return;
-    }
-    setCargando(true);
-    setError(null);
-    try {
-      setFicha(await cliente.fichaPatrimonio(activoId.trim()));
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <section aria-label="Ficha patrimonial pública">
-      <h3>Ficha patrimonial pública (VIG-004)</h3>
-      <p>
-        <input
-          value={activoId}
-          onChange={(e) => setActivoId(e.target.value)}
-          placeholder="id del activo patrimonial"
-          aria-label="id del activo patrimonial"
-        />{' '}
-        <button type="button" onClick={() => void cargar()} disabled={cargando}>
-          {cargando ? 'consultando…' : 'ver ficha pública'}
-        </button>
-      </p>
-      {error !== null && <p role="alert" aria-live="polite">{error}</p>}
-      {ficha !== null && (
-        <ul>
-          <li>
-            <strong>{ficha.titulo}</strong> — tipo {ficha.tipo} · visibilidad {ficha.visibilidad}
-          </li>
-          <li>
-            protección {ficha.proteccion_nivel} ({ficha.proteccion_norma}) · conservación{' '}
-            {ficha.conservacion_estado ?? 'sin dato'}
-          </li>
-          <li>
-            reglas de acceso:{' '}
-            {ficha.reglas_acceso.length === 0
-              ? 'sin reglas registradas'
-              : ficha.reglas_acceso.map((r) => r.regla + ' (fuente: ' + r.fuente + ')').join('; ')}
-          </li>
-          <li>
-            sensible_status {ficha.sensible_status} — el contenido de custodia{' '}
-            <strong>jamás sale</strong> en lectura pública.
-          </li>
-        </ul>
-      )}
     </section>
   );
 }

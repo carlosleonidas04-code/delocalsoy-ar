@@ -21,6 +21,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `patrimonio.ingestado` | patrimonio (seed VIG-004) | #186 | main |
 | `patrimonio.custodiado` | patrimonio (PATCH custodia) | #186 | main |
 | `patrimonio.observado` | patrimonio_observaciones | VIG-009 (#253 → #301, EV-072) | main |
+| `patrimonio.testimonio_revisado` | patrimonio_observaciones (3.7) | EV-343 | main |
 | `operativa.ingestado` | activos_operativa (seed VIG-005) | #189 | main |
 | `producto.propuesto` | productos | #189 | main |
 | `producto.estado_cambiado` | productos | #189 | main |
