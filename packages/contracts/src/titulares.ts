@@ -149,4 +149,4 @@ export type FaltaParaPublicar =
   /** Lo frenó la moderación (5.13, §6). */
   | 'comercio_frenado'
   | 'rubro_en_espera';
-export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir';
+export type FaltaParaRecibirPedidos = FaltaParaPublicar | 'lugar_sin_abrir' | 'lugar_frenado';

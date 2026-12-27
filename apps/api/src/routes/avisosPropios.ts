@@ -90,8 +90,8 @@ router.get(
           frase,
           te_toca,
           sobre: nombre.get(f.objeto_id) ?? null,
-          // Lo que avisó cada quien no depende del comercio.
-          pantalla: seVe || pantalla === 'lo-que-avise' ? pantalla : null,
+          // Lo que avisó cada quien y el freno de un lugar no dependen de un comercio.
+          pantalla: seVe || pantalla === 'lo-que-avise' || pantalla === 'frenar-un-lugar' ? pantalla : null,
           objeto_id: seVe ? f.objeto_id : null,
           creado_en: f.creado_en,
           visto: f.visto_en !== null,

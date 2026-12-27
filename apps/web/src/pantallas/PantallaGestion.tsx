@@ -34,6 +34,7 @@ import {
   type ClaveFiltro,
   type Pendiente,
 } from '../lib/gestion';
+import { FRENAR_UN_LUGAR } from '../lib/frenosDeLugar';
 import { deQueHabla, queEsYDonde } from '../lib/lugares';
 import { PUBLICAR_UN_AVISO } from '../lib/publicarAviso';
 
@@ -132,6 +133,11 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
       {p.nombra !== null && <p>Nombra a: {p.nombra}</p>}
       <TambienSePublica p={p} />
       {p.demostracion && <p className="datos-nota">Dato de demostración</p>}
+      {p.comercio_frenado && !guardado && (
+        <p>
+          <strong>Este comercio está frenado.</strong> Si la publicás, se ve igual. El motivo está en <a href="#/gestion/ofertas">Ofertas frenadas</a>, «Comercios frenados».
+        </p>
+      )}
       {!guardado && (
         <p>
           Estado ahora:{' '}
@@ -306,6 +312,13 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
           Cuidar el patrimonio
         </a>
       </p>
+      {puedeAdministrar && (
+        <p>
+          <a className="datos-enlace" href={FRENAR_UN_LUGAR}>
+            Frenar los pedidos de un lugar
+          </a>
+        </p>
+      )}
       {puedeAdministrar && (
         <p>
           <a className="datos-enlace" href={PUBLICAR_UN_AVISO}>

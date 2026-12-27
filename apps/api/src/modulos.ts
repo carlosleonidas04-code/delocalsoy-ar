@@ -89,6 +89,8 @@ import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
 import gestionFrenosRouter from './routes/gestionFrenos.js';
+import gestionFrenosDeLugarRouter from './routes/gestionFrenosDeLugar.js';
+import mercadoFrenosRouter from './routes/mercadoFrenos.js';
 import segundasRevisionesRouter from './routes/segundasRevisiones.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
@@ -172,6 +174,20 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion-frenos',
     nota: '5.13, parte C (ADR-095, D-MA-32): frenar un comercio y sacar el freno. Quien es titular no decide, y el motivo no se publica.',
+  },
+  {
+    prefijo: '/api/gestion/frenos',
+    router: gestionFrenosDeLugarRouter,
+    plano: 'decision',
+    modulo: 'gestion-frenos-de-lugar',
+    nota: '5.13, parte C (ADR-095, D-MA-32): frenar los pedidos de un lugar. Solo administración, con el código de la aplicación. No se saca solo.',
+  },
+  {
+    prefijo: '/api/mercado/frenos',
+    router: mercadoFrenosRouter,
+    plano: 'territorio',
+    modulo: 'mercado-frenos',
+    nota: '5.13, parte C: si en un lugar están frenados los pedidos y por qué. Público, sin quién lo puso.',
   },
   {
     prefijo: '/api/gestion',

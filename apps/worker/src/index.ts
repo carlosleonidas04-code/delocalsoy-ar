@@ -4,6 +4,7 @@ import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
 import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
+import { recordarFrenos } from './frenos.js';
 import { limpiarVencidos } from './limpieza.js';
 import { logJson } from './logger.js';
 
@@ -34,6 +35,9 @@ const RECONCILE_WINDOW_MS = Number(process.env.RECONCILE_WINDOW_MS ?? 86400000);
 
 // Borrado de datos vencidos: al arrancar y cada hora (5.7 y 5.19, D-MA-23).
 const LIMPIEZA_INTERVAL_MS = 3_600_000;
+
+// 5.13: a la hora elegida, el freno de un lugar se vuelve a mirar.
+const FRENOS_INTERVAL_MS = 60_000;
 
 let running = true;
 process.on('SIGINT', () => { running = false; });
@@ -82,6 +86,7 @@ async function main(): Promise<void> {
   }
   await repararSenales('arranque');
   let lastLimpiezaAt = -Infinity;
+  let lastFrenosAt = -Infinity;
   let passes = 0;
   while (running) {
     try {
@@ -129,6 +134,15 @@ async function main(): Promise<void> {
         logJson('error', 'reconciliada_fallo', { pass: passes, error: err instanceof Error ? err.message : String(err) });
       }
       await repararSenales(passes);
+    }
+    if (Date.now() - lastFrenosAt >= FRENOS_INTERVAL_MS) {
+      lastFrenosAt = Date.now();
+      try {
+        const frenos = await recordarFrenos();
+        if (frenos > 0) logJson('info', 'frenos_por_mirar', { frenos });
+      } catch (err) {
+        logJson('error', 'frenos_por_mirar_fallo', { error: err instanceof Error ? err.name : 'error' });
+      }
     }
     if (Date.now() - lastLimpiezaAt >= LIMPIEZA_INTERVAL_MS) {
       lastLimpiezaAt = Date.now();

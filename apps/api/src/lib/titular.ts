@@ -4,6 +4,7 @@ import { LETRAS_DEL_PASE, type FaltaParaPublicar, type FaltaParaRecibirPedidos }
 import { Rechazo, seudonimo, turno, type Tx } from '../nucleo/index.js';
 import { avisar } from './avisar.js';
 import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
+import { frenosQueLeTocan } from './frenosDeLugar.js';
 import { habilitado, lugarAbierto, rubroHabilitado, vendeComida } from './mercadoApertura.js';
 
 /**
@@ -40,7 +41,7 @@ export interface TitularFila {
   borrar_en: Date | null;
 }
 
-type Lector = Pick<Tx, 'comercio_titulares' | 'activos' | 'segundo_paso' | 'frenos_pedidos'>;
+type Lector = Pick<Tx, 'comercio_titulares' | 'activos' | 'segundo_paso' | 'frenos_pedidos' | '$queryRaw'>;
 
 export const ABIERTOS = ['reclamado', 'a_corregir'];
 
@@ -96,13 +97,14 @@ export async function segundoPasoActivo(usuarioId: string, base: Lector = prisma
   return Boolean(fila?.activo_en);
 }
 
-async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaParaPublicar[]; nodo: string | null }> {
+async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaParaPublicar[]; nodo: string | null; subnodo: string | null }> {
   const activo = await base.activos.findUnique({
     where: { id: activoId },
     select: {
       estado: true,
       visibilidad: true,
       nodo_key: true,
+      subnodo_key: true,
       comercio_ficha: { select: { rubro_id: true, habilitacion: true } },
       titulares: { where: { OR: [{ estado: 'comprobado' }, { estado: { in: ABIERTOS }, con_codigo: true }] } },
     },
@@ -121,7 +123,7 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
   if (!rubroHabilitado(activo?.comercio_ficha?.rubro_id ?? '')) falta.push('rubro_en_espera');
   else if (vendeComida(activo?.comercio_ficha?.rubro_id ?? '') && !habilitado(activo?.comercio_ficha?.habilitacion)) falta.push('habilitacion');
   if (activo !== null && (await base.frenos_pedidos.count({ where: { alcance: 'comercio', clave: activoId, sacado_en: null } })) > 0) falta.push('comercio_frenado');
-  return { falta, nodo: activo?.nodo_key ?? null };
+  return { falta, nodo: activo?.nodo_key ?? null, subnodo: activo?.subnodo_key ?? null };
 }
 
 /** Vacío: puede publicar. La usa el 5.8. */
@@ -136,8 +138,9 @@ export async function faltaParaRecibirPedidos(
   tx: Lector,
   activoId: string,
 ): Promise<FaltaParaRecibirPedidos[]> {
-  const { falta, nodo } = await queFalta(tx, activoId);
-  return nodo !== null && lugarAbierto(nodo) ? falta : [...falta, 'lugar_sin_abrir'];
+  const { falta, nodo, subnodo } = await queFalta(tx, activoId);
+  if (nodo === null || !lugarAbierto(nodo)) return [...falta, 'lugar_sin_abrir'];
+  return (await frenosQueLeTocan(tx, nodo, subnodo)).length === 0 ? falta : [...falta, 'lugar_frenado'];
 }
 
 /**

@@ -4,6 +4,7 @@
  * titulares». Lo que hay que completar lo dice el mismo esquema que usa el
  * servidor; acá se pone en palabras.
  */
+import type { FrenoALaVista } from './frenosDeLugar';
 import type { ComercioFichaPublica, FaltaParaRecibirPedidos, ObjetoDeAviso } from '@delocalsoy/contracts';
 import { nombreDepartamento } from './departamentos';
 import { fechaCorta } from './fechas';
@@ -46,6 +47,8 @@ export interface MiComercio extends DatosDeQuienVende {
   motivo: string | null;
   falta_para_publicar: FaltaParaRecibirPedidos[] | null;
   falta_para_recibir_pedidos: FaltaParaRecibirPedidos[] | null;
+  /** Por qué no entran pedidos en su lugar, si están frenados. */
+  frenos_de_lugar?: FrenoALaVista[];
 }
 
 export interface MisComercios {
@@ -237,6 +240,7 @@ export const FALTA_EN_PALABRAS: Record<FaltaParaRecibirPedidos, { texto: string;
   habilitacion: { texto: 'La habilitación, comprobada por la moderación: vendés comida.' },
   comercio_frenado: { texto: 'Que se saque el freno que le puso la moderación.', enlace: () => LO_QUE_SE_DECIDIO, ir: 'Ver por qué' },
   rubro_en_espera: { texto: 'Que se abra tu rubro. Por ahora aparece en la guía, sin ofertas ni pedidos.' },
+  lugar_frenado: { texto: 'Que se saque el freno de los pedidos de tu lugar. No es por tu comercio.' },
   lugar_sin_abrir: { texto: 'Que abran las compras en tu lugar.' },
 };
 

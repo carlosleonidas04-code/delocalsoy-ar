@@ -15,7 +15,7 @@ export interface DefinicionDeAviso {
   grupo: GrupoDeAviso;
   frase: string;
   /** A qué pantalla lleva. */
-  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio';
+  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio' | 'frenar-un-lugar';
   /** Hay que hacer algo: «Te toca contestar». */
   te_toca: boolean;
   /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
@@ -43,6 +43,9 @@ export const AVISOS = {
   descripcion_fuera: { ...fijo, frase: 'La descripción de tu comercio dejó de verse', pantalla: 'lo-que-se-decidio' },
   comercio_frenado: { ...fijo, frase: 'Tu comercio está frenado: no puede publicar ni recibir pedidos', pantalla: 'lo-que-se-decidio' },
   comercio_sin_freno: { ...fijo, frase: 'Se sacó el freno de tu comercio', pantalla: 'lo-que-se-decidio' },
+  lugar_frenado: { ...fijo, frase: 'Cortamos los pedidos nuevos en tu lugar. No es por tu comercio', pantalla: 'mi-comercio' },
+  lugar_sin_freno: { ...fijo, frase: 'Ya se puede volver a pedir en tu lugar', pantalla: 'mi-comercio' },
+  freno_por_mirar: { ...fijo, frase: 'Toca mirar de nuevo el freno de un lugar', pantalla: 'frenar-un-lugar', te_toca: true },
   revision_contestada: { ...fijo, frase: 'Contestaron tu segunda revisión', pantalla: 'lo-que-se-decidio' },
   aviso_contestado: { ...fijo, grupo: 'avisados', frase: 'Se decidió sobre algo que avisaste', pantalla: 'lo-que-avise', se_apaga: true },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },

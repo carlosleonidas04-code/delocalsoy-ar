@@ -5630,6 +5630,217 @@
         }
       }
     },
+    "/api/gestion/frenos": {
+      "get": {
+        "summary": "5.13: los frenos de pedidos puestos en un lugar y los de los últimos 90 días — requireRole admin",
+        "parameters": [
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": true,
+            "description": "Clave de un departamento o de un lugar",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "donde (hasta dónde se puede frenar, con cuántos comercios venden), puestos y sacados. Sin quién los puso"
+          },
+          "400": {
+            "description": "Falta el lugar"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Requiere rol admin"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "post": {
+        "summary": "5.13: frenar los pedidos nuevos de un lugar, de un departamento o de todos — requireRole admin y código de la aplicación",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FrenarLugarSchema: alcance, clave, causa (falla | emergencia | engano | otro), motivo (solo con otro), revisar y codigo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Frenado. Dice a cuántos comercios se avisó"
+          },
+          "400": {
+            "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Sin rol admin, sin segundo paso, o el código no es (codigo: codigo)"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "409": {
+            "description": "Ya estaba frenado (codigo: cambio_concurrente), o falta activar el segundo paso"
+          },
+          "429": {
+            "description": "Demasiados códigos probados"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/gestion/frenos/{id}": {
+      "patch": {
+        "summary": "5.13: elegir cuándo se mira de nuevo el freno de un lugar — requireRole admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MirarloDespuesSchema: revisar (una_hora | cuatro_horas | manana)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La hora nueva"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Requiere rol admin"
+          },
+          "404": {
+            "description": "Freno no encontrado"
+          },
+          "409": {
+            "description": "Ya se sacó (codigo: cambio_concurrente)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.13: sacar el freno de un lugar — requireRole admin y código de la aplicación. Nunca se saca solo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SacarFrenoDeLugarSchema: probado (true) y codigo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sacado. Dice desde cuándo, hasta cuándo y a cuántos comercios se avisó"
+          },
+          "400": {
+            "description": "Falta marcar que se probó"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Sin rol admin, sin segundo paso, o el código no es (codigo: codigo)"
+          },
+          "404": {
+            "description": "Freno no encontrado"
+          },
+          "409": {
+            "description": "Ya se sacó (codigo: cambio_concurrente), o falta activar el segundo paso"
+          },
+          "429": {
+            "description": "Demasiados códigos probados"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Falta SEGUNDO_PASO_KEY"
+          }
+        }
+      }
+    },
+    "/api/mercado/frenos": {
+      "get": {
+        "summary": "5.13: si en un lugar están frenados los pedidos, por qué y cuándo se mira de nuevo — público",
+        "parameters": [
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": true,
+            "description": "Clave de un departamento o de un lugar",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los frenos que alcanzan a ese lugar. Vacío: no hay. Sin quién los puso"
+          },
+          "400": {
+            "description": "Falta el lugar"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
     "/api/gestion/cuentas-cobro": {
       "get": {
         "summary": "5.7: cuentas para cobrar por comprobar, de la más vieja a la más nueva y sin datos personales — requireRole moderador|admin",

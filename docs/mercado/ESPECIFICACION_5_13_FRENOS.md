@@ -308,3 +308,24 @@ La parte C va en dos entregas. Acá está el freno de un comercio: `frenos_pedid
 - **Si cambia el titular, el freno sigue.** Pasar el comercio a otra persona no lo saca. Quien lo recibe lee el motivo.
 - **Cuando se saca,** el titular lo sigue leyendo 90 días, con los dos motivos. La fila se borra a los 3 años.
 - **`comercio.freno` va en solo conteo:** dice que se puso o se sacó un freno, no de qué comercio.
+
+## 17. Cómo quedó el freno de un lugar de la parte C (EV-347)
+
+«Frenar los pedidos de un lugar» (`#/gestion/frenar-un-lugar`), solo para administración, con el código de la aplicación para ponerlo y para sacarlo. Con esto la parte C está completa. Lo que cambió al programarlo:
+
+- **Dónde:** el lugar elegido, su departamento entero o todos. Un freno en un departamento alcanza a los lugares de adentro.
+- **Qué corta hoy:** nada todavía, porque no hay pedidos (5.11) ni lugares abiertos. `faltaParaRecibirPedidos` ya suma `lugar_frenado`. A quien compra se lo dice el 5.11, que lo lee de `GET /api/mercado/frenos`.
+- **Se cuentan y se avisan solo los comercios que ya pueden vender por el lugar:** los que tienen titular comprobado en un lugar abierto. Si no hay ninguno, la pantalla lo dice antes de frenar.
+- **La causa es pública,** también «una sospecha de engaño»: habla del lugar, no de un comercio. Con «Otro motivo» se lee la frase escrita, que pasa por el control de datos, enlaces y cuentas.
+- **Dos frenos a la vez** pueden alcanzar al mismo comercio, por ejemplo el de su lugar y el de todos. El segundo no le avisa de nuevo, y sacar uno solo no le dice que ya entran pedidos. Al sacarlo, la pantalla nombra el que sigue: «Ya entran pedidos en los demás lugares. Centro sigue frenado».
+- **No se saca solo.** A la hora elegida se avisa a quienes administran; si nadie lo mira, otra vez a la media hora, y después una vez por día. Elegir otra hora no pide el código, porque no cambia nada para nadie.
+- **Sacarlo pide haberlo probado:** hay que marcar «Lo probé y anda».
+- **`mercado.freno_lugar` es público:** dice el lugar, la causa y las horas, no la frase escrita ni quién lo puso.
+- **El recordatorio se guarda, pero todavía no tiene pantalla:** «Avisos para mí» llega con el 5.19. Hasta entonces, la pantalla de frenos dice «Ya es la hora de mirarlo», y al ponerlo avisa que hay que volver ahí.
+- **Quien lleva dos comercios alcanzados recibe un solo aviso,** con el nombre de uno. Por eso la pantalla dice «quienes llevan 2 comercios».
+
+Además, tres ajustes al freno de un comercio (§16), que marcó la auditoría:
+
+- **Cambiarle el nombre o la categoría a una oferta que se ve espera,** igual que una nueva. El precio, las fechas y el resto se cambian en el momento.
+- **Quien dejó de ser titular** sigue leyendo lo que pidió como «Se había frenado», sin que se le diga cómo está hoy el comercio.
+- **En la bandeja de Gestión,** una oferta de un comercio frenado lo dice, porque publicarla la deja a la vista.

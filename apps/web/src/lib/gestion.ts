@@ -37,6 +37,8 @@ export interface Pendiente {
   prueba: string | null;
   prueba_enlace: string | null;
   nombra: string | null;
+  /** Solo en ofertas: el comercio tiene un freno puesto (5.13). */
+  comercio_frenado?: boolean;
   /** Etiquetas y referencias del lugar. */
   tambien: string | null;
 }

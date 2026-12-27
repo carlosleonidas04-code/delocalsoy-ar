@@ -49,6 +49,7 @@ export type RutaId =
   | 'cargas'
   | 'titulares'
   | 'ofertas'
+  | 'frenarUnLugar'
   | 'avisosDeContenido'
   | 'cuidarPatrimonio'
   | 'cuidarUnPatrimonio'
@@ -130,6 +131,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
   { id: 'titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
   { id: 'ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
+  { id: 'frenarUnLugar', patron: /^#\/gestion\/frenar-un-lugar$/, destino: 'frenarUnLugar' },
   { id: 'avisosDeContenido', patron: /^#\/gestion\/avisos$/, destino: 'avisosDeContenido' },
   { id: 'cuidarPatrimonio', patron: /^#\/gestion\/patrimonio$/, destino: 'cuidarPatrimonio' },
   { id: 'cuidarUnPatrimonio', patron: /^#\/gestion\/patrimonio\/([A-Za-z0-9_-]{1,64})$/, destino: 'cuidarPatrimonio', parametros: ['id'] },
