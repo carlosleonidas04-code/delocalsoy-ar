@@ -15,6 +15,7 @@ import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
 import type { LugarElegido, VistaExpediente } from '../lib/lugarElegido';
 import { nombreDepartamento } from '../lib/departamentos';
+import type { ParteDelPortal } from '../lib/portal';
 import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import { resolverRuta, type RutaResuelta } from '../rutas';
 
@@ -80,7 +81,12 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     /** De qué comercio es el titular o los datos que se piden (5.7, parte C). */
     titularDe: id === 'esMio' || id === 'quienVende' || id === 'misDatos' || id === 'cuentaCobro' || id === 'pasar' ? ruta!.parametros.id : null,
-    lugarId: id === 'lugar' ? ruta!.parametros.id : null,
+    /** Qué pantalla del Portal es y qué nombra (WP-3.7): «#lugar/:id» es la ficha de Patrimonio. */
+    portal: {
+      parte: (id === 'portalParte' ? ruta!.parametros.parte : id === 'lugar' ? 'patrimonio' : 'avisos') as ParteDelPortal,
+      avisoId: id === 'aviso' ? ruta!.parametros.id : null,
+      lugarId: id === 'lugar' ? ruta!.parametros.id : null,
+    },
     /** La sección de Más que nombra la dirección (WP-2.15). */
     anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,
     /** El bloque de Mi cuenta que nombra la dirección (WP-2.15). */

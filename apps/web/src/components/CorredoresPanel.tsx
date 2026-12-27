@@ -1,6 +1,6 @@
 /**
  * DELocalSoy.AR — Tablero C (issue #781): pantalla pública de los corredores
- * del nodo Capital (NCAP-R4 #156). Montada en PortalPanel (patrón Tablero 8/9).
+ * del nodo Capital (NCAP-R4 #156). Montada en PantallaPortalParte (patrón Tablero 8/9).
  *
  * La red es RELACIONAL: corredor → segmentos from/to tipados → hitos y
  * subnodos vinculados. SIN geometría en v0.1 (R15): jamás se dibuja una

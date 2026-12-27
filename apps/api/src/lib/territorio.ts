@@ -455,7 +455,7 @@ export async function leerReporte(id: string, ahora = new Date()): Promise<Repor
   };
 }
 
-const hoyEnSanJuan = (ahora: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora);
+export const hoyEnSanJuan = (ahora: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora);
 
 export async function leerExpediente(clave: string, ahora = new Date()): Promise<Expediente | null> {
   const nodo = await nodoDe(clave);

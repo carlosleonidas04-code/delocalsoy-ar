@@ -37,6 +37,9 @@ const MiComercio = pantallaDiferida(() =>
 const Productos = pantallaDiferida(() =>
   import('../components/ProductosOfrecidosPanel').then((m) => ({ default: m.ProductosOfrecidosPanel })),
 );
+const OfrecerProducto = pantallaDiferida(() =>
+  import('../components/ProductoAltaPanel').then((m) => ({ default: m.ProductoAltaPanel })),
+);
 const Cuidados = pantallaDiferida(() =>
   import('../components/CuidadosPanel').then((m) => ({ default: m.CuidadosPanel })),
 );
@@ -77,6 +80,16 @@ function panelDe(seccion: SeccionMas, { nodoKey, comercioId, ancla }: PropsPanta
           {DATOS_REALES && <MiComercio />}
           <Productos dataSource={defaultDataSource} />
           {ancla === 'productos-comercio' && <LlevarA id="productos-comercio" />}
+        </>
+      );
+    case 'ofrecer-producto':
+      return (
+        <>
+          <p>
+            Con tu cuenta podés ofrecer lo que se hace en una huerta, un taller o un emprendimiento ya aprobado. Se
+            publica después de que lo revise una persona de moderación.
+          </p>
+          <OfrecerProducto />
         </>
       );
     case 'cuidados':

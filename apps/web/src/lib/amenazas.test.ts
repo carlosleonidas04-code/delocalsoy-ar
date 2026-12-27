@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 // real de la API (apps/api/src/routes/amenazas.ts, main @ 32fff10c).
 // R15: 'declarada' con ingesta null es un vacío declarado, no un cero.
 
-import { etiquetaEstadoCapa, normalizarAmenazas } from './amenazas';
+import { normalizarAmenazas } from './amenazas';
 
 const CATALOGO = {
   success: true,
@@ -65,11 +65,5 @@ describe('normalizarAmenazas (Tablero A #782 — GET /api/amenazas)', () => {
   it('descarta nodos sin nodo_key sin inventar datos', () => {
     const c = normalizarAmenazas({ success: true, data: { nodos: [{ nombre: 'sin key' }, CATALOGO.data.nodos[0]] } });
     expect(c?.nodos).toHaveLength(1);
-  });
-
-  it('etiquetas en claro del estado de capa', () => {
-    expect(etiquetaEstadoCapa('declarada')).toContain('no es un cero');
-    expect(etiquetaEstadoCapa('publicada')).toContain('procedencia');
-    expect(etiquetaEstadoCapa(null)).toBe('estado sin dato');
   });
 });

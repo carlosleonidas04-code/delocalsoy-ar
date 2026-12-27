@@ -10,6 +10,7 @@ import {
   TipoAvisoSchema,
 } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { hoyEnSanJuan } from '../lib/territorio.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
 // sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
@@ -78,15 +79,11 @@ type AvisoRow = {
 };
 
 // Caducidad COMPUTADA en lectura (DL-13.3): caduca_en < hoy ⇒ caducado, sin
-// escritura — honesto y sin cron. Fechas YYYY-MM-DD se comparan como strings
-// ISO (se interpretan a T00:00:00Z — patrón de fechas del repo).
-function hoyISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
+// escritura — honesto y sin cron. Fechas YYYY-MM-DD se comparan como strings.
+// «Hoy» es el día en San Juan: con el de UTC un aviso vencía tres horas antes.
 function estadoExpuesto(a: AvisoRow): string {
   if (a.estado !== 'publicado') return a.estado;
-  if (a.caduca_en && a.caduca_en < hoyISO()) return 'caducado';
+  if (a.caduca_en && a.caduca_en < hoyEnSanJuan(new Date())) return 'caducado';
   return 'publicado';
 }
 

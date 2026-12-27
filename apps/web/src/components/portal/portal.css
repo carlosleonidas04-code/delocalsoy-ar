@@ -1,0 +1,9 @@
+/* WP-3.7: las pantallas del Portal. Usan datos.css y lugar.css de base. */
+.portal-cubre dt { margin-top: 16px; font-size: 1.125rem; font-weight: 600; }
+.portal-cubre dd { margin: 4px 0 0; line-height: 1.45; }
+.portal-lista a > span { flex: 1 0 100%; }
+.portal-aviso-texto { white-space: pre-line; }
+.portal-pares > div > .datos-nota { flex: 1 0 100%; margin: 0; font-weight: 400; }
+.portal-cautela { padding: 10px 12px; border-left: 4px solid var(--color-border-strong); background: var(--color-bg-inset); }
+.pantalla-datos .portal-pasos { margin: 8px 0; padding-left: 1.5rem; line-height: 1.45; }
+.datos-seccion .portal-pasos li { display: list-item; padding: 4px 0; border: 0; }

@@ -269,11 +269,11 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.6 · Reportes en formato abierto para la Capital
 
-**Estado:** Programado (EV-340, espera la firma): `/api/georeport/v2`. Servidor, sin pantallas. Queda abierto quién lo recibe en la Capital (D-AR-11).
+**Estado:** Programado (#1191): `/api/georeport/v2`. Servidor, sin pantallas. Queda abierto quién lo recibe en la Capital (D-AR-11).
 
 ### 3.7 · Portal: portada y tableros públicos (nuevo)
 
-**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 3.2: la portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
+**Estado:** Parte A programada (EV-341, espera la firma): las 8 pantallas que solo se leen, `#portal` y `#/portal/…`. Falta la B: «Patrimonio», «Publicar un aviso» y «Cuidar el patrimonio». La portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
 
 - «Portal · portada» · Portal · `portal-inicio`
 - «Qué cubre y qué no» · Portal · `portal-cubre`

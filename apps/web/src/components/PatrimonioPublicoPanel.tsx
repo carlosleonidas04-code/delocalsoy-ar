@@ -5,7 +5,7 @@
  * clase (sin estilos en línea).
  *
  * Pantalla PÚBLICA de la ficha patrimonial y sus testimonios (VIG-004 +
- * VIG-009 R1). Montada en PortalPanel (patrón Tablero 8 #775); el PATCH de
+ * VIG-009 R1). Montada en PantallaPortalParte (patrón Tablero 8 #775); el PATCH de
  * custodia NO entra aquí: ya tiene pantalla de gestión en A3 (VIG-004, EV-044).
  *
  * La ficha pública NUNCA trae sensible ni sensible_nota (ADR-036) y los

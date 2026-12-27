@@ -92,7 +92,7 @@ describe('F5 — enlaces a fichas concretas', () => {
   it('#comercio/:id va a Más y #lugar/:id va al Portal', () => {
     expect(destinoDesdeHash('#comercio/abc-123')).toBe('mas');
     expect(destinoDesdeHash('#comercio/ABC_9')).toBe('mas');
-    expect(destinoDesdeHash('#lugar/xyz')).toBe('portal');
+    expect(destinoDesdeHash('#lugar/xyz')).toBe('portalParte');
   });
   it('parseo estricto: sin id, con barras, con caracteres raros o demasiado largo no cambian el destino', () => {
     for (const h of ['#comercio/', '#comercio', '#comercio/a/b', '#comercio/a b', '#comercio/a%20b', '#lugar/', '#lugar/../x', '#lugar/<x>', '#COMERCIO/a']) {
@@ -156,7 +156,7 @@ describe('WP-0.6·2 — un solo parseo de #nodo/:clave/:sub (H-2, ficha §3.1)',
     expect(destinoDesdeHash('#nodo/capital')).toBe('mapa');
     expect(destinoDesdeHash('#nodo/capital/centro')).toBe('mapa');
     expect(destinoDesdeHash('#comercio/abc-123')).toBe('mas');
-    expect(destinoDesdeHash('#lugar/xyz-9')).toBe('portal');
+    expect(destinoDesdeHash('#lugar/xyz-9')).toBe('portalParte');
     expect(destinoDesdeHash('#lab')).toBe('lab');
     // «#demo» no tiene pantalla hoy: parseo estricto, el destino no cambia.
     // Su fila de la tabla se monta con el router por tabla (WP-2.1).
