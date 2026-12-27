@@ -42,6 +42,25 @@ function avisoPII(sello: Sello): void {
   }
 }
 
+/**
+ * Dos sellos con el mismo contenido y en el mismo milisegundo tienen la misma huella: el
+ * segundo no se guardaba, y con él lo que la persona hizo. Pasa con los que solo cuentan.
+ * El segundo toma el milisegundo que sigue. Con huella o fecha propias no se toca: ahí
+ * repetirla quiere decir que es el mismo hecho.
+ */
+async function huellaLibre(tx: Tx, sello: Sello): Promise<{ hash: string; ocurrido: Date }> {
+  const ocurrido = sello.ocurrido ?? new Date();
+  if (sello.hash !== undefined) return { hash: sello.hash, ocurrido };
+  for (;;) {
+    const hash = hashSello(sello.tipo, ocurrido, sello.payload);
+    if (sello.ocurrido !== undefined) return { hash, ocurrido };
+    // Si no la puede tomar, la está guardando otro pedido que todavía no terminó.
+    const [{ libre }] = await tx.$queryRaw<Array<{ libre: boolean }>>`SELECT pg_try_advisory_xact_lock(hashtextextended(${'sello:' + hash}, 0)) AS libre`;
+    if (libre && (await tx.events_raw.count({ where: { hash } })) === 0) return { hash, ocurrido };
+    ocurrido.setTime(ocurrido.getTime() + 1);
+  }
+}
+
 export async function registrar<T>(o: {
   escribir: (tx: Tx) => Promise<T>;
   sello: (fila: T) => Sello;
@@ -60,12 +79,12 @@ export async function registrar<T>(o: {
         const fila = await o.escribir(tx);
         const sello = o.sello(fila);
         avisoPII(sello);
-        const ocurrido = sello.ocurrido ?? new Date();
+        const { hash, ocurrido } = await huellaLibre(tx, sello);
         const evento = await tx.events_raw.create({
           data: {
             type: sello.tipo,
             payload: sello.payload as Prisma.InputJsonObject,
-            hash: sello.hash ?? hashSello(sello.tipo, ocurrido, sello.payload),
+            hash,
             occurred_at: ocurrido,
           },
         });

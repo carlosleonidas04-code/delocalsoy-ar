@@ -140,6 +140,26 @@ describe.skipIf(!debeCorrer)('registrar/corregir/transicionar (WP-1.1) contra ba
     expect(await prisma.evidencias.count({ where: { code: { startsWith: 'WP11-C' } } })).toBe(1);
   });
 
+  it('sellos iguales en el mismo milisegundo: se guardan todos, a la vez o de a uno', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-27T12:00:00.000Z') });
+    try {
+      const alta = (n: number) =>
+        registrar({
+          escribir: (tx) => tx.evidencias.create({ data: { code: 'WP11-I' + n, title: 'igual' } }),
+          sello: () => ({ tipo: 'wp11.igual', payload: { accion: 'borrada' } }),
+        });
+      const estados = [...(await Promise.all([1, 2, 3, 4, 5].map(alta))), await alta(6)].map((r) => r.estado);
+      expect(estados).toEqual(Array(6).fill('creado'));
+    } finally {
+      vi.useRealTimers();
+    }
+    const sellos = await prisma.events_raw.findMany({ where: { type: 'wp11.igual' }, orderBy: { occurred_at: 'asc' } });
+    expect(sellos.map((e: { occurred_at: Date }) => e.occurred_at.getMilliseconds())).toEqual([0, 1, 2, 3, 4, 5]);
+    // La huella sigue siendo la de su fecha y su contenido: se puede comprobar.
+    const { hashSello } = await import('./hash.js');
+    for (const e of sellos) expect(e.hash).toBe(hashSello(e.type, e.occurred_at, e.payload));
+  });
+
   it('sello que falla: la transacción se deshace y no queda fila del dominio', async () => {
     await expect(
       registrar({
