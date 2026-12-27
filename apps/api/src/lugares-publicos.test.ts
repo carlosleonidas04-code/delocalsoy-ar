@@ -148,6 +148,52 @@ describe.skipIf(!dbUp)('un lugar público', () => {
     expect(await prisma.activos.count({ where: { titulo: `${marca} repetida` } })).toBe(1);
   });
 
+  it('lo que ya se decidió se puede volver a mandar, y alguien lo mira de nuevo', async () => {
+    const { id } = (await proponer('otra vez')).body.data;
+    expect((await decidir(id, 'rechazado')).status).toBe(200);
+    const nueva = (await proponer('otra vez')).body.data;
+    expect(nueva).toMatchObject({ duplicada: false });
+    expect(nueva.id).not.toBe(id);
+    expect(await enLaBandeja(nueva.id)).toMatchObject({ estado: 'propuesto' });
+    expect((await proponer('otra vez')).body.data).toEqual({ id: nueva.id, duplicada: true });
+
+    // Un horario que cambió y vuelve a ser el de antes se puede contar de nuevo.
+    const lugar = await publicar('con horario');
+    for (const horario of ['De 8 a 12', 'De 9 a 13', 'De 8 a 12']) {
+      const r = await contar(lugar, horario);
+      expect(r.body.data).toMatchObject({ duplicado: false });
+      expect((await revisar(r.body.data.aporte_id, 'publicado')).status).toBe(200);
+    }
+    expect((await ficha(lugar)).body.data.aportes.map((a: any) => a.texto)).toEqual(['De 8 a 12', 'De 9 a 13', 'De 8 a 12']);
+  });
+
+  it('la lectura pública de activos tampoco lo muestra hasta que se aprueba', async () => {
+    const { id } = (await proponer('sin revisar', { detalle: 'Detalle sin revisar' })).body.data;
+    // El filtro por mes usa otra consulta: con operativa cargada entraría.
+    await prisma.activos_operativa.create({ data: { activo_id: id, temporada_meses: [3] } });
+    const seLee = async () => {
+      const rutas = ['', '&estado=propuesto', '&estado=rechazado', '&estado=aprobado', '&mes=3'];
+      const leidas = await Promise.all(rutas.map((r) => pedir('GET', `/api/activos?subnodo=${LUGAR}${r}`)));
+      return leidas.map((l) => {
+        expect(l.status).toBe(200);
+        return l.body.data.some((a: any) => a.id === id);
+      });
+    };
+    expect(await seLee()).toEqual([false, false, false, false, false]);
+    expect((await decidir(id, 'rechazado')).status).toBe(200);
+    expect(await seLee()).toEqual([false, false, false, false, false]);
+    const alFinal = { estado: 'aprobado', motivo: MOTIVO, desde: 'rechazado' };
+    expect((await pedir('PATCH', `/api/activos/${id}/estado`, alFinal, mod)).status).toBe(200);
+    expect(await seLee()).toEqual([true, false, false, true, true]);
+  });
+
+  it('a quien modera se le avisa si del lugar se muestra solo la zona', async () => {
+    const id = await publicar('protegido');
+    await prisma.activos.update({ where: { id }, data: { visibilidad: 'generalized' } });
+    const { aporte_id } = (await contar(id, 'De 8 a 12')).body.data;
+    expect(await enLaBandeja(aporte_id)).toMatchObject({ tambien: 'horario|zona' });
+  });
+
   it('no acepta datos de personas, ni sin la casilla, ni sin sesión, ni un lugar que no existe', async () => {
     expect((await proponer('a', { donde: 'Llamar al 264 512 3456' })).status).toBe(400);
     expect((await proponer('a', { detalle: 'Escribir a ana@example.test' })).status).toBe(400);

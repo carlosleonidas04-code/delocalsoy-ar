@@ -17,7 +17,7 @@ import {
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { responderQueCambio, yaCambio } from '../lib/decision.js';
-import { lugaresPublicados, nombreDelTipo } from '../lib/lugaresPublicados.js';
+import { huellaDecidida, lugaresPublicados, nombreDelTipo } from '../lib/lugaresPublicados.js';
 import { elQueSeParece } from '../lib/lugarParecido.js';
 import { alfabetico, hoyEnSanJuan, leerUnidades, migasDe, nodoDe, ref, type Unidad } from '../lib/territorio.js';
 import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
@@ -278,7 +278,7 @@ router.patch(
     if (detectaPII(motivo)) return no(res, 400, 'el motivo parece tener datos personales identificables (Ley 25.326)');
     const id = req.params.aporteId;
     const quien = yo(res);
-    const aporte = (await prisma.lugar_aportes.findUnique({ where: { id } })) as { estado: AporteEstado; created_by_hash: string } | null;
+    const aporte = (await prisma.lugar_aportes.findUnique({ where: { id } })) as { estado: AporteEstado; created_by_hash: string; hash: string } | null;
     if (aporte === null) return no(res, 404, 'aporte no encontrado');
     if (aporte.created_by_hash === seudonimo(quien)) return no(res, 403, 'es algo que contaste vos: lo tiene que mirar otra persona del equipo');
     if (yaCambio(res, desde, aporte.estado)) return;
@@ -289,7 +289,7 @@ router.patch(
       actualizar: async (tx) => {
         const { count } = await tx.lugar_aportes.updateMany({
           where: { id, estado: 'espera' },
-          data: { estado, revisado_por: quien, revisado_en: new Date() },
+          data: { estado, revisado_por: quien, revisado_en: new Date(), hash: huellaDecidida(aporte.hash, id) },
         });
         return count === 0 ? null : tx.lugar_aportes.findUniqueOrThrow({ where: { id } });
       },

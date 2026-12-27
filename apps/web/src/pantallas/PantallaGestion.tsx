@@ -76,7 +76,15 @@ function Fila({ p, alAbrir }: { p: Pendiente; alAbrir: () => void }) {
 /** De un lugar o de un dato de un lugar, la bandeja manda una clave: acá va dicho en palabras (WP-3.8). */
 export function TambienSePublica({ p }: { p: Pendiente }) {
   if (p.tambien === null) return null;
-  if (p.tipo === 'aporte') return <p>De qué habla: {deQueHabla(p.tambien) ?? 'sin dato'}</p>;
+  if (p.tipo === 'aporte') {
+    const [deQue, zona] = p.tambien.split('|');
+    return (
+      <>
+        <p>De qué habla: {deQueHabla(deQue) ?? 'sin dato'}</p>
+        {zona === 'zona' && <p className="datos-nota">De este lugar se muestra solo la zona: no publiques nada que diga dónde queda.</p>}
+      </>
+    );
+  }
   if (p.tipo !== 'recurso') return <p>También se publica: {p.tambien}</p>;
   return (
     <>

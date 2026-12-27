@@ -137,6 +137,10 @@ describe('en Gestión', () => {
   it('de un dato de un lugar se lee de qué habla, y se decide en su ruta', () => {
     const p = pendiente({ tipo: 'aporte', estado: 'espera', tambien: 'horario' });
     expect(dice(p)).toContain('De qué habla: El horario');
+    expect(dice(p)).not.toContain('solo la zona');
+    const protegido = dice(pendiente({ tipo: 'aporte', estado: 'espera', tambien: 'horario|zona' }));
+    expect(protegido).toContain('De qué habla: El horario');
+    expect(protegido).toContain('se muestra solo la zona');
     expect(opcionesDe(p)[0].pedido('a1', 'Se comprobó en la puerta.')).toMatchObject({ camino: '/api/lugares/aportes/a1/estado', cuerpo: { estado: 'publicado' } });
   });
 });

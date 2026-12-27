@@ -63,3 +63,9 @@ export const lugaresPublicados = (nodo: string | null) => Prisma.sql`(
       FROM features f JOIN nodos n ON n.id = f.nodo_id JOIN capas c ON c.id = f.capa_id
      WHERE f.is_synthetic = false AND f.estado IN ('declared', 'verified', 'in_execution', 'completed')
        ${nodo === null ? Prisma.empty : Prisma.sql`AND n.key = ${nodo}`})`;
+
+/**
+ * La huella frena mandar dos veces lo que todavía espera. Una vez decidido se
+ * libera, para que se pueda volver a mandar y alguien lo mire de nuevo.
+ */
+export const huellaDecidida = (huella: string, id: string): string => (huella.endsWith(`:${id}`) ? huella : `${huella}:${id}`);

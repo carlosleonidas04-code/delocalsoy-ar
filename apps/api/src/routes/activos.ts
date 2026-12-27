@@ -13,6 +13,7 @@ import {
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
+import { huellaDecidida } from '../lib/lugaresPublicados.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello, la de seudónimo y los createHash sueltos pasan a nucleo/ (§3 de la
 // especificación). registrar() escribe la fila y el sello en la MISMA
@@ -168,7 +169,8 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
 // Filtros opcionales ?estado= ?nodo= ?tipo= ?subnodo= ?n1= (capital N1 de la
 // taxonomía VIG-000, vía clasificaciones); ?bbox= recorta con ST_Intersects
 // sobre el índice GiST (mismo patrón que /api/territorios). ADR-036: la
-// visibilidad 'restricted' queda excluida de toda lectura pública.
+// visibilidad 'restricted' queda excluida de toda lectura pública. Lo que propuso
+// un vecino en «Sumar un lugar que falta» (WP-3.8) sale recién aprobado.
 router.get('/', async (req: Request, res: Response) => {
   try {
     const estadoCrudo = typeof req.query.estado === 'string' ? req.query.estado : undefined;
@@ -295,6 +297,7 @@ router.get('/', async (req: Request, res: Response) => {
           ${n1Join}
           ${productoJoin}
         WHERE a.visibilidad <> 'restricted'
+          AND (a.estado = 'aprobado' OR NOT EXISTS (SELECT 1 FROM lugares_publicos lp WHERE lp.activo_id = a.id))
           ${bboxFiltro} ${estadoFiltro} ${nodoFiltro} ${tipoFiltro} ${subnodoFiltro} ${temporadaFiltro}
         ORDER BY a.created_at DESC
         LIMIT 100`;
@@ -307,6 +310,7 @@ router.get('/', async (req: Request, res: Response) => {
       where: {
         // ADR-036: restricted nunca sale por la lectura pública (custodia VIG-004)
         visibilidad: { not: 'restricted' },
+        OR: [{ estado: 'aprobado' }, { lugar_publico: { is: null } }],
         ...(estado !== undefined ? { estado } : {}),
         ...(nodo !== undefined ? { nodo_key: nodo } : {}),
         ...(tipo !== undefined ? { tipo } : {}),
@@ -371,7 +375,8 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
     }
 
     // Un lugar que propuso un vecino (WP-3.8): lee el motivo, y no lo decide quien lo propuso.
-    const deVecino = (await prisma.lugares_publicos.count({ where: { activo_id: id } })) > 0;
+    const propuesta = (await prisma.lugares_publicos.findUnique({ where: { activo_id: id }, select: { hash: true } })) as { hash: string } | null;
+    const deVecino = propuesta !== null;
     if (deVecino && existente.created_by_hash === seudonimo((res.locals.usuario as { id: string }).id)) {
       res.status(403).json({ success: false, error: 'es un lugar que propusiste: lo tiene que mirar otra persona del equipo' });
       return;
@@ -405,8 +410,11 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
           data: { estado: parsed.estado },
         });
         if (upd.count === 0) return null;
-        if (deVecino) {
-          await tx.lugares_publicos.update({ where: { activo_id: id }, data: { motivo: parsed.motivo, decidido_en: new Date() } });
+        if (propuesta !== null) {
+          await tx.lugares_publicos.update({
+            where: { activo_id: id },
+            data: { motivo: parsed.motivo, decidido_en: new Date(), hash: huellaDecidida(propuesta.hash, id) },
+          });
         }
         return tx.activos.findUniqueOrThrow({ where: { id } });
       },

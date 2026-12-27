@@ -1078,7 +1078,7 @@ model lugares_publicos {
   donde       String // una esquina o una referencia, nunca una casa
   motivo      String? // de la última decisión: lo lee quien lo propuso
   decidido_en DateTime?
-  hash        String    @unique // el mismo pedido dos veces no se guarda dos veces
+  hash        String    @unique // el mismo pedido no espera dos veces; al decidir se libera
 
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
 

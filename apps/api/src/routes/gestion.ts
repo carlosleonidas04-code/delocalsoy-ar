@@ -90,9 +90,10 @@ const pendientes = (quienDecide: string) => Prisma.sql`
     JOIN activos a ON a.id = o.activo_id
    WHERE o.estado = 'espera' AND o.created_by_hash <> ${quienDecide}
   UNION ALL
-  -- Lo que un vecino sabe de un lugar que ya está (3.8). «tambien» dice de qué habla.
+  -- Lo que un vecino sabe de un lugar que ya está (3.8). «tambien» dice de qué habla y si del lugar se muestra solo la zona.
   SELECT 'aporte', x.id, COALESCE(a.titulo, f.titulo), x.texto, x.estado,
-         COALESCE(a.nodo_key, n.key), a.subnodo_key, x.creado_en, false, NULL, NULL, NULL, NULL, NULL, x.de_que
+         COALESCE(a.nodo_key, n.key), a.subnodo_key, x.creado_en, false, NULL, NULL, NULL, NULL, NULL,
+         x.de_que || CASE WHEN a.visibilidad = 'generalized' THEN '|zona' ELSE '' END
     FROM lugar_aportes x
     LEFT JOIN activos a ON a.id = x.activo_id
     LEFT JOIN features f ON f.id = x.feature_id
