@@ -14,6 +14,17 @@ export async function avisarAlTitular(tx: Tx, o: Objeto, clase: ClaseDeAviso, he
   await avisar(tx, { para: [titular?.usuario_id ?? null], clase, objeto: { tipo: 'comercio', id: o.activo_id }, hecho });
 }
 
+/**
+ * Antes de escribir nada: si alguien a quien hay que avisarle está borrando su cuenta, se espera a que
+ * termine; si no, espera la otra. Borrar toma la cuenta primero, así que acá también.
+ */
+export async function esperarCuentas(tx: Tx, activoId: string, casoId: string | null, ademas: Array<string | null> = []): Promise<void> {
+  const titulares = (await tx.comercio_titulares.findMany({ where: { activo_id: activoId, estado: 'comprobado' }, select: { usuario_id: true } })) as Array<{ usuario_id: string | null }>;
+  const avisaron = casoId === null ? [] : ((await tx.avisos_de_contenido.findMany({ where: { caso_id: casoId }, select: { usuario_id: true } })) as Array<{ usuario_id: string | null }>);
+  const ids = [...titulares.map((t) => t.usuario_id), ...avisaron.map((a) => a.usuario_id), ...ademas].filter((id): id is string => id !== null);
+  if (ids.length > 0) await tx.$queryRaw`SELECT 1 FROM usuarios WHERE id = ANY(${ids}) ORDER BY id FOR KEY SHARE`;
+}
+
 export interface Decidido {
   o: Objeto;
   /** El estado nuevo de la oferta, si cambió. */

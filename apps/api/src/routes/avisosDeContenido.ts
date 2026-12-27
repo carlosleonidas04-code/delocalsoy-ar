@@ -21,7 +21,7 @@ import {
 } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
-import { avisarAlTitular, decidirAviso, selloDelAviso } from '../lib/decidirAviso.js';
+import { avisarAlTitular, decidirAviso, esperarCuentas, selloDelAviso } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
 import { pasoElLimite, pasoElLimitePorIp, unaVezPorIp } from '../lib/rate-limit.js';
@@ -289,6 +289,7 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
       escribir: async (tx) => {
         await turnoDeLosAvisos(tx, antes.activo_id);
         if (antes.objeto_tipo === 'oferta') await turnoDeLaOferta(tx, antes.objeto_id);
+        await esperarCuentas(tx, antes.activo_id, req.params.id);
         const caso = (await tx.casos_de_contenido.findUnique({ where: { id: req.params.id } })) as CasoFila | null;
         const o = await objetoDe(tx, antes.objeto_tipo as ObjetoDeAviso, antes.objeto_id);
         const avisos = await tx.avisos_de_contenido.findMany({ where: { caso_id: req.params.id }, select: { que_tiene: true } });

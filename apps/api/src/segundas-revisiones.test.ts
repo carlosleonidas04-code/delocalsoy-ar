@@ -11,7 +11,8 @@ process.env.JWT_SECRET = 'test-jwt-secret-revisiones-mas-de-32-caracteres';
 
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
-const { signToken } = await import('./lib/auth.js');
+const { hashPassword, signToken } = await import('./lib/auth.js');
+const { soltarComercios } = await import('./lib/titular.js');
 const { borrarLoPropio } = await import('./lib/borrarCuenta.js');
 const { enDiasHabiles } = await import('./lib/segundasRevisiones.js');
 
@@ -27,6 +28,7 @@ const MOTIVO = 'No se entiende qué se vende ahí.';
 const DE_NUEVO = 'Tenías razón: se entiende bien.';
 const DETALLE = 'Es pan casero, lo dice el nombre.';
 const DIA = 86_400_000;
+const CLAVE = 'una-clave-bien-larga';
 
 it('cinco días hábiles se cuentan de lunes a viernes, con el día de San Juan', () => {
   const hasta = (desde: string) => enDiasHabiles(new Date(desde), 5).toISOString();
@@ -212,18 +214,42 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     await prisma.usuarios.delete({ where: { id: tercera.id } });
   });
 
-  it('si quien la pidió está borrando su cuenta, no queda contestada ni da error', async () => {
+  it('contestar mientras se borra una cuenta a la que hay que avisarle: ninguno da error', async () => {
+    for (let i = 0; i < 6; i++) {
+      // La que pidió la revisión, o la que avisó.
+      const [vende, avisa] = [`vende${i}`, `avisa${i}`];
+      for (const x of [vende, avisa]) await prisma.usuarios.create({ data: { id: cuenta(x), email: `${cuenta(x)}@example.test`, password_hash: hashPassword(CLAVE) } });
+      const c = await nuevoComercio(vende);
+      const o = await oferta(c);
+      await conAviso('oferta', o, 'sacar', 'falso', con(avisa));
+      const { id } = (await pedirla(c, {}, con(vende), con(vende))).body.data;
+      const { visto } = await enLista(id);
+      const seVa = i % 3 === 2 ? avisa : vende;
+      const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+      const [contestada, borrada] = await Promise.all([
+        // Borrar tarda más en llegar a la base, porque comprueba la contraseña.
+        espera(i * 12).then(() => contestar(id, 'cambio', { visto })),
+        pedir('POST', '/api/me/borrar', con(seVa), { password: CLAVE, entiendo: true }),
+      ]);
+      expect(borrada.status, JSON.stringify(borrada.body)).toBe(200);
+      expect([200, 404, 409]).toContain(contestada.status);
+      expect(await estadoDe(o)).toBe(contestada.status === 200 ? 'aprobado' : 'archivado');
+    }
+  });
+
+  it('si la cuenta ya se está borrando, espera y contesta que cambió', async () => {
     const c = await nuevoComercio('beto');
     const o = await oferta(c);
     await moderar(o, 'sacar');
     const { id } = (await pedirla(c, {}, BETO, BETO)).body.data;
     const { visto } = await enLista(id);
-    let borrada = (): void => undefined;
-    const ya = new Promise<void>((listo) => (borrada = listo));
+    let tomada = (): void => undefined;
+    const ya = new Promise<void>((listo) => (tomada = listo));
     const borrar = prisma.$transaction(async (tx: Tx) => {
+      await soltarComercios(tx, cuenta('beto'));
+      tomada();
+      await new Promise((listo) => setTimeout(listo, 200));
       await borrarLoPropio(tx, cuenta('beto'));
-      borrada();
-      await new Promise((listo) => setTimeout(listo, 300));
     });
     await ya;
     expect((await contestar(id, 'cambio', { visto })).status).toBe(409);

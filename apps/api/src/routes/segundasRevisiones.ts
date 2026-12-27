@@ -11,7 +11,7 @@ import { avisar } from '../lib/avisar.js';
 import { objetoDe, casoAbierto, seCorrigio, turnoDeLosAvisos, type CasoFila } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
-import { avisarAlTitular, decidirAviso } from '../lib/decidirAviso.js';
+import { avisarAlTitular, decidirAviso, esperarCuentas } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { paraEscribir, turnoDeLaOferta, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import {
@@ -317,8 +317,8 @@ router.post('/gestion/segundas-revisiones/:id/decision', requireJwt, requireRole
   try {
     const antes = (await prisma.segundas_revisiones.findFirst({
       where: { id: req.params.id, activo: DEL_COMERCIO },
-      select: { activo_id: true, objeto_tipo: true, objeto_id: true, decidida_por: true, decision_tipo: true, decision_id: true, activo: { select: { nodo_key: true, subnodo_key: true } } },
-    })) as (Pick<RevisionFila, 'activo_id' | 'objeto_tipo' | 'objeto_id' | 'decidida_por' | 'decision_tipo' | 'decision_id'> & { activo: { nodo_key: string; subnodo_key: string | null } }) | null;
+      select: { activo_id: true, objeto_tipo: true, objeto_id: true, decidida_por: true, usuario_id: true, decision_tipo: true, decision_id: true, activo: { select: { nodo_key: true, subnodo_key: true } } },
+    })) as (Pick<RevisionFila, 'activo_id' | 'objeto_tipo' | 'objeto_id' | 'decidida_por' | 'usuario_id' | 'decision_tipo' | 'decision_id'> & { activo: { nodo_key: string; subnodo_key: string | null } }) | null;
     if (antes === null) throw new Rechazo(404, 'pedido no encontrado');
     if (await esTitular(quien, antes.activo_id)) throw new Rechazo(403, 'es de tu comercio: la tiene que mirar otra persona');
     const otra = await porQueLeTocaAOtra(prisma, quien, antes);
@@ -327,13 +327,13 @@ router.post('/gestion/segundas-revisiones/:id/decision', requireJwt, requireRole
       escribir: async (tx) => {
         await turnoDeLosAvisos(tx, antes.activo_id);
         if (antes.objeto_tipo === 'oferta') await turnoDeLaOferta(tx, antes.objeto_id);
+        await esperarCuentas(tx, antes.activo_id, antes.decision_tipo === 'aviso' ? antes.decision_id : null, [antes.usuario_id]);
         const fila = (await tx.segundas_revisiones.findUnique({ where: { id: req.params.id } })) as RevisionFila | null;
         if (fila === null || fila.estado !== 'espera') throw new Cambio();
         const d = (await decisionesQueValen(tx, [antes.activo_id])).find((x) => claveDe(x) === claveDeRevision(fila)) ?? null;
         if (vistoDeLaRevision(fila, d) !== visto) throw new Cambio();
         if (resultado === 'cambio' && d === null) throw new Rechazo(409, 'esa decisión ya no vale: no hay nada para cambiar');
-        // Retirarla, o borrar la cuenta, no espera el turno: si llegó antes, no hay nada que contestar. Va
-        // antes de avisarle, así la cuenta que se está borrando espera a que esto termine.
+        // Retirarla no espera el turno: si llegó antes, no hay nada que contestar.
         const { count } = await tx.segundas_revisiones.updateMany({
           where: { id: fila.id, estado: 'espera' },
           data: { estado: resultado, motivo, contestada_por: quien, contestada_en: new Date() },
