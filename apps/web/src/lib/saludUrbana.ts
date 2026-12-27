@@ -53,32 +53,6 @@ export interface CatalogoSalud {
   cobertura: string;
 }
 
-export interface DetalleCobertura {
-  nodo_key: string;
-  convenios_declarados: number | null;
-  avisos_publicados: number | null;
-}
-
-export interface Cobertura {
-  dominio: string;
-  regla: string;
-  cautela: string;
-  nodos_con: number;
-  nodos_totales: number;
-  detalle: DetalleCobertura[];
-  cobertura: string;
-}
-
-export const ETIQUETAS_ESTADO_PAR: Record<string, string> = {
-  publicado: 'Publicado',
-  en_custodia: 'En custodia (agregado cargado, ingesta aún no publicada)',
-  sin_fuente_ingestada: 'Sin fuente ingestada',
-};
-
-export function etiquetaEstadoPar(estado: string): string {
-  return ETIQUETAS_ESTADO_PAR[estado] ?? estado;
-}
-
 function comoTexto(v: unknown): string | null {
   return typeof v === 'string' && v.trim() !== '' ? v : null;
 }
@@ -147,40 +121,5 @@ export function normalizarCatalogoSalud(payload: unknown): CatalogoSalud | null 
     indicadores,
     nodos,
     cobertura: comoTexto(d.cobertura) ?? 'cobertura sin dato',
-  };
-}
-
-export function normalizarCobertura(
-  payload: unknown,
-  campoConvenios: 'convenios_declarados' | 'avisos_publicados',
-): Cobertura | null {
-  if (payload === null || typeof payload !== 'object') return null;
-  const base = payload as { success?: unknown; data?: unknown };
-  if (base.success === false || base.data === null || typeof base.data !== 'object') return null;
-  const d = base.data as {
-    dominio?: unknown; regla?: unknown; cautela?: unknown;
-    nodos_con_convenios?: unknown; nodos_con_avisos?: unknown;
-    nodos_totales?: unknown; detalle?: unknown; cobertura?: unknown;
-  };
-  if (!Array.isArray(d.detalle)) return null;
-  const con = campoConvenios === 'convenios_declarados'
-    ? comoNumero(d.nodos_con_convenios)
-    : comoNumero(d.nodos_con_avisos);
-  const detalle = d.detalle
-    .filter((x): x is Record<string, unknown> => x !== null && typeof x === 'object')
-    .map((x) => ({
-      nodo_key: comoTexto(x.nodo_key) ?? 'nodo sin clave',
-      convenios_declarados: campoConvenios === 'convenios_declarados' ? comoNumero(x.convenios_declarados) : null,
-      avisos_publicados: campoConvenios === 'avisos_publicados' ? comoNumero(x.avisos_publicados) : null,
-    } satisfies DetalleCobertura));
-  if (con === null || typeof d.nodos_totales !== 'number') return null;
-  return {
-    dominio: comoTexto(d.dominio) ?? 'cobertura',
-    regla: comoCautela(d.regla),
-    cautela: comoCautela(d.cautela),
-    nodos_con: con,
-    nodos_totales: d.nodos_totales,
-    detalle,
-    cobertura: comoTexto(d.cobertura) ?? con + ' de ' + d.nodos_totales,
   };
 }

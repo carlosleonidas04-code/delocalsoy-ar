@@ -17,6 +17,7 @@ export type SeccionMas =
   | 'comercios'
   | 'ofertas'
   | 'mi-comercio'
+  | 'ofrecer-producto'
   | 'cuidados';
 
 export type FilaMas = {
@@ -70,6 +71,7 @@ export const PLANOS_MAS: readonly PlanoMas[] = [
       { titulo: 'Comercios', seccion: 'comercios' },
       { titulo: 'Ofertas', seccion: 'ofertas', soloCon: 'datosReales' },
       { titulo: 'Mi comercio', seccion: 'mi-comercio' },
+      { titulo: 'Ofrecer un producto de un lugar', seccion: 'ofrecer-producto' },
       { titulo: 'Cuidados', seccion: 'cuidados' },
     ],
   },

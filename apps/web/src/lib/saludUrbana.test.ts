@@ -7,9 +7,7 @@ import { describe, expect, it } from 'vitest';
 // R5: cobertura «X de N» con cobertura, jamás ranking entre nodos.
 
 import {
-  etiquetaEstadoPar,
   normalizarCatalogoSalud,
-  normalizarCobertura,
 } from './saludUrbana';
 
 const CATALOGO_REAL = {
@@ -81,58 +79,5 @@ describe('normalizarCatalogoSalud (Tablero SAL #793 — GET /api/salud)', () => 
     expect(normalizarCatalogoSalud(null)).toBeNull();
     expect(normalizarCatalogoSalud({})).toBeNull();
     expect(normalizarCatalogoSalud({ success: true, data: { indicadores: 'no-array' } })).toBeNull();
-  });
-
-  it('etiquetas de estado de par en claro (brecha visible, no maquillada)', () => {
-    expect(etiquetaEstadoPar('publicado')).toBe('Publicado');
-    expect(etiquetaEstadoPar('en_custodia')).toContain('custodia');
-    expect(etiquetaEstadoPar('sin_fuente_ingestada')).toContain('Sin fuente');
-  });
-});
-
-describe('normalizarCobertura (Tablero SAL #793 — coberturas LIC-R9/LIC-R8)', () => {
-  it('normaliza la cobertura de convenios «X de N» (nace 0 de N, DL-5)', () => {
-    const c = normalizarCobertura({
-      success: true,
-      data: {
-        dominio: 'cooperacion_convenios',
-        regla: 'El convenio es acto institucional (DL-14)',
-        cautela: 'jamás ranking entre nodos (R5)',
-        nodos_con_convenios: 1,
-        nodos_totales: 3,
-        detalle: [
-          { nodo_key: 'capital', convenios_declarados: 2 },
-          { nodo_key: 'caucete', convenios_declarados: 0 },
-          { nodo_key: 'iglesia', convenios_declarados: 0 },
-        ],
-        cobertura: '1 de 3',
-      },
-    }, 'convenios_declarados');
-    expect(c?.cobertura).toBe('1 de 3');
-    expect(c?.detalle[1]?.convenios_declarados).toBe(0);
-    expect(c?.detalle[1]?.avisos_publicados).toBeNull();
-  });
-
-  it('normaliza la cobertura de avisos publicados «X de N» (DL-13.6)', () => {
-    const c = normalizarCobertura({
-      success: true,
-      data: {
-        dominio: 'comunicacion_publica',
-        nodos_con_avisos: 0,
-        nodos_totales: 3,
-        detalle: [{ nodo_key: 'capital', avisos_publicados: 0 }],
-        cobertura: '0 de 3',
-      },
-    }, 'avisos_publicados');
-    expect(c?.nodos_con).toBe(0);
-    expect(c?.cobertura).toBe('0 de 3');
-    expect(c?.detalle[0]?.avisos_publicados).toBe(0);
-    expect(c?.detalle[0]?.convenios_declarados).toBeNull();
-  });
-
-  it('payload inválido → null honesto (R15)', () => {
-    expect(normalizarCobertura({ success: false, error: 'fallo' }, 'convenios_declarados')).toBeNull();
-    expect(normalizarCobertura(null, 'avisos_publicados')).toBeNull();
-    expect(normalizarCobertura({}, 'convenios_declarados')).toBeNull();
   });
 });

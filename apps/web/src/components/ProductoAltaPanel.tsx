@@ -1,7 +1,7 @@
 /**
  * DELocalSoy.AR — Tablero O1 (issue #783): pantalla pública «Ofrecé un
  * producto de un activo» (POST /api/activos/{id}/productos, VIG-005).
- * Montada en PortalPanel (patrón Tablero 9 «Dejá tu testimonio»).
+ * Montada en PantallaMas (patrón Tablero 9 «Dejá tu testimonio»).
  *
  * Sin sesión → invitación a entrar, sin formulario (la API exige cuenta y
  * así se declara). Con sesión → selector de activo aprobado + formulario

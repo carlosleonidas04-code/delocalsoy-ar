@@ -548,3 +548,15 @@ Las reglas las ratifica la dirección de la plataforma. Cada decisión queda pub
 - Los avisos, los pedidos, las prácticas, el patrimonio y los totales de salud ya tienen su ruta en el servidor. Faltan una que diga en qué departamentos está activa la plataforma y otra para las obras.
 - Una fuente para las obras y otra para los mapas de sismos. Sin fuente, esas partes dicen «Sin dato».
 - Los teléfonos y las direcciones que se publiquen: hay que comprobarlos antes.
+
+## 4. Qué cambió al programar la parte A (EV-341)
+
+Lo que no existe todavía no se nombra. Se suma en el mismo pedido de fusión que lo programa.
+
+- **Portada:** no tiene «Decidir juntos» ni el paso «Entre varios se arma una propuesta»; en su lugar dice que moderación revisa y anota cada cambio. «Hoy cubre…» sale de los departamentos que ya tienen datos publicados, los mismos de «Dónde está la plataforma».
+- **Qué cubre y qué no:** no tiene «Planificación» (ola 4) ni «Convenios» (no hay una pantalla que los muestre).
+- **Avisos:** cada fila suma el departamento, y el año en las fechas. El día de hoy es el de San Juan.
+- **Tableros:** las filas dicen qué trae cada uno, sin cifras. «Obras», «Pedidos» y «Prácticas» abren el tablero que ya estaba hasta que lleguen el 4.4, el 4.3 y el 5.23. «Patrimonio», hasta la parte B.
+- **Salud:** se elige un departamento por vez, y los totales son los cuatro que la plataforma tiene declarados: establecimientos, camas, nacimientos y defunciones. Hoy no hay ninguno cargado.
+- **Sismos:** el mapa publicado dice de qué departamento es, y su escala y su licencia si están.
+- **«Ofrecé un producto de un activo»** estaba en el Portal y pasó a «Más», en Economía. Los totales de convenios y de avisos por departamento ya no se muestran; sus rutas siguen.

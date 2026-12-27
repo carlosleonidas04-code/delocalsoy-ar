@@ -10,7 +10,6 @@ import type { MiLugar } from '../hooks/useLugarElegido';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import type { RutaProducto } from '../hooks/useRutaProducto';
 import type { LugarElegido } from '../lib/lugarElegido';
-import { defaultDataSource } from '../lib/territorioTypes';
 import {
   PantallaAyuda,
   PantallaBienvenida,
@@ -30,6 +29,7 @@ import {
   PantallaMisDatos,
   PantallaPasar,
   PantallaPortal,
+  PantallaPortalParte,
   PantallaPreguntar,
   PantallaQuienVende,
   PantallaRecibir,
@@ -95,7 +95,8 @@ export function DestinoActivo({
           onElegirNodo={onElegirNodo}
         />
       )}
-      {destino === 'portal' && <PantallaPortal dataSource={defaultDataSource} lugarId={ruta.lugarId} />}
+      {destino === 'portal' && <PantallaPortal departamento={elegido?.departamento ?? null} />}
+      {destino === 'portalParte' && <PantallaPortalParte {...ruta.portal} departamento={elegido?.departamento ?? null} />}
       {destino === 'reportar' && <PantallaReportar elegido={elegido} onElegirLugar={onElegirLugar} />}
       {destino === 'preguntar' && <PantallaPreguntar nodoKey={nodoKey} />}
       {destino === 'datos' && <PantallaDatos departamento={elegido?.departamento ?? null} />}

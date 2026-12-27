@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -72,6 +72,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
 const DE_UN_LUGAR: Partial<Record<DestinoIA, { barra: DestinoIA; titulo: string }>> = {
   expediente: { barra: 'inicio', titulo: 'La ficha del lugar' },
   reporte: { barra: 'inicio', titulo: 'El reporte' },
+  portalParte: { barra: 'portal', titulo: 'Portal' },
   donde: { barra: 'portal', titulo: 'Dónde está la plataforma' },
 };
 
@@ -90,6 +91,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * Parseo estricto del hash a destino:
  * - '' o '#' → 'inicio' (el producto abre sin hash, EV-075/#540).
  * - '#inicio'/'#mapa'/'#preguntar'/'#mas'/'#portal' → destino de la barra.
+ * - '#/portal/…' y '#lugar/:id' → 'portalParte', una pantalla del Portal (WP-3.7).
  * - '#reportar' → la acción primaria (vista real, no ítem de la barra).
  * - '#/datos' → 'datos' y '#/datos/auditoria' → 'sellos' (WP-2.10 y WP-2.11; en la barra se marca Más).
  * - '#/comprobar', con '/codigo', '/huella' o '/registro' → 'comprobar' (WP-2.18; en la barra se marca Más).

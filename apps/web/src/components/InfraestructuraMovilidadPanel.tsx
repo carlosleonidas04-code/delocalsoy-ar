@@ -1,7 +1,7 @@
 /**
  * DELocalSoy.AR — Tablero IM (issue #790): pantalla pública «Infraestructura
  * y movilidad del nodo» (VIG-013) + accesibilidad peatonal (NCAP-R5).
- * Montada en PortalPanel con selector de nodo (D6).
+ * Montada en PantallaPortalParte con selector de nodo (D6).
  *
  * Conteos CON cobertura y fecha, jamás puntajes globales (R5/ADR-036).
  * El dashboard cuenta, no dibuja: sin geometría de puntos críticos
