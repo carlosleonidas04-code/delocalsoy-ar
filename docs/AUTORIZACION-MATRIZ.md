@@ -48,7 +48,7 @@
 - `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
   su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (65 archivos de ruta)
+## Matriz (71 archivos de ruta)
 
 | Archivo | Endpoints | Guard | Roles en escritura |
 |---|---|---|---|
@@ -82,6 +82,7 @@
 | `gestion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
 | `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionFrenos.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `gestionFrenosDeLugar.ts` | 4 | `requireJwt` | `requireRole('admin')` |
 | `gestionOfertas.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `health.ts` | 2 | público | — |
@@ -93,6 +94,7 @@
 | `lugares.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
 | `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
 | `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| `mercadoFrenos.ts` | 1 | público | — |
 | `modeloFederado.ts` | 1 | público | — |
 | `nodos.ts` | 12 | público | — |
 | `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |

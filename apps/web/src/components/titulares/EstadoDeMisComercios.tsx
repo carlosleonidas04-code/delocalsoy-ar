@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useLectura } from '../../hooks/useLectura';
+import { cuando, paraQuienVende } from '../../lib/frenosDeLugar';
 import { hashDeComercio } from '../../lib/navegacionIA';
 import {
   comoEsta,
@@ -124,6 +125,11 @@ function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: b
           <p>Todavía no podés leer los mensajes de los vecinos ni cambiar la ficha.</p>
         </>
       )}
+      {(c.frenos_de_lugar ?? []).map((f) => (
+        <p key={f.alcance + f.clave} className="titular-motivo">
+          {paraQuienVende(f)} Lo volvemos a mirar el {cuando(f.revisar_en)}.
+        </p>
+      ))}
       {c.estado === 'comprobado' && <LoQueFalta c={c} />}
       <div className="gestion-botones">
         {enlaces.map(([texto, hash]) => (

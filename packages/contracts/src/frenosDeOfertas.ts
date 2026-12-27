@@ -7,6 +7,8 @@ export type CausaDeFreno =
   | 'sin_comprobar'
   /** La cargó alguien que no es titular. */
   | 'otra_persona'
+  /** Se editó con el comercio frenado: si no, se publica otra cosa sin cargarla. */
+  | 'comercio_frenado'
   /** La pausó o la sacó la moderación, sin que el control la frenara. */
   | 'moderacion'
   /** Alguien avisó que tiene algo mal (parte B). */

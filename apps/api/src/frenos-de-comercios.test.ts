@@ -221,4 +221,33 @@ describe.skipIf(!dbUp)('frenar un comercio', () => {
     expect((await mias(c, BETO))[0]).toMatchObject({ que: 'frenado', motivo: MOTIVO });
     expect(await mias(c, ANA)).toEqual([]);
   });
+
+  it('con el freno, cambiarle el nombre a una oferta que se ve espera; el precio sale en el momento', async () => {
+    const c = await nuevoComercio();
+    const { id } = await prisma.productos.create({ data: { activo_id: c, slug: 'pan', nombre: 'Pan casero', estado: 'aprobado', temporada_meses: [], created_by_hash: 'x' } });
+    const editar = (mas: object) => pedir('PATCH', `/api/productos/${id}`, ANA, { justificacion: 'Cambió lo que ofrezco.', ...mas });
+    await frenado(c);
+    expect((await editar({ nombre: 'Bicicleta usada' })).body.freno).toEqual({ causa: 'comercio_frenado', palabra: null });
+    expect((await prisma.productos.findUniqueOrThrow({ where: { id } })).nombre).toBe('Pan casero');
+    expect((await editar({ precio_centavos: 90_000 })).body.freno).toBeUndefined();
+    expect((await prisma.productos.findUniqueOrThrow({ where: { id } })).precio_centavos).toBe(90_000);
+  });
+
+  it('a quien modera se le dice en la bandeja que el comercio está frenado', async () => {
+    const c = await nuevoComercio();
+    const { id } = await prisma.productos.create({ data: { activo_id: c, slug: 'taza', nombre: 'Taza', estado: 'propuesto', temporada_meses: [], created_by_hash: 'x' } });
+    const enBandeja = () => buscar('/api/gestion/pendientes', (x) => x.id === id);
+    expect((await enBandeja()).comercio_frenado).toBe(false);
+    await frenado(c);
+    expect((await enBandeja()).comercio_frenado).toBe(true);
+  });
+
+  it('quien dejó de ser titular lee lo que pidió, sin que se le diga cómo está hoy', async () => {
+    const c = await nuevoComercio();
+    await frenado(c);
+    expect((await mias(c))[0].ya_no).toBe(false);
+    expect((await pedirla(c)).status).toBe(201);
+    await prisma.comercio_titulares.updateMany({ where: { activo_id: c }, data: { estado: 'terminado' } });
+    expect((await mias(c))[0]).toMatchObject({ que: 'frenado', ya_no: true, sacado: null });
+  });
 });

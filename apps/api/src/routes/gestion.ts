@@ -114,7 +114,9 @@ router.get('/pendientes', requireJwt, requireRole('moderador', 'admin'), async (
   try {
     const [data, [cuenta]] = (await Promise.all([
       prisma.$queryRaw`
-        SELECT t.*, s.label AS lugar
+        SELECT t.*, s.label AS lugar,
+               EXISTS (SELECT 1 FROM productos p JOIN frenos_pedidos f ON f.activo_id = p.activo_id AND f.sacado_en IS NULL
+                        WHERE t.tipo = 'oferta' AND p.id = t.id) AS comercio_frenado
           FROM (SELECT * ${elegidos} ORDER BY t.entro, t.id LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}) t
           LEFT JOIN subnodos s ON s.key = t.subnodo_key
          ORDER BY t.entro, t.id`,

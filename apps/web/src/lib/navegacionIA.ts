@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -53,6 +53,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   cargas: 'Cargas de datos',
   titulares: 'Comprobar titulares',
   ofertas: 'Ofertas frenadas',
+  frenarUnLugar: 'Frenar los pedidos de un lugar',
   avisosDeContenido: 'Avisos y segundas revisiones',
   cuidarPatrimonio: 'Cuidar el patrimonio',
   publicarAviso: 'Publicar un aviso',
@@ -107,6 +108,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/comercio/:id/quien-vende' → 'quienVende', '#/mi/comercio/:id/datos' → 'misDatos',
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
+ * - '#/gestion/frenar-un-lugar' → 'frenarUnLugar' (5.13, solo administración).
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/patrimonio' (y '/:id') → 'cuidarPatrimonio'; '#/gestion/publicar-aviso' → 'publicarAviso' (WP-3.7).
  * - '#/gestion/referentes' → 'referentes'; '#/mi/confirmo' → 'confirmo' (WP-3.9).
