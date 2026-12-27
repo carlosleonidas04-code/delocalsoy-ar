@@ -61,6 +61,37 @@ export const losFrenos = (base: Lector): Promise<FrenoDeLugar[]> =>
      ORDER BY f.sacado_en DESC NULLS FIRST, f.revisar_en, f.id
      LIMIT 200`;
 
+/** Los puestos adentro de un lugar, de un departamento o, si son todos, en cualquier lado. Sin el que se mira. */
+const frenosDeAdentro = (base: Lector, { id, alcance, clave }: Donde & { id: string }): Promise<FrenoDeLugar[]> =>
+  base.$queryRaw<FrenoDeLugar[]>`
+    WITH RECURSIVE adentro AS (
+      SELECT key FROM subnodos WHERE ${alcance} = 'lugar' AND key = ${clave}
+      UNION
+      SELECT s.key FROM subnodos s JOIN adentro a ON s.parent_key = a.key
+    )
+    SELECT f.id, f.alcance, f.clave, f.causa, f.motivo, f.puesto_en, f.revisar_en, f.sacado_en, COALESCE(s.label, n.nombre, '') AS nombre
+      FROM frenos_pedidos f
+      LEFT JOIN subnodos s ON f.alcance = 'lugar' AND s.key = f.clave
+      LEFT JOIN nodos n ON f.alcance = 'departamento' AND n.key = f.clave
+     WHERE f.sacado_en IS NULL AND f.alcance <> 'comercio' AND f.id <> ${id}
+       AND (${alcance} = 'todo' OR (f.alcance = 'lugar' AND ((${alcance} = 'departamento' AND s.nodo_key = ${clave}) OR f.clave IN (SELECT key FROM adentro))))
+     ORDER BY nombre, f.id`;
+
+/**
+ * Lo que sigue frenado al sacar uno: los que alcanzan a todo ese lugar, y los
+ * de una parte de adentro. Sin esto se diría que ya entran pedidos donde no.
+ */
+export async function losQueSiguen(tx: Tx, freno: Donde & { id: string }): Promise<{ encima: FrenoDeLugar[]; adentro: FrenoDeLugar[] }> {
+  const adentro = await frenosDeAdentro(tx, freno);
+  if (freno.alcance === 'todo') return { encima: [], adentro };
+  const nodo =
+    freno.alcance === 'departamento'
+      ? freno.clave
+      : ((await tx.subnodos.findUniqueOrThrow({ where: { key: freno.clave }, select: { nodo_key: true } })) as { nodo_key: string }).nodo_key;
+  const encima = await frenosQueLeTocan(tx, nodo, freno.alcance === 'lugar' ? freno.clave : null);
+  return { encima: encima.filter((f) => f.id !== freno.id), adentro };
+}
+
 export interface QuienVendeAhi {
   activo_id: string;
   usuario_id: string;

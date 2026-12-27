@@ -5,7 +5,7 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 import { conCodigo } from '../lib/conCodigo.js';
 import { loQueNoSeManda } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { avisarEnElLugar, cuandoSeMira, losFrenos, loQueSeLee, quienesVendenEn, type Donde, type FrenoDeLugar } from '../lib/frenosDeLugar.js';
+import { avisarEnElLugar, cuandoSeMira, losFrenos, loQueSeLee, losQueSiguen, quienesVendenEn, type Donde, type FrenoDeLugar } from '../lib/frenosDeLugar.js';
 import { Rechazo, registrar, turno, type Sello } from '../nucleo/index.js';
 
 /**
@@ -170,13 +170,22 @@ router.delete(
         const { count } = await tx.frenos_pedidos.updateMany({ where: { id, sacado_en: null }, data: { sacado_en: new Date(), sacado_por: yo(res) } });
         if (count === 0) throw new Cambio();
         const freno = (await tx.frenos_pedidos.findUniqueOrThrow({ where: { id } })) as FilaDeFreno;
-        return { freno, avisados: await avisarEnElLugar(tx, freno, 'lugar_sin_freno') };
+        return { freno, avisados: await avisarEnElLugar(tx, freno, 'lugar_sin_freno'), siguen: await losQueSiguen(tx, freno) };
       },
       sello: ({ freno }) => sello(freno, 'sacado'),
     });
     if (r.estado === 'duplicado') throw new Error('única violada');
-    const { freno, avisados } = r.fila;
-    res.json({ success: true, data: { id, desde: freno.puesto_en, hasta: freno.sacado_en, avisados } });
+    const { freno, avisados, siguen } = r.fila;
+    res.json({
+      success: true,
+      data: {
+        id,
+        desde: freno.puesto_en,
+        hasta: freno.sacado_en,
+        avisados,
+        siguen: { encima: siguen.encima.map(loQueSeLee), adentro: siguen.adentro.map(loQueSeLee) },
+      },
+    });
   }),
 );
 

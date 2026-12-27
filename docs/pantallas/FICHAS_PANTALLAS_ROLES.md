@@ -877,7 +877,7 @@ Es para una falla o una emergencia. Para un solo comercio, pausá sus ofertas.
 ( ) En 1 hora
 ( ) En 4 horas
 ( ) Mañana a las 8
-No se saca solo. A esa hora te avisamos para que decidas.
+No se saca solo. Desde esa hora, esta pantalla te dice que hay que mirarlo.
 [ Seguir ]
 
 (si falta algo o hay un error, uno por vez)

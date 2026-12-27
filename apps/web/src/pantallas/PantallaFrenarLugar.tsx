@@ -15,15 +15,17 @@ import { PedirCodigo } from '../components/titulares/PedirCodigo';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
 import {
-  aCuantos,
+  aQuienes,
   caminoDeFrenos,
   caminoDeUnFreno,
   CAUSAS_DE_LUGAR,
   comoOpcion,
+  comoQueda,
   cuando,
   CUANDOS,
   cuantoDuro,
   cuantosComercios,
+  deQuienEs,
   enMinuscula,
   fallaDelFrenoDeLugar,
   leerFrenos,
@@ -34,9 +36,9 @@ import {
   porQue,
   queFaltaParaFrenar,
   siguenFrenados,
-  yaEntran,
   yaEsHora,
   type FrenoPuesto,
+  type FrenoQueSeSaco,
   type FrenoSacado,
   type LosFrenos,
   type OpcionDeLugar,
@@ -103,7 +105,7 @@ export function PonerUnFreno({
       <>
         <TituloDePantalla key="listo" nivel={2}>Pedidos frenados</TituloDePantalla>
         <p>✓ {siguenFrenados(donde)}</p>
-        <p>Avisamos a {aCuantos(avisados)}. Los pedidos aceptados hay que entregarlos igual.</p>
+        <p>Avisamos a {aQuienes(avisados)}. Los pedidos aceptados hay que entregarlos igual.</p>
         <button type="button" className="datos-boton" onClick={alPoner}>
           Ver los frenos
         </button>
@@ -204,7 +206,7 @@ export function PonerUnFreno({
           </>
         )}
         <Opciones<CuandoSeMira> nombre="freno-cuando" titulo="¿Cuándo lo miramos de nuevo?" opciones={CUANDOS} elegida={revisar} alElegir={(c) => poner({ revisar: c })} />
-        <p>No se saca solo. A esa hora te avisamos para que decidas.</p>
+        <p>No se saca solo. Desde esa hora, esta pantalla te dice que hay que mirarlo.</p>
         <div className="gestion-botones">
           <button type="submit" className="datos-boton gestion-principal">
             Seguir
@@ -259,39 +261,40 @@ function MirarloDespues({ f, alGuardar }: { f: FrenoPuesto; alGuardar: (revisar_
   );
 }
 
+export function FrenoFuera({ f, sacado, alVolver }: { f: FrenoPuesto; sacado: FrenoQueSeSaco; alVolver: () => void }) {
+  return (
+    <>
+      <TituloDePantalla nivel={2}>Listo</TituloDePantalla>
+      <p>El freno se sacó.</p>
+      <p>{comoQueda(f, sacado)}</p>
+      <Datos filas={[['Estuvo frenado', cuantoDuro(sacado.desde, sacado.hasta)], ['Avisamos a', aQuienes(sacado.avisados)]]} />
+      <p className="datos-nota">Queda en el registro el lugar, el motivo y las horas.</p>
+      <div className="gestion-botones">
+        <button type="button" className="datos-boton" onClick={alVolver}>
+          Volver a los frenos
+        </button>
+        <a className="datos-enlace" href="#/gestion">
+          Volver a Gestión
+        </a>
+      </div>
+    </>
+  );
+}
+
 export function UnFrenoPuesto({ freno, alVolver }: { freno: FrenoPuesto; alVolver: () => void }) {
   const [f, setF] = useState(freno);
   const [probado, setProbado] = useState(false);
   const [paso, setPaso] = useState<'ver' | 'volver' | 'codigo'>('ver');
   const [fallo, setFallo] = useState<string | null>(null);
-  const [sacado, setSacado] = useState<{ desde: string; hasta: string; avisados: number } | null>(null);
+  const [sacado, setSacado] = useState<FrenoQueSeSaco | null>(null);
 
-  if (sacado !== null) {
-    return (
-      <>
-        <TituloDePantalla key="sacado" nivel={2}>Listo</TituloDePantalla>
-        <p>El freno se sacó.</p>
-        {/* Con otro freno puesto en el mismo lugar, a los comercios no les cambia nada. */}
-        <p>{sacado.avisados > 0 ? `✓ ${yaEntran(f)}` : f.comercios === 0 ? 'Ahí todavía no se puede comprar.' : 'Todavía no entran pedidos: hay otro freno puesto que alcanza a este lugar.'}</p>
-        <Datos filas={[['Estuvo frenado', cuantoDuro(sacado.desde, sacado.hasta)], ['Avisamos a', aCuantos(sacado.avisados)]]} />
-        <p className="datos-nota">Queda en el registro el lugar, el motivo y las horas.</p>
-        <div className="gestion-botones">
-          <button type="button" className="datos-boton" onClick={alVolver}>
-            Volver a los frenos
-          </button>
-          <a className="datos-enlace" href="#/gestion">
-            Volver a Gestión
-          </a>
-        </div>
-      </>
-    );
-  }
+  if (sacado !== null) return <FrenoFuera f={f} sacado={sacado} alVolver={alVolver} />;
   if (paso === 'codigo') {
     return (
       <>
         <TituloDePantalla key="codigo" nivel={2}>Comprobemos que sos vos</TituloDePantalla>
-        <p>Vas a sacar el freno de {f.alcance === 'todo' ? 'todos los lugares' : nombreDe(f)}.</p>
-        <PedirCodigo<{ desde: string; hasta: string; avisados: number }>
+        <p>Vas a sacar el freno de {deQuienEs(f)}.</p>
+        <PedirCodigo<FrenoQueSeSaco>
           boton="Volver a recibir pedidos"
           mandar={(codigo) => mandar('DELETE', caminoDeUnFreno(f.id), { probado: true, codigo })}
           alGuardar={setSacado}

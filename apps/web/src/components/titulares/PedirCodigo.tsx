@@ -34,6 +34,7 @@ export function PedirCodigo<T>({
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
+    if (mandando) return;
     const mal = revisarCodigo(codigo, tipo);
     if (mal !== null) {
       setFallo({ texto: mal, vencida: false, enElCodigo: true });
@@ -79,7 +80,8 @@ export function PedirCodigo<T>({
           sinCorregir
         />
         <div className="gestion-botones">
-          <button type="submit" className="datos-boton gestion-principal" disabled={mandando}>
+          {/* Sin «disabled»: si falla, el foco sigue en el botón. */}
+          <button type="submit" className="datos-boton gestion-principal" aria-disabled={mandando}>
             {mandando ? 'Un momento…' : boton}
           </button>
           <button type="button" className="datos-boton" disabled={mandando} onClick={alVolver}>

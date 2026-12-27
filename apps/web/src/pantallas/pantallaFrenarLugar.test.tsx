@@ -6,7 +6,7 @@ import { FrenarLugarSchema } from '@delocalsoy/contracts';
 import { EstadoDeMisComercios } from '../components/titulares/EstadoDeMisComercios';
 import { cuantoDuro, fallaDelFrenoDeLugar, leerFrenos, paraQuienCompra, paraQuienVende, queFaltaParaFrenar, type FrenoPuesto, type LosFrenos } from '../lib/frenosDeLugar';
 import type { LugarElegido } from '../lib/lugarElegido';
-import PantallaFrenarLugar, { PonerUnFreno, UnFrenoPuesto } from './PantallaFrenarLugar';
+import PantallaFrenarLugar, { FrenoFuera, PonerUnFreno, UnFrenoPuesto } from './PantallaFrenarLugar';
 
 const mundo = vi.hoisted(() => ({ administra: true, datos: null as unknown, claves: [] as (string | null)[] }));
 vi.mock('../components/artefactos/SesionProvider', () => ({ useSesion: () => ({ estado: {}, refrescar: async () => {} }) }));
@@ -89,6 +89,28 @@ describe('Frenar los pedidos de un lugar', () => {
     const lista = textoDe(pantalla());
     expect(lista).toContain('Centro una falla de la plataforma · desde el 27 dic 2026, 10:40');
     expect(lista).toMatch(/Hubo un corte de luz ?\. Desde el 27 dic 2026, 10:40 ?, 2 horas y 10 minutos/);
+  });
+
+  it('al sacarlo nombra el que sigue puesto, y no dice que entran pedidos donde no', () => {
+    const TODO = { alcance: 'todo', clave: 'todo', lugar: '' } as const;
+    const CAPITAL = { alcance: 'departamento', clave: 'capital', lugar: 'Capital' } as const;
+    const al = (f: Partial<FrenoPuesto>, encima: Partial<FrenoPuesto>[] = [], adentro: Partial<FrenoPuesto>[] = [], avisados = 2) =>
+      textoDe(
+        renderToStaticMarkup(
+          createElement(FrenoFuera, {
+            f: puesto(f),
+            sacado: { desde: '2026-12-27T10:00:00Z', hasta: '2026-12-27T12:00:00Z', avisados, siguen: { encima: encima.map(puesto), adentro: adentro.map(puesto) } },
+            alVolver: nada,
+          }),
+        ),
+      );
+    expect(al(TODO)).toContain('✓ Ya entran pedidos en todos los lugares.');
+    expect(al(TODO, [], [{}])).toContain('✓ Ya entran pedidos en los demás lugares. Centro sigue frenado.');
+    expect(al(TODO, [], [{}])).not.toContain('en todos los lugares');
+    expect(al(CAPITAL, [], [{}, { lugar: 'Concepción' }])).toContain('✓ Ya entran pedidos en el resto de Capital. Centro y Concepción siguen frenados.');
+    expect(al({}, [TODO], [], 0)).toContain('Todavía no entran pedidos en Centro: sigue puesto el freno de todos los lugares.');
+    expect(al({ ...CAPITAL, comercios: 0 }, [], [{}], 0)).toContain('Ahí todavía no se puede comprar. Centro sigue frenado.');
+    expect(al({})).toContain('Avisamos a quienes llevan 2 comercios');
   });
 
   it('lee la respuesta tal como la manda el servidor', async () => {

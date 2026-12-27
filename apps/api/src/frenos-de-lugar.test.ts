@@ -146,6 +146,29 @@ describe.skipIf(!dbUp)('frenar los pedidos de un lugar', () => {
     expect(await avisos('lola')).toEqual([]);
   });
 
+  it('al sacar uno dice cuál sigue: el que alcanza a todo el lugar, o el de una parte de adentro', async () => {
+    const siguen = async (id: string) => {
+      const { encima, adentro } = (await sacar(id)).body.data.siguen as Record<string, Array<{ clave: string }>>;
+      return [encima.map((f) => f.clave), adentro.map((f) => f.clave)];
+    };
+    const todo = await frenado('todo', 'todo');
+    const depto = await frenado('departamento', 'zonda');
+    const barrio = await frenado('lugar', BARRIO);
+    // Al otro lugar le vuelven los pedidos, y el barrio sigue frenado.
+    expect(await siguen(todo.id)).toEqual([[], [BARRIO, 'zonda']]);
+    expect(await siguen(depto.id)).toEqual([[], [BARRIO]]);
+    const distrito = await frenado('lugar', DISTRITO);
+    expect(await siguen(barrio.id)).toEqual([[DISTRITO], []]);
+    const otraVez = await frenado('lugar', BARRIO);
+    const otroDepto = await frenado('departamento', 'zonda');
+    expect(await siguen(distrito.id)).toEqual([['zonda'], [BARRIO]]);
+    expect(await siguen(otroDepto.id)).toEqual([[], [BARRIO]]);
+    expect(await siguen(otraVez.id)).toEqual([[], []]);
+    // El de un lugar vecino no tiene nada que ver.
+    await frenado('lugar', APARTE);
+    expect(await siguen((await frenado('lugar', DISTRITO)).id)).toEqual([[], []]);
+  });
+
   it('12: sin código, con uno usado o con rol de moderación no se pone ni se saca', async () => {
     const pedido = { alcance: 'lugar', clave: DISTRITO, causa: 'falla', revisar: 'una_hora' };
     expect((await pedir('POST', RUTA, ADM, pedido)).status).toBe(403);

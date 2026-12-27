@@ -80,9 +80,28 @@ export const paraQuienVende = (f: QueFreno): string =>
   `Cortamos los pedidos nuevos ${dondeYPorQue(f)} No es por tu comercio y no te cuenta en contra. Entregá los que ya aceptaste.`;
 
 export const siguenFrenados = (f: Donde): string => `Los pedidos nuevos están frenados ${en(f)}.`;
-export const yaEntran = (f: Donde): string => `Ya entran pedidos ${en(f)}.`;
+export const deQuienEs = (f: Donde): string => (f.alcance === 'todo' ? 'todos los lugares' : nombreDe(f));
+const enLista = (nombres: string[]): string => (nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`);
+
+/** Lo que contesta el servidor al sacar uno. */
+export interface FrenoQueSeSaco {
+  desde: string;
+  hasta: string;
+  avisados: number;
+  /** Los que todavía alcanzan a todo ese lugar, y los de una parte de adentro. */
+  siguen: { encima: FrenoALaVista[]; adentro: FrenoALaVista[] };
+}
+/** Dónde entran pedidos y dónde no, después de sacar uno. */
+export function comoQueda(f: Donde & { comercios: number }, { siguen: { encima, adentro } }: Pick<FrenoQueSeSaco, 'siguen'>): string {
+  if (encima.length > 0) return `Todavía no entran pedidos ${en(f)}: sigue puesto el freno de ${enLista(encima.map(deQuienEs))}.`;
+  const siguenAdentro = adentro.length === 0 ? '' : ` ${enLista(adentro.map(nombreDe))} ${adentro.length === 1 ? 'sigue frenado' : 'siguen frenados'}.`;
+  if (f.comercios === 0) return `Ahí todavía no se puede comprar.${siguenAdentro}`;
+  if (adentro.length === 0) return `✓ Ya entran pedidos ${en(f)}.`;
+  return `✓ Ya entran pedidos ${f.alcance === 'todo' ? 'en los demás lugares' : `en el resto de ${nombreDe(f)}`}.${siguenAdentro}`;
+}
 export const cuantosComercios = (n: number): string => (n === 0 ? 'ninguno por ahora' : String(n));
-export const aCuantos = (n: number): string => (n === 0 ? 'ningún comercio' : n === 1 ? '1 comercio' : `${n} comercios`);
+/** Quien lleva más de uno recibe un solo aviso: no se cuentan avisos, se cuentan comercios. */
+export const aQuienes = (n: number): string => (n === 0 ? 'nadie' : n === 1 ? 'quien lleva 1 comercio' : `quienes llevan ${n} comercios`);
 export const cuando = (fecha: string): string => fechaYHora(fecha) ?? 'sin fecha';
 export const yaEsHora = (f: Pick<FrenoALaVista, 'revisar_en'>, ahora = Date.now()): boolean => new Date(f.revisar_en).getTime() <= ahora;
 
