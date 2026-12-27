@@ -46,6 +46,7 @@ import evidenciasRouter from './routes/evidencias.js';
 import fichasValoracionRouter from './routes/fichasValoracion.js';
 import fuentesAutorizadasRouter from './routes/fuentesAutorizadas.js';
 import fuentesRouter from './routes/fuentes.js';
+import georeportRouter from './routes/georeport.js';
 import gestionRouter from './routes/gestion.js';
 import gestionCuentasCobroRouter from './routes/gestionCuentasCobro.js';
 import gestionTitularesRouter from './routes/gestionTitulares.js';
@@ -364,6 +365,13 @@ export const MODULOS: Modulo[] = [
     plano: 'territorio',
     modulo: 'territorio',
     nota: 'WP-1.7 y WP-3.1 (ola 3): lectura pública de un lugar en cualquier escalón: su estado, qué hay, qué pasa y quién lo cuida. El estado se calcula al leer y nunca se guarda (I4). Sin escrituras y sin ranking entre lugares (R5/ADR-036).',
+  },
+  {
+    prefijo: '/api/georeport/v2',
+    router: georeportRouter,
+    plano: 'senal',
+    modulo: 'georeport',
+    nota: 'WP-3.6 (ola 3, D-AR-11): los reportes públicos de la Capital en el formato abierto Open311 GeoReport v2, para que un organismo los reciba sin usar la plataforma. Solo lectura, sin datos de personas ni reportes de muestra o descartados.',
   },
   {
     prefijo: '/api/mediadores',
