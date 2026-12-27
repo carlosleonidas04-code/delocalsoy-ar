@@ -240,6 +240,20 @@ describe.skipIf(!dbUp)('RFC-009: PPS sobre la red de convenios (#579)', () => {
     expect(bodyCon.data.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('la lista va del más nuevo al más viejo, y lo dice', async () => {
+    const alta = await fetch(base + '/api/pps', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tokenAdmin },
+      body: JSON.stringify(payloadPps({ titulo: 'Práctica más nueva ' + stamp })),
+    });
+    expect(alta.status).toBe(201);
+    const nuevo: any = await alta.json();
+    const body: any = await (await fetch(base + '/api/pps')).json();
+    expect(body.data.length).toBeGreaterThanOrEqual(2);
+    expect(body.data[0].id).toBe(nuevo.data.id);
+    expect(body.meta.orden).toContain('creado_en desc');
+  });
+
   it('anti-ranking: la lectura pública jamás expone score/puntaje/ranking', async () => {
     const res = await fetch(base + '/api/pps');
     const crudo = JSON.stringify(await res.json()).toLowerCase();

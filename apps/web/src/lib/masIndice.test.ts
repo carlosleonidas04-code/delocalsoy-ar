@@ -13,7 +13,7 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
       ['Territorio', 'Recorrido por los nodos', 'Información de Caucete', 'Datos abiertos', 'Libro de sellos'],
       ['Señal', 'Relevamiento', 'Mis reportes'],
       ['Decisión', 'Gestión', 'Herramientas por rol'],
-      ['Economía', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados'],
+      ['Economía', 'Comercios', 'Ofertas', 'Mi comercio', 'Ofrecer un producto de un lugar', 'Cuidados'],
       ['Mi cuenta', 'Mi cuenta', 'Cómo se ve'],
       ['Encontrar y entender', 'Ayuda'],
     ]);
@@ -22,7 +22,7 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
   it('nada se pierde de lo que estaba en Más, y todo está a un toque', () => {
     const antes = ['Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados',
       'Herramientas por rol', 'Relevamiento', 'Mi cuenta', 'Cómo se ve'];
-    const nuevas = ['Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes', 'Ayuda'];
+    const nuevas = ['Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes', 'Ayuda', 'Ofrecer un producto de un lugar'];
     expect(todas.map((f) => f.titulo).sort()).toEqual([...antes, ...nuevas].sort());
   });
 
@@ -35,7 +35,7 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
   it('Gestión es para quien modera; Ofertas, solo con datos reales; un plano sin filas no se muestra', () => {
     const ve = (puedeModerar: boolean, datosReales: boolean) =>
       M.planosVisibles({ puedeModerar, datosReales }).flatMap((p) => p.filas.map((f) => f.titulo));
-    expect(ve(true, true)).toHaveLength(15);
+    expect(ve(true, true)).toHaveLength(16);
     expect(ve(false, true)).not.toContain('Gestión');
     expect(ve(true, false)).not.toContain('Ofertas');
     for (const plano of M.planosVisibles({ puedeModerar: false, datosReales: false })) {

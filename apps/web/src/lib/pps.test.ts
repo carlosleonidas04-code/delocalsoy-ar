@@ -28,7 +28,7 @@ describe('normalizarProyectosPps (Tablero PPS #792 — GET /api/pps)', () => {
       total: 1,
       limit: 50,
       offset: 0,
-      meta: { orden: 'creado_en asc — orden declarado por fecha de alta, jamás score (R5/ADR-036)' },
+      meta: { orden: 'creado_en desc — orden declarado por fecha de alta, jamás score (R5/ADR-036)' },
     });
     expect(p.items).toHaveLength(1);
     expect(p.total).toBe(1);
@@ -40,10 +40,10 @@ describe('normalizarProyectosPps (Tablero PPS #792 — GET /api/pps)', () => {
   });
 
   it('lista nacida vacía → página vacía honesta (0 real, R15)', () => {
-    expect(normalizarProyectosPps({ success: true, data: [], count: 0, total: 0, limit: 50, offset: 0, meta: { orden: 'creado_en asc' } })).toEqual({
+    expect(normalizarProyectosPps({ success: true, data: [], count: 0, total: 0, limit: 50, offset: 0, meta: { orden: 'creado_en desc' } })).toEqual({
       items: [],
       total: 0,
-      orden: 'creado_en asc',
+      orden: 'creado_en desc',
     });
     expect(normalizarProyectosPps({ success: false, error: 'fallo al leer los proyectos de práctica' })).toEqual({
       items: [],

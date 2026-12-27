@@ -35,11 +35,6 @@ export interface AmenazasCatalogo {
   nodos: AmenazaNodo[];
 }
 
-export const ETIQUETAS_ESTADO_CAPA: Record<string, string> = {
-  declarada: 'Capa declarada: sin ingesta publicada todavía (no hay dato, no es un cero)',
-  publicada: 'Capa publicada con procedencia',
-};
-
 function comoTexto(v: unknown): string | null {
   return typeof v === 'string' && v.trim() !== '' ? v : null;
 }
@@ -57,11 +52,6 @@ function normalizarIngesta(v: unknown): AmenazaIngestaPublica | null {
     escala_precision: comoTexto(i.escala_precision) ?? '',
     licencia: comoTexto(i.licencia),
   };
-}
-
-export function etiquetaEstadoCapa(estado: string | null): string {
-  if (estado === null) return 'estado sin dato';
-  return ETIQUETAS_ESTADO_CAPA[estado] ?? estado;
 }
 
 export function normalizarAmenazas(payload: unknown): AmenazasCatalogo | null {

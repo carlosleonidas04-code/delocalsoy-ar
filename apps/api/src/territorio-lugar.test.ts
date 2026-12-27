@@ -14,7 +14,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-territorio-lugar';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
-const { leerArbol, leerExpediente } = await import('./lib/territorio.js');
+const { hoyEnSanJuan, leerArbol, leerExpediente } = await import('./lib/territorio.js');
 const { proyectarSenales } = await import('@delocalsoy/db');
 const { ReporteDetalleSchema, ReportesDeLugarSchema, ExpedienteSchema, HijosDeLugarSchema, TerritorioSanJuanSchema, BusquedaDeLugaresSchema } = await import('@delocalsoy/contracts');
 
@@ -108,7 +108,14 @@ describe.skipIf(!dbUp)('el estado y la lectura de cada lugar (WP-1.7 y WP-3.1)',
     expect(f.sueltos).toBe(0);
   });
 
-  describe('estado de activación', () => {
+  describe('el día de hoy', () => {
+  it('es el de San Juan: a las 22 del 28 todavía es 28, y los avisos que valen hasta ese día no vencieron', () => {
+    expect(hoyEnSanJuan(new Date('2026-12-29T01:00:00Z'))).toBe('2026-12-28');
+    expect(hoyEnSanJuan(new Date('2026-12-29T03:00:00Z'))).toBe('2026-12-29');
+  });
+});
+
+describe('estado de activación', () => {
     it('sin nada, el lugar está mapeado', async () => {
       expect(await estado(BARRIO)).toBe('mapeado');
       expect(await estado(NODO)).toBe('mapeado');

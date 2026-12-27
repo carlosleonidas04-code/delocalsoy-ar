@@ -1,3 +1,4 @@
+import { hashDeAviso, hashDelPortal, PARTES_DEL_PORTAL } from './lib/portal';
 import { describe, expect, it } from 'vitest';
 
 // WP-2.1 (Ola 2, D-AR-8, ficha §4): la tabla de rutas sustituye a los cuatro
@@ -17,6 +18,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'preguntar',
       'mas',
       'portal',
+      'portalParte',
+      'aviso',
       'reportar',
       'nodo',
       'subnodo',
@@ -189,9 +192,18 @@ describe('WP-2.1 — la tabla de rutas', () => {
       parametros: { id: 'ABC_9' },
     });
     expect(resolverRuta('#lugar/xyz-9')).toMatchObject({
-      ruta: { id: 'lugar', destino: 'portal' },
+      ruta: { id: 'lugar', destino: 'portalParte' },
       parametros: { id: 'xyz-9' },
     });
+  });
+
+  it('WP-3.7: «#/portal/…» abre una pantalla del Portal, y en la barra queda marcado', () => {
+    for (const parte of PARTES_DEL_PORTAL) {
+      expect(resolverRuta(hashDelPortal(parte))).toMatchObject({ ruta: { id: 'portalParte', destino: 'portalParte' }, parametros: { parte } });
+    }
+    expect(resolverRuta(hashDeAviso('a-1'))).toMatchObject({ ruta: { id: 'aviso', destino: 'portalParte' }, parametros: { id: 'a-1' } });
+    for (const h of ['#/portal', '#/portal/otra', '#/portal/avisos/', '#/portal/salud/x']) expect(resolverRuta(h), h).toBeNull();
+    expect(destinoEnBarra('portalParte')).toBe('portal');
   });
 
   it('«#lab» abre Transparencia y «#demo» no abre producto (destino null)', () => {

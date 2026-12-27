@@ -22,6 +22,8 @@ export type RutaId =
   | 'preguntar'
   | 'mas'
   | 'portal'
+  | 'portalParte'
+  | 'aviso'
   | 'reportar'
   | 'nodo'
   | 'comparar'
@@ -85,6 +87,14 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'preguntar', patron: /^#preguntar$/, destino: 'preguntar' },
   { id: 'mas', patron: /^#mas$/, destino: 'mas' },
   { id: 'portal', patron: /^#portal$/, destino: 'portal' },
+  // Las pantallas del Portal (WP-3.7).
+  {
+    id: 'portalParte',
+    patron: /^#\/portal\/(cubre|tableros|avisos|patrimonio|obras|pedidos|practicas|salud|sismos|transparencia)$/,
+    destino: 'portalParte',
+    parametros: ['parte'],
+  },
+  { id: 'aviso', patron: /^#\/portal\/avisos\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
   { id: 'reportar', patron: /^#reportar$/, destino: 'reportar' },
   { id: 'nodo', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
   { id: 'subnodo', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
@@ -96,7 +106,7 @@ export const RUTAS: readonly Ruta[] = [
   { id: 'cuentaCobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
   { id: 'pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
   { id: 'recibir', patron: /^#\/mi\/recibir-comercio$/, destino: 'recibir' },
-  { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portal', parametros: ['id'] },
+  { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
   { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },
   { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },

@@ -58,7 +58,7 @@ function filaPublica(p: ProyectoRow) {
   };
 }
 
-// GET /api/pps — público. Orden DECLARADO anti-ranking: cronológico por alta.
+// GET /api/pps — público. Orden DECLARADO anti-ranking: por fecha de alta, del más nuevo al más viejo.
 router.get('/', async (req: Request, res: Response) => {
   const estado = typeof req.query.estado === 'string' ? req.query.estado : undefined;
   const convenioId = typeof req.query.convenio_id === 'string' ? req.query.convenio_id : undefined;
@@ -81,7 +81,7 @@ router.get('/', async (req: Request, res: Response) => {
     }
     const proyectos = (await prisma.proyectos_pps.findMany({
       where,
-      orderBy: { creado_en: 'asc' },
+      orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
       take: limit,
       skip: offset,
     })) as ProyectoRow[];
@@ -93,7 +93,7 @@ router.get('/', async (req: Request, res: Response) => {
       total,
       limit,
       offset,
-      meta: { orden: 'creado_en asc — orden declarado por fecha de alta, jamás score (R5/ADR-036)' },
+      meta: { orden: 'creado_en desc — orden declarado por fecha de alta, jamás score (R5/ADR-036)' },
     });
   } catch (err) {
     console.error('[pps] lectura:', err instanceof Error ? err.message : String(err));

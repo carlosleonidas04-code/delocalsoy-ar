@@ -1,7 +1,7 @@
 /**
  * DELocalSoy.AR — Tablero PPS (issue #792): pantalla pública «Proyectos de
  * práctica supervisada (PPS)» del OBJE-CAMPUS (RFC-009). Montada en
- * PortalPanel con filtro de estado declarado. Orden cronológico por alta
+ * PantallaPortalParte con filtro de estado declarado. Orden cronológico por alta
  * (anti-ranking R5): estados, jamás puntajes. Sin convenio = 'sin
  * instrumento' honesto (null ≠ 0, R15). El alta y la transición de estado
  * (solo admin) quedan sin pantalla por diseño.
@@ -86,11 +86,6 @@ export function PpsPanel() {
             </li>
           ))}
         </ul>
-      )}
-      {estado.status === 'ok' && estado.pagina.orden !== '' && (
-        <p>
-          <small>Orden del listado: {estado.pagina.orden}</small>
-        </p>
       )}
       <p>
         <small>
