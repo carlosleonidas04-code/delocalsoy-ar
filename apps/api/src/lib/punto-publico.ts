@@ -2,7 +2,8 @@
 // no tiene que publicar dónde vive, y el punto lo pudo cargar otra persona. Sale
 // solo si quien es titular comprobado dijo que tiene local a la calle; si no, el
 // comercio se ubica en su lugar, también al buscar por recuadro: si no, achicando
-// el recuadro se encontraría la puerta.
+// el recuadro se encontraría la puerta. Lo mismo con un lugar del que se muestra
+// «solo la zona» (ADR-036): su punto no sale por ninguna lectura.
 import { Prisma } from '@delocalsoy/db';
 
 export interface FichaConPunto {
@@ -14,6 +15,7 @@ interface ActivoConPunto {
   tipo: string;
   lat: number | null;
   lng: number | null;
+  visibilidad: string;
   comercio_ficha?: FichaConPunto | null;
 }
 
@@ -34,15 +36,16 @@ export function tieneLocalALaCalle(ficha: FichaConPunto | null | undefined): boo
 const esComercio = (a: ActivoConPunto) => a.tipo === 'local' || a.tipo === 'prestador' || Boolean(a.comercio_ficha);
 
 export function puntoPublico(activo: ActivoConPunto): { lat: number | null; lng: number | null } {
+  if (activo.visibilidad !== 'public') return { lat: null, lng: null };
   if (esComercio(activo) && !tieneLocalALaCalle(activo.comercio_ficha)) return { lat: null, lng: null };
   return { lat: activo.lat ?? null, lng: activo.lng ?? null };
 }
 
 /** La misma regla en SQL. Pide `activos a` y `comercio_ficha cf` (LEFT JOIN) en la consulta. */
-export const PUNTO_A_LA_VISTA = Prisma.sql`(
+export const PUNTO_A_LA_VISTA = Prisma.sql`(a.visibilidad = 'public' AND (
   (a.tipo NOT IN ('local', 'prestador') AND cf.activo_id IS NULL)
   OR COALESCE(cf.titularidad ->> 'estado' = 'verificada'
-     AND cf.local_a_la_calle_por = cf.titularidad ->> 'reclamado_por_hash', false))`;
+     AND cf.local_a_la_calle_por = cf.titularidad ->> 'reclamado_por_hash', false)))`;
 
 /** Está en el recuadro por su punto, si se publica, o por el centro de su lugar. */
 export function enElRecuadro([minLng, minLat, maxLng, maxLat]: number[]) {

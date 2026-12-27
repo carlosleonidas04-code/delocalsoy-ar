@@ -272,6 +272,7 @@ model usuarios {
   avisos_propios      avisos_propios[]
   frenos_decididos    oferta_frenos[]
   casos_decididos     casos_de_contenido[]
+  testimonios_revisados patrimonio_observaciones[]
   avisos_de_contenido avisos_de_contenido[]
   avisos_preferencias avisos_preferencias[]
 
@@ -370,6 +371,7 @@ model activos {
   productos      productos[]
   operativa      activos_operativa?
   observaciones  patrimonio_observaciones[]
+  cambios_de_patrimonio patrimonio_cambios[]
   consentimientos patrimonio_consentimientos[]
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
@@ -1009,12 +1011,32 @@ model patrimonio_observaciones {
   evidencia         Json     @map("evidencia") // PatrimonioObservacionEvidenciaSchema — testimonio con fuente
   created_by_hash   String   @map("created_by_hash") // pseudónimo sha256(usuario_id) — sin PII
   hash              String   @unique @map("hash") // idempotencia del alta
+  estado            String   @default("espera") // espera | publicado | no_publicado: se ve recién revisado (3.7)
+  revisado_por      String?
+  revisado_en       DateTime?
   created_at        DateTime @default(now()) @map("created_at")
+
+  activo  activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  usuario usuarios? @relation(fields: [revisado_por], references: [id], onDelete: SetNull)
+
+  @@index([activo_id])
+  @@index([estado, created_at])
+  @@index([revisado_por])
+  @@map("patrimonio_observaciones")
+}
+
+/// Por qué cambió cada ficha de patrimonio (3.7). Público: no dice quién lo hizo.
+model patrimonio_cambios {
+  id        String   @id @default(cuid())
+  activo_id String
+  que       String[] // packages/contracts/src/patrimonio.ts
+  motivo    String
+  creado_en DateTime @default(now())
 
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
 
-  @@index([activo_id])
-  @@map("patrimonio_observaciones")
+  @@index([activo_id, creado_en])
+  @@map("patrimonio_cambios")
 }
 
 // ─── LIC-DLUI LIC-R7 (#450, épica #448): DL-12 — consentimiento del portador ───
@@ -1264,6 +1286,7 @@ model avisos {
   tipo        String   @map("tipo") // TipoAvisoSchema: riesgo_climatico | aluvional | vial | servicio_publico | comunitario | desmentido
   estado      String   @default("publicado") @map("estado") // EstadoAvisoSchema: publicado al alta (borrador queda para la UI de la DH, fuera de v1); caducado es COMPUTADO en lectura
   fuente_key  String   @map("fuente_key") // DL-13.1: sin fuente no hay aviso
+  fuente_nombre String? // quién lo dice, como se escribe
   fuente_url  String?  @map("fuente_url") // enlace abrible a la fuente oficial cuando exista
   fecha_corte String   @map("fecha_corte") // YYYY-MM-DD — fuente + fecha + certeza (regla 13)
   certeza     String   @map("certeza") // CertezaAvisoSchema: verificado | reportado | rumor_descartado

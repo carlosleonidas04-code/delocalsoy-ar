@@ -8,13 +8,14 @@ import { hashDeExpediente } from '../../lib/lugarElegido';
 import {
   certezaDeAviso,
   dia,
+  fuenteDelAviso,
   GRUPOS_DE_AVISOS,
   grupoDe,
   hashDeAviso,
   hashDelPortal,
   hastaCuando,
   leerAvisos,
-  quienLoDice,
+  lugarDelAviso,
   tipoDeAviso,
   type GrupoDeAvisos,
 } from '../../lib/portal';
@@ -73,9 +74,9 @@ export function DeUnGrupo({ grupo, avisos }: { grupo: GrupoDeAvisos; avisos: rea
         titulo: a.titulo,
         detalle: [
           tipoDeAviso(a.tipo),
-          nombreDepartamento(a.nodo_key),
+          lugarDelAviso(a.nodo_key),
           dia(a.fuente.fecha_corte),
-          `Fuente: ${quienLoDice(a.fuente.fuente_key)}`,
+          `Fuente: ${fuenteDelAviso(a)}`,
           hastaCuando(a),
         ]
           .filter((parte) => parte !== null)
@@ -110,7 +111,7 @@ export function ElAviso({ aviso }: { aviso: AvisoPublico }) {
   return (
     <>
       <p>
-        <strong>{[tipoDeAviso(aviso.tipo), lugar].filter((parte) => parte !== null).join(' · ')}</strong>
+        <strong>{[tipoDeAviso(aviso.tipo), lugarDelAviso(aviso.nodo_key)].filter((parte) => parte !== null).join(' · ')}</strong>
       </p>
       {grupoDe(aviso) === 'vencidos' && <p>Este aviso ya venció.</p>}
       <p className="portal-aviso-texto">{aviso.cuerpo}</p>
@@ -119,7 +120,7 @@ export function ElAviso({ aviso }: { aviso: AvisoPublico }) {
       <dl className="lugar-pares">
         <div>
           <dt>Fuente</dt>
-          <dd>{quienLoDice(fuente.fuente_key)}</dd>
+          <dd>{fuenteDelAviso(aviso)}</dd>
         </div>
         <div>
           <dt>Fecha de la fuente</dt>

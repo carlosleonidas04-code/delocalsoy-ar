@@ -124,7 +124,8 @@ describe.skipIf(!dbUp)('Observaciones patrimoniales VIG-009 (#241, épica #239)'
     expect(sello).not.toBeNull();
     expect(sello.payload.activo_id).toBe(activoId);
     expect(sello.payload.fecha_observacion).toBe('2026-10-19');
-    expect(sello.payload.checklist).toEqual(bodyObservacion.checklist);
+    // Lo que vio no va al registro público: todavía nadie lo revisó (3.7).
+    expect(sello.payload.checklist).toBeUndefined();
     expect(sello.payload.observador_hash).toMatch(/^[0-9a-f]{32}$/);
     const texto = JSON.stringify(sello.payload);
     expect(texto).not.toContain('@');
@@ -181,6 +182,7 @@ describe.skipIf(!dbUp)('Observaciones patrimoniales VIG-009 (#241, épica #239)'
 
   it('GET bandeja pública: fila visible y estado_conservacion_global SIEMPRE null (R15)', async () => {
     const activoId = await activoAchangoId();
+    await prisma.patrimonio_observaciones.update({ where: { id: observacionId }, data: { estado: 'publicado' } });
     const res = await fetch(base + '/api/patrimonio/' + activoId + '/observaciones');
     expect(res.status).toBe(200);
     const body: any = await res.json();

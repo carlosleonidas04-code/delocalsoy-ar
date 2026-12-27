@@ -1,17 +1,27 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { prisma } from '@delocalsoy/db';
-import { PatrimonioCustodiaSchema, PatrimonioObservacionAltaSchema, PatrimonioVivoConsentimientoSchema, PatrimonioVivoRetiroSchema } from '@delocalsoy/contracts';
+import { prisma, type Prisma } from '@delocalsoy/db';
+import {
+  PatrimonioCustodiaSchema,
+  PatrimonioObservacionAltaSchema,
+  PatrimonioVivoConsentimientoSchema,
+  PatrimonioVivoRetiroSchema,
+  TestimonioDecisionSchema,
+  type CambioDePatrimonio,
+  type TestimonioEstado,
+} from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { FICHA_CON_PUNTO, puntoPublico } from '../lib/punto-publico.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { responderQueCambio, yaCambio } from '../lib/decision.js';
+import { hoyEnSanJuan } from '../lib/territorio.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
 // sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
 // la fila y el sello en la MISMA transacción: sin sello no hay escritura
 // acreditada y sin escritura no hay sello huérfano (R4/R15) — el deshacer
 // a mano de este archivo se retira.
-import { hashContenido, registrar, seudonimo } from '../nucleo/index.js';
+import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
 
 /**
  * Dominio patrimonio protegido — NODO-VIG VIG-004 (NVIG-R6 #173, épica #167).
@@ -40,24 +50,59 @@ const router: Router = Router();
 // compatibilidad). La publicación al stream la hace registrar() después del
 // commit, fail-open (ADR-032).
 
-// Campos custodiales de una ficha (sin ids ni timestamps) — para upsert y rollback.
-function camposCustodia(f: {
-  proteccion_nivel: string; proteccion_norma: string; conservacion_estado: string | null;
-  acceso_lat: number | null; acceso_lng: number | null; reglas_acceso: object;
-  sensible: object | null; sensible_status: string; sensible_nota: string | null;
-}) {
+// Qué se dice de dónde está (ADR-036): el punto, solo la zona, o nada.
+function ubicacionPublica(
+  activo: { visibilidad: string; nodo_key: string; subnodo_key: string | null },
+  nombreDelLugar: string | null,
+) {
+  const reservada = activo.visibilidad === 'restricted';
   return {
-    proteccion_nivel: f.proteccion_nivel,
-    proteccion_norma: f.proteccion_norma,
-    conservacion_estado: f.conservacion_estado,
-    acceso_lat: f.acceso_lat,
-    acceso_lng: f.acceso_lng,
-    reglas_acceso: f.reglas_acceso,
-    sensible: f.sensible,
-    sensible_status: f.sensible_status,
-    sensible_nota: f.sensible_nota,
+    nodo_key: reservada ? null : activo.nodo_key,
+    subnodo_key: reservada ? null : activo.subnodo_key,
+    lugar: reservada ? null : nombreDelLugar,
+    visibilidad: activo.visibilidad,
   };
 }
+
+async function nombresDeLugares(claves: (string | null)[]): Promise<Map<string, string>> {
+  const filas = (await prisma.subnodos.findMany({
+    where: { key: { in: claves.filter((c) => c !== null) } },
+    select: { key: true, label: true },
+  })) as { key: string; label: string }[];
+  return new Map(filas.map((f) => [f.key, f.label]));
+}
+
+// GET /api/patrimonio — los lugares con ficha, por orden alfabético (3.7). Están
+// todos los aprobados, también los de ubicación reservada: su protección es pública.
+router.get('/', async (_req: Request, res: Response) => {
+  try {
+    const fichas = (await prisma.activos_patrimonio.findMany({
+      where: { activo: { estado: 'aprobado' } },
+      select: {
+        proteccion_nivel: true,
+        activo: { select: { id: true, titulo: true, tipo: true, nodo_key: true, subnodo_key: true, visibilidad: true, is_synthetic: true } },
+      },
+      orderBy: [{ activo: { titulo: 'asc' } }, { id: 'asc' }],
+      take: 500,
+    })) as {
+      proteccion_nivel: string;
+      activo: { id: string; titulo: string; tipo: string; nodo_key: string; subnodo_key: string | null; visibilidad: string; is_synthetic: boolean };
+    }[];
+    const lugares = await nombresDeLugares(fichas.map((f) => f.activo.subnodo_key));
+    const data = fichas.map(({ proteccion_nivel, activo }) => ({
+      activo_id: activo.id,
+      titulo: activo.titulo,
+      tipo: activo.tipo,
+      ...ubicacionPublica(activo, lugares.get(activo.subnodo_key ?? '') ?? null),
+      proteccion_nivel,
+      demostracion: activo.is_synthetic,
+    }));
+    res.json({ success: true, data, count: data.length });
+  } catch (err) {
+    console.error('[patrimonio] listar:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al listar el patrimonio' });
+  }
+});
 
 // GET /api/patrimonio/:activoId — ficha patrimonial pública (anónima).
 router.get('/:activoId', async (req: Request, res: Response) => {
@@ -86,6 +131,14 @@ router.get('/:activoId', async (req: Request, res: Response) => {
       take: 100,
     })) as ConsentimientoRow[];
     const vigentes = consentimientos.filter((c: any) => c.estado === 'vigente');
+    const cambios = (await prisma.patrimonio_cambios.findMany({
+      where: { activo_id: activo.id },
+      orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
+      take: 100,
+      select: { que: true, motivo: true, creado_en: true },
+    })) as { que: string[]; motivo: string; creado_en: Date }[];
+    const lugares = await nombresDeLugares([activo.subnodo_key]);
+    const conPunto = activo.visibilidad === 'public';
     const alcancesVigentes = [...new Set(vigentes.flatMap((c: any) => Object.keys(c.alcances as Record<string, boolean>)))].sort();
     res.json({
       success: true,
@@ -94,17 +147,18 @@ router.get('/:activoId', async (req: Request, res: Response) => {
         titulo: activo.titulo,
         tipo: activo.tipo,
         estado: activo.estado,
-        nodo_key: activo.nodo_key,
-        subnodo_key: activo.subnodo_key,
-        ...(activo.visibilidad !== 'restricted' ? puntoPublico(activo) : {}),
-        visibilidad: activo.visibilidad,
+        ...ubicacionPublica(activo, lugares.get(activo.subnodo_key ?? '') ?? null),
+        ...(conPunto ? puntoPublico(activo) : {}),
+        demostracion: activo.is_synthetic,
         proteccion_nivel: ficha.proteccion_nivel,
         proteccion_norma: ficha.proteccion_norma,
         conservacion_estado: ficha.conservacion_estado,
-        acceso_lat: ficha.acceso_lat,
-        acceso_lng: ficha.acceso_lng,
+        // La entrada también dice dónde está.
+        acceso_lat: conPunto ? ficha.acceso_lat : null,
+        acceso_lng: conPunto ? ficha.acceso_lng : null,
         reglas_acceso: ficha.reglas_acceso,
         sensible_status: ficha.sensible_status,
+        cambios,
         consentimientos: {
           vigentes: vigentes.length,
           revocados: consentimientos.length - vigentes.length,
@@ -143,6 +197,7 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
     sensible_nota: parsed.sensible_nota ?? null,
     reglas_acceso: parsed.reglas_acceso ?? null,
     sensible: parsed.sensible ?? null,
+    motivo: parsed.motivo,
   });
   const pii = detectaPII(contenido);
   if (pii) {
@@ -160,51 +215,48 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
     }
     const previa = await prisma.activos_patrimonio.findUnique({ where: { activo_id: id } });
 
-    const base = previa !== null
-      ? camposCustodia(previa as never)
-      : {
-          proteccion_nivel: 'sin_declaratoria',
-          proteccion_norma: '',
-          conservacion_estado: null,
-          acceso_lat: null,
-          acceso_lng: null,
-          reglas_acceso: [] as object[],
-          sensible: null,
-          sensible_status: 'sin_relevamiento',
-          sensible_nota: null,
-        };
+    // Se escribe solo lo que vino: dos personas que cuidan la misma ficha no se
+    // pisan lo que la otra cambió. Un texto vacío quita lo que decía.
+    const { motivo, visibilidad = activo.visibilidad, ...pedido } = parsed;
     const datos = {
-      proteccion_nivel: parsed.proteccion_nivel ?? base.proteccion_nivel,
-      proteccion_norma: parsed.proteccion_norma ?? base.proteccion_norma,
-      conservacion_estado: parsed.conservacion_estado ?? base.conservacion_estado,
-      acceso_lat: parsed.acceso_lat ?? base.acceso_lat,
-      acceso_lng: parsed.acceso_lng ?? base.acceso_lng,
-      // WP-1.3: el cliente tipado del núcleo (tx) chequea los campos Json del
-      // upsert que el proxy any de prisma dejaba pasar; el cast es de tipos,
-      // no de datos (patrón comercios del WP-1.2).
-      reglas_acceso: (parsed.reglas_acceso ?? base.reglas_acceso) as object,
-      sensible: (parsed.sensible ?? base.sensible) as object,
-      sensible_status: parsed.sensible_status ?? base.sensible_status,
-      sensible_nota: parsed.sensible_nota ?? base.sensible_nota,
-    };
+      ...pedido,
+      ...(pedido.conservacion_estado === undefined ? {} : { conservacion_estado: pedido.conservacion_estado || null }),
+      ...(pedido.sensible_nota === undefined ? {} : { sensible_nota: pedido.sensible_nota || null }),
+    } as Prisma.activos_patrimonioUncheckedUpdateInput;
+    const antes = previa ?? { proteccion_nivel: 'sin_declaratoria', proteccion_norma: '', conservacion_estado: null, reglas_acceso: [], acceso_lat: null, acceso_lng: null };
+    const cambia = (...campos: (keyof typeof datos)[]) =>
+      campos.some((c) => datos[c] !== undefined && JSON.stringify(datos[c]) !== JSON.stringify(antes[c as keyof typeof antes]));
+    const que: CambioDePatrimonio[] = [
+      ...(cambia('proteccion_nivel') ? (['proteccion'] as const) : []),
+      ...(cambia('proteccion_norma') ? (['norma'] as const) : []),
+      ...(cambia('conservacion_estado') ? (['conservacion'] as const) : []),
+      ...(cambia('reglas_acceso', 'acceso_lat', 'acceso_lng') ? (['acceso'] as const) : []),
+      ...(visibilidad !== activo.visibilidad ? (['ubicacion'] as const) : []),
+    ];
+    const cambiaLoInterno = pedido.sensible !== undefined || pedido.sensible_status !== undefined || pedido.sensible_nota !== undefined;
+    if (previa !== null && que.length === 0 && !cambiaLoInterno) {
+      res.status(400).json({ success: false, error: 'no cambia nada de lo que ya dice la ficha' });
+      return;
+    }
 
     const custodioHash = seudonimo((res.locals.usuario as { id: string }).id);
-    // WP-1.3: custodia (upsert + visibilidad) y sello 'patrimonio.custodiado'
-    // en la misma transacción (nucleo.registrar): sin sello no hay custodia
-    // acreditada y sin custodia no hay sello huérfano (R4/R15) — el deshacer
-    // a mano (previa/camposCustodia) se retira del rollback; camposCustodia
-    // queda solo para armar la base del upsert. El payload del sello es
-    // NO-PII por construcción.
+    // La ficha, la visibilidad, el motivo público y el sello van en la misma
+    // transacción (nucleo.registrar): sin sello no hay cambio.
     const r = await registrar({
       escribir: async (tx) => {
         const ficha = await tx.activos_patrimonio.upsert({
           where: { activo_id: id },
-          create: { activo_id: id, ...datos },
+          create: {
+            proteccion_nivel: 'sin_declaratoria',
+            proteccion_norma: '',
+            reglas_acceso: [],
+            ...(datos as Partial<Prisma.activos_patrimonioUncheckedCreateInput>),
+            activo_id: id,
+          },
           update: datos,
         });
-        if (parsed.visibilidad !== undefined && parsed.visibilidad !== activo.visibilidad) {
-          await tx.activos.update({ where: { id }, data: { visibilidad: parsed.visibilidad } });
-        }
+        if (visibilidad !== activo.visibilidad) await tx.activos.update({ where: { id }, data: { visibilidad } });
+        await tx.patrimonio_cambios.create({ data: { activo_id: id, que, motivo } });
         return ficha;
       },
       sello: (ficha) => ({
@@ -214,7 +266,9 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
           ficha_id: ficha.id,
           proteccion_nivel: ficha.proteccion_nivel,
           sensible_status: ficha.sensible_status,
-          visibilidad: parsed.visibilidad ?? activo.visibilidad,
+          visibilidad,
+          que,
+          motivo,
           custodio_hash: custodioHash,
         },
       }),
@@ -231,7 +285,7 @@ router.patch('/:activoId', requireJwt, requireRole('moderador', 'admin'), async 
 
     res.json({
       success: true,
-      data: { ficha_id: ficha.id, activo_id: id, visibilidad: parsed.visibilidad ?? activo.visibilidad },
+      data: { ficha_id: ficha.id, activo_id: id, visibilidad },
     });
   } catch (err) {
     console.error('[patrimonio] custodia:', err instanceof Error ? err.message : String(err));
@@ -262,12 +316,19 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
 
   // Anti-PII (ADR-020 cond. 1, Ley 25.326): sobre la nota y la descripción de la
   // evidencia — la observación es un testimonio del EDIFICIO, nunca de personas.
-  const contenido = (parsed.nota ?? '') + ' ' + parsed.evidencia.descripcion;
+  const contenido = (parsed.nota ?? '') + ' ' + (parsed.evidencia?.descripcion ?? '');
   const pii = detectaPII(contenido);
   if (pii) {
     res.status(400).json({
       error: 'payload rechazado: contiene datos personales identificables (' + pii + ') — ADR-020 cond. 1, Ley 25.326',
     });
+    return;
+  }
+
+  const dia = new Date(parsed.fecha_observacion + 'T00:00:00Z');
+  const existe = !Number.isNaN(dia.getTime()) && dia.toISOString().slice(0, 10) === parsed.fecha_observacion;
+  if (!existe || parsed.fecha_observacion > hoyEnSanJuan(new Date())) {
+    res.status(400).json({ success: false, error: 'la fecha tiene que ser de un día que ya pasó' });
     return;
   }
 
@@ -306,7 +367,7 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
             fecha_observacion: parsed.fecha_observacion,
             checklist: parsed.checklist,
             nota: parsed.nota ?? null,
-            evidencia: parsed.evidencia,
+            evidencia: parsed.evidencia ?? {},
             created_by_hash: autor,
             hash,
           },
@@ -317,7 +378,7 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
           activo_id: id,
           observacion_id: observacion.id,
           fecha_observacion: parsed.fecha_observacion,
-          checklist: parsed.checklist,
+          // Lo que vio no va: el registro es público y todavía nadie lo revisó.
           observador_hash: autor,
         },
       }),
@@ -346,6 +407,56 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
   }
 });
 
+// PATCH /api/patrimonio/observaciones/:observacionId/estado — la revisión (3.7):
+// un testimonio se ve recién cuando alguien lo publica. No la hace quien lo escribió.
+router.patch('/observaciones/:observacionId/estado', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
+  const parsed = TestimonioDecisionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, error: 'datos inválidos', details: parsed.error.issues });
+    return;
+  }
+  const { estado, motivo, desde } = parsed.data;
+  if (detectaPII(motivo)) {
+    res.status(400).json({ success: false, error: 'el motivo parece tener datos personales identificables (Ley 25.326)' });
+    return;
+  }
+  const id = req.params.observacionId;
+  const quien = (res.locals.usuario as { id: string }).id;
+  try {
+    const testimonio = (await prisma.patrimonio_observaciones.findUnique({ where: { id } })) as { estado: TestimonioEstado; created_by_hash: string } | null;
+    if (testimonio === null) {
+      res.status(404).json({ success: false, error: 'testimonio no encontrado' });
+      return;
+    }
+    if (testimonio.created_by_hash === seudonimo(quien)) {
+      res.status(403).json({ success: false, error: 'es tu testimonio: lo tiene que mirar otra persona del equipo' });
+      return;
+    }
+    if (yaCambio(res, desde, testimonio.estado)) return;
+    const t = await transicionar({
+      matriz: { espera: ['publicado', 'no_publicado'], publicado: [], no_publicado: [] } as Readonly<Record<TestimonioEstado, readonly TestimonioEstado[]>>,
+      desde: testimonio.estado,
+      hacia: estado,
+      actualizar: async (tx) => {
+        const { count } = await tx.patrimonio_observaciones.updateMany({
+          where: { id, estado: 'espera' },
+          data: { estado, revisado_por: quien, revisado_en: new Date() },
+        });
+        return count === 0 ? null : tx.patrimonio_observaciones.findUniqueOrThrow({ where: { id } });
+      },
+      sello: ({ activo_id }) => ({ tipo: 'patrimonio.testimonio_revisado', payload: { activo_id, observacion_id: id, estado, motivo } }),
+    });
+    if (t.estado !== 'hecho') {
+      responderQueCambio(res);
+      return;
+    }
+    res.json({ success: true, data: { observacion_id: id, estado } });
+  } catch (err) {
+    console.error('[patrimonio] revisar testimonio:', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ success: false, error: 'fallo al guardar la revisión' });
+  }
+});
+
 // Filas tipadas de las lecturas: el cliente prisma se exporta `any` (patrón
 // mock de pruebas en lib/prisma), así que la forma de la fila se declara
 // explícita para que el callback de map quede contextualmente tipado
@@ -360,7 +471,7 @@ type ObservacionRow = {
   created_at: Date;
 };
 
-// GET /api/patrimonio/:activoId/observaciones — bandeja pública append-only:
+// GET /api/patrimonio/:activoId/observaciones — bandeja pública de lo ya revisado:
 // qué se observó, cuándo y con qué evidencia, sin el seudónimo de quien observó. El estado global de conservación
 // se declara SIEMPRE como no verificado aquí — sin informe técnico oficial no
 // existe estado verificado (R15, VIG-009 R1).
@@ -372,7 +483,7 @@ router.get('/:activoId/observaciones', async (req: Request, res: Response) => {
       return;
     }
     const observaciones = (await prisma.patrimonio_observaciones.findMany({
-      where: { activo_id: activo.id },
+      where: { activo_id: activo.id, estado: 'publicado' },
       orderBy: { created_at: 'asc' },
       take: 100,
     })) as ObservacionRow[];

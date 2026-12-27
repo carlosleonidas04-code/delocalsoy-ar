@@ -51,20 +51,6 @@ function sesion(rol: string): EstadoSesion {
 const SIN_SESION: EstadoSesion = { tipo: 'sin_sesion' };
 const DEMO: EstadoSesion = { tipo: 'demo_sintetico', etiqueta: 'SINTETICO' };
 
-const FICHA_PATRIMONIO = {
-  activo_id: 'seed-patrimonio-capilla-achango',
-  titulo: 'Capilla de Achango',
-  tipo: 'patrimonio',
-  proteccion_nivel: 'nacional_ley',
-  proteccion_norma: 'Ley 24.790',
-  conservacion_estado: 'regular',
-  acceso_lat: -30.2894,
-  acceso_lng: -69.1978,
-  reglas_acceso: [{ regla: 'visitas guiadas', fuente: 'Municipio de Iglesia' }],
-  sensible_status: 'sin_relevamiento',
-  visibilidad: 'public',
-};
-
 const FUENTE = {
   key: 'ign_bahra',
   organismo: 'IGN',
@@ -171,48 +157,6 @@ describe('ART-R2 — capacidades por sesión (gates efectivos)', () => {
     const capsCiu = capacidadesA3(sesion('ciudadano'));
     expect(permisoVisibleA3('custodia_patrimonial', capsCiu)).toBe('leer');
     expect(permisoVisibleA3('fuentes_ingestas', capacidadesA3(sesion('admin')))).toBe('administrar');
-  });
-});
-
-describe('ART-R2 — custodia patrimonial (ADR-036)', () => {
-  it('ficha pública SIN sensible/sensible_nota — jamás expuestos', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA3({ transporte: t.transporte, token: () => null });
-    t.programar([{ status: 200, cuerpo: { success: true, data: FICHA_PATRIMONIO } }]);
-    const ficha = await cliente.patrimonioFicha('seed-patrimonio-capilla-achango');
-    expect(ficha.sensible_status).toBe('sin_relevamiento');
-    expect(ficha.reglas_acceso[0].fuente).toBe('Municipio de Iglesia');
-    // ADR-036: el tipo FichaPatrimonio NO tiene campos sensible/sensible_nota
-    // — el parser los descarta por construcción.
-    expect(Object.keys(ficha).includes('sensible_nota')).toBe(false);
-    expect(Object.keys(ficha).includes('sensible')).toBe(false);
-  });
-
-  it('custodia: PATCH envía SOLO las claves presentes (Zod rechaza null explícito)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA3({ transporte: t.transporte, token: () => 'jwt-mod' });
-    t.programar([{ status: 200, cuerpo: { success: true, data: FICHA_PATRIMONIO } }]);
-    await cliente.custodiarPatrimonio('seed-patrimonio-capilla-achango', {
-      visibilidad: 'generalized',
-      sensible_status: 'relevado_restringido',
-      sensible_nota: 'relevamiento interno bajo custodia',
-    });
-    expect(t.llamadas[0].ruta).toBe('/api/patrimonio/seed-patrimonio-capilla-achango');
-    expect(t.llamadas[0].init?.method).toBe('PATCH');
-    expect(JSON.parse(t.llamadas[0].init?.body as string)).toEqual({
-      visibilidad: 'generalized',
-      sensible_status: 'relevado_restringido',
-      sensible_nota: 'relevamiento interno bajo custodia',
-    });
-  });
-
-  it('custodia de activo inexistente → no_encontrado (404 sin eco)', async () => {
-    const t = crearTransporte();
-    const cliente = crearClienteA3({ transporte: t.transporte, token: () => 'jwt-mod' });
-    t.programar([{ status: 404, cuerpo: { success: false, error: 'activo no encontrado' } }]);
-    await expect(
-      cliente.custodiarPatrimonio('a-inexistente', { visibilidad: 'restricted' })
-    ).rejects.toMatchObject({ codigo: 'no_encontrado' });
   });
 });
 

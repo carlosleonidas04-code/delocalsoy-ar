@@ -7,8 +7,10 @@ import {
   CoberturaAvisosSchema,
   EstadoAvisoSchema,
   NodoKeyAvisoSchema,
+  TODO_SAN_JUAN,
   TipoAvisoSchema,
 } from '@delocalsoy/contracts';
+import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { hoyEnSanJuan } from '../lib/territorio.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
@@ -69,6 +71,7 @@ type AvisoRow = {
   tipo: string;
   estado: string;
   fuente_key: string;
+  fuente_nombre: string | null;
   fuente_url: string | null;
   fecha_corte: string;
   certeza: string;
@@ -97,6 +100,7 @@ function aFilaPublica(a: AvisoRow) {
     estado: estadoExpuesto(a),
     fuente: {
       fuente_key: a.fuente_key,
+      fuente_nombre: a.fuente_nombre ?? undefined,
       fuente_url: a.fuente_url ?? undefined,
       fecha_corte: a.fecha_corte,
       certeza: a.certeza,
@@ -129,7 +133,7 @@ router.get('/avisos', async (req: Request, res: Response) => {
   }
   try {
     const where: Record<string, unknown> = { estado: 'publicado' };
-    if (q.nodo) where.nodo_key = q.nodo;
+    if (q.nodo) where.nodo_key = { in: [q.nodo, TODO_SAN_JUAN] };
     if (q.tipo) where.tipo = q.tipo;
     const rows = (await prisma.avisos.findMany({
       where,
@@ -199,14 +203,15 @@ router.post('/avisos', requireJwt, requireRole('admin'), async (req: Request, re
 
   // Anti-PII (DL-13.5, Ley 25.326/ADR-027): título y cuerpo sin datos de
   // personas — compuerta en la ruta ANTES de persistir.
-  if (/@/.test(parsed.titulo) || /@/.test(parsed.cuerpo)) {
+  const texto = [parsed.titulo, parsed.cuerpo, parsed.fuente_nombre ?? ''].join('\n');
+  if (texto.includes('@') || detectaPII(texto) !== null) {
     res.status(400).json({ success: false, error: 'sin datos de personas en el aviso (Ley 25.326/ADR-027)' });
     return;
   }
 
   // El nodo de origen es una clave del vocabulario (patrón salud/amenazas).
   const nodo = await prisma.nodos.findUnique({ where: { key: parsed.nodo_key }, select: { key: true } });
-  if (!nodo) {
+  if (!nodo && parsed.nodo_key !== TODO_SAN_JUAN) {
     res.status(400).json({ success: false, error: 'nodo_key no existe en el vocabulario de nodos' });
     return;
   }
@@ -240,6 +245,7 @@ router.post('/avisos', requireJwt, requireRole('admin'), async (req: Request, re
             tipo: parsed.tipo,
             estado: 'publicado',
             fuente_key: parsed.fuente_key,
+            fuente_nombre: parsed.fuente_nombre ?? null,
             fuente_url: parsed.fuente_url ?? null,
             fecha_corte: parsed.fecha_corte,
             certeza: parsed.certeza,

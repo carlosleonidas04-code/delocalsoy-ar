@@ -2267,7 +2267,7 @@
       "get": {
         "operationId": "comunicacionAvisosList",
         "summary": "Listar avisos públicos de comunicación (LIC-R8)",
-        "description": "Bandeja de avisos públicos del nodo (LIC-DLUI LIC-R8, #451 — épica #448, DL-13). Filtros nodo/tipo/estado validados (nodo contra el vocabulario → 400 si no existe). Anti-PII por diseño: el aviso es institucional, jamás personal (Ley 25.326).",
+        "description": "Bandeja de avisos públicos del nodo (LIC-DLUI LIC-R8, #451 — épica #448, DL-13). Filtros nodo/tipo/estado validados (nodo contra el vocabulario → 400 si no existe). Anti-PII por diseño: el aviso es institucional, jamás personal (Ley 25.326). Un aviso con nodo_key san_juan es de toda la provincia y sale con cualquier nodo (3.7).",
         "parameters": [
           {
             "name": "nodo",
@@ -2412,7 +2412,7 @@
       "post": {
         "operationId": "comunicacionAvisoCreate",
         "summary": "Publicar un aviso (admin-only, LIC-R8)",
-        "description": "Alta curada solo admin (requireRole) con procedencia obligatoria (fuente_key + fecha_corte, ADR-035), anti-PII compuerta (@ en titulo/cuerpo → 400), nodo validado contra el vocabulario, idempotencia por hash sha256(titulo|nodo|fuente_key|fecha_corte) → 409 duplicado, sello 'comunicacion.aviso_publicado' en events_raw con rollback si falla.",
+        "description": "Alta curada solo admin (requireRole) con procedencia obligatoria (fuente_key + fecha_corte, ADR-035), anti-PII compuerta (@ en titulo/cuerpo → 400), nodo validado contra el vocabulario, idempotencia por hash sha256(titulo|nodo|fuente_key|fecha_corte) → 409 duplicado, sello 'comunicacion.aviso_publicado' en events_raw con rollback si falla. El desmentido y el comunitario pueden no vencer; en los demás caduca_en es obligatorio, y nunca antes que fecha_corte. fuente_nombre (opcional) es quién lo dice, como se escribe. nodo_key san_juan: toda la provincia (3.7).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -4723,13 +4723,13 @@
     "/api/gestion/pendientes": {
       "get": {
         "summary": "Lo que espera una decisión, del más antiguo al más nuevo (WP-2.12) — requireRole moderador|admin",
-        "description": "Junta reportes abiertos, comercios nuevos, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social y fichas en testimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello. Los reclamos de titularidad están aparte, en GET /api/gestion/titulares. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, prueba_enlace, nombra, tambien}], total, pagina, por_pagina}.",
+        "description": "Junta reportes abiertos, comercios nuevos, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social, fichas en testimonio y lo que contaron de un lugar con patrimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello ni su testimonio. Los reclamos de titularidad están aparte, en GET /api/gestion/titulares. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, prueba_enlace, nombra, tambien}], total, pagina, por_pagina}.",
         "parameters": [
           {
             "name": "tipo",
             "in": "query",
             "required": false,
-            "description": "Uno o varios separados por coma: reporte, oferta, comercio, recurso, oportunidad, sello, ficha. Sin él, todos.",
+            "description": "Uno o varios separados por coma: reporte, oferta, comercio, recurso, oportunidad, sello, ficha, testimonio. Sin él, todos.",
             "schema": {
               "type": "string"
             }
@@ -7197,9 +7197,65 @@
         }
       }
     },
+    "/api/patrimonio": {
+      "get": {
+        "summary": "Los lugares con ficha de patrimonio, por orden alfabético (3.7) — público, sin sesión",
+        "description": "Todos los aprobados, también los de ubicación en reserva: la protección es un dato público (ADR-036). Envelope {success, data: [{activo_id, titulo, tipo, nodo_key, subnodo_key, lugar, visibilidad, proteccion_nivel, demostracion}], count}. Sin punto; con visibilidad restricted, nodo_key, subnodo_key y lugar van en null.",
+        "responses": {
+          "200": {
+            "description": "La lista"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
+    "/api/patrimonio/observaciones/{observacionId}/estado": {
+      "patch": {
+        "summary": "Revisar un testimonio de patrimonio (3.7) — requireRole moderador|admin",
+        "description": "De espera a publicado o no_publicado, con un motivo de 10 a 500 letras que queda en el registro público (sello patrimonio.testimonio_revisado, sin datos de personas). Un testimonio se lee recién publicado. No lo revisa quien lo escribió. Body: {estado, motivo, desde?}.",
+        "parameters": [
+          {
+            "name": "observacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{observacion_id, estado}"
+          },
+          "400": {
+            "description": "Datos inválidos, o el motivo parece tener datos personales"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente, o es su propio testimonio"
+          },
+          "404": {
+            "description": "Testimonio no encontrado"
+          },
+          "409": {
+            "description": "Ya lo revisó otra persona"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
     "/api/patrimonio/{activoId}": {
       "get": {
-        "summary": "NODO-VIG VIG-004 (NVIG-R6 #173, épica #167): ficha patrimonial pública del activo — declaratoria (norma + fuente), estado de conservación, reglas de acceso con fuente, punto público de acceso y sensible_status honesto (sin_relevamiento → null, R15); NUNCA expone sensible ni sensible_nota (ADR-036); el activo restricted publica la ficha (la declaratoria es registro público) sin el punto propio del activo",
+        "summary": "NODO-VIG VIG-004 (NVIG-R6 #173, épica #167): ficha patrimonial pública del activo — declaratoria, conservación, reglas de acceso con fuente, sensible_status y el historial de cambios con su motivo (3.7); NUNCA expone sensible ni sensible_nota (ADR-036). El punto y la entrada salen solo con visibilidad public; con generalized va la zona, y con restricted, ni la zona",
         "parameters": [
           {
             "name": "activoId",
@@ -7212,7 +7268,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data}; ficha: declaratoria, conservación, reglas de acceso, punto público de acceso, sensible_status; NUNCA sensible ni sensible_nota (ADR-036); sin punto propio si el activo es restricted"
+            "description": "OK — envelope {success, data}; suma lugar, demostracion y cambios [{que, motivo, creado_en}]; NUNCA sensible ni sensible_nota (ADR-036)"
           },
           "404": {
             "description": "Activo no encontrado o sin ficha patrimonial (honesto, R15)"
@@ -7223,7 +7279,7 @@
         }
       },
       "patch": {
-        "summary": "NODO-VIG VIG-004 (NVIG-R6 #173): custodia patrimonial — requireRole moderador|admin; upsert de la ficha (se crea si no existe); transición de visibilidad del activo (public|generalized|restricted, ADR-036) en la misma escritura; anti-PII sobre todo texto (sin eco del valor); sello patrimonio.custodiado en events_raw (custodio_hash sha32, sin PII) con rollback si falla",
+        "summary": "NODO-VIG VIG-004 (NVIG-R6 #173): custodia patrimonial — requireRole moderador|admin; upsert de la ficha (se crea si no existe); transición de visibilidad del activo (public|generalized|restricted, ADR-036) en la misma escritura; anti-PII sobre todo texto (sin eco del valor); sello patrimonio.custodiado en events_raw (custodio_hash sha32, sin PII) con rollback si falla; pide un motivo público de 10 a 500 letras, que queda en el historial de la ficha (3.7), y escribe solo lo que vino",
         "parameters": [
           {
             "name": "activoId",
@@ -7239,7 +7295,7 @@
             "description": "Ficha patrimonial actualizada (o creada) + visibilidad del activo sincronizada + sello en events_raw"
           },
           "400": {
-            "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor"
+            "description": "Datos inválidos (contrato Zod), falta el motivo, no cambia nada, o PII detectada — sin eco del valor"
           },
           "401": {
             "description": "Bearer token ausente o inválido"
@@ -7375,7 +7431,7 @@
     },
     "/api/patrimonio/{activoId}/observaciones": {
       "get": {
-        "summary": "NODO-VIG VIG-009 (#241, épica #239): bandeja pública append-only de observaciones de estado patrimonial — anónima; cada observación con fecha, checklist de 5 dimensiones (grietas, cornisas, techos, maderos, muros), evidencia con procedencia ADR-035 y observador como hash pseudónimo sha256 truncado sin PII (Ley 25.326, ADR-027); el estado de conservación global se declara SIEMPRE no verificado aquí — la observación es testimonio, jamás diagnóstico (R15): solo un informe técnico oficial acredita estado",
+        "summary": "NODO-VIG VIG-009 (#241, épica #239): observaciones de estado patrimonial ya revisadas (3.7) — anónima; cada observación con fecha, checklist de 5 dimensiones (grietas, cornisas, techos, maderos, muros), evidencia con procedencia ADR-035 y observador como hash pseudónimo sha256 truncado sin PII (Ley 25.326, ADR-027); el estado de conservación global se declara SIEMPRE no verificado aquí — la observación es testimonio, jamás diagnóstico (R15): solo un informe técnico oficial acredita estado",
         "parameters": [
           {
             "name": "activoId",
@@ -7399,7 +7455,7 @@
         }
       },
       "post": {
-        "summary": "NODO-VIG VIG-009 (#241, épica #239): alta ciudadana autenticada (requireJwt) de observación de estado patrimonial append-only, SOLO sobre activos con ficha patrimonial VIG-004; testimonio del EDIFICIO, nunca de personas — anti-PII sobre nota y evidencia (ADR-020 cond. 1, Ley 25.326); autor como hash pseudónimo sha256 truncado; idempotencia por hash único (autor|activo|fecha|checklist|nota) — la duplicada responde 200 duplicada:true sin nueva fila ni sello; sello patrimonio.observado en events_raw con rollback: sin sello no hay observación acreditada (ADR-032); el estado de conservación global de la ficha NO cambia por observaciones (R15)",
+        "summary": "NODO-VIG VIG-009 (#241, épica #239): alta ciudadana autenticada (requireJwt) de observación de estado patrimonial append-only, SOLO sobre activos con ficha patrimonial VIG-004; testimonio del EDIFICIO, nunca de personas — anti-PII sobre nota y evidencia (ADR-020 cond. 1, Ley 25.326); autor como hash pseudónimo sha256 truncado; idempotencia por hash único (autor|activo|fecha|checklist|nota) — la duplicada responde 200 duplicada:true sin nueva fila ni sello; sello patrimonio.observado en events_raw con rollback: sin sello no hay observación acreditada (ADR-032); el estado de conservación global de la ficha NO cambia por observaciones (R15); se ve recién cuando alguien la revisa (3.7), la fecha no puede ser futura y la evidencia es opcional",
         "parameters": [
           {
             "name": "activoId",
@@ -7415,7 +7471,7 @@
             "description": "Observación duplicada (idempotencia por hash): duplicada:true, sin nueva fila ni sello"
           },
           "201": {
-            "description": "Observación registrada + sello patrimonio.observado (payload {activo_id, observacion_id, fecha_observacion, checklist, observador_hash} — sin PII)"
+            "description": "Observación registrada, a la espera de su revisión + sello patrimonio.observado (payload {activo_id, observacion_id, fecha_observacion, observador_hash})"
           },
           "400": {
             "description": "Payload inválido (contrato Zod) o rechazado por anti-PII (ADR-020 cond. 1, Ley 25.326)"

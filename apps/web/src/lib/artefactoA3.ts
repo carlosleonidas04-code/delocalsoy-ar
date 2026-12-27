@@ -8,8 +8,6 @@
  *
  * Superficies contrastadas contra main @ 77500be (apps/api/src/routes +
  * packages/contracts/src/index.ts):
- *   GET   /api/patrimonio/:activoId      (público) ficha SIN sensible/sensible_nota (ADR-036)
- *   PATCH /api/patrimonio/:activoId      (moderador|admin) custodia + visibilidad
  *   GET   /api/fuentes[/:key]            (público) catálogo de procedencia (#147)
  *   POST  /api/ingestas                  (admin) ingesta curada NC-EV-09
  *   GET   /api/nodos/:key/kpis           (público) valor null != 0 (R15)
@@ -69,7 +67,7 @@ export const COMPONENTES_A3: readonly ComponenteA3[] = [
     id: 'custodia_patrimonial',
     titulo: 'Custodia patrimonial',
     resumen:
-      'PATCH /api/patrimonio/:activoId: upsert de ficha + transición de visibilidad (public|generalized|restricted) con custodio_hash; sensible_nota SOLO en canal de gestión (nunca en GET público).',
+      'En Gestión · Cuidar el patrimonio. PATCH /api/patrimonio/:activoId: upsert de ficha + transición de visibilidad (public|generalized|restricted) con custodio_hash; sensible_nota SOLO en canal de gestión (nunca en GET público).',
     estado: 'en_main',
     traza: 'VIG-004 (#173, EV-044)',
   },
@@ -307,52 +305,6 @@ export interface NuevaIngesta {
   transformaciones?: string;
 }
 
-export type ProteccionNivel =
-  | 'nacional_decreto'
-  | 'nacional_ley'
-  | 'provincial_ley'
-  | 'municipal'
-  | 'sin_declaratoria';
-
-export type SensibleStatus = 'sin_relevamiento' | 'relevado_restringido';
-
-export type VisibilidadActivo = 'public' | 'generalized' | 'restricted';
-
-export interface ReglaAcceso {
-  regla: string;
-  fuente: string;
-}
-
-/** Ficha patrimonial PÚBLICA (PatrimonioFichaSchema): SIN sensible/sensible_nota (ADR-036). */
-export interface FichaPatrimonio {
-  activo_id: string;
-  titulo: string;
-  tipo: string;
-  proteccion_nivel: ProteccionNivel | string;
-  proteccion_norma: string;
-  conservacion_estado: string | null;
-  acceso_lat: number | null;
-  acceso_lng: number | null;
-  reglas_acceso: ReglaAcceso[];
-  sensible_status: SensibleStatus | string;
-  visibilidad: VisibilidadActivo | string;
-}
-
-/** PatrimonioCustodiaSchema: TODO opcional — solo las claves presentes viajan. */
-export interface CambioCustodia {
-  proteccion_nivel?: ProteccionNivel;
-  proteccion_norma?: string;
-  conservacion_estado?: string;
-  acceso_lat?: number;
-  acceso_lng?: number;
-  reglas_acceso?: ReglaAcceso[];
-  sensible?: Record<string, unknown>;
-  sensible_status?: SensibleStatus;
-  /** Solo canal de gestión (ADR-036): se escribe, JAMÁS vuelve por GET. */
-  sensible_nota?: string;
-  visibilidad?: VisibilidadActivo;
-}
-
 /* ------------------------------------------------------------------ */
 /* Cliente puro                                                       */
 /* ------------------------------------------------------------------ */
@@ -377,9 +329,6 @@ export interface AcreditacionPractica {
 }
 
 export interface ClienteA3 {
-  // Custodia patrimonial (moderador|admin)
-  patrimonioFicha(activoId: string): Promise<FichaPatrimonio>;
-  custodiarPatrimonio(activoId: string, cambio: CambioCustodia): Promise<FichaPatrimonio>;
   // Fuentes + pipeline de ingestas (alta: SOLO admin)
   fuentes(): Promise<FuenteEspacial[]>;
   crearIngesta(nueva: NuevaIngesta): Promise<{ ingesta: Ingesta; idempotente: boolean }>;
@@ -393,7 +342,6 @@ export interface OpcionesClienteA3 {
   transporte: TransporteSesion;
   token: () => string | null;
   baseNodos?: string;
-  basePatrimonio?: string;
   baseFuentes?: string;
   basePracticas?: string;
 }
@@ -464,30 +412,8 @@ function parseIngesta(crudo: Record<string, unknown>): Ingesta {
   };
 }
 
-function parseFichaPatrimonio(crudo: Record<string, unknown>): FichaPatrimonio {
-  return {
-    activo_id: texto(crudo.activo_id),
-    titulo: texto(crudo.titulo),
-    tipo: texto(crudo.tipo),
-    proteccion_nivel: texto(crudo.proteccion_nivel),
-    proteccion_norma: texto(crudo.proteccion_norma),
-    conservacion_estado: textoOnulo(crudo.conservacion_estado),
-    acceso_lat: numeroOnulo(crudo.acceso_lat),
-    acceso_lng: numeroOnulo(crudo.acceso_lng),
-    reglas_acceso: Array.isArray(crudo.reglas_acceso)
-      ? (crudo.reglas_acceso as Array<Record<string, unknown>>).map((r) => ({
-          regla: texto(r.regla),
-          fuente: texto(r.fuente),
-        }))
-      : [],
-    sensible_status: texto(crudo.sensible_status),
-    visibilidad: texto(crudo.visibilidad),
-  };
-}
-
 export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
   const baseNodos: string = opts.baseNodos ?? '/api/nodos';
-  const basePatrimonio: string = opts.basePatrimonio ?? '/api/patrimonio';
   const baseFuentes: string = opts.baseFuentes ?? '/api';
   const basePracticas: string = opts.basePracticas ?? '/api/practicas';
 
@@ -552,51 +478,6 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
     throw new ErrorA3('no_disponible', 'respuesta malformada (se esperaba una lista)');
   };
 
-  /**
-   * Mapeo honesto de la moderación (PATCH): 200 ok · 400 zod/PII/salto ·
-   * 401 sin sesión · 403 rol insuficiente · 404 · 409 mismo estado · resto.
-   */
-  const moderar = async (ruta: string, body: unknown): Promise<Record<string, unknown>> => {
-    const res = await llamar(ruta, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', ...headersToken() },
-      body: JSON.stringify(body),
-    });
-    const cuerpo = await leerJson(res);
-    if (res.status === 200) {
-      if (!cuerpo.data || typeof cuerpo.data !== 'object') {
-        throw new ErrorA3('no_disponible', 'respuesta malformada del cambio de estado');
-      }
-      return cuerpo.data as Record<string, unknown>;
-    }
-    const mensaje = texto(cuerpo.error);
-    if (res.status === 400) {
-      if (mensaje.includes('datos personales identificables')) {
-        throw new ErrorA3('pii', mensaje);
-      }
-      if (mensaje.includes('transición inválida')) {
-        throw new ErrorA3('transicion', mensaje);
-      }
-      throw new ErrorA3('datos', mensaje || 'datos inválidos');
-    }
-    if (res.status === 401) {
-      throw new ErrorA3('credenciales', 'sesión no válida — iniciá sesión de nuevo');
-    }
-    if (res.status === 403) {
-      throw new ErrorA3('permiso', 'el rol no habilita esta moderación (API: moderador|admin)');
-    }
-    if (res.status === 404) {
-      throw new ErrorA3('no_encontrado', mensaje || 'no encontrado');
-    }
-    if (res.status === 409) {
-      throw new ErrorA3('ya_estado', mensaje || 'ya está en ese estado');
-    }
-    if (res.status === 429) {
-      throw new ErrorA3('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)');
-    }
-    throw new ErrorA3('no_disponible', mensaje || 'HTTP ' + res.status);
-  };
-
   /** Alta de ingesta (admin): 201 nueva · 200 idempotente · resto error. */
   const altaIngesta = async (
     ruta: string,
@@ -637,27 +518,6 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
       throw new ErrorA3('no_disponible', 'demasiados intentos — esperá un momento (techo por rol)');
     }
     throw new ErrorA3('no_disponible', mensaje || 'HTTP ' + res.status);
-  };
-
-  const patrimonioFicha = async (activoId: string): Promise<FichaPatrimonio> => {
-    const data = await lectura(basePatrimonio + '/' + encodeURIComponent(activoId));
-    return parseFichaPatrimonio(data as Record<string, unknown>);
-  };
-
-  const custodiarPatrimonio = async (
-    activoId: string,
-    cambio: CambioCustodia
-  ): Promise<FichaPatrimonio> => {
-    // Solo las claves presentes viajan: el Zod de la API rechaza null
-    // explícito en opcionales (misma lección de sesion.ts register).
-    const cuerpo: Record<string, unknown> = {};
-    for (const [clave, valor] of Object.entries(cambio)) {
-      if (valor !== undefined) {
-        cuerpo[clave] = valor;
-      }
-    }
-    const crudo = await moderar(basePatrimonio + '/' + encodeURIComponent(activoId), cuerpo);
-    return parseFichaPatrimonio(crudo);
   };
 
   const fuentes = async (): Promise<FuenteEspacial[]> => {
@@ -717,8 +577,6 @@ export function crearClienteA3(opts: OpcionesClienteA3): ClienteA3 {
   };
 
   return {
-    patrimonioFicha,
-    custodiarPatrimonio,
     fuentes,
     crearIngesta,
     kpis,

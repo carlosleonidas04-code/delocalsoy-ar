@@ -33,10 +33,10 @@ describe('qué se pide', () => {
     expect(caminoDeGestion('comercios', 1, ' pan y más ')).toBe('/api/gestion/comercios?pagina=1&q=pan+y+m%C3%A1s');
     expect(caminoDeGestion('comercios', 1, '  ')).toBe('/api/gestion/comercios?pagina=1');
   });
-  it('entre todos los filtros están los siete tipos, una sola vez', () => {
+  it('entre todos los filtros están los ocho tipos, una sola vez', () => {
     const tipos = FILTROS.flatMap((f) => [...f.tipos]);
-    expect(tipos).toHaveLength(7);
-    expect(new Set(tipos).size).toBe(7);
+    expect(tipos).toHaveLength(8);
+    expect(new Set(tipos).size).toBe(8);
   });
   it('sin sesión lo dice como sesión vencida, no como lista vacía', async () => {
     await expect(leerGestion('/x', async () => new Response('{}', { status: 401 }))).rejects.toMatchObject({ causa: 'sesionVencida' });
@@ -70,7 +70,7 @@ describe('a qué puede pasar', () => {
     expect(textos(pendiente('oportunidad', 'under_review', { evidencia_revisada: true }))).toEqual(['Validada (se publica)', 'No sigue']);
   });
   it('nunca dice «borrar»', () => {
-    const casos = [pendiente('oferta', 'propuesto'), pendiente('comercio', 'aprobado'), pendiente('recurso', 'propuesto'), pendiente('sello', 'solicitado'), pendiente('ficha', 'testimonio')];
+    const casos = [pendiente('oferta', 'propuesto'), pendiente('comercio', 'aprobado'), pendiente('recurso', 'propuesto'), pendiente('sello', 'solicitado'), pendiente('ficha', 'testimonio'), pendiente('testimonio', 'espera')];
     for (const p of casos) {
       const opciones = opcionesDe(p);
       expect(opciones.length, p.tipo).toBeGreaterThan(1);
@@ -102,6 +102,7 @@ describe('guardar', () => {
       [pendiente('oportunidad', 'detected'), 'No sigue', '/api/oportunidades/x%2F1/estado', { estado: 'discarded', motivo, desde: 'detected' }],
       [pendiente('sello', 'solicitado'), 'No dar el sello', '/api/mercado/sellos-ess/x%2F1/estado', { estado: 'retirado', resolucion: motivo, desde: 'solicitado' }],
       [pendiente('ficha', 'testimonio'), 'Corroborada en un taller', '/api/fichas-valoracion/x%2F1/estado', { estado: 'corroborada', corroboracion: 'taller_comunitario', motivo, desde: 'testimonio' }],
+      [pendiente('testimonio', 'espera'), 'No publicar', '/api/patrimonio/observaciones/x%2F1/estado', { estado: 'no_publicado', motivo, desde: 'espera' }],
     ];
     for (const [p, texto, camino, cuerpo] of casos) {
       const { resultado, pedidos } = await guardar(p, texto);
@@ -113,6 +114,7 @@ describe('guardar', () => {
   it('403, 409 por otra decisión, 409 por mismo estado y datos personales, sin repetir lo escrito', async () => {
     const casos: [number, string, string][] = [
       [403, 'rol insuficiente', 'Tu cuenta no tiene permiso para decidir sobre esto.'],
+      [403, 'es tu testimonio: lo revisa otra persona del equipo', 'Es tu testimonio: lo tiene que mirar otra persona del equipo.'],
       [409, 'el estado cambió mientras se decidía (cambio concurrente)', 'Alguien ya decidió esto mientras lo mirabas. Actualizá para ver cómo está.'],
       [409, 'No lo podés marcar como resuelto: lo destrabó tu respuesta. Lo cierra otra persona del equipo.', 'Lo destrabó tu respuesta: lo tiene que cerrar otra persona del equipo.'],
       [409, "el reporte ya está en estado 'evaluating'", 'Ya estaba en ese estado.'],

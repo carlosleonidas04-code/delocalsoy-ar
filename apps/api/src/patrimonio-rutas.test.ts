@@ -216,6 +216,7 @@ describe.skipIf(!dbUp)('Patrimonio protegido VIG-004 (#173, épica #167)', () =>
         method: 'PATCH',
         headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
         body: JSON.stringify({
+          motivo: 'Se carga la ley que lo protege.',
           proteccion_nivel: 'provincial_ley',
           proteccion_norma: 'Ley provincial de prueba del test VIG-004',
           reglas_acceso: [{ regla: 'Visitas solo con guía autorizada del distrito', fuente: 'reglamento municipal de prueba del test' }],
@@ -279,7 +280,7 @@ describe.skipIf(!dbUp)('Patrimonio protegido VIG-004 (#173, épica #167)', () =>
     const res = await fetch(base + '/api/patrimonio/' + angualasto.id, {
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
-      body: JSON.stringify({ sensible_nota: 'custodio de referencia: juan.perez@example.com' }),
+      body: JSON.stringify({ sensible_nota: 'custodio de referencia: juan.perez@example.com', motivo: 'Se suma una nota interna.' }),
     });
     expect(res.status).toBe(400);
     const texto = JSON.stringify(await res.json());
