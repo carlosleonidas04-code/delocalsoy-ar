@@ -49,7 +49,7 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
     expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0, revisiones: 0 });
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0, revisiones: 0, frenos_de_comercios: 0 });
   });
 
   it('de un aviso contestado se borra quién avisó a los 90 días, la descripción a los 45 y el caso a los 3 años', async () => {

@@ -542,6 +542,7 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'system.cuenta', dominio: 'cuenta (8.4)', origen: 'EV-338' },
   { sello: 'contenido.avisado', dominio: 'mercado (5.13)', origen: 'EV-339' },
   { sello: 'contenido.segunda_revision', dominio: 'mercado (5.13)', origen: 'EV-342' },
+  { sello: 'comercio.freno', dominio: 'comercios (5.13)', origen: 'EV-345' },
   { sello: 'capa.registrada', dominio: 'capas (seed de vocabulario)', origen: 'NCAP-R1 #369 (EV-079) · VIG-010 #383 (EV-083)' },
   { sello: 'corredor.creado', dominio: 'corredores', origen: 'NCAP-R4 #365 (EV-077)' },
   { sello: 'mediador.registrado', dominio: 'mediadores (AMC)', origen: 'VIG-011 #385 (EV-084)' },

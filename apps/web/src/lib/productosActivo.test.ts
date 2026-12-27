@@ -32,6 +32,7 @@ describe('mapa de estados del POST (mensajes sin eco del valor)', () => {
     expect(normalizarResultadoAlta(403, null).codigo).toBe('permiso');
     expect(normalizarResultadoAlta(404, null).codigo).toBe('no_encontrado');
     expect(normalizarResultadoAlta(409, null).codigo).toBe('duplicado');
+    expect(normalizarResultadoAlta(409, { codigo: 'comercio_frenado' }).mensaje).toContain('está frenado');
     expect(normalizarResultadoAlta(503, null).codigo).toBe('no_disponible');
   });
 

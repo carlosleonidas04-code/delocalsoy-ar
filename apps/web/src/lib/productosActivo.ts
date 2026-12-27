@@ -94,5 +94,7 @@ export function normalizarResultadoAlta(status: number, payload: unknown): Resul
       };
     }
   }
+  const frenado = status === 409 && (payload as { codigo?: unknown } | null)?.codigo === 'comercio_frenado';
+  if (frenado) return { ok, codigo: 'permiso', mensaje: 'Tu comercio está frenado y no puede publicar. En «Mi cuenta», «Qué se decidió sobre lo tuyo», leés por qué.', producto };
   return { ok, codigo: ok ? 'ok' : status === 401 ? 'credenciales' : status === 404 ? 'no_encontrado' : status === 409 ? 'duplicado' : status === 400 ? 'datos' : status === 403 ? 'permiso' : 'no_disponible', mensaje: mensajeErrorAlta(status), producto };
 }

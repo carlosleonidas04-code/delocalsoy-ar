@@ -16,6 +16,7 @@ export interface OfertaParaMirar {
   estado: string;
   comercio: string;
   comercio_id: string;
+  comercio_frenado: boolean;
   publicada: string;
   freno: {
     causa: CausaDeFreno;

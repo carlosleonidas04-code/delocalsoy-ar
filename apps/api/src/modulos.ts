@@ -88,6 +88,7 @@ import cuentaCobroRouter from './routes/cuentaCobro.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
+import gestionFrenosRouter from './routes/gestionFrenos.js';
 import segundasRevisionesRouter from './routes/segundasRevisiones.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
@@ -164,6 +165,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'segundas-revisiones',
     nota: '5.13, parte B (ADR-095, D-MA-33): qué se decidió sobre lo de cada comercio y pedir que lo mire otra persona. Declara /me/decisiones, /me/segundas-revisiones y /gestion/segundas-revisiones.',
+  },
+  {
+    prefijo: '/api/gestion',
+    router: gestionFrenosRouter,
+    plano: 'decision',
+    modulo: 'gestion-frenos',
+    nota: '5.13, parte C (ADR-095, D-MA-32): frenar un comercio y sacar el freno. Quien es titular no decide, y el motivo no se publica.',
   },
   {
     prefijo: '/api/gestion',

@@ -146,6 +146,8 @@ export const TIPOS_SOLO_CONTEO = [
   // Que alguien avisó de una publicación, o qué se decidió de ese aviso, también.
   'contenido.avisado',
   'contenido.segunda_revision',
+  // Decir de qué comercio se sospecha, antes de comprobarlo, le hace un daño que no se arregla.
+  'comercio.freno',
 ];
 
 /**

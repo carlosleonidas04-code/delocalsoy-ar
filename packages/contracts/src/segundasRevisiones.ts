@@ -7,11 +7,13 @@ export const QUE_SE_DECIDIO = {
   no_se_publica: 'No se publica',
   pausada: 'Quedó en pausa',
   sacada: 'Se sacó',
+  /** Un comercio entero (parte C). */
+  frenado: 'No puede publicar ni recibir pedidos',
 } as const;
 export type QueSeDecidio = keyof typeof QUE_SE_DECIDIO;
 
-/** De dónde salió: del control de las ofertas o de un aviso de la gente. */
-export const DE_DONDE = ['oferta', 'aviso'] as const;
+/** De dónde salió: del control de las ofertas, de un aviso de la gente o del freno de un comercio. */
+export const DE_DONDE = ['oferta', 'aviso', 'freno'] as const;
 export type DeDonde = (typeof DE_DONDE)[number];
 
 /** Con las palabras de la pantalla, en su orden. */

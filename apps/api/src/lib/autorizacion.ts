@@ -64,6 +64,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'georeport.ts', rutas: 3, jwtRefs: 0, roles: [] }, // WP-3.6: reportes públicos de la Capital en formato abierto, sin escrituras
   { archivo: 'gestion.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // WP-2.12: bandeja de gestión, solo lectura
   { archivo: 'gestionOfertas.ts', rutas: 2, jwtRefs: 3, roles: ['admin', 'moderador'] }, // 5.13: decidir ofertas frenadas; 403 a quien es titular del comercio
+  { archivo: 'gestionFrenos.ts', rutas: 3, jwtRefs: 4, roles: ['admin', 'moderador'] }, // 5.13: frenar un comercio y sacar el freno; 403 a quien es su titular
   { archivo: 'gestionTitulares.ts', rutas: 4, jwtRefs: 5, roles: ['admin', 'moderador'] }, // 5.7: comprobar titulares; ver los datos queda anotado en accesos_a_datos
   { archivo: 'health.ts', rutas: 2, jwtRefs: 0, roles: [] },
   { archivo: 'healthDetailed.ts', rutas: 1, jwtRefs: 2, roles: ['admin'] },

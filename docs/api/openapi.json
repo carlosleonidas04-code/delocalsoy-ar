@@ -194,7 +194,7 @@
             "description": "Activo no encontrado o restricted — 404 sin eco (ADR-036/R15)"
           },
           "409": {
-            "description": "Slug ya existente para el activo (P2002 → 409)"
+            "description": "Slug ya existente para el activo (P2002 → 409). Codigo comercio_frenado: a su titular, si la moderación lo frenó (5.13)"
           },
           "500": {
             "description": "Error interno sanitizado (R5a, #100)"
@@ -5361,7 +5361,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "description": "PedirRevisionSchema: de (oferta | aviso), decision_id, decidida_en, por_que y detalle (10 letras)"
+                "description": "PedirRevisionSchema: de (oferta | aviso | freno), decision_id, decidida_en, por_que y detalle (10 letras)"
               }
             }
           }
@@ -5497,6 +5497,132 @@
           },
           "409": {
             "description": "Cambió mientras se decidía (codigo: cambio_concurrente), o ya no hay nada para cambiar"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/comercios-frenados": {
+      "get": {
+        "summary": "5.13: los comercios frenados, del más viejo al más nuevo — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Qué comercio, por qué, desde cuándo y si pidió otra revisión. Sin quién lo frenó"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Requiere rol moderador o admin"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/comercios/{id}/freno": {
+      "post": {
+        "summary": "5.13: frenar un comercio — requireRole moderador|admin. No publica ni recibe pedidos nuevos; lo que ya se ve, sigue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FrenarComercioSchema: causa (engano | otro), motivo (10 letras) y sin_relacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Frenado"
+          },
+          "400": {
+            "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Requiere rol moderador o admin, o es titular de ese comercio"
+          },
+          "404": {
+            "description": "Comercio no encontrado"
+          },
+          "409": {
+            "description": "Ya estaba frenado (codigo: cambio_concurrente)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.13: sacar el freno de un comercio — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SacarFrenoSchema: freno_id (el que se miraba), motivo (10 letras) y sin_relacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sacado. Si esperaba otra revisión, queda contestada"
+          },
+          "400": {
+            "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Requiere rol moderador o admin, o es titular de ese comercio"
+          },
+          "409": {
+            "description": "Ya se había sacado, o hay otro (codigo: cambio_concurrente)"
           },
           "500": {
             "description": "Error interno sanitizado"
