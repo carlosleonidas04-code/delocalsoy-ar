@@ -86,6 +86,7 @@ import cuentaCobroRouter from './routes/cuentaCobro.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
+import segundasRevisionesRouter from './routes/segundasRevisiones.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
 
@@ -154,6 +155,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'avisos-de-contenido',
     nota: '5.13, parte B (ADR-095, D-MA-31 y D-MA-33): avisar que algo publicado está mal, con o sin cuenta, y decidir. Declara /avisos-de-contenido, /me/avisos-de-contenido y /gestion/avisos-de-contenido. Quién avisó no sale nunca.',
+  },
+  {
+    prefijo: '/api',
+    router: segundasRevisionesRouter,
+    plano: 'decision',
+    modulo: 'segundas-revisiones',
+    nota: '5.13, parte B (ADR-095, D-MA-33): qué se decidió sobre lo de cada comercio y pedir que lo mire otra persona. Declara /me/decisiones, /me/segundas-revisiones y /gestion/segundas-revisiones.',
   },
   {
     prefijo: '/api/gestion',

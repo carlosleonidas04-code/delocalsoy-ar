@@ -392,6 +392,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/gestion',
   '/api/gestion',
   '/api',
+  '/api',
   '/api/gestion',
   '/api/me',
   '/api/me',
@@ -457,6 +458,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'DELETE /api/comercios/:id/cuenta-cobro',
   'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
+  'DELETE /api/me/segundas-revisiones/:id',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
   'GET /api/actores-sociales',
@@ -509,6 +511,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
   'GET /api/gestion/ofertas-frenadas',
   'GET /api/gestion/reportes/:id/confirmaciones',
+  'GET /api/gestion/segundas-revisiones',
   'GET /api/gestion/titulares',
   'GET /api/gestion/titulares/:reclamoId/datos',
   'GET /api/health',
@@ -524,6 +527,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
   'GET /api/me/comercios',
+  'GET /api/me/decisiones',
   'GET /api/me/export',
   'GET /api/me/oportunidades',
   'GET /api/me/reportes-seguidos',
@@ -688,6 +692,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/gestion/avisos-de-contenido/:id/decision',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
   'POST /api/gestion/ofertas/:id/decision',
+  'POST /api/gestion/segundas-revisiones/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
   'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
@@ -699,6 +704,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/me/avisos/vistos',
   'POST /api/me/borrar',
   'POST /api/me/logout-all',
+  'POST /api/me/segundas-revisiones',
   'POST /api/mediadores',
   'POST /api/mercado/anclas',
   'POST /api/mercado/anclas/:id/respuestas',
@@ -757,6 +763,7 @@ const LISTA_COMPLETA: string[] = [
   'DELETE /api/comercios/:id/cuenta-cobro',
   'DELETE /api/comercios/:id/pasar',
   'DELETE /api/comercios/:id/reclamos/mio',
+  'DELETE /api/me/segundas-revisiones/:id',
   'DELETE /api/territorios/:id',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
@@ -814,6 +821,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/gestion/ofertas-frenadas',
   'GET /api/gestion/pendientes',
   'GET /api/gestion/reportes/:id/confirmaciones',
+  'GET /api/gestion/segundas-revisiones',
   'GET /api/gestion/titulares',
   'GET /api/gestion/titulares/:reclamoId/datos',
   'GET /api/health',
@@ -829,6 +837,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
   'GET /api/me/comercios',
+  'GET /api/me/decisiones',
   'GET /api/me/export',
   'GET /api/me/oportunidades',
   'GET /api/me/reportes-seguidos',
@@ -1002,6 +1011,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/gestion/avisos-de-contenido/:id/decision',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
   'POST /api/gestion/ofertas/:id/decision',
+  'POST /api/gestion/segundas-revisiones/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
   'POST /api/gestion/titulares/:reclamoId/decision',
   'POST /api/hogares',
@@ -1013,6 +1023,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/me/avisos/vistos',
   'POST /api/me/borrar',
   'POST /api/me/logout-all',
+  'POST /api/me/segundas-revisiones',
   'POST /api/mediadores',
   'POST /api/mercado/anclas',
   'POST /api/mercado/anclas/:id/respuestas',
@@ -1070,8 +1081,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 65 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(65);
+  it('la tabla tiene los 66 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(66);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

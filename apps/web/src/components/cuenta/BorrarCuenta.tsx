@@ -119,7 +119,7 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
       <ul>
         <li>Tus reportes y lo que publicaste.</li>
         <li>Lo que contaste sobre cómo está un lugar.</li>
-        <li>Lo que avisaste que estaba mal en una oferta o un comercio.</li>
+        <li>Lo que avisaste que estaba mal en una oferta o un comercio, y lo que escribiste al pedir otra revisión.</li>
         <li>Los mensajes que les mandaste a comercios y lo que le preguntaste al asistente.</li>
         <li>Tus votos en lo que ya cerró, y las horas y tareas que anotaste con otras personas.</li>
         <li>El registro de que eso pasó y cuándo, en el libro de sellos.</li>

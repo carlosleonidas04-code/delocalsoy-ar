@@ -20,6 +20,8 @@ export const hashCuentaCobro = (id: string): string => `#/mi/comercio/${encodeUR
 export const hashPasar = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/pasar`;
 /** Avisar que algo está mal (5.13, parte B). */
 export const hashAvisar = (tipo: ObjetoDeAviso, id: string): string => `#/avisar/${tipo}/${encodeURIComponent(id)}`;
+/** Qué se decidió sobre lo de cada comercio, y pedir otra revisión (5.13, parte B). */
+export const LO_QUE_SE_DECIDIO = '#/mi/decisiones';
 export const RECIBIR_UN_COMERCIO = '#/mi/recibir-comercio';
 
 // ── Lo que se lee ──

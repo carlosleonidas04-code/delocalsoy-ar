@@ -5,7 +5,7 @@ import { prisma } from '@delocalsoy/db';
  * comercio, cuando vence su plazo; la cuenta para cobrar que ya se reemplazó; el
  * registro de quién miró un dato, al año; los
  * códigos vencidos para pasar un comercio; los avisos propios, a los 90 días; y
- * lo que decidió la moderación sobre una oferta o un aviso, a los 3 años (5.13).
+ * lo que decidió la moderación sobre una oferta, un aviso o una segunda revisión, a los 3 años (5.13).
  * Quién avisó que algo estaba mal se borra a los 90 días de la decisión, y la
  * descripción que se sacó, a los 45: hasta ahí se puede pedir otra revisión.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
@@ -26,11 +26,12 @@ export interface Limpieza {
   quienes_avisaron: number;
   descripciones: number;
   casos: number;
+  revisiones: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
   const hace = (ms: number) => ({ lt: new Date(ahora.getTime() - ms) });
-  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -58,11 +59,14 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
       where: { usuario_id: { not: null }, caso: { estado: { not: 'espera' }, decidido_en: hace(QUIEN_AVISO_MS) } },
       data: { usuario_id: null },
     }),
-    prisma.casos_de_contenido.updateMany({
-      where: { estado: 'cerrado', guardado: { not: null }, decidido_en: hace(DESCRIPCION_MS) },
-      data: { guardado: null },
-    }),
+    // Mientras alguien la espera, no: la segunda revisión puede devolverla.
+    prisma.$executeRaw`
+      UPDATE casos_de_contenido c SET guardado = NULL
+       WHERE c.estado = 'cerrado' AND c.guardado IS NOT NULL AND c.decidido_en < ${new Date(ahora.getTime() - DESCRIPCION_MS)}
+         AND NOT EXISTS (SELECT 1 FROM segundas_revisiones r
+                          WHERE r.decision_tipo = 'aviso' AND r.decision_id = c.id AND r.estado = 'espera')`,
     prisma.casos_de_contenido.deleteMany({ where: { estado: 'cerrado', decidido_en: hace(FRENOS_MS) } }),
+    prisma.segundas_revisiones.deleteMany({ where: { contestada_en: hace(FRENOS_MS) } }),
   ]);
   return {
     titulares: titulares.count,
@@ -72,7 +76,8 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     pases: pases.count,
     frenos: frenos.count,
     quienes_avisaron: quienes.count,
-    descripciones: descripciones.count,
+    descripciones,
     casos: casos.count,
+    revisiones: revisiones.count,
   };
 }

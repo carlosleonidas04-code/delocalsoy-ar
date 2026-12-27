@@ -1,6 +1,7 @@
 /**
- * Avisos sobre lo publicado (5.13, parte B): lo que la gente dice que está mal.
- * Una fila por publicación, y nunca dice quién avisó.
+ * Avisos y segundas revisiones (5.13, parte B): lo que la gente dice que está
+ * mal, una fila por publicación y sin decir nunca quién avisó, y lo que quien
+ * vende pidió que se mire de nuevo.
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import '../components/datos/datos.css';
@@ -8,6 +9,7 @@ import { Paginador } from '../components/datos/Paginador';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import '../components/gestion/gestion.css';
+import { ListaDeRevisiones } from '../components/gestion/SegundasRevisiones';
 import { SoloQuienModera } from '../components/gestion/SoloQuienModera';
 import { IngresarCuenta } from '../components/IngresarCuenta';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
@@ -177,12 +179,13 @@ export function DecidirAviso({ c, alVolver }: { c: CasoParaMirar; alVolver: () =
   );
 }
 
-function Lista({ alIngresar }: { alIngresar: () => void }) {
+function Lista({ alIngresar, alAbrir }: { alIngresar: () => void; alAbrir: (hayUno: boolean) => void }) {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState<CasoParaMirar | null>(null);
   const [volvio, setVolvio] = useState(false);
   const lectura = useLectura(leerCasos, caminoDeCasos(pagina));
 
+  useEffect(() => alAbrir(abierto !== null), [alAbrir, abierto]);
   // Se decidió lo último de la última página: se muestra la anterior.
   useEffect(() => {
     if (lectura.datos?.data.length === 0 && pagina > 1) setPagina(pagina - 1);
@@ -261,10 +264,40 @@ function Lista({ alIngresar }: { alIngresar: () => void }) {
   );
 }
 
+function LasDosListas({ alIngresar }: { alIngresar: () => void }) {
+  const [ver, setVer] = useState<'avisos' | 'revisiones'>('avisos');
+  const [hayUno, setHayUno] = useState(false);
+  const Cual = ver === 'avisos' ? Lista : ListaDeRevisiones;
+  return (
+    <>
+      {/* Con uno abierto no están: cambiar de lista borraría lo escrito. */}
+      {!hayUno && (
+        <div className="gestion-filtros" role="group" aria-label="Qué mostrar">
+          {(
+            [
+              ['avisos', 'Avisos'],
+              ['revisiones', 'Segundas revisiones'],
+            ] as const
+          ).map(([clave, texto]) => (
+            <button key={clave} type="button" className="datos-boton" aria-pressed={ver === clave} onClick={() => setVer(clave)}>
+              {texto}
+            </button>
+          ))}
+        </div>
+      )}
+      <Cual alIngresar={alIngresar} alAbrir={setHayUno} />
+    </>
+  );
+}
+
 export default function PantallaAvisosDeContenido() {
   return (
-    <SoloQuienModera titulo="Avisos sobre lo publicado" para="Lo que la gente dice que está mal en una oferta o un comercio." espera="Cargando los avisos…">
-      {(alIngresar) => <Lista alIngresar={alIngresar} />}
+    <SoloQuienModera
+      titulo="Avisos y segundas revisiones"
+      para="Lo que la gente dice que está mal, y lo que un comercio pidió que se mire de nuevo."
+      espera="Cargando los avisos…"
+    >
+      {(alIngresar) => <LasDosListas alIngresar={alIngresar} />}
     </SoloQuienModera>
   );
 }

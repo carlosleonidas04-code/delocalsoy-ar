@@ -143,6 +143,7 @@ export const TIPOS_SOLO_CONTEO = [
   'producto.frenado',
   // Que alguien avisó de una publicación, o qué se decidió de ese aviso, también.
   'contenido.avisado',
+  'contenido.segunda_revision',
 ];
 
 /**

@@ -49,7 +49,7 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
     expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0 });
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0, revisiones: 0 });
   });
 
   it('de un aviso contestado se borra quién avisó a los 90 días, la descripción a los 45 y el caso a los 3 años', async () => {
@@ -67,11 +67,23 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     for (const dias of [44, 46, 89, 91, 3 * 365 + 1]) await caso(dias);
     await caso(100, 'a_corregir');
     await caso(101, 'espera');
+    const revision = (decision_id: string, dias: number, estado: string) =>
+      prisma.segundas_revisiones.create({
+        data: {
+          decision_tipo: 'aviso', decision_id, decidida_en: ahora, que_se_decidio: 'sacada', objeto_tipo: 'comercio', objeto_id: activo.id, activo_id: activo.id,
+          por_que: 'datos_mal', detalle: 'x', contestar_hasta: ahora, estado, contestada_en: estado === 'espera' ? null : new Date(ahora.getTime() - dias * DIA),
+        },
+      });
+    await revision((await caso(47)).id, 0, 'espera');
+    await revision('otra', 3 * 365 - 1, 'igual');
+    await revision('vieja', 3 * 365 + 1, 'retirada');
     await limpiarVencidos(ahora);
     const quedan = (await prisma.casos_de_contenido.findMany({ where: { activo_id: activo.id }, include: { avisos: true } })) as Array<{ objeto_id: string; guardado: string | null; avisos: Array<{ usuario_id: string | null }> }>;
     expect(Object.fromEntries(quedan.map((c) => [c.objeto_id, [c.guardado !== null, c.avisos[0].usuario_id !== null]]))).toEqual({
-      44: [true, true], 46: [false, true], 89: [false, true], 91: [false, false], 100: [true, false], 101: [true, true],
+      44: [true, true], 46: [false, true], 47: [true, true], 89: [false, true], 91: [false, false], 100: [true, false], 101: [true, true],
     });
+    const revisiones = (await prisma.segundas_revisiones.findMany({ where: { activo_id: activo.id } })) as Array<{ estado: string }>;
+    expect(revisiones.map((r) => r.estado).sort()).toEqual(['espera', 'igual']);
     await prisma.usuarios.delete({ where: { id: usuario.id } });
   });
 

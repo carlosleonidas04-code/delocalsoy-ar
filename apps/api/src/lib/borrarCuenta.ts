@@ -73,6 +73,8 @@ export async function borrarLoPropio(tx: Tx, usuarioId: string, ahora = new Date
   await tx.apoyo_laborales.updateMany({ where: { preparador_hash: yo }, data: { preparador_hash: null } });
   await tx.voluntariado_aceptaciones_abc.deleteMany({ where: { persona_hash: yo } });
   await tx.voluntariado_postulaciones.deleteMany({ where: { postulante_hash: yo, estado: 'postulada' } });
+  // Lo que escribió al pedir otra revisión (5.13). La decisión queda; si espera, ya no hay a quién contestarle.
+  await tx.segundas_revisiones.deleteMany({ where: { usuario_id: usuarioId } });
   // Una oferta que ya nadie contesta no se muestra.
   await tx.cuidado_ofertas.updateMany({ where: { created_by_hash: yo, estado: { not: 'pausada' } }, data: { estado: 'pausada' } });
 
