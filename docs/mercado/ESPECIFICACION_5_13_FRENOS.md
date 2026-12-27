@@ -275,4 +275,22 @@ La parte B va en dos entregas. Acá están los avisos: `casos_de_contenido`, `av
 - **Qué se borra** (§9): quién avisó, a los 90 días de la decisión, también si se pidió corregir y nadie lo hizo; la descripción que se sacó, a los 45, para que alcance a pedirse la segunda revisión; el caso, a los 3 años.
 - **Los avisos propios** suman cinco clases. «Se decidió sobre algo que avisaste» es la primera que se puede apagar, con su grupo «Lo que avisé que está mal».
 
-Falta la pantalla donde quien vende lee el motivo: el servidor ya lo contesta en `GET /api/comercios/:id/ofertas` (`freno` y `pedido`). Va con las segundas revisiones.
+La pantalla donde quien vende lee el motivo entró con las segundas revisiones (§15).
+
+## 15. Cómo quedaron las segundas revisiones de la parte B (EV-342)
+
+`segundas_revisiones`, «Qué se decidió sobre lo tuyo» (`#/mi/decisiones`), que es también donde se pide, y «Avisos y segundas revisiones» (`#/gestion/avisos`), con las dos listas. Con esto la parte B está completa. Lo que cambió al programarlas:
+
+- **De qué se puede pedir:** de lo que se decidió sobre una oferta o sobre la descripción de un comercio: que hay que cambiarla, que no se publica, que quedó en pausa o que se sacó. Lo pide el titular comprobado. Que no se haya comprobado al titular o la cuenta para cobrar queda afuera: eso se manda de nuevo. Lo que decidan los próximos paquetes lo suma cada uno.
+- **Una por decisión.** Si la oferta se corrige y se decide otra vez, es otra decisión y se puede pedir de nuevo. Retirarla la gasta.
+- **Mientras se espera, la decisión sigue como está.**
+- **Quién la contesta** (§8): no puede ser titular de ese comercio. Quien decidió primero la contesta solo si no hay otra persona que modere, con el segundo paso activo y que no sea titular de ese comercio. Eso lo sabe el servidor. Por eso la pantalla no pide marcar «Yo no tomé la primera decisión», como decía la ficha: a quien le toca le muestra el formulario, y a quien no, le dice que la tiene que mirar otra persona.
+- **Quien avisó no decide sobre lo que avisó** con su cuenta, ni la primera vez ni en la segunda revisión, si hay otra persona que modere y que no avisó ni decidió (403). Si no hay nadie más, puede: con dos personas, si una avisó y la otra decidió, contesta la que avisó.
+- **El plazo son 5 días hábiles,** de lunes a viernes. Los feriados no se descuentan, y las pantallas dicen «de lunes a viernes». Si se pasa, no se resuelve sola: queda primera en la lista, con la fecha en que había que contestarla.
+- **Cambiar la decisión deshace la primera.** La oferta o la descripción vuelve a verse, o se hace el cambio que se había frenado. De un cambio que no se publicó sale solo el texto: el precio y las fechas pudieron cambiar después. Si vino de un aviso, a quien avisó también le llega que cambió.
+- **Si la oferta cambió después de la primera decisión,** no queda nada para dar vuelta: se contesta igual, con un motivo que diga qué puede hacer.
+- **Con un aviso nuevo sin contestar,** primero se decide el aviso (409).
+- **El motivo es obligatorio en las dos respuestas.** Lo lee quien la pidió y no va al libro de sellos. `contenido.segunda_revision` va en solo conteo.
+- **Qué se borra:** el pedido, 3 años después de contestarlo o retirarlo. La descripción que se sacó no se borra a los 45 días si hay una revisión esperando. Si después se sacó el comercio entero, nadie la va a contestar: la descripción se borra a los 45 días, y el pedido, a los 3 años de vencido. Al borrar la cuenta se borran los pedidos que hizo, también el que espera; la decisión queda.
+
+Falta la pantalla para editar una oferta (5.8): hoy, si le piden que la cambie, quien vende lee qué cambiar pero todavía no lo hace desde una pantalla.

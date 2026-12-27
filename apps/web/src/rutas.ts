@@ -50,6 +50,7 @@ export type RutaId =
   | 'avisosDeContenido'
   | 'avisar'
   | 'avisarDe'
+  | 'decisiones'
   | 'cuenta'
   | 'comoSeVe'
   | 'ayuda'
@@ -125,6 +126,8 @@ export const RUTAS: readonly Ruta[] = [
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
   { id: 'avisar', patron: /^#\/avisar$/, destino: 'avisar' },
   { id: 'avisarDe', patron: /^#\/avisar\/(oferta|comercio)\/([A-Za-z0-9_-]{1,64})$/, destino: 'avisar', parametros: ['tipo', 'id'] },
+  // Qué se decidió sobre lo de cada comercio, y pedir otra revisión (5.13, parte B).
+  { id: 'decisiones', patron: /^#\/mi\/decisiones$/, destino: 'decisiones' },
   { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
   { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|segundo-paso|corregir|borrar)$/, destino: 'cuenta', parametros: ['bloque'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.

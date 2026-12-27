@@ -275,7 +275,7 @@ function Bandeja({ alIngresar }: { alIngresar: () => void }) {
       </p>
       <p>
         <a className="datos-enlace" href="#/gestion/avisos">
-          Avisos sobre lo publicado
+          Avisos y segundas revisiones
         </a>
       </p>
       <div className="gestion-filtros" role="group" aria-label="Qué mostrar">

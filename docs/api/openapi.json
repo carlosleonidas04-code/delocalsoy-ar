@@ -5336,6 +5336,174 @@
         }
       }
     },
+    "/api/me/decisiones": {
+      "get": {
+        "summary": "5.13: lo que se decidió sobre los comercios de esta cuenta, con el motivo, y cómo va la segunda revisión; las últimas 50",
+        "responses": {
+          "200": {
+            "description": "Envelope {success, data}. No dice quién decidió ni quién avisó"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/segundas-revisiones": {
+      "post": {
+        "summary": "5.13: pedir que otra persona mire una decisión; una vez por decisión y hasta 30 días después",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PedirRevisionSchema: de (oferta | aviso), decision_id, decidida_en, por_que y detalle (10 letras)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pedida, con la fecha hasta la que se contesta"
+          },
+          "400": {
+            "description": "Datos inválidos, o un detalle con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Decisión no encontrada, o es de un comercio de otra persona"
+          },
+          "409": {
+            "description": "Ya se pidió (codigo: ya_pedida), pasó el plazo o la decisión cambió (codigo: cambio_concurrente)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/segundas-revisiones/{id}": {
+      "delete": {
+        "summary": "5.13: retirar el pedido; no se puede volver a pedir",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retirado"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Pedido no encontrado"
+          },
+          "409": {
+            "description": "Ya se había contestado (codigo: cambio_concurrente)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/segundas-revisiones": {
+      "get": {
+        "summary": "5.13: las segundas revisiones sin contestar; primero la que vence antes — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Página de 10, desde 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página, con el total. No dice quién la pidió. visto se manda al contestar"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente (requiere moderador|admin)"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/gestion/segundas-revisiones/{id}/decision": {
+      "post": {
+        "summary": "5.13: cambiar la primera decisión o dejarla igual, con motivo — requireRole moderador|admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ContestarRevisionSchema: resultado (cambio | igual), visto, motivo (10 letras) y sin_relacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contestada"
+          },
+          "400": {
+            "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente, quien contesta es titular de ese comercio, o decidió primero y hay otra persona que modera"
+          },
+          "404": {
+            "description": "Pedido no encontrado"
+          },
+          "409": {
+            "description": "Cambió mientras se decidía (codigo: cambio_concurrente), o ya no hay nada para cambiar"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
     "/api/gestion/cuentas-cobro": {
       "get": {
         "summary": "5.7: cuentas para cobrar por comprobar, de la más vieja a la más nueva y sin datos personales — requireRole moderador|admin",

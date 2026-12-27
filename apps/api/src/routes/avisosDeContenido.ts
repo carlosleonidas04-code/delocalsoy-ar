@@ -3,34 +3,31 @@ import { prisma } from '@delocalsoy/db';
 import {
   AvisoDeContenidoSchema,
   DecisionDeAvisoSchema,
-  FRENO_ABIERTO,
   GRAVES,
   LIMITES_DE_AVISO,
   PaginaDeAvisosSchema,
-  type ClaseDeAviso,
   type ObjetoDeAviso,
   type QueTiene,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
-import { avisar } from '../lib/avisar.js';
 import {
   casoAbierto,
-  huellaDe,
   objetoDe,
   seOculta,
   turnoDeLosAvisos,
   vistoDelCaso,
-  type AccionDeAviso,
   type CasoFila,
   type Objeto,
 } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
+import { avisarAlTitular, decidirAviso, esperarCuentas, selloDelAviso } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { fueraPorModeracion, turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
+import { turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
 import { pasoElLimite, pasoElLimitePorIp, unaVezPorIp } from '../lib/rate-limit.js';
+import { loAvisoYHayOtra } from '../lib/segundasRevisiones.js';
 import { esTitular } from '../lib/titular.js';
-import { Rechazo, registrar, seudonimo, turno, type Sello, type Tx } from '../nucleo/index.js';
+import { Rechazo, registrar, turno, type Tx } from '../nucleo/index.js';
 
 /**
  * Avisar que algo publicado está mal (5.13, parte B). Lo avisa cualquiera, con o
@@ -58,14 +55,6 @@ const fallo = (res: Response, donde: string, err: unknown): void => {
   console.error('[avisos-de-contenido] ' + donde + ':', err instanceof Error ? err.name : 'error');
   res.status(500).json({ success: false, error: 'fallo con los avisos' });
 };
-
-async function avisarAlTitular(tx: Tx, o: Objeto, clase: ClaseDeAviso, hecho: string): Promise<void> {
-  const titular = await tx.comercio_titulares.findFirst({
-    where: { activo_id: o.activo_id, estado: 'comprobado' },
-    select: { usuario_id: true },
-  });
-  await avisar(tx, { para: [titular?.usuario_id ?? null], clase, objeto: { tipo: 'comercio', id: o.activo_id }, hecho });
-}
 
 /** La saca de la vista hasta que la mire una persona. Devuelve lo que hay que guardar para poder devolverla. */
 async function ocultar(tx: Tx, o: Objeto): Promise<string | null> {
@@ -224,7 +213,11 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
       Array<CasoFila & { activo: { nodo_key: string; titulares: unknown[] }; avisos: Array<{ que_tiene: QueTiene; detalle: string | null }> }>,
       number,
     ];
-    const objetos = await Promise.all(casos.map((c) => objetoDe(prisma, c.objeto_tipo, c.objeto_id)));
+    const quien = yo(res) as string;
+    const [objetos, deOtra] = await Promise.all([
+      Promise.all(casos.map((c) => objetoDe(prisma, c.objeto_tipo, c.objeto_id))),
+      Promise.all(casos.map((c) => loAvisoYHayOtra(prisma, quien, c.id, c.activo_id))),
+    ]);
     res.json({
       success: true,
       data: casos.flatMap((c, i) => {
@@ -253,6 +246,8 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             alerta: oferta ? porQueEspera({ nombre: primero ?? '', categoria }, false) : null,
             // La descripción de un comercio todavía no se puede editar.
             se_puede_corregir: oferta && c.activo.titulares.length > 0,
+            /** Lo avisó quien está mirando, y hay otra persona que puede decidir. */
+            le_toca_a_otra: deOtra[i],
             visto: vistoDelCaso(c, o, c.avisos),
           },
         ];
@@ -267,84 +262,6 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
 });
 
 class Cambio extends Error {}
-
-interface Decidido {
-  o: Objeto;
-  /** El estado nuevo de la oferta, si cambió. */
-  estado: string | null;
-}
-
-async function decidir(tx: Tx, caso: CasoFila, o: Objeto, accion: AccionDeAviso, motivo: string, quien: string): Promise<Decidido> {
-  const ahora = new Date();
-  const hecho = caso.id + ':' + ahora.toISOString();
-  const cerrar = (mas: object = {}) =>
-    tx.casos_de_contenido.update({
-      where: { id: caso.id },
-      data: { estado: 'cerrado', oculto: false, accion, motivo, decidido_por: quien, decidido_en: ahora, ...mas },
-    });
-  const decidida = { motivo, decidido_por: quien, decidido_en: ahora };
-  const quienesAvisaron = (await tx.avisos_de_contenido.findMany({ where: { caso_id: caso.id }, select: { usuario_id: true } })) as Array<{ usuario_id: string | null }>;
-  await avisar(tx, { para: quienesAvisaron.map((a) => a.usuario_id), clase: 'aviso_contestado', objeto: { tipo: 'comercio', id: o.activo_id }, hecho });
-
-  if (o.tipo === 'comercio') {
-    if (accion === 'corregir') throw new Rechazo(400, 'la descripción de un comercio todavía no se puede editar');
-    const descripcion = caso.guardado ?? o.texto[0];
-    if (accion === 'sacar') {
-      if (descripcion === null) throw new Rechazo(400, 'el comercio no tiene descripción');
-      await tx.activos.update({ where: { id: o.id }, data: { descripcion: null } });
-      await cerrar({ guardado: descripcion });
-      await avisarAlTitular(tx, o, 'descripcion_fuera', hecho);
-      return { o, estado: null };
-    }
-    if (caso.oculto) {
-      await tx.activos.update({ where: { id: o.id }, data: { descripcion } });
-      await avisarAlTitular(tx, o, 'descripcion_se_ve', hecho);
-    }
-    await cerrar({ guardado: null, huella: huellaDe([descripcion]) });
-    return { o, estado: null };
-  }
-
-  const fuera = await fueraPorModeracion(tx, o.id);
-  const porAviso = fuera?.causa === 'avisada' ? fuera : null;
-  if (accion === 'corregir') {
-    if ((await tx.comercio_titulares.count({ where: { activo_id: o.activo_id, estado: 'comprobado' } })) === 0) {
-      throw new Rechazo(400, 'no hay titular comprobado que la pueda corregir');
-    }
-    // Si está oculta, sigue oculta hasta que se mire corregida.
-    if (porAviso !== null) await tx.oferta_frenos.update({ where: { id: porAviso.id }, data: decidida });
-    await tx.casos_de_contenido.update({ where: { id: caso.id }, data: { estado: 'a_corregir', accion, ...decidida } });
-    await avisarAlTitular(tx, o, 'oferta_a_corregir', hecho);
-    return { o, estado: null };
-  }
-  if (accion === 'dejar') {
-    await cerrar({ huella: huellaDe(o.texto) });
-    if (porAviso === null || o.estado !== 'pausado') return { o, estado: null };
-    await tx.oferta_frenos.update({ where: { id: porAviso.id }, data: { estado: 'aprobada', ...decidida } });
-    await tx.productos.update({ where: { id: o.id }, data: { estado: 'aprobado' } });
-    await avisarAlTitular(tx, o, 'oferta_se_ve', hecho);
-    return { o, estado: 'aprobado' };
-  }
-  await cerrar();
-  if (fuera !== null) await tx.oferta_frenos.update({ where: { id: fuera.id }, data: { estado: 'sacada', ...decidida } });
-  else await tx.oferta_frenos.create({ data: { producto_id: o.id, causa: 'avisada', estado: 'sacada', ...decidida } });
-  // El cambio que esperaba tampoco sale.
-  await tx.oferta_frenos.updateMany({
-    where: { producto_id: o.id, estado: { in: [...FRENO_ABIERTO] } },
-    data: { estado: 'no_se_publica', ...decidida },
-  });
-  await tx.productos.update({ where: { id: o.id }, data: { estado: 'archivado' } });
-  await avisarAlTitular(tx, o, 'oferta_fuera', hecho);
-  return { o, estado: 'archivado' };
-}
-
-function selloDe({ o, estado }: Decidido, accion: AccionDeAviso, quien: string, lugar: { nodo_key: string; subnodo_key: string | null }): Sello {
-  if (estado === null) return { tipo: 'contenido.avisado', payload: { objeto_tipo: o.tipo, accion } };
-  return {
-    tipo: 'producto.estado_cambiado',
-    // El motivo lo leen quien la publicó y quien avisó. No va al libro.
-    payload: { producto_id: o.id, activo_id: o.activo_id, ...lugar, estado, motivo: null, moderador_hash: seudonimo(quien) },
-  };
-}
 
 // POST /api/gestion/avisos-de-contenido/:id/decision
 router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole('moderador', 'admin'), async (req: Request, res: Response) => {
@@ -367,17 +284,19 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
     });
     if (antes === null) throw new Rechazo(404, 'aviso no encontrado');
     if (await esTitular(quien, antes.activo_id)) throw new Rechazo(403, 'es de tu comercio: la tiene que mirar otra persona');
+    if (await loAvisoYHayOtra(prisma, quien, req.params.id, antes.activo_id)) throw new Rechazo(403, 'lo avisaste con tu cuenta: lo tiene que mirar otra persona');
     const r = await registrar({
       escribir: async (tx) => {
         await turnoDeLosAvisos(tx, antes.activo_id);
         if (antes.objeto_tipo === 'oferta') await turnoDeLaOferta(tx, antes.objeto_id);
+        await esperarCuentas(tx, antes.activo_id, req.params.id);
         const caso = (await tx.casos_de_contenido.findUnique({ where: { id: req.params.id } })) as CasoFila | null;
         const o = await objetoDe(tx, antes.objeto_tipo as ObjetoDeAviso, antes.objeto_id);
         const avisos = await tx.avisos_de_contenido.findMany({ where: { caso_id: req.params.id }, select: { que_tiene: true } });
         if (caso === null || o === null || caso.estado === 'cerrado' || vistoDelCaso(caso, o, avisos) !== visto) throw new Cambio();
-        return decidir(tx, caso, o, accion, motivo, quien);
+        return decidirAviso(tx, caso, o, accion, motivo, quien);
       },
-      sello: (d) => selloDe(d, accion, quien, antes.activo),
+      sello: (d) => selloDelAviso(d, accion, quien, antes.activo),
     });
     if (r.estado === 'duplicado') throw new Error('única violada');
     res.json({ success: true, data: { id: req.params.id, accion } });

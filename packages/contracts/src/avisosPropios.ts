@@ -15,7 +15,7 @@ export interface DefinicionDeAviso {
   grupo: GrupoDeAviso;
   frase: string;
   /** A qué pantalla lleva. */
-  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise';
+  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio';
   /** Hay que hacer algo: «Te toca contestar». */
   te_toca: boolean;
   /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
@@ -34,13 +34,14 @@ export const AVISOS = {
   pase_usado: { ...fijo, frase: 'Usaron tu código para recibir un comercio. No recibe pedidos hasta que se decida', pantalla: 'mi-comercio' },
   pase_sin_terminar: { ...fijo, frase: 'No se hizo el cambio de titular: el comercio sigue siendo tuyo', pantalla: 'mi-comercio' },
   oferta_se_ve: { ...fijo, frase: 'Miramos una oferta de tu comercio: ya se ve', pantalla: 'mi-comercio' },
-  oferta_a_corregir: { ...fijo, frase: 'Hay que cambiar algo de una oferta de tu comercio', pantalla: 'mi-comercio', te_toca: true },
-  oferta_no_se_publica: { ...fijo, frase: 'Una oferta de tu comercio no se publica', pantalla: 'mi-comercio' },
-  oferta_fuera: { ...fijo, frase: 'Una oferta de tu comercio dejó de verse', pantalla: 'mi-comercio' },
+  oferta_a_corregir: { ...fijo, frase: 'Hay que cambiar algo de una oferta de tu comercio', pantalla: 'lo-que-se-decidio', te_toca: true },
+  oferta_no_se_publica: { ...fijo, frase: 'Una oferta de tu comercio no se publica', pantalla: 'lo-que-se-decidio' },
+  oferta_fuera: { ...fijo, frase: 'Una oferta de tu comercio dejó de verse', pantalla: 'lo-que-se-decidio' },
   oferta_oculta: { ...fijo, frase: 'Avisaron algo de una oferta de tu comercio. No se ve mientras la miramos', pantalla: 'mi-comercio' },
   descripcion_oculta: { ...fijo, frase: 'Avisaron algo de la descripción de tu comercio. No se ve mientras la miramos', pantalla: 'mi-comercio' },
   descripcion_se_ve: { ...fijo, frase: 'Miramos la descripción de tu comercio: ya se ve', pantalla: 'mi-comercio' },
-  descripcion_fuera: { ...fijo, frase: 'La descripción de tu comercio dejó de verse', pantalla: 'mi-comercio' },
+  descripcion_fuera: { ...fijo, frase: 'La descripción de tu comercio dejó de verse', pantalla: 'lo-que-se-decidio' },
+  revision_contestada: { ...fijo, frase: 'Contestaron tu segunda revisión', pantalla: 'lo-que-se-decidio' },
   aviso_contestado: { ...fijo, grupo: 'avisados', frase: 'Se decidió sobre algo que avisaste', pantalla: 'lo-que-avise', se_apaga: true },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
   cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },

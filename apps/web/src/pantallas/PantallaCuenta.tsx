@@ -23,6 +23,7 @@ import { IngresarCuenta } from '../components/IngresarCuenta';
 import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { useArbolLugares } from '../lib/catalogoLugares';
+import { LO_QUE_SE_DECIDIO } from '../lib/titulares';
 import { fraseDePerfil, nombreDeZona } from '../lib/cuentaEnPalabras';
 import { vaciarTelefono } from '../lib/cuentaPropia';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE, type UsuarioSesion } from '../lib/sesion';
@@ -203,11 +204,18 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
         </a>
       </p>
       {usuario !== null && !enLaPuerta && (
-        <p>
-          <a className="datos-enlace" href="#/avisar">
-            Lo que avisaste que está mal
-          </a>
-        </p>
+        <>
+          <p>
+            <a className="datos-enlace" href="#/avisar">
+              Lo que avisaste que está mal
+            </a>
+          </p>
+          <p>
+            <a className="datos-enlace" href={LO_QUE_SE_DECIDIO}>
+              Qué se decidió sobre tus comercios
+            </a>
+          </p>
+        </>
       )}
       {(usuario !== null || revision === 'falla') && !enLaPuerta && (
         <>

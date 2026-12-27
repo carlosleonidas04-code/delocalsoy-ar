@@ -89,6 +89,7 @@ export const MATRIZ_AUTORIZACION: EntradaMatriz[] = [
   { archivo: 'reportes.ts', rutas: 7, jwtRefs: 7, roles: ['admin', 'moderador'] },
   { archivo: 'scoringSocial.ts', rutas: 1, jwtRefs: 0, roles: [] }, // M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura
   { archivo: 'salud.ts', rutas: 2, jwtRefs: 2, roles: ['admin'] },
+  { archivo: 'segundasRevisiones.ts', rutas: 5, jwtRefs: 6, roles: ['admin', 'moderador'] }, // 5.13: lo pide quien es titular; 403 a quien decidió primero si hay otra persona que modere
   { archivo: 'segundoPaso.ts', rutas: 7, jwtRefs: 8, roles: [] }, // segundo paso para entrar (TOTP): cada cuenta el suyo; lo que cambia algo pide la contraseña otra vez, y con él activo también un código
   { archivo: 'sellos.ts', rutas: 5, jwtRefs: 0, roles: [] },
   { archivo: 'showcase.ts', rutas: 1, jwtRefs: 0, roles: [] },
