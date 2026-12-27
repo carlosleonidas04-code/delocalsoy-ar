@@ -54,6 +54,7 @@ export function UnirMiCuenta({ alUnir }: { alUnir: () => void }) {
 
 function Contestar({ id, nombre, alGuardar }: { id: string; nombre: string; alGuardar: () => void }) {
   const [porQue, setPorQue] = useState(false);
+  const [volvio, setVolvio] = useState(false);
   const [mandando, setMandando] = useState(false);
   const [fallo, setFallo] = useState<NoSalio>(null);
   const contestar = async (respuesta: R.ReferenteRespuesta) => {
@@ -75,7 +76,14 @@ function Contestar({ id, nombre, alGuardar }: { id: string; nombre: string; alGu
                 {texto}
               </button>
             ))}
-            <button type="button" className="datos-boton" onClick={() => setPorQue(false)}>
+            <button
+              type="button"
+              className="datos-boton"
+              onClick={() => {
+                setVolvio(true);
+                setPorQue(false);
+              }}
+            >
               Volver
             </button>
           </>
@@ -84,7 +92,7 @@ function Contestar({ id, nombre, alGuardar }: { id: string; nombre: string; alGu
             <button type="button" className="datos-boton gestion-principal" aria-disabled={mandando} onClick={() => void contestar('confirma')}>
               {mandando ? 'Un momento…' : 'Sí, lo confirmo'}
             </button>
-            <button type="button" className="datos-boton" onClick={() => setPorQue(true)}>
+            <button type="button" className="datos-boton" autoFocus={volvio} onClick={() => setPorQue(true)}>
               No puedo confirmarlo
             </button>
           </>
@@ -154,7 +162,7 @@ export function LoQueMeToca({ datos, ver, alGuardar }: { datos: R.LoQueConfirmo;
             <strong>{o.nombre}</strong> · {o.lugar.nombre}
           </p>
           <p>{R.quienEs(o)}</p>
-          {o.respuesta === 'confirma' && <p>Queda en el registro con la fecha, sin decir que fuiste vos.</p>}
+          {o.respuesta === 'confirma' && <p>Queda en el registro con la fecha, sin tu alias. Si sos el único referente del lugar, se puede suponer que fuiste vos.</p>}
           <Corregir id={o.id} nombre={o.nombre} alGuardar={() => alGuardar(`Lo de ${o.nombre} volvió a «Por contestar».`)} />
         </li>
       ))}

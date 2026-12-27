@@ -202,6 +202,12 @@ function Decidir({ r, alDecidir }: { r: R.ReferenteDeGestion; alDecidir: (que: D
 /** De alguien ya ratificado: si unió su cuenta, y el código para que lo haga. */
 function SuCuenta({ r }: { r: R.ReferenteDeGestion }) {
   const [abierto, setAbierto] = useState(false);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  // El botón que se tocó desaparece: el foco va al título.
+  const abrir = (si: boolean) => {
+    setAbierto(si);
+    titulo.current?.focus();
+  };
   const [codigo, setCodigo] = useState('');
   const [fallo, setFallo] = useState<NoSalio>(null);
   const [mandando, setMandando] = useState(false);
@@ -230,19 +236,21 @@ function SuCuenta({ r }: { r: R.ReferenteDeGestion }) {
   }
   return (
     <>
-      <h3>Su cuenta</h3>
+      <h3 ref={titulo} tabIndex={-1}>
+        Su cuenta
+      </h3>
       <p>{R.cuentaEnPalabras(r)}</p>
       {!abierto ? (
-        <button type="button" className="datos-boton" onClick={() => setAbierto(true)}>
+        <button type="button" className="datos-boton" onClick={() => abrir(true)}>
           {r.con_cuenta || r.codigo_vence_en !== null ? 'Crear otro código' : 'Crear un código'}
         </button>
       ) : (
         <>
-          {r.con_cuenta && <p>Al crear otro, la cuenta de antes deja de confirmar en el momento.</p>}
+          {r.con_cuenta && <p>Al crear otro, la cuenta de antes deja de confirmar en el momento. Lo que ya confirmó sigue publicado, y la cuenta nueva lo puede corregir.</p>}
           {!r.con_cuenta && r.codigo_vence_en !== null && <p>Al crear otro, el de antes deja de servir.</p>}
           <Paso alMandar={() => void crear()} fallo={fallo} alIngresar={() => setFallo(null)}>
             <CodigoDeLaAplicacion valor={codigo} alCambiar={setCodigo} />
-            <Botones mandando={mandando} texto="Crear el código" alVolver={() => setAbierto(false)} />
+            <Botones mandando={mandando} texto="Crear el código" alVolver={() => abrir(false)} />
           </Paso>
         </>
       )}

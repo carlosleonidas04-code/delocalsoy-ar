@@ -1721,5 +1721,6 @@ Al 19 dic 2026. Es lo mismo que puede ver cualquiera en las cifras del lugar.
 - **Unir la cuenta (nuevo):** la ficha no decía cómo se sabe qué cuenta es la de un referente. Desde «Ratificados», quien administra crea un código que empieza con RF, sirve una vez y vale 7 días. La persona lo pone en su cuenta. Si se crea otro, la cuenta anterior deja de confirmar.
 - **Ratificar** y crear el código piden el código de la aplicación. Quien propone no ratifica ni rechaza: hacen falta dos cuentas de administración.
 - **Lo que confirmo:** por ahora, solo organizaciones. Los votos llegan con Decidir juntos (4.7); las convocatorias y el fondo de horas, con el 5.6. Por eso no están «No estuve», «No alcanza el fondo» ni «Ver las reglas del fondo».
-- Un referente ve las organizaciones de su lugar, de los que están adentro y de los que lo contienen, menos las que cargó. Que no conoce a una no se publica.
+- Un referente ve las organizaciones de su lugar, de los que están adentro y de los que lo contienen, menos las que cargó. Que no conoce a una no se publica, y se borra con su cuenta o al crear otro código.
+- **Lo confirmado** se publica con la fecha, sin el alias ni el tema. Si en el lugar hay un solo referente se puede suponer quién fue, y la pantalla lo dice: «Queda en el registro con la fecha, sin tu alias. Si sos el único referente del lugar, se puede suponer que fuiste vos.»
 - «Quién lo cuida» muestra solo a quienes ya se ratificaron.

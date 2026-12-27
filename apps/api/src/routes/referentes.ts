@@ -19,6 +19,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
+import { olvidarLoPrivado } from '../lib/borrarCuenta.js';
 import { conCodigo } from '../lib/conCodigo.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
@@ -273,8 +274,10 @@ router.post(
     const secreto = Array.from({ length: 10 }, () => LETRAS_DEL_PASE[randomInt(LETRAS_DEL_PASE.length)]).join('');
     const vence_en = new Date(Date.now() + DIAS_DEL_CODIGO * 86_400_000);
     const r = await registrar({
-      escribir: (tx) =>
-        tx.referentes.update({ where: { id }, data: { codigo_huella: huellaDe(secreto), codigo_vence_en: vence_en, usuario_id: null } }),
+      escribir: async (tx) => {
+        await olvidarLoPrivado(tx, id);
+        return tx.referentes.update({ where: { id }, data: { codigo_huella: huellaDe(secreto), codigo_vence_en: vence_en, usuario_id: null } });
+      },
       sello: () => ({ tipo: 'referente.cuenta', payload: { referente_id: id, accion: 'codigo' } }),
     });
     if (r.estado === 'duplicado') throw new Error('única violada');
@@ -302,6 +305,9 @@ router.post(
     const r = await registrar({
       escribir: async (tx) => {
         await turno(tx, 'referente-cuenta|' + usuario);
+        // Si la está borrando, espera a que termine y ya no la encuentra.
+        const sigue = (await tx.$queryRaw`SELECT 1 FROM usuarios WHERE id = ${usuario} FOR KEY SHARE`) as unknown[];
+        if (sigue.length === 0) throw new Rechazo(401, 'esa cuenta ya no existe');
         const fila = (await tx.referentes.findUnique({ where: { codigo_huella } })) as Fila | null;
         if (fila === null || fila.estado !== 'ratificado' || fila.codigo_vence_en === null || fila.codigo_vence_en <= new Date()) {
           throw new Rechazo(404, 'ese código no sirve: venció, ya se usó o está mal escrito');
@@ -410,6 +416,7 @@ async function contestar(req: Request, res: Response, respuesta: ReferenteRespue
   const antes = await confirmaba(prisma);
   const guardar = async (tx: Tx): Promise<boolean> => {
     await turno(tx, 'actor|' + actor_id);
+    await turno(tx, 'referente|' + yoSoy.id);
     // Mientras tanto le pudieron sacar la cuenta, o contestó desde otro teléfono.
     if ((await miReferente(tx, usuario))?.id !== yoSoy.id) throw new Rechazo(403, 'esto lo contesta un referente del lugar');
     if ((await confirmaba(tx)) !== antes) throw new Rechazo(409, 'tu respuesta cambió mientras tanto');
@@ -432,7 +439,8 @@ async function contestar(req: Request, res: Response, respuesta: ReferenteRespue
       escribir: guardar,
       sello: (confirmada) => ({
         tipo: 'social.actor_confirmado',
-        payload: { actor_id, ambito: yoSoy.ambito, accion: confirma ? 'confirma' : 'deja_de_confirmar', confirmada },
+        // Sin el tema: con el lugar de la organización alcanzaría para saber quién fue.
+        payload: { actor_id, accion: confirma ? 'confirma' : 'deja_de_confirmar', confirmada },
       }),
     });
     if (r.estado === 'duplicado') throw new Error('única violada');

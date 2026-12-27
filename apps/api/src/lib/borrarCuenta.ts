@@ -1,5 +1,5 @@
 import type { Prisma } from '@delocalsoy/db';
-import { seudonimo, type Tx } from '../nucleo/index.js';
+import { seudonimo, turno, type Tx } from '../nucleo/index.js';
 
 /**
  * Lo que la persona contó de sí misma, sin contar la cuenta (8.4). Salvo los
@@ -12,7 +12,7 @@ import { seudonimo, type Tx } from '../nucleo/index.js';
  */
 export async function leerLoPropio(base: Tx, usuarioId: string) {
   const yo = seudonimo(usuarioId);
-  const [apoyos_que_recibo, apoyos_que_pedi, apoyos_que_ofrezco, hogares, capacidades, destrezas, apoyo_laboral, postulaciones, base_comun, mesas, votos, votos_en_urna, portafolios] =
+  const [apoyos_que_recibo, apoyos_que_pedi, apoyos_que_ofrezco, hogares, capacidades, destrezas, apoyo_laboral, postulaciones, base_comun, mesas, votos, votos_en_urna, portafolios, referente] =
     await Promise.all([
       base.cuidado_perfiles.findMany({ where: { titular_hash: yo } }),
       base.cuidado_demandas.findMany({ where: { created_by_hash: yo } }),
@@ -29,6 +29,10 @@ export async function leerLoPropio(base: Tx, usuarioId: string) {
       base.portafolios.findMany({
         where: { usuario_id: usuarioId },
         include: { evidencias: { select: { tipo: true, ref_tipo: true, ref_key: true, titulo: true, nota: true, procedencia: true, creado_en: true } } },
+      }),
+      base.referentes.findMany({
+        where: { usuario_id: usuarioId },
+        select: { alias: true, ambito: true, nodo_key: true, subnodo_key: true, ratificado_en: true, respuestas: { select: { actor_id: true, respuesta: true, creado_en: true } } },
       }),
     ]);
   // Quién acompañó es otra persona: no va. Sí cómo contó que le fue.
@@ -48,6 +52,7 @@ export async function leerLoPropio(base: Tx, usuarioId: string) {
     votos,
     votos_en_urna,
     portafolios,
+    referente,
   };
   // Los seudónimos no le dicen nada a la persona, y el del referente es de otra.
   return Object.fromEntries(
@@ -58,9 +63,20 @@ export async function leerLoPropio(base: Tx, usuarioId: string) {
   );
 }
 
+/**
+ * «No la conozco» y «me toca de cerca» no se le muestran a nadie: se van con la cuenta que
+ * las dio. Lo confirmado queda, que es público y no dice de quién es.
+ */
+export async function olvidarLoPrivado(tx: Tx, referente_id: string): Promise<void> {
+  await turno(tx, 'referente|' + referente_id);
+  await tx.referente_respuestas.deleteMany({ where: { referente_id, respuesta: { not: 'confirma' } } });
+}
+
 /** Adentro de la transacción que borra la cuenta. */
 export async function borrarLoPropio(tx: Tx, usuarioId: string, ahora = new Date()): Promise<void> {
   const yo = seudonimo(usuarioId);
+  const referente = (await tx.referentes.findUnique({ where: { usuario_id: usuarioId }, select: { id: true } })) as { id: string } | null;
+  if (referente !== null) await olvidarLoPrivado(tx, referente.id);
   const demandas = (await tx.cuidado_demandas.findMany({ where: { created_by_hash: yo }, select: { id: true } })) as Array<{ id: string }>;
   // El vínculo guarda lo que contó de su cuidado.
   await tx.cuidado_vinculos.deleteMany({ where: { demanda_id: { in: demandas.map((d) => d.id) } } });

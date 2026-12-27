@@ -14,9 +14,10 @@ process.env.SEGUNDO_PASO_KEY = Buffer.alloc(32, 7).toString('base64');
 
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
-const { signToken } = await import('./lib/auth.js');
+const { hashPassword, signToken } = await import('./lib/auth.js');
 const { cifrar, codigoDe, intervaloDe } = await import('./lib/segundoPaso.js');
 const { seudonimo } = await import('./nucleo/index.js');
+const { borrarLoPropio, leerLoPropio } = await import('./lib/borrarCuenta.js');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
 const marca = `ref${Date.now()}`;
@@ -240,8 +241,8 @@ describe.skipIf(!dbUp)('referentes del lugar', () => {
       expect((await mio(CARO)).por_contestar.some((o: any) => o.id === id)).toBe(true);
       const anotado = await sellos('social.actor_confirmado', 'actor_id', id);
       expect(anotado.map((s: any) => s.payload)).toEqual([
-        { actor_id: id, ambito: 'habitat', accion: 'confirma', confirmada: true },
-        { actor_id: id, ambito: 'habitat', accion: 'deja_de_confirmar', confirmada: false },
+        { actor_id: id, accion: 'confirma', confirmada: true },
+        { actor_id: id, accion: 'deja_de_confirmar', confirmada: false },
       ]);
     });
 
@@ -272,6 +273,40 @@ describe.skipIf(!dbUp)('referentes del lugar', () => {
       expect((await unir(await codigoPara(id), signToken({ id: quien, rol: 'ciudadano' }))).status).toBe(200);
       await prisma.usuarios.delete({ where: { id: quien } });
       expect(await enGestion(id)).toMatchObject({ estado: 'ratificado', con_cuenta: false });
+    });
+
+    it('lo que dijo en privado se va con su cuenta o con un código nuevo; lo confirmado queda', async () => {
+      const id = await ratificado('privado');
+      const quien = cuenta('priva');
+      const TOKEN = signToken({ id: quien, rol: 'ciudadano' });
+      await prisma.usuarios.create({ data: { id: quien, email: `${quien}@example.test`, password_hash: 'x', rol: 'ciudadano' } });
+      expect((await unir(await codigoPara(id), TOKEN)).status).toBe(200);
+      const [conocida, otra] = [await organizacion('conocida'), await organizacion('no conocida')];
+      await contestar(conocida, 'confirma', TOKEN);
+      await contestar(otra, 'de_cerca', TOKEN);
+      expect((await prisma.$transaction((tx: any) => leerLoPropio(tx, quien))).referente).toMatchObject([{ respuestas: expect.arrayContaining([expect.objectContaining({ actor_id: otra, respuesta: 'de_cerca' })]) }]);
+      const quedan = async () => (await prisma.referente_respuestas.findMany({ where: { referente_id: id } })).map((r: any) => r.actor_id);
+
+      const codigo = await codigoPara(id);
+      expect(await quedan()).toEqual([conocida]);
+      expect((await unir(codigo, TOKEN)).status).toBe(200);
+      await contestar(otra, 'no_la_conoce', TOKEN);
+      await prisma.$transaction((tx: any) => borrarLoPropio(tx, quien));
+      expect(await quedan()).toEqual([conocida]);
+    });
+
+    it('unir y borrar la cuenta a la vez no se rompe', async () => {
+      for (let i = 0; i < 8; i++) {
+        const id = await ratificado(`carrera${i}`);
+        const codigo = await codigoPara(id);
+        const quien = cuenta(`carrera${i}`);
+        await prisma.usuarios.create({ data: { id: quien, email: `${quien}@example.test`, password_hash: hashPassword('clave-larga-9'), rol: 'ciudadano' } });
+        const TOKEN = signToken({ id: quien, rol: 'ciudadano' });
+        const [unida, borrada] = await Promise.all([unir(codigo, TOKEN), pedir('POST', '/api/me/borrar', { password: 'clave-larga-9', entiendo: true }, TOKEN)]);
+        expect([200, 401]).toContain(unida.status);
+        expect(borrada.status).toBe(200);
+        expect(await enGestion(id)).toMatchObject({ con_cuenta: false });
+      }
     });
   });
 });
