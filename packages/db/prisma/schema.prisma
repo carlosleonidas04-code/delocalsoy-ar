@@ -146,6 +146,7 @@ model features {
 
   nodo nodos @relation(fields: [nodo_id], references: [id], onDelete: Cascade)
   capa capas @relation(fields: [capa_id], references: [id], onDelete: Cascade)
+  aportes lugar_aportes[]
 
   @@map("features")
 }
@@ -273,6 +274,7 @@ model usuarios {
   frenos_decididos    oferta_frenos[]
   casos_decididos     casos_de_contenido[]
   testimonios_revisados patrimonio_observaciones[]
+  aportes_revisados lugar_aportes[]
   avisos_de_contenido avisos_de_contenido[]
   revisiones_pedidas  segundas_revisiones[] @relation("pidio")
   revisiones_sobre_lo_suyo segundas_revisiones[] @relation("decidio")
@@ -377,6 +379,8 @@ model activos {
   operativa      activos_operativa?
   observaciones  patrimonio_observaciones[]
   cambios_de_patrimonio patrimonio_cambios[]
+  lugar_publico   lugares_publicos?
+  aportes         lugar_aportes[]
   consentimientos patrimonio_consentimientos[]
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
@@ -1092,6 +1096,47 @@ model patrimonio_observaciones {
   @@index([estado, created_at])
   @@index([revisado_por])
   @@map("patrimonio_observaciones")
+}
+
+/// Un lugar abierto a la comunidad que propuso un vecino (3.8). El nombre, el
+/// estado y quién lo cargó están en su fila de activos.
+model lugares_publicos {
+  activo_id   String    @id
+  que_es      String // LUGAR_QUE_ES, packages/contracts/src/lugares.ts
+  donde       String // una esquina o una referencia, nunca una casa
+  motivo      String? // de la última decisión: lo lee quien lo propuso
+  decidido_en DateTime?
+  hash        String    @unique // el mismo pedido no espera dos veces; al decidir se libera
+
+  activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+
+  @@map("lugares_publicos")
+}
+
+/// Lo que un vecino sabe de un lugar que ya está (3.8). Se ve recién revisado.
+/// El lugar es un activo o un elemento de una capa: siempre uno solo (CHECK).
+model lugar_aportes {
+  id              String    @id @default(cuid())
+  activo_id       String?
+  feature_id      String?
+  de_que          String // APORTE_DE_QUE, packages/contracts/src/lugares.ts
+  texto           String
+  estado          String    @default("espera") // espera | publicado | no_publicado
+  created_by_hash String
+  hash            String    @unique
+  revisado_por    String?
+  revisado_en     DateTime?
+  creado_en       DateTime  @default(now())
+
+  activo  activos?  @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  feature features? @relation(fields: [feature_id], references: [id], onDelete: Cascade)
+  usuario usuarios? @relation(fields: [revisado_por], references: [id], onDelete: SetNull)
+
+  @@index([activo_id, estado])
+  @@index([feature_id, estado])
+  @@index([estado, creado_en])
+  @@index([revisado_por])
+  @@map("lugar_aportes")
 }
 
 /// Por qué cambió cada ficha de patrimonio (3.7). Público: no dice quién lo hizo.

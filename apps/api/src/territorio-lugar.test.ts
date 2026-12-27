@@ -267,7 +267,7 @@ describe('estado de activación', () => {
       const { hay } = (await leerExpediente(NODO, AHORA))!;
       const ley = { nombre: 'Ley de prueba', fecha_corte: '2031-02-01' };
       const barrio = (await leerArbol(NODO, AHORA)).unidades.get(BARRIO)!;
-      const molino = { nombre: 'Molino', protegido: false, lugar: { clave: BARRIO, nombre: barrio.nombre, escalon: 'barrio' } };
+      const molino = { id: expect.any(String), nombre: 'Molino', abre: 'lugar', protegido: false, lugar: { clave: BARRIO, nombre: barrio.nombre, escalon: 'barrio' } };
       expect(hay).toEqual({
         estado: 'con_dato',
         dato: {

@@ -33,10 +33,10 @@ describe('qué se pide', () => {
     expect(caminoDeGestion('comercios', 1, ' pan y más ')).toBe('/api/gestion/comercios?pagina=1&q=pan+y+m%C3%A1s');
     expect(caminoDeGestion('comercios', 1, '  ')).toBe('/api/gestion/comercios?pagina=1');
   });
-  it('entre todos los filtros están los ocho tipos, una sola vez', () => {
+  it('entre todos los filtros están los nueve tipos, una sola vez', () => {
     const tipos = FILTROS.flatMap((f) => [...f.tipos]);
-    expect(tipos).toHaveLength(8);
-    expect(new Set(tipos).size).toBe(8);
+    expect(tipos).toHaveLength(9);
+    expect(new Set(tipos).size).toBe(9);
   });
   it('sin sesión lo dice como sesión vencida, no como lista vacía', async () => {
     await expect(leerGestion('/x', async () => new Response('{}', { status: 401 }))).rejects.toMatchObject({ causa: 'sesionVencida' });

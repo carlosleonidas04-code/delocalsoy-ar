@@ -273,7 +273,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.7 · Portal: portada y tableros públicos (nuevo)
 
-**Estado:** Programado en dos partes: la A (PR #1192, EV-341), las 8 pantallas que solo se leen, `#portal` y `#/portal/…`; y la B (EV-343, espera la firma), «Patrimonio», «Publicar un aviso» y «Cuidar el patrimonio». La portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
+**Estado:** Programado en dos partes: la A (PR #1192, EV-341), las 8 pantallas que solo se leen, `#portal` y `#/portal/…`; y la B (PR #1194, EV-343), «Patrimonio», «Publicar un aviso» y «Cuidar el patrimonio». La portada usa «Dónde está la plataforma». Los avisos, el patrimonio y la salud ya tienen sus rutas. Sismos dice «Sin dato» hasta tener una fuente. Obras va con veredas (4.4), los pedidos con el 4.3 y las prácticas con el 5.23.
 
 - «Portal · portada» · Portal · `portal-inicio`
 - «Qué cubre y qué no» · Portal · `portal-cubre`
@@ -289,7 +289,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.8 · Un lugar público y sumar uno que falta (nuevo)
 
-**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Va después del 3.2: se abren desde «Qué hay». Necesitan las rutas para sumar lo que uno sabe y proponer un lugar.
+**Estado:** Programado (EV-346, espera la firma): `#/que-hay/…` y `#/territorio/…/sumar`, que se abren desde «Qué hay». Lo que cuentan los vecinos se revisa en Gestión, en «Datos de lugares». Faltan los reportes de ese lugar exacto y las propuestas (ola 4).
 
 - «Un lugar público» · Expediente del lugar · `lugar-publico`
 - «Sumar un lugar que falta» · Expediente del lugar · `lugar-proponer`

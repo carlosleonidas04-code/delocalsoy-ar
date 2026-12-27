@@ -62,7 +62,10 @@ export const QueHaySchema = z.object({
       ejemplos: z
         .array(
           z.object({
+            id: z.string(),
             nombre: z.string(),
+            /** Qué pantalla abre: su ficha, la de patrimonio, la del comercio o ninguna (WP-3.8). */
+            abre: z.enum(['lugar', 'patrimonio', 'comercio']).nullable(),
             lugar: LugarRefSchema,
             /** Se dice la zona y nunca el punto. */
             protegido: z.boolean(),

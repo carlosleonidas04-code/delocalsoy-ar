@@ -34,6 +34,7 @@ import {
   type ClaveFiltro,
   type Pendiente,
 } from '../lib/gestion';
+import { deQueHabla, queEsYDonde } from '../lib/lugares';
 import { PUBLICAR_UN_AVISO } from '../lib/publicarAviso';
 
 const AYUDA_PARA_CERRAR = 'Contá qué evidencia tenés: respuesta del organismo, inspección u otra.';
@@ -69,6 +70,27 @@ function Fila({ p, alAbrir }: { p: Pendiente; alAbrir: () => void }) {
       </span>
       {p.demostracion && <span className="datos-nota">Dato de demostración</span>}
     </button>
+  );
+}
+
+/** De un lugar o de un dato de un lugar, la bandeja manda una clave: acá va dicho en palabras (WP-3.8). */
+export function TambienSePublica({ p }: { p: Pendiente }) {
+  if (p.tambien === null) return null;
+  if (p.tipo === 'aporte') {
+    const [deQue, zona] = p.tambien.split('|');
+    return (
+      <>
+        <p>De qué habla: {deQueHabla(deQue) ?? 'sin dato'}</p>
+        {zona === 'zona' && <p className="datos-nota">De este lugar se muestra solo la zona: no publiques nada que diga dónde queda.</p>}
+      </>
+    );
+  }
+  if (p.tipo !== 'recurso') return <p>También se publica: {p.tambien}</p>;
+  return (
+    <>
+      <p>{queEsYDonde(p.tambien) ?? 'Sin dato de qué es ni dónde queda.'}</p>
+      <p className="datos-nota">Fijate que no sea la casa de alguien: lo que se publica lo lee cualquiera.</p>
+    </>
   );
 }
 
@@ -108,7 +130,7 @@ function Decidir({ p, alGuardar, alVolver, alActualizar }: { p: Pendiente; alGua
         </p>
       )}
       {p.nombra !== null && <p>Nombra a: {p.nombra}</p>}
-      {p.tambien !== null && <p>También se publica: {p.tambien}</p>}
+      <TambienSePublica p={p} />
       {p.demostracion && <p className="datos-nota">Dato de demostración</p>}
       {!guardado && (
         <p>
