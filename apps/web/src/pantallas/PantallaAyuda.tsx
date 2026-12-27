@@ -82,6 +82,13 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
           <Enlace a="#/avisar">Lo que avisaste</Enlace>
         </>,
       ],
+      [
+        '¿Y si no publican algo mío, o lo sacan?',
+        <>
+          <p>Ahí leés el motivo, y podés pedir una vez que lo miren de nuevo.</p>
+          <Enlace a="#/mi/decisiones">Qué se decidió sobre lo tuyo</Enlace>
+        </>,
+      ],
       ['¿Cuánto cuesta publicar?', <p>Nada. No hay comisión ni avisos pagos.</p>],
     ],
   },

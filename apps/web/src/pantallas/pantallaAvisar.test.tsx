@@ -30,7 +30,7 @@ vi.mock('../hooks/useLectura', () => ({
 
 const caso = (algo: Partial<CasoParaMirar> = {}): CasoParaMirar => ({
   id: 'k1', objeto_tipo: 'oferta', objeto_id: 'o1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', nombre: 'Remedios sueltos', categoria: null, descripcion: null,
-  estado: 'espera', oculto: false, desde: '2026-12-20T15:00:00.000Z', avisos: 2, que_tiene: ['no_se_vende'], detalles: [], pedido: null, alerta: null, se_puede_corregir: true, visto: 'v', ...algo,
+  estado: 'espera', oculto: false, desde: '2026-12-20T15:00:00.000Z', avisos: 2, que_tiene: ['no_se_vende'], detalles: [], pedido: null, alerta: null, se_puede_corregir: true, le_toca_a_otra: false, visto: 'v', ...algo,
 });
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.:,])/g, '$1');
 const dibujar = (e: Parameters<typeof renderToStaticMarkup>[0]) => textoDe(renderToStaticMarkup(e));
@@ -119,6 +119,15 @@ describe('Avisos sobre lo publicado', () => {
     const t = textoDe(html);
     for (const x of ['«Remedios sueltos»', '«Los vende por unidad.»', 'Sacá la marca.', 'Lo leen quien lo publicó y quien avisó']) expect(t).toContain(x);
     expect(html).not.toContain('checked');
+  });
+  it('si lo avisó quien está mirando y hay otra persona, no decide', () => {
+    const suyo = caso({ le_toca_a_otra: true });
+    mundo.datos = { data: [suyo], total: 1, por_pagina: 10 };
+    expect(dibujar(createElement(PantallaAvisosDeContenido))).toContain('Le toca a otra persona');
+    const t = dibujar(createElement(DecidirAviso, { c: suyo, alVolver: () => {} }));
+    expect(t).toContain('Lo avisaste con tu cuenta');
+    expect(t).not.toContain('Motivo');
+    expect(fallaDelCaso({ ...fallo(403), error: 'lo avisaste con tu cuenta: x' })).toContain('otra persona');
   });
   it('las opciones son las que el servidor acepta', () => {
     const claves = (c: CasoParaMirar) => opcionesDelCaso(c).map(([k]) => k);

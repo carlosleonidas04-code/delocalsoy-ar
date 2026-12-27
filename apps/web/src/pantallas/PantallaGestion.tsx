@@ -276,7 +276,7 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
       </p>
       <p>
         <a className="datos-enlace" href="#/gestion/avisos">
-          Avisos sobre lo publicado
+          Avisos y segundas revisiones
         </a>
       </p>
       <p>

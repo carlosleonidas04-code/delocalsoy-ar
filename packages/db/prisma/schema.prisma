@@ -274,6 +274,9 @@ model usuarios {
   casos_decididos     casos_de_contenido[]
   testimonios_revisados patrimonio_observaciones[]
   avisos_de_contenido avisos_de_contenido[]
+  revisiones_pedidas  segundas_revisiones[] @relation("pidio")
+  revisiones_sobre_lo_suyo segundas_revisiones[] @relation("decidio")
+  revisiones_contestadas segundas_revisiones[] @relation("contesto")
   avisos_preferencias avisos_preferencias[]
 
   @@map("usuarios")
@@ -376,6 +379,7 @@ model activos {
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
   casos_de_contenido casos_de_contenido[]
+  segundas_revisiones segundas_revisiones[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   comercio_relay  comercio_relay[]
@@ -686,6 +690,43 @@ model avisos_de_contenido {
   @@unique([caso_id, usuario_id])
   @@index([usuario_id, creado_en])
   @@map("avisos_de_contenido")
+}
+
+/// Pedir que otra persona mire una decisión (5.13, parte B). Una por decisión: la
+/// misma fila se puede decidir más de una vez, y por eso cuenta también cuándo.
+model segundas_revisiones {
+  id              String    @id @default(cuid())
+  decision_tipo   String // de dónde salió: oferta (oferta_frenos) | aviso (casos_de_contenido)
+  decision_id     String
+  decidida_en     DateTime
+  decidida_por    String?
+  que_se_decidio  String // packages/contracts/src/segundasRevisiones.ts
+  motivo_primero  String?
+  objeto_tipo     String // oferta | comercio
+  objeto_id       String
+  activo_id       String
+  usuario_id      String? // quien la pidió
+  por_que         String
+  detalle         String
+  contestar_hasta DateTime
+  estado          String    @default("espera") // espera | retirada | igual | cambio
+  motivo          String?
+  contestada_por  String?
+  contestada_en   DateTime?
+  creado_en       DateTime  @default(now())
+
+  activo   activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  pidio    usuarios? @relation("pidio", fields: [usuario_id], references: [id], onDelete: SetNull)
+  decidio  usuarios? @relation("decidio", fields: [decidida_por], references: [id], onDelete: SetNull)
+  contesto usuarios? @relation("contesto", fields: [contestada_por], references: [id], onDelete: SetNull)
+
+  @@unique([decision_tipo, decision_id, decidida_en], map: "segundas_revisiones_una_por_decision")
+  @@index([estado, contestar_hasta])
+  @@index([activo_id])
+  @@index([usuario_id])
+  @@index([decidida_por])
+  @@index([contestada_por])
+  @@map("segundas_revisiones")
 }
 
 /// Operativa del activo (1:1): horario, temporada, capacidad y seguridad.

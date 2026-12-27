@@ -186,6 +186,11 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
       select: { que_tiene: true, detalle: true, creado_en: true, caso: { select: { objeto_tipo: true, objeto_id: true } } },
     })) as Array<{ caso: object }>;
+    const segundas_revisiones = await prisma.segundas_revisiones.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { creado_en: 'asc' },
+      select: { objeto_tipo: true, objeto_id: true, que_se_decidio: true, por_que: true, detalle: true, estado: true, motivo: true, creado_en: true },
+    });
     const sesiones = await prisma.sesiones.findMany({
       where: { usuario_id: session.id },
       orderBy: { creada_en: 'asc' },
@@ -219,6 +224,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         avisos,
         avisos_elegidos,
         lo_que_aviso: lo_que_aviso.map(({ caso, ...propio }) => ({ ...propio, ...caso })),
+        segundas_revisiones,
         sellos,
         sesiones,
         confirmaciones,

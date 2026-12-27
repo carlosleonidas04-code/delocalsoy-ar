@@ -244,7 +244,7 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
   } catch (err) {
     if (err instanceof Cambio) responderQueCambio(res);
     else if (err instanceof TieneAviso) {
-      res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos sobre lo publicado»' });
+      res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos y segundas revisiones»' });
     }
     else if (err instanceof Rechazo) res.status(err.status).json({ success: false, error: err.message });
     else {

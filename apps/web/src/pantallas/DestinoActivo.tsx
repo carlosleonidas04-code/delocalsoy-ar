@@ -41,6 +41,7 @@ import {
   PantallaCuidarPatrimonio,
   PantallaPublicarAviso,
   PantallaAvisar,
+  PantallaDecisiones,
   PantallaTitulares,
 } from '.';
 import { LimitePantalla } from './diferida';
@@ -62,7 +63,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'avisar', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'avisar', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte'];
 
 export function DestinoActivo({
   ruta,
@@ -111,6 +112,7 @@ export function DestinoActivo({
       {destino === 'cuidarPatrimonio' && <PantallaCuidarPatrimonio lugarId={ruta.patrimonioACuidar} />}
       {destino === 'publicarAviso' && <PantallaPublicarAviso />}
       {destino === 'avisar' && <PantallaAvisar sobre={ruta.avisarDe} />}
+      {destino === 'decisiones' && <PantallaDecisiones />}
       {destino === 'esMio' && ruta.titularDe !== null && <PantallaEsMio key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'quienVende' && ruta.titularDe !== null && <PantallaQuienVende key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}

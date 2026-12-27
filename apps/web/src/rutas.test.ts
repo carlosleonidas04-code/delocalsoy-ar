@@ -48,6 +48,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       'publicarAviso',
       'avisar',
       'avisarDe',
+      'decisiones',
       'cuenta',
       'bloqueCuenta',
       'comoSeVe',
@@ -133,7 +134,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
       ['#/gestion/ofertas', 'ofertas', 'Ofertas frenadas', {}],
-      ['#/gestion/avisos', 'avisosDeContenido', 'Avisos sobre lo publicado', {}],
+      ['#/gestion/avisos', 'avisosDeContenido', 'Avisos y segundas revisiones', {}],
+      ['#/mi/decisiones', 'decisiones', 'Qué se decidió sobre lo tuyo', {}],
       ['#/gestion/patrimonio', 'cuidarPatrimonio', 'Cuidar el patrimonio', {}],
       ['#/gestion/publicar-aviso', 'publicarAviso', 'Publicar un aviso', {}],
       ['#/avisar', 'avisar', 'Avisar que algo está mal', {}],

@@ -126,6 +126,8 @@ export interface CasoParaMirar {
   pedido: string | null;
   alerta: Parameters<typeof import('./ofertasFrenadas').porQueSeFreno>[0];
   se_puede_corregir: boolean;
+  /** Lo avisó quien está mirando, y hay otra persona que puede decidir. */
+  le_toca_a_otra: boolean;
   visto: string;
 }
 
@@ -175,5 +177,8 @@ export function comoQuedoElCaso(accion: AccionDeAviso, c: CasoParaMirar): string
   }
 }
 
-export const fallaDelCaso = (r: Fallo): string =>
-  r.estado === 404 || r.estado === 409 ? 'Cambió, o alguien ya decidió, mientras lo mirabas. Volvé a la lista y abrilo de nuevo.' : fallaAlDecidir(r);
+export const LO_AVISASTE = 'Lo avisaste con tu cuenta: lo tiene que mirar otra persona del equipo.';
+export function fallaDelCaso(r: Fallo): string {
+  if (r.estado === 403 && r.error.includes('lo avisaste')) return LO_AVISASTE;
+  return r.estado === 404 || r.estado === 409 ? 'Cambió, o alguien ya decidió, mientras lo mirabas. Volvé a la lista y abrilo de nuevo.' : fallaAlDecidir(r);
+}
