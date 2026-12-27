@@ -53,6 +53,7 @@ Propósito (mejora C5 de la hoja de mantenimiento): hacer explícito el contrato
 | `comercio.pase` | comercios (5.7) | EV-335 | main |
 | `producto.frenado` | productos (5.13) | EV-337 | main |
 | `system.cuenta` | cuenta (8.4) | EV-338 | main |
+| `contenido.avisado` | mercado (5.13) | EV-339 | main |
 | `capa.registrada` | capas (seed de vocabulario) | NCAP-R1 #369 (EV-079) · VIG-010 #383 (EV-083) | main |
 | `corredor.creado` | corredores | NCAP-R4 #365 (EV-077) | main |
 | `mediador.registrado` | mediadores (AMC) | VIG-011 #385 (EV-084) | main |

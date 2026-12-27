@@ -391,6 +391,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/gestion',
   '/api/gestion',
   '/api/gestion',
+  '/api',
   '/api/gestion',
   '/api/me',
   '/api/me',
@@ -503,6 +504,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/gestion/avisos-de-contenido',
   'GET /api/gestion/cuentas-cobro',
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
   'GET /api/gestion/ofertas-frenadas',
@@ -518,6 +520,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
   'GET /api/me/avisos',
+  'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
   'GET /api/me/comercios',
@@ -651,6 +654,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/auth/register-visitante',
   'POST /api/auth/renovar',
   'POST /api/auth/salir',
+  'POST /api/avisos-de-contenido',
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
@@ -681,6 +685,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/destrezas',
   'POST /api/events',
   'POST /api/fichas-valoracion',
+  'POST /api/gestion/avisos-de-contenido/:id/decision',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
   'POST /api/gestion/ofertas/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
@@ -802,6 +807,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/gestion/avisos-de-contenido',
   'GET /api/gestion/comercios',
   'GET /api/gestion/cuentas-cobro',
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
@@ -819,6 +825,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/ingestas/:id',
   'GET /api/lectura-facil',
   'GET /api/me/avisos',
+  'GET /api/me/avisos-de-contenido',
   'GET /api/me/avisos/nuevos',
   'GET /api/me/avisos/preferencias',
   'GET /api/me/comercios',
@@ -960,6 +967,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/auth/segundo-paso/repuestos',
   'POST /api/auth/segundo-paso/telefono',
   'POST /api/auth/segundo-paso/telefono/activar',
+  'POST /api/avisos-de-contenido',
   'POST /api/capacidades/perfil',
   'POST /api/capacidades/perfil/cud-enlace',
   'POST /api/comercios',
@@ -991,6 +999,7 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/destrezas',
   'POST /api/events',
   'POST /api/fichas-valoracion',
+  'POST /api/gestion/avisos-de-contenido/:id/decision',
   'POST /api/gestion/cuentas-cobro/:cuentaId/decision',
   'POST /api/gestion/ofertas/:id/decision',
   'POST /api/gestion/titulares/:reclamoId/comparar',
@@ -1061,8 +1070,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 64 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(64);
+  it('la tabla tiene los 65 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(65);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 

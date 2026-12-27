@@ -12,6 +12,7 @@ import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.j
 // registrar() escribe la fila y el sello en la MISMA transacción: sin
 // sello no hay escritura acreditada y sin escritura no hay sello
 // huérfano (R4/R15) — el deshacer a mano de este archivo se retira.
+import { seCorrigio } from '../lib/avisosDeContenido.js';
 import { cambioParaGuardar, frenoAbierto, paraEscribir, turnoDeLaOferta, type CambioDeOferta } from '../lib/frenosDeOfertas.js';
 import { Rechazo, registrar, seudonimo } from '../nucleo/index.js';
 import { esTitular } from '../lib/titular.js';
@@ -553,7 +554,11 @@ router.patch('/productos/:productoId', requireJwt, async (req: Request, res: Res
       escribir: async (tx) => {
         await turnoDeLaOferta(tx, productoId);
         const antes = await tx.productos.findUniqueOrThrow({ where: { id: productoId } });
-        const escribir = (c: CambioDeOferta) => tx.productos.update({ where: { id: productoId }, data: paraEscribir(c) });
+        const escribir = async (c: CambioDeOferta) => {
+          const otroTexto = (c.nombre ?? antes.nombre) !== antes.nombre || (c.categoria ?? antes.categoria) !== antes.categoria;
+          if (otroTexto) await seCorrigio(tx, productoId);
+          return tx.productos.update({ where: { id: productoId }, data: paraEscribir(c) });
+        };
         // Lo que ya no se ve ni espera vuelve a pasar por el control al publicarse otra vez (5.8).
         if (!esComercio || !['aprobado', 'propuesto'].includes(antes.estado)) return escribir(cambio);
 

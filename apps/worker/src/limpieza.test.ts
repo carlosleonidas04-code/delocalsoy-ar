@@ -49,7 +49,30 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
     expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0 });
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0 });
+  });
+
+  it('de un aviso contestado se borra quién avisó a los 90 días, la descripción a los 45 y el caso a los 3 años', async () => {
+    const ahora = new Date();
+    const usuario = await prisma.usuarios.create({ data: { email: `avisos-${marca}@example.test`, password_hash: 'x' } });
+    const activo = await prisma.activos.create({ data: { tipo: 'local', titulo: marca, nodo_key: 'capital', created_by_hash: 'x' } });
+    const caso = (dias: number, estado = 'cerrado') =>
+      prisma.casos_de_contenido.create({
+        data: {
+          objeto_tipo: 'comercio', objeto_id: String(dias), activo_id: activo.id, estado, guardado: 'Pan',
+          decidido_en: new Date(ahora.getTime() - dias * DIA),
+          avisos: { create: { que_tiene: 'falso', usuario_id: usuario.id } },
+        },
+      });
+    for (const dias of [44, 46, 89, 91, 3 * 365 + 1]) await caso(dias);
+    await caso(100, 'a_corregir');
+    await caso(101, 'espera');
+    await limpiarVencidos(ahora);
+    const quedan = (await prisma.casos_de_contenido.findMany({ where: { activo_id: activo.id }, include: { avisos: true } })) as Array<{ objeto_id: string; guardado: string | null; avisos: Array<{ usuario_id: string | null }> }>;
+    expect(Object.fromEntries(quedan.map((c) => [c.objeto_id, [c.guardado !== null, c.avisos[0].usuario_id !== null]]))).toEqual({
+      44: [true, true], 46: [false, true], 89: [false, true], 91: [false, false], 100: [true, false], 101: [true, true],
+    });
+    await prisma.usuarios.delete({ where: { id: usuario.id } });
   });
 
   it('la cuenta para cobrar de antes se borra recién cuando la nueva ya se ve, y los avisos a los 90 días', async () => {

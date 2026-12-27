@@ -53,6 +53,7 @@ export const CAUSAS: Record<CausaDeFreno, string> = {
   sin_comprobar: 'Promete que no tiene gluten',
   otra_persona: 'La cargó otra persona',
   moderacion: 'La sacó de la vista la moderación',
+  avisada: 'Alguien avisó que está mal',
 };
 
 /** Por qué se frenó y qué tener en cuenta. */
@@ -148,6 +149,7 @@ export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
       return r.error.includes('tu comercio') ? 'Es de tu comercio: la tiene que mirar otra persona del equipo.' : 'Tu cuenta no tiene permiso para decidir sobre esto.';
     case 404:
     case 409:
+      if (r.codigo === 'tiene_aviso') return 'Alguien avisó algo de esta oferta y falta contestarle. Se decide en Gestión, «Avisos sobre lo publicado».';
       return 'La oferta cambió, o alguien ya decidió, mientras la mirabas. Volvé a la lista y abrila de nuevo.';
     case 429:
       return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';

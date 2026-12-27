@@ -85,6 +85,7 @@ import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
+import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
 import voluntariadoRouter from './routes/voluntariado.js';
 
@@ -146,6 +147,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion-ofertas',
     nota: '5.13, parte A (ADR-095, D-MA-31): las ofertas que frenó el control y las publicadas que se pueden pausar o sacar. Quien es titular del comercio no decide sobre él.',
+  },
+  {
+    prefijo: '/api',
+    router: avisosDeContenidoRouter,
+    plano: 'decision',
+    modulo: 'avisos-de-contenido',
+    nota: '5.13, parte B (ADR-095, D-MA-31 y D-MA-33): avisar que algo publicado está mal, con o sin cuenta, y decidir. Declara /avisos-de-contenido, /me/avisos-de-contenido y /gestion/avisos-de-contenido. Quién avisó no sale nunca.',
   },
   {
     prefijo: '/api/gestion',

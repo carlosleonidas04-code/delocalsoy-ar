@@ -4,7 +4,7 @@
  * titulares». Lo que hay que completar lo dice el mismo esquema que usa el
  * servidor; acá se pone en palabras.
  */
-import type { ComercioFichaPublica, FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
+import type { ComercioFichaPublica, FaltaParaRecibirPedidos, ObjetoDeAviso } from '@delocalsoy/contracts';
 import { nombreDepartamento } from './departamentos';
 import { fechaCorta } from './fechas';
 import { conPermiso, YA_SE_DECIDIO, type Escritura } from './gestion';
@@ -18,6 +18,8 @@ export const hashQuienVende = (id: string): string => `#/comercio/${encodeURICom
 export const hashMisDatos = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/datos`;
 export const hashCuentaCobro = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/cobro`;
 export const hashPasar = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/pasar`;
+/** Avisar que algo está mal (5.13, parte B). */
+export const hashAvisar = (tipo: ObjetoDeAviso, id: string): string => `#/avisar/${tipo}/${encodeURIComponent(id)}`;
 export const RECIBIR_UN_COMERCIO = '#/mi/recibir-comercio';
 
 // ── Lo que se lee ──

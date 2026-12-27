@@ -202,6 +202,13 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
           Cómo se ve
         </a>
       </p>
+      {usuario !== null && !enLaPuerta && (
+        <p>
+          <a className="datos-enlace" href="#/avisar">
+            Lo que avisaste que está mal
+          </a>
+        </p>
+      )}
       {(usuario !== null || revision === 'falla') && !enLaPuerta && (
         <>
           <button type="button" className="datos-boton cuenta-salir" onClick={() => salir('Cerraste tu sesión.')}>

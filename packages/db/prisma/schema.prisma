@@ -271,6 +271,8 @@ model usuarios {
 
   avisos_propios      avisos_propios[]
   frenos_decididos    oferta_frenos[]
+  casos_decididos     casos_de_contenido[]
+  avisos_de_contenido avisos_de_contenido[]
   avisos_preferencias avisos_preferencias[]
 
   @@map("usuarios")
@@ -371,6 +373,7 @@ model activos {
   consentimientos patrimonio_consentimientos[]
   comercio_ficha  comercio_ficha?
   titulares comercio_titulares[]
+  casos_de_contenido casos_de_contenido[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   comercio_relay  comercio_relay[]
@@ -633,6 +636,54 @@ model oferta_frenos {
   @@index([decidido_por])
   @@index([estado, creado_en])
   @@map("oferta_frenos")
+}
+
+/// Los avisos sobre una misma cosa publicada y qué se decidió (5.13, parte B). No es
+/// público. El índice de un solo caso abierto está en la migración
+/// 20261231140000_avisos_de_contenido.
+model casos_de_contenido {
+  id           String    @id @default(cuid())
+  objeto_tipo  String // packages/contracts/src/avisosDeContenido.ts
+  objeto_id    String
+  activo_id    String // el comercio, también si es una oferta suya
+  estado       String    @default("espera") // espera | a_corregir | cerrado
+  grave        Boolean   @default(false) // va primero en la lista
+  oculto       Boolean   @default(false) // no se ve mientras se mira
+  guardado     String? // la descripción que se quitó de la vista, para poder devolverla
+  accion       String?
+  motivo       String?
+  huella       String? // del texto que se dejó como está
+  decidido_por String?
+  decidido_en  DateTime?
+  creado_en    DateTime  @default(now())
+
+  activo  activos               @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  usuario usuarios?             @relation(fields: [decidido_por], references: [id], onDelete: SetNull)
+  avisos  avisos_de_contenido[]
+
+  @@index([objeto_tipo, objeto_id], map: "casos_de_contenido_objeto_idx")
+  @@index([activo_id])
+  @@index([decidido_por])
+  @@index([estado, creado_en])
+  @@map("casos_de_contenido")
+}
+
+/// Quién avisó no sale en ninguna respuesta, tampoco para quien modera.
+model avisos_de_contenido {
+  id         String   @id @default(cuid())
+  caso_id    String
+  que_tiene  String
+  detalle    String?
+  usuario_id String? // null: sin cuenta, o pasaron 90 días de la decisión
+  oculto     Boolean  @default(false) // este aviso sacó la publicación de la vista
+  creado_en  DateTime @default(now())
+
+  caso    casos_de_contenido @relation(fields: [caso_id], references: [id], onDelete: Cascade)
+  usuario usuarios?          @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+
+  @@unique([caso_id, usuario_id])
+  @@index([usuario_id, creado_en])
+  @@map("avisos_de_contenido")
 }
 
 /// Operativa del activo (1:1): horario, temporada, capacidad y seguridad.

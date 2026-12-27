@@ -19,4 +19,7 @@
 .mis-comercios p:focus { outline: none; }
 /* Enlaces con forma de botón, también en la vitrina de comercios. */
 a.vitrina-comercios__boton { display: inline-flex; align-items: center; text-decoration: none; }
+/* 5.13, parte B: avisar que algo está mal. */
+.aviso-como { margin-top: 20px; }
+.aviso-como ul { margin: 8px 0; padding-left: 20px; line-height: 1.45; }
 .titular-codigo { margin: 12px 0; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.08em; user-select: all; }
