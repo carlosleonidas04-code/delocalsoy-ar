@@ -67,6 +67,7 @@ export * from './cuentaCobro.js';
 export * from './avisosPropios.js';
 export * from './noSeVende.js';
 export * from './frenosDeOfertas.js';
+export * from './avisosDeContenido.js';
 export * from './enlace.js';
 export * from './territorio.js';
 

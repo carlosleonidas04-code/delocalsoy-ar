@@ -33,7 +33,7 @@ describe('Lo básico', () => {
     const html = renderToStaticMarkup(createElement(PantallaAyuda));
     expect(html.indexOf('tel:911')).toBeLessThan(html.indexOf('<details'));
     expect(html).toContain('tel:100');
-    expect(html.match(/<details/g)).toHaveLength(11);
+    expect(html.match(/<details/g)).toHaveLength(12);
     expect(html).not.toContain('<details open');
     // Un reporte se lee al instante, antes de que lo mire nadie (GET /nodos/:key/reportes): se avisa.
     expect(html).toContain('Se ve enseguida');
