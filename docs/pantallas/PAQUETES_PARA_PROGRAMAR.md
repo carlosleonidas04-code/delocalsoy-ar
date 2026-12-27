@@ -296,7 +296,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.9 · Referentes del lugar (nuevo)
 
-**Estado:** Programado (EV-348, espera la firma): `#/gestion/referentes`, desde Gestión, y `#/mi/confirmo`, desde Mi cuenta. Una cuenta se une con un código que da la administración. Por ahora se confirman organizaciones; los votos llegan con el 4.7 y las convocatorias con el 5.6. Falta cómo termina alguien de ser referente.
+**Estado:** Programado (EV-348, #1199, espera la firma): `#/gestion/referentes`, desde Gestión, y `#/mi/confirmo`, desde Mi cuenta. Una cuenta se une con un código que da la administración. Por ahora se confirman organizaciones; los votos llegan con el 4.7 y las convocatorias con el 5.6. Falta cómo termina alguien de ser referente.
 
 - «Proponer y ratificar referentes» · Roles · `rol-referentes`
 - «Lo que confirma un referente» · Roles · `rol-referente`
