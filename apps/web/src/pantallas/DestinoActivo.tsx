@@ -39,6 +39,8 @@ import {
   PantallaOfertas,
   PantallaAvisosDeContenido,
   PantallaCuidarPatrimonio,
+  PantallaLugarPublico,
+  PantallaSumarLugar,
   PantallaPublicarAviso,
   PantallaAvisar,
   PantallaDecisiones,
@@ -63,7 +65,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'avisar', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'avisar', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar'];
 
 export function DestinoActivo({
   ruta,
@@ -85,6 +87,8 @@ export function DestinoActivo({
       {ruta.expediente !== null && destino === 'expediente' && (
         <PantallaLugar {...ruta.expediente} onElegirLugar={onAbrirSelector} />
       )}
+      {ruta.lugarPublicoId !== null && destino === 'lugarPublico' && <PantallaLugarPublico key={ruta.lugarPublicoId} id={ruta.lugarPublicoId} />}
+      {ruta.sumarEn !== null && destino === 'sumarLugar' && <PantallaSumarLugar key={ruta.sumarEn} clave={ruta.sumarEn} />}
       {destino === 'donde' && <PantallaDondeEsta />}
       {destino === 'mapa' && (
         <PantallaMapa

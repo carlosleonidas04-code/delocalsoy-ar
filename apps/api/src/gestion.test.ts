@@ -129,7 +129,7 @@ describe.skipIf(!dbUp)('la bandeja de gestión', () => {
 
   it('filtra por tipo, y los filtros suman lo mismo que todo', async () => {
     const total = async (consulta: string) => (await pedir('GET', '/api/gestion/pendientes' + consulta)).body.total as number;
-    const partes = await Promise.all(['reporte', 'oferta', 'comercio,sello', 'recurso', 'oportunidad', 'ficha', 'testimonio'].map((t) => total('?tipo=' + t)));
+    const partes = await Promise.all(['reporte', 'oferta', 'comercio,sello', 'recurso', 'oportunidad', 'ficha', 'testimonio', 'aporte'].map((t) => total('?tipo=' + t)));
     expect(partes.reduce((a, b) => a + b, 0)).toBe(await total(''));
     expect(new Set((await bandeja('?tipo=comercio,sello')).map((f) => f.tipo))).toEqual(new Set(['comercio', 'sello']));
     for (const mala of ['?tipo=otro', '?tipo=', '?pagina=0', '?pagina=a']) {

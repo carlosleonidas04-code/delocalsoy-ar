@@ -370,6 +370,17 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
       return;
     }
 
+    // Un lugar que propuso un vecino (WP-3.8): lee el motivo, y no lo decide quien lo propuso.
+    const deVecino = (await prisma.lugares_publicos.count({ where: { activo_id: id } })) > 0;
+    if (deVecino && existente.created_by_hash === seudonimo((res.locals.usuario as { id: string }).id)) {
+      res.status(403).json({ success: false, error: 'es un lugar que propusiste: lo tiene que mirar otra persona del equipo' });
+      return;
+    }
+    if (deVecino && (parsed.motivo ?? '').length < 10) {
+      res.status(400).json({ success: false, error: 'el motivo necesita al menos 10 caracteres: lo lee quien propuso el lugar' });
+      return;
+    }
+
     if (yaCambio(res, parsed.desde, existente.estado)) return;
 
     // WP-1.2: cambio de estado y sello en la misma transacción
@@ -394,6 +405,9 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
           data: { estado: parsed.estado },
         });
         if (upd.count === 0) return null;
+        if (deVecino) {
+          await tx.lugares_publicos.update({ where: { activo_id: id }, data: { motivo: parsed.motivo, decidido_en: new Date() } });
+        }
         return tx.activos.findUniqueOrThrow({ where: { id } });
       },
       sello: () => ({

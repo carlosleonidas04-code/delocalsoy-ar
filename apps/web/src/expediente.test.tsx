@@ -191,8 +191,8 @@ describe('Qué hay', () => {
                 cantidad: 5,
                 fuentes: [fuente],
                 ejemplos: [
-                  { nombre: 'Alero', lugar: MALIMAN, protegido: true },
-                  { nombre: 'Molino', lugar: MALIMAN, protegido: false },
+                  { id: 'l1', nombre: 'Alero', abre: 'lugar', lugar: MALIMAN, protegido: true },
+                  { id: 'l2', nombre: 'Molino', abre: null, lugar: MALIMAN, protegido: false },
                 ],
               },
             ],
@@ -204,6 +204,10 @@ describe('Qué hay', () => {
   it('cada tipo con su fuente, y dice cuántos faltan mostrar', () => {
     expect(html).toContain('Fuente: Ley de prueba · sin fecha');
     expect(html).toContain('Van los primeros 2 de 5, en orden alfabético.');
+    expect(html).toContain('Ver los 5');
+    expect(html).toContain('href="#/que-hay/l1"');
+    expect(html).not.toContain('#/que-hay/l2');
+    expect(html).toContain('/sumar"');
     expect(html).toContain('Hay datos de 1 de 3 parajes de adentro.');
     expect(html).not.toContain('todavía sin datos propios');
   });

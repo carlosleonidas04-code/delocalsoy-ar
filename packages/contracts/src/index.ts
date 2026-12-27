@@ -72,6 +72,7 @@ export * from './segundasRevisiones.js';
 export * from './enlace.js';
 export * from './territorio.js';
 export * from './patrimonio.js';
+export * from './lugares.js';
 
 // OBJE-CAMPUS RFC-002 (#573, épica #531): dominio de portafolios (slice de modelo).
 export * from './portafolios.js';
@@ -2514,7 +2515,7 @@ export * from './social.js';
 
 // ─── WP-2.12: bandeja de gestión (solo lectura, moderador|admin) ───
 
-export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha", "testimonio"] as const;
+export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha", "testimonio", "aporte"] as const;
 export type PendienteTipo = (typeof PENDIENTE_TIPOS)[number];
 
 const PaginaSchema = z.coerce.number().int().min(1).max(10_000).default(1);

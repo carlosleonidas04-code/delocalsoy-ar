@@ -7365,6 +7365,245 @@
         }
       }
     },
+    "/api/lugares": {
+      "get": {
+        "summary": "Los lugares de un tipo en un lugar y en los de adentro (3.8) — público, sin sesión",
+        "description": "Por orden alfabético, de a 20. El tipo es el que da «hay» en GET /api/territorio/{clave}. Envelope {success, data: {lugares: [{id, nombre, abre, protegido, lugar}], pagina, paginas, total}}. Sin puntos; lo de ubicación en reserva no está.",
+        "parameters": [
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      },
+      "post": {
+        "summary": "Proponer un lugar abierto a la comunidad que falta (3.8) — requireJwt",
+        "description": "Body: {lugar, nombre, que_es, donde, detalle?, abierto_a_la_comunidad: true}. Nace propuesto: no se lee hasta que otra persona lo aprueba (PATCH /api/activos/{id}/estado). Sello activo.propuesto, sin el texto.",
+        "responses": {
+          "200": {
+            "description": "Ya lo había mandado: {id, duplicada: true}"
+          },
+          "201": {
+            "description": "{id, duplicada: false}"
+          },
+          "400": {
+            "description": "Datos inválidos, o el texto parece tener datos personales"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/lugares/aportes/{aporteId}/estado": {
+      "patch": {
+        "summary": "Revisar lo que un vecino contó de un lugar (3.8) — requireRole moderador|admin",
+        "description": "De espera a publicado o no_publicado, con un motivo de 10 a 500 letras que queda en el registro público (sello lugar.aporte_revisado). No lo revisa quien lo contó. Body: {estado, motivo, desde?}.",
+        "parameters": [
+          {
+            "name": "aporteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{aporte_id, estado}"
+          },
+          "400": {
+            "description": "Datos inválidos, o el motivo parece tener datos personales"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "403": {
+            "description": "Rol insuficiente, o lo contó la misma cuenta"
+          },
+          "404": {
+            "description": "Aporte no encontrado"
+          },
+          "409": {
+            "description": "Ya lo revisó otra persona"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/lugares/mios": {
+      "get": {
+        "summary": "Los lugares que propuso la cuenta (3.8) — requireJwt",
+        "description": "Con su estado y el motivo de la decisión. Data: [{id, nombre, que_es, lugar, estado, motivo, creado_en}].",
+        "responses": {
+          "200": {
+            "description": "La lista, de la más nueva a la más vieja"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
+    "/api/lugares/parecidos": {
+      "get": {
+        "summary": "Si ya hay un lugar con un nombre parecido en el departamento (3.8) — público, sin sesión",
+        "description": "Data: un lugar publicado o null. Lo que espera revisión no se nombra.",
+        "parameters": [
+          {
+            "name": "lugar",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nombre",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El parecido, o null"
+          },
+          "400": {
+            "description": "Consulta inválida"
+          },
+          "404": {
+            "description": "Lugar no encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
+    "/api/lugares/{id}": {
+      "get": {
+        "summary": "La ficha de un lugar público (3.8) — público, sin sesión",
+        "description": "Data: {id, nombre, tipo, lugar, protegido, donde, detalle, aportes: [{de_que, texto, en}], fuente, desde}. Trae solo lo revisado y nunca dice quién lo contó. Contrato: FichaDeLugar en packages/contracts/src/lugares.ts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La ficha"
+          },
+          "404": {
+            "description": "No hay un lugar con ficha en esa dirección"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          }
+        }
+      }
+    },
+    "/api/lugares/{id}/aportes": {
+      "post": {
+        "summary": "Contar algo que uno sabe de un lugar (3.8) — requireJwt",
+        "description": "Body: {de_que: horario|entrada|banio|ya_no_esta|otra, texto}. No se lee hasta que lo revisa otra persona. Sello lugar.contado, sin el texto.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ya lo había contado: {aporte_id, duplicado: true}"
+          },
+          "201": {
+            "description": "{aporte_id, duplicado: false}"
+          },
+          "400": {
+            "description": "Datos inválidos, o el texto parece tener datos personales"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "No hay un lugar con ficha en esa dirección"
+          },
+          "500": {
+            "description": "Error interno sanitizado (R5a, #100)"
+          },
+          "503": {
+            "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+          }
+        }
+      }
+    },
     "/api/patrimonio": {
       "get": {
         "summary": "Los lugares con ficha de patrimonio, por orden alfabético (3.7) — público, sin sesión",

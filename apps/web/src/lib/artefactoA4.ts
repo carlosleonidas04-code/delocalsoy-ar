@@ -506,6 +506,8 @@ export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
   { sello: 'patrimonio.custodiado', dominio: 'patrimonio (PATCH custodia)', origen: '#186' },
   { sello: 'patrimonio.observado', dominio: 'patrimonio_observaciones', origen: 'VIG-009 (#253 → #301, EV-072)' },
   { sello: 'patrimonio.testimonio_revisado', dominio: 'patrimonio_observaciones (3.7)', origen: 'EV-343' },
+  { sello: 'lugar.contado', dominio: 'lugar_aportes (3.8)', origen: 'EV-346' },
+  { sello: 'lugar.aporte_revisado', dominio: 'lugar_aportes (3.8)', origen: 'EV-346' },
   { sello: 'operativa.ingestado', dominio: 'activos_operativa (seed VIG-005)', origen: '#189' },
   { sello: 'producto.propuesto', dominio: 'productos', origen: '#189' },
   { sello: 'producto.estado_cambiado', dominio: 'productos', origen: '#189' },

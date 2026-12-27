@@ -8,8 +8,10 @@ import {
   lugaresYServicios,
   type Expediente,
 } from '../../lib/expediente';
+import { hashDeSumar } from '../../lib/lugares';
+import { TodosLosDeUnTipo } from './TodosLosDeUnTipo';
 
-export function QueHay({ expediente: { hay, hijos } }: { expediente: Expediente }) {
+export function QueHay({ expediente: { lugar, hay, hijos } }: { expediente: Expediente }) {
   if (hay.estado !== 'con_dato') {
     return (
       <section className="datos-seccion" aria-labelledby="lugar-hay">
@@ -17,6 +19,9 @@ export function QueHay({ expediente: { hay, hijos } }: { expediente: Expediente 
         <p>Sin dato todavía.</p>
         <p>Nadie publicó datos de este lugar todavía. No quiere decir que no haya nada.</p>
         <div className="lugar-acciones">
+          <a className="datos-boton" href={hashDeSumar(lugar.clave)}>
+            Sumar un lugar público
+          </a>
           <a className="datos-boton" href="#reportar">
             Reportar algo de acá
           </a>
@@ -48,20 +53,7 @@ export function QueHay({ expediente: { hay, hijos } }: { expediente: Expediente 
           <summary>
             {t.nombre} <span>· {t.cantidad}</span>
           </summary>
-          <ul>
-            {t.ejemplos.map((e, i) => (
-              <li key={i}>
-                <strong>{e.nombre}</strong>
-                <span>{e.lugar.nombre}</span>
-                {e.protegido && <span>Lugar protegido: mostramos la zona, no el punto exacto.</span>}
-              </li>
-            ))}
-          </ul>
-          {t.cantidad > t.ejemplos.length && (
-            <p className="datos-nota">
-              Van los primeros {t.ejemplos.length} de {t.cantidad}, en orden alfabético.
-            </p>
-          )}
+          <TodosLosDeUnTipo clave={lugar.clave} tipo={t} />
           {t.fuentes.length === 0 ? (
             <p className="datos-nota">Fuente: sin dato.</p>
           ) : (
@@ -77,6 +69,9 @@ export function QueHay({ expediente: { hay, hijos } }: { expediente: Expediente 
       <div className="lugar-acciones">
         <a className="datos-boton" href="#mapa">
           Ver en el mapa
+        </a>
+        <a className="datos-boton" href={hashDeSumar(lugar.clave)}>
+          Sumar un lugar que falta
         </a>
         <a className="datos-boton" href="#/datos">
           De dónde salen los datos
