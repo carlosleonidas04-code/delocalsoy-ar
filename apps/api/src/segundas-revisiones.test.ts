@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import type { Tx } from './nucleo/index.js';
 
 // 5.13, parte B (D-MA-33): pedir que otra persona mire una decisión. El 10 es el
 // intento del §11 de la especificación.
@@ -90,8 +91,8 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     return r.body.data.filter((d: { comercio_id: string }) => d.comercio_id === comercio);
   };
-  const pedirla = async (comercio: string, mas: object = {}, token = ANA) => {
-    const [d] = await mias(comercio, token);
+  const pedirla = async (comercio: string, mas: object = {}, token = ANA, titular = ANA) => {
+    const [d] = await mias(comercio, titular);
     return pedir('POST', '/api/me/segundas-revisiones', token, { de: d.de, decision_id: d.decision_id, decidida_en: d.decidida_en, por_que: 'no_vieron', detalle: DETALLE, ...mas });
   };
   const enLista = async (id: string, token = OTRO): Promise<any> => {
@@ -271,8 +272,8 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     const c = await nuevoComercio('beto');
     const id = await oferta(c);
     await moderar(id, 'sacar');
-    const revision = (await pedirla(c, {}, BETO)).body.data.id;
-    await prisma.$transaction((tx) => borrarLoPropio(tx, cuenta('beto')));
+    const revision = (await pedirla(c, {}, BETO, BETO)).body.data.id;
+    await prisma.$transaction((tx: Tx) => borrarLoPropio(tx, cuenta('beto')));
     expect(await prisma.segundas_revisiones.count({ where: { usuario_id: cuenta('beto') } })).toBe(0);
     expect((await contestar(revision, 'cambio', { visto: 'v' })).status).toBe(404);
     expect(await estadoDe(id)).toBe('archivado');

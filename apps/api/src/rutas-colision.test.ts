@@ -423,6 +423,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/curricular',
   '/api/atlas',
   '/api/territorio',
+  '/api/georeport/v2',
   '/api/mediadores',
   '/api/showcase',
   '/api/contracts',
@@ -506,6 +507,9 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/georeport/v2/requests.:formato',
+  'GET /api/georeport/v2/requests/:id.:formato',
+  'GET /api/georeport/v2/services.:formato',
   'GET /api/gestion/avisos-de-contenido',
   'GET /api/gestion/cuentas-cobro',
   'GET /api/gestion/cuentas-cobro/:cuentaId/datos',
@@ -814,6 +818,9 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/fichas-valoracion',
   'GET /api/fuentes',
   'GET /api/fuentes/:clave',
+  'GET /api/georeport/v2/requests.:formato',
+  'GET /api/georeport/v2/requests/:id.:formato',
+  'GET /api/georeport/v2/services.:formato',
   'GET /api/gestion/avisos-de-contenido',
   'GET /api/gestion/comercios',
   'GET /api/gestion/cuentas-cobro',
@@ -1081,8 +1088,8 @@ const LISTA_COMPLETA: string[] = [
 ];
 
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
-  it('la tabla tiene los 66 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
-    expect(MODULOS.length).toBe(66);
+  it('la tabla tiene los 67 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(67);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 
