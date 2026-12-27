@@ -74,14 +74,15 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     }
     throw new Error('no está en ninguna lista');
   };
-  /** Decide un aviso de la gente, con la cuenta `mod`. */
-  const conAviso = async (tipo: string, id: string, accion: string, que_tiene = 'falso') => {
-    expect((await pedir('POST', '/api/avisos-de-contenido', BETO, { objeto_tipo: tipo, objeto_id: id, que_tiene })).status).toBe(201);
+  /** Alguien avisa y se decide: con `mod`, salvo que se diga otra cuenta. */
+  const conAviso = async (tipo: string, id: string, accion: string, que_tiene = 'falso', avisa = BETO, decide = MOD, espera = 200) => {
+    expect((await pedir('POST', '/api/avisos-de-contenido', avisa, { objeto_tipo: tipo, objeto_id: id, que_tiene })).status).toBe(201);
     for (let pagina = 1; pagina < 20; pagina++) {
-      const c = (await pedir('GET', `/api/gestion/avisos-de-contenido?pagina=${pagina}`, MOD)).body.data.find((x: { objeto_id: string }) => x.objeto_id === id);
+      const c = (await pedir('GET', `/api/gestion/avisos-de-contenido?pagina=${pagina}`, decide)).body.data.find((x: { objeto_id: string }) => x.objeto_id === id);
       if (c === undefined) continue;
-      const r = await pedir('POST', `/api/gestion/avisos-de-contenido/${c.id}/decision`, MOD, { accion, visto: c.visto, motivo: MOTIVO, sin_relacion: true });
-      expect(r.status, JSON.stringify(r.body)).toBe(200);
+      const r = await pedir('POST', `/api/gestion/avisos-de-contenido/${c.id}/decision`, decide, { accion, visto: c.visto, motivo: MOTIVO, sin_relacion: true });
+      expect(r.status, JSON.stringify(r.body)).toBe(espera);
+      expect(c.le_toca_a_otra).toBe(espera === 403);
       return;
     }
     throw new Error('el aviso no está en la lista');
@@ -188,6 +189,46 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     expect((await contestar(id, 'igual', {}, MOD)).status).toBe(200);
     await prisma.segundo_paso.update({ where: { usuario_id: cuenta('otro') }, data: { activo_en: new Date() } });
     expect((await mias(c))[0]).toMatchObject({ que: 'pausada', pedir_hasta: null, revision: { estado: 'igual', motivo: DE_NUEVO } });
+  });
+
+  it('quien avisó no decide ni contesta lo que avisó, si hay alguien que no es parte', async () => {
+    const [c, solas] = [await nuevoComercio(), await nuevoComercio()];
+    await conAviso('oferta', await oferta(c), 'sacar', 'falso', OTRO, OTRO, 403);
+    // De las dos que moderan, una avisó y la otra decidió: contesta la que avisó, que no decidió.
+    const o = await oferta(solas);
+    await conAviso('oferta', o, 'sacar', 'falso', OTRO, MOD);
+    const { id } = (await pedirla(solas)).body.data;
+    expect(await enLista(id)).toMatchObject({ la_decidiste: false, le_toca_a_otra: false });
+    expect((await contestar(id, 'cambio', {}, MOD)).status).toBe(403);
+    // Con una tercera, no.
+    const tercera = await prisma.usuarios.create({
+      data: { id: cuenta('tercera'), email: `${cuenta('tercera')}@example.test`, password_hash: 'x', rol: 'moderador', segundo_paso: { create: { clave_cifrada: 'x', activo_en: new Date() } } },
+    });
+    expect(await enLista(id)).toMatchObject({ la_decidiste: false, le_toca_a_otra: true });
+    const r = await contestar(id, 'cambio');
+    expect([r.status, r.body.error]).toEqual([403, 'lo avisaste con tu cuenta: la tiene que mirar otra persona']);
+    expect((await contestar(id, 'cambio', {}, con('tercera', 'moderador'))).status).toBe(200);
+    expect(await estadoDe(o)).toBe('aprobado');
+    await prisma.usuarios.delete({ where: { id: tercera.id } });
+  });
+
+  it('si quien la pidió está borrando su cuenta, no queda contestada ni da error', async () => {
+    const c = await nuevoComercio('beto');
+    const o = await oferta(c);
+    await moderar(o, 'sacar');
+    const { id } = (await pedirla(c, {}, BETO, BETO)).body.data;
+    const { visto } = await enLista(id);
+    let borrada = (): void => undefined;
+    const ya = new Promise<void>((listo) => (borrada = listo));
+    const borrar = prisma.$transaction(async (tx: Tx) => {
+      await borrarLoPropio(tx, cuenta('beto'));
+      borrada();
+      await new Promise((listo) => setTimeout(listo, 300));
+    });
+    await ya;
+    expect((await contestar(id, 'cambio', { visto })).status).toBe(409);
+    await borrar;
+    expect(await estadoDe(o)).toBe('archivado');
   });
 
   it('una que no se publicó, y una que había que cambiar', async () => {

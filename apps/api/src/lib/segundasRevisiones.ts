@@ -180,15 +180,33 @@ export function enDiasHabiles(desde: Date, dias: number): Date {
  * paso (sin eso no entra a moderar) y no es su titular. Si no hay nadie, decide
  * la misma persona (decisión de la DH, 24-dic-2026).
  */
-export const otraPersonaPuede = async (base: Pick<Tx, 'usuarios'>, sin: string, activoId: string): Promise<boolean> =>
+const otraPersonaPuede = async (base: Pick<Tx, 'usuarios'>, sin: string[], activoId: string): Promise<boolean> =>
   (await base.usuarios.count({
     where: {
-      id: { not: sin },
+      id: { notIn: sin },
       rol: { in: ['moderador', 'admin'] },
       segundo_paso: { activo_en: { not: null } },
       comercios_reclamados: { none: { activo_id: activoId, estado: 'comprobado' } },
     },
   })) > 0;
+
+/** Quien avisó no decide sobre lo que avisó, si hay alguien que no es parte. Si no hay nadie más, decide: si no, no se resuelve nunca. */
+export async function loAvisoYHayOtra(base: Pick<Tx, 'usuarios' | 'avisos_de_contenido'>, quien: string, casoId: string, activoId: string, decidio: string | null = null): Promise<boolean> {
+  const avisos = (await base.avisos_de_contenido.findMany({ where: { caso_id: casoId, usuario_id: { not: null } }, select: { usuario_id: true } })) as Array<{ usuario_id: string }>;
+  const avisaron = avisos.map((a) => a.usuario_id);
+  return avisaron.includes(quien) && otraPersonaPuede(base, [...avisaron, ...(decidio === null ? [] : [decidio])], activoId);
+}
+
+/** Por qué no la contesta quien la mira, o null. Con más de una persona que modere, no la contesta quien decidió primero. */
+export async function porQueLeTocaAOtra(
+  base: Pick<Tx, 'usuarios' | 'avisos_de_contenido'>,
+  quien: string,
+  r: Pick<RevisionFila, 'activo_id' | 'decidida_por' | 'decision_tipo' | 'decision_id'>,
+): Promise<'decidio' | 'aviso' | null> {
+  if (r.decidida_por === quien && (await otraPersonaPuede(base, [quien], r.activo_id))) return 'decidio';
+  if (r.decision_tipo === 'aviso' && (await loAvisoYHayOtra(base, quien, r.decision_id, r.activo_id, r.decidida_por))) return 'aviso';
+  return null;
+}
 
 /** Cambia si se contesta, si se retira o si cambia lo que se está mirando. */
 export const vistoDeLaRevision = (r: RevisionFila, d: Decision | null): string =>

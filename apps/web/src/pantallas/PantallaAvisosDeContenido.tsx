@@ -22,6 +22,7 @@ import {
   cuantosAvisos,
   fallaDelCaso,
   leerCasos,
+  LO_AVISASTE,
   opcionesDelCaso,
   queDicen,
   tituloDelCaso,
@@ -132,49 +133,57 @@ export function DecidirAviso({ c, alVolver }: { c: CasoParaMirar; alVolver: () =
           <p className="titular-motivo">{c.pedido}</p>
         </section>
       )}
-      <form
-        className="gestion-paso"
-        noValidate
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault();
-          if (!guardando) void decidir();
-        }}
-      >
-        <fieldset>
-          <legend>¿Qué hacemos?</legend>
-          {opcionesDelCaso(c).map(([clave, texto]) => (
-            <label key={clave} className="gestion-opcion">
-              <input type="radio" name="aviso-accion" checked={accion === clave} onChange={() => setAccion(clave)} />
-              {texto}
-            </label>
-          ))}
-        </fieldset>
-        {c.objeto_tipo === 'comercio' && (
-          <p className="datos-nota">Acá se decide sobre la descripción. Para sacar el comercio entero, andá a Gestión, «Comercios».</p>
-        )}
-        <label htmlFor="aviso-motivo">Motivo</label>
-        <p id="aviso-motivo-ayuda" className="datos-nota">
-          Mínimo {MINIMO_DEL_MOTIVO} letras. Lo leen quien lo publicó y quien avisó. No repitas el dato de la persona.
+      {c.le_toca_a_otra ? (
+        <p>
+          <strong>{LO_AVISASTE}</strong>
         </p>
-        <textarea
-          id="aviso-motivo"
-          rows={3}
-          maxLength={500}
-          value={motivo}
-          aria-describedby="aviso-motivo-ayuda"
-          onChange={(e) => setMotivo(e.target.value)}
-        />
-        <label className="gestion-opcion">
-          <input type="checkbox" checked={sinRelacion} onChange={(e) => setSinRelacion(e.target.checked)} />
-          No tengo relación con ninguna de las partes ni con un comercio que compita.
-        </label>
-        <div className="gestion-botones">
-          <button type="submit" className="datos-boton gestion-principal" aria-disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Decidir'}
-          </button>
-        </div>
-      </form>
-      {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
+      ) : (
+        <>
+          <form
+            className="gestion-paso"
+            noValidate
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault();
+              if (!guardando) void decidir();
+            }}
+          >
+            <fieldset>
+              <legend>¿Qué hacemos?</legend>
+              {opcionesDelCaso(c).map(([clave, texto]) => (
+                <label key={clave} className="gestion-opcion">
+                  <input type="radio" name="aviso-accion" checked={accion === clave} onChange={() => setAccion(clave)} />
+                  {texto}
+                </label>
+              ))}
+            </fieldset>
+            {c.objeto_tipo === 'comercio' && (
+              <p className="datos-nota">Acá se decide sobre la descripción. Para sacar el comercio entero, andá a Gestión, «Comercios».</p>
+            )}
+            <label htmlFor="aviso-motivo">Motivo</label>
+            <p id="aviso-motivo-ayuda" className="datos-nota">
+              Mínimo {MINIMO_DEL_MOTIVO} letras. Lo leen quien lo publicó y quien avisó. No repitas el dato de la persona.
+            </p>
+            <textarea
+              id="aviso-motivo"
+              rows={3}
+              maxLength={500}
+              value={motivo}
+              aria-describedby="aviso-motivo-ayuda"
+              onChange={(e) => setMotivo(e.target.value)}
+            />
+            <label className="gestion-opcion">
+              <input type="checkbox" checked={sinRelacion} onChange={(e) => setSinRelacion(e.target.checked)} />
+              No tengo relación con ninguna de las partes ni con un comercio que compita.
+            </label>
+            <div className="gestion-botones">
+              <button type="submit" className="datos-boton gestion-principal" aria-disabled={guardando}>
+                {guardando ? 'Guardando…' : 'Decidir'}
+              </button>
+            </div>
+          </form>
+          {fallo !== null && <NoSeGuardo key={fallo.texto} {...fallo} alIngresar={() => setFallo(null)} />}
+        </>
+      )}
     </>
   );
 }
@@ -239,7 +248,10 @@ function Lista({ alIngresar, alAbrir }: { alIngresar: () => void; alAbrir: (hayU
             {data.map((c) => (
               <li key={c.id}>
                 <button type="button" className="gestion-fila" onClick={() => setAbierto(c)}>
-                  <span className="datos-nota">{comoEsta(c)}</span>
+                  <span className="datos-nota">
+                    {comoEsta(c)}
+                    {c.le_toca_a_otra && ' · Le toca a otra persona'}
+                  </span>
                   <strong>{queDicen(c)}</strong>
                   <span>
                     {tituloDelCaso(c)} · {nombreDepartamento(c.nodo_key)} · Entró el {fechaCorta(c.desde) ?? 'sin fecha'} · {cuantosAvisos(c.avisos)}

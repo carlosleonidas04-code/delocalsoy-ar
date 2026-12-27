@@ -285,11 +285,12 @@ La pantalla donde quien vende lee el motivo entró con las segundas revisiones (
 - **Una por decisión.** Si la oferta se corrige y se decide otra vez, es otra decisión y se puede pedir de nuevo. Retirarla la gasta.
 - **Mientras se espera, la decisión sigue como está.**
 - **Quién la contesta** (§8): no puede ser titular de ese comercio. Quien decidió primero la contesta solo si no hay otra persona que modere, con el segundo paso activo y que no sea titular de ese comercio. Eso lo sabe el servidor. Por eso la pantalla no pide marcar «Yo no tomé la primera decisión», como decía la ficha: a quien le toca le muestra el formulario, y a quien no, le dice que la tiene que mirar otra persona.
+- **Quien avisó no decide sobre lo que avisó** con su cuenta, ni la primera vez ni en la segunda revisión, si hay otra persona que modere y que no avisó ni decidió (403). Si no hay nadie más, puede: con dos personas, si una avisó y la otra decidió, contesta la que avisó.
 - **El plazo son 5 días hábiles,** de lunes a viernes. Los feriados no se descuentan, y las pantallas dicen «de lunes a viernes». Si se pasa, no se resuelve sola: queda primera en la lista, con la fecha en que había que contestarla.
 - **Cambiar la decisión deshace la primera.** La oferta o la descripción vuelve a verse, o se hace el cambio que se había frenado. De un cambio que no se publicó sale solo el texto: el precio y las fechas pudieron cambiar después. Si vino de un aviso, a quien avisó también le llega que cambió.
 - **Si la oferta cambió después de la primera decisión,** no queda nada para dar vuelta: se contesta igual, con un motivo que diga qué puede hacer.
 - **Con un aviso nuevo sin contestar,** primero se decide el aviso (409).
 - **El motivo es obligatorio en las dos respuestas.** Lo lee quien la pidió y no va al libro de sellos. `contenido.segunda_revision` va en solo conteo.
-- **Qué se borra:** el pedido, 3 años después de contestarlo o retirarlo. La descripción que se sacó no se borra a los 45 días si hay una revisión esperando. Al borrar la cuenta se borran los pedidos que hizo, también el que espera; la decisión queda.
+- **Qué se borra:** el pedido, 3 años después de contestarlo o retirarlo. La descripción que se sacó no se borra a los 45 días si hay una revisión esperando. Si después se sacó el comercio entero, nadie la va a contestar: la descripción se borra a los 45 días, y el pedido, a los 3 años de vencido. Al borrar la cuenta se borran los pedidos que hizo, también el que espera; la decisión queda.
 
 Falta la pantalla para editar una oferta (5.8): hoy, si le piden que la cambie, quien vende lee qué cambiar pero todavía no lo hace desde una pantalla.

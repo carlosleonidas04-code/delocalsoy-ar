@@ -139,7 +139,8 @@ export const hastaCuando = (r: RevisionParaMirar, ahora = Date.now()): string =>
 /** Por qué no la puede contestar quien la está mirando, o null. */
 export function porQueLeTocaAOtra(r: RevisionParaMirar): string | null {
   if (r.es_tuyo) return 'Es de tu comercio: la tiene que mirar otra persona del equipo.';
-  return r.le_toca_a_otra ? 'La primera decisión fue tuya: la tiene que mirar otra persona del equipo.' : null;
+  if (!r.le_toca_a_otra) return null;
+  return `${r.la_decidiste ? 'La primera decisión fue tuya' : 'Lo avisaste con tu cuenta'}: la tiene que mirar otra persona del equipo.`;
 }
 
 /** Qué pasa si se cambia, dicho antes de elegir. */
@@ -156,5 +157,6 @@ export const comoQuedoLaRevision = (resultado: 'cambio' | 'igual', r: RevisionPa
 export function fallaDeLaRevision(r: Fallo): string {
   if (r.estado === 403 && r.error.includes('fue tuya')) return 'La primera decisión fue tuya: la tiene que mirar otra persona del equipo.';
   if (r.estado === 409 && r.error.includes('avisó')) return 'Alguien avisó algo de esta oferta y falta contestarle. Decidilo primero en «Avisos».';
+  if (r.estado === 403 && r.error.includes('lo avisaste')) return 'Lo avisaste con tu cuenta: la tiene que mirar otra persona del equipo.';
   return r.estado === 404 || r.estado === 409 ? 'Cambió, la retiraron o alguien ya contestó mientras la mirabas. Volvé a la lista.' : fallaAlDecidir(r);
 }

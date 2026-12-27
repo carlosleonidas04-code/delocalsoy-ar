@@ -25,6 +25,7 @@ import { avisarAlTitular, decidirAviso, selloDelAviso } from '../lib/decidirAvis
 import { responderQueCambio } from '../lib/decision.js';
 import { turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
 import { pasoElLimite, pasoElLimitePorIp, unaVezPorIp } from '../lib/rate-limit.js';
+import { loAvisoYHayOtra } from '../lib/segundasRevisiones.js';
 import { esTitular } from '../lib/titular.js';
 import { Rechazo, registrar, turno, type Tx } from '../nucleo/index.js';
 
@@ -212,7 +213,11 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
       Array<CasoFila & { activo: { nodo_key: string; titulares: unknown[] }; avisos: Array<{ que_tiene: QueTiene; detalle: string | null }> }>,
       number,
     ];
-    const objetos = await Promise.all(casos.map((c) => objetoDe(prisma, c.objeto_tipo, c.objeto_id)));
+    const quien = yo(res) as string;
+    const [objetos, deOtra] = await Promise.all([
+      Promise.all(casos.map((c) => objetoDe(prisma, c.objeto_tipo, c.objeto_id))),
+      Promise.all(casos.map((c) => loAvisoYHayOtra(prisma, quien, c.id, c.activo_id))),
+    ]);
     res.json({
       success: true,
       data: casos.flatMap((c, i) => {
@@ -241,6 +246,8 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             alerta: oferta ? porQueEspera({ nombre: primero ?? '', categoria }, false) : null,
             // La descripción de un comercio todavía no se puede editar.
             se_puede_corregir: oferta && c.activo.titulares.length > 0,
+            /** Lo avisó quien está mirando, y hay otra persona que puede decidir. */
+            le_toca_a_otra: deOtra[i],
             visto: vistoDelCaso(c, o, c.avisos),
           },
         ];
@@ -277,6 +284,7 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
     });
     if (antes === null) throw new Rechazo(404, 'aviso no encontrado');
     if (await esTitular(quien, antes.activo_id)) throw new Rechazo(403, 'es de tu comercio: la tiene que mirar otra persona');
+    if (await loAvisoYHayOtra(prisma, quien, req.params.id, antes.activo_id)) throw new Rechazo(403, 'lo avisaste con tu cuenta: lo tiene que mirar otra persona');
     const r = await registrar({
       escribir: async (tx) => {
         await turnoDeLosAvisos(tx, antes.activo_id);

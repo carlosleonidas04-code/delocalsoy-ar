@@ -104,7 +104,8 @@ describe('Segundas revisiones, para quien modera', () => {
     expect(html).not.toContain('checked');
   });
   it('si es de su comercio, o le toca a otra persona, no hay formulario', () => {
-    for (const algo of [{ es_tuyo: true }, { la_decidiste: true, le_toca_a_otra: true }]) {
+    expect(dibujar(createElement(MirarloDeNuevo, { r: paraMirar({ le_toca_a_otra: true }), alVolver: nada }))).toContain('Lo avisaste con tu cuenta');
+    for (const algo of [{ es_tuyo: true }, { le_toca_a_otra: true }, { la_decidiste: true, le_toca_a_otra: true }]) {
       const t = dibujar(createElement(MirarloDeNuevo, { r: paraMirar(algo), alVolver: nada }));
       expect(t).toContain('la tiene que mirar otra persona');
       expect(t).not.toContain('Contestar');
