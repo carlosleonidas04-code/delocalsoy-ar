@@ -163,7 +163,7 @@ export function CuidarUno({ ficha, alGuardar }: { ficha: P.FichaDePatrimonio; al
         </fieldset>
         <label htmlFor="cuidar-interna">Nota interna (opcional)</label>
         <p id="cuidar-interna-nota" className="datos-nota">
-          Se guarda y no se vuelve a mostrar en ninguna pantalla.
+          Se guarda y no se vuelve a mostrar en ninguna pantalla. Si ya había una, esta la reemplaza.
         </p>
         <textarea
           id="cuidar-interna"

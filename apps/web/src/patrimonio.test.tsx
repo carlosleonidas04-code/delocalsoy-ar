@@ -124,7 +124,7 @@ describe('publicar un aviso', () => {
   };
 
   it('dice qué falta, uno por vez', () => {
-    const falta = (algo: Partial<AvisoEscrito>) => faltaEnElAviso({ ...completo, ...algo });
+    const falta = (algo: Partial<AvisoEscrito>) => faltaEnElAviso({ ...completo, ...algo }, '2026-12-27');
     expect(faltaEnElAviso(EN_BLANCO)).toBe('El título es muy corto.');
     expect(falta({ cuerpo: 'Viento' })).toBe('Contá un poco más qué pasa.');
     expect(falta({ quien: ' ' })).toBe('Decí quién lo dice. Sin fuente no hay aviso.');
@@ -133,6 +133,8 @@ describe('publicar un aviso', () => {
     expect(falta({ certeza: null })).toBe('Elegí qué tan seguro es.');
     expect(falta({ caduca_en: '' })).toBe('Poné hasta cuándo vale.');
     expect(falta({ caduca_en: '2026-12-25' })).toBe('El vencimiento no puede ser antes que la fecha de la fuente.');
+    expect(falta({ fecha_corte: '2026-12-28' })).toBe('La fecha de la fuente todavía no llegó.');
+    expect(falta({ caduca_en: '2026-12-26' })).toContain('ya no vale');
     expect(falta({})).toBeNull();
     expect(falta({ tipo: 'comunitario', caduca_en: '' })).toBeNull();
     expect(falta({ tipo: 'desmentido', certeza: null, caduca_en: '' })).toBeNull();

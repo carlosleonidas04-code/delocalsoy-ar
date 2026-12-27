@@ -28,6 +28,7 @@ process.env.JWT_SECRET = 'test-jwt-secret-lic-r8-comunicacion-451';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
+const { hoyEnSanJuan } = await import('./lib/territorio.js');
 const { AvisoSchema } = await import('@delocalsoy/contracts');
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -105,7 +106,7 @@ describe.skipIf(!dbUp)('Comunicación pública honesta (LIC-DLUI LIC-R8 — #451
       cuerpo:
         'El SMN reporta vientos zonda con ráfagas para el departamento Caucete. La plataforma traduce el parte oficial: consulte la fuente citada y no sustituye el sistema de alerta operativa.',
       tipo: 'riesgo_climatico',
-      caduca_en: '2027-01-31', // fecha futura — el aviso nace publicado y vigente
+      caduca_en: hoyEnSanJuan(new Date(Date.now() + 30 * 86_400_000)), // fecha futura — el aviso nace publicado y vigente
       fuente_key: 'smn',
       fecha_corte: '2026-11-12',
       certeza: 'verificado',

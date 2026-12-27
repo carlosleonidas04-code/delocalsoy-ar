@@ -12,6 +12,7 @@ const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 const { signToken } = await import('./lib/auth.js');
 const { hoyEnSanJuan } = await import('./lib/territorio.js');
+const { hashContenido } = await import('./nucleo/index.js');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
 const marca = `pat-${Date.now()}`;
@@ -137,6 +138,27 @@ describe.skipIf(!dbUp)('patrimonio por pantallas', () => {
     expect(await lecturas()).not.toMatch(/30\.1234|69\.7654/);
   });
 
+  it('en reserva, el libro de sellos tampoco dice el departamento, ni al filtrar ni al comprobar la huella', async () => {
+    const hash = hashContenido(marca);
+    await prisma.events_raw.create({
+      data: { type: 'activo.propuesto', hash, occurred_at: new Date(), payload: { activo_id: lugar, nodo_key: 'iglesia', subnodo_key: 'sj_iglesia_angualasto', tipo: 'patrimonio' } },
+    });
+    const sellos = async (filtro = '') =>
+      (await pedir('GET', '/api/sellos?type=activo.propuesto&limit=200' + filtro)).body.data.filter((x: any) => x.payload.activo_id === lugar);
+    const comprobar = async () => (await pedir('GET', '/api/sellos/comprobar?huella=' + hash)).status;
+
+    expect((await cuidar({ visibilidad: 'generalized' })).status).toBe(200);
+    expect(await sellos('&nodo=iglesia')).toHaveLength(1);
+    expect(await comprobar()).toBe(200);
+
+    expect((await cuidar({ visibilidad: 'restricted' })).status).toBe(200);
+    const [sello] = await sellos();
+    expect(sello).toMatchObject({ hash: null, campos_ocultos: ['nodo_key', 'subnodo_key'] });
+    expect(JSON.stringify(sello)).not.toContain('iglesia');
+    expect(await sellos('&nodo=iglesia')).toEqual([]);
+    expect(await comprobar()).toBe(404);
+  });
+
   it('cada cambio pide un motivo, queda en el historial y dice qué cambió, no quién', async () => {
     expect((await pedir('PATCH', '/api/patrimonio/' + lugar, { proteccion_nivel: 'municipal' }, mod)).status).toBe(400);
     expect((await cuidar({ proteccion_nivel: 'municipal', motivo: 'corto' })).status).toBe(400);
@@ -180,6 +202,10 @@ describe.skipIf(!dbUp)('patrimonio por pantallas', () => {
     expect((await publicar({ titulo: `${marca} es falso`, tipo: 'desmentido', certeza: 'rumor_descartado', caduca_en: undefined })).status).toBe(201);
     expect((await publicar({ titulo: `${marca} sin fecha`, caduca_en: undefined })).status).toBe(400);
     expect((await publicar({ titulo: `${marca} al revés`, caduca_en: '2026-12-19' })).status).toBe(400);
+    // Una fecha mal puesta no se podría borrar.
+    for (const mal of [{ fecha_corte: '2998-01-01' }, { fecha_corte: '2026-11-31' }, { caduca_en: '2026-12-21' }, { caduca_en: '2998-02-31' }]) {
+      expect((await publicar({ titulo: `${marca} mal`, ...mal })).status, JSON.stringify(mal)).toBe(400);
+    }
     expect((await publicar({ titulo: `${marca} teléfono`, cuerpo: 'Llamen al 264 512 3456 si ven algo raro.' })).status).toBe(400);
   });
 });

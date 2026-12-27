@@ -14,7 +14,7 @@ import { detectaPII } from '../lib/anti-pii.js';
 import { FICHA_CON_PUNTO, puntoPublico } from '../lib/punto-publico.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { responderQueCambio, yaCambio } from '../lib/decision.js';
-import { hoyEnSanJuan } from '../lib/territorio.js';
+import { esUnDia, hoyEnSanJuan } from '../lib/territorio.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 1 · Territorio, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
 // sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
@@ -325,9 +325,7 @@ router.post('/:activoId/observaciones', requireJwt, async (req: Request, res: Re
     return;
   }
 
-  const dia = new Date(parsed.fecha_observacion + 'T00:00:00Z');
-  const existe = !Number.isNaN(dia.getTime()) && dia.toISOString().slice(0, 10) === parsed.fecha_observacion;
-  if (!existe || parsed.fecha_observacion > hoyEnSanJuan(new Date())) {
+  if (!esUnDia(parsed.fecha_observacion) || parsed.fecha_observacion > hoyEnSanJuan(new Date())) {
     res.status(400).json({ success: false, error: 'la fecha tiene que ser de un día que ya pasó' });
     return;
   }

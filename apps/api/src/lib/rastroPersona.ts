@@ -42,6 +42,8 @@
 // podía unir el barrio de una persona con su reporte, por el hash del sello
 // (selloPublico) y por la hora (TIPOS_SOLO_CONTEO).
 
+import { sinUbicacion } from './ubicacionReservada.js';
+
 const RE_CLAVE_HASH = /_hash$/;
 // La excepción: la huella del texto de un mandato, prueba pública de ese acto.
 const HUELLA_DE_TEXTO = 'mandato_hash';
@@ -148,13 +150,16 @@ export const TIPOS_SOLO_CONTEO = [
 /**
  * Lo que el libro publica de un sello. Si se ocultó algo, el hash sale null: se
  * calcula con el seudónimo adentro, y quien lo tuviera podía recalcularlo y
- * confirmar de quién es.
+ * confirmar de quién es. Lo mismo con dónde queda un lugar en reserva: son 19
+ * departamentos, y se podría probar uno por uno.
  */
-export function selloPublico(sello: { payload: unknown; hash: string }): {
+export function selloPublico(sello: { payload: unknown; hash: string }, enReserva: ReadonlySet<string> = new Set()): {
   hash: string | null;
   payload: unknown;
   campos_ocultos: string[];
 } {
-  const { limpio, omitidos } = sinRastroDePersona(sello.payload);
+  const { payload, tapados } = sinUbicacion(sello.payload, enReserva);
+  const { limpio, omitidos: dePersona } = sinRastroDePersona(payload);
+  const omitidos = [...dePersona, ...tapados].sort();
   return { hash: omitidos.length > 0 ? null : sello.hash, payload: limpio, campos_ocultos: omitidos };
 }

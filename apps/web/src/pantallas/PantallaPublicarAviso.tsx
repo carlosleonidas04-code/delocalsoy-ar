@@ -9,6 +9,7 @@ import '../components/portal/portal.css';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
 import '../components/titulares/titulares.css';
 import { TEXTO_NO_ALERTA, type CertezaAviso, type TipoAviso } from '../lib/avisos';
+import { hoyEnSanJuan } from '../lib/patrimonio';
 import { dia, hashDelPortal, TIPOS_DE_AVISO } from '../lib/portal';
 import {
   cuerpoDelAviso,
@@ -156,7 +157,7 @@ export function EscribirAviso({ inicial = EN_BLANCO, pasoInicial = 'escribir' }:
         <label htmlFor="aviso-enlace">Enlace a la fuente (opcional)</label>
         <input id="aviso-enlace" type="url" className="gestion-campo" maxLength={500} autoCapitalize="none" value={a.enlace} onChange={(e) => poner({ enlace: e.target.value })} />
         <label htmlFor="aviso-fecha">Fecha de la fuente</label>
-        <input id="aviso-fecha" type="date" className="gestion-campo" value={a.fecha_corte} onChange={(e) => poner({ fecha_corte: e.target.value })} />
+        <input id="aviso-fecha" type="date" max={hoyEnSanJuan()} className="gestion-campo" value={a.fecha_corte} onChange={(e) => poner({ fecha_corte: e.target.value })} />
         {desmentido ? (
           <p>Un desmentido siempre va como «rumor descartado».</p>
         ) : (
@@ -171,7 +172,7 @@ export function EscribirAviso({ inicial = EN_BLANCO, pasoInicial = 'escribir' }:
           </fieldset>
         )}
         <label htmlFor="aviso-vence">{puedeNoVencer(a.tipo) ? 'Vale hasta (opcional)' : 'Vale hasta'}</label>
-        <input id="aviso-vence" type="date" className="gestion-campo" value={a.caduca_en} onChange={(e) => poner({ caduca_en: e.target.value })} />
+        <input id="aviso-vence" type="date" min={hoyEnSanJuan()} className="gestion-campo" value={a.caduca_en} onChange={(e) => poner({ caduca_en: e.target.value })} />
         <div className="gestion-botones">
           <button type="submit" className="datos-boton gestion-principal">
             Ver cómo queda

@@ -7,7 +7,7 @@ import { TODO_SAN_JUAN } from '@delocalsoy/contracts';
 import type { AvisoPublico, CertezaAviso, TipoAviso } from './avisos';
 import { DEPARTAMENTOS } from './departamentos';
 import { enlaceWeb } from './enlaceWeb';
-import { DATOS_DE_PERSONAS } from './patrimonio';
+import { DATOS_DE_PERSONAS, hoyEnSanJuan } from './patrimonio';
 import type { Fallo } from './titulares';
 
 export const PUBLICAR_UN_AVISO = '#/gestion/publicar-aviso';
@@ -35,15 +35,17 @@ export const puedeNoVencer = (tipo: TipoAviso): boolean => tipo === 'comunitario
 export const largo = (texto: string): number => texto.trim().length;
 
 /** Qué falta para ver cómo queda, uno por vez y en el orden de la pantalla. */
-export function faltaEnElAviso(a: AvisoEscrito): string | null {
+export function faltaEnElAviso(a: AvisoEscrito, hoy = hoyEnSanJuan()): string | null {
   if (largo(a.titulo) < 8) return 'El título es muy corto.';
   if (largo(a.cuerpo) < 20) return 'Contá un poco más qué pasa.';
   if (largo(a.quien) < 3) return 'Decí quién lo dice. Sin fuente no hay aviso.';
   if (a.enlace.trim() !== '' && enlaceWeb(a.enlace.trim()) === undefined) return 'El enlace tiene que empezar con https://.';
   if (a.fecha_corte === '') return 'Poné la fecha de la fuente.';
+  if (a.fecha_corte > hoy) return 'La fecha de la fuente todavía no llegó.';
   if (a.tipo !== 'desmentido' && a.certeza === null) return 'Elegí qué tan seguro es.';
   if (a.caduca_en === '') return puedeNoVencer(a.tipo) ? null : 'Poné hasta cuándo vale.';
-  return a.caduca_en < a.fecha_corte ? 'El vencimiento no puede ser antes que la fecha de la fuente.' : null;
+  if (a.caduca_en < a.fecha_corte) return 'El vencimiento no puede ser antes que la fecha de la fuente.';
+  return a.caduca_en < hoy ? 'Con ese vencimiento ya no vale. Poné hoy o un día que no llegó.' : null;
 }
 
 /** «Protección Civil» → «proteccion-civil»: la clave con la que se guarda la fuente. */

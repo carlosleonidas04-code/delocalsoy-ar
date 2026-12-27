@@ -12,6 +12,6 @@ export const TestimonioDecisionSchema = z.object({
   desde: z.string().trim().max(40).optional(),
 });
 
-/** Qué puede cambiar en una ficha. La nota interna no se nombra: su cambio tampoco se publica. */
+/** Qué puede cambiar en una ficha. Si solo cambió la nota interna no se nombra nada, y se lee el motivo. */
 export const CAMBIOS_DE_PATRIMONIO = ["proteccion", "norma", "conservacion", "acceso", "ubicacion"] as const;
 export type CambioDePatrimonio = (typeof CAMBIOS_DE_PATRIMONIO)[number];

@@ -12,7 +12,7 @@ import {
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
-import { hoyEnSanJuan } from '../lib/territorio.js';
+import { esUnDia, hoyEnSanJuan } from '../lib/territorio.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 2 · Territorio y Red, ADR-094
 // D-AR-3): la función local de sello, la de seudónimo y los createHash
 // sueltos pasan a nucleo/ (§3 de la especificación). registrar() escribe
@@ -199,6 +199,17 @@ router.post('/avisos', requireJwt, requireRole('admin'), async (req: Request, re
       return;
     }
     throw error;
+  }
+
+  // Un aviso no se borra: una fecha mal puesta quedaría a la vista.
+  const hoy = hoyEnSanJuan(new Date());
+  if (!esUnDia(parsed.fecha_corte) || parsed.fecha_corte > hoy) {
+    res.status(400).json({ success: false, error: 'la fecha de la fuente tiene que ser de un día que ya llegó' });
+    return;
+  }
+  if (parsed.caduca_en !== undefined && (!esUnDia(parsed.caduca_en) || parsed.caduca_en < hoy)) {
+    res.status(400).json({ success: false, error: 'el vencimiento tiene que ser de hoy o de un día que no llegó' });
+    return;
   }
 
   // Anti-PII (DL-13.5, Ley 25.326/ADR-027): título y cuerpo sin datos de
