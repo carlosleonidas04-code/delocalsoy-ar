@@ -269,11 +269,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.6 · Reportes en formato abierto para la Capital
 
-<<<<<<< HEAD
 **Estado:** Programado (#1191): `/api/georeport/v2`. Servidor, sin pantallas. Queda abierto quién lo recibe en la Capital (D-AR-11).
-=======
-**Estado:** Programado (EV-340, espera la firma): `/api/georeport/v2`. Servidor, sin pantallas. Queda abierto quién lo recibe en la Capital (D-AR-11).
->>>>>>> origin/main
 
 ### 3.7 · Portal: portada y tableros públicos (nuevo)
 
