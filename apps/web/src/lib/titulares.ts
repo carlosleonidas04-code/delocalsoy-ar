@@ -21,6 +21,11 @@ export const hashCuentaCobro = (id: string): string => `#/mi/comercio/${encodeUR
 export const hashPasar = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/pasar`;
 /** Avisar que algo está mal (5.13, parte B). */
 export const hashAvisar = (tipo: ObjetoDeAviso, id: string): string => `#/avisar/${tipo}/${encodeURIComponent(id)}`;
+/** Bloquear (5.13, parte D): a un comercio, o a quien le escribió al comercio propio. */
+export const hashBloquear = (id: string): string => `#/comercio/${encodeURIComponent(id)}/bloquear`;
+export const hashBloquearPersona = (id: string, mensajeId: string): string => `#/mi/comercio/${encodeURIComponent(id)}/bloquear/${encodeURIComponent(mensajeId)}`;
+export const hashBloqueadosDe = (id: string): string => `#/mi/comercio/${encodeURIComponent(id)}/bloqueados`;
+export const A_QUIENES_BLOQUEE = '#/mi/bloqueados';
 /** Qué se decidió sobre lo de cada comercio, y pedir otra revisión (5.13, parte B). */
 export const LO_QUE_SE_DECIDIO = '#/mi/decisiones';
 export const RECIBIR_UN_COMERCIO = '#/mi/recibir-comercio';

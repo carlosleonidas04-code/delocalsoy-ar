@@ -11,7 +11,7 @@ import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
 import { fechaCorta } from '../lib/fechas';
 import { hashDeComercio } from '../lib/navegacionIA';
-import { cuitConGuiones, leerFicha, leerQuienVende, type QuienVende } from '../lib/titulares';
+import { cuitConGuiones, hashBloquear, leerFicha, leerQuienVende, type QuienVende } from '../lib/titulares';
 
 type Datos = Extract<QuienVende, { puede_vender: true }>;
 
@@ -124,6 +124,13 @@ export default function PantallaQuienVende({ comercioId }: { comercioId: string 
             )
           }
         />
+      )}
+      {ficha.datos !== null && (
+        <p>
+          <a className="datos-enlace" href={hashBloquear(comercioId)}>
+            Bloquear a este comercio
+          </a>
+        </p>
       )}
     </div>
   );
