@@ -1413,3 +1413,1127 @@ export const HabilitacionSchema = z.object({
 export const RagSourceTypeSchema = z.enum(["subnodo", "activo", "kpi", "comercio"]); // MK-3a (#426): F-9 — la ficha pública del mercado es prosa autorizada
 
 
+// Dominio interpretativo de la respuesta (plantillas autorizadas v1 sin LLM —
+// decisión DH ratificada 2026-10-14: nada generado, sin plantilla → null
+// honesto). territorial = fragmentos de estructura territorial o KPIs.
+export const AskDominioSchema = z.enum([
+  "patrimonial",
+  "productivo_rural",
+  "turistico",
+  "territorial",
+]);
+
+// Fuente citable de un fragmento (ADR-035): la fecha es opcional cuando la
+// fuente no la publica (p. ej. catálogos de referencia sin corte temporal).
+export const AskFuenteSchema = z.object({
+  fuente: z.string().trim().min(1, "fuente requerida").max(160),
+  fecha: z.string().trim().max(20).optional(),
+});
+
+// Consulta territorial ética (POST /api/nodos/:key/ask, público anónimo —
+// decisión DH ratificada 2026-10-14): longitud acotada como anti-abuso;
+// filtros opcionales por subnodo (distrito/paraje) y capital N1.
+export const AskPreguntaSchema = z.object({
+  pregunta: z.string().trim().min(3, "La pregunta requiere al menos 3 caracteres").max(300),
+  subnodo: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "subnodo: slug en minúsculas y guiones bajos")
+    .max(60)
+    .optional(),
+  n1: ActivoCapitalN1Schema.optional(),
+});
+
+// Fragmento recuperado del índice: prosa autorizada + sus fuentes.
+export const AskFragmentoSchema = z.object({
+  source_type: RagSourceTypeSchema,
+  source_id: z.string(),
+  subnodo_key: z.string().nullable(),
+  texto: z.string(),
+  fuentes: z.array(AskFuenteSchema),
+});
+
+// Respuesta ética (Dato–Interpretación–Sugerencia, reglas §17 del VIG-000):
+// el dato son hechos recuperados con fuente; la interpretación y la
+// sugerencia son PLANTILLAS AUTORIZADAS del dominio dominante (nada
+// generado) — o null honesto si ninguna aplica. confidence se DERIVA de la
+// cobertura de fuentes (fragmentos con procedencia / total), nunca se
+// declara a mano. Toda respuesta nace human_review: "pending" (revisión
+// humana habilitada — Bloque 11 del VIG-000).
+export const RespuestaAskSchema = z.object({
+  nodo_key: SanJuanNodeSlugSchema,
+  pregunta: z.string(),
+  dato: z.array(AskFragmentoSchema),
+  dominio: AskDominioSchema.nullable(),
+  interpretacion: z.string().nullable(),
+  sugerencia: z.string().nullable(),
+  fuentes: z.array(AskFuenteSchema),
+  confidence: z.number().min(0).max(1),
+  recovered: z.number().int().min(0),
+  human_review: z.literal("pending"),
+});
+
+// ─── NODO-VIG VIG-007 (NVIG-R9 #193, épica #167): demo final del showcase ───
+
+// Recorrido federado de la demo final (fuente §Guion: Caucete → Capital →
+// Valle de Iglesia). Lectura pública del estado REAL de cada nodo: los
+// counts se derivan de las tablas de dominio con las exclusiones de siempre
+// (ADR-036) y un nodo sin snapshots aún → kpis: 0 honesto, nunca fabricado
+// (R15). El guion ejecutable (13 pasos, 4 escenarios, 10 criterios) vive en
+// docs/nodes/valle-de-iglesia/VIG-007-DEMO-FINAL.md.
+export const ShowcaseKpiDetalleSchema = z.object({
+  kpi_key: KpiKeySchema,
+  valor: KpiValorSchema,
+  detalles: KpiDetallesSchema,
+});
+
+export const ShowcaseNodoResumenSchema = z.object({
+  key: SanJuanNodeSlugSchema,
+  nombre: z.string(),
+  foco: z.string(),
+  poblacion: z.number().int(),
+  activo: z.boolean(),
+  subnodos: z.number().int().min(0),
+  kpis: z.number().int().min(0),
+  activos_aprobados: z.number().int().min(0),
+  fichas_patrimoniales: z.number().int().min(0),
+  operativas: z.number().int().min(0),
+  productos_aprobados: z.number().int().min(0),
+  rag_fragmentos: z.number().int().min(0),
+  kpis_detalle: z.array(ShowcaseKpiDetalleSchema),
+});
+
+export const ShowcaseGuionSchema = z.object({
+  doc: z.string(),
+  pasos: z.number().int().min(1),
+});
+
+export const ShowcaseResponseSchema = z.object({
+  recorrido: z.array(SanJuanNodeSlugSchema),
+  nodos: z.array(ShowcaseNodoResumenSchema),
+  guion: ShowcaseGuionSchema,
+});
+
+// ─── NODO-CAU R2 (#138/#147): catálogo de fuentes espaciales + procedencia ───
+
+// Tipo de acceso de la fuente espacial (catálogo #147): cómo se consume.
+export const FuenteEspacialTipoSchema = z.enum(["wms", "wfs", "descarga", "documento", "api"]);
+
+// Estado honesto de disponibilidad, verificado en vivo (trazas #147, 2026-10-11):
+// disponible = verificado y consumible anónimo; requiere_credenciales = WFS/auth;
+// requiere_solicitud = la vía correcta es una solicitud formal; no_disponible =
+// servicio muerto o dataset retirado; deprecado = reemplazado por otra fuente.
+export const FuenteEspacialEstadoSchema = z.enum([
+  "disponible",
+  "requiere_credenciales",
+  "requiere_solicitud",
+  "no_disponible",
+  "deprecado",
+]);
+
+// Ficha del catálogo de fuentes espaciales (#147): cada fuente pública con su
+// cautela central — el catálogo es registro de PROCEDENCIA, no de datos (R15:
+// nunca un feature real sin fuente; la cautela declara los límites de uso).
+export const FuenteEspacialSchema = z.object({
+  key: z.string().trim().regex(/^[a-z0-9_]+$/, "key: slug en minúsculas y guiones bajos").max(60),
+  organismo: z.string().trim().min(3, "organismo requerido").max(120),
+  nombre: z.string().trim().min(3, "nombre requerido").max(160),
+  url: enlaceWeb("URL inválida").max(500).optional(),
+  tipo: FuenteEspacialTipoSchema,
+  licencia: z.string().trim().max(120).optional(),
+  estado: FuenteEspacialEstadoSchema,
+  cautela: z.string().trim().min(3, "la fuente exige cautela honesta").max(500),
+});
+
+// Pipeline de procedencia por conjunto (#147): recibido → validado_tecnicamente
+// → validado_territorialmente → publicado. `publicado` solo por admin
+// (decisión DH 2026-10-15: ingesta curada de datos reales — R15 estricta).
+export const IngestaEstadoSchema = z.enum([
+  "recibido",
+  "validado_tecnicamente",
+  "validado_territorialmente",
+  "publicado",
+]);
+
+// Alta de una ingesta (contrato de procedencia por conjunto, #147): TODO dato
+// externo entra por aquí declarando fuente del catálogo, capa/servicio, fechas
+// de acceso y corte, licencia, CRS origen/normalizado, escala/precisión, id
+// externo y transformaciones — el contrato rechaza la ingesta incompleta
+// (NC-EV-09: sin fuente/fecha de corte/precisión no hay ingesta).
+export const IngestaAltaSchema = z.object({
+  source_id: z.string().trim().min(3, "source_id requerido").max(80),
+
+  fuente_key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "fuente_key: slug del catálogo de fuentes")
+    .max(60),
+  nodo_key: SanJuanNodeSlugSchema,
+  capa_servicio: z.string().trim().min(3, "capa/servicio requerido (WMS/WFS/descarga)").max(120),
+  fecha_acceso: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_acceso: YYYY-MM-DD"),
+  fecha_corte: z.string().trim().regex(/^\d{4}(-\d{2}-\d{2})?$/, "fecha_corte: YYYY-MM-DD o YYYY"),
+  licencia: z.string().trim().max(80).optional(),
+  crs_origen: z.string().trim().min(4, "crs_origen requerido (p. ej. EPSG:4326)").max(40),
+  crs_normalizado: z.string().trim().min(4, "crs_normalizado requerido (SRID=4326)").max(40),
+  escala_precision: z.string().trim().min(3, "escala/precisión requerida (NC-EV-09)").max(120),
+  external_id: z.string().trim().max(80).optional(),
+  transformaciones: z.string().trim().max(1000).optional(),
+});
+
+// Avance del pipeline por admin (decisión DH 2026-10-15): solo hacia adelante en
+// la cadena; el motivo pasa el anti-PII de la API (sin eco del valor).
+export const IngestaEstadoCambioSchema = z.object({
+  estado: IngestaEstadoSchema,
+  motivo: z.string().trim().max(500).optional(),
+});
+
+// ADR-035 regla 1 (EV-NC-03): todo feature con is_synthetic = false declara fuente
+// pública nombrada y verificable en fuente_label con el formato de atribución
+// `Organismo · referencia` — `Ilustrativa · …` queda reservado a los datos
+// sintéticos del demo. Este refine es la compuerta ejecutable del contrato.
+export const FuenteLabelRealSchema = z
+  .string()
+  .trim()
+  .min(3, "fuente_label requerido")
+  .max(160)
+  .refine((label) => !label.startsWith("Ilustrativa"), {
+    message: "un feature real (is_synthetic = false) no puede declarar fuente ilustrativa (ADR-035)",
+  })
+  .refine((label) => label.includes(" · "), {
+    message: "la atribución exige el formato `Organismo · referencia` (ADR-035)",
+  });
+
+// ─── CORE-005 R1 (#206): reportes ciudadanos — transparencia del ciclo de vida ───
+
+// Ciclo de vida público del reporte ciudadano (patrón FixMyStreet, #87/#206):
+// received → evaluating → in_progress → resolved; descartado es lateral
+// terminal (nunca publicable). ADR-038 (ratificado en #206): CADA transición
+// lleva justificación pública obligatoria — el estado es contrato de
+// transparencia, no un label interno.
+export const ReporteEstadoSchema = z.enum([
+  "received",
+  "evaluating",
+  "in_progress",
+  "resolved",
+  "descartado",
+]);
+
+export type ReporteEstado = z.infer<typeof ReporteEstadoSchema>;
+
+// Filtro de la lectura pública: descartado nunca es filtrable ni publicable
+// (mismo criterio que OportunidadEstadoPublicoFiltroSchema).
+export const ReporteEstadoPublicoFiltroSchema = z.enum([
+  "received",
+  "evaluating",
+  "in_progress",
+  "resolved",
+]);
+
+// Matriz de transiciones (ADR-038): compartida por API y web para que el
+// ciclo acordado no derive entre extremos. resolved y descartado son
+// terminales en v1 (sin reapertura); la validez del salto la decide la ruta
+// contra esta matriz — la moderación no inventa caminos.
+export const REPORTE_TRANSICIONES: Record<ReporteEstado, ReporteEstado[]> = {
+  received: ["evaluating", "descartado"],
+  evaluating: ["in_progress", "descartado"],
+  in_progress: ["resolved", "descartado"],
+  resolved: [],
+  descartado: [],
+};
+
+// Alta ciudadana de un reporte (R2, #206): la categoría es un slug del
+// vocabulario del nodo (tabla categorias — se valida contra el catálogo en
+// la ruta, no aquí); la descripción es OBLIGATORIA porque el reporte ES su
+// descripción, y pasa el anti-PII de la API ANTES de persistir (ADR-020
+// cond. 1, Ley 25.326) — el contrato valida forma; la política de PII es de
+// la API. lat/lng EXIGIDOS en el alta ciudadana: un reporte sin punto
+// propio no es cartografiable (a diferencia de la ingesta curada de
+// activos VIG-002, aquí no existe ficha sin punto).
+export const ReporteAltaSchema = z.object({
+  nodo_key: SanJuanNodeSlugSchema,
+  categoria: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "categoria: slug del vocabulario del nodo, en minúsculas y guiones bajos")
+    .min(2)
+    .max(60),
+  descripcion: z.string().trim().min(10, "La descripción debe tener al menos 10 caracteres").max(2000),
+  lat: z.number().min(-90, "lat fuera de rango").max(90, "lat fuera de rango"),
+  lng: z.number().min(-180, "lng fuera de rango").max(180, "lng fuera de rango"),
+});
+
+// Cambio de estado por moderación (R3, #206 — ADR-038): la justificación es
+// OBLIGATORIA en cada transición (≥10 caracteres) — la ciudadanía ve POR QUÉ
+// cambió el estado; la justificación pasa el anti-PII de la API ANTES de
+// sellarse (sin eco del valor en el error).
+export const ReporteEstadoCambioSchema = z.object({
+  /** El estado que tenía a la vista quien decide: si ya es otro, 409 y no se pisa (WP-2.12). */
+  desde: z.string().trim().max(40).optional(),
+  estado: ReporteEstadoSchema,
+  justificacion: z
+    .string()
+    .trim()
+    .min(10, "ADR-038: la transición exige justificación pública (mínimo 10 caracteres)")
+    .max(500),
+});
+
+// Historial público del reporte (R4, #206): derivado de los sellos
+// reporte.estado_cambiado de events_raw (única fuente de verdad, ADR-032) —
+// nunca de una tabla mutable (ADR-038: el historial es inmutable porque
+// deriva del registro append-only). moderador_hash = pseudónimo sha256
+// truncado, sin PII (Ley 25.326/ADR-027).
+export const ReporteHistorialEntrySchema = z.object({
+  estado_anterior: ReporteEstadoSchema,
+  estado_nuevo: ReporteEstadoSchema,
+  justificacion: z.string(),
+  moderador_hash: z.string(),
+  occurred_at: z.string().datetime(),
+});
+
+export const ReporteHistorialSchema = z.object({
+  reporte_id: z.string(),
+  transiciones: z.array(ReporteHistorialEntrySchema),
+});
+
+// ─── LIC-DLUI LIC-R3 (#452, épica #448): práctica territorial acreditada ───
+
+// Opción B ratificada por la DH (#452): la práctica es un ATRIBUTO sobre la
+// cuenta ciudadana (patrón AR1 #400), NO un rol RBAC ni ADR nuevo. El
+// practicante sigue siendo un ciudadano: el sello practica.acreditada
+// habilita (DL-7) la escritura de relevamientos de tramos con evidencia
+// obligatoria bajo el protocolo versionado LIC-R2. Sin PII del practicante
+// jamás: el mandato NUNCA se persiste ni se responde (solo su hash sha256
+// truncado) — Ley 25.326/ADR-027.
+
+// Protocolo versionado LIC-R2 (DL-4): el relevamiento declara SU versión.
+export const PracticaVersionSchema = z.enum(["v1.0"]);
+
+// Referente comunitario (D4: los referentes VALIDAN, no deciden): rol fijo;
+// el nombre es opcional y SOLO se acepta con consentimiento explícito
+// (ADR-027) — la acreditación exige referente, con o sin nombre.
+export const PracticaReferenteSchema = z
+  .object({
+    rol: z.literal("REFERENTE_COMUNITARIO"),
+    nombre: z.string().trim().min(3).max(120).optional(),
+
+    consentimiento_confirmado: z.boolean(),
+  })
+  .refine((r) => r.nombre === undefined || r.consentimiento_confirmado === true, {
+    message:
+      "nombrar al referente comunitario exige consentimiento_confirmado=true (ADR-027, Ley 25.326)",
+    path: ["consentimiento_confirmado"],
+  });
+
+// Acreditación de la práctica (acto de la DH, patrón decision_dh): el
+// mandato es la resolución de la DH — NUNCA se persiste ni se responde (solo
+// su hash sha256 truncado); la referencia externa es la contraparte
+// institucional nullable (la UNSJ quedó fuera de la práctica, decisión DH).
+export const PracticaAcreditacionSchema = z.object({
+  usuario_id: z
+    .string()
+    .trim()
+    .min(10, "usuario_id: id real de la cuenta ciudadana")
+    .max(64),
+  mandato: z
+    .string()
+    .trim()
+    .min(10, "El mandato (resolución de la DH) requiere al menos 10 caracteres")
+    .max(300),
+  referente: PracticaReferenteSchema,
+  referencia_externa: z.string().trim().min(3).max(160).optional(),
+});
+
+// Evidencia OBLIGATORIA del relevamiento (DL-7, ADR-035: nada verificado
+// sin fuente): fotografía del tramo (NUNCA de personas — R5/ADR-036),
+// observación de campo o documento público.
+export const PracticaEvidenciaSchema = z.object({
+  evidence_type: z.enum(["fotografia_tramo", "observacion_campo", "documento_publico"]),
+  descripcion: z
+    .string()
+    .trim()
+    .min(10, "La evidencia requiere al menos 10 caracteres")
+    .max(1000),
+  reference_url: z
+    .string()
+    .trim()
+    .regex(/^https?:\/\S+$/, "reference_url: URL http(s) válida")
+    .max(500)
+    .optional(),
+});
+
+// Las 4 dimensiones del canon MDPI (protocolo LIC-R2 §4): observables del
+// ESPACIO público, texto descriptivo — JAMÁS puntajes de accesibilidad ni de
+// personas (R5/ADR-036).
+export const PracticaDimensionesSchema = z.object({
+  funcional: z.string().trim().min(10).max(1000),
+  seguridad: z.string().trim().min(10).max(1000),
+  confort: z.string().trim().min(10).max(1000),
+  destino: z.string().trim().min(10).max(1000),
+});
+
+// Relevamiento del tramo (canal v1 del protocolo LIC-R2): fecha REAL no
+// futura y método obligatorios — sin fecha no es relevamiento (DL-4).
+export const PracticaRelevamientoDetalleSchema = z.object({
+  feature_id: z.string().trim().min(5).max(80),
+  version: PracticaVersionSchema,
+  fecha_relevamiento: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_relevamiento: fecha real YYYY-MM-DD del relevamiento"),
+  metodo: z
+    .string()
+    .trim()
+    .min(10, "El método del relevamiento requiere al menos 10 caracteres")
+    .max(200),
+  dimensiones: PracticaDimensionesSchema,
+  evidencia: PracticaEvidenciaSchema,
+});
+
+// Alta del relevamiento-observación: ReporteAltaSchema (CORE-005) + el frame
+// del practicante. Sin la clave "relevamiento" el alta queda intacta
+// (patrón VIG-011 AMC: un canal, compatibilidad total del alta legacy).
+export const ReportePracticaAltaSchema = ReporteAltaSchema.extend({
+  relevamiento: PracticaRelevamientoDetalleSchema,
+});
+
+// ─── NODO-VIG VIG-008 (#240, épica #239): cooperativas — consentimiento institucional ───
+
+// Alcance granular del consentimiento institucional (persona jurídica):
+// cada uso de la identidad de la organización es opt-in explícito — el
+// catálogo y los contactos solo se publican tras asamblea ratificada.
+export const ConsentimientoOrganizacionAlcanceSchema = z.object({
+  ficha: z.boolean(),
+  productos: z.boolean(),
+  fotos: z.boolean(),
+  contacto: z.boolean(),
+});
+
+// Consentimiento de organización (VIG-008 R3): lo firma un ROL institucional
+// del consejo de administración — jamás un nombre civil (ADR-027, Ley
+// 25.326). declaracion: z.literal(true) hace imposible el consentimiento
+// pre-marcado: sin declaración explícita no hay alta ni enriquecimiento
+// (regla VIG-008 ratificada: NINGÚN dato enriquecido se siembra sin
+// consentimiento formal de la persona jurídica).
+export const ConsentimientoOrganizacionSchema = z.object({
+  organizacion_key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "organizacion_key: slug en minúsculas y guiones bajos")
+    .max(60),
+  organizacion_tipo: z.enum([
+    "cooperativa",
+    "asociacion_civil",
+    "federacion",
+    "mutual",
+    "otra",
+  ]),
+  firmante_rol: z.enum([
+    "presidente_consejo",
+    "vicepresidente_consejo",
+    "secretario",
+    "tesorero",
+    "sindico",
+    "representante_apoderado",
+  ]),
+  alcance: ConsentimientoOrganizacionAlcanceSchema,
+  vigencia_desde: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_desde: YYYY-MM-DD"),
+  vigencia_hasta: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_hasta: YYYY-MM-DD")
+    .nullable(),
+  declaracion: z.literal(true),
+});
+
+// Revocación del consentimiento institucional (VIG-008 R3): revocable en
+// cualquier momento por la propia organización, con el mismo rol firmante;
+// el motivo pasa el anti-PII de la API ANTES de sellarse (sin eco del valor).
+export const ConsentimientoOrganizacionRevocacionSchema = z.object({
+  organizacion_key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "organizacion_key: slug en minúsculas y guiones bajos")
+    .max(60),
+  firmante_rol: z.enum([
+    "presidente_consejo",
+    "vicepresidente_consejo",
+    "secretario",
+    "tesorero",
+    "sindico",
+    "representante_apoderado",
+  ]),
+  motivo: z.string().trim().min(10, "La revocación exige motivo (mínimo 10 caracteres)").max(500),
+
+});
+
+// Operativa institucional (VIG-008 R2, columna `institucional` de
+// activos_operativa): datos registrales públicos de la persona jurídica.
+// TODOS los campos de dato son nullable — vacío honesto (R15): sin dato no
+// se inventa; y `consentimiento_hash` es OBLIGATORIO: la ficha
+// institucional solo se llena tras consentimiento formal registrado —
+// sin él todo queda null. Cero PII: ni nombres de socios ni contactos
+// directos (Ley 25.326/ADR-027).
+export const OperativaInstitucionalSchema = z.object({
+  matricula_nacional: z.string().trim().max(20).nullable(),
+  matricula_provincial: z.string().trim().max(20).nullable(),
+  cuit: z
+    .string()
+    .trim()
+    .regex(/^\d{2}-\d{8}-\d$/, "cuit: formato XX-XXXXXXXX-X")
+    .nullable(),
+  fecha_constitucion: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_constitucion: YYYY-MM-DD")
+    .nullable(),
+  socios_activos_count: z.number().int().nonnegative().nullable(),
+  federacion_key: z.string().trim().max(60).nullable(),
+  domicilio_publicado: z.string().trim().max(200).nullable(),
+  consentimiento_hash: z.string().length(32),
+});
+
+export type ConsentimientoOrganizacionAlcance = z.infer<typeof ConsentimientoOrganizacionAlcanceSchema>;
+export type ConsentimientoOrganizacion = z.infer<typeof ConsentimientoOrganizacionSchema>;
+export type ConsentimientoOrganizacionRevocacion = z.infer<typeof ConsentimientoOrganizacionRevocacionSchema>;
+export type OperativaInstitucional = z.infer<typeof OperativaInstitucionalSchema>;
+
+// ─── NODO-VIG VIG-009 (#241, épica #239): Achango — observaciones y custodia ───
+
+// Checklist estructurado de la observación de estado patrimonial (VIG-009 R1):
+// cinco dimensiones del conjunto. true = el observador reporta el síntoma;
+// false = no lo observó — NO afirma "está sano": la observación es testimonio,
+// jamás diagnóstico (R15, diseño #241).
+export const PatrimonioObservacionChecklistSchema = z.object({
+  grietas: z.boolean(),
+  cornisas: z.boolean(),
+  techos: z.boolean(),
+  maderos: z.boolean(),
+  muros: z.boolean(),
+});
+
+// Evidencia del testimonio (mismo canon epistémico que oportunidades, ADR-035):
+// cada observación declara su fuente citable.
+export const PatrimonioObservacionEvidenciaSchema = z.object({
+  evidence_type: z.enum([
+    "community_input",
+    "survey",
+    "platform_data",
+    "field_observation",
+    "institutional_document",
+    "news_source",
+    "statistical_source",
+  ]),
+  descripcion: z.string().trim().min(3, "La evidencia requiere una descripción").max(1000),
+  reference_url: enlaceWeb("URL de referencia inválida").max(500).optional(),
+});
+
+// Alta de observación de estado patrimonial (VIG-009 R1): ciudadano autenticado;
+// la fecha del testimonio es la del relevamiento, no la del alta en plataforma.
+export const PatrimonioObservacionAltaSchema = z.object({
+  fecha_observacion: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_observacion: YYYY-MM-DD"),
+  checklist: PatrimonioObservacionChecklistSchema,
+  nota: z.string().trim().max(2000).optional(),
+  evidencia: PatrimonioObservacionEvidenciaSchema.optional(),
+});
+
+// Alcance granular del consentimiento de custodia (VIG-009 R3, patrón ficha de
+// tejedora del corpus VIG): cada campo es opt-in explícito — publicar el ROL sí;
+// nombre y contacto solo con consentimiento (Ley 25.326, ADR-027).
+export const CustodiaConsentimientoAlcanceSchema = z.object({
+  rol: z.boolean(),
+  nombre: z.boolean(),
+  contacto: z.boolean(),
+});
+
+// Consentimiento de custodia (VIG-009 R3): lo firma un ROL (guardián, cuidador
+// o familiar autorizado) — jamás un nombre civil (ADR-027). declaracion:
+// z.literal(true) hace imposible el consentimiento implícito; revocable en
+// cualquier momento por el mismo rol firmante.
+export const CustodiaConsentimientoSchema = z.object({
+  firmante_rol: z.enum(["guardian", "cuidador", "familiar_autorizado"]),
+  alcance: CustodiaConsentimientoAlcanceSchema,
+  vigencia_desde: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_desde: YYYY-MM-DD"),
+  vigencia_hasta: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_hasta: YYYY-MM-DD").nullable(),
+  declaracion: z.literal(true),
+});
+
+// Revocación del consentimiento de custodia (VIG-009 R3): el motivo pasa el
+// anti-PII de la API ANTES de sellarse (sin eco del valor).
+export const CustodiaConsentimientoRevocacionSchema = z.object({
+  firmante_rol: z.enum(["guardian", "cuidador", "familiar_autorizado"]),
+  motivo: z.string().trim().max(500).optional(),
+});
+
+export type PatrimonioObservacionChecklist = z.infer<typeof PatrimonioObservacionChecklistSchema>;
+export type PatrimonioObservacionEvidencia = z.infer<typeof PatrimonioObservacionEvidenciaSchema>;
+export type PatrimonioObservacionAlta = z.infer<typeof PatrimonioObservacionAltaSchema>;
+export type CustodiaConsentimientoAlcance = z.infer<typeof CustodiaConsentimientoAlcanceSchema>;
+export type CustodiaConsentimiento = z.infer<typeof CustodiaConsentimientoSchema>;
+export type CustodiaConsentimientoRevocacion = z.infer<typeof CustodiaConsentimientoRevocacionSchema>;
+
+// ─── LIC-DLUI LIC-R7 (#450, épica #448): DL-12 — extensión del instrumento
+// de consentimiento VIG-009 (custodio_hash) a patrimonio cultural vivo y
+// memoria oral. El instrumento VIG-009 R3 (CustodiaConsentimiento*) queda
+// intacto; esta sección lo extiende con la MISMA gramática: firmante por ROL
+// (jamás nombre civil), alcances opt-in explícitos, declaracion
+// z.literal(true) y revocabilidad en cualquier momento (ADR-027, Ley 25.326).
+
+// Rol que firma el consentimiento del portador (DL-12): gramática
+// CustodiaConsentimientoSchema — un ROL comunitario, jamás un nombre civil.
+export const PatrimonioVivoFirmanteRolSchema = z.enum([
+  "portador",
+  "familiar_autorizado",
+  "referente_comunitario",
+]);
+
+// Alcance granular DL-12 (patrimonio cultural vivo y memoria oral): cada
+// campo es opt-in explícito z.literal(true) — NUNCA pre-marcado (ADR-027):
+// ausente = no otorgado; false NO es válido (no existe el "consentimiento en
+// falso"); sin al menos un alcance true no hay consentimiento.
+export const PatrimonioVivoAlcanceSchema = z
+  .object({
+    memoria_oral: z.literal(true).optional(), // testimonios y relatos orales del portador
+    practica_viva: z.literal(true).optional(), // documentación de la práctica cultural viva (oficio, tejido, fiesta)
+    imagen_persona: z.literal(true).optional(), // imágenes con personas identificables (CRPD, consentimiento por capas)
+    nombre_portador: z.literal(true).optional(), // nombre público del portador (patrón ficha de tejedora VIG-004)
+  })
+  .strict();
+
+// Alta del consentimiento (DL-12): la declaracion z.literal(true) hace
+// imposible el consentimiento implícito (misma compuerta que VIG-009 R3);
+// la vigencia es del consentimiento REAL, no del alta en plataforma.
+export const PatrimonioVivoConsentimientoSchema = z.object({
+  firmante_rol: PatrimonioVivoFirmanteRolSchema,
+  alcance: PatrimonioVivoAlcanceSchema.refine(
+    (a) => Object.values(a).some((v) => v === true),
+    "al menos un alcance debe otorgarse explícitamente (nunca pre-marcado)",
+  ),
+  vigencia_desde: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_desde: YYYY-MM-DD"),
+  vigencia_hasta: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "vigencia_hasta: YYYY-MM-DD")
+    .nullable(),
+
+  declaracion: z.literal(true),
+});
+
+// Retiro del consentimiento (DL-12): revocable en cualquier momento
+// (gramática VIG-009 R3). El motivo pasa el anti-PII de la API ANTES de
+// sellarse. Solo transición vigente → revocado (409 en cualquier otra).
+export const PatrimonioVivoRetiroSchema = z.object({
+  estado: z.literal("revocado"),
+  motivo: z.string().trim().max(500).optional(),
+});
+
+// Fila pública del registro de consentimientos (bandeira anónima): el
+// portador NO se identifica — solo el ROL que firmó y los alcances otorgados.
+export const PatrimonioVivoRowSchema = z.object({
+  id: z.string(),
+  activo_id: z.string(),
+  firmante_rol: PatrimonioVivoFirmanteRolSchema,
+  alcances: z.record(z.string(), z.boolean()),
+  vigencia_desde: z.string(),
+  vigencia_hasta: z.string().nullable(),
+  estado: z.enum(["vigente", "revocado"]),
+  revocado_en: z.string().nullable(),
+  motivo: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type PatrimonioVivoFirmanteRol = z.infer<typeof PatrimonioVivoFirmanteRolSchema>;
+export type PatrimonioVivoAlcance = z.infer<typeof PatrimonioVivoAlcanceSchema>;
+export type PatrimonioVivoConsentimiento = z.infer<typeof PatrimonioVivoConsentimientoSchema>;
+export type PatrimonioVivoRetiro = z.infer<typeof PatrimonioVivoRetiroSchema>;
+export type PatrimonioVivoRow = z.infer<typeof PatrimonioVivoRowSchema>;
+
+// ─── CORE-005 R5 (#206, ADR-039): duplicados sugeridos por proximidad ───
+
+// Estados "abiertos" del reporte: los no terminales de la matriz R1 —
+// resolved y descartado dejan de ser sugeribles como duplicados (la
+// cercanía con un reporte cerrado ya no agrega señal de duplicado).
+export const ReporteEstadoAbiertoSchema = z.enum([
+  "received",
+  "evaluating",
+  "in_progress",
+]);
+
+// Sugerencia de duplicado en la respuesta del alta (R5, ADR-039): un
+// reporte ABIERTO y REAL (is_synthetic = false — el demo nunca es
+// duplicado de un reporte ciudadano) del mismo nodo dentro del radio de
+// proximidad. Es una SUGERENCIA de lectura: el sistema NUNCA fusiona
+// reportes automáticamente — la decisión de marcar duplicado es humana,
+// con sello (ADR-039). El campo no persiste, no se sella y no muta nada.
+export const ReporteDuplicadoSugeridoSchema = z.object({
+  id: z.string(),
+  categoria: z.string(),
+  estado: ReporteEstadoAbiertoSchema,
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  distancia_m: z.number().nullable(),
+  created_at: z.string().datetime(),
+});
+
+// ─── NODO-VIG-3 VIG-011 (#378, épica #377): AMC — mediación ciudadana ───
+//
+// La AMC (Agencia de Mediación Ciudadana) es la boca única de reporte
+// territorial del nodo: un mismo contrato cubre los 3 canales que operan
+// en paralelo desde el día 1 (web autenticada, planilla papel cargada por
+// un mediador con aval comunitario, número único de WhatsApp de la
+// asamblea SIN bot — R15: ingesta humana, sin automatización de conversa).
+// 9 dominios ratificados por la DH con keyword oficial por dominio; la
+// categoría N2 sigue perteneciendo al vocabulario real del nodo (VIG-010)
+// — el contrato NO duplica taxonomía.
+
+export const AmcDominioSchema = z.enum([
+  "espacio_publico",
+  "infraestructura_vial",
+  "movilidad",
+  "agua_saneamiento",
+  "clima_ambiente",
+  "conectividad",
+  "servicios",
+  "produccion_rural",
+  "patrimonio",
+]);
+export type AmcDominio = z.infer<typeof AmcDominioSchema>;
+
+// Keyword oficial del canal WhatsApp por dominio (p.ej. «BACHE RN150 km
+// 12 frente a la escuela…»): la keyword abre el formulario de carga del
+// mediador — no hay bot conversando con el vecino (R15).
+export const AMC_KEYWORDS_POR_DOMINIO: Record<AmcDominio, string> = {
+  espacio_publico: "PLAZA",
+  infraestructura_vial: "BACHE",
+  movilidad: "PARADA",
+  agua_saneamiento: "AGUA",
+  clima_ambiente: "CLIMA",
+  conectividad: "SEÑALCEL",
+  servicios: "SERVICIO",
+  produccion_rural: "CAMINO",
+  patrimonio: "PATRIMONIO",
+};
+
+// Categorías N2 por dominio — espejo EXACTO del vocabulario VIG-010 (#381)
+// del nodo Iglesia (40 nuevas + damaged_road/damaged_heritage reutilizadas
+// + patrimonio_deterioro/patrimonio_perdida de VIG-009). La coherencia
+// dominio→categoría la valida la API contra esta tabla (400 si es ajena).
+export const AMC_CATEGORIAS_POR_DOMINIO: Record<AmcDominio, string[]> = {
+  espacio_publico: [
+    "street_lighting", "sidewalk_condition", "plaza_furniture", "waste_dumping",
+    "tree_damage", "stray_animals", "noise_dust_nuisance",
+  ],
+  infraestructura_vial: [
+    "road_surface", "urban_surface", "road_shoulder", "road_signage",
+    "road_barrier", "bridge_culvert", "work_zone_risk",
+  ],
+  movilidad: [
+    "bus_stop_issue", "service_frequency", "school_health_transport",
+    "pedestrian_crossing", "active_mobility_risk",
+  ],
+  agua_saneamiento: [
+    "drinking_water_issue", "sewer_drainage", "irrigation_conflict",
+  ],
+  clima_ambiente: [
+    "drought_scarcity", "snow_ice", "zonda_dust", "frost_hail",
+    "flash_flood_risk", "fog_visibility", "urban_rural_pests",
+  ],
+  conectividad: [
+    "cell_dead_zone", "internet_gap", "sos_coverage_gap",
+  ],
+  servicios: [
+    "power_grid_issue", "health_access_issue", "school_facility_issue",
+    "security_post_issue", "public_building_issue",
+  ],
+  produccion_rural: [
+    "productive_access", "agro_practice_issue", "wildlife_corridor", "damaged_road",
+  ],
+  patrimonio: [
+    "damaged_heritage", "patrimonio_deterioro", "patrimonio_perdida",
+  ],
+};
+
+export const AmcCanalIngresoSchema = z.enum(["web", "papel", "whatsapp", "presencial"]);
+export type AmcCanalIngreso = z.infer<typeof AmcCanalIngresoSchema>;
+
+// Precisión declarada del punto: el vecino dice qué sabe (R15 — nunca se
+// simula certeza GPS que no tiene). El cluster converge con lo declarado.
+export const AmcPrecisionSchema = z.enum(["gps", "referencial", "aproximado"]);
+
+// Consentimiento granular (ADR-027, Ley 25.326): guardar el alias comunitario
+// es opt-in explícito; la devolución al vecino va por el canal de origen
+// (web: su cuenta; papel/whatsapp: el mediador con aval). NUNCA se guarda
+// el nombre de la planilla — solo el alias elegido.
+export const ReporteAmcConsentimientoSchema = z.object({
+  acepta_devolucion_contacto: z.boolean(),
+
+  guarda_alias: z.boolean(),
+});
+
+// Alta AMC: ReporteAltaSchema (CORE-005) + el contexto de mediación. Sin
+// "dominio" en el cuerpo, la API aplica el contrato legacy intacto —
+// compatibilidad total del alta CORE-005 R2 (#206).
+export const ReporteAmcAltaSchema = ReporteAltaSchema.extend({
+  // Ancla territorial obligatoria: el reporte del AMC vive en un subnodo
+  // real del Valle de Iglesia (jerarquía VIG-001), no en el nodo abstracto.
+  subnodo_key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "subnodo_key: slug del subnodo (VIG-001), minúsculas y guiones bajos")
+    .min(4)
+    .max(60),
+  dominio: AmcDominioSchema,
+  tipo: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "tipo N3: slug de la taxonomía VIG-000, minúsculas y guiones bajos")
+    .max(40)
+    .optional(),
+  canal_ingreso: AmcCanalIngresoSchema,
+  precision: AmcPrecisionSchema,
+  riesgo_inmediato: z.boolean(),
+  // Canal mediado (papel|whatsapp): quién con aval registró la carga.
+  mediador_ref: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "mediador_ref: key del registro de mediadores (VIG-011)")
+    .max(60)
+    .optional(),
+  // Alias comunitario del vecino (planilla/WhatsApp): NUNCA el nombre —
+  // exige consentimiento granular guarda_alias (ADR-027, Ley 25.326).
+  reportado_por: z
+    .string()
+    .trim()
+    .min(2, "El alias comunitario requiere al menos 2 caracteres")
+    .max(80)
+    .optional(),
+  consentimiento: ReporteAmcConsentimientoSchema.optional(),
+  // Fecha del testimonio (carga diferida de planilla: puede ser anterior).
+  observado_en: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "observado_en: fecha YYYY-MM-DD del testimonio")
+    .optional(),
+})
+  .refine((a) => a.reportado_por === undefined || a.consentimiento?.guarda_alias === true, {
+    message: "guardar el alias comunitario exige consentimiento granular guarda_alias=true (ADR-027, Ley 25.326)",
+    path: ["consentimiento"],
+  })
+  .refine((a) => !(a.canal_ingreso === "papel" || a.canal_ingreso === "whatsapp") || a.mediador_ref !== undefined, {
+    message: "el canal papel|whatsapp exige mediador_ref del registro con aval (ingesta humana sin bot, R15)",
+    path: ["mediador_ref"],
+  })
+  .refine((a) => !(a.canal_ingreso === "papel" || a.canal_ingreso === "whatsapp") || a.reportado_por !== undefined, {
+    message: "el canal papel|whatsapp exige el alias comunitario del vecino (reportado_por, sin PII)",
+    path: ["reportado_por"],
+  });
+
+// Corroboración ciudadana (VIG-011): la comunidad corrobora, NUNCA verifica
+// (R15 — la promoción a "verified" es solo técnica: organismo, estudio,
+// inspección). Un reportante distinto = un peso.
+export const ReporteCorroboracionSchema = z.object({
+  precision: AmcPrecisionSchema.optional(),
+  nota: z.string().trim().max(500).optional(),
+});
+
+// Registro de mediadores (VIG-011): aval comunitario, no gubernamental.
+export const MediadorAvalSchema = z.enum(["asamblea", "comision_vecinal"]);
+
+export const MediadorAltaSchema = z.object({
+  nodo_key: SanJuanNodeSlugSchema,
+  key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "key: alias comunitario del mediador, minúsculas y guiones bajos")
+    .min(4)
+    .max(60),
+  label: z.string().trim().min(3, "El rol comunitario visible requiere al menos 3 caracteres").max(120),
+  aval: MediadorAvalSchema,
+});
+
+// ─── NODO-VIG-3 VIG-012 (#379, épica #377): pedidos formales ───
+//
+// La traducción al repo del libro de reclamos del plan vecinal: pedidos
+// formales a Vialidad Provincial (DPV) y su seguimiento público. La tabla
+// `pedidos` es la ÚNICA tabla nueva del módulo (decisión DH 2026-11-06) y
+// NACE VACÍA (R15): los 15 pedidos de la nota formal a DPV (bloques A-E)
+// son contenido DOCUMENTAL — fuente: documento vecinal interno,
+// procedencia declarada, citado sin firmantes expuestos (ADR-027) —, NO
+// filas precargadas. Preparar la nota ≠ presentarla (R15): cada pedido se
+// registra a medida que se presenta, con fecha real y sello
+// 'pedido.presentado'.
+
+// Bloques temáticos de la nota formal a DPV (A-E, ratificados por la DH).
+export const PedidoBloqueSchema = z.enum([
+  "proyecto_ejecutivo",
+  "seguridad_derivadores",
+  "datos_cargas",
+  "red_provincial_emergencias",
+  "seguimiento_vecinal",
+]);
+export type PedidoBloque = z.infer<typeof PedidoBloqueSchema>;
+
+// Los 15 pedidos de la nota formal a DPV — constante DOCUMENTAL del
+// tablero de cobertura: «X de 15 presentados · Y respondidos (fecha de
+// corte)». NUNCA son filas: la cobertura se mide contra el documento, no
+// contra un seed (R15).
+export const PEDIDOS_DPV_ESPERADOS = 15;
+
+// Ciclo de vida del pedido: presentado → respondido_en_plazo |
+// respondido_tardio. sin_respuesta NO se transita ni se sella: se DERIVA
+// honesto en lectura — presentado con plazo vencido y sin respuesta
+// (R15: no existe el evento «no contestaron», existe la fecha vencida).
+export const PedidoEstadoSchema = z.enum([
+  "presentado",
+  "respondido_en_plazo",
+  "respondido_tardio",
+  "sin_respuesta",
+]);
+export type PedidoEstado = z.infer<typeof PedidoEstadoSchema>;
+
+// Alta de un pedido REALMENTE presentado (admin — acto institucional del
+// nodo ante el organismo): fecha real de presentación (la ruta rechaza
+// fechas futuras: preparar la nota ≠ presentarla, R15), plazo declarado de
+// respuesta y evidencia opcional citando puntos críticos corroborados
+// del AMC (features pc-* community_validated de VIG-011 — N reportes de
+// M reportantes detrás, nunca un puntaje).
+export const PedidoAltaSchema = z.object({
+  nodo_key: SanJuanNodeSlugSchema,
+  key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "key: slug del pedido, minúsculas y guiones bajos")
+    .min(4)
+    .max(60),
+  bloque: PedidoBloqueSchema,
+  tema: z.string().trim().min(10, "El tema del pedido requiere al menos 10 caracteres").max(500),
+  destinatario: z.string().trim().min(2, "El destinatario requiere al menos 2 caracteres").max(120),
+  fecha_presentacion: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_presentacion: fecha real YYYY-MM-DD de la presentación"),
+  plazo_dias: z.number().int().min(1, "El plazo de respuesta requiere al menos 1 día").max(365),
+  evidencia_cluster_keys: z
+    .array(
+      z.string().regex(/^pc-/, "evidencia_cluster_keys: cluster keys pc-* del AMC (VIG-011)")
+    )
+
+    .max(10)
+    .optional(),
+});
+
+// Registro de la respuesta del organismo (admin): fecha real (la ruta
+// rechaza fechas futuras); el estado final lo DERIVA la ruta contra el
+// plazo (respondido_en_plazo | respondido_tardio) — nunca se declara a mano.
+export const PedidoRespuestaSchema = z.object({
+  fecha_respuesta: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "fecha_respuesta: fecha real YYYY-MM-DD de la respuesta"),
+  nota: z.string().trim().max(500).optional(),
+});
+
+// ─── ARTEFACTOS-ROLES AR4 (#403, épica #399): libro contable de sellos ───
+
+// AR4 — lectura pública del libro contable (events_raw, ADR-032): el
+// auditor consulta los sellos YA emitidos. Sin PII por construcción:
+// la compuerta anti-PII vive en la ingesta (POST /api/events, ADR-020
+// cond. 1, Ley 25.326) y el guard system.* (H-01) — esta lectura solo
+// expone lo que ya pasó esa compuerta. El auditor NO muta: aquí no hay
+// schema de escritura por diseño (spec A4 §4).
+export const SellosQuerySchema = z.object({
+  // Filtra por payload->nodo_key (el nodo vive en el payload del sello —
+  // events_raw no tiene columna nodo, patrón reportes.ts).
+  nodo: SanJuanNodeSlugSchema.optional(),
+  type: z
+    .string()
+    .trim()
+    .min(3, "type: al menos 3 caracteres")
+    .max(120, "type: a lo sumo 120 caracteres")
+    .optional(),
+  // coerce: los query params llegan como strings.
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, "limit mínimo 1")
+    .max(200, "limit máximo 200")
+    .default(50),
+  offset: z.coerce.number().int().min(0, "offset mínimo 0").default(0),
+});
+
+// Sello público del libro contable: tal como vive en events_raw —
+// append-only, inmutable, id/hash/payload sin PII (Ley 25.326/ADR-027).
+export const SelloPublicoSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  /** null si el sello tiene campos_ocultos: el hash se calcula con ellos. */
+  hash: z.string().nullable(),
+  occurred_at: z.string().datetime(),
+  payload: z.record(z.string(), z.unknown()),
+  /** Campos del payload que no se publican porque identifican a una persona. */
+  campos_ocultos: z.array(z.string()),
+});
+
+// WP-2.18: comprobar un registro. Un código es el id de un reporte, un comercio
+// o una ficha; una huella puede no ser hexadecimal (las de las cargas iniciales).
+export const SelloHistoriaQuerySchema = z.object({
+  codigo: z.string().trim().regex(/^[A-Za-z0-9_-]{1,64}$/, "codigo: letras, números y guiones"),
+});
+export const SelloComprobarQuerySchema = z.object({
+  huella: z.string().trim().min(8, "huella: está incompleta").max(200, "huella: demasiado larga"),
+});
+
+export type SellosQuery = z.infer<typeof SellosQuerySchema>;
+export type SelloPublico = z.infer<typeof SelloPublicoSchema>;
+
+
+
+// ─── LIC-DLUI LIC-R6 (#449, épica #448): DL-11 — salud urbana federada ───
+//
+// DL-11 ratificado: SOLO agregados oficiales federados vía ingestas (patrón
+// EV-049). La salud individual es dato sensible PROHIBIDO (Ley 25.326,
+// NCS-2): esta superficie no registra personas, casos ni eventos
+// individuales — solo conteos departamentales/anuales publicados por
+// organismos oficiales (REFES/DEIS). Mientras no exista fuente ingestado
+// el indicador queda declarado `sin_fuente_ingestada` con valor null
+// (R15: null ≠ 0 — la brecha es visible, jamás estimada). NUNCA ranking de
+// salud entre nodos (R5/ADR-036).
+
+// Claves del catálogo declarado de indicadores de entorno de salud (DL-11).
+export const SaludIndicadorKeySchema = z.enum([
+  "efectores_salud", // establecimientos de salud registrados (REFES)
+  "camas_internacion", // camas de internación registradas (REFES)
+  "nacimientos_vivos", // nacimientos vivos del período (DEIS)
+  "defunciones_generales", // defunciones generales del período (DEIS)
+]);
+
+// Catálogo declarado (DL-11): indicador × unidad × organismo oficial. Son
+// AGREGADOS departamentales/anuales — jamás registros individuales.
+export const SALUD_INDICADORES = [
+  { key: "efectores_salud", nombre: "Establecimientos de salud registrados", unidad: "efectores", organismo: "MSAL · REFES" },
+  { key: "camas_internacion", nombre: "Camas de internación registradas", unidad: "camas", organismo: "MSAL · REFES" },
+  { key: "nacimientos_vivos", nombre: "Nacimientos vivos", unidad: "nacimientos/año", organismo: "MSAL · DEIS" },
+  { key: "defunciones_generales", nombre: "Defunciones generales", unidad: "defunciones/año", organismo: "MSAL · DEIS" },
+] as const;
+
+// Estado honesto del par (nodo, indicador) — DL-11: la clave declarada SIN
+// fuente ingestado se ve `sin_fuente_ingestada` con valor null (null ≠ 0);
+// el agregado ya cargado pero cuya ingesta aún no está publicada queda
+// `en_custodia` con valor null (NC-EV-09: el pipeline en curso no se lee).
+export const SaludParEstadoSchema = z.enum([
+  "sin_fuente_ingestada",
+  "en_custodia",
+  "publicado",
+]);
+
+// Alta de un agregado federado (SOLO admin — R15 estricta, patrón ingestas):
+// sin campos de texto libre — superficie PII cero por construcción (Ley
+// 25.326). El agregado cita su ingesta del pipeline de procedencia; la ruta
+// verifica que la fuente declarada coincida con la de la ingesta.
+export const SaludAgregadoAltaSchema = z.object({
+  indicador: SaludIndicadorKeySchema,
+  periodo: z.string().trim().regex(/^\d{4}$/, "periodo: año YYYY"),
+  valor: z.number().min(0, "valor: agregado no negativo"),
+  fuente_key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]+$/, "fuente_key: slug del catálogo de procedencia")
+    .max(60),
+  ingesta_id: z.string().trim().min(1, "ingesta_id requerido"),
+});
+
+// Procedencia visible del par publicado (NC-EV-09): fuente del catálogo,
+// source_id y fecha de corte de la ingesta que federó el agregado.
+export const SaludProcedenciaSchema = z.object({
+  fuente_key: z.string(),
+  source_id: z.string(),
+  fecha_corte: z.string(),
+});
+
+// Par (nodo, indicador) del catálogo público: valor null ≠ 0 (R15).
+export const SaludParSchema = z.object({
+  indicador: SaludIndicadorKeySchema,
+  nombre: z.string(),
+  unidad: z.string(),
+  organismo: z.string(),
+  periodo: z.string().nullable(),
+  valor: z.number().nullable(),
+  estado: SaludParEstadoSchema,
+  procedencia: SaludProcedenciaSchema.nullable(),
+});
+
+// Nodo del catálogo público: sus pares indicador × estado honesto.
+export const SaludNodoSchema = z.object({
+  nodo_key: SanJuanNodeSlugSchema,
+  pares: z.array(SaludParSchema),
+});
+
+// GET /api/salud — catálogo público anónimo (criterio de cierre #449):
+// catálogo declarado × nodos con estado honesto + cobertura «X de Y» pares
+// publicados (conteo CON cobertura, jamás ranking — R5/ADR-036).
+export const SaludCatalogoResponseSchema = z.object({
+  dominio: z.string(),
+  regla: z.string(),
+  cautela: z.string(),
+  indicadores: z.array(
+    z.object({
+      key: SaludIndicadorKeySchema,
+      nombre: z.string(),
+      unidad: z.string(),
+
+      organismo: z.string(),
+    })
+  ),
+  nodos: z.array(SaludNodoSchema),
+  cobertura: z.string(),
+});
+
+// Fila del agregado registrado (respuesta del alta, sin PII).
+export const SaludAgregadoRowSchema = z.object({
+  id: z.string(),
+  nodo_key: SanJuanNodeSlugSchema,
+  indicador: SaludIndicadorKeySchema,
+  periodo: z.string(),
+  valor: z.number(),
+  fuente_key: z.string(),
+  ingesta_id: z.string(),
+  created_by_hash: z.string(),
+  created_at: z.string(),
+});
+
+export type SaludIndicadorKey = z.infer<typeof SaludIndicadorKeySchema>;
+export type SaludParEstado = z.infer<typeof SaludParEstadoSchema>;
+export type SaludAgregadoAlta = z.infer<typeof SaludAgregadoAltaSchema>;
+export type SaludProcedencia = z.infer<typeof SaludProcedenciaSchema>;
+export type SaludPar = z.infer<typeof SaludParSchema>;
+export type SaludNodo = z.infer<typeof SaludNodoSchema>;
+export type SaludCatalogoResponse = z.infer<typeof SaludCatalogoResponseSchema>;
+export type SaludAgregadoRow = z.infer<typeof SaludAgregadoRowSchema>;
+
+// Plataforma Social León XIV — dominio social (ECO-1, épica #459, Fase 1)
+export * from './social.js';
+
+// ─── WP-2.12: bandeja de gestión (solo lectura, moderador|admin) ───
+
+export const PENDIENTE_TIPOS = ["reporte", "oferta", "comercio", "recurso", "oportunidad", "sello", "ficha", "testimonio", "aporte"] as const;
+export type PendienteTipo = (typeof PENDIENTE_TIPOS)[number];
+
+const PaginaSchema = z.coerce.number().int().min(1).max(10_000).default(1);
+
+export const GestionPendientesQuerySchema = z.object({
+  /** Uno o varios tipos separados por coma; sin él, todos. */
+  tipo: z
+    .string()
+    .transform((t) => t.split(","))
+    .pipe(z.array(z.enum(PENDIENTE_TIPOS)).min(1))
+    .optional(),
+  pagina: PaginaSchema,
+});
+
+export const GestionComerciosQuerySchema = z.object({
+  // Postgres no guarda el carácter nulo: buscarlo es un pedido inválido.
+  q: z.string().trim().min(1).max(80).refine((q) => !q.includes('\0')).optional(),
+  pagina: PaginaSchema,
+});
