@@ -411,6 +411,7 @@ const PREFIJOS_FIJADOS: string[] = [
   '/api/corredores',
   '/api/fichas-valoracion',
   '/api/oportunidades',
+  '/api',
   '/api/lugares',
   '/api/patrimonio',
   '/api/pedidos',
@@ -468,7 +469,11 @@ const OPERACIONES_OPENAPI: string[] = [
   'DELETE /api/me/segundas-revisiones/:id',
   'DELETE /api/referentes/mio/organizaciones/:actorId',
   'GET /api/activos',
+  'DELETE /api/comercios/:id/bloqueos/:bloqueoId',
+  'DELETE /api/me/bloqueos/:id',
   'GET /api/activos/:id/productos',
+  'DELETE /api/comercios/:id/bloqueos/:bloqueoId',
+  'DELETE /api/me/bloqueos/:id',
   'GET /api/actores-sociales',
   'GET /api/actores-sociales/:id',
   'GET /api/alertas',
@@ -487,6 +492,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/pasar',
+  'GET /api/comercios/:id/bloqueos',
   'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
   'GET /api/comercios/relay/mios',
@@ -546,6 +552,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/me/comercios',
   'GET /api/me/decisiones',
   'GET /api/me/export',
+  'GET /api/me/bloqueos',
+  'GET /api/me/bloqueos',
   'GET /api/me/oportunidades',
   'GET /api/me/reportes-seguidos',
   'GET /api/mediadores',
@@ -640,6 +648,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'PATCH /api/comercios/:id/reclamos/mio',
   'PATCH /api/destrezas/:id/estado',
   'PATCH /api/fichas-valoracion/:id/estado',
+  'PATCH /api/comercios/:id/recibe-mensajes',
+  'PATCH /api/comercios/:id/recibe-mensajes',
   'PATCH /api/gestion/frenos/:id',
   'PATCH /api/health/mode',
   'PATCH /api/ingestas/:id/estado',
@@ -689,6 +699,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/comercios/:id/cuenta-cobro/frenar',
   'POST /api/comercios/:id/pasar',
   'POST /api/comercios/:id/reclamos',
+  'POST /api/comercios/:id/bloqueos',
+  'POST /api/comercios/:id/bloqueos',
   'POST /api/comercios/:id/relay',
   'POST /api/comercios/reclamos/con-codigo',
   'POST /api/comercios/reclamos/ver-codigo',
@@ -733,6 +745,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/me/borrar',
   'POST /api/me/logout-all',
   'POST /api/me/segundas-revisiones',
+  'POST /api/me/bloqueos',
+  'POST /api/me/bloqueos',
   'POST /api/mediadores',
   'POST /api/mercado/anclas',
   'POST /api/mercado/anclas/:id/respuestas',
@@ -821,6 +835,7 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/comercios/:id/cuenta-cobro',
   'GET /api/comercios/:id/historial',
   'GET /api/comercios/:id/ofertas',
+  'GET /api/comercios/:id/bloqueos',
   'GET /api/comercios/:id/pasar',
   'GET /api/comercios/:id/quien-vende',
   'GET /api/comercios/:id/relay',
@@ -1142,6 +1157,8 @@ const LISTA_COMPLETA: string[] = [
 describe('WP-1.4: registro de módulos (modulos.ts)', () => {
   it('la tabla tiene los 71 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
     expect(MODULOS.length).toBe(71);
+  it('la tabla tiene los 72 módulos, con los prefijos del app.ts de antes, en el mismo orden', () => {
+    expect(MODULOS.length).toBe(72);
     expect(MODULOS.map((m) => m.prefijo)).toEqual(PREFIJOS_FIJADOS);
   });
 
