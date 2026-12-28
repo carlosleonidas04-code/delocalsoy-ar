@@ -22,6 +22,7 @@ import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-pub
 import { armarOfertasPropias } from '../lib/ofertasPropias.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
+import { aQuienesBloqueo, quienBloqueo } from '../lib/bloqueos.js';
 import { loQueNoSeManda } from '../lib/controlOferta.js';
 import type { FrenoFila } from '../lib/frenosDeOfertas.js';
 import { habilitado } from '../lib/mercadoApertura.js';
@@ -872,12 +873,15 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
 // Los que se le escribieron al titular anterior no pasan al nuevo (D-MA-32).
 const mensajesDe = async (comercioId: string) => {
   const ficha = await prisma.comercio_ficha.findUnique({ where: { activo_id: comercioId }, select: { mensajes_desde: true } });
-  return prisma.comercio_relay.findMany({
+  const filas = (await prisma.comercio_relay.findMany({
     where: { comercio_id: comercioId, ...(ficha?.mensajes_desde ? { created_at: { gt: ficha.mensajes_desde } } : {}) },
     orderBy: { created_at: 'asc' },
     take: 100,
     select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
-  });
+  })) as Array<{ id: string; mensaje: string; creado_por_hash: string; created_at: Date }>;
+  const bloqueados = await aQuienesBloqueo(prisma, comercioId);
+  // Quién escribió no sale, ni con seudónimo (5.13, §11).
+  return filas.map(({ creado_por_hash, ...m }) => ({ ...m, bloqueada: bloqueados.has(creado_por_hash) }));
 };
 
 // GET /api/comercios/relay/mios — bandeja UNIFICADA del titular (decisión DH:
@@ -903,7 +907,7 @@ router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
     for (const [activoId, titularidadEstado] of porComercio) {
       const activo = await prisma.activos.findUnique({
         where: { id: activoId },
-        select: { id: true, titulo: true, estado: true, visibilidad: true, nodo_key: true, subnodo_key: true },
+        select: { id: true, titulo: true, estado: true, visibilidad: true, nodo_key: true, subnodo_key: true, comercio_ficha: { select: { recibe_mensajes: true } } },
       });
       // 404 sin eco (ADR-036): restricted o fuera del ciclo público no tienen
       // bandeja publicable — el titular ya no puede operar el canal público.
@@ -922,6 +926,7 @@ router.get('/relay/mios', requireJwt, async (req: Request, res: Response) => {
         nodo_key: activo.nodo_key,
         subnodo_key: activo.subnodo_key ?? null,
         titularidad_estado: titularidadEstado,
+        recibe_mensajes: titularidadEstado === 'verificada' ? (activo.comercio_ficha?.recibe_mensajes ?? true) : null,
         mensajes,
         count: mensajes.length + enEspera,
       });
@@ -986,6 +991,17 @@ router.post('/:id/relay', requireJwt, async (req: Request, res: Response) => {
         success: false,
         error: 'el comercio no tiene titular reclamado: no existe canal alternativo con PII de reemplazo',
       });
+      return;
+    }
+
+    // 5.13, parte D. A quien está bloqueado se le contesta como si el comercio no recibiera mensajes.
+    const quien = await quienBloqueo(prisma, id, usuario.id);
+    if (quien === 'persona') {
+      res.status(409).json({ success: false, codigo: 'lo_bloqueaste', error: 'bloqueaste a este comercio: desbloquealo para escribirle' });
+      return;
+    }
+    if (quien === 'comercio' || !(activo.comercio_ficha as { recibe_mensajes: boolean }).recibe_mensajes) {
+      res.status(409).json({ success: false, codigo: 'no_recibe_mensajes', error: 'por ahora este comercio no recibe mensajes' });
       return;
     }
 
