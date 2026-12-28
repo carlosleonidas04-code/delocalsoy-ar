@@ -166,10 +166,10 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['referentes', 'Referentes'],
     ['confirmo', 'Lo que confirmo'],
     ['avisar', 'Lo que avisaste'],
+    ['bloquear', 'A quiénes bloqueé'],
     ['esMio', 'Es mi comercio'],
     ['quienVende', 'quien-vende'],
     ['misDatos', 'Mis datos de quien vende'],
-    ['bloquear', 'A quiénes bloqueé'],
     ['cuentaCobro', 'Mi cuenta para cobrar'],
     ['pasar', 'Pasarlo a otra persona'],
     ['recibir', 'Recibir un comercio'],
@@ -183,7 +183,6 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     if (destino === 'mas') {
       vi.stubGlobal('window', { localStorage: { getItem: () => null }, location: { hash: '#mas' } });
     }
-    const ruta = { destino, rutaNodoKey: null, expediente: destino === 'expediente' ? { clave: 'capital', vista: 'resumen' } : null, lugarPublicoId: 'l1', sumarEn: 'capital', subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, portal: { parte: 'tableros', avisoId: null, lugarId: null }, titularDe: 'c1', avisarDe: null, anclaMas: null, bloqueCuenta: null, comprobar: { vista: 'codigo', codigo: null } } as unknown as RutaProducto;
     const ruta = { destino, rutaNodoKey: null, expediente: destino === 'expediente' ? { clave: 'capital', vista: 'resumen' } : null, lugarPublicoId: 'l1', sumarEn: 'capital', subInexistente: false, reintentarLugares: null, abrirComparacion: false, comercioId: null, portal: { parte: 'tableros', avisoId: null, lugarId: null }, titularDe: 'c1', avisarDe: null, bloquear: { comercioId: null, mensajeId: null, esLista: true }, anclaMas: null, bloqueCuenta: null, comprobar: { vista: 'codigo', codigo: null } } as unknown as RutaProducto;
     const html = await render(
       createElement(DestinoActivo, { ruta, datos, foco, nodoKey: 'capital', onElegirNodo: nada, comoSeVe: { ajustes: COMO_VIENE, cambiar: nada, guardado: true } }),
