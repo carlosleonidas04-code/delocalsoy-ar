@@ -169,6 +169,7 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
       await prisma.mesa_postulaciones.create({ data: { mesa_id: mesa.id, postulante_hash: yo, estrato: 'x' } });
       for (const p of [abierto, resuelto]) await prisma.participacion_votos.create({ data: { proceso_id: p.id, afirmacion_id: p.id, votante_hash: yo, posicion: 'acuerdo', hash: hash + p.id } });
       for (const d of [viva, cerrada]) await prisma.decisiones_ratif_votos.create({ data: { decision_id: d.id, votante_hash: yo, opcion: 'a', referente_declarado_hash: 'x', huella: `${marca}-${yo === c.yo ? 1 : 2}-${d.id}` } });
+      await prisma.referentes.create({ data: { ...en, alias: `${marca}-${yo === c.yo ? 1 : 2}`, ambito: 'cultura', estado: 'ratificado', propuesto_por_hash: 'x', usuario_id: id, hash } });
       await prisma.confirmaciones.create({ data: { objeto_tipo: 'reporte', objeto_id: marca, respuesta: 'sigue_igual', confirmante_hash: yo, creado_en: new Date() } });
     }
     const cuantas = async (yo: { id: string }) => Object.fromEntries(Object.entries(await leerLoPropio(prisma, yo.id)).map(([k, v]) => [k, v.length]));

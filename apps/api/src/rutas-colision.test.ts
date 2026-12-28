@@ -466,6 +466,7 @@ const OPERACIONES_OPENAPI: string[] = [
   'DELETE /api/gestion/comercios/:id/freno',
   'DELETE /api/gestion/frenos/:id',
   'DELETE /api/me/segundas-revisiones/:id',
+  'DELETE /api/referentes/mio/organizaciones/:actorId',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
   'GET /api/actores-sociales',
@@ -598,8 +599,10 @@ const OPERACIONES_OPENAPI: string[] = [
   'GET /api/reciprocidad/sumideros/cobertura',
   'GET /api/referencias-externas',
   'GET /api/referentes',
-  'GET /api/reportes/:id/historial',
+  'GET /api/referentes/gestion',
+  'GET /api/referentes/mio',
   'GET /api/reportes/:id',
+  'GET /api/reportes/:id/historial',
   'GET /api/reportes/mios',
   'GET /api/salud',
   'GET /api/scoring-social/formula',
@@ -762,7 +765,10 @@ const OPERACIONES_OPENAPI: string[] = [
   'POST /api/reciprocidad/sumideros',
   'POST /api/referencias-externas',
   'POST /api/referentes',
+  'POST /api/referentes/:id/codigo',
+  'POST /api/referentes/:id/no-ratificar',
   'POST /api/referentes/:id/ratificar',
+  'POST /api/referentes/unir',
   'POST /api/reportes',
   'POST /api/reportes/:id/confirmaciones',
   'POST /api/reportes/:id/corroboracion',
@@ -781,7 +787,8 @@ const OPERACIONES_OPENAPI: string[] = [
   'PUT /api/me/avisos/preferencias',
   'PUT /api/me/contrasena',
   'PUT /api/me/nombre',
-  'PUT /api/me/residencia'
+  'PUT /api/me/residencia',
+  'PUT /api/referentes/mio/organizaciones/:actorId'
 ];
 
 const LISTA_COMPLETA: string[] = [
@@ -791,6 +798,7 @@ const LISTA_COMPLETA: string[] = [
   'DELETE /api/gestion/comercios/:id/freno',
   'DELETE /api/gestion/frenos/:id',
   'DELETE /api/me/segundas-revisiones/:id',
+  'DELETE /api/referentes/mio/organizaciones/:actorId',
   'DELETE /api/territorios/:id',
   'GET /api/activos',
   'GET /api/activos/:id/productos',
@@ -928,6 +936,8 @@ const LISTA_COMPLETA: string[] = [
   'GET /api/reciprocidad/sumideros/cobertura',
   'GET /api/referencias-externas',
   'GET /api/referentes',
+  'GET /api/referentes/gestion',
+  'GET /api/referentes/mio',
   'GET /api/reportes/:id',
   'GET /api/reportes/:id/historial',
   'GET /api/reportes/mios',
@@ -1101,7 +1111,10 @@ const LISTA_COMPLETA: string[] = [
   'POST /api/reciprocidad/sumideros',
   'POST /api/referencias-externas',
   'POST /api/referentes',
+  'POST /api/referentes/:id/codigo',
+  'POST /api/referentes/:id/no-ratificar',
   'POST /api/referentes/:id/ratificar',
+  'POST /api/referentes/unir',
   'POST /api/reportes',
   'POST /api/reportes/:id/confirmaciones',
   'POST /api/reportes/:id/corroboracion',
@@ -1122,6 +1135,7 @@ const LISTA_COMPLETA: string[] = [
   'PUT /api/me/contrasena',
   'PUT /api/me/nombre',
   'PUT /api/me/residencia',
+  'PUT /api/referentes/mio/organizaciones/:actorId',
   'PUT /api/territorios/:id'
 ];
 

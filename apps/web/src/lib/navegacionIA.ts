@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -57,6 +57,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   avisosDeContenido: 'Avisos y segundas revisiones',
   cuidarPatrimonio: 'Cuidar el patrimonio',
   publicarAviso: 'Publicar un aviso',
+  referentes: 'Referentes',
+  confirmo: 'Lo que confirmo',
   avisar: 'Avisar que algo está mal',
   decisiones: 'Qué se decidió sobre lo tuyo',
   esMio: 'Es mi comercio',
@@ -109,6 +111,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/gestion/frenar-un-lugar' → 'frenarUnLugar' (5.13, solo administración).
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/patrimonio' (y '/:id') → 'cuidarPatrimonio'; '#/gestion/publicar-aviso' → 'publicarAviso' (WP-3.7).
+ * - '#/gestion/referentes' → 'referentes'; '#/mi/confirmo' → 'confirmo' (WP-3.9).
  * - '#/gestion/avisos' → 'avisosDeContenido', y '#/avisar' o '#/avisar/oferta|comercio/:id' →
  *   'avisar', y '#/mi/decisiones' → 'decisiones' (5.13, parte B; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su

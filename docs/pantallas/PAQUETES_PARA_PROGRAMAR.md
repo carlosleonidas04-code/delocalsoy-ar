@@ -289,14 +289,14 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.8 · Un lugar público y sumar uno que falta (nuevo)
 
-**Estado:** Programado (EV-346, espera la firma): `#/que-hay/…` y `#/territorio/…/sumar`, que se abren desde «Qué hay». Lo que cuentan los vecinos se revisa en Gestión, en «Datos de lugares». Faltan los reportes de ese lugar exacto y las propuestas (ola 4).
+**Estado:** Programado (EV-346, #1197): `#/que-hay/…` y `#/territorio/…/sumar`, que se abren desde «Qué hay». Lo que cuentan los vecinos se revisa en Gestión, en «Datos de lugares». Faltan los reportes de ese lugar exacto y las propuestas (ola 4).
 
 - «Un lugar público» · Expediente del lugar · `lugar-publico`
 - «Sumar un lugar que falta» · Expediente del lugar · `lugar-proponer`
 
 ### 3.9 · Referentes del lugar (nuevo)
 
-**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). «Proponer y ratificar referentes» se aprobó con el módulo Social, que es el 5.6. Las propongo antes porque las necesitan Decidir juntos (4.7, para votar) y Organizaciones (5.21). Necesitan unir el padrón de referentes a una cuenta.
+**Estado:** Programado (EV-348, #1199, espera la firma): `#/gestion/referentes`, desde Gestión, y `#/mi/confirmo`, desde Mi cuenta. Una cuenta se une con un código que da la administración. Por ahora se confirman organizaciones; los votos llegan con el 4.7 y las convocatorias con el 5.6. Falta cómo termina alguien de ser referente.
 
 - «Proponer y ratificar referentes» · Roles · `rol-referentes`
 - «Lo que confirma un referente» · Roles · `rol-referente`
