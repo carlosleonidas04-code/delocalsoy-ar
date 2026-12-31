@@ -24,8 +24,9 @@ La accesibilidad NO es una fase final: es una COMPUERTA que cada slice de códig
 
 ## Honestidad (R15)
 
-- Sin e2e browser en CI, la verificación es **MANUAL ACREDITADA en el PR** — jamás simulada ni "autogenerada".
-- La automatización con **axe** queda declarada como vacío honesto `requiere_infra_e2e`: existe como requerimiento de infra, NO como promesa de pase automático.
+- **Automático en cada PR (WP-7.7, EV-350)**: `apps/recorridos` abre todas las pantallas a 390 px, en claro y en oscuro, y les pasa **axe** (WCAG 2.2 A y AA). Qué mira y qué no: `apps/recorridos/LEEME.md`.
+- Axe ve una parte de la norma. El resto del checklist (teclado, foco, 44 px, lo que se anuncia, lo que aparece al tocar) sigue siendo **MANUAL ACREDITADO en el PR** — jamás simulado.
+- La maqueta interna `#lab` no cumple y queda declarada: se abre en el recorrido, sin pedirle la norma.
 
 ## Consolidación de tokens (mismo slice)
 
@@ -35,4 +36,4 @@ La accesibilidad NO es una fase final: es una COMPUERTA que cada slice de códig
 
 ## Fuera de alcance v1 (declarado en el diseño)
 
-Auditoría automática con axe en CI (requiere infra e2e browser), theming multi-marca, i18n.
+Theming multi-marca, i18n.
