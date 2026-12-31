@@ -10,7 +10,9 @@ async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>):
 }
 
 export default async function preparar(): Promise<void> {
-  const base = new URL(process.env.DATABASE_URL ?? 'postgresql://sin-definir').hostname;
+  const url = new URL(process.env.DATABASE_URL ?? 'postgresql://sin-definir');
+  if (url.searchParams.has('host')) throw new Error('DATABASE_URL no puede traer el host en los parámetros.');
+  const base = url.hostname;
   if (base !== '127.0.0.1' && base !== 'localhost') throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
   if ((await prisma.subnodos.count()) === 0) throw new Error('La base no tiene lugares: falta correr db:seed.');
 
