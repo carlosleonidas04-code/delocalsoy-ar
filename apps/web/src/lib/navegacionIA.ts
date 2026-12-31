@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -60,6 +60,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   referentes: 'Referentes',
   confirmo: 'Lo que confirmo',
   avisar: 'Avisar que algo está mal',
+  bloquear: 'Bloquear',
   decisiones: 'Qué se decidió sobre lo tuyo',
   esMio: 'Es mi comercio',
   quienVende: 'Datos de quien vende',
@@ -114,6 +115,8 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/gestion/referentes' → 'referentes'; '#/mi/confirmo' → 'confirmo' (WP-3.9).
  * - '#/gestion/avisos' → 'avisosDeContenido', y '#/avisar' o '#/avisar/oferta|comercio/:id' →
  *   'avisar', y '#/mi/decisiones' → 'decisiones' (5.13, parte B; en la barra se marca Más).
+ * - '#/comercio/:id/bloquear', '#/mi/bloqueados', '#/mi/comercio/:id/bloquear/:mensaje' y
+ *   '#/mi/comercio/:id/bloqueados' → 'bloquear' (5.13, parte D; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15); '#/mi/segundo-paso', '#/mi/corregir' y '#/mi/borrar' son pantallas suyas (WP-8.1 y 8.4).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).

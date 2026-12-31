@@ -3,15 +3,17 @@
  * sobre la misma base. Nunca sobre una base con personas: por eso pide que sea local.
  */
 import { prisma } from '@delocalsoy/db';
-import { COMERCIO, idDe, LUGAR, REPORTE, AVISO, type Rol } from './entorno';
+import { AVISO, COMERCIO, idDe, LUGAR, MENSAJE, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
 }
 
 export default async function preparar(): Promise<void> {
-  const base = new URL(process.env.DATABASE_URL ?? 'postgresql://sin-definir').hostname;
-  if (base !== '127.0.0.1' && base !== 'localhost') throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
+  const base = new URL(process.env.DATABASE_URL ?? 'postgresql://sin-definir');
+  // Prisma también acepta «?host=», que le gana al de la dirección.
+  const deEstaMaquina = ['127.0.0.1', 'localhost'].includes(base.hostname) && !base.searchParams.has('host');
+  if (!deEstaMaquina) throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
   if ((await prisma.subnodos.count()) === 0) throw new Error('La base no tiene lugares: falta correr db:seed.');
 
   for (const rol of ['ciudadano', 'moderador', 'admin'] as Rol[]) {
@@ -29,6 +31,8 @@ export default async function preparar(): Promise<void> {
         titulares: { create: { usuario_id: idDe('ciudadano'), estado: 'comprobado', metodo: 'cuit', nombre_legal: 'Comercio de prueba', cuit: '30000000007', comprobado_en: new Date() } },
       },
     }));
+  await siFalta(prisma.comercio_relay.findUnique({ where: { id: MENSAJE } }), () =>
+    prisma.comercio_relay.create({ data: { id: MENSAJE, comercio_id: COMERCIO, mensaje: '¿Tienen pan sin sal?', creado_por_hash: 'recorridos-otra', hash: MENSAJE } }));
   await siFalta(prisma.activos.findUnique({ where: { id: LUGAR } }), () =>
     prisma.activos.create({
       data: {

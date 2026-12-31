@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Package, RotateCcw, Search } from 'lucide-react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
-import { hashAvisar, hashEsMio, hashQuienVende } from '../lib/titulares';
+import { hashAvisar, hashBloquear, hashEsMio, hashQuienVende } from '../lib/titulares';
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
@@ -268,6 +268,9 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
             </a>
             <a className="vitrina-comercios__boton" href={hashAvisar('comercio', c.id)}>
               Avisar que algo está mal<span className="sr-only">: {c.titulo}</span>
+            </a>
+            <a className="vitrina-comercios__boton" href={hashBloquear(c.id)}>
+              Bloquear<span className="sr-only"> a {c.titulo}</span>
             </a>
           </p>
         )}

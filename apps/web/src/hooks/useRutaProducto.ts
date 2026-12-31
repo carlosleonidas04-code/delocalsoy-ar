@@ -95,6 +95,12 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     patrimonioACuidar: id === 'cuidarUnPatrimonio' ? ruta!.parametros.id : null,
     /** De qué se avisa que está mal (5.13, parte B). */
     avisarDe: id === 'avisarDe' ? { tipo: ruta!.parametros.tipo as ObjetoDeAviso, id: ruta!.parametros.id } : null,
+    /** A quién se bloquea, o de quién es la lista (5.13, parte D). */
+    bloquear: {
+      comercioId: id === 'bloquear' || id === 'bloquearPersona' || id === 'bloqueadosDe' ? ruta!.parametros.id : null,
+      mensajeId: id === 'bloquearPersona' ? ruta!.parametros.mensaje : null,
+      esLista: id === 'bloqueados' || id === 'bloqueadosDe',
+    },
     /** La sección de Más que nombra la dirección (WP-2.15). */
     anclaMas: id === 'seccionMas' ? ruta!.parametros.ancla : null,
     /** El bloque de Mi cuenta que nombra la dirección (WP-2.15). */

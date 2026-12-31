@@ -6,7 +6,7 @@
  * packages/contracts/src/comercios.ts, MK-4a #427):
  *   GET  /api/comercios/relay/mios (JWT) → data: [{ comercio_id, titulo,
  *        nodo_key, subnodo_key, titularidad_estado, mensajes:[{ id, mensaje,
- *        creado_por_hash, created_at }], count }], mensajes en orden
+ *        created_at, bloqueada }], recibe_mensajes, count }], mensajes en orden
  *        cronológico, hasta 100 por comercio.
  *
  * Reglas vivas: R5 (cada error visible y con salida) · R15 (lo que no hay se
@@ -24,6 +24,8 @@ export interface MensajeBandeja {
   texto: string;
   /** ISO tal como llegó, o null si no vino una fecha válida. */
   fecha: string | null;
+  /** A quien lo escribió, el comercio lo bloqueó (5.13, parte D). */
+  bloqueada: boolean;
 }
 
 export interface BandejaComercio {
@@ -31,6 +33,8 @@ export interface BandejaComercio {
   titulo: string;
   titularidadEstado: string;
   mensajes: MensajeBandeja[];
+  /** null si todavía no se comprobó que es suyo. */
+  recibeMensajes: boolean | null;
   /** Mensajes que esperan a que se compruebe la titularidad: se cuentan, no se leen (ADR-095 §7). */
   enEspera: number;
   /** true si llegó al tope del servidor: puede haber mensajes que no se ven. */
@@ -141,13 +145,14 @@ export function normalizarBandejas(cuerpo: unknown): BandejaComercio[] | null {
       const mid = m['id'];
       const texto = m['mensaje'];
       if (typeof mid !== 'string' || typeof texto !== 'string' || texto.trim() === '') continue;
-      mensajes.push({ id: mid, texto, fecha: fechaValida(m['created_at']) });
+      mensajes.push({ id: mid, texto, fecha: fechaValida(m['created_at']), bloqueada: m['bloqueada'] === true });
     }
     salida.push({
       comercioId: id,
       titulo: titulo.trim(),
       titularidadEstado: typeof fila['titularidad_estado'] === 'string' ? fila['titularidad_estado'] : '',
       mensajes,
+      recibeMensajes: typeof fila['recibe_mensajes'] === 'boolean' ? fila['recibe_mensajes'] : null,
       enEspera: fila['titularidad_estado'] === 'reclamada' && typeof fila['count'] === 'number' ? fila['count'] : 0,
       recortada: crudos.length >= BANDEJA_TOPE_POR_COMERCIO,
     });
