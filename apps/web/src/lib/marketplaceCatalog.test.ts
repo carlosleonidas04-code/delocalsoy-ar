@@ -114,6 +114,11 @@ describe('Vitrina MK-1 — preservación de todos los estados reales y cascada N
     });
     expect(resCapital.map((c) => c.id)).toEqual(['c1']);
 
+    // Un comercio cargado con la clave repetida sale en el barrio que quedó.
+    const cargadoAntes = mockComercio({ id: 'c3', nodo_key: 'capital', subnodo_key: 'sj_capital_b_san_martin' });
+    expect(matchComercioConSubnodo(cargadoAntes, 'sj_capital_b_barrio_san_martin', SUBNODOS_NAV_CATALOG)).toBe(true);
+    expect(subnodosCapital.filter((s) => s.nombreCorto === 'Barrio San Martín')).toHaveLength(1);
+
     const resSinMatch = filtrarComerciosMarketplace(lista, {
       nodoKey: 'iglesia',
       subnodoId: 'all',
