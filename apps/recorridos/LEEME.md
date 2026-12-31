@@ -33,7 +33,8 @@ cuenta se abre. Si necesita un dato, se carga en `preparar.ts`.
 
 ## Lo que no mira
 
-- La maqueta interna (`#lab`) se abre, pero no se le pide la norma: tiene fallas viejas.
+- La maqueta interna (`#lab`): se abre y no tiene que dar errores, pero no cumple la norma y en
+  Safari se va 739 px de ancho. Está pendiente.
 - Estados que aparecen al tocar (un diálogo, un formulario con errores), salvo los de la alfa.
 - Que los botones midan 44 px, el orden del teclado y si lo que se lee se entiende: eso sigue a
   mano, según `docs/OPERACION/COMPUERTA-AA.md`.
