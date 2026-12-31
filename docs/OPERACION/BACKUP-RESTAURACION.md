@@ -11,7 +11,7 @@
 ## Runbook: acreditación trimestral (ECO-9)
 
 1. La DH dispara **Actions → «Backup y prueba de restauración» → Run workflow** sobre main.
-2. Run verde → avisar el run ID: la acreditación se registra como EV (fila en docs/EVIDENCIA.md) y esta página pasa de `pending` a acreditada con fecha.
+2. Run verde → avisar el run ID: la acreditación se registra como EV (un archivo en docs/evidencia/) y esta página pasa de `pending` a acreditada con fecha.
 3. Run rojo → pegar la sección «Failed Tests»/log del paso fallido (no el stderr suelto) para diagnóstico.
 
 ## Límites honestos (R15)

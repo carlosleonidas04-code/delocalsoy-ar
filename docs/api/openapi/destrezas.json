@@ -1,0 +1,147 @@
+{
+  "/api/destrezas": {
+    "post": {
+      "summary": "M5-S4: alta de la oferta de destreza de intercambio (modelo Nazaret, ADR-046/055) — TODA persona puede ser oferente con sesión (a diferencia de las ofertas M4, de organizaciones ADR-041); la destreza reusa el enum CERRADO de fortalezas de M5-S1; nace activa; anti-PII sin eco (ADR-027); idempotencia sha256 titular|destreza|nodo → 409; sello destrezas.oferta_declarada con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "destreza"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "destreza": {
+                  "type": "string",
+                  "description": "enum cerrado de fortalezas (M5-S1) — coherencia con perfiles de capacidades"
+                },
+                "descripcion": {
+                  "type": "string",
+                  "description": "texto anti-PII — compuerta server-side"
+                },
+                "costo_horas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200,
+                  "description": "horas enteras declaradas; null = sin costo declarado (R15) — una hora = una hora (ADR-054)"
+                },
+                "modalidad": {
+                  "type": "string",
+                  "enum": [
+                    "presencial",
+                    "remota",
+                    "mixta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Oferta declarada (activa)"
+        },
+        "400": {
+          "description": "400 — datos inválidos o payload con PII rechazado SIN eco"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "409": {
+          "description": "409 — oferta duplicada (idempotencia titular|destreza|nodo)"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    },
+    "get": {
+      "summary": "M5-S4: catálogo público de destrezas de intercambio sin PII (jamás titular_hash/created_by_hash) — solo ofertas activa (la pausada sale del catálogo), orden cronológico anti-ranking (R5/ADR-036).",
+      "responses": {
+        "200": {
+          "description": "Catálogo público de ofertas activas"
+        },
+        "500": {
+          "description": "500 — fallo al listar"
+        }
+      }
+    }
+  },
+  "/api/destrezas/agregado": {
+    "get": {
+      "summary": "M5-S4: agregado público por destreza, gate k≥5 (ADR-069) — el agregado es sobre PERSONAS oferentes (precedente capacidades M5-S1); debajo de 5, insuficiente_datos (null ≠ 0, R15); orden alfabético anti-ranking; insumo C13 del Índice de Acogida.",
+      "responses": {
+        "200": {
+          "description": "Agregado honesto: total, por_destreza (solo destrezas con ≥5 oferentes activos) e insuficiente_datos"
+        },
+        "500": {
+          "description": "500 — fallo al calcular el agregado"
+        }
+      }
+    }
+  },
+  "/api/destrezas/{id}/estado": {
+    "patch": {
+      "summary": "M5-S4: cambia el estado de la oferta (activa|pausada) — SOLO el titular de la oferta (403 si no); sello destrezas.oferta_estado con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "activa",
+                    "pausada"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Estado actualizado"
+        },
+        "400": {
+          "description": "400 — datos inválidos"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo la persona oferente puede cambiar el estado de su oferta"
+        },
+        "404": {
+          "description": "404 — oferta no encontrada"
+        },
+        "409": {
+          "description": "409 — la oferta ya está en ese estado"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    }
+  }
+}

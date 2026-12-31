@@ -1,0 +1,174 @@
+{
+  "/api/productos": {
+    "get": {
+      "summary": "MARKET-CAP MK-3b (#426, sub-épica #152): catálogo público de ofertas del Mercado de Proximidad — DOBLE compuerta (solo producto aprobado cuyo comercio padre está aprobado y público con ficha de mercado: propuesto, rechazado, archivado y restricted jamás salen; las ofertas de activos NO comerciales siguen en /api/activos/{id}/productos, VIG-005); filtros ?nodo ?subnodo ?rubro (por CÓDIGO, canon de 11 o legado cat-*) ?precio_max (centavos AR enteros) ?vigente=true (excluye SOLO la ventana vencida — RFC-027: caducidad declarada, no silenciosa) y ?q (LIKE simple por nombre, decisión DH 2026-11-07 — la búsqueda semántica vive en el RAG VIG-006); take 100 v1 (MK-0 §2.5); público anónimo, sin PII, estado_vigencia DERIVADO en lectura",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        },
+        {
+          "name": "subnodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "rubro",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "precio_max",
+          "in": "query",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "vigente",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ofertas públicas del Mercado (máx. 100, orden created_at desc) con precio_centavos, ventana de vigencia declarada y estado_vigencia derivado (sin_vigencia|programada|vigente|vencida)"
+        },
+        "400": {
+          "description": "Filtros inválidos (ProductoFiltroSchema) — sin eco del valor"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}": {
+    "get": {
+      "summary": "MARKET-CAP MK-3b (#426): ficha pública de la oferta — el «producto específico buscado»: la misma oferta del catálogo con su comercio padre (id, título, nodo_key, subnodo_key, rubro por código con label honesto null, R15); 404 SIN eco para inexistente, propuesto, archivado, comercio padre no aprobado/público o producto de activo sin ficha de mercado (ADR-036/R15: indistinguible desde afuera)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ficha pública de la oferta (sin PII por construcción — relay MK-4, sin contacto en v1)"
+        },
+        "404": {
+          "description": "Producto no encontrado (honesto, sin eco, ADR-036)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "patch": {
+      "summary": "MARKET-CAP MK-3b (#426): edición de la oferta — titular verificado del comercio padre o moderador|admin (403 real sin eco, Ley 25.326; para productos de activos SIN ficha de mercado no existe titular: solo moderación, frontera declarada R15); ProductoEdicionSchema: edición PARCIAL por campos presentes (nombre, categoria, temporada_meses, precio_centavos — centavos AR ENTEROS jamás float, MK-3 D2; vigencia_desde/vigencia_hasta YYYY-MM-DD o null limpia el campo), justificación pública >=10 (ADR-038) con anti-PII sin eco (ADR-020 cond. 1); PATCH vacío 400 (R15); sello producto.atributos_editados en events_raw con payload {producto_id, activo_id, slug, nodo_key, subnodo_key, campos_editados, justificacion, actualizado_por_hash} y rollback si falla (R4/R15)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Oferta actualizada + campos_editados + sello en events_raw. Si el control frena el cambio, la oferta sigue como estaba y freno dice por qué (5.13)"
+        },
+        "400": {
+          "description": "Datos inválidos, PATCH vacío, precio float, ventana de vigencia invertida o PII — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Ni titular verificado del comercio padre ni moderación (403 real, sin eco)"
+        },
+        "404": {
+          "description": "Producto no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100) — sin sello no hay edición acreditada (rollback)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/estado": {
+    "patch": {
+      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174): moderación de productos — requireRole moderador|admin; transición propuesto → aprobado|rechazado|archivado (archivado retira del catálogo vivo); sello producto.estado_cambiado en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado (aprobado | rechazado | archivado) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos o PII en el motivo — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Producto no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nota": "5.13: frenar los pedidos de un lugar, con el código de la aplicación",
+  "operaciones": {
+    "GET /": "admin",
+    "POST /": "admin",
+    "PATCH /:id": "admin",
+    "DELETE /:id": "admin"
+  }
+}

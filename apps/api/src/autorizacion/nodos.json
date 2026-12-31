@@ -1,0 +1,19 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /:key": "publica",
+    "GET /:key/capas": "publica",
+    "GET /:key/categorias": "publica",
+    "GET /:key/features": "publica",
+    "GET /:key/reportes": "publica",
+    "GET /:key/subnodos": "publica",
+    "GET /:key/kpis": "publica",
+    "GET /:key/accesibilidad": "publica",
+    "GET /:key/infraestructura-movilidad": "publica",
+    "GET /:key/observatorio": "publica",
+    "POST /:key/ask": "publica"
+  },
+  "publicas_que_escriben": {
+    "POST /:key/ask": "Es una pregunta: contesta y no guarda nada."
+  }
+}

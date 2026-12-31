@@ -1,0 +1,6 @@
+{
+  "nota": "5.13, parte C: qué freno hay en un lugar. Lo lee cualquiera; no dice quién lo puso",
+  "operaciones": {
+    "GET /": "publica"
+  }
+}

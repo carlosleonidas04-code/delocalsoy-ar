@@ -1,0 +1,122 @@
+{
+  "/api/comision/cobertura": {
+    "get": {
+      "summary": "M3-S5: mapa honesto por nodo — mandato (sin_mandato | pendiente_ratificacion | ratificado), resoluciones_vigentes y puede_emitir_resoluciones. Sin PII; null ≠ 0 (R15).",
+      "responses": {
+        "200": {
+          "description": "cobertura por nodo"
+        },
+        "500": {
+          "description": "500 — fallo al derivar"
+        }
+      }
+    }
+  },
+  "/api/comision/documentos": {
+    "get": {
+      "summary": "M3-S5: libro público de la comisión (numeración, tipo, estado) sin PII — jamás expone created_by_hash. Filtro honesto por nodo_key (400 si el nodo no existe).",
+      "responses": {
+        "200": {
+          "description": "lista de documentos del libro"
+        },
+        "400": {
+          "description": "400 — nodo_key inválido"
+        },
+        "500": {
+          "description": "500 — fallo al leer"
+        }
+      }
+    }
+  },
+  "/api/comision/mandatos": {
+    "post": {
+      "summary": "M3-S5: registrar el mandato de la comisión emisora del nodo (ADR-057, extensión D4) — nace pendiente_ratificacion: la firma real es acto de la DH (ADR-031/044); un solo mandato no derogado por nodo → 409.",
+      "responses": {
+        "201": {
+          "description": "mandato registrado pendiente_ratificacion"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII (ADR-027)"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "409": {
+          "description": "409 — ya existe mandato no derogado o idempotencia"
+        },
+        "500": {
+          "description": "500 — fallo al registrar"
+        }
+      }
+    }
+  },
+  "/api/comision/mandatos/{id}/ratificar": {
+    "post": {
+      "summary": "M3-S5: registrar el acto de ratificación de la DH — doble decisión jamás unilateral (409 si ya ratificado/derogado).",
+      "responses": {
+        "200": {
+          "description": "mandato ratificado con ratificado_at"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "404": {
+          "description": "404 — mandato no encontrado"
+        },
+        "409": {
+          "description": "409 — el mandato no está pendiente"
+        },
+        "500": {
+          "description": "500 — fallo al ratificar"
+        }
+      }
+    }
+  },
+  "/api/comision/resoluciones": {
+    "post": {
+      "summary": "M3-S5: resolución numerada y sellada — SOLO con mandato RATIFICADO del nodo (409 honesto si no): gobernanza ejecutora, nunca legisladora paralela (ADR-057/M7). Anti-PII; numeración secuencial por nodo.",
+      "responses": {
+        "201": {
+          "description": "resolución vigente con numero"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII (ADR-027)"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "409": {
+          "description": "409 — sin mandato ratificado o idempotencia"
+        },
+        "500": {
+          "description": "500 — fallo al registrar"
+        }
+      }
+    }
+  },
+  "/api/comision/resoluciones/{id}/derogar": {
+    "post": {
+      "summary": "M3-S5: derogación con motivo visible (R15) — el documento queda en el libro, jamás se borra.",
+      "responses": {
+        "200": {
+          "description": "resolución derogada con motivo visible"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII (ADR-027)"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "404": {
+          "description": "404 — resolución no encontrada"
+        },
+        "409": {
+          "description": "409 — la resolución no está vigente"
+        },
+        "500": {
+          "description": "500 — fallo al derogar"
+        }
+      }
+    }
+  }
+}

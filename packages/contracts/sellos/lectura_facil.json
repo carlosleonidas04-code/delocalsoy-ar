@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "lectura_facil.adaptacion_publicada",
+    "dominio": "adaptaciones_lectura_facil",
+    "origen": "M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081)",
+    "frase": "Se publicó un texto en lectura fácil."
+  },
+  {
+    "sello": "lectura_facil.evaluacion_antiadversarial",
+    "dominio": "evaluaciones_antiadversariales",
+    "origen": "M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081)",
+    "frase": "Se probó que el asistente resista usos malintencionados."
+  }
+]

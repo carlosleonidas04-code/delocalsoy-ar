@@ -1,0 +1,13 @@
+{
+  "operaciones": {
+    "PUT /residencia": "admin, ciudadano, moderador",
+    "GET /export": "sesion",
+    "GET /comercios": "sesion",
+    "GET /oportunidades": "sesion",
+    "GET /reportes-seguidos": "sesion",
+    "POST /logout-all": "sesion",
+    "PUT /nombre": "sesion",
+    "PUT /contrasena": "sesion",
+    "POST /borrar": "sesion"
+  }
+}

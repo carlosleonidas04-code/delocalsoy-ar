@@ -2,8 +2,8 @@
 //
 // Tabla { prefijo, router, plano, modulo } de los 54 montajes que app.ts
 // hacía uno por uno, EN EL MISMO ORDEN. app.ts monta en bucle y
-// rutas-colision.test.ts lee esta tabla: la lista de rutas (método y
-// camino) queda idéntica antes y después, fijada en prueba.
+// rutas-colision.test.ts compara lo montado con esta tabla y con lo
+// documentado en docs/api/openapi/.
 //
 // `nota` conserva la historia condensada de cada montaje (issue, ADR,
 // decisión DH); el detalle completo vive en los mensajes de los PR

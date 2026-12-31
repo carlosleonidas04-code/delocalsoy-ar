@@ -1,0 +1,56 @@
+{
+  "/api/scoring-social/formula": {
+    "get": {
+      "summary": "M1-S2 (#486, épica #459 Plataforma Social León XIV): publicación PÚBLICA y anónima de la fórmula social VERSIONADA (ADR-047 — sin fórmula pública no hay puntaje, R15). La fuente de verdad vive en contracts (FORMULA_SOCIAL); diente anti-drift E2E. Índice de Acogida v1 (C13, reciprocidad ADR-046): pesos explícitos que suman 1.0, reglas duras, jamás score opaco ni ranking entre actores (R5/ADR-036). Todo cálculo que la consuma DEBE exigir formula_version y gate k-anonimato ≥5 (ADR-069).",
+      "responses": {
+        "200": {
+          "description": "Fórmula social v1 publicada (version, nombre, dominio, reglas, pesos, formula, ratificacion)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "dominio": {
+                        "type": "string"
+                      },
+                      "reglas": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "pesos": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "number"
+                        }
+                      },
+                      "formula": {
+                        "type": "string"
+                      },
+                      "ratificacion": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nota": "M1-S1 #487: sugerencia transparente + aceptación humana bilateral (ADR-046)",
+  "operaciones": {
+    "GET /sugerencias": "publica",
+    "GET /": "publica",
+    "POST /": "sesion",
+    "POST /:id/aceptar": "sesion"
+  }
+}

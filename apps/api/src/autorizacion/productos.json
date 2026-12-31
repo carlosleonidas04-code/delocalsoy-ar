@@ -1,0 +1,11 @@
+{
+  "operaciones": {
+    "GET /activos/:id/productos": "publica",
+    "POST /activos/:id/productos": "sesion",
+    "PATCH /productos/:productoId/estado": "admin, moderador",
+    "GET /productos": "publica",
+    "GET /productos/:productoId": "publica",
+    "PATCH /productos/:productoId": "sesion",
+    "GET /operativa/:activoId": "publica"
+  }
+}

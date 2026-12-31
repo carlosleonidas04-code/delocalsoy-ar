@@ -1,0 +1,12 @@
+{
+  "nota": "segundo paso para entrar (TOTP): cada cuenta el suyo; lo que cambia algo pide la contraseña otra vez, y con él activo también un código",
+  "operaciones": {
+    "GET /": "sesion",
+    "POST /": "sesion",
+    "POST /activar": "sesion",
+    "POST /desactivar": "sesion",
+    "POST /repuestos": "sesion",
+    "POST /telefono": "sesion",
+    "POST /telefono/activar": "sesion"
+  }
+}

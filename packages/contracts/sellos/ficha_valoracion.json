@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "ficha_valoracion.estado_cambiado",
+    "dominio": "fichas_valoracion",
+    "origen": "#196 (EV-038)",
+    "frase": "Cambió el estado de una ficha de valoración."
+  },
+  {
+    "sello": "ficha_valoracion.propuesta",
+    "dominio": "fichas_valoracion",
+    "origen": "#196 (EV-038)",
+    "frase": "Se propuso una ficha de valoración."
+  }
+]

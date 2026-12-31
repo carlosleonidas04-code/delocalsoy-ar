@@ -15,6 +15,8 @@ export default defineConfig({
     },
   },
   test: {
+    // docs/api/openapi.json se arma con sus partes y no está en el repositorio.
+    globalSetup: r('../../scripts/armar-openapi.mjs'),
     // Aislamiento por archivo: cada suite setea su propio DATABASE_URL
     // ANTES de importar la app (registro de módulos separado por archivo).
     isolate: true,

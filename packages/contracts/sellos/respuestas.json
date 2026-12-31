@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "respuestas.abstencion_declarada",
+    "dominio": "respuestas_asistente",
+    "origen": "M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)",
+    "frase": "El asistente dijo que no tenía respuesta."
+  },
+  {
+    "sello": "respuestas.consulta_registrada",
+    "dominio": "consultas_asistente",
+    "origen": "M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)",
+    "frase": "Alguien le preguntó algo al asistente."
+  },
+  {
+    "sello": "respuestas.respuesta_acreditada",
+    "dominio": "respuestas_asistente",
+    "origen": "M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)",
+    "frase": "El asistente respondió con su fuente."
+  }
+]

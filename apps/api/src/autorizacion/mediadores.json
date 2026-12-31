@@ -1,0 +1,6 @@
+{
+  "operaciones": {
+    "POST /": "admin",
+    "GET /": "publica"
+  }
+}

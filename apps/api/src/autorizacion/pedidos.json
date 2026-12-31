@@ -1,0 +1,8 @@
+{
+  "operaciones": {
+    "POST /": "admin",
+    "POST /:key/respuesta": "admin",
+    "GET /": "publica",
+    "GET /:key": "publica"
+  }
+}

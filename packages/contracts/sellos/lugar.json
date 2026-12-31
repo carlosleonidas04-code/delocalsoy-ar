@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "lugar.aporte_revisado",
+    "dominio": "lugar_aportes (3.8)",
+    "origen": "EV-346",
+    "frase": "Se revisó lo que alguien contó de un lugar."
+  },
+  {
+    "sello": "lugar.contado",
+    "dominio": "lugar_aportes (3.8)",
+    "origen": "EV-346",
+    "frase": "Alguien contó algo que sabe de un lugar."
+  }
+]

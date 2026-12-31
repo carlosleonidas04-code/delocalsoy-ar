@@ -1,0 +1,68 @@
+[
+  {
+    "sello": "mercado.ancla_estado",
+    "dominio": "mercado_anclas",
+    "origen": "M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)",
+    "frase": "Cambió el estado de una compra de una institución."
+  },
+  {
+    "sello": "mercado.ancla_publicada",
+    "dominio": "mercado_anclas",
+    "origen": "M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)",
+    "frase": "Una institución publicó qué necesita comprar."
+  },
+  {
+    "sello": "mercado.ancla_respuesta",
+    "dominio": "mercado_anclas_respuestas",
+    "origen": "M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)",
+    "frase": "Se respondió a lo que una institución necesita comprar."
+  },
+  {
+    "sello": "mercado.bloqueo",
+    "dominio": "mercado (5.13)",
+    "origen": "EV-349",
+    "frase": "Alguien bloqueó a otro en el mercado, o un comercio apagó sus mensajes."
+  },
+  {
+    "sello": "mercado.ciclo_declarado",
+    "dominio": "ciclos_pedidos",
+    "origen": "M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)",
+    "frase": "Se preparó una ronda de pedidos."
+  },
+  {
+    "sello": "mercado.ciclo_estado",
+    "dominio": "ciclos_pedidos",
+    "origen": "M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)",
+    "frase": "Cambió el estado de una ronda de pedidos."
+  },
+  {
+    "sello": "mercado.freno_lugar",
+    "dominio": "mercado (5.13)",
+    "origen": "EV-347",
+    "frase": "Se frenaron los pedidos de un lugar, se cambió la hora o se sacó el freno."
+  },
+  {
+    "sello": "mercado.pedido_declarado",
+    "dominio": "mercado_pedidos",
+    "origen": "M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064)",
+    "frase": "Se hizo un pedido en el mercado."
+  },
+  {
+    "sello": "mercado.pedido_estado",
+    "dominio": "mercado_pedidos",
+    "origen": "M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064)",
+    "frase": "Cambió el estado de un pedido del mercado."
+  },
+  {
+    "sello": "mercado.sello_ess_estado",
+    "dominio": "sellos_ess",
+    "origen": "M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)",
+    "frase": "Cambió el estado de un sello de economía social."
+  },
+  {
+    "sello": "mercado.sello_ess_solicitado",
+    "dominio": "sellos_ess",
+    "origen": "M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)",
+    "frase": "Una organización pidió el sello de economía social."
+  }
+]

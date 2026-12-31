@@ -1,0 +1,207 @@
+{
+  "/api/pps": {
+    "get": {
+      "summary": "OBJE-CAMPUS RFC-009 (#579, épica #531): lectura PÚBLICA honesta de proyectos de práctica profesional supervisada sobre la red de convenios LIC-R9. Orden DECLARADO anti-ranking (cronológico por alta, jamás score — R5/ADR-036). Institución = actor genérico, jamás datos personales (Ley 25.326).",
+      "parameters": [
+        {
+          "name": "estado",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "propuesto",
+              "en_curso",
+              "finalizado",
+              "suspendido"
+            ]
+          }
+        },
+        {
+          "name": "convenio_id",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "description": "id del convenio, o 'sin_instrumento' para los proyectos SIN convenio (null ≠ 0, R15)"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: [{id, titulo, descripcion, estado, institucion: {nombre, rol}, convenio_id, horas_declaradas, referencia_corpus, creado_en}], count, total, limit, offset, meta: {orden}}"
+        },
+        "400": {
+          "description": "estado inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "OBJE-CAMPUS RFC-009 (#579): alta curada SOLO admin (patrón /api/salud/agregados) con idempotencia sha256 → 409 y sello pps.proyecto_declarado SIN PII + rollback (R4/R15). Anti-PII → 400 sin eco; convenio inexistente → 400 (R15). Sin convenio = 'sin_instrumento' honesto (null ≠ 0). Anti-ranking: sin score — la evaluación de PPS está fuera de alcance v1.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "titulo",
+                "institucion"
+              ],
+              "properties": {
+                "titulo": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 160
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "convenio_id": {
+                  "type": "string"
+                },
+                "institucion": {
+                  "type": "object",
+                  "required": [
+                    "nombre",
+                    "rol"
+                  ],
+                  "properties": {
+                    "nombre": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 160
+                    },
+                    "rol": {
+                      "type": "string",
+                      "enum": [
+                        "organizadora",
+                        "receptora",
+                        "coorganizadora"
+                      ]
+                    }
+                  }
+                },
+                "horas_declaradas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2000,
+                  "description": "contenido del corpus DLUI (160+240 h, ECO-5) — jamás lógica"
+                },
+                "referencia_corpus": {
+                  "type": "string",
+                  "maxLength": 240
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Envelope {success, data: {id, titulo, estado: 'propuesto', ...}} + sello pps.proyecto_declarado"
+        },
+        "400": {
+          "description": "Datos inválidos / anti-PII / convenio inexistente (R15)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin (curaduría institucional)"
+        },
+        "409": {
+          "description": "El proyecto ya fue declarado (idempotencia sha256)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/pps/{id}": {
+    "patch": {
+      "summary": "OBJE-CAMPUS RFC-009 (#579): transición de estado SOLO admin según la matriz DECLARADA (propuesto → en_curso | suspendido; en_curso → finalizado | suspendido; suspendido → en_curso; finalizado terminal) con sello pps.estado_cambiado + rollback. Anti-ranking: estados, jamás puntajes.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "propuesto",
+                    "en_curso",
+                    "finalizado",
+                    "suspendido"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {id, estado, desde}} + sello pps.estado_cambiado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin"
+        },
+        "404": {
+          "description": "Proyecto no encontrado"
+        },
+        "409": {
+          "description": "Transición no declarada en la matriz de estados PPS"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  }
+}

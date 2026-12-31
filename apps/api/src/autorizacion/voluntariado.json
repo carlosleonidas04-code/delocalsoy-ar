@@ -1,0 +1,18 @@
+{
+  "nota": "M6-S1..S5 (#513..#517): voluntariado unificado al ledger M3 (ADR-070/071) — convocatoria con sesión (organización actor social ADR-041), postulación con sesión (ADR-071: sin base común versionada NO hay participación), resolución SOLO quien publicó (403; cupo tope duro 409 con lista de espera visible C13/C12), catálogo público honesto con en_espera computado; M6-S2 #514 (ADR-071): GET /abc público versionado (C19, patrón DL-12) y POST /convocatorias/:id/abc con sesión (aceptación granular registrada, idempotencia 409) — la POSTULACIÓN exige aceptación registrada: sin ella NO hay participación (409); M6-S3 #515 (ADR-072): PATCH /convocatorias/:id/postulaciones/:pid/sosten con sesión (revisión de sosten cada 30 días, patrón M4; continua | pausa_activa SIN penalización | finaliza con motivo; SOLO quien publicó) + tope de convocatorias activas por persona (default 2, 409) + reconocimiento no competitivo sin récords; M6-S4 #516 (ADR-046/071): POST /convocatorias/:id/postulaciones/:pid/confirmacion con sesión (doble aceptación: SOLO quien se postuló confirma, solo aceptadas), PATCH /participaciones/:id/evaluacion con sesión (evaluación bilateral una por rol, sin ranking público) y GET /participaciones público (agregado k≥5 ADR-069, sin filas por persona); M6-S5 #517 (ADR-073): POST /fondo/horas con sesión (donación de horas excedentes, C14), POST /fondo/asignaciones con sesión (asignación a hogares con referente jamás algorítmica, reglas versionadas ADR-057, saldo tope duro → agotado honesto) y GET /fondo público (estado por subnodo + reglas vigentes, sin hashes)",
+  "operaciones": {
+    "POST /convocatorias": "sesion",
+    "POST /convocatorias/:id/postulaciones": "sesion",
+    "PATCH /convocatorias/:id/postulaciones/:pid": "sesion",
+    "GET /convocatorias": "publica",
+    "GET /abc": "publica",
+    "POST /convocatorias/:id/abc": "sesion",
+    "PATCH /convocatorias/:id/postulaciones/:pid/sosten": "sesion",
+    "POST /convocatorias/:id/postulaciones/:pid/confirmacion": "sesion",
+    "PATCH /participaciones/:id/evaluacion": "sesion",
+    "GET /participaciones": "publica",
+    "POST /fondo/horas": "sesion",
+    "POST /fondo/asignaciones": "admin, moderador",
+    "GET /fondo": "publica"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "nota": "M9-S1 #508: Índice de Acogida v1 (ADR-053/066) — POST /versiones con sesión (cómputo que AGREGA una versión: historia NUNCA sobrescrita; recompute idempotente mismo día+contenido → 409), GET / y GET /nodos/:nodo públicos (núcleo de 5 con fórmula publicada en contracts 20% c/u + panel P1..P3 SIN pesos — llegan en asamblea; k≥5 por subindicador ADR-069: base < 5 → null + insuficiente_datos, JAMÁS 0; sin hashes)",
+  "operaciones": {
+    "POST /versiones": "sesion",
+    "GET /": "publica",
+    "GET /nodos/:nodo": "publica"
+  }
+}

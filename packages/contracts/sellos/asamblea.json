@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "asamblea.sesion_abierta",
+    "dominio": "asamblea_metrica_sesiones",
+    "origen": "M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)",
+    "frase": "Se abrió la revisión anual del índice de acogida."
+  },
+  {
+    "sello": "asamblea.sesion_estado",
+    "dominio": "asamblea_metrica_sesiones",
+    "origen": "M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)",
+    "frase": "Avanzó la revisión anual del índice de acogida."
+  }
+]

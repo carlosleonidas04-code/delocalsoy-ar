@@ -1,0 +1,11 @@
+{
+  "operaciones": {
+    "POST /": "sesion",
+    "PATCH /:id/estado": "admin, moderador",
+    "POST /:id/corroboracion": "sesion",
+    "POST /:id/confirmaciones": "sesion",
+    "GET /mios": "sesion",
+    "GET /:id/historial": "publica",
+    "GET /:id": "publica"
+  }
+}

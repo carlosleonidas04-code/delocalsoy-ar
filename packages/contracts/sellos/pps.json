@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "pps.estado_cambiado",
+    "dominio": "proyectos_pps",
+    "origen": "OBJE-CAMPUS RFC-009 (#579, épica #531 — matriz de transiciones declarada)",
+    "frase": "Cambió el estado de un proyecto de práctica profesional."
+  },
+  {
+    "sello": "pps.proyecto_declarado",
+    "dominio": "proyectos_pps",
+    "origen": "OBJE-CAMPUS RFC-009 (#579, épica #531 — lado estudiante sobre convenios LIC-R9)",
+    "frase": "Se registró un proyecto de práctica profesional."
+  }
+]

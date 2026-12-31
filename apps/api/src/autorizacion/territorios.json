@@ -1,0 +1,9 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /:id": "publica",
+    "POST /": "clave",
+    "PUT /:id": "clave",
+    "DELETE /:id": "clave"
+  }
+}

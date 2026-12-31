@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "referente.cuenta",
+    "dominio": "referentes (3.9)",
+    "origen": "EV-348",
+    "frase": "Se preparó o se unió la cuenta de un referente."
+  },
+  {
+    "sello": "referente.no_ratificado",
+    "dominio": "referentes (3.9)",
+    "origen": "EV-348",
+    "frase": "No se confirmó a alguien propuesto como referente."
+  },
+  {
+    "sello": "referente.ratificado",
+    "dominio": "referentes",
+    "origen": "M0-S2 (#483, épica #459 Plataforma Social León XIV — ADR-044)",
+    "frase": "Se confirmó a un referente del lugar."
+  }
+]

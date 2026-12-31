@@ -434,7 +434,7 @@ export const MONTAJE_PLATAFORMA: BloqueMontaje[] = [
     id: 'acreditacion-sellos',
     capa: 'acreditacion',
     titulo: `Matriz de sellos (${MATRIZ_SELLOS_V0_2.length} filas)`,
-    detalle: 'docs/MATRIZ_SELLOS.md con diente en CI (regla 5, C5 #412). El conteo se lee de la matriz espejada en el front (artefactoA4), no se copia: eran 40 filas al aterrizar C5 y 46 en EV-102.',
+    detalle: 'Un archivo por familia en packages/contracts/sellos/, con diente en CI (regla 5, C5 #412). El conteo se lee de ahí, no se copia: eran 40 filas al aterrizar C5 y 46 en EV-102.',
     estado: 'verified',
     fuente: 'C5 #412 · AR4 #403',
   },

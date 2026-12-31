@@ -1,0 +1,15 @@
+{
+  "nota": "M0-S2 #483 y WP-3.9: proponer y ratificar, admin (quien propone no ratifica); unir la cuenta y confirmar, con sesión",
+  "operaciones": {
+    "GET /": "publica",
+    "GET /gestion": "admin",
+    "POST /": "admin",
+    "POST /:id/ratificar": "admin",
+    "POST /:id/no-ratificar": "admin",
+    "POST /:id/codigo": "admin",
+    "POST /unir": "sesion",
+    "GET /mio": "sesion",
+    "PUT /mio/organizaciones/:actorId": "sesion",
+    "DELETE /mio/organizaciones/:actorId": "sesion"
+  }
+}

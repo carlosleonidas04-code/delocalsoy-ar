@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "pedido.presentado",
+    "dominio": "pedidos",
+    "origen": "VIG-012 #387 (EV-085)",
+    "frase": "Se presentó un pedido a un organismo."
+  },
+  {
+    "sello": "pedido.respondido",
+    "dominio": "pedidos",
+    "origen": "VIG-012 #387 (EV-085)",
+    "frase": "Un organismo respondió un pedido."
+  }
+]

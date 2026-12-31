@@ -1,0 +1,182 @@
+{
+  "/api/actores-sociales": {
+    "get": {
+      "summary": "M0-S1 (#482, épica #459 Plataforma Social León XIV): lectura PÚBLICA honesta de actores sociales de primera clase (ADR-041/D1) con filtros ?nodo= y ?tipo=. Orden DECLARADO anti-ranking (cronológico por alta, jamás score — R5/ADR-036). Personas físicas solo pseudónimas: nombre_publico null (Ley 25.326).",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "organizacion",
+              "institucion",
+              "cooperativa",
+              "persona"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope con la lista pública de actores sociales; la tabla nace VACÍA (R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "post": {
+      "summary": "M0-S1: alta de actor social con sesión (ciudadano+). Anti-PII server-side ANTES de persistir y sin eco (ADR-027/Ley 25.326). ADR-041: persona jamás lleva nombre_publico (pseudónimo). Idempotencia sha256 → 409. Sello social.actor_declarado SIN PII (ADR-045) con rollback R4/R15. Nace verificacion=declarado (R15).",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "tipo",
+                "nodo_key"
+              ],
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "organizacion",
+                    "institucion",
+                    "cooperativa",
+                    "persona"
+                  ]
+                },
+                "nombre_publico": {
+                  "type": "string",
+                  "description": "SOLO no-personas (ADR-041)"
+                },
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "descripcion": {
+                  "type": "string",
+                  "description": "texto anti-PII (compuerta en la ruta)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Actor social declarado (verificacion=declarado, R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "400 — datos inválidos o payload con PII rechazado SIN eco del valor (Ley 25.326/ADR-027)"
+        },
+        "401": {
+          "description": "401 — la escritura requiere sesión (jamás anónima)"
+        },
+        "409": {
+          "description": "409 — idempotencia sha256: el alta ya fue registrada"
+        }
+      }
+    }
+  },
+  "/api/actores-sociales/{id}": {
+    "get": {
+      "summary": "M0-S1: ficha pública anónima del actor social; 404 honesto sin eco (ADR-036).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope con la ficha pública del actor social (sin datos de contacto jamás — ADR-041)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "404 — actor social no encontrado (honesto, sin eco — ADR-036)"
+        }
+      }
+    }
+  }
+}

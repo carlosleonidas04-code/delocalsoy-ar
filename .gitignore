@@ -9,3 +9,6 @@ backups
 
 # Volcados de Redis de las pruebas locales
 *.rdb
+
+# Se arma con docs/api/openapi/ (scripts/armar-openapi.mjs)
+/docs/api/openapi.json

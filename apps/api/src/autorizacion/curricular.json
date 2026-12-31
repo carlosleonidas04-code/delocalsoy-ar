@@ -1,0 +1,7 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /rutas": "publica",
+    "POST /cursos": "admin"
+  }
+}

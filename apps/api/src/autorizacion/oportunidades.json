@@ -1,0 +1,13 @@
+{
+  "operaciones": {
+    "POST /": "sesion",
+    "GET /": "publica",
+    "GET /stats/resumen": "publica",
+    "GET /:id": "publica",
+    "GET /:id/conexiones": "publica",
+    "POST /:id/conexiones": "sesion",
+    "PATCH /:id/evidencia": "admin, moderador",
+    "PATCH /:id/scoring": "admin, moderador",
+    "PATCH /:id/estado": "admin, moderador"
+  }
+}

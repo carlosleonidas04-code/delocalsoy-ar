@@ -1,0 +1,8 @@
+{
+  "nota": "M0-S1 #482: alta con sesión, lectura pública honesta (ADR-041)",
+  "operaciones": {
+    "GET /": "publica",
+    "POST /": "sesion",
+    "GET /:id": "publica"
+  }
+}

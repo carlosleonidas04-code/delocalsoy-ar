@@ -10,63 +10,13 @@ import { destinoDesdeHash, destinoEnBarra, tituloDeDestino } from './lib/navegac
 import { resolverRuta, RUTAS } from './rutas';
 
 describe('WP-2.1 — la tabla de rutas', () => {
-  it('tiene las 12 filas de la especificación (§WP-2.1) y las que sumaron las pantallas de la ola 2, en orden fijo', () => {
-    expect(RUTAS.map((r) => r.id)).toEqual([
-      'inicio',
-      'mapa',
-      'comparar',
-      'preguntar',
-      'mas',
-      'portal',
-      'portalParte',
-      'aviso',
-      'reportar',
-      'nodo',
-      'subnodo',
-      'comercio',
-      'esMio',
-      'quienVende',
-      'misDatos',
-      'cuentaCobro',
-      'pasar',
-      'recibir',
-      'lugar',
-      'donde',
-      'expediente',
-      'sumarLugar',
-      'lugarPublico',
-      'reporte',
-      'datos',
-      'sellos',
-      'comprobar',
-      'comprobarCodigo',
-      'gestion',
-      'cargas',
-      'titulares',
-      'ofertas',
-      'frenarUnLugar',
-      'avisosDeContenido',
-      'cuidarPatrimonio',
-      'cuidarUnPatrimonio',
-      'publicarAviso',
-      'referentes',
-      'confirmo',
-      'avisar',
-      'avisarDe',
-      'bloquear',
-      'bloqueados',
-      'bloquearPersona',
-      'bloqueadosDe',
-      'decisiones',
-      'cuenta',
-      'bloqueCuenta',
-      'comoSeVe',
-      'ayuda',
-      'bienvenida',
-      'seccionMas',
-      'lab',
-      'demo',
-    ]);
+  it.each(RUTAS)('$id: su ejemplo ($ejemplo) la abre a ella, y no a otra que esté antes', ({ id, ejemplo }) => {
+    expect(resolverRuta(ejemplo)?.ruta.id).toBe(id);
+  });
+
+  it('la tabla está entera y ningún ejemplo se repite', () => {
+    expect(RUTAS.length).toBeGreaterThan(50);
+    expect(new Set(RUTAS.map((r) => r.ejemplo)).size).toBe(RUTAS.length);
   });
 
   it('inicio: sin hash, «#» y «#inicio» abren Inicio (EV-075/#540)', () => {
@@ -76,6 +26,11 @@ describe('WP-2.1 — la tabla de rutas', () => {
       expect(resuelta?.ruta.id).toBe('inicio');
       expect(resuelta?.ruta.destino).toBe('inicio');
     }
+  });
+
+  it('comparar dos lugares abre el Mapa, y sumar un lugar lleva su clave', () => {
+    expect(resolverRuta('#comparar')).toMatchObject({ ruta: { id: 'comparar', destino: 'mapa' } });
+    expect(resolverRuta('#/territorio/capital/sumar')).toMatchObject({ ruta: { destino: 'sumarLugar' }, parametros: { clave: 'capital' } });
   });
 
   it('la barra: «#mapa», «#preguntar», «#mas» y «#portal» abren su destino', () => {

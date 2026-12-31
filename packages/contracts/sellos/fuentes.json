@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "fuentes.registrada",
+    "dominio": "fuentes_autorizadas / fuentes_versiones",
+    "origen": "M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)",
+    "frase": "Se sumó una fuente que consulta el asistente."
+  },
+  {
+    "sello": "fuentes.versionada",
+    "dominio": "fuentes_autorizadas / fuentes_versiones",
+    "origen": "M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)",
+    "frase": "Se actualizó una fuente que consulta el asistente."
+  }
+]

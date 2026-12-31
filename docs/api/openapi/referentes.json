@@ -1,0 +1,350 @@
+{
+  "/api/referentes": {
+    "get": {
+      "summary": "Referentes ratificados de cada lugar (M0-S2 #483, ADR-044; 3.9)",
+      "description": "Lectura pública: el alias, el tema y el lugar de quienes ya están ratificados, por orden de alta (R5). Los propuestos no salen, ni el porqué. Filtros: ?nodo= y ?ambito=.",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "ambito",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{data: [{id, nodo_key, subnodo_key, alias, ambito, estado, ratificado_en, created_at}], count}"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "Proponer a un referente (3.9) — requireRole admin",
+      "description": "Nace propuesto y no puede confirmar nada. Body: {nodo_key, subnodo_key?, alias, ambito, porque, esta_de_acuerdo: true, no_es_familia: true}. El alias va sin espacios; el porqué lo lee solo la administración.",
+      "responses": {
+        "201": {
+          "description": "Propuesto"
+        },
+        "400": {
+          "description": "Datos inválidos, datos personales o un lugar que no es de ese departamento"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente"
+        },
+        "409": {
+          "description": "Ya hay alguien con ese alias en el departamento"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/gestion": {
+    "get": {
+      "summary": "Los referentes para la administración (3.9) — requireRole admin",
+      "description": "Suma los propuestos con su porqué. Lo que no se ratificó y su motivo los lee solo quien propuso. Nunca dice qué cuenta es.",
+      "responses": {
+        "200": {
+          "description": "{data: [ReferenteDeGestion]}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/{id}/ratificar": {
+    "post": {
+      "summary": "Ratificar a un referente (3.9) — requireRole admin",
+      "description": "Body: {acta, codigo}. Del acta queda solo la huella (ADR-031). Pide el código de la aplicación y no lo hace quien propuso. Sello referente.ratificado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ratificado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, lo propuso la misma cuenta o el código no es"
+        },
+        "404": {
+          "description": "Referente no encontrado"
+        },
+        "409": {
+          "description": "Ya se decidió, o falta activar el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados intentos con el código"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/{id}/no-ratificar": {
+    "post": {
+      "summary": "No ratificar, con su motivo (3.9) — requireRole admin",
+      "description": "Body: {motivo} de 10 a 500 letras, que lee solo quien propuso. No lo hace quien propuso. Sello referente.no_ratificado, sin el motivo.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{id, estado}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo propuso la misma cuenta"
+        },
+        "404": {
+          "description": "Referente no encontrado"
+        },
+        "409": {
+          "description": "Ya se decidió"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/{id}/codigo": {
+    "post": {
+      "summary": "Crear el código para unir la cuenta de un referente (3.9) — requireRole admin",
+      "description": "Body: {codigo} de la aplicación. El código nuevo se ve una sola vez, vale 7 días y para una sola cuenta. Si ya había una cuenta unida, deja de confirmar. Sello referente.cuenta.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "{codigo, vence_en}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o el código no es"
+        },
+        "404": {
+          "description": "No hay un referente ratificado con ese id"
+        },
+        "409": {
+          "description": "Falta activar el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados intentos con el código"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/unir": {
+    "post": {
+      "summary": "Unir la propia cuenta a un referente (3.9) — requireJwt",
+      "description": "Body: {codigo}: RF-XXXXX-XXXXX. Sello referente.cuenta, sin decir qué cuenta.",
+      "responses": {
+        "200": {
+          "description": "{unida: true}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Cuenta de visitante, o la que propuso"
+        },
+        "404": {
+          "description": "El código venció, ya se usó o está mal escrito"
+        },
+        "409": {
+          "description": "La cuenta ya es de un referente"
+        },
+        "429": {
+          "description": "Demasiados intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/mio": {
+    "get": {
+      "summary": "Lo que me toca confirmar (3.9) — requireJwt",
+      "description": "null si la cuenta no es de un referente. Las organizaciones de su lugar que nadie confirmó, menos las que cargó la misma cuenta, y las que ya contestó.",
+      "responses": {
+        "200": {
+          "description": "{data: LoQueConfirmo | null}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/referentes/mio/organizaciones/{actorId}": {
+    "put": {
+      "summary": "Contestar si conozco a una organización (3.9) — requireJwt",
+      "description": "Body: {respuesta: confirma | no_la_conoce | de_cerca}. Solo «confirma» se publica, sin decir quién: sello social.actor_confirmado.",
+      "parameters": [
+        {
+          "name": "actorId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{id, respuesta}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "La cuenta no es de un referente, o la organización la cargó ella"
+        },
+        "404": {
+          "description": "Organización no encontrada, o es de otro lugar"
+        },
+        "409": {
+          "description": "La respuesta cambió mientras tanto"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    },
+    "delete": {
+      "summary": "Corregir lo que contesté (3.9) — requireJwt",
+      "description": "Saca la respuesta y vuelve a esperar. Si nadie más la confirma, la organización deja de estar confirmada.",
+      "parameters": [
+        {
+          "name": "actorId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{id, respuesta: null}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "La cuenta no es de un referente, o la organización la cargó ella"
+        },
+        "404": {
+          "description": "Organización no encontrada, o es de otro lugar"
+        },
+        "409": {
+          "description": "La respuesta cambió mientras tanto"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "asistente.capacidad_estado",
+    "dominio": "capacidades_asistente",
+    "origen": "M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)",
+    "frase": "Se apagó o se volvió a encender una función del asistente."
+  },
+  {
+    "sello": "asistente.capacidad_registrada",
+    "dominio": "capacidades_asistente",
+    "origen": "M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)",
+    "frase": "Se habilitó una función del asistente."
+  },
+  {
+    "sello": "asistente.evaluacion_registrada",
+    "dominio": "evaluaciones_capacidad",
+    "origen": "M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)",
+    "frase": "Se evaluó una función del asistente."
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "nota": "WP-3.8: proponer un lugar y contar lo que uno sabe, con sesión; revisar un aporte, moderación, y 403 a quien lo contó",
+  "operaciones": {
+    "GET /": "publica",
+    "GET /parecidos": "publica",
+    "GET /mios": "sesion",
+    "GET /:id": "publica",
+    "POST /": "sesion",
+    "POST /:id/aportes": "sesion",
+    "PATCH /aportes/:aporteId/estado": "admin, moderador"
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "taller_transito.alta",
+    "dominio": "taller_transitos",
+    "origen": "M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)",
+    "frase": "Se registró un taller que prepara para el empleo."
+  },
+  {
+    "sello": "taller_transito.estado",
+    "dominio": "taller_transitos",
+    "origen": "M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)",
+    "frase": "Cambió el estado de un taller que prepara para el empleo."
+  },
+  {
+    "sello": "taller_transito.plan_declarado",
+    "dominio": "taller_transitos",
+    "origen": "M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)",
+    "frase": "Un taller presentó su plan de paso al empleo."
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "sello": "voluntariado.abc_aceptado",
+    "dominio": "voluntariado_aceptaciones_abc",
+    "origen": "M6-S2 (#514, épica #459 Plataforma Social León XIV — ADR-071)",
+    "frase": "Alguien aceptó el acuerdo de un voluntariado."
+  },
+  {
+    "sello": "voluntariado.convocatoria_publicada",
+    "dominio": "voluntariado_convocatorias",
+    "origen": "M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)",
+    "frase": "Se publicó una convocatoria de voluntariado."
+  },
+  {
+    "sello": "voluntariado.fondo_asignacion",
+    "dominio": "voluntariado_fondo_movimientos",
+    "origen": "M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)",
+    "frase": "Se asignaron horas del fondo de voluntariado."
+  },
+  {
+    "sello": "voluntariado.fondo_donacion",
+    "dominio": "voluntariado_fondo_movimientos",
+    "origen": "M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)",
+    "frase": "Alguien donó horas al fondo de voluntariado."
+  },
+  {
+    "sello": "voluntariado.participacion_activa",
+    "dominio": "voluntariado_participaciones",
+    "origen": "M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)",
+    "frase": "Empezó una participación en un voluntariado."
+  },
+  {
+    "sello": "voluntariado.participacion_evaluada",
+    "dominio": "voluntariado_participaciones",
+    "origen": "M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)",
+    "frase": "Se evaluó una participación en un voluntariado."
+  },
+  {
+    "sello": "voluntariado.postulacion_estado",
+    "dominio": "voluntariado_postulaciones",
+    "origen": "M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)",
+    "frase": "Cambió el estado de una postulación a un voluntariado."
+  },
+  {
+    "sello": "voluntariado.postulacion_recibida",
+    "dominio": "voluntariado_postulaciones",
+    "origen": "M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)",
+    "frase": "Alguien se postuló a un voluntariado."
+  },
+  {
+    "sello": "voluntariado.sosten_revision",
+    "dominio": "voluntariado_revisiones_sosten",
+    "origen": "M6-S3 (#515, épica #459 Plataforma Social León XIV — ADR-072)",
+    "frase": "Se revisó cómo sigue un voluntariado."
+  },
+  {
+    "sello": "voluntariado.trabajo_acreditado",
+    "dominio": "voluntariado_postulaciones",
+    "origen": "M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)",
+    "frase": "Se acreditó un trabajo voluntario."
+  }
+]

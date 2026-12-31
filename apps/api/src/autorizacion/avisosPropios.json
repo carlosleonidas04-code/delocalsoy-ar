@@ -1,0 +1,11 @@
+{
+  "nota": "5.19: cada cuenta sus avisos (404 si no es suyo)",
+  "operaciones": {
+    "GET /avisos": "sesion",
+    "GET /avisos/nuevos": "sesion",
+    "POST /avisos/vistos": "sesion",
+    "POST /avisos/:id/visto": "sesion",
+    "GET /avisos/preferencias": "sesion",
+    "PUT /avisos/preferencias": "sesion"
+  }
+}

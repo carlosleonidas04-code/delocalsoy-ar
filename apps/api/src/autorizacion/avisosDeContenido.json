@@ -1,0 +1,12 @@
+{
+  "nota": "5.13: avisar se puede sin cuenta; quién avisó no sale en ninguna respuesta; 403 a quien es titular del comercio",
+  "operaciones": {
+    "POST /avisos-de-contenido": "publica",
+    "GET /me/avisos-de-contenido": "sesion",
+    "GET /gestion/avisos-de-contenido": "admin, moderador",
+    "POST /gestion/avisos-de-contenido/:id/decision": "admin, moderador"
+  },
+  "publicas_que_escriben": {
+    "POST /avisos-de-contenido": "Se puede avisar sin cuenta. Si viene un pase, tiene que servir."
+  }
+}

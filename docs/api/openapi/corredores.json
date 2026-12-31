@@ -1,0 +1,41 @@
+{
+  "/api/corredores": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R4 (#156, épica #152): lectura pública anónima de la red de corredores v0.1 del nodo Capital — corredores como RED MODELADA (grafo relacional: corredor → segmentos from/to tipados → hitos/subnodos vinculados), NO líneas dibujadas: SIN geometría en v0.1 (R15) y status candidate = hipótesis de diseño DH, jamás traza oficial. Cada corredor con key/label/proposito/status (vocabulario cor_* v0.1) /segmentos_count/hitos_count y continuidad revisada ok|ruptura derivada de la cadena de segmentos por secuencia (criterio de cierre #156)",
+      "responses": {
+        "200": {
+          "description": "Catálogo público de corredores v0.1 con continuidad revisada por corredor"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/corredores/{key}": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R4 (#156): detalle público de un corredor cor_* — hitos resueltos SIN asignación distrital (regla de modelado #154: participan por relaciones connects/near), subnodos RELACIONADOS con label del vocabulario (jamás reasignados), segmentos ordenados por secuencia con modos (walk|bike|bus|car|unknown), observaciones de superficie/cruces (testimonio de diseño, no catastro — R15), observed_at y fuentes por tramo (ADR-035: una relación sin fuente es una invención), y continuidad ok|ruptura con detalle de rupturas",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Red del corredor: hitos, subnodos, segmentos con fuentes por tramo y continuidad revisada"
+        },
+        "404": {
+          "description": "Corredor inexistente (honesto, R15 — sin eco del valor)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  }
+}

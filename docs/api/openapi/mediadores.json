@@ -1,0 +1,53 @@
+{
+  "/api/mediadores": {
+    "get": {
+      "summary": "NODO-VIG-3 VIG-011 (#378, épica #377): registro comunitario de mediadores del AMC — lectura pública anónima de vigentes con filtro ?nodo=, sin PII (alias slug + rol visible + aval comunitario asamblea|comision_vecinal; nunca nombre ni contacto — la devolución al vecino va por el canal de origen con el mediador). Nace VACÍO (R15): la asamblea aún no ratificó mediadores — conteo 0 honesto, ninguna fila se siembra.",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: [{key, label, aval, nodo_key}], count}"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-VIG-3 VIG-011 (#378): registro de mediador SOLO admin (ADR-031) — alias comunitario único (409 si existe) + aval (asamblea | comision_vecinal: comunitario, no gubernamental, ratificado por la DH). Sello mediador.registrado en events_raw sin PII, con rollback si falla (R4/R15). El mediador carga las planillas papel y los mensajes del número único de WhatsApp de la asamblea SIN bot (R15 — ingesta humana); el alta AMC valida mediador_ref contra este registro (400 si no está vigente).",
+      "responses": {
+        "201": {
+          "description": "Mediador registrado con aval vigente + sello mediador.registrado"
+        },
+        "400": {
+          "description": "Datos inválidos (MediadorAltaSchema: nodo_key, key slug >= 4, label, aval)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin registra mediadores (ADR-031)"
+        },
+        "409": {
+          "description": "Ya existe un mediador con ese alias comunitario"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  }
+}

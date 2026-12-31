@@ -1,0 +1,10 @@
+{
+  "nota": "M5-S3 #500: taller_transito (ADR-060) — alta/plan/estado con sesión (organización jamás persona ADR-041; matriz de transición cerrada; solo quien publicó decide), catálogo y cobertura públicos sin PII (plan_estado COMPUTADO: sin_plan_transito VISIBLE, R15; k≥5 no aplica: recursos, precedente sumideros)",
+  "operaciones": {
+    "POST /talleres": "sesion",
+    "PATCH /talleres/:id/plan": "sesion",
+    "POST /talleres/:id/estado": "sesion",
+    "GET /talleres": "publica",
+    "GET /talleres/cobertura": "publica"
+  }
+}

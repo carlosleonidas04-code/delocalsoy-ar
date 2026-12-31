@@ -1,0 +1,6 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "POST /agregados": "admin"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "/api/asistente/capacidades": {
+    "post": {
+      "summary": "M8-S1: registrar capacidad del asistente SOLO con mandato asambleario (ADR-081)",
+      "responses": {
+        "201": {
+          "description": "Capacidad registrada (activa)"
+        },
+        "400": {
+          "description": "Sin mandato asambleario o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: ya existe (nodo+módulo+resolución)"
+        }
+      }
+    },
+    "get": {
+      "summary": "M8-S1: catálogo público de capacidades (registro honesto, apagado VISIBLE, gate M9-S4)",
+      "responses": {
+        "200": {
+          "description": "Catálogo con motivo de apagado visible, mandato y evaluaciones"
+        }
+      }
+    }
+  },
+  "/api/asistente/capacidades/{id}/estado": {
+    "patch": {
+      "summary": "M8-S1: apagar (motivo obligatorio VISIBLE) o reactivar (mandato nuevo); SOLO quien registró",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado cambiado con motivo visible"
+        },
+        "400": {
+          "description": "Pausada sin motivo o reactivada sin mandato nuevo"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien registró la capacidad"
+        },
+        "404": {
+          "description": "Capacidad no encontrada"
+        },
+        "409": {
+          "description": "Transición no permitida (activa ↔ pausada)"
+        }
+      }
+    }
+  },
+  "/api/asistente/capacidades/{id}/evaluaciones": {
+    "post": {
+      "summary": "M8-S1: evaluación semestral junto a la asamblea — ¿aumenta la acogida (M9)? Si no acoge, se pausa (*M.H.* 154)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Evaluación registrada; aumenta_acogida=false pausa server-side con motivo visible"
+        },
+        "400": {
+          "description": "Periodo inválido o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Capacidad no encontrada"
+        },
+        "409": {
+          "description": "Ya existe evaluación para el periodo (una por semestre)"
+        }
+      }
+    }
+  },
+  "/api/asistente/consultas": {
+    "post": {
+      "summary": "M8-S3: registrar consulta sin PII almacenada (compuerta server-side, ADR-079)",
+      "responses": {
+        "201": {
+          "description": "Consulta registrada (estado sin_salida)"
+        },
+        "400": {
+          "description": "PII detectada (rechazo sin eco) o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: consulta ya registrada"
+        }
+      }
+    },
+    "get": {
+      "summary": "M8-S3: registro público de consultas con salidas — citas abribles, abstención explícita y responsable humano visible (gate M9-S4)",
+      "responses": {
+        "200": {
+          "description": "Consultas con salidas acreditadas o estado sin_salida honesto"
+        }
+      }
+    }
+  },
+  "/api/asistente/consultas/{id}/respuestas": {
+    "post": {
+      "summary": "M8-S3: acreditar salida con validador a nivel contrato — respuesta EXIGE cita abrible; abstención EXIGE derivación visible y prohíbe citas",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Salida acreditada con responsable visible"
+        },
+        "400": {
+          "description": "Respuesta sin cita, cita sin ancla, abstención mal formada o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Consulta no encontrada"
+        },
+        "409": {
+          "description": "La consulta ya tiene una salida acreditada (una por consulta)"
+        }
+      }
+    }
+  },
+  "/api/asistente/fuentes": {
+    "get": {
+      "summary": "M8-S2: catálogo público de fuentes autorizadas (version_vigente computado, stale VISIBLE, gate M9-S4)",
+      "responses": {
+        "200": {
+          "description": "Catálogo de metadatos sin contenido sensible"
+        }
+      }
+    },
+    "post": {
+      "summary": "M8-S2: registrar fuente autorizada del RAG único con versión inicial (ADR-080)",
+      "responses": {
+        "201": {
+          "description": "Fuente registrada con versión vigente"
+        },
+        "400": {
+          "description": "Anti-PII o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: ya existe (nodo+dominio+título)"
+        }
+      }
+    }
+  },
+  "/api/asistente/fuentes/{id}/versiones": {
+    "post": {
+      "summary": "M8-S2: nueva versión (debe ser MAYOR); las superadas quedan stale=true VISIBLES, jamás se reescriben",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Versión registrada; anteriores marcadas stale"
+        },
+        "400": {
+          "description": "Anti-PII o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Fuente no encontrada"
+        },
+        "409": {
+          "description": "Versión no mayor o idempotencia"
+        }
+      }
+    }
+  }
+}

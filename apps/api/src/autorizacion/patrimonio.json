@@ -1,0 +1,13 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /:activoId": "publica",
+    "PATCH /:activoId": "admin, moderador",
+    "POST /:activoId/observaciones": "sesion",
+    "PATCH /observaciones/:observacionId/estado": "admin, moderador",
+    "GET /:activoId/observaciones": "publica",
+    "POST /:activoId/consentimientos": "admin, moderador",
+    "PATCH /:activoId/consentimientos/:consentimientoId": "admin, moderador",
+    "GET /:activoId/consentimientos": "publica"
+  }
+}

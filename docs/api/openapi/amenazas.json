@@ -1,0 +1,30 @@
+{
+  "/api/amenazas": {
+    "get": {
+      "summary": "Capas de amenaza sísmica — catálogo público derivado capas × ingestas (LIC-DLUI LIC-R4, #455, épica #448)",
+      "description": "Lectura pública anónima de las capas de amenaza sísmica declaradas en el vocabulario (tabla capas, seed-lic-r4-amenaza-sismica.sql) cruzadas con las ingestas publicadas del pipeline de procedencia (capa_servicio = capas.key, DL-9 — patrón NODO-CAU R2 #138/#147, EV-049). Regla metadatos-antes-de-capa: sin ingesta publicada el nodo se sirve estado declarada con ingesta null (R15: null ≠ 0 — sin fuente ingestada no hay capa publicada); la ingesta publicada aporta la procedencia NC-EV-09 (fuente INPRES del catálogo, fecha de corte, CRS normalizado, escala). Anti-puntaje (R5/ADR-036): jamás ranking de riesgo entre nodos ni evaluación de vulnerabilidad por edificio; la plataforma no es alerta operativa. Envelope {success, data: {amenaza, regla, nodos: [{nodo_key, capa_key, nombre, dominio, estado: declarada|publicada, ingesta: {source_id, fuente_key, fecha_corte, crs_normalizado, escala_precision, licencia}|null}]}, count}. 500 sanitizado AUD-06. Contratos: packages/contracts AmenazaCatalogoResponseSchema.",
+      "responses": {
+        "200": {
+          "description": "Catálogo de amenazas con estado honesto por nodo."
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06)."
+        }
+      }
+    }
+  },
+  "/api/amenazas/cobertura": {
+    "get": {
+      "summary": "Dashboard honesto de cobertura de amenaza sísmica — «X de N distritos» (criterio de cierre LIC-R4 #455)",
+      "description": "Conteo CON cobertura y fecha: «X de N distritos con capa sísmica publicada» + fecha de corte de la ingesta publicada más reciente. Nace honesto «0 de N» con fecha null (R15: sin ingesta publicada el 0 es REAL, la brecha es visible). Anti-puntaje (R5/ADR-036): conteo con cobertura y fecha, NUNCA ranking de riesgo entre nodos; la capa es amenaza de referencia INPRES (Zona 4, norma INPRES-CIRSOC 103 Parte I 2018 como metadatos de la ingesta) — sin microzonificación ni vulnerabilidad por edificio (ADR-036). Envelope {success, data: {amenaza, cobertura, nodos_total, nodos_con_capa, nodos_publicados, fecha_corte, regla, cautela}}. 500 sanitizado AUD-06. Contratos: packages/contracts AmenazaCoberturaResponseSchema.",
+      "responses": {
+        "200": {
+          "description": "Cobertura honesta con fecha de corte (null sin ingestas publicadas)."
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06)."
+        }
+      }
+    }
+  }
+}

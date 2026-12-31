@@ -7,6 +7,8 @@ name: guardia-docs
 # cuando cambian los labels (el bypass correccion-r9 lo aplica la DH).
 # Antecedentes: incidente del #1054 (se borró la primera línea de
 # EVIDENCIA.md en un push) y lecciones #1019 y #1024.
+# Desde el EV-352 cada fila nueva es un archivo de docs/evidencia/
+# (guardia-evidencia.sh) y EVIDENCIA.md no suma más.
 
 on:
   pull_request:
@@ -58,6 +60,9 @@ jobs:
               fail=1
             fi
           done
+          mkdir -p /tmp/base
+          git archive "$BASE_REF" docs/EVIDENCIA.md $(git ls-tree --name-only "$BASE_REF" docs/evidencia) | tar -x -C /tmp/base
+          bash .github/scripts/guardia-evidencia.sh /tmp/base/docs docs "$LBL" || fail=1
           exit $fail
 
   guardia-docs-eficacia:
@@ -114,3 +119,6 @@ jobs:
           check "EVIDENCIA borra y agrega con label también falla" 1 c7.md evidencia 1
           check "DECISIONES borra una fila y agrega otra (mismo conteo) falla" 1 c8.md decisiones 0 c5base.md
           check "DECISIONES borra y agrega con label también falla" 1 c8.md decisiones 1 c5base.md
+
+      - name: Casos armados de la evidencia (una fila, un archivo)
+        run: bash .github/scripts/guardia-evidencia-eficacia.sh

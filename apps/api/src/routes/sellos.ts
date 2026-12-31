@@ -120,7 +120,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // GET /tipos — conteo de sellos por type para la vista de cobertura contra
-// docs/MATRIZ_SELLOS.md v0.2: los tipos SIN fila en la matriz (p. ej.
+// packages/contracts/sellos/: los tipos SIN documentar (p. ej.
 // system.*) se exponen como hallazgo honesto — nunca se esconden (R15).
 router.get('/tipos', async (_req: Request, res: Response) => {
   try {

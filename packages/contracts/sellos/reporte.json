@@ -1,0 +1,26 @@
+[
+  {
+    "sello": "reporte.confirmado",
+    "dominio": "confirmaciones",
+    "origen": "WP-3.4a",
+    "frase": "Alguien contó cómo está algo que se había reportado."
+  },
+  {
+    "sello": "reporte.corroborado",
+    "dominio": "reportes",
+    "origen": "#219 · EV-055",
+    "frase": "Alguien confirmó un reporte."
+  },
+  {
+    "sello": "reporte.estado_cambiado",
+    "dominio": "reportes",
+    "origen": "#211 · EV-053",
+    "frase": "Cambió el estado de un reporte."
+  },
+  {
+    "sello": "reporte.recibido",
+    "dominio": "reportes",
+    "origen": "#209 · EV-052",
+    "frase": "Se recibió un reporte."
+  }
+]

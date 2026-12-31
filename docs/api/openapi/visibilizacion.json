@@ -1,0 +1,212 @@
+{
+  "/api/visibilizacion/tablero-contexto": {
+    "get": {
+      "summary": "M9-S5: tablero de contexto federado (ADR-043, C15/C6) — lectura pura sobre referencias_externas por fuente federada (contracts FUENTES_FEDERADAS: INAES 18.379 oct 2026, Dirección de Economía Social SJ, RUPEPYS, IGN): stale COMPUTADO visible (ADR-038), cobertura X de N, SIN leaderboard (anti-ranking R5/ADR-036, orden alfabético declarado), telemetría NO punitiva (índice bajo = inversión, no sanción) y auditoria_privacidad (gate M9-S4).",
+      "responses": {
+        "200": {
+          "description": "Fuentes federadas con conteos por estado_lectura, cobertura y regla/telemetría/cautela declaradas"
+        }
+      }
+    }
+  },
+  "/api/visibilizacion/asambleas": {
+    "get": {
+      "summary": "M9-S3: sesiones de revisión anual del Índice por nodo (ADR-068) con días restantes COMPUTADOS (propuestas visibles 30 días antes); matriz cerrada visible; resolución numerada y versión de fórmula al resolverse.",
+      "responses": {
+        "200": {
+          "description": "Sesiones por nodo y año; vacío honesto sin sesiones"
+        }
+      }
+    },
+    "post": {
+      "summary": "M9-S3: apertura de la revisión anual del Índice (investigación-acción participativa, ADR-068): la fecha de asamblea NO puede ser a menos de 30 días (a nivel contrato); una sesión por nodo y año (409); sello asamblea.sesion_abierta.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "anio",
+                "sesion_fecha",
+                "propuesta"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "anio": {
+                  "type": "integer",
+                  "minimum": 2026,
+                  "maximum": 2100
+                },
+                "sesion_fecha": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "propuesta": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Sesión abierta (propuestas_abiertas)"
+        },
+        "400": {
+          "description": "Datos inválidos, menos de 30 días o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Ya existe una sesión para ese nodo y año"
+        }
+      }
+    }
+  },
+  "/api/visibilizacion/asambleas/{id}/estado": {
+    "patch": {
+      "summary": "M9-S3: SOLO quien abrió la sesión resuelve (403); matriz CERRADA propuestas_abiertas → deliberando → resuelta; resuelta EXIGE resolución NUMERADA + versión de fórmula (la DH ratifica, la comisión ejecuta, ADR-068); sello asamblea.sesion_estado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "deliberando",
+                    "resuelta"
+                  ]
+                },
+                "resolucion_numero": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 40
+                },
+                "formula_version": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 40
+                },
+                "resolucion": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada"
+        },
+        "400": {
+          "description": "Resuelta sin resolución numerada o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien abrió la sesión"
+        },
+        "404": {
+          "description": "Sesión no encontrada"
+        },
+        "409": {
+          "description": "Transición no permitida (matriz cerrada)"
+        }
+      }
+    }
+  },
+  "/api/visibilizacion/informes": {
+    "get": {
+      "summary": "Los informes publicados de cada nodo, con todas sus versiones. Público: solo agregados de horas, sin datos de personas ni montos.",
+      "responses": {
+        "200": {
+          "description": "Los informes"
+        }
+      }
+    },
+    "post": {
+      "summary": "M9-S2: publicación con sesión de un informe VERSIONADO (teoría del cambio EXIGIDA, ADR-067); validador ANTI-MONETIZACIÓN: SROI, pesos, dólares, equivalente monetario → 400 incluso en informes internos; sello visibilizacion.informe_publicado sin PII.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "titulo",
+                "teoria_cambio"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 120
+                },
+                "teoria_cambio": {
+                  "type": "string",
+                  "minLength": 50,
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Informe publicado (versión nueva, jamás sobrescribe)"
+        },
+        "400": {
+          "description": "Datos inválidos, teoría del cambio ausente, anti-monetización o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Informe ya registrado (idempotencia)"
+        }
+      }
+    }
+  }
+}

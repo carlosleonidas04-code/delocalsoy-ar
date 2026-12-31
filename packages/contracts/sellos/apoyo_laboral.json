@@ -1,0 +1,26 @@
+[
+  {
+    "sello": "apoyo_laboral.estado",
+    "dominio": "apoyo_laborales",
+    "origen": "M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)",
+    "frase": "Cambió el estado de un empleo con apoyo."
+  },
+  {
+    "sello": "apoyo_laboral.ofrecida",
+    "dominio": "apoyo_laborales",
+    "origen": "M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)",
+    "frase": "Alguien registró un empleo con apoyo."
+  },
+  {
+    "sello": "apoyo_laboral.preparador",
+    "dominio": "apoyo_laborales",
+    "origen": "M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)",
+    "frase": "Alguien se sumó a acompañar un empleo con apoyo."
+  },
+  {
+    "sello": "apoyo_laboral.revision",
+    "dominio": "apoyo_laborales",
+    "origen": "M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)",
+    "frase": "Se revisó cómo va un empleo con apoyo."
+  }
+]
