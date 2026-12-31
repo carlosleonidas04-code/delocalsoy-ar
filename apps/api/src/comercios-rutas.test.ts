@@ -205,6 +205,18 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     expect(bodyRechazado.error).toBe('comercio no encontrado'); // sin eco del estado
   });
 
+  it('3b. lo que no tiene ficha de comercio no aparece en la vitrina, aunque sea un activo público', async () => {
+    const capilla = await prisma.activos.create({
+      data: { tipo: 'patrimonio', titulo: `Capilla ${Date.now()}`, estado: 'aprobado', nodo_key: 'capital', created_by_hash: 'prueba' },
+    });
+    const res = await fetch(base + '/api/comercios?nodo=capital');
+    const { data } = (await res.json()) as { data: Array<{ id: string; rubro: { id: string } }> };
+    await prisma.activos.delete({ where: { id: capilla.id } });
+    expect(res.status).toBe(200);
+    expect(data.map((c) => c.id)).not.toContain(capilla.id);
+    expect(data.filter((c) => c.rubro.id === '')).toEqual([]);
+  });
+
   it('4. facetas multinodo: ?rubro= ?habilitacion= ?nodo= y recorte ?bbox= (ST_Intersects, rama cruda)', async () => {
     const email = 'mk1-' + ts + '-d@example.test';
     const idComida = await altaYAprobada(email, 'D', {

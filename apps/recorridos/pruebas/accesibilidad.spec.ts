@@ -1,0 +1,102 @@
+/**
+ * Cada pantalla, en claro y en oscuro: sin fallas de la norma AA que una máquina
+ * puede ver, sin desborde a 390 px y sin errores. No reemplaza a una persona con
+ * lector de pantalla.
+ *
+ * `PANTALLAS` tiene una entrada por cada fila de `rutas.ts`: si se suma una ruta
+ * y no se dice cómo se recorre, esto no compila.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { resolverRuta, type RutaId } from '../../web/src/rutas';
+import { AVISO, COMERCIO, entrar, erroresDe, LUGAR, PATRIMONIO, REPORTE, sinInternet, type Rol } from './entorno';
+
+/** Una dirección y con qué cuenta se abre; sin cuenta si no dice nada. */
+type Visita = readonly [hash: string, rol?: Rol];
+
+const PANTALLAS: Record<RutaId, readonly Visita[]> = {
+  inicio: [['#inicio'], ['#inicio', 'ciudadano']],
+  mapa: [['#mapa']],
+  comparar: [['#comparar']],
+  preguntar: [['#preguntar'], ['#preguntar', 'ciudadano']],
+  mas: [['#mas'], ['#mas', 'admin']],
+  portal: [['#portal']],
+  portalParte: ['cubre', 'tableros', 'avisos', 'patrimonio', 'obras', 'pedidos', 'practicas', 'salud', 'sismos', 'transparencia'].map((p) => [`#/portal/${p}`] as const),
+  aviso: [[`#/portal/avisos/${AVISO}`]],
+  reportar: [['#reportar'], ['#reportar', 'ciudadano']],
+  nodo: [['#nodo/capital'], ['#nodo/iglesia']],
+  subnodo: [['#nodo/iglesia/rodeo']],
+  comercio: [[`#comercio/${COMERCIO}`]],
+  esMio: [[`#/comercio/${COMERCIO}/es-mio`, 'moderador']],
+  quienVende: [[`#/comercio/${COMERCIO}/quien-vende`]],
+  misDatos: [[`#/mi/comercio/${COMERCIO}/datos`, 'ciudadano']],
+  cuentaCobro: [[`#/mi/comercio/${COMERCIO}/cobro`, 'ciudadano']],
+  pasar: [[`#/mi/comercio/${COMERCIO}/pasar`, 'ciudadano']],
+  recibir: [['#/mi/recibir-comercio', 'ciudadano']],
+  lugar: [[`#lugar/${PATRIMONIO}`]],
+  donde: [['#/territorio']],
+  expediente: [['#/territorio/capital'], ['#/territorio/capital/hay'], ['#/territorio/capital/pasa'], ['#/territorio/capital/cuida']],
+  sumarLugar: [['#/territorio/capital/sumar', 'ciudadano']],
+  lugarPublico: [[`#/que-hay/${LUGAR}`], [`#/que-hay/${LUGAR}`, 'ciudadano']],
+  reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano']],
+  datos: [['#/datos']],
+  sellos: [['#/datos/auditoria']],
+  comprobar: [['#/comprobar/codigo'], ['#/comprobar/huella'], ['#/comprobar/registro']],
+  comprobarCodigo: [['#/comprobar/codigo/no-existe']],
+  gestion: [['#/gestion'], ['#/gestion', 'moderador'], ['#/gestion', 'admin']],
+  cargas: [['#/gestion/fuentes', 'admin']],
+  titulares: [['#/gestion/titulares', 'moderador']],
+  ofertas: [['#/gestion/ofertas', 'moderador']],
+  frenarUnLugar: [['#/gestion/frenar-un-lugar', 'admin']],
+  avisosDeContenido: [['#/gestion/avisos', 'moderador']],
+  cuidarPatrimonio: [['#/gestion/patrimonio', 'admin']],
+  cuidarUnPatrimonio: [[`#/gestion/patrimonio/${PATRIMONIO}`, 'admin']],
+  publicarAviso: [['#/gestion/publicar-aviso', 'admin']],
+  referentes: [['#/gestion/referentes', 'admin']],
+  confirmo: [['#/mi/confirmo', 'ciudadano']],
+  avisar: [['#/avisar', 'ciudadano']],
+  avisarDe: [[`#/avisar/comercio/${COMERCIO}`, 'ciudadano']],
+  decisiones: [['#/mi/decisiones', 'ciudadano']],
+  cuenta: [['#/mi'], ['#/mi', 'ciudadano']],
+  bloqueCuenta: ['reportes', 'segundo-paso', 'corregir', 'borrar'].map((b) => [`#/mi/${b}`, 'ciudadano'] as const),
+  comoSeVe: [['#/como-se-ve']],
+  ayuda: [['#/ayuda']],
+  bienvenida: [['#/bienvenida']],
+  seccionMas: [['#mercado-proximidad'], ['#mi-comercio', 'ciudadano'], ['#productos-comercio', 'ciudadano']],
+  lab: [['#lab']],
+  demo: [], // no abre ninguna pantalla
+};
+
+/** La maqueta interna: se abre y no tiene que dar errores. No cumple la norma y en Safari se va de ancho. */
+const SIN_LA_NORMA: readonly string[] = ['lab'];
+
+const NORMA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+for (const [id, visitas] of Object.entries(PANTALLAS)) {
+  for (const [hash, rol] of visitas) {
+    test(`${hash} · ${rol ?? 'sin cuenta'}`, async ({ page, context }) => {
+      expect(resolverRuta(hash)?.ruta.id, 'la dirección es de otra fila de rutas.ts').toBe(id);
+      await sinInternet(context);
+      await entrar(context, rol ?? null);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const errores = erroresDe(page);
+      const caidas: string[] = [];
+      page.on('response', (r) => { if (r.status() >= 500) caidas.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+
+      await page.goto(`/${hash}`);
+      await expect(page.locator('main h1, main h2').first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+
+      // Toda la página a la vista: si no, la barra de abajo tapa a medias lo que quede en el borde.
+      const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: 390, height: Math.max(alto, 844) });
+      expect(errores).toEqual([]);
+      expect(caidas).toEqual([]);
+      if (SIN_LA_NORMA.includes(id)) return;
+
+      const { violations } = await new AxeBuilder({ page }).withTags(NORMA).analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} · ${(n.failureSummary ?? '').split('\n').slice(1).join(' ').trim()}`))).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'la página se va de ancho').toBeLessThanOrEqual(0);
+    });
+  }
+}
