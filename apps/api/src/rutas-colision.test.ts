@@ -90,6 +90,8 @@ interface Declaracion {
 
 const montajes: Montaje[] = [];
 const declaraciones: Declaracion[] = [];
+/** app.use('/algo', función): contesta sin ser una ruta. */
+const funcionesConCamino: string[] = [];
 let ordenSiguiente = 0;
 
 // Identidad estable de cada router para las claves de deduplicación.
@@ -111,6 +113,7 @@ OBJETIVO.use = function (this: object, ...args: unknown[]) {
   const fns = ((typeof args[0] === 'string' ? args.slice(1) : args) as unknown[]).flat(Infinity);
   for (const fn of fns) {
     if (esRouter(fn)) montajes.push({ padre: this, camino, hijo: fn as object });
+    else if (camino !== '/') funcionesConCamino.push(camino);
   }
   return USE_ORIGINAL.apply(this, args);
 };
@@ -134,6 +137,7 @@ const { createApp } = await import('./app.js');
 // WP-1.4: la tabla de módulos, también DESPUÉS del parche (modulos.js
 // importa los 54 routers; cargarla antes perdería las declaraciones).
 const { MODULOS } = await import('./modulos.js');
+const { leerPermisos } = await import('./lib/autorizacion.js');
 
 // ---- Resolución de caminos completos sobre el árbol de montajes ----
 
@@ -393,6 +397,25 @@ describe('WP-1.4: registro de módulos (modulos.ts)', () => {
       expect(montajesRaiz[i].camino, 'prefijo #' + (i + 1)).toBe(MODULOS[i].prefijo);
       expect(montajesRaiz[i].hijo, 'router #' + (i + 1)).toBe(MODULOS[i].router);
     }
+  });
+
+  it('toda ruta montada tiene su permiso en autorizacion/, y todo permiso es de una ruta montada', async () => {
+    // Sin esto, una ruta puesta en app.ts, en un router de otra carpeta o en un
+    // segundo router de un archivo de routes/ quedaría abierta y nadie lo diría.
+    const declaradas: string[] = [];
+    for (const { archivo, operaciones } of leerPermisos()) {
+      const { default: router } = (await import(`./routes/${archivo.replace(/\.ts$/, '')}.ts`)) as { default: Router };
+      for (const { prefijo } of MODULOS.filter((m) => m.router === router)) {
+        for (const op of Object.keys(operaciones)) {
+          const [metodo, camino] = op.split(' ');
+          declaradas.push(metodo + ' ' + joinPath(prefijo, camino));
+        }
+      }
+    }
+    const montadas = rutasDeApp(createApp()).map((r) => r.metodo.toUpperCase() + ' ' + r.camino);
+    expect(declaradas.length).toBeGreaterThan(300);
+    expect([...new Set(montadas)].sort()).toEqual([...new Set(declaradas)].sort());
+    expect(funcionesConCamino, "app.use('/algo', función): hacela una ruta, para que tenga permiso").toEqual([]);
   });
 
   it('toda ruta montada está documentada, y toda ruta documentada está montada', () => {

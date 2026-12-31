@@ -19,7 +19,7 @@ falla() {
   echo "::error::$1"
   fail=1
 }
-filas() { grep -oE '^\| \*\*EV-[0-9]+\*\*' "$1/EVIDENCIA.md" 2>/dev/null | grep -oE 'EV-[0-9]+' | sort -u; }
+filas() { grep -oE '^\|[ *]*EV-[0-9]+' "$1/EVIDENCIA.md" 2>/dev/null | grep -oE 'EV-[0-9]+' | sort -u; }
 
 for f in "$BASE"/evidencia/EV-*.md; do
   [ -e "$f" ] || continue

@@ -33,4 +33,5 @@ armar; echo '# EV-1 · Repetida' > "$T/pr/evidencia/EV-1.md"; check "un número 
 armar; echo '# EV-5 · Otra' > "$T/pr/evidencia/EV-3.md"; check "el título con otro número falla" 1 0
 armar; echo '# EV-3 · Otra' > "$T/pr/evidencia/fila-3.md"; check "otro nombre de archivo falla" 1 0
 armar; echo '| **EV-3** | nueva | ok |' >> "$T/pr/EVIDENCIA.md"; check "una fila nueva en EVIDENCIA.md falla" 1 0
+armar; echo '| EV-3 | sin negrita | ok |' >> "$T/pr/EVIDENCIA.md"; check "tampoco sin negrita" 1 0
 rm -r "$T/base/evidencia"; armar; mkdir "$T/pr/evidencia"; echo '# EV-3 · Otra' > "$T/pr/evidencia/EV-3.md"; check "la primera carpeta pasa" 0 0

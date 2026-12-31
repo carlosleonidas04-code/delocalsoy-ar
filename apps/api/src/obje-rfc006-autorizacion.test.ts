@@ -6,7 +6,8 @@ import { DIRECTORIO_DE_PERMISOS, leerPermisos } from './lib/autorizacion.js';
 // OBJE-CAMPUS RFC-006 (#577, épica #531): cada operación tiene declarado quién
 // puede usarla, y lo declarado coincide con las guardas del router ya armado.
 // Va operación por operación: sacar la guarda de una ruta y ponerla en otra del
-// mismo archivo también falla. No usa base: corre siempre.
+// mismo archivo también falla. Que no haya nada montado por fuera de routes/ lo
+// mira rutas-colision.test.ts. No usa base: corre siempre.
 
 // requireRole y exigirClave devuelven una función nueva cada vez: se las
 // envuelve para saber qué se les pidió.
@@ -33,13 +34,15 @@ const { requireJwt, requireRole } = await import('./lib/auth.js');
 const { exigirClave } = await import('./lib/claveDeOperacion.js');
 const { MODULOS } = await import('./modulos.js');
 
-/** Solo cuentan las guardas puestas antes de quien responde. */
+/** Las guardas van primero y en orden: lo que haya antes podría contestar sin mirarlas. */
 function permisoDe(guardas: readonly object[]): string {
   const jwt = guardas.indexOf(requireJwt);
   const rol = guardas.findIndex((g) => rolesDe.has(g));
-  if (rol !== -1) return jwt !== -1 && jwt < rol ? rolesDe.get(guardas[rol])! : 'pide un rol sin pedir antes la sesión';
-  if (jwt !== -1) return 'sesion';
-  return guardas.some((g) => deClave.has(g)) ? 'clave' : 'publica';
+  const clave = guardas.findIndex((g) => deClave.has(g));
+  if (rol !== -1) return jwt === 0 && rol === 1 ? rolesDe.get(guardas[rol])! : 'el rol no va segundo, después de la sesión';
+  if (jwt !== -1) return jwt === 0 ? 'sesion' : 'la sesión no va primero';
+  if (clave !== -1) return clave === 0 ? 'clave' : 'la clave no va primero';
+  return 'publica';
 }
 
 type Capa = { route?: { path: string; stack: Array<{ method?: string; handle: object }> } };
@@ -96,13 +99,17 @@ describe('permisos de cada operación (RFC-006, #577)', () => {
     r.post('/rol-sin-sesion', requireRole('admin'), responde);
     r.post('/con-clave', exigirClave('X'), responde);
     r.post('/tarde', responde, requireJwt);
+    r.post('/en-el-medio', responde, requireJwt, responde);
+    r.post('/rol-tarde', requireJwt, responde, requireRole('admin'), responde);
     expect(permisosDe(r)).toEqual({
       'POST /sin-nada': 'publica',
       'POST /con-sesion': 'sesion',
       'POST /con-rol': 'admin, moderador',
-      'POST /rol-sin-sesion': 'pide un rol sin pedir antes la sesión',
+      'POST /rol-sin-sesion': 'el rol no va segundo, después de la sesión',
       'POST /con-clave': 'clave',
       'POST /tarde': 'publica',
+      'POST /en-el-medio': 'la sesión no va primero',
+      'POST /rol-tarde': 'el rol no va segundo, después de la sesión',
     });
     r.use(requireJwt);
     expect(() => permisosDe(r)).toThrow('router.use');
