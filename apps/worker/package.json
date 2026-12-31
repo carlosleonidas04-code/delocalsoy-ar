@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@delocalsoy/db": "workspace:*",
+    "@delocalsoy/fotos": "workspace:*",
     "@delocalsoy/redis": "workspace:*"
   },
   "devDependencies": {

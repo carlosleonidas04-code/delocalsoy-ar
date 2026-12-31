@@ -1,0 +1,9 @@
+{
+  "nota": "5.9, parte A: subir, contar y sacar, solo el titular comprobado (404 para los demás); ver, sin cuenta y solo si está puesta",
+  "operaciones": {
+    "POST /comercios/:id/fotos": "sesion",
+    "PATCH /fotos/:id": "sesion",
+    "DELETE /fotos/:id": "sesion",
+    "GET /fotos/:id/:medida": "publica"
+  }
+}

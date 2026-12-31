@@ -1102,5 +1102,75 @@
         }
       }
     }
+  },
+  "/api/comercios/{id}/fotos": {
+    "post": {
+      "summary": "5.9: subir una foto — requireJwt, solo el titular comprobado. Se rearma sin datos adentro y queda suelta 24 horas",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "image/jpeg": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "image/png": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "image/webp": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "id, ancho y alto"
+        },
+        "400": {
+          "description": "No es una foto que se pueda leer"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o la cuenta no es su titular"
+        },
+        "409": {
+          "description": "Ya hay 10 fotos sueltas"
+        },
+        "413": {
+          "description": "Pesa más de 3 MB"
+        },
+        "415": {
+          "description": "El cuerpo llegó comprimido"
+        },
+        "429": {
+          "description": "Más de 60 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Sin depósito, o se está procesando otra"
+        }
+      }
+    }
   }
 }
