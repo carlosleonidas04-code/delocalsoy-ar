@@ -24,6 +24,8 @@ export const PantallaLugarPublico = pantallaDiferida(() => import('./PantallaLug
 export const PantallaSumarLugar = pantallaDiferida(() => import('./PantallaSumarLugar'));
 export const PantallaCuidarPatrimonio = pantallaDiferida(() => import('./PantallaCuidarPatrimonio'));
 export const PantallaPublicarAviso = pantallaDiferida(() => import('./PantallaPublicarAviso'));
+export const PantallaReferentes = pantallaDiferida(() => import('./PantallaReferentes'));
+export const PantallaLoQueConfirmo = pantallaDiferida(() => import('./PantallaLoQueConfirmo'));
 export const PantallaDecisiones = pantallaDiferida(() => import('./PantallaDecisiones'));
 export const PantallaBloquear = pantallaDiferida(() => import('./PantallaBloquear'));
 export const PantallaAvisar = pantallaDiferida(() => import('./PantallaAvisar'));
@@ -67,6 +69,8 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   sumarLugar: PantallaSumarLugar,
   cuidarPatrimonio: PantallaCuidarPatrimonio,
   publicarAviso: PantallaPublicarAviso,
+  referentes: PantallaReferentes,
+  confirmo: PantallaLoQueConfirmo,
   avisar: PantallaAvisar,
   bloquear: PantallaBloquear,
   decisiones: PantallaDecisiones,

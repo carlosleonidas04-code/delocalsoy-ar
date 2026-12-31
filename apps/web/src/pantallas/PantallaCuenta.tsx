@@ -24,6 +24,7 @@ import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { useArbolLugares } from '../lib/catalogoLugares';
 import { A_QUIENES_BLOQUEE, LO_QUE_SE_DECIDIO } from '../lib/titulares';
+import { LO_QUE_CONFIRMO } from '../lib/referentes';
 import { fraseDePerfil, nombreDeZona } from '../lib/cuentaEnPalabras';
 import { vaciarTelefono } from '../lib/cuentaPropia';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE, type UsuarioSesion } from '../lib/sesion';
@@ -218,6 +219,11 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
           <p>
             <a className="datos-enlace" href={LO_QUE_SE_DECIDIO}>
               Qué se decidió sobre tus comercios
+            </a>
+          </p>
+          <p>
+            <a className="datos-enlace" href={LO_QUE_CONFIRMO}>
+              Soy referente de un lugar
             </a>
           </p>
         </>

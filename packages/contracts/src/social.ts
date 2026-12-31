@@ -1,5 +1,7 @@
 
 import { z } from 'zod';
+import type { LugarRef } from './territorio.js';
+import { LETRAS_DEL_PASE } from './titulares.js';
 import { SanJuanNodeSlugSchema as ActorSocialNodoSchema } from './vocabularioNodos.js';
 
 // Plataforma Social León XIV — dominio social (ECO-1: namespace social/*,
@@ -101,38 +103,86 @@ export const ReferenteAmbitoSchema = z.enum([
   'cultura',
 ]);
 
-export const ReferenteEstadoSchema = z.enum(['propuesto', 'ratificado']);
+export const ReferenteEstadoSchema = z.enum(['propuesto', 'ratificado', 'no_ratificado']);
 
-export const ReferentePropuestaSchema = z.object({
-  nodo_key: ActorSocialNodoSchema,
-  subnodo_key: z.string().min(2).max(60).optional(),
-  alias: z.string().min(2).max(60),
-  ambito: ReferenteAmbitoSchema,
-  descripcion: z.string().max(500).optional(),
-});
+/** Con letras y sin espacios: así no entra un nombre y apellido. */
+const ALIAS = /^[\p{L}\d][\p{L}\d_.-]{1,39}$/u;
 
-export const ReferenteRatificacionSchema = z.object({
-  // Mandato de la DH (resolución): SOLO su hash sha256 truncado se persiste y
-  // se sella — el texto jamás llega a la base ni al evento (ADR-031).
-  mandato: z.string().min(8).max(2000),
-});
+export const ReferentePropuestaSchema = z
+  .object({
+    nodo_key: ActorSocialNodoSchema,
+    subnodo_key: z.string().min(2).max(60).optional(),
+    alias: z.string().trim().regex(ALIAS, 'el alias va sin espacios, de 2 a 40 letras'),
+    ambito: ReferenteAmbitoSchema,
+    /** Por qué esta persona. Lo lee solo la administración. */
+    porque: z.string().trim().min(10).max(500),
+    esta_de_acuerdo: z.literal(true),
+    no_es_familia: z.literal(true),
+  })
+  .strict();
 
-export const ReferenteRowSchema = z.object({
-  id: z.string(),
-  nodo_key: ActorSocialNodoSchema,
-  subnodo_key: z.string().nullable(),
-  alias: z.string(),
-  ambito: ReferenteAmbitoSchema,
-  descripcion: z.string().nullable(),
-  estado: ReferenteEstadoSchema,
-  ratificado_en: z.string().nullable(),
-  created_at: z.string(),
-});
+const CodigoDeLaAplicacionSchema = z.string().min(6).max(20);
+
+/** El acta: solo se guarda su huella, el texto nunca llega a la base (ADR-031). */
+export const ReferenteRatificacionSchema = z.object({ acta: z.string().trim().min(3).max(200), codigo: CodigoDeLaAplicacionSchema }).strict();
+export const ReferenteNoRatificadoSchema = z.object({ motivo: z.string().trim().min(10).max(500) }).strict();
+/** Crear el código con que la persona une su cuenta. */
+export const ReferenteCodigoSchema = z.object({ codigo: CodigoDeLaAplicacionSchema }).strict();
+
+const DE_UNION = new RegExp(`^RF([${LETRAS_DEL_PASE}]{10})$`);
+/** `RF-XXXXX-XXXXX`, también en minúsculas o con espacios. Sale sin el RF. */
+export const ReferenteUnirSchema = z
+  .object({
+    codigo: z
+      .string()
+      .max(30)
+      .transform((c) => DE_UNION.exec(c.replace(/[\s-]/g, '').toUpperCase())?.[1] ?? '')
+      .refine((c) => c !== '', 'el código empieza con RF y sigue con 10 letras y números'),
+  })
+  .strict();
+
+/** Qué contesta un referente sobre una organización. Solo «confirma» se publica. */
+export const ReferenteRespuestaSchema = z.enum(['confirma', 'no_la_conoce', 'de_cerca']);
+export const ReferenteContestarSchema = z.object({ respuesta: ReferenteRespuestaSchema }).strict();
 
 export type ReferenteAmbito = z.infer<typeof ReferenteAmbitoSchema>;
+export type ReferenteEstado = z.infer<typeof ReferenteEstadoSchema>;
 export type ReferentePropuesta = z.infer<typeof ReferentePropuestaSchema>;
-export type ReferenteRatificacion = z.infer<typeof ReferenteRatificacionSchema>;
-export type ReferenteRow = z.infer<typeof ReferenteRowSchema>;
+export type ReferenteRespuesta = z.infer<typeof ReferenteRespuestaSchema>;
+
+/** Una fila de «Proponer y ratificar referentes». */
+export interface ReferenteDeGestion {
+  id: string;
+  alias: string;
+  ambito: ReferenteAmbito;
+  lugar: LugarRef;
+  estado: ReferenteEstado;
+  propuesto_en: string;
+  porque: string | null;
+  /** Lo propuso la misma cuenta que mira: no lo decide. */
+  es_propio: boolean;
+  /** Por qué no se ratificó. Lo lee solo quien propuso. */
+  motivo: string | null;
+  /** Si ya hay una cuenta unida. Nunca cuál. */
+  con_cuenta: boolean;
+  /** Hasta cuándo vale el código sin usar. */
+  codigo_vence_en: string | null;
+}
+
+export interface OrganizacionPorConfirmar {
+  id: string;
+  nombre: string;
+  lugar: LugarRef;
+  dice: string | null;
+  cargada_en: string;
+}
+export interface LoQueConfirmo {
+  referente: { alias: string; ambito: ReferenteAmbito; lugar: LugarRef };
+  por_contestar: OrganizacionPorConfirmar[];
+  /** Cuántas esperan en total: la lista trae las primeras. */
+  esperan: number;
+  contestadas: (OrganizacionPorConfirmar & { respuesta: ReferenteRespuesta; en: string })[];
+}
 
 // M0-S3 (#484): referencias externas federadas (ADR-043/047/049) —
 // ENLAZAR, jamás copiar (DL-7): la fila apunta a la fuente externa

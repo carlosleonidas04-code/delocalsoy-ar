@@ -275,6 +275,7 @@ model usuarios {
   casos_decididos     casos_de_contenido[]
   testimonios_revisados patrimonio_observaciones[]
   aportes_revisados lugar_aportes[]
+  referente referentes?
   avisos_de_contenido avisos_de_contenido[]
   revisiones_pedidas  segundas_revisiones[] @relation("pidio")
   revisiones_sobre_lo_suyo segundas_revisiones[] @relation("decidio")
@@ -1758,6 +1759,8 @@ model actores_sociales {
   created_at      DateTime @default(now()) @map("created_at")
   updated_at      DateTime @updatedAt @map("updated_at")
 
+  respuestas referente_respuestas[]
+
   @@index([nodo_key])
   @@index([tipo])
   @@map("actores_sociales")
@@ -1793,8 +1796,13 @@ model referentes {
   subnodo_key        String?   @map("subnodo_key")
   alias              String    @map("alias") // pseudónimo público anti-PII — jamás nombre real
   ambito             String    @map("ambito") // ReferenteAmbitoSchema: educacion | salud | produccion | habitat | comunicacion | cultura
-  descripcion        String?   @map("descripcion") // texto anti-PII (compuerta en la ruta)
-  estado             String    @default("propuesto") @map("estado") // ReferenteEstadoSchema: propuesto | ratificado — nace propuesto (R15)
+  descripcion        String?   @map("descripcion") // en desuso desde el 3.9: era pública
+  porque             String? // por qué esta persona: lo lee solo la administración (3.9)
+  estado             String    @default("propuesto") @map("estado") // ReferenteEstadoSchema: propuesto | ratificado | no_ratificado — nace propuesto (R15)
+  motivo             String? // por qué no se ratificó: lo lee quien propuso
+  usuario_id         String?   @unique // la cuenta que confirma; nunca sale en una lectura
+  codigo_huella      String?   @unique // del código para unir la cuenta, nunca el código
+  codigo_vence_en    DateTime?
   mandato_hash       String?   @map("mandato_hash") // sha256(32) del mandato de la DH — el texto jamás se persiste (ADR-031)
   ratificado_en      DateTime? @map("ratificado_en")
   propuesto_por_hash String    @map("propuesto_por_hash") // pseudónimo sha32 del admin que propone — sin PII
@@ -1802,9 +1810,28 @@ model referentes {
   created_at         DateTime  @default(now()) @map("created_at")
   updated_at         DateTime  @updatedAt @map("updated_at")
 
+  usuario    usuarios?              @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+  respuestas referente_respuestas[]
+
   @@index([nodo_key])
   @@index([estado])
   @@map("referentes")
+}
+
+/// Lo que contestó un referente sobre una organización (3.9). Solo se publica
+/// que la confirmó alguien; que no la conoce no se le muestra a nadie.
+model referente_respuestas {
+  referente_id String
+  actor_id     String
+  respuesta    String // ReferenteRespuestaSchema: confirma | no_la_conoce | de_cerca
+  creado_en    DateTime @default(now())
+
+  referente referentes       @relation(fields: [referente_id], references: [id], onDelete: Cascade)
+  actor     actores_sociales @relation(fields: [actor_id], references: [id], onDelete: Cascade)
+
+  @@id([referente_id, actor_id])
+  @@index([actor_id, respuesta])
+  @@map("referente_respuestas")
 }
 
 // Plataforma Social León XIV — M0-S3 (#484, épica #459): referencias
