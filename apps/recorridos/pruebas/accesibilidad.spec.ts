@@ -56,6 +56,11 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   confirmo: [['#/mi/confirmo', 'ciudadano']],
   avisar: [['#/avisar', 'ciudadano']],
   avisarDe: [[`#/avisar/comercio/${COMERCIO}`, 'ciudadano']],
+  // Bloquear (5.13 parte D, EV-349): quien compra a un comercio; un comercio, a quien le escribió.
+  bloquear: [[`#/comercio/${COMERCIO}/bloquear`, 'ciudadano']],
+  bloqueados: [['#/mi/bloqueados', 'ciudadano']],
+  bloquearPersona: [[`#/mi/comercio/${COMERCIO}/bloquear/no-existe`, 'ciudadano']],
+  bloqueadosDe: [[`#/mi/comercio/${COMERCIO}/bloqueados`, 'ciudadano']],
   decisiones: [['#/mi/decisiones', 'ciudadano']],
   cuenta: [['#/mi'], ['#/mi', 'ciudadano']],
   bloqueCuenta: ['reportes', 'segundo-paso', 'corregir', 'borrar'].map((b) => [`#/mi/${b}`, 'ciudadano'] as const),
