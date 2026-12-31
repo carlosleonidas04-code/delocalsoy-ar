@@ -149,6 +149,8 @@ describe.skipIf(!dbUp)('las fotos', () => {
       expect((await subir(malo)).status).toBe(400);
     expect((await subir(Buffer.from('{"foto":1}'), ANA, deAna, 'application/json')).status).toBe(400);
     expect((await subir(Buffer.concat([buena, Buffer.alloc(3 * 1024 * 1024)]))).status).toBe(413);
+    const comprimida = await fetch(`${base}/api/comercios/${deAna}/fotos`, { method: 'POST', headers: { 'Content-Encoding': 'gzip', Authorization: 'Bearer ' + ANA }, body: new Uint8Array(buena) });
+    expect(comprimida.status).toBe(415);
     expect(readdirSync(CARPETA)).toEqual([]);
     expect(await prisma.fotos.count({ where: { activo_id: deAna } })).toBe(0);
     expect((await fetch(base + '/api/health')).status).toBeLessThan(600);
@@ -197,11 +199,13 @@ describe.skipIf(!dbUp)('las fotos', () => {
     expect((await ver(id, MOD)).status).toBe(200);
     await prisma.fotos.update({ where: { id }, data: { estado: 'oculta' } });
     for (const token of [null, ANA, MOD]) expect(await afuera(token)).toEqual(noExiste);
-    // Hasta que se decide, tampoco la saca quien vende.
+    // Hasta que se decide, quien vende no la saca ni cambia lo que contó.
     expect((await pedir('DELETE', id, ANA)).status).toBe(409);
+    expect((await pedir('PATCH', id, ANA, { que_se_ve: 'Otra cosa' })).status).toBe(409);
     await prisma.fotos.update({ where: { id }, data: { estado: 'puesta' } });
     expect((await ver(id)).status).toBe(200);
     expect((await ver(id, null, 800)).status).toBe(404);
+    expect((await ver('%00')).status).toBe(404);
     // Con la oferta pausada o el comercio sacado, su foto tampoco.
     await prisma.productos.update({ where: { id: producto }, data: { estado: 'pausado' } });
     expect(await afuera()).toEqual(noExiste);

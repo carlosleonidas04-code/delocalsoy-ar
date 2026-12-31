@@ -32,6 +32,8 @@ const ruta =
       res.status(500).json({ success: false, error: 'fallo con la foto' });
     }
   };
+/** Lo que no tiene forma de `id` no se le pregunta a la base. */
+const ID = /^[0-9a-f-]{36}$/;
 const yo = (res: Response): string => (res.locals.usuario as UsuarioJWT).id;
 
 const muchasSueltas = async (tx: Pick<Tx, 'fotos'>, activoId: string): Promise<void> => {
@@ -57,7 +59,8 @@ router.post(
       next();
     })(req, res);
   },
-  express.raw({ type: () => true, limit: PESO_DE_FOTO }),
+  // Una foto ya viene comprimida: lo que llegue comprimido otra vez no se abre (415).
+  express.raw({ type: () => true, limit: PESO_DE_FOTO, inflate: false }),
   ruta('subir', async (req, res) => {
     const deposito = elDeposito();
     if (deposito === null) throw new Rechazo(503, 'por ahora no se pueden subir fotos');
@@ -99,6 +102,7 @@ router.post(
 
 /** La foto de un comercio propio; la de otro, para esta cuenta, no está. */
 async function laMia(tx: Tx, id: string, usuarioId: string): Promise<void> {
+  if (!ID.test(id)) throw new Rechazo(404, 'foto no encontrada');
   const foto = (await tx.fotos.findFirst({ where: { id, estado: { not: 'borrada' } }, select: { activo_id: true } })) as { activo_id: string | null } | null;
   if (foto === null || foto.activo_id === null) throw new Rechazo(404, 'foto no encontrada');
   await turnoDelComercio(tx, foto.activo_id);
@@ -121,8 +125,9 @@ router.patch(
     const { id } = req.params;
     await prisma.$transaction(async (tx: Tx) => {
       await laMia(tx, id, yo(res));
-      const { count } = await tx.fotos.updateMany({ where: { id, estado: { not: 'borrada' } }, data: pedido.data });
-      if (count === 0) throw new Rechazo(404, 'foto no encontrada');
+      // Quien decide tiene que leer lo mismo que se avisó.
+      const { count } = await tx.fotos.updateMany({ where: { id, estado: { in: ['suelta', 'en_revision', 'puesta'] } }, data: pedido.data });
+      if (count === 0) throw new Rechazo(409, 'esta foto está oculta por un aviso: no se puede cambiar hasta que se decida');
     });
     res.json({ success: true, data: { id, ...pedido.data } });
   }),
@@ -165,11 +170,12 @@ router.get(
   ruta('ver', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const medida = MEDIDAS.find((m) => String(m) === req.params.medida) as Medida | undefined;
+    const noEsta = new Rechazo(404, 'foto no encontrada');
+    if (!ID.test(req.params.id)) throw noEsta;
     const foto = (await prisma.fotos.findUnique({
       where: { id: req.params.id },
       select: { uso: true, estado: true, activo_id: true, activo: { select: { estado: true, visibilidad: true } }, producto: { select: { estado: true } } },
     })) as FotoAVer | null;
-    const noEsta = new Rechazo(404, 'foto no encontrada');
     const deposito = elDeposito();
     if (medida === undefined || foto === null || deposito === null) throw noEsta;
     const publica = laVeCualquiera(foto);

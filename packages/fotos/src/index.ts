@@ -76,18 +76,22 @@ export function s3({ endpoint, deposito, clave, secreto, region = 'auto' }: { en
       signal: AbortSignal.timeout(ESPERA_MS),
       ...(cuerpo === undefined ? {} : { body: new Uint8Array(cuerpo), headers: { 'Content-Type': 'image/webp' } }),
     });
-    // El cuerpo del error puede repetir el pedido firmado: se dice solo el número.
-    if (!res.ok && res.status !== 404) throw new Error(`el depósito contestó ${res.status}`);
+    // Solo al leer un 404 puede ser «no está». Borrar lo que no está da 204: ahí un 404 es que el depósito no existe.
+    if (!res.ok && !(metodo === 'GET' && res.status === 404)) {
+      // El cuerpo del error puede repetir el pedido firmado: se dice solo el número.
+      throw new Error(`el depósito contestó ${res.status}`);
+    }
     return res;
   };
   return {
     async guardar(nombre, datos) {
-      const res = await pedir('PUT', '/' + revisar(nombre), datos);
-      if (!res.ok) throw new Error('el depósito no existe');
+      await pedir('PUT', '/' + revisar(nombre), datos);
     },
     async leer(nombre) {
       const res = await pedir('GET', '/' + revisar(nombre));
-      return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      if ((await res.text()).includes('NoSuchBucket')) throw new Error('el depósito no existe');
+      return null;
     },
     async borrar(nombre) {
       await pedir('DELETE', '/' + revisar(nombre));

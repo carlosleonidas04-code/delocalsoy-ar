@@ -15,7 +15,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 ### Fotos (5.9)
 
 - Sin configurar, no se suben fotos y todo lo demás sigue. Para programar y probar: `FOTOS_CARPETA`, con la ruta completa y la misma para la API y el worker. En producción (`NODE_ENV=production`) no se acepta.
-- En producción: `FOTOS_ENDPOINT`, `FOTOS_DEPOSITO`, `FOTOS_CLAVE` y `FOTOS_SECRETO`, en la API y en el worker, y `FOTOS_REGION` si el proveedor la pide. El depósito tiene que ser privado y la clave, solo para ese depósito.
+- En producción: `FOTOS_ENDPOINT`, `FOTOS_DEPOSITO`, `FOTOS_CLAVE` y `FOTOS_SECRETO`, en la API y en el worker, y `FOTOS_REGION` si el proveedor la pide. El depósito tiene que ser privado y sin versiones (con versiones, el proveedor guarda lo borrado), y la clave, solo para ese depósito.
 - Una foto sacada deja de verse en el momento, pero puede tardar hasta una hora en irse de un teléfono que ya la vio. El worker borra el archivo dentro de la hora; si el depósito no contesta, prueba de nuevo cada 10 minutos y lo anota como `fotos_borradas` con `pendientes`.
 - Una vez por semana, y al arrancar, el worker anota en `fotos_comparadas` cuántos archivos sobran y cuántos faltan. No los borra: hay que mirarlo.
 - No hay copia de respaldo de las fotos. Si el depósito se pierde, las ofertas siguen con el dibujo del rubro.

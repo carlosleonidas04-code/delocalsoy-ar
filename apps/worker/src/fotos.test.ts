@@ -27,6 +27,7 @@ describe.skipIf(!dbUp)('las fotos que se van', () => {
       req.resume();
       if (cortado) return void res.writeHead(500).end('<Error/>');
       if (!/^AWS4-HMAC-SHA256 Credential=clave\//.test(req.headers.authorization ?? '')) return void res.writeHead(403).end();
+      if (!url.pathname.startsWith('/deposito')) return void res.writeHead(404).end('<Error><Code>NoSuchBucket</Code></Error>');
       if (nombre === '') {
         const todos = [...archivos].sort(([a], [b]) => (a < b ? -1 : 1));
         const desde = Number((url.searchParams.get('continuation-token') ?? '0&').slice(0, -1));
@@ -35,7 +36,7 @@ describe.skipIf(!dbUp)('las fotos que se van', () => {
       }
       if (req.method === 'PUT') archivos.set(nombre, new Date());
       if (req.method === 'DELETE') archivos.delete(nombre);
-      res.writeHead(req.method === 'GET' && !archivos.has(nombre) ? 404 : 200).end('foto');
+      res.writeHead(req.method === 'GET' && !archivos.has(nombre) ? 404 : req.method === 'DELETE' ? 204 : 200).end(req.method === 'DELETE' ? undefined : 'foto');
     }).listen(0);
     await new Promise((r) => server.once('listening', r));
     endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
@@ -84,6 +85,18 @@ describe.skipIf(!dbUp)('las fotos que se van', () => {
     await prisma.productos.delete({ where: { id: producto.id } });
     expect(await borrarFotos(ahora, deposito())).toEqual({ borradas: 1, pendientes: 0 });
     expect(await quedan(puesta)).toEqual([0, 0]);
+  });
+
+  it('con el nombre del depósito mal puesto, la foto no figura borrada', async () => {
+    const mal = s3({ endpoint, deposito: 'otro', clave: 'clave', secreto: 'secreto' });
+    const id = await foto({ estado: 'borrada', borrar_en: new Date() });
+    expect((await borrarFotos(new Date(), mal)).pendientes).toBeGreaterThanOrEqual(1);
+    expect(await quedan(id)).toEqual([1, 2]);
+    await expect(mal.leer(nombreDe(id, 400))).rejects.toThrow('el depósito no existe');
+    // Bien puesto, se va. Y borrar lo que ya no está no es un error.
+    await deposito().borrar(nombreDe(id, 400));
+    await borrarFotos(new Date(), deposito());
+    expect(await quedan(id)).toEqual([0, 0]);
   });
 
   it('compara el depósito con la base y dice cuántos, no cuáles', async () => {

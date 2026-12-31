@@ -15349,6 +15349,9 @@
           "413": {
             "description": "Pesa más de 3 MB"
           },
+          "415": {
+            "description": "El cuerpo llegó comprimido"
+          },
           "429": {
             "description": "Más de 60 por día"
           },
@@ -15406,6 +15409,9 @@
           },
           "404": {
             "description": "Foto no encontrada, o de otro comercio"
+          },
+          "409": {
+            "description": "Está oculta por un aviso"
           },
           "500": {
             "description": "Error interno sanitizado"
