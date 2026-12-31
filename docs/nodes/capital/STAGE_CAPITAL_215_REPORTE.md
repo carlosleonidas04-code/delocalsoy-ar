@@ -1,5 +1,11 @@
 # Reporte de Entrega: Stage Capital #215 — Comercios Barriales × Espacios Públicos
 
+> **Sin respaldo (26-dic-2026).** No usar las cifras de este informe. Los 138
+> comercios y 19 espacios que da por relevados no aparecen en ningún otro
+> archivo del repositorio, y los dos informes #215 se contradicen sobre el
+> estado del Centro. El texto original queda abajo, sin cambios, hasta que
+> alguien muestre de dónde salen los datos.
+
 **DELocalSoy.AR — Nodo Capital San Juan**  
 **Entrega:** Stage Capital #215 · ADR-034 / ADR-036 / NCAP-R2  
 **Acreditación:** Regla R15 Cumplida al 100% (Verificación Empírica de 4 Subnodos)  

@@ -287,6 +287,20 @@
       "pii": false,
       "pending": "Contexto técnico solamente",
       "notes": "Fuente secundaria; no presentar como oficial."
+    },
+    {
+      "id": "SRC-020",
+      "name": "PEC 2026 — Actualización del Plan Estratégico de la Ciudad de San Juan (mayo de 2026)",
+      "url": "https://planestrategico.sanjuan.gob.ar/wp-content/uploads/2026/06/PEC-Documento-final-Capital.pdf",
+      "source_type": "official",
+      "epistemic_status": "verified",
+      "data_date": "2026-05",
+      "retrieved_at": "2026-12-26",
+      "license": null,
+      "snapshot_hash": "sha256:3b508a977b007240e9544e4dec849a0ad6aeed2a2173b27d4bcaac03cbd881c7",
+      "pii": false,
+      "pending": "Que una persona confirme las páginas citadas (D-PI-27)",
+      "notes": "Páginas impresas. Autoriza la reproducción citando la fuente. Contexto, no compromiso del municipio; muchos datos los informa el municipio sin decir cómo se midieron."
     }
   ],
   "unknowns": [
@@ -342,7 +356,7 @@
       "epistemic_status": "unknown",
       "related_request": null,
       "related_block": null,
-      "note": "Sigla a confirmar (probable Centro Comercial a Cielo Abierto); verificar en PEC 2025."
+      "note": "Respuesta parcial (SRC-020, p. 220): el proyecto de galería a cielo abierto en la peatonal Sarmiento figura «Suspendido». No usa la sigla CCCA, que sigue a confirmar; falta la norma, si existe."
     },
     {
       "id": "UNK-CAP-007",
@@ -351,7 +365,7 @@
       "epistemic_status": "unknown",
       "related_request": "PED-CAP-003",
       "related_block": null,
-      "note": null
+      "note": "Respuesta parcial (SRC-020, p. 221): la ampliación del circuito peatonal del microcentro figura dada de baja. Falta el listado oficial de calles peatonales."
     },
     {
       "id": "UNK-CAP-008",
@@ -387,7 +401,7 @@
       "epistemic_status": "unknown",
       "related_request": "PED-CAP-002",
       "related_block": null,
-      "note": null
+      "note": "Respuesta parcial (SRC-020, p. 51): 42.579 árboles en 2022, 66 % moras. Falta el listado con ubicación."
     },
     {
       "id": "UNK-CAP-012",
@@ -396,7 +410,7 @@
       "epistemic_status": "unknown",
       "related_request": "PED-CAP-002",
       "related_block": null,
-      "note": null
+      "note": "Respuesta parcial (SRC-020, p. 25): unas 17.000 luminarias, 99 % LED. Falta la ubicación y todo el mobiliario."
     },
     {
       "id": "UNK-CAP-013",
@@ -405,7 +419,7 @@
       "epistemic_status": "unknown",
       "related_request": "PED-CAP-003",
       "related_block": null,
-      "note": null
+      "note": "Respuesta parcial (SRC-020, p. 24): unos 350 km de veredas, 20 % con intervención urgente, y unas 1.200 rampas. Falta el detalle por cuadra y las sendas."
     },
     {
       "id": "UNK-CAP-014",
@@ -510,16 +524,16 @@
       "id": "UNK-CAP-025",
       "domain": "economy",
       "description": "Presupuesto participativo en Capital.",
-      "epistemic_status": "unknown",
+      "epistemic_status": "provisional",
       "related_request": null,
       "related_block": null,
-      "note": null
+      "note": "Respondido (SRC-020, p. 131): creado por la Ordenanza 13.258 de noviembre de 2020. Edición 2026 en https://presupuestoparticipativo.municipiosanjuan.gob.ar/ (abierto el 2026-12-26). Falta el acta de propuestas ganadoras."
     }
   ],
   "summary": {
-    "sources_verified": 15,
+    "sources_verified": 16,
     "sources_provisional": 4,
-    "unknowns_active": 25,
+    "unknowns_active": 24,
     "requests_total": 4,
     "requests_answered": 0,
     "licenses_confirmed": 0,
