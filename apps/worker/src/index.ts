@@ -1,4 +1,5 @@
-import { prisma, proyectarSenales } from '@delocalsoy/db';
+import { prisma, problemaDeDatabaseUrl, proyectarSenales } from '@delocalsoy/db';
+import { problemaDeRedisUrl } from '@delocalsoy/redis';
 import { consumeOnce, ensureGroup } from './consume.js';
 import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
@@ -39,9 +40,30 @@ const LIMPIEZA_INTERVAL_MS = 3_600_000;
 // 5.13: a la hora elegida, el freno de un lugar se vuelve a mirar.
 const FRENOS_INTERVAL_MS = 60_000;
 
+// 7.1: lo que tarda en terminar la pasada en curso. Docker corta a los 10 segundos.
+const LIMITE_APAGADO_MS = 8_000;
+
 let running = true;
-process.on('SIGINT', () => { running = false; });
-process.on('SIGTERM', () => { running = false; });
+let despertar = (): void => {};
+const esperar = (ms: number): Promise<void> =>
+  new Promise((listo) => {
+    const reloj = setTimeout(listo, ms);
+    despertar = () => { clearTimeout(reloj); listo(); };
+  });
+
+function apagar(senal: string): void {
+  if (!running) return;
+  running = false;
+  logJson('info', 'worker_apagando', { senal });
+  // Lo que quede a medias no se dio por hecho: lo retoma el próximo arranque.
+  setTimeout(() => {
+    logJson('error', 'worker_apagado_forzado', { limite_ms: LIMITE_APAGADO_MS });
+    process.exit(1);
+  }, LIMITE_APAGADO_MS).unref();
+  despertar();
+}
+process.on('SIGINT', apagar);
+process.on('SIGTERM', apagar);
 
 // WP-3.3: compara las señales con los reportes y sus sellos, y corrige lo que falte.
 async function repararSenales(pass: string | number): Promise<void> {
@@ -153,7 +175,7 @@ async function main(): Promise<void> {
       }
     }
     if (STOP_AFTER_PASSES > 0 && passes >= STOP_AFTER_PASSES) break;
-    await new Promise((resolve) => setTimeout(resolve, INTERVAL_MS));
+    if (running) await esperar(INTERVAL_MS);
   }
   logJson('info', 'worker_detenido', { passes });
   try {
@@ -163,4 +185,10 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+const problemas = process.env.NODE_ENV === 'production' ? [problemaDeDatabaseUrl(), problemaDeRedisUrl()].filter((p) => p !== null) : [];
+if (problemas.length > 0) {
+  logJson('error', 'worker_sin_configurar', { problemas });
+  process.exitCode = 1;
+} else {
+  void main();
+}

@@ -186,7 +186,7 @@ jobs:
     # v16 (CORE-004 R6, #87 — EV-035): flujo vertical completo en entorno
     # limpio. PostGIS + Redis REALES como servicios, migraciones sobre base
     # vacía (sin seed) y DOS procesos reales en background: la API
-    # (src/server.ts) y el worker (src/index.ts, WORKER_INTERVAL_MS=500).
+    # y el worker (WORKER_INTERVAL_MS=500), compilados como en producción (7.1).
     # El cliente E2E recorre la cadena completa: registro → login JWT →
     # POST /api/activos → sello en events_raw → referencia al stream →
     # proyección del worker exactamente una vez → visible en el mapa
@@ -226,8 +226,9 @@ jobs:
     env:
       DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
       REDIS_URL: "redis://localhost:6379"
-      JWT_SECRET: "ci-jwt-secret-flujo-vertical-r6"
+      JWT_SECRET: "ci-jwt-secret-flujo-vertical-r6-32-o-mas"
       SEGUNDO_PASO_KEY: "ci-segundo-paso-flujo-vertical-32-o-mas"
+      TITULARES_KEY: "ci-titulares-flujo-vertical-32-o-mas"
       PORT: "3000"
       WORKER_INTERVAL_MS: "500"
     steps:
@@ -247,9 +248,19 @@ jobs:
           pnpm --filter @delocalsoy/db db:generate 2>&1 | tee generate.log
       - name: Migraciones versionadas sobre base vacía (db:deploy — entorno limpio)
         run: pnpm --filter @delocalsoy/db db:deploy
+      # 7.1: los dos procesos corren como en producción: compilados y solo con Node.
+      - name: Compilar la API y el worker
+        run: pnpm --filter "@delocalsoy/api..." --filter "@delocalsoy/worker..." build
+      - name: Sin una clave obligatoria no arranca, y la nombra
+        run: |
+          if (cd apps/api && env -u TITULARES_KEY node --conditions=compilado dist/server.js) > sin-clave.log 2>&1; then
+            echo "::error::La API arrancó sin TITULARES_KEY"; exit 1
+          fi
+          grep '"problemas":\["falta TITULARES_KEY"\]' sin-clave.log
       - name: Levantar la API real (proceso en background)
         run: |
-          nohup pnpm --filter @delocalsoy/api exec tsx src/server.ts > api.log 2>&1 &
+          (cd apps/api && exec nohup node --conditions=compilado --enable-source-maps dist/server.js) > api.log 2>&1 &
+          echo $! > api.pid
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then
               echo "API arriba (intento $i)"; break
@@ -259,10 +270,19 @@ jobs:
           curl -sf http://127.0.0.1:3000/api/health
       - name: Levantar el worker real (proceso en background)
         run: |
-          nohup pnpm --filter @delocalsoy/worker exec tsx src/index.ts > worker.log 2>&1 &
+          (cd apps/worker && exec nohup node --conditions=compilado --enable-source-maps dist/index.js) > worker.log 2>&1 &
+          echo $! > worker.pid
           echo "worker lanzado (WORKER_INTERVAL_MS=500)"
       - name: Flujo vertical E2E (EV-035 — CORE-004 R6, #87; EV-056 — CORE-005 R6, #206)
         run: pnpm --filter @delocalsoy/api exec tsx scripts/flujo-vertical-e2e.ts
+      - name: Se apagan en orden cuando el servidor lo pide
+        run: |
+          kill -TERM "$(cat api.pid)" "$(cat worker.pid)"
+          for _ in $(seq 1 20); do
+            if grep -q '"msg":"api_detenida"' api.log && grep -q '"msg":"worker_detenido"' worker.log; then exit 0; fi
+            sleep 0.5
+          done
+          echo "::error::La API o el worker no se apagaron en 10 segundos"; exit 1
       - name: Logs de los procesos reales (R4 — diagnóstico del auto-report)
         if: failure()
         run: |

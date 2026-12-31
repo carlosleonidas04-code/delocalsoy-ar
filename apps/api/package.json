@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json --noEmit && esbuild server=src/server.ts segundo-paso=scripts/segundo-paso.ts --bundle --packages=external --tsconfig-raw={} --platform=node --format=esm --target=node20 --sourcemap --outdir=dist --banner:js=\"process.env.NODE_ENV ??= 'production';\"",
+    "start": "node --conditions=compilado --enable-source-maps dist/server.js",
     "test": "vitest run",
     "segundo-paso": "tsx scripts/segundo-paso.ts"
   },

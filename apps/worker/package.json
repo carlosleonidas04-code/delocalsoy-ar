@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json --noEmit && esbuild src/index.ts --bundle --packages=external --tsconfig-raw={} --platform=node --format=esm --target=node20 --sourcemap --outdir=dist --banner:js=\"process.env.NODE_ENV ??= 'production';\"",
+    "start": "node --conditions=compilado --enable-source-maps dist/index.js",
     "test": "vitest run"
   },
   "dependencies": {

@@ -11,6 +11,9 @@ importers:
 
   .:
     devDependencies:
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
       turbo:
         specifier: ^2.0.0
         version: 2.11.7

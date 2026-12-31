@@ -9,7 +9,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { resolverRuta, type RutaId } from '../../web/src/rutas';
-import { AVISO, COMERCIO, entrar, erroresDe, LUGAR, PATRIMONIO, REPORTE, sinInternet, type Rol } from './entorno';
+import { AVISO, COMERCIO, entrar, erroresDe, LUGAR, MENSAJE, PATRIMONIO, REPORTE, sinInternet, type Rol } from './entorno';
 
 /** Una dirección y con qué cuenta se abre; sin cuenta si no dice nada. */
 type Visita = readonly [hash: string, rol?: Rol];
@@ -29,6 +29,10 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   comercio: [[`#comercio/${COMERCIO}`]],
   esMio: [[`#/comercio/${COMERCIO}/es-mio`, 'moderador']],
   quienVende: [[`#/comercio/${COMERCIO}/quien-vende`]],
+  bloquear: [[`#/comercio/${COMERCIO}/bloquear`, 'moderador']],
+  bloqueados: [['#/mi/bloqueados', 'ciudadano']],
+  bloquearPersona: [[`#/mi/comercio/${COMERCIO}/bloquear/${MENSAJE}`, 'ciudadano']],
+  bloqueadosDe: [[`#/mi/comercio/${COMERCIO}/bloqueados`, 'ciudadano']],
   misDatos: [[`#/mi/comercio/${COMERCIO}/datos`, 'ciudadano']],
   cuentaCobro: [[`#/mi/comercio/${COMERCIO}/cobro`, 'ciudadano']],
   pasar: [[`#/mi/comercio/${COMERCIO}/pasar`, 'ciudadano']],
@@ -56,11 +60,6 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   confirmo: [['#/mi/confirmo', 'ciudadano']],
   avisar: [['#/avisar', 'ciudadano']],
   avisarDe: [[`#/avisar/comercio/${COMERCIO}`, 'ciudadano']],
-  // Bloquear (5.13 parte D, EV-349): quien compra a un comercio; un comercio, a quien le escribió.
-  bloquear: [[`#/comercio/${COMERCIO}/bloquear`, 'ciudadano']],
-  bloqueados: [['#/mi/bloqueados', 'ciudadano']],
-  bloquearPersona: [[`#/mi/comercio/${COMERCIO}/bloquear/no-existe`, 'ciudadano']],
-  bloqueadosDe: [[`#/mi/comercio/${COMERCIO}/bloqueados`, 'ciudadano']],
   decisiones: [['#/mi/decisiones', 'ciudadano']],
   cuenta: [['#/mi'], ['#/mi', 'ciudadano']],
   bloqueCuenta: ['reportes', 'segundo-paso', 'corregir', 'borrar'].map((b) => [`#/mi/${b}`, 'ciudadano'] as const),
@@ -75,6 +74,12 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
 /** La maqueta interna: se abre y no tiene que dar errores. No cumple la norma y en Safari se va de ancho. */
 const SIN_LA_NORMA: readonly string[] = ['lab'];
 
+/** Un código que se busca a propósito sin que exista, y la maqueta interna, que pide rutas que nunca hubo. */
+const PUEDE_FALTAR: readonly string[] = ['comprobarCodigo', 'lab'];
+
+/** Faltas conocidas: la web las pide y la API no las tiene. La primera, en todas las pantallas. */
+const NO_EXISTEN: readonly string[] = ['/api/modelo-federado', '/api/merchant-products'];
+
 const NORMA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 for (const [id, visitas] of Object.entries(PANTALLAS)) {
@@ -86,7 +91,10 @@ for (const [id, visitas] of Object.entries(PANTALLAS)) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const errores = erroresDe(page);
       const caidas: string[] = [];
-      page.on('response', (r) => { if (r.status() >= 500) caidas.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+      page.on('response', (r) => {
+        const ruta = new URL(r.url()).pathname;
+        if (!NO_EXISTEN.includes(ruta) && r.status() >= (PUEDE_FALTAR.includes(id) ? 500 : 400)) caidas.push(`${r.status()} ${ruta}`);
+      });
 
       await page.goto(`/${hash}`);
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
@@ -97,6 +105,8 @@ for (const [id, visitas] of Object.entries(PANTALLAS)) {
       await page.setViewportSize({ width: 390, height: Math.max(alto, 844) });
       expect(errores).toEqual([]);
       expect(caidas).toEqual([]);
+      // Sin esto, una pantalla que no encontró su dato pasaría en verde.
+      if (!PUEDE_FALTAR.includes(id)) await expect(page.locator('main')).not.toContainText(/No encontramos|No pudimos/);
       if (SIN_LA_NORMA.includes(id)) return;
 
       const { violations } = await new AxeBuilder({ page }).withTags(NORMA).analyze();
