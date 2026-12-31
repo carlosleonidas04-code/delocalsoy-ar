@@ -12,6 +12,14 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - Flags acreditadas: `REPORTES_DUPLICADOS_RADIO_M` (default 100 m); live-ws: `LIVE_WS_TOKEN`, `LIVE_WS_ALLOWED_ORIGINS`, `LIVE_WS_MAX_CLIENTS_PER_IP`, `LIVE_WS_MAX_FRAMES_PER_MIN`, `LIVE_WS_MAX_FRAME_BYTES` (superficie cerrada por defecto: sin token → 503).
 - La lista completa de scripts/flags vive en los `package.json` de cada paquete y en los workflows (`.github/workflows/ci.yml`, `verify.yml`).
 
+### Fotos (5.9)
+
+- Sin configurar, no se suben fotos y todo lo demás sigue. Para programar y probar: `FOTOS_CARPETA`, con la ruta completa y la misma para la API y el worker. En producción (`NODE_ENV=production`) no se acepta.
+- En producción: `FOTOS_ENDPOINT`, `FOTOS_DEPOSITO`, `FOTOS_CLAVE` y `FOTOS_SECRETO`, en la API y en el worker, y `FOTOS_REGION` si el proveedor la pide. El depósito tiene que ser privado y la clave, solo para ese depósito.
+- Una foto sacada deja de verse en el momento, pero puede tardar hasta una hora en irse de un teléfono que ya la vio. El worker borra el archivo dentro de la hora; si el depósito no contesta, prueba de nuevo cada 10 minutos y lo anota como `fotos_borradas` con `pendientes`.
+- Una vez por semana, y al arrancar, el worker anota en `fotos_comparadas` cuántos archivos sobran y cuántos faltan. No los borra: hay que mirarlo.
+- No hay copia de respaldo de las fotos. Si el depósito se pierde, las ofertas siguen con el dibujo del rubro.
+
 ### Seguridad al publicar
 
 - API detrás de un proxy: `TRUST_PROXY` con la cantidad de proxies propios (casi siempre `1`). Sin ella, los límites por IP no se aplican; con un número de más, cualquiera inventa su IP.

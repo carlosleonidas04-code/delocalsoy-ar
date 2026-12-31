@@ -15293,6 +15293,195 @@
           }
         }
       }
+    },
+    "/api/comercios/{id}/fotos": {
+      "post": {
+        "summary": "5.9: subir una foto — requireJwt, solo el titular comprobado. Se rearma sin datos adentro y queda suelta 24 horas",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "id, ancho y alto"
+          },
+          "400": {
+            "description": "No es una foto que se pueda leer"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o la cuenta no es su titular"
+          },
+          "409": {
+            "description": "Ya hay 10 fotos sueltas"
+          },
+          "413": {
+            "description": "Pesa más de 3 MB"
+          },
+          "429": {
+            "description": "Más de 60 por día"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "Sin depósito, o se está procesando otra"
+          }
+        }
+      }
+    },
+    "/api/fotos/{id}": {
+      "patch": {
+        "summary": "5.9: contar qué se ve en la foto — requireJwt, solo el titular comprobado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "que_se_ve"
+                ],
+                "properties": {
+                  "que_se_ve": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "id y que_se_ve"
+          },
+          "400": {
+            "description": "Texto inválido, o con datos, enlaces o cuentas"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Foto no encontrada, o de otro comercio"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "delete": {
+        "summary": "5.9: sacar una foto — requireJwt, solo el titular comprobado. Deja de verse en el momento",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "id"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Foto no encontrada, o de otro comercio"
+          },
+          "409": {
+            "description": "Está oculta por un aviso"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/fotos/{id}/{medida}": {
+      "get": {
+        "summary": "5.9: una foto, en WebP, de 400 o de 1200 de ancho. Sin cuenta, solo si está puesta en una oferta a la vista",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "medida",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "image/webp"
+          },
+          "401": {
+            "description": "Bearer token inválido, si se mandó uno"
+          },
+          "404": {
+            "description": "No está, o no se puede ver"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          },
+          "503": {
+            "description": "El depósito no contesta"
+          }
+        }
+      }
     }
   }
 }

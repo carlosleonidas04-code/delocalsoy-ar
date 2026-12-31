@@ -187,3 +187,21 @@ Además, accesibilidad AA de lo que cambia a 390 y 360 px, en claro y oscuro, y 
 5. **Del QR se guarda lo que dice, no la imagen**, y se comprueba igual que la cuenta (§7).
 
 Para el abogado, sin frenar este paquete: si hay fotos que, después de sacarlas, hay que conservar para una denuncia, y por cuánto tiempo.
+
+## 13. Cómo quedó el guardado, la parte A (EV-351)
+
+Cierra también el paquete 7.10. Todavía no se ve nada en la pantalla: el botón de fotos y ponerlas en una oferta llegan con la parte B, después del 5.8. Lo que cambió al programarlo:
+
+- **Subir, contar qué se ve y sacar** entraron en esta parte. Sin eso los ataques del §10 no se pueden probar de verdad. Una foto que se sube queda suelta, no la ve nadie más y a las 24 horas se borra.
+- **Quien no es titular recibe 404,** no 403: es lo que contestan las demás rutas de un comercio. Así tampoco se sabe si la foto existe.
+- **Una foto se ve solo si su oferta y su comercio se ven.** Con la oferta pausada o el comercio sacado, su foto da 404, sin tener que cambiarle el estado.
+- **Primero se anota la foto, ya marcada para borrar, y después se guardan los archivos.** Si algo se corta en el medio, el worker sabe qué limpiar.
+- **El alto también tiene tope,** 2400 píxeles, para que no entre una tira larguísima.
+- **Una foto oculta por un aviso no la puede sacar quien vende** hasta que se decide (409).
+- **Si el comercio cambia de titular,** las que quedaron sueltas se borran: eran borradores de otra persona.
+- **El worker** borra cada 10 minutos. Compara el depósito con la base al arrancar y una vez por semana, y anota cuántos archivos sobran o faltan. No los borra solo.
+- **Una foto suelta no deja sello:** todavía no es nada público. `producto.fotos` llega con la parte B.
+- **Variables:** las cuatro del §8, más `FOTOS_CARPETA` para programar y probar, y `FOTOS_REGION` si el proveedor la pide. La carpeta no se acepta con `NODE_ENV=production`.
+- **Dos programas nuevos:** `sharp`, que rearma la foto, y `aws4fetch`, que firma los pedidos al depósito.
+
+De los ataques del §10 quedan como prueba el 1 al 4, el 6 al 10 y el 13. El 5 es de la parte B, y el 11 y el 12, de la D. No se probó contra un depósito real, porque no hay ninguno contratado: se probó contra uno de mentira que habla el mismo protocolo.
