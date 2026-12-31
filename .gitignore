@@ -9,3 +9,6 @@ backups
 
 # Volcados de Redis de las pruebas locales
 *.rdb
+
+# Capturas de los recorridos automáticos
+apps/recorridos/salida
