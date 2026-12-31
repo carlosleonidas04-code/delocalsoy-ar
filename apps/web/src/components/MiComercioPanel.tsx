@@ -12,6 +12,8 @@
  * y WhatsApp opt-in quedan sujetos a decisión DH / ADR-027 antes de implementarse).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { hashBloqueadosDe, hashBloquearPersona } from '../lib/titulares';
+import { RecibirMensajes } from './titulares/RecibirMensajes';
 import { Package } from 'lucide-react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { TEXTO_BOTON_INGRESAR } from '../lib/ingresoCuenta';
@@ -171,11 +173,30 @@ export function MiComercioPanel() {
                     <p className="vitrina-comercios__nota">
                       Recibido: {formatearFecha(m.fecha)}
                     </p>
+                    <p className="vitrina-comercios__nota">
+                      {m.bloqueada ? (
+                        'Bloqueaste a quien lo escribió.'
+                      ) : (
+                        <a href={hashBloquearPersona(b.comercioId, m.id)}>
+                          Bloquear a quien lo escribió<span className="sr-only">, el {formatearFecha(m.fecha)}</span>
+                        </a>
+                      )}
+                    </p>
                   </li>
                 ))}
               </ul>
             )}
             {b.recortada && <p className="vitrina-comercios__nota">{TEXTO_RECORTE}</p>}
+            {b.recibeMensajes !== null && (
+              <>
+                <RecibirMensajes comercioId={b.comercioId} titulo={b.titulo} recibia={b.recibeMensajes} />
+                <p>
+                  <a href={hashBloqueadosDe(b.comercioId)}>
+                    A quiénes bloqueé<span className="sr-only"> en {b.titulo}</span>
+                  </a>
+                </p>
+              </>
+            )}
           </article>
         ))}
     </section>

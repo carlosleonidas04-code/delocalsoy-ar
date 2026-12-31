@@ -47,6 +47,7 @@ export const SELLOS_EN_PALABRAS: Readonly<Record<string, string>> = {
   'system.cuenta': 'Una persona cambió su contraseña o borró su cuenta.',
   'contenido.avisado': 'Alguien avisó que algo publicado está mal, o se decidió sobre un aviso.',
   'contenido.segunda_revision': 'Se pidió que otra persona mire una decisión, o se contestó.',
+  'mercado.bloqueo': 'Alguien bloqueó a otro en el mercado, o un comercio apagó sus mensajes.',
   'comercio.freno': 'Se frenó un comercio por un tiempo, o se sacó el freno.',
   'mercado.freno_lugar': 'Se frenaron los pedidos de un lugar, se cambió la hora o se sacó el freno.',
   'comercio.pase': 'Un titular creó o anuló un código para pasar su comercio.',

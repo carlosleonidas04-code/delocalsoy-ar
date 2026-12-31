@@ -1314,7 +1314,7 @@
         "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja UNIFICADA del titular (requireJwt; decisión DH: ambas formas de bandeja) — los comercios que el usuario reclamó (por pseudónimo sha256(usuario_id), ADR-027), cada uno con título, nodo/subnodo, titularidad_estado, mensajes asc take 100 y count; los mensajes se leen SOLO con titularidad verificada (ADR-095 §7): reclamada → mensajes vacío y count con los que esperan; rechazada → vacío y count 0; restricted/fuera del ciclo público quedan fuera sin eco (ADR-036); quien no reclamó nada recibe count 0 honesto (R15)",
         "responses": {
           "200": {
-            "description": "OK — envelope {success, data: [{comercio_id, titulo, nodo_key, subnodo_key, titularidad_estado, mensajes: [{id, mensaje, creado_por_hash, created_at}], count}], count}"
+            "description": "OK — envelope {success, data: [{comercio_id, titulo, nodo_key, subnodo_key, titularidad_estado, recibe_mensajes, mensajes: [{id, mensaje, created_at, bloqueada}], count}], count}"
           },
           "401": {
             "description": "Bearer token ausente o inválido"
@@ -1528,7 +1528,7 @@
             "description": "Comercio no encontrado (honesto y sin eco, R15/ADR-036)"
           },
           "409": {
-            "description": "El comercio no tiene titular reclamado (reclamada O verificada, decisión DH 2026-11-07)"
+            "description": "El comercio no tiene titular reclamado (reclamada O verificada, decisión DH 2026-11-07). También si bloqueó al comercio (codigo: lo_bloqueaste) o si el comercio no recibe mensajes (codigo: no_recibe_mensajes): quien está bloqueado recibe esa misma respuesta"
           },
           "500": {
             "description": "Fallo al enviar o sellar el relay (sanitizado AUD-06)"
@@ -1539,7 +1539,7 @@
         }
       },
       "get": {
-        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja del titular POR comercio (requireJwt) — SOLO quien reclamó la titularidad (SOLO verificada, ADR-095 §7; reclamado_por_hash == pseudónimo del lector, ADR-027) lee los mensajes recibidos; 403 sin eco del motivo (Ley 25.326: no se revela si existe titular ni quién); orden por created_at asc con take 100 = recorte honesto declarado (MK-0 §2.5); vacío honesto (count 0 ≠ null, R15); el remitente de cada mensaje vive SOLO como pseudónimo creado_por_hash",
+        "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja del titular POR comercio (requireJwt) — SOLO quien reclamó la titularidad (SOLO verificada, ADR-095 §7; reclamado_por_hash == pseudónimo del lector, ADR-027) lee los mensajes recibidos; 403 sin eco del motivo (Ley 25.326: no se revela si existe titular ni quién); orden por created_at asc con take 100 = recorte honesto declarado (MK-0 §2.5); vacío honesto (count 0 ≠ null, R15); quién escribió no sale, ni con seudónimo (5.13)",
         "parameters": [
           {
             "name": "id",
@@ -2136,6 +2136,165 @@
           },
           "429": {
             "description": "Demasiados intentos"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/bloqueos": {
+      "get": {
+        "summary": "5.13: a quiénes bloqueó el comercio — requireJwt, solo el titular comprobado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "id, desde, mensaje y escribio_en. Nunca la cuenta"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o la cuenta no es su titular"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "post": {
+        "summary": "5.13: bloquear a quien mandó un mensaje al comercio — requireJwt, solo el titular comprobado. No avisa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BloquearPersonaSchema: mensaje_id"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ya estaba bloqueada"
+          },
+          "201": {
+            "description": "Bloqueada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio o mensaje no encontrado"
+          },
+          "409": {
+            "description": "Es una cuenta propia (codigo: propio) o ya no existe (codigo: sin_cuenta)"
+          },
+          "429": {
+            "description": "Más de 30 en un día"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/bloqueos/{bloqueoId}": {
+      "delete": {
+        "summary": "5.13: desbloquear — requireJwt, solo el titular comprobado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bloqueoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Desbloqueada"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/comercios/{id}/recibe-mensajes": {
+      "patch": {
+        "summary": "5.13: dejar de recibir mensajes o volver a recibirlos — requireJwt, solo el titular comprobado. Afuera no se dice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RecibeMensajesSchema: recibe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cómo quedó"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado, o la cuenta no es su titular"
           },
           "500": {
             "description": "Error interno sanitizado"
@@ -13174,6 +13333,91 @@
           },
           "401": {
             "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/bloqueos": {
+      "get": {
+        "summary": "5.13: a qué comercios bloqueó esta cuenta — requireJwt",
+        "responses": {
+          "200": {
+            "description": "id, comercio_id, comercio y desde. Que un comercio la haya bloqueado no se dice"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      },
+      "post": {
+        "summary": "5.13: bloquear a un comercio — requireJwt. No avisa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BloquearComercioSchema: comercio_id"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ya estaba bloqueado"
+          },
+          "201": {
+            "description": "Bloqueado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "Comercio no encontrado"
+          },
+          "409": {
+            "description": "El comercio es de esta cuenta (codigo: propio)"
+          },
+          "429": {
+            "description": "Más de 30 en un día"
+          },
+          "500": {
+            "description": "Error interno sanitizado"
+          }
+        }
+      }
+    },
+    "/api/me/bloqueos/{id}": {
+      "delete": {
+        "summary": "5.13: desbloquear a un comercio — requireJwt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Desbloqueado"
+          },
+          "401": {
+            "description": "Bearer token ausente o inválido"
+          },
+          "404": {
+            "description": "No encontrado"
           },
           "500": {
             "description": "Error interno sanitizado"

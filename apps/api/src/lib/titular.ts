@@ -212,6 +212,12 @@ export const tieneRelacion = async (base: Pick<Tx, 'comercio_titulares'>, usuari
 
 const DIA = 86_400_000;
 export const enDias = (dias: number): Date => new Date(Date.now() + dias * DIA);
+/** Quien venga después no lee los mensajes de antes ni ve a quién había bloqueado el anterior. */
+async function empezarDeCero(tx: Tx, activoId: string, ahora: Date): Promise<void> {
+  await tx.comercio_ficha.update({ where: { activo_id: activoId }, data: { mensajes_desde: ahora, recibe_mensajes: true } });
+  await tx.bloqueos.deleteMany({ where: { activo_id: activoId, lo_puso: 'comercio' } });
+}
+
 /** Lo que no llegó a comprobarse (5.7, §3). */
 export const DIAS_SIN_COMPROBAR = 90;
 /** Los datos de quien fue titular: 3 años (D-MA-23). */
@@ -242,7 +248,7 @@ export async function comprobarTitular(tx: Tx, fila: TitularFila, datos: Prisma.
     data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
   });
   // En el comercio y no en la fila de quien termina: esa se borra a los 3 años, y los mensajes no.
-  if (count > 0) await tx.comercio_ficha.update({ where: { activo_id: fila.activo_id }, data: { mensajes_desde: ahora } });
+  if (count > 0) await empezarDeCero(tx, fila.activo_id, ahora);
   // El código que hubiera creado quien termina ya no sirve.
   await tx.comercio_pases.deleteMany({ where: { activo_id: fila.activo_id } });
   await tx.comercio_titulares.updateMany({
@@ -311,8 +317,7 @@ export async function soltarComercios(tx: Tx, usuarioId: string): Promise<void> 
         where: { id: fila.id },
         data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
       });
-      // Quien venga después no lee los mensajes de antes.
-      await tx.comercio_ficha.update({ where: { activo_id: fila.activo_id }, data: { mensajes_desde: ahora } });
+      await empezarDeCero(tx, fila.activo_id, ahora);
     } else {
       if (ABIERTOS.includes(fila.estado) && fila.con_codigo) await avisarAlTitular(tx, fila, 'pase_sin_terminar');
       await tx.comercio_titulares.delete({ where: { id: fila.id } });

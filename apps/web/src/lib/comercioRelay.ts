@@ -10,7 +10,8 @@
  *     200 ya enviado antes (idempotente, jamás duplicado)
  *     400 datos inválidos | datos personales detectados (sin eco del valor)
  *     401 sin sesión | 404 comercio inexistente (sin eco) | 429 demasiados intentos
- *     409 el comercio no tiene titular reclamado: no existe canal alternativo
+ *     409 el comercio no tiene titular reclamado: no existe canal alternativo; o lo
+ *         bloqueó quien escribe, o no recibe mensajes (también si la bloqueó: no se dice)
  * El canal abre cuando la titularidad está reclamada O verificada.
  *
  * Reglas vivas: R5 (cada fallo es visible y trae su salida) · R15 (lo que no
@@ -30,6 +31,8 @@ export type CodigoErrorRelay =
   | 'enlace_o_cuenta'
   | 'no_encontrado'
   | 'sin_titular'
+  | 'lo_bloqueaste'
+  | 'no_recibe'
   | 'demasiados'
   | 'servidor'
   | 'red';
@@ -111,6 +114,8 @@ const MENSAJES_ERROR: Record<CodigoErrorRelay, string> = {
     'Tu mensaje tiene un enlace o los datos de una cuenta para cobrar. Sacalos y volvé a intentar. Preguntar cómo se paga sí se puede.',
   no_encontrado: 'No encontramos este comercio. Puede que ya no esté publicado.',
   sin_titular: 'Este comercio todavía no tiene un titular que lo haya reclamado, así que no se pueden enviar mensajes.',
+  lo_bloqueaste: 'Bloqueaste a este comercio. Para escribirle, desbloquealo en Mi cuenta, «A quiénes bloqueé».',
+  no_recibe: 'Por ahora este comercio no recibe mensajes. Podés mirar sus datos de contacto en «Datos de quien vende».',
   demasiados: 'Hiciste muchos envíos seguidos. Esperá un momento y probá de nuevo.',
   servidor: 'No pudimos enviar tu mensaje. Probá de nuevo en un momento: tu mensaje sigue acá.',
   red: 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo: tu mensaje sigue acá.',
@@ -174,7 +179,9 @@ export async function enviarRelay(
     throw new ErrorRelay(error.includes('datos personales') ? 'datos_personales' : 'mensaje_invalido');
   }
   if (res.status === 404) throw new ErrorRelay('no_encontrado');
-  if (res.status === 409) throw new ErrorRelay('sin_titular');
+  if (res.status === 409) {
+    throw new ErrorRelay(cuerpo['codigo'] === 'lo_bloqueaste' ? 'lo_bloqueaste' : cuerpo['codigo'] === 'no_recibe_mensajes' ? 'no_recibe' : 'sin_titular');
+  }
   if (res.status === 429) throw new ErrorRelay('demasiados');
   throw new ErrorRelay('servidor');
 }
