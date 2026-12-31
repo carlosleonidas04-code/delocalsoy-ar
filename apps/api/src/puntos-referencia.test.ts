@@ -34,17 +34,18 @@ describe.skipIf(!dbUp)('Red de puntos georreferenciados, tanda 1 (EV-323)', () =
     expect(await prisma.puntos_referencia.count()).toBe(13);
   });
 
-  it('por departamento: Capital 5, Caucete 2, Calingasta 2 y 1 en Ullum, Jáchal, Valle Fértil y Zonda', async () => {
+  it('por departamento: Capital 4, Caucete 2, Calingasta 2 y 1 en Rivadavia, Ullum, Iglesia, Valle Fértil y Zonda', async () => {
     const porNodo: Record<string, number> = {};
     for (const p of await prisma.puntos_referencia.findMany()) {
       porNodo[p.nodo_key] = (porNodo[p.nodo_key] ?? 0) + 1;
     }
     expect(porNodo).toEqual({
-      capital: 5,
+      capital: 4,
       caucete: 2,
       calingasta: 2,
       ullum: 1,
-      jachal: 1,
+      iglesia: 1,
+      rivadavia: 1,
       valle_fertil: 1,
       zonda: 1,
     });
@@ -76,6 +77,21 @@ describe.skipIf(!dbUp)('Red de puntos georreferenciados, tanda 1 (EV-323)', () =
     const casleo = await prisma.puntos_referencia.findUnique({ where: { key: 'pr_calingasta_casleo' } });
     expect([casleo?.lat, casleo?.lng]).toEqual([-31.798611, -69.295556]);
   });
+
+  it('una base sembrada antes de la corrección queda con el departamento correcto', async () => {
+    const hospital = { key: 'pr_capital_hospital_marcial_quiroga' };
+    const embalse = { key: 'pr_jachal_embalse_cuesta_del_viento' };
+    await prisma.puntos_referencia.update({ where: hospital, data: { nodo_key: 'capital', nota: null } });
+    await prisma.puntos_referencia.update({ where: embalse, data: { nodo_key: 'jachal', nota: null } });
+    await prisma.nodos.update({ where: { key: 'capital' }, data: { poblacion: 115000 } });
+    seed();
+    const h = await prisma.puntos_referencia.findUnique({ where: hospital });
+    const e = await prisma.puntos_referencia.findUnique({ where: embalse });
+    expect([h?.nodo_key, e?.nodo_key]).toEqual(['rivadavia', 'iglesia']);
+    expect(h?.nota).toContain('IGN');
+    expect(e?.nota).toContain('IGN');
+    expect((await prisma.nodos.findUnique({ where: { key: 'capital' } }))?.poblacion).toBe(115390);
+  }, 180000);
 
   it('re-ejecutar db:seed no duplica (ON CONFLICT (key) DO NOTHING)', async () => {
     const antes = await prisma.puntos_referencia.count();
