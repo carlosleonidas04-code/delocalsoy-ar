@@ -1,0 +1,53 @@
+/**
+ * Las cuentas y los datos con los que se recorre. Se puede correr muchas veces
+ * sobre la misma base. Nunca sobre una base con personas: por eso pide que sea local.
+ */
+import { prisma } from '@delocalsoy/db';
+import { COMERCIO, idDe, LUGAR, REPORTE, AVISO, type Rol } from './entorno';
+
+async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
+  if ((await existe) === null) await crear();
+}
+
+export default async function preparar(): Promise<void> {
+  const url = new URL(process.env.DATABASE_URL ?? 'postgresql://sin-definir');
+  if (url.searchParams.has('host')) throw new Error('DATABASE_URL no puede traer el host en los parámetros.');
+  const base = url.hostname;
+  if (base !== '127.0.0.1' && base !== 'localhost') throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
+  if ((await prisma.subnodos.count()) === 0) throw new Error('La base no tiene lugares: falta correr db:seed.');
+
+  for (const rol of ['ciudadano', 'moderador', 'admin'] as Rol[]) {
+    const id = idDe(rol);
+    // «x» no es un resumen de contraseña: con estas cuentas no se puede entrar por la pantalla.
+    await prisma.usuarios.upsert({ where: { id }, update: { rol }, create: { id, email: `${id}@example.org`, password_hash: 'x', rol } });
+  }
+
+  const comun = { estado: 'aprobado', nodo_key: 'capital', created_by_hash: 'recorridos' };
+  await siFalta(prisma.activos.findUnique({ where: { id: COMERCIO } }), () =>
+    prisma.activos.create({
+      data: {
+        ...comun, id: COMERCIO, tipo: 'local', titulo: 'Panadería de prueba',
+        comercio_ficha: { create: { rubro_id: 'food_drink', atributos: { venta_directa: true, delivery: false, pagos: ['efectivo'], accesibilidad: 'unknown' }, habilitacion: { estado: 'sin_dato' }, titularidad: { estado: 'verificada' } } },
+        titulares: { create: { usuario_id: idDe('ciudadano'), estado: 'comprobado', metodo: 'cuit', nombre_legal: 'Comercio de prueba', cuit: '30000000007', comprobado_en: new Date() } },
+      },
+    }));
+  await siFalta(prisma.activos.findUnique({ where: { id: LUGAR } }), () =>
+    prisma.activos.create({
+      data: {
+        ...comun, id: LUGAR, tipo: 'inmueble', titulo: 'Biblioteca de prueba',
+        procedencia: { source_id: 'vecinos', fuente: 'Vecinos, con revisión', fecha: '2026-12-01' },
+        lugar_publico: { create: { que_es: 'cultura', donde: 'Frente a la plaza', hash: LUGAR } },
+      },
+    }));
+  await siFalta(prisma.reportes.findUnique({ where: { id: REPORTE } }), async () => {
+    const nodo = await prisma.nodos.findFirstOrThrow({ where: { key: 'capital' } });
+    return prisma.reportes.create({
+      data: { id: REPORTE, nodo_id: nodo.id, categoria: 'other_problem', descripcion: 'Un cartel caído tapa la vereda', lat: -31.5375, lng: -68.5364, is_synthetic: false, hash: REPORTE },
+    });
+  });
+  await siFalta(prisma.avisos.findUnique({ where: { id: AVISO } }), () =>
+    prisma.avisos.create({
+      data: { id: AVISO, nodo_key: 'capital', titulo: 'Corte de agua programado', cuerpo: 'El martes a la mañana no hay agua en el centro.', tipo: 'servicio_publico', fuente_key: 'recorridos', fuente_nombre: 'Fuente de prueba', fecha_corte: '2026-12-01', certeza: 'verificado', created_by_hash: 'recorridos', hash: AVISO },
+    }));
+  await prisma.$disconnect();
+}
