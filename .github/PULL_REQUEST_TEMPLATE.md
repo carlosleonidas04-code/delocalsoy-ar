@@ -12,8 +12,8 @@
 - [ ] aria-live para estados cargando/vacío/error (jamás un dato como 0)
 - [ ] Labels asociados; jamás solo color como señal (1.4.1)
 
-> Verificación MANUAL acreditada en este PR (R15: sin e2e browser en CI, la
-> automatización con axe queda declarada `requiere_infra_e2e` — jamás simulada).
+> `Recorridos` pasa axe por todas las pantallas en cada PR. Lo que axe no ve se
+> verifica a MANO y se acredita acá (R15: jamás simulado).
 
 ## Checklist
 

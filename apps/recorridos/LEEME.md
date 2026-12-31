@@ -1,0 +1,40 @@
+# Recorridos automáticos
+
+La plataforma entera (base, API y web compilada) recorrida como la usa una persona en su
+celular, a 390 px. Corre sola en cada PR: `.github/workflows/recorridos.yml`.
+
+## Qué mira
+
+- **`alfa.spec.ts`**: las tres tareas de `docs/operativa/OP-R3-protocolo-alfa.md`, desde Iglesia,
+  Caucete y Capital. Abrir, reportar con ubicación, crear la cuenta y ver «Recibido».
+- **`accesibilidad.spec.ts`**: todas las pantallas de `apps/web/src/rutas.ts`, en claro y en
+  oscuro. Sin fallas de WCAG 2.2 A y AA que axe pueda ver, sin desborde de ancho, sin errores de
+  la página y sin respuestas 500.
+
+En GitHub se recorre también con WebKit, el motor de Safari, en claro.
+
+## Cómo correrlo
+
+Con una base de prueba en esta máquina, migrada y con las semillas (`db:deploy` y `db:seed`), y Redis:
+
+```
+export DATABASE_URL=… REDIS_URL=…
+pnpm --filter @delocalsoy/recorridos exec playwright install chromium   # la primera vez
+pnpm --filter @delocalsoy/recorridos recorrer
+```
+
+Con `CON_SAFARI=1` suma WebKit. Levanta y apaga solo la API (3301) y la web (3300). Carga tres
+cuentas y cuatro datos de prueba, por eso se niega a correr contra una base que no sea local.
+
+## Al sumar una pantalla
+
+`PANTALLAS` pide una entrada por cada ruta: sin ella, no compila. Se pone la dirección y con qué
+cuenta se abre. Si necesita un dato, se carga en `preparar.ts`.
+
+## Lo que no mira
+
+- La maqueta interna (`#lab`) se abre, pero no se le pide la norma: tiene fallas viejas.
+- Estados que aparecen al tocar (un diálogo, un formulario con errores), salvo los de la alfa.
+- Que los botones midan 44 px, el orden del teclado y si lo que se lee se entiende: eso sigue a
+  mano, según `docs/OPERACION/COMPUERTA-AA.md`.
+- Un celular de verdad y un lector de pantalla.

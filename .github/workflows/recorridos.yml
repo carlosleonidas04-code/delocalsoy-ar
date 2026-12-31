@@ -1,0 +1,78 @@
+name: Recorridos
+
+# WP-7.7: en cada PR se recorre la plataforma entera (base, API y web compilada)
+# como en un celular: las tres tareas de la alfa y todas las pantallas, con
+# Chromium en claro y en oscuro, y con el motor de Safari. Cómo leerlo y cómo
+# correrlo en una máquina: apps/recorridos/LEEME.md.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recorridos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recorridos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: delocalsoy
+          POSTGRES_PASSWORD: delocalsoy
+          POSTGRES_DB: delocalsoy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U delocalsoy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+      CON_SAFARI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Base con las migraciones y las semillas
+        run: |
+          pnpm --filter @delocalsoy/db db:generate
+          pnpm --filter @delocalsoy/db db:deploy
+          pnpm --filter @delocalsoy/db db:seed
+      - name: Navegadores
+        run: pnpm --filter @delocalsoy/recorridos exec playwright install --with-deps chromium webkit
+      - name: Tipos (una ruta nueva sin recorrido no compila)
+        run: pnpm --filter @delocalsoy/recorridos typecheck
+      - name: Recorrer
+        run: pnpm --filter @delocalsoy/recorridos recorrer
+      - name: Capturas de lo que falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorridos-que-fallaron
+          path: apps/recorridos/salida
+          if-no-files-found: ignore
+          retention-days: 7

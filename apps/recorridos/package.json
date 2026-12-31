@@ -1,0 +1,19 @@
+{
+  "name": "@delocalsoy/recorridos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "recorrer": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@delocalsoy/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}

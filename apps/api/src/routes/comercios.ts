@@ -416,16 +416,16 @@ router.get('/', async (req: Request, res: Response) => {
         visibilidad: 'public', // ADR-036: restricted nunca sale por lectura pública
         ...(nodo !== undefined ? { nodo_key: nodo } : {}),
         ...(subnodo !== undefined ? { subnodo_key: subnodo } : {}),
-        ...(rubro !== undefined || habilitacion !== undefined
-          ? {
-              comercio_ficha: {
-                ...(rubro !== undefined ? { rubro_id: rubro } : {}),
-                ...(habilitacion !== undefined
-                  ? { habilitacion: { path: ['estado'], equals: habilitacion } }
-                  : {}),
-              },
-            }
-          : {}),
+        // Sin ficha no es un comercio: una capilla o una biblioteca son activos y no van acá.
+        comercio_ficha: {
+          isNot: null,
+          is: {
+            ...(rubro !== undefined ? { rubro_id: rubro } : {}),
+            ...(habilitacion !== undefined
+              ? { habilitacion: { path: ['estado'], equals: habilitacion } }
+              : {}),
+          },
+        },
       },
       include: { comercio_ficha: true },
       orderBy: { created_at: 'desc' },
