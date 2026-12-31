@@ -3,7 +3,7 @@
 ## Principios
 
 1. **Verdad técnica sobre documento**: lo que no corre, no existe.
-2. **Evidencia primero**: cada afirmación de estado cita una EV-xxx de `docs/evidencia/` (hasta la EV-351, de `EVIDENCIA.md`).
+2. **Evidencia primero**: cada afirmación de estado cita una EV-xxx de `docs/evidencia/` (hasta la EV-350, de `EVIDENCIA.md`).
 3. **Un solo flujo**: GitHub es la única fuente; el repo es la verdad, no los chats.
 
 ## Flujo sinérgico IA ↔ GitHub

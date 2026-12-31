@@ -251,7 +251,7 @@ Criterio de éxito (EV-102): `/api/health` en modo real, subnodos del seed VIG-0
 
 Alternativa sin Codespaces (desviación documentada, R15): si el Codespace no está disponible, la DH dispara el workflow manual **«Acreditación full-stack (MONTAR-2 #445)»** (`.github/workflows/acreditar-fullstack.yml` — pestaña *Actions* → *Run workflow*). Ejecuta este mismo checklist en un runner de GitHub contra PostGIS/Redis reales, sella los criterios duros (`mode=real` con `dataSource=postgres` y `redis=ok`, subnodos VIG-001, `/api/sellos/tipos`, proxy web→api) y publica la salida completa en #445 con la URL del run; EV-102 se ancla a esa corrida. La verificación visual (barra R5 «API real» + sección 10 con los 35 bloques) queda como paso final de la DH en el browser cuando su entorno esté disponible.
 
-Ver `docs/evidencia/` para la evidencia (hasta la EV-351, `docs/EVIDENCIA.md`) y `docs/api/openapi/` para el contrato vivo, un archivo por dominio (`node scripts/armar-openapi.mjs` arma el completo). Qué archivos toca un paquete nuevo: `docs/DONDE_VA_CADA_COSA.md`. Gobernanza: `docs/GOBERNANZA.md` y `docs/HITUB.md`. Backups de la DB: `scripts/backup-postgres.sh` y `scripts/restore-postgres.sh` — politica en `docs/BACKUPS.md` (D3, #286).
+Ver `docs/evidencia/` para la evidencia (hasta la EV-350, `docs/EVIDENCIA.md`) y `docs/api/openapi/` para el contrato vivo, un archivo por dominio (`node scripts/armar-openapi.mjs` arma el completo). Qué archivos toca un paquete nuevo: `docs/DONDE_VA_CADA_COSA.md`. Gobernanza: `docs/GOBERNANZA.md` y `docs/HITUB.md`. Backups de la DB: `scripts/backup-postgres.sh` y `scripts/restore-postgres.sh` — politica en `docs/BACKUPS.md` (D3, #286).
 
 
 
