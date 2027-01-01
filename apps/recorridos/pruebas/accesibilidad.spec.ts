@@ -42,7 +42,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   expediente: [['#/territorio/capital'], ['#/territorio/capital/hay'], ['#/territorio/capital/pasa'], ['#/territorio/capital/cuida']],
   sumarLugar: [['#/territorio/capital/sumar', 'ciudadano']],
   lugarPublico: [[`#/que-hay/${LUGAR}`], [`#/que-hay/${LUGAR}`, 'ciudadano']],
-  reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano']],
+  reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano'], [`#/senal/${REPORTE}`, 'moderador']],
   datos: [['#/datos']],
   sellos: [['#/datos/auditoria']],
   comprobar: [['#/comprobar/codigo'], ['#/comprobar/huella'], ['#/comprobar/registro']],

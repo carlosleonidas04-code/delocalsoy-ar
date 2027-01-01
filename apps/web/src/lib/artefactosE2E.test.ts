@@ -61,12 +61,12 @@ interface ReporteSim {
   transiciones: TransicionSim[];
 }
 
-/** REPORTE_TRANSICIONES (contracts, ADR-038): resolved/descartado terminales. */
+/** REPORTE_TRANSICIONES (contracts, ADR-038): un resuelto solo puede salir de la vista. */
 const TRANSICIONES_VALIDAS: Record<string, readonly string[]> = {
   received: ['evaluating', 'descartado'],
   evaluating: ['in_progress', 'descartado'],
   in_progress: ['resolved', 'descartado'],
-  resolved: [],
+  resolved: ['descartado'],
   descartado: [],
 };
 
@@ -557,11 +557,12 @@ describe('ART-R5 — cierre del ciclo', () => {
 
 /* Lo que Gestión ofrece coincide con la matriz del servidor. */
 describe('ART-R5 — coherencia de matrices (servidor ↔ Gestión)', () => {
-  it('received solo se evalúa o no corresponde; los terminales no tienen salidas', () => {
+  it('received solo se evalúa o no corresponde; uno resuelto solo sale de la vista', () => {
     const ofrece = (estado: string) => opcionesDe({ tipo: 'reporte', estado } as Pendiente).map((o) => o.clave);
     expect(ofrece('received')).toEqual(['evaluating', 'descartado']);
     expect(ofrece('evaluating')).toEqual(['in_progress', 'descartado']);
     expect(ofrece('in_progress')).toEqual(['resolved', 'descartado']);
-    for (const terminal of ['resolved', 'descartado']) expect(ofrece(terminal)).toEqual([]);
+    expect(ofrece('resolved')).toEqual(['descartado']);
+    expect(ofrece('descartado')).toEqual([]);
   });
 });

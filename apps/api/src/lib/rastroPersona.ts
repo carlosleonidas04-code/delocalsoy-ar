@@ -135,6 +135,8 @@ export const TIPOS_SOLO_CONTEO = [
   'system.segundo_paso',
   // Que alguien borró su cuenta o cambió la contraseña, y cuándo.
   'system.cuenta',
+  // Que alguien entró al equipo o lo dejó, y cuándo.
+  'system.rol',
   // Que a un comercio le estén corrigiendo los datos le sirve a un estafador.
   'comercio.titular_datos',
   // Que un comercio esté cambiando de cuenta, también.

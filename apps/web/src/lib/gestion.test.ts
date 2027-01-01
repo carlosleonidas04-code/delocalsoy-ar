@@ -58,7 +58,7 @@ describe('cómo se lee una fila', () => {
 
 describe('a qué puede pasar', () => {
   it('reportes y comercios: solo lo que permite la matriz del servidor', () => {
-    for (const estado of ['received', 'evaluating', 'in_progress'] as const) {
+    for (const estado of ['received', 'evaluating', 'in_progress', 'resolved', 'descartado'] as const) {
       expect(opcionesDe(pendiente('reporte', estado)).map((o) => o.clave)).toEqual(REPORTE_TRANSICIONES[estado]);
     }
     expect(DE_COMERCIO_NUEVO.map((o) => o.clave)).toEqual(COMERCIO_TRANSICIONES.propuesto);

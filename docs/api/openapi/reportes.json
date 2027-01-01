@@ -86,7 +86,7 @@
   },
   "/api/reportes/{id}/estado": {
     "patch": {
-      "summary": "CORE-005 R3 (#206, ADR-038): moderación transparente del reporte — requireRole moderador|admin; justificación pública obligatoria por transición (>=10 caracteres, 400 sin justificación); matriz REPORTE_TRANSICIONES del ciclo (400 salto inválido, 409 sin transición — resolved y descartado terminales en v1); anti-PII sobre la justificación antes de sellar (sin eco del valor); sello reporte.estado_cambiado con {estado_anterior, estado_nuevo, justificacion, moderador_hash} en events_raw con rollback si falla",
+      "summary": "CORE-005 R3 (#206, ADR-038): moderación transparente del reporte — requireRole moderador|admin; justificación pública obligatoria por transición (>=10 caracteres, 400 sin justificación); matriz REPORTE_TRANSICIONES del ciclo (400 salto inválido, 409 sin transición — nada se reabre; un resuelto solo puede pasar a descartado, EV-364); anti-PII sobre la justificación antes de sellar (sin eco del valor); sello reporte.estado_cambiado con {estado_anterior, estado_nuevo, justificacion, moderador_hash} en events_raw con rollback si falla",
       "parameters": [
         {
           "name": "id",
