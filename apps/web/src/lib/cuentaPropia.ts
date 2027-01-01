@@ -4,12 +4,13 @@
  */
 import { BIENVENIDA_STORAGE_KEY } from './bienvenida';
 import { COMO_SE_VE_STORAGE_KEY } from './comoSeVe';
+import { correoIncompleto, SIN_CONEXION, SIN_CORREO } from './porCorreo';
 import { CLAVE_MINIMA } from './ingresoCuenta';
 import type { TransporteMiCuenta } from './miCuenta';
 import type { UsuarioSesion } from './sesion';
 import { TEMA_STORAGE_KEY } from './tema';
 
-export type Campo = 'nombre' | 'actual' | 'nueva' | 'contrasena' | 'entiendo';
+export type Campo = 'nombre' | 'correo' | 'correo-contrasena' | 'actual' | 'nueva' | 'contrasena' | 'entiendo';
 
 /** Un mensaje listo para mostrar y qué hay que corregir; `sesion`: hay que ingresar de nuevo. */
 export class ErrorDeCuenta extends Error {
@@ -23,10 +24,10 @@ export class ErrorDeCuenta extends Error {
   }
 }
 
-const SIN_CONEXION = 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un momento.';
 const MENSAJES: Record<number, string> = {
   401: 'Tu sesión venció. Ingresá de nuevo y seguí desde acá.',
   429: 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.',
+  503: SIN_CORREO,
 };
 
 export const revisarNombre = (nombre: string): ErrorDeCuenta | null =>
@@ -38,6 +39,11 @@ export function revisarContrasena(actual: string, nueva: string): ErrorDeCuenta 
     return new ErrorDeCuenta('Elegí una contraseña más larga: al menos 8 letras, números o signos.', 'nueva');
   }
   return null;
+}
+
+export function revisarCorreo(correo: string, contrasena: string): ErrorDeCuenta | null {
+  if (correoIncompleto(correo)) return new ErrorDeCuenta('Revisá el correo nuevo: parece que le falta algo.', 'correo');
+  return contrasena === '' ? new ErrorDeCuenta('Escribí la contraseña que usás ahora.', 'correo-contrasena') : null;
 }
 
 export function revisarBorrado(contrasena: string, entiendo: boolean): ErrorDeCuenta | null {
@@ -70,6 +76,16 @@ export function crearClienteCuentaPropia(o: { transporte: TransporteMiCuenta; to
     /** Devuelve el pase nuevo: el de antes ya no sirve. */
     cambiarContrasena: async (password: string, nueva: string) =>
       (await pedir<{ token: string }>('PUT', '/contrasena', { password, nueva }, { 403: noEs('actual') })).token,
+    /** Solo lo pide: cambia al abrir el enlace que llega al nuevo. */
+    cambiarCorreo: async (correo: string, password: string) => {
+      await pedir('POST', '/correo', { email: correo.trim(), password }, {
+        400: new ErrorDeCuenta('Revisá el correo nuevo: parece que le falta algo.', 'correo'),
+        403: noEs('correo-contrasena'),
+        409: new ErrorDeCuenta('Ese es el correo que ya usás. Escribí otro.', 'correo'),
+      });
+    },
+    /** `true` si ya estaba confirmado y no hizo falta mandar nada. */
+    pedirConfirmar: async () => (await pedir<{ confirmado: boolean }>('POST', '/correo/confirmar', {}, {})).confirmado,
     borrar: (password: string) =>
       pedir<{ borrada: true }>('POST', '/borrar', { password, entiendo: true }, {
         403: noEs('contrasena'),

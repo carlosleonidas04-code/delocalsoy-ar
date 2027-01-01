@@ -1,0 +1,17 @@
+{
+  "nota": "lo que se hace desde un correo, sin haber entrado; ninguna abre una sesión ni dice si una cuenta existe",
+  "operaciones": {
+    "POST /recuperar": "publica",
+    "POST /recuperar/comprobar": "publica",
+    "POST /recuperar/cambiar": "publica",
+    "POST /correo/confirmar": "publica",
+    "POST /correo/cambiar": "publica"
+  },
+  "publicas_que_escriben": {
+    "POST /recuperar": "Quien olvidó la contraseña no puede entrar. Contesta igual exista o no la cuenta. Tiene límite por correo y por conexión.",
+    "POST /recuperar/comprobar": "La identifica el enlace del correo. No escribe: va por POST para que el enlace no quede en ningún registro.",
+    "POST /recuperar/cambiar": "La identifica el enlace del correo, que sirve una vez y vence.",
+    "POST /correo/confirmar": "La identifica el enlace del correo, que sirve una vez y vence.",
+    "POST /correo/cambiar": "La identifica el enlace que llegó al correo nuevo, que sirve una vez y vence. Se pidió con la sesión y la contraseña."
+  }
+}

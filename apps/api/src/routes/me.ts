@@ -1,14 +1,17 @@
 import { Router, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { hayCorreo } from '@delocalsoy/correo';
 import { prisma } from '@delocalsoy/db';
-import { CuentaBorrarSchema, CuentaContrasenaSchema, CuentaNombreSchema, ResidenciaAltaSchema } from '@delocalsoy/contracts';
+import { CuentaBorrarSchema, CuentaContrasenaSchema, CuentaCorreoSchema, CuentaNombreSchema, ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { esGestion, hashPassword, requireJwt, requireRole, signToken, type Rol } from '../lib/auth.js';
 import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
 import { conContrasena } from '../lib/contrasena.js';
+import { anularEnlaces, esperaPara, pedirCorreo } from '../lib/correos.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
 import { frenosQueLeTocan, loQueSeLee } from '../lib/frenosDeLugar.js';
 import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
+import { pasoElLimite, responder429 } from '../lib/rate-limit.js';
 import { abrirSesion, cerrarTodas } from '../lib/sesiones.js';
 import { Rechazo, registrar } from '../nucleo/index.js';
 
@@ -197,6 +200,12 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creada_en: 'asc' },
       select: { rol: true, creada_en: true, vence_en: true },
     });
+    // Los enlaces que siguen sirviendo y los avisos por mandar; lo demás ya se borró.
+    const correos = await prisma.correos.findMany({
+      where: { OR: [{ usuario_id: session.id }, { para: usuario.email }] },
+      orderBy: { creado_en: 'asc' },
+      select: { clase: true, para: true, creado_en: true, mandado_en: true, vence_en: true },
+    });
     const confirmaciones = await prisma.confirmaciones.findMany({
       where: { confirmante_hash: seudonimo(session.id) },
       orderBy: { creado_en: 'asc' },
@@ -209,6 +218,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         cuenta: {
           id: usuario.id,
           email: usuario.email,
+          correo_confirmado_en: usuario.correo_confirmado_en,
           rol: usuario.rol,
           display_name: usuario.display_name,
           created_at: usuario.created_at,
@@ -228,6 +238,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         segundas_revisiones,
         sellos,
         sesiones,
+        correos,
         confirmaciones,
         lo_que_contaste,
       },
@@ -395,6 +406,8 @@ router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
     const cambiada = await registrar({
       escribir: async (tx) => {
         await tx.sesiones.deleteMany({ where: { usuario_id: usuario.id } });
+        await anularEnlaces(tx, usuario);
+        if (usuario.correo_confirmado_en !== null && hayCorreo()) await pedirCorreo(tx, 'aviso_contrasena', usuario.email, usuario.id);
         // La misma que se comprobó: si cambió en el medio, no se pisa.
         return tx.usuarios.update({
           where: { id: usuario.id, password_hash: usuario.password_hash },
@@ -412,6 +425,65 @@ router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
   } catch (err) {
     console.error('[me] contraseña:', sinDatos(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar la contraseña' });
+  }
+});
+
+const sinCorreo = (res: Response): void => {
+  res.status(503).json({ success: false, error: 'todavía no se pueden mandar correos' });
+};
+const CORREOS_POR_HORA = 5;
+
+// POST /api/me/correo — pide que la cuenta use otro correo. Cambia recién cuando se
+// abre el enlace que llega al nuevo; al de ahora le llega un aviso. Contesta igual si
+// el nuevo ya tiene una cuenta: eso lo dice el correo, a quien lo abra.
+router.post('/correo', requireJwt, async (req: Request, res: Response) => {
+  const cuerpo = CuentaCorreoSchema.safeParse(req.body ?? {});
+  if (!cuerpo.success) return datosInvalidos(res);
+  if (!hayCorreo()) return sinCorreo(res);
+  try {
+    const usuario = await conContrasena(res, cuerpo.data.password);
+    if (!usuario) return;
+    const { email } = cuerpo.data;
+    if (email === usuario.email) {
+      res.status(409).json({ success: false, error: 'la cuenta ya usa ese correo' });
+      return;
+    }
+    if (await pasoElLimite(res, 'correos-de:' + usuario.id, CORREOS_POR_HORA, 3600)) return;
+    const espera = await esperaPara(email);
+    if (espera > 0) return responder429(res, espera);
+    await prisma.$transaction(async (tx: Parameters<typeof pedirCorreo>[0]) => {
+      // Uno por vez: si se pide otro, el de antes ya no cambia nada.
+      await tx.correos.deleteMany({ where: { usuario_id: usuario.id, clase: 'cambiar' } });
+      await pedirCorreo(tx, 'aviso_cambio', usuario.email, usuario.id);
+      await pedirCorreo(tx, 'cambiar', email, usuario.id);
+    });
+    res.status(202).json({ success: true, data: { pedido: true } });
+  } catch (err) {
+    console.error('[me] correo:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al pedir el cambio de correo' });
+  }
+});
+
+// POST /api/me/correo/confirmar — manda de nuevo el enlace para confirmar el correo.
+router.post('/correo/confirmar', requireJwt, async (_req: Request, res: Response) => {
+  if (!hayCorreo()) return sinCorreo(res);
+  try {
+    const { id } = res.locals.usuario as { id: string };
+    const usuario = await prisma.usuarios.findUnique({ where: { id }, select: { email: true, correo_confirmado_en: true } });
+    if (usuario === null) {
+      res.status(401).json({ success: false, error: 'sesión inválida: el usuario no existe' });
+      return;
+    }
+    if (usuario.correo_confirmado_en === null) {
+      if (await pasoElLimite(res, 'correos-de:' + id, CORREOS_POR_HORA, 3600)) return;
+      const espera = await esperaPara(usuario.email);
+      if (espera > 0) return responder429(res, espera);
+      await pedirCorreo(prisma, 'confirmar', usuario.email, id);
+    }
+    res.status(202).json({ success: true, data: { confirmado: usuario.correo_confirmado_en !== null } });
+  } catch (err) {
+    console.error('[me] confirmar correo:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al pedir el enlace' });
   }
 });
 

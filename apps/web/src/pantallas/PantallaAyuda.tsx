@@ -19,7 +19,6 @@ function Enlace({ a, children }: { a: string; children: ReactNode }) {
   );
 }
 
-/** Lo que falta programar (recuperar la contraseña) se dice, no se promete. */
 const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArray<[string, ReactNode]> }> = [
   {
     id: 'reportar',
@@ -45,10 +44,13 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
     preguntas: [
       [
         'No puedo entrar',
-        <p>
-          Fijate que el correo sea el mismo con el que hiciste la cuenta. Todavía no se puede pedir una contraseña nueva
-          desde acá.
-        </p>,
+        <>
+          <p>
+            Fijate que el correo sea el mismo con el que hiciste la cuenta. Si no te acordás de la contraseña, te mandamos un
+            enlace para elegir otra.
+          </p>
+          <Enlace a="#/recuperar">Recuperar la contraseña</Enlace>
+        </>,
       ],
       [
         '¿Cómo borro mi cuenta?',

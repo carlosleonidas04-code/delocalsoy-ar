@@ -2,8 +2,9 @@
  * Las cuentas y los datos con los que se recorre. Se puede correr muchas veces
  * sobre la misma base. Nunca sobre una base con personas: por eso pide que sea local.
  */
+import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
-import { AVISO, COMERCIO, idDe, LUGAR, MENSAJE, MURAL, RECLAMO, REPORTE, type Rol } from './entorno';
+import { AVISO, COMERCIO, ENLACE_BUENO, idDe, LUGAR, MENSAJE, MURAL, RECLAMO, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
@@ -21,6 +22,14 @@ export default async function preparar(): Promise<void> {
     // «x» no es un resumen de contraseña: con estas cuentas no se puede entrar por la pantalla.
     await prisma.usuarios.upsert({ where: { id }, update: { rol }, create: { id, email: `${id}@example.org`, password_hash: 'x', rol } });
   }
+
+  const huella = createHash('sha256').update(ENLACE_BUENO).digest('hex');
+  const vence_en = new Date(Date.now() + 86_400_000);
+  await prisma.correos.upsert({
+    where: { huella },
+    update: { vence_en },
+    create: { clase: 'contrasena', usuario_id: idDe('ciudadano'), para: 'recorridos@example.org', huella, vence_en, mandado_en: new Date() },
+  });
 
   const comun = { estado: 'aprobado', nodo_key: 'capital', created_by_hash: 'recorridos' };
   await siFalta(prisma.activos.findUnique({ where: { id: COMERCIO } }), () =>

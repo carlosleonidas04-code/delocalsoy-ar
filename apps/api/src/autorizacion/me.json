@@ -8,6 +8,8 @@
     "POST /logout-all": "sesion",
     "PUT /nombre": "sesion",
     "PUT /contrasena": "sesion",
+    "POST /correo": "sesion",
+    "POST /correo/confirmar": "sesion",
     "POST /borrar": "sesion"
   }
 }

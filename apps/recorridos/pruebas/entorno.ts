@@ -14,6 +14,8 @@ export const REPORTE = 'recorridos-reporte';
 export const AVISO = 'recorridos-aviso';
 export const MURAL = 'recorridos-mural';
 export const RECLAMO = 'recorridos-reclamo';
+/** Un enlace para la contraseña nueva que sirve: mirarlo no lo gasta. */
+export const ENLACE_BUENO = 'recorridos-enlace'.padEnd(43, 'x');
 export const PATRIMONIO = 'seed-activo-achango';
 
 export type Rol = 'ciudadano' | 'moderador' | 'admin';

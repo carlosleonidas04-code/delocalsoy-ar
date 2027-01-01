@@ -110,6 +110,10 @@ const TABLA = {
   decisiones: { ejemplo: '#/mi/decisiones', patron: /^#\/mi\/decisiones$/, destino: 'decisiones' },
   cuenta: { ejemplo: '#/mi', patron: /^#\/mi$/, destino: 'cuenta' },
   bloqueCuenta: { ejemplo: '#/mi/corregir', patron: /^#\/mi\/(reportes|segundo-paso|corregir|borrar)$/, destino: 'cuenta', parametros: ['bloque'] },
+  // Lo que se abre desde un correo (8.2 y 8.3). Lo que va después del «#» no llega a ningún servidor.
+  recuperar: { ejemplo: '#/recuperar', patron: /^#\/recuperar$/, destino: 'recuperar' },
+  claveNueva: { ejemplo: '#/clave-nueva/' + 'a'.repeat(43), patron: /^#\/clave-nueva\/([\w-]{1,64})$/, destino: 'recuperar', parametros: ['enlace'] },
+  correo: { ejemplo: '#/correo/confirmar/' + 'a'.repeat(43), patron: /^#\/correo\/(confirmar|cambiar)\/([\w-]{1,64})$/, destino: 'correo', parametros: ['que', 'enlace'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.
   comoSeVe: { ejemplo: '#/como-se-ve', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
   ayuda: { ejemplo: '#/ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },

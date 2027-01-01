@@ -10,6 +10,7 @@
     "baseUrl": ".",
     "paths": {
       "@delocalsoy/db": ["../../packages/db/src/index.ts"],
+      "@delocalsoy/correo": ["../../packages/correo/src/index.ts"],
       "@delocalsoy/fotos": ["../../packages/fotos/src/index.ts"],
       "@delocalsoy/redis": ["../../packages/redis/src/index.ts"]
     }

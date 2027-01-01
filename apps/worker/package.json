@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@delocalsoy/correo": "workspace:*",
     "@delocalsoy/db": "workspace:*",
     "@delocalsoy/fotos": "workspace:*",
     "@delocalsoy/redis": "workspace:*"
