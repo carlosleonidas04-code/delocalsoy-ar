@@ -1,7 +1,7 @@
 {
   "name": "DELocalSoy.AR",
   "short_name": "DELocalSoy",
-  "description": "Plataforma territorial de San Juan: nodos federados, patrimonio, relevamiento ciudadano y consulta honesta del dato.",
+  "description": "Mirá qué pasa en tu lugar de San Juan y contá lo que falta.",
   "lang": "es-AR",
   "start_url": "/",
   "scope": "/",
@@ -21,6 +21,18 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

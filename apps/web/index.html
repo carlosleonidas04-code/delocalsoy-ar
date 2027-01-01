@@ -8,19 +8,25 @@
          cargue el CSS. color-scheme deja que el navegador pinte el fondo y
          el scroll según el tema del sistema mientras llega la hoja. -->
     <meta name="color-scheme" content="dark light" />
-    <title>DELocalSoy.AR — Plataforma Territorial Federada &amp; HITUB</title>
+    <title>DELocalSoy.AR · Mirá qué pasa en tu lugar</title>
     <meta
       name="description"
       content="DELocalSoy.AR: lo que pasa en tu lugar de San Juan, con fuente y sin rankings."
     />
-    <meta
-      property="og:title"
-      content="DELocalSoy.AR — Plataforma Territorial Federada &amp; HITUB"
-    />
+    <!-- Cómo se ve el enlace en un grupo (9.3). La imagen la suma
+         presentacion.ts, que necesita la dirección del sitio. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DELocalSoy.AR" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content="Mirá qué pasa en tu lugar y contá lo que falta" />
     <meta
       property="og:description"
       content="DELocalSoy.AR: lo que pasa en tu lugar de San Juan, con fuente y sin rankings."
     />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icono-delocalsoy.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- WP-2.8 (Ola 2, arreglo de hallazgo, D-AR-6): tipografías servidas
          desde el propio sitio (@fontsource, importadas en src/main.tsx con
          font-display: swap). Sin preconnect ni hoja de estilos externa de
