@@ -5,13 +5,13 @@
 -- Coordenadas referenciales de cabecera departamental (ajustables por la
 -- Dirección Humana: son datos de dominio, no de implementación).
 --
--- CORE-003 R2 (#83): vocabulario del demo federado (nodos/capas/categorias/
--- features/reportes), 1:1 con el vocabulario sintético v5.1 de
--- apps/web/src/demo/syntheticData.js. Idempotencia por claves únicas:
--- nodos(key), capas(nodo_id,key), categorias(nodo_id,code), reportes(hash),
--- features por id fija 'seed-f-*'. Features y reportes son datos de diseño:
--- is_synthetic = true y fuente "Ilustrativa · …" (regla de la demo: ninguna
--- fuente nombra una organización real). Poblaciones: INDEC 2022 redondeado.
+-- CORE-003 R2 (#83): vocabulario del demo federado (nodos/capas/categorias),
+-- 1:1 con el vocabulario sintético v5.1 de apps/web/src/demo/syntheticData.js.
+-- Idempotencia por claves únicas: nodos(key), capas(nodo_id,key),
+-- categorias(nodo_id,code). Poblaciones: INDEC 2022 redondeado.
+-- 7.9 carga inicial limpia (EV-368): las features y reportes de diseño
+-- (is_synthetic = true, fuente «Ilustrativa · …») se siembran desde
+-- seed-ejemplos.sql; este archivo queda solo con lugares.
 
 INSERT INTO territorios (id, nombre, provincia, activo, geom)
 SELECT gen_random_uuid()::text, 'Capital', 'San Juan', true,
@@ -121,43 +121,6 @@ VALUES
   (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'damaged_heritage', 'Patrimonio en riesgo', (SELECT id FROM capas WHERE key = 'tourism_resources' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')))
 ON CONFLICT (nodo_id, code) DO NOTHING;
 
--- ─── Features de diseño (lat/lng reales de San Juan; id fija = idempotencia) ───
-
-INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
-VALUES
-  ('seed-f-cap-101', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'commerce' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Galería comercial céntrica — 12 locales activos', 'asset', 'verified', 'Ilustrativa · registro sectorial', '2026-09-08T12:00:00Z', -31.532, -68.518, true),
-  ('seed-f-cap-102', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'public_space' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Plaza 25 de Mayo — mobiliario en buen estado', 'asset', 'verified', 'Ilustrativa · inventario institucional', '2026-09-10T12:00:00Z', -31.538, -68.524, true),
-  ('seed-f-cap-103', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'public_lighting' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Iluminación insuficiente en Av. San Martín', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-09-18T12:00:00Z', -31.535, -68.52, true),
-  ('seed-f-cap-104', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'public_lighting' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Luminarias averiadas (3) — corredor peatonal', 'problem', 'pending', 'Ilustrativa · relevamiento comunitario', '2026-09-24T12:00:00Z', -31.54, -68.516, true),
-  ('seed-f-cap-105', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Vereda dañada — baldosas rotas', 'problem', 'community_validated', 'Ilustrativa · relevamiento', '2026-09-19T12:00:00Z', -31.53, -68.527, true),
-  ('seed-f-cap-106', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'irrigation_channels' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Acequia obstruida — sector norte', 'problem', 'synthetic_demo', 'Ilustrativa · institución local', '2026-10-01T12:00:00Z', -31.527, -68.521, true),
-  ('seed-f-cau-101', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'education' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Escuela primaria con matrícula estable', 'asset', 'verified', 'Ilustrativa · inventario institucional', '2026-09-09T12:00:00Z', -31.38, -68.277, true),
-  ('seed-f-cau-102', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'community_spaces' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Biblioteca popular municipal — horario reducido', 'asset', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-09-18T12:00:00Z', -31.386, -68.284, true),
-  ('seed-f-cau-103', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'health_facilities' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Sin transporte al centro de salud (sector oeste)', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-09-16T12:00:00Z', -31.376, -68.29, true),
-  ('seed-f-cau-104', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'resilience_points' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Camino bloqueado tras tormenta', 'problem', 'community_validated', 'Ilustrativa · reporte vecinal', '2026-09-21T12:00:00Z', -31.39, -68.272, true),
-  ('seed-f-cau-105', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'community_resources' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Acceso a agua comunitaria irregular', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-09-17T12:00:00Z', -31.372, -68.266, true),
-  ('seed-f-cau-201', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'hydrology' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Acequia obstruida — tramo crítico', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-10-05T12:00:00Z', -31.383, -68.291, true),
-  ('seed-f-cau-202', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'hydrology' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Desagüe insuficiente — punto de riesgo hídrico', 'problem', 'pending', 'Ilustrativa · reporte vecinal', '2026-10-06T12:00:00Z', -31.371, -68.274, true),
-  ('seed-f-cau-203', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'seismic_risk' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Punto de encuentro comunitario señalado', 'asset', 'verified', 'Ilustrativa · inventario institucional', '2026-10-04T12:00:00Z', -31.386, -68.279, true),
-  ('seed-f-cau-204', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'public_space' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Plaza con mobiliario a mejorar', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-10-05T12:00:00Z', -31.379, -68.283, true),
-  ('seed-f-cau-205', (SELECT id FROM nodos WHERE key = 'caucete'), (SELECT id FROM capas WHERE key = 'sustainability' AND nodo_id = (SELECT id FROM nodos WHERE key = 'caucete')), 'Arbolado faltante en corredor cívico', 'problem', 'pending', 'Ilustrativa · reporte vecinal', '2026-10-06T12:00:00Z', -31.388, -68.276, true),
-  ('seed-f-igl-101', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'productive_units' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Producción de semillas — ajo y cebolla', 'asset', 'verified', 'Ilustrativa · productor', '2026-09-15T12:00:00Z', -31.202, -68.86, true),
-  ('seed-f-igl-102', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'productive_units' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Viñal en producción — variedad autóctona', 'asset', 'verified', 'Ilustrativa · cooperativa', '2026-09-11T12:00:00Z', -31.21, -68.872, true),
-  ('seed-f-igl-103', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'productive_units' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Plaga en cultivo de vid — sector sur', 'problem', 'pending', 'Ilustrativa · productor', '2026-09-22T12:00:00Z', -31.214, -68.862, true),
-  ('seed-f-igl-104', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'rural_services' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Camino rural con erosión hídrica — tramo crítico', 'problem', 'community_validated', 'Ilustrativa · productor', '2026-09-20T12:00:00Z', -31.199, -68.88, true),
-  ('seed-f-igl-105', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'tourism_resources' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Señalización turística faltante', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-09-18T12:00:00Z', -31.205, -68.855, true),
-  ('seed-f-igl-106', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'tourism_resources' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Capilla histórica con visitas guiadas', 'asset', 'verified', 'Ilustrativa · inventario institucional', '2026-09-09T12:00:00Z', -31.208, -68.848, true)
-ON CONFLICT (id) DO NOTHING;
-
--- ─── Reportes demo (hash fijo = idempotencia; flujo received → resolved) ───
-
-INSERT INTO reportes (id, nodo_id, categoria, descripcion, estado, lat, lng, is_synthetic, hash, created_at, updated_at)
-VALUES
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'capital'), 'insufficient_lighting', 'Corredor oscuro frente a plaza', 'received', -31.536, -68.523, true, 'seed-reporte-capital-1', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'capital'), 'broken_lamp', 'Luminaria averiada en Galería céntrica', 'evaluating', -31.533, -68.519, true, 'seed-reporte-capital-2', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'caucete'), 'blocked_road', 'Camino rural bloqueado tras tormenta', 'received', -31.381, -68.279, true, 'seed-reporte-caucete-1', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'caucete'), 'long_distance', 'Distancia excesiva al centro de salud', 'evaluating', -31.377, -68.286, true, 'seed-reporte-caucete-2', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'caucete'), 'flood_risk', 'Anegamiento en cruce de calle tras tormenta', 'received', -31.383, -68.288, true, 'seed-reporte-caucete-3', '2026-10-05T12:00:00Z', '2026-10-05T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'damaged_road', 'Camino de acceso a finca dañado', 'received', -31.204, -68.864, true, 'seed-reporte-iglesia-1', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
-  (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'pest_outbreak', 'Plaga detectada en cultivo de vid', 'in_progress', -31.209, -68.858, true, 'seed-reporte-iglesia-2', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z')
-ON CONFLICT (hash) DO NOTHING;
+-- 7.9 carga inicial limpia (EV-368): los datos de ejemplo (features y
+-- reportes is_synthetic) viven en seed-ejemplos.sql; db:seed los siembra
+-- (pruebas y demo) y db:seed:limpia los salta para producción.

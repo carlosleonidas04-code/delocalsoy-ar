@@ -45,6 +45,7 @@ const schema = path.join(prismaDir, 'schema.prisma');
 // Orden canónico: cadena histórica de db:seed + anexos por lote (34 archivos).
 const SEED_FILES = [
   'seed.sql',
+  'seed-ejemplos.sql',
   'seed-subnodos.sql',
   'seed-activos-vig002.sql',
   'seed-patrimonio-vig004.sql',
@@ -81,6 +82,15 @@ const SEED_FILES = [
   'seed-vocabulario-base.sql',
   'seed-puntos-referencia-t1.sql',
 ];
+
+// 7.9 carga inicial limpia (EV-368): los datos de ejemplo (features y
+// reportes is_synthetic de seed-ejemplos.sql) se siembran con db:seed
+// (pruebas y demo). `node scripts/seed.mjs limpia` los salta: producción
+// arranca con lugares y fuentes, sin reportes de ejemplo.
+const EJEMPLOS = new Set(['seed-ejemplos.sql']);
+const MODO_LIMPIA = process.argv.includes('limpia');
+const ARCHIVOS = MODO_LIMPIA ? SEED_FILES.filter((f) => !EJEMPLOS.has(f)) : SEED_FILES;
+if (MODO_LIMPIA) console.log('db:seed: modo limpia (7.9): sin features ni reportes de ejemplo');
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
 // colisiones — `pg_advisory` no aparece en ningún otro lugar del
@@ -121,7 +131,7 @@ function runPrismaExecute(batch) {
 }
 
 // Lote único: serializado + atómico.
-const batch = composeBatch(SEED_FILES);
+const batch = composeBatch(ARCHIVOS);
 const result = runPrismaExecute(batch);
 if (result.status === 0) {
   process.exit(0);
@@ -130,12 +140,12 @@ if (result.status === 0) {
 // Diagnóstico: reintento secuencial archivo por archivo (cada uno en su
 // propia transacción con el lock) para atribuir el fallo exacto.
 console.error('db:seed: el lote unico fallo (transaccion abortada, sin estado parcial); reintentando archivo por archivo para atribuir el fallo...');
-for (const f of SEED_FILES) {
+for (const f of ARCHIVOS) {
   const res = runPrismaExecute(composeBatch([f]));
   if (res.status !== 0) {
     console.error('db:seed: el archivo que falla SOLO es: prisma/' + f);
     process.exit(res.status ?? 1);
   }
 }
-console.error('db:seed: el lote fallo pero los 18 archivos pasan secuencialmente — la siembra quedo completa (idempotente). Causa probable: carrera resuelta por el lock.');
+console.error(`db:seed: el lote fallo pero los ${ARCHIVOS.length} archivos pasan secuencialmente — la siembra quedo completa (idempotente). Causa probable: carrera resuelta por el lock.`);
 process.exit(0);
