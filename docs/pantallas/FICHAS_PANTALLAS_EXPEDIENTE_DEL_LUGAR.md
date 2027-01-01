@@ -543,6 +543,7 @@ No publicamos teléfonos ni correos. Si algo está mal en el lugar, reportalo: l
 - Lo que nadie cargó dice «Sin dato».
 - Lo que cuenta un vecino pasa por revisión antes de verse.
 - Reúne los reportes abiertos y las propuestas de ese lugar.
+- «Lo que viene acá» se suma con el 5.29 (1-ene-2027, espera la firma). Sin eventos ni circuitos no aparece.
 
 **Aceptación:**
 
@@ -565,6 +566,9 @@ Nadie cargó estos datos todavía. No quiere decir que no tenga.
 Qué pasa acá
 1 reporte abierto.
 [ Vereda rota en la entrada · En evaluación · 7 dic ] → Detalle del reporte
+Lo que viene acá
+[ Taller de lectura de ejemplo · Sábado 9 de enero, de 10 a 12 · Confirmado ] → Qué pasa estos días
+[ Patrimonio a pie por el centro · Un circuito que pasa por acá ] → Un circuito
 Qué se hace
 Todavía no hay propuestas para este lugar.
 [ Ver qué se puede proponer ] → Planificación del lugar

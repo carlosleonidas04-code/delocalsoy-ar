@@ -16,7 +16,7 @@ export interface DefinicionDeAviso {
   grupo: GrupoDeAviso;
   frase: string;
   /** A qué pantalla lleva. */
-  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio' | 'frenar-un-lugar' | 'mis-murales' | 'sumar-un-mural' | 'un-mural';
+  pantalla: 'mi-comercio' | 'mi-ficha' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio' | 'frenar-un-lugar' | 'mis-murales' | 'sumar-un-mural' | 'un-mural';
   /** Hay que hacer algo: «Te toca contestar». */
   te_toca: boolean;
   /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
@@ -52,6 +52,7 @@ export const AVISOS = {
   freno_por_mirar: { ...fijo, frase: 'Toca mirar de nuevo el freno de un lugar', pantalla: 'frenar-un-lugar', te_toca: true },
   revision_contestada: { ...fijo, frase: 'Contestaron tu segunda revisión', pantalla: 'lo-que-se-decidio' },
   aviso_contestado: { ...fijo, grupo: 'avisados', frase: 'Se decidió sobre algo que avisaste', pantalla: 'lo-que-avise', se_apaga: true },
+  telefono_cambiado: { ...fijo, frase: 'Cambió el teléfono de tu comercio. Si no fuiste vos, entrá ahora', pantalla: 'mi-ficha' },
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
   cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },
   cuenta_no_coincide: { ...fijo, frase: 'Tu cuenta para cobrar no está a nombre del titular', pantalla: 'cuenta-para-cobrar', te_toca: true },

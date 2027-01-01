@@ -175,6 +175,10 @@ export async function pasoElLimite(res: Response, clave: string, maximo: number,
   return !veredicto.permitido;
 }
 
+/** Desde dónde y con qué correo se quiere entrar. El correo va tapado (Ley 25.326). */
+export const claveDeIngreso = (req: Pick<Request, 'ip'>, email: string): string =>
+  desdeDonde(req) + ':' + (email ? createHash('sha256').update(email).digest('hex').slice(0, 32) : 'sin-email');
+
 // Middleware de las rutas de identidad (register/login — #101).
 export async function rateLimitAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const ip = desdeDonde(req);
@@ -189,10 +193,7 @@ export async function rateLimitAuth(req: Request, res: Response, next: NextFunct
     typeof (req.body as { email?: unknown } | undefined)?.email === 'string'
       ? (req.body as { email: string }).email.trim().toLowerCase()
       : '';
-  const huella = email
-    ? createHash('sha256').update(email).digest('hex').slice(0, 32)
-    : 'sin-email';
-  const clave = ip + ':' + huella;
+  const clave = claveDeIngreso(req, email);
   const veredicto = await consumirIntentos(clave);
   if (!veredicto.permitido) {
     responder429(res, veredicto.reintentoSeg);

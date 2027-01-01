@@ -259,6 +259,9 @@ model usuarios {
   // en el JWT (claim ses) y requireJwt lo compara contra esta columna; logout-all
   // lo incrementa → todo JWT previo 401 aunque no haya expirado.
   session_epoch Int          @default(1) @map("session_epoch")
+  // WP-8.2: abrió el enlace que le llegó. Sin esto no se recupera la contraseña:
+  // el correo puede estar mal escrito y ser de otra persona.
+  correo_confirmado_en DateTime? @map("correo_confirmado_en")
   created_at    DateTime @default(now()) @map("created_at")
   updated_at    DateTime @updatedAt @map("updated_at")
 
@@ -267,6 +270,7 @@ model usuarios {
 
   segundo_paso segundo_paso?
   sesiones     sesiones[]
+  correos      correos[]
 
   comercios_reclamados comercio_titulares[]
 
@@ -316,6 +320,29 @@ model sesiones {
   @@index([usuario_id])
   @@index([vence_en])
   @@map("sesiones")
+}
+
+/// WP-8.2: los correos por mandar y los enlaces que siguen sirviendo. El secreto del
+/// enlace lo inventa el worker al mandarlo: acá queda su sha256. Usar un enlace borra
+/// la fila; las vencidas las borra la limpieza de cada hora.
+model correos {
+  id         String    @id @default(cuid())
+  clase      String    @map("clase") // contrasena | confirmar | cambiar | aviso_cambio | aviso_contrasena
+  usuario_id String?   @map("usuario_id") // null al pedir la contraseña: si hay una cuenta lo mira el worker
+  para       String    @map("para")
+  huella     String?   @unique @map("huella")
+  vence_en   DateTime? @map("vence_en")
+  creado_en  DateTime  @default(now()) @map("creado_en")
+  probar_en  DateTime  @default(now()) @map("probar_en")
+  intentos   Int       @default(0) @map("intentos")
+  mandado_en DateTime? @map("mandado_en")
+
+  usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([mandado_en, probar_en])
+  @@index([usuario_id])
+  @@index([para])
+  @@map("correos")
 }
 
 /// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna
@@ -406,6 +433,7 @@ model activos {
   fotos               fotos[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
+  contacto comercio_contacto?
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -661,6 +689,7 @@ model productos {
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   titular comercio_titulares? @relation(fields: [a_cargo_de], references: [id])
   precios oferta_precios[]
+  promociones promociones[]
   frenos oferta_frenos[]
   fotos  fotos[]
 
@@ -678,12 +707,36 @@ model oferta_precios {
   producto_id     String
   precio_centavos Int
   unidad          String?
+  contenido_cantidad Float?
+  contenido_medida String?
   desde           DateTime
   hasta           DateTime?
 
   producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
 
   @@index([producto_id, desde])
+}
+
+/// Una promoción de una oferta (5.8, parte C). Si está en curso lo dice la vista
+/// `ofertas_publicas`. La apaga la base al retirar la oferta o cambiar el precio.
+model promociones {
+  id                    String    @id @default(cuid())
+  producto_id           String
+  forma                 String // precio | llevas_pagas
+  precio_centavos       Int?
+  lleva                 Int?
+  paga                  Int?
+  limite                String?
+  precio_antes_centavos Int? // el tachado: lo calcula el servidor
+  desde                 DateTime  @db.Date // días de San Juan
+  hasta                 DateTime  @db.Date
+  apagada_en            DateTime?
+  creada_en             DateTime  @default(now())
+
+  producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+
+  @@index([producto_id, desde])
+  @@map("promociones")
 }
 
 /// Por qué una oferta espera a una persona, y qué se decidió (5.13, parte A). No
@@ -1246,6 +1299,7 @@ model comercio_titulares {
   usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
   cuentas comercio_cuentas_cobro[]
   pases   comercio_pases[]
+  contactos comercio_contacto[]
 
   @@index([activo_id])
   @@index([usuario_id])
@@ -1275,6 +1329,22 @@ model comercio_cuentas_cobro {
   @@index([titular_id])
   @@index([estado, creada_en])
   @@map("comercio_cuentas_cobro")
+}
+
+/// El teléfono del comercio (5.8, parte D). Aparte de comercio_ficha a propósito:
+/// ninguna lectura pública lo trae de arrastre. Se borra al dejar de ser titular.
+model comercio_contacto {
+  activo_id        String   @id
+  titular_id       String
+  telefono         String // 10 cifras
+  mostrar_whatsapp Boolean  @default(false)
+  cambiado_en      DateTime @default(now())
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([titular_id])
+  @@map("comercio_contacto")
 }
 
 /// El código para pasar un comercio (5.7, parte E). Uno por comercio; se borra al usarlo, al anularlo o al vencer.

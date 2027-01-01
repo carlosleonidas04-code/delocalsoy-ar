@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { createHash } from 'node:crypto';
+import { hayCorreo } from '@delocalsoy/correo';
 import prisma from '../lib/prisma.js';
 import { UsuarioLoginSchema, UsuarioRegistroSchema, VisitanteRegistroSchema } from '@delocalsoy/contracts';
 import {
@@ -12,6 +13,7 @@ import {
   type Rol,
 } from '../lib/auth.js';
 import { abrirSesion, cerrarSesion, renovarSesion } from '../lib/sesiones.js';
+import { esperaPara, pedirCorreo } from '../lib/correos.js';
 import { olvidarIntentos, rateLimitAuth } from '../lib/rate-limit.js';
 import { comprobarCodigo, rolExigeSegundoPaso, segundoPasoDisponible } from '../lib/segundoPaso.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -77,6 +79,14 @@ function seudonimoAr1(usuarioId: string): string {
   return createHash('sha256').update(usuarioId).digest('hex').slice(0, 32);
 }
 
+/** El enlace para confirmar el correo. Si no se puede anotar, la cuenta queda igual: se pide de nuevo desde «Mi cuenta». */
+async function pedirConfirmar(usuario: { id: string; email: string }): Promise<void> {
+  if (!hayCorreo() || (await esperaPara(usuario.email)) > 0) return;
+  await pedirCorreo(prisma, 'confirmar', usuario.email, usuario.id).catch((err: unknown) =>
+    console.error('[auth] confirmar correo:', err instanceof Error ? err.name : 'error'),
+  );
+}
+
 router.post('/register', rateLimitAuth, async (req: Request, res: Response) => {
   try {
     const body = UsuarioRegistroSchema.parse(req.body ?? {});
@@ -105,6 +115,7 @@ router.post('/register', rateLimitAuth, async (req: Request, res: Response) => {
       await prisma.usuarios.delete({ where: { id: usuario.id } });
       throw err;
     }
+    await pedirConfirmar(usuario);
     res.status(201).json({
       success: true,
       data: {
@@ -178,6 +189,7 @@ router.post('/register-visitante', rateLimitAuth, async (req: Request, res: Resp
       await prisma.usuarios.delete({ where: { id: usuario.id } }).catch(() => undefined);
       throw err;
     }
+    await pedirConfirmar(usuario);
     res.status(201).json({
       success: true,
       data: {
@@ -344,6 +356,8 @@ router.get('/me', requireJwt, async (req: Request, res: Response) => {
           ? { segundo_paso: 'configurar' }
           : {}),
         display_name: usuario.display_name,
+        correo_confirmado: usuario.correo_confirmado_en !== null,
+        manda_correos: hayCorreo(),
         created_at: usuario.created_at,
         // ARTEFACTOS-ROLES AR1 (#400, épica #399): el perfil se DERIVA en el
         // cliente desde estos campos reales (vecino = atributo de residencia,

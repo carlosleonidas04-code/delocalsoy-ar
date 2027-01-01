@@ -6,7 +6,7 @@ import { cambiarOferta, conSuCambio, confirmada, grupoDe, porQueNoLaOferta, publ
 
 const oferta = (algo: Partial<OfertaMia> = {}): OfertaMia => ({
   ...OFERTA_VACIA, id: 'o1', nombre: 'Pan', categoria: null, temporada_meses: [], vigencia_desde: null, vigencia_hasta: null, tipo: 'producto', estado: 'aprobado', version: 1,
-  se_lee: 'Publicada', motivo: null, retirada: false, hoy_confirmado: false, hoy_confirmado_en: null, estado_vigencia: 'vigente', falta: [], pedido: null, freno: null, ...algo,
+  se_lee: 'Publicada', motivo: null, retirada: false, hoy_confirmado: false, hoy_confirmado_en: null, estado_vigencia: 'vigente', falta: [], pedido: null, promocion: null, freno: null, ...algo,
 });
 const freno = (algo: Partial<NonNullable<OfertaMia['freno']>> = {}): OfertaMia['freno'] => ({ causa: 'no_se_vende', palabra: 'pistola', estado: 'espera', motivo: null, cambio: null, ...algo });
 

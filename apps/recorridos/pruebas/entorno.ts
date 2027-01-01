@@ -1,22 +1,33 @@
 /** Dónde corre todo y con qué cuentas. Son datos de prueba: ninguno sirve afuera. */
 import { createHmac } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
 
 export const API = process.env.RECORRIDOS_API ?? 'http://127.0.0.1:3301';
 export const WEB = process.env.RECORRIDOS_WEB ?? 'http://127.0.0.1:3300';
 export const JWT_SECRET = 'recorridos-secreto-solo-para-pruebas';
 
+/** Acá deja `correo.mjs`, como archivos, los correos que manda el worker. */
+export const BUZON = join(tmpdir(), 'delocalsoy-recorridos-correos');
+/** La dirección pública que va en los correos: en producción tiene que ser https. */
+export const SITIO = 'https://recorridos.example';
+
 /** Lo que deja cargado `preparar.ts`. El patrimonio viene en las semillas. */
 export const COMERCIO = 'recorridos-comercio';
 export const COMERCIO_QUE_VENDE = 'recorridos-vende-comercio';
 export const MENSAJE = 'recorridos-mensaje';
 export const OFERTA = 'recorridos-oferta';
+/** Hace diez días que se ven al mismo precio: pueden tener uno tachado. Una por navegador, que corren a la vez. */
+export const CON_HISTORIA = ['chromium', 'webkit'].map((n) => ({ id: `recorridos-manta-${n}`, nombre: `Manta de telar ${n}` }));
 export const BORRADOR = 'recorridos-borrador';
 export const LUGAR = 'recorridos-lugar';
 export const REPORTE = 'recorridos-reporte';
 export const AVISO = 'recorridos-aviso';
 export const MURAL = 'recorridos-mural';
 export const RECLAMO = 'recorridos-reclamo';
+/** Un enlace para la contraseña nueva que sirve: mirarlo no lo gasta. */
+export const ENLACE_BUENO = 'recorridos-enlace'.padEnd(43, 'x');
 export const PATRIMONIO = 'seed-activo-achango';
 
 /** Con qué cuenta se entra. «vende» es una vecina con un comercio que ya puede publicar. */

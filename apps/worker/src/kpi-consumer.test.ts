@@ -97,7 +97,7 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
     }
   });
 
-  // Timeout explícito (60 s): el drenaje del backlog KPI crece con cada tanda
+  // Timeout explícito (3 min; con 60 s ya no alcanzaba en CI): el drenaje del backlog KPI crece con cada tanda
   // de barrios GSN (ya documentado con Tanda 2) y el default de 5 s deja el
   // drain corriendo en background, que le gana las referencias a los tests
   // siguientes (pending/processed raza) — mismo fix que rag-consumer.test.
@@ -133,7 +133,7 @@ describe.skipIf(!dbUp || !redisUp)('VIG-003 (#182) — consumidor de KPIs vig003
     expect(detalles[event.type]).toBeGreaterThanOrEqual(1);
 
     expect(await pendingCount()).toBe(0);
-  }, 60000);
+  }, 180_000);
 
   it('la re-entrega de la misma referencia re-computa SIN duplicar (upsert idempotente)', async () => {
     const event = await publicarEvento('iglesia');

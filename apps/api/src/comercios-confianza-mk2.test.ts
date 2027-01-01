@@ -272,7 +272,7 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-2 (#243, sub-épica #152)', () =
     const edicion = await fetch(base + '/api/comercios/' + id, {
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
-      body: JSON.stringify({ atributos: { venta_directa: true, delivery: true, pagos: ['qr'], accesibilidad: 'declarada' } }),
+      body: JSON.stringify({ atributos: { venta_directa: true, delivery: false, pagos: ['qr'], accesibilidad: 'declarada' } }),
     });
     expect(edicion.status).toBe(200);
     await edicion.arrayBuffer();

@@ -16,12 +16,13 @@ import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
 import type { LugarElegido, VistaExpediente } from '../lib/lugarElegido';
 import { nombreDepartamento } from '../lib/departamentos';
+import type { QueAbre } from '../lib/porCorreo';
 import type { ParteDelPortal } from '../lib/portal';
 import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import type { TipoDeOferta } from '../lib/cargarOferta';
 import { resolverRuta, type RutaId, type RutaResuelta } from '../rutas';
 
-const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
+const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'historial', 'misOfertas', 'promociones', 'nuevaPromocion', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
 
@@ -99,6 +100,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
       borradorId: id === 'seguirOferta' ? ruta!.parametros.borrador : null,
       ofertaId: id === 'editarOferta' ? ruta!.parametros.oferta : null,
     },
+    /** Las promociones, o poner una (5.8, parte C). */
+    promocion: { nueva: id === 'nuevaPromocion', ofertaId: id === 'nuevaPromocion' ? (ruta!.parametros.oferta ?? null) : null },
     /** Qué pantalla del Portal es y qué nombra (WP-3.7): «#lugar/:id» es la ficha de Patrimonio. */
     portal: {
       parte: (id === 'portalParte' ? ruta!.parametros.parte : id === 'lugar' ? 'patrimonio' : 'avisos') as ParteDelPortal,
@@ -124,6 +127,9 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
       codigo: id === 'comprobarCodigo' ? ruta!.parametros.codigo : null,
     },
     bloqueCuenta: id === 'bloqueCuenta' ? ruta!.parametros.bloque : null,
+    /** El enlace que llegó por correo (8.2 y 8.3). */
+    claveNueva: id === 'claveNueva' ? ruta!.parametros.enlace : null,
+    correo: id === 'correo' ? { que: ruta!.parametros.que as QueAbre, enlace: ruta!.parametros.enlace } : null,
   };
 }
 

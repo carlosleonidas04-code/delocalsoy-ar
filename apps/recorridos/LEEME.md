@@ -11,6 +11,8 @@ celular, a 390 px. Corre sola en cada PR: `.github/workflows/recorridos.yml`.
   moderación, lo reclama quien lo pintó, lo confirman, le dan las gracias, le escriben y contesta.
 - **`ofertas.spec.ts`**: quien vende carga una oferta, la deja en borrador, la publica, la cambia y
   la retira; y un cambio que pide revisión espera sin sacar la que se ve.
+- **`correo.spec.ts`**: crear la cuenta, confirmar el correo, perder la contraseña, recuperarla y
+  cambiar el correo, con los enlaces que el worker manda a un servidor de correo de prueba (`correo.mjs`, cifrado).
 - **`accesibilidad.spec.ts`**: todas las pantallas de `apps/web/src/rutas.ts`, en claro y en
   oscuro. Sin fallas de WCAG 2.2 A y AA que axe pueda ver, sin desborde de ancho, sin errores de
   la página, sin respuestas de error y sin quedar en «No encontramos…».

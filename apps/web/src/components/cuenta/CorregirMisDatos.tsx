@@ -1,6 +1,6 @@
 /** «Corregir mis datos» (8.4, `ola2-corregir`): cada parte se guarda sola y un error en una no toca las otras. */
 import { useState } from 'react';
-import { correoTapado, revisarContrasena, revisarNombre } from '../../lib/cuentaPropia';
+import { correoTapado, revisarContrasena, revisarCorreo, revisarNombre } from '../../lib/cuentaPropia';
 import { TEXTO_NOTA_CLAVE } from '../../lib/ingresoCuenta';
 import { CLAVE_TOKEN_SESION, type UsuarioSesion } from '../../lib/sesion';
 import { volverAPedirlo } from '../../lib/telefonoReconocido';
@@ -53,6 +53,40 @@ function Nombre({ usuario, refrescar, alIngresar }: PropsCorregirMisDatos) {
   );
 }
 
+function Correo({ usuario, alIngresar }: PropsCorregirMisDatos) {
+  const [correo, setCorreo] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const { ocupado, enviar, mensajes } = useGuardar(alIngresar);
+  const guardar = enviar(
+    () => revisarCorreo(correo, contrasena),
+    async () => {
+      await clienteCuentaPropia.cambiarCorreo(correo, contrasena);
+      setCorreo('');
+      setContrasena('');
+      return '✓ Te mandamos un enlace al correo nuevo. Hasta que lo abras, seguís entrando con el de antes. También avisamos al de antes.';
+    },
+  );
+  return (
+    <form onSubmit={(e) => void guardar(e)} noValidate aria-labelledby="corregir-correo">
+      <h2 id="corregir-correo">Correo</h2>
+      <p>Ahora: {correoTapado(usuario.email)}</p>
+      {usuario.manda_correos !== true ? (
+        <p>Todavía no se puede cambiar desde acá: falta que la plataforma pueda mandar correos.</p>
+      ) : (
+        <>
+          <label htmlFor={idDe('correo')}>Correo nuevo</label>
+          <input id={idDe('correo')} type="email" autoComplete="email" placeholder="vos@ejemplo.com" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+          <CampoClave id={idDe('correo-contrasena')} etiqueta="Tu contraseña" valor={contrasena} onCambio={setContrasena} />
+          {mensajes}
+          <button type="submit" className={PRINCIPAL} aria-disabled={ocupado}>
+            {ocupado ? 'Un momento…' : 'Cambiar el correo'}
+          </button>
+        </>
+      )}
+    </form>
+  );
+}
+
 function Contrasena({ refrescar, alIngresar }: PropsCorregirMisDatos) {
   const [actual, setActual] = useState('');
   const [nueva, setNueva] = useState('');
@@ -77,6 +111,11 @@ function Contrasena({ refrescar, alIngresar }: PropsCorregirMisDatos) {
       <button type="submit" className={PRINCIPAL} aria-disabled={ocupado}>
         {ocupado ? 'Un momento…' : 'Cambiar la contraseña'}
       </button>
+      <p>
+        <a className="datos-enlace" href="#/recuperar">
+          No me acuerdo de la de ahora
+        </a>
+      </p>
     </form>
   );
 }
@@ -92,9 +131,7 @@ export function CorregirMisDatos(props: PropsCorregirMisDatos) {
       <TituloDePantalla>Corregir mis datos</TituloDePantalla>
       <p>Cada parte se guarda por separado.</p>
       <Nombre {...props} />
-      <h2>Correo</h2>
-      <p>Ahora: {correoTapado(props.usuario.email)}</p>
-      <p>Todavía no se puede cambiar desde acá: falta que la plataforma pueda mandar correos.</p>
+      <Correo {...props} />
       <Contrasena {...props} />
       {props.usuario.rol !== 'visitante' && (
         <>

@@ -575,3 +575,10 @@ Tiene que coincidir el nombre.
 - El alias se comprueba como la cuenta para cobrar del mercado (5.7), y cargarlo pide el segundo paso (8.1).
 - Los mensajes usan la misma regla de una respuesta y el bloqueo que las preguntas a un comercio (5.20).
 - La capa del mapa usa solo los murales publicados, y la foto solo de los que el artista aceptó.
+
+### Límites de lo programado que no están en EV-360
+
+La evidencia que ya está en `main` no se edita, así que se anotan acá (1-ene-2027):
+
+- Quien borra su reclamo y empieza de cero con otro alias no espera las 24 horas. La espera se cuenta solo si ese mismo reclamo ya había tenido un alias comprobado.
+- Si la foto de un mural se borró con la cuenta de su artista, quien se comprueba después no puede subir otra.

@@ -56,9 +56,7 @@ import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from './sesion';
 import {
   normalizarComercios,
   normalizarComercioDetalle,
-  normalizarComercioHistorial,
   type ComercioDetalle,
-  type ComercioHistorialEntrada,
   type ComercioItem,
   type ComerciosQuery,
 } from './comercios';
@@ -66,7 +64,10 @@ import {
 // Re-export de tipos compartidos: los paneles A2 consumen UNA sola fuente web
 // de contratos (los normalizadores públicos del directorio MK-1 ya viven en
 // lib/comercios.ts — no se duplican, lección #161).
-export type { ComercioDetalle, ComercioHistorialEntrada, ComercioItem, ComerciosQuery } from './comercios';
+import { leerEntradas, type ComercioHistorialEntrada } from './historialDeFicha';
+
+export type { ComercioDetalle, ComercioItem, ComerciosQuery } from './comercios';
+export type { ComercioHistorialEntrada };
 
 /* ------------------------------------------------------------------ */
 /* Componentes del artefacto (serie docs/artefactos/ v0.1, PR #267)    */
@@ -329,13 +330,14 @@ export const NODOS_COMERCIO: ReadonlyArray<'capital' | 'caucete' | 'iglesia'> = 
   'iglesia',
 ];
 export const TIPOS_COMERCIO: ReadonlyArray<'local' | 'prestador'> = ['local', 'prestador'];
-export const PAGOS_COMERCIO: ReadonlyArray<'efectivo' | 'qr' | 'debito' | 'credito'> = [
+export const PAGOS_COMERCIO: ReadonlyArray<'transferencia' | 'efectivo' | 'qr' | 'debito' | 'credito'> = [
+  'transferencia',
   'efectivo',
   'qr',
   'debito',
   'credito',
 ];
-export const ACCESIBILIDAD_COMERCIO: ReadonlyArray<'verificada' | 'declarada' | 'unknown'> = [
+export const ACCESIBILIDAD_COMERCIO: ReadonlyArray<'verificada' | 'declarada' | 'no_tiene' | 'unknown'> = [
   'verificada',
   'declarada',
   'unknown',
@@ -350,7 +352,7 @@ export const TIPOS_HABILITACION_COMERCIO: ReadonlyArray<'municipal' | 'provincia
 
 export type NodoKeyComercio = 'capital' | 'caucete' | 'iglesia';
 export type TipoComercio = 'local' | 'prestador';
-export type MedioPago = 'efectivo' | 'qr' | 'debito' | 'credito';
+export type MedioPago = 'transferencia' | 'efectivo' | 'qr' | 'debito' | 'credito';
 export type AccesibilidadComercio = 'verificada' | 'declarada' | 'unknown';
 export type EstadoHabilitacionComercio =
   | 'verificada'
@@ -753,7 +755,7 @@ export function crearClienteA2(opts: OpcionesClienteA2): ClienteA2 {
 
   const historial = async (id: string): Promise<ComercioHistorialEntrada[]> => {
     const data = await lectura(base + '/' + encodeURIComponent(id) + '/historial');
-    return normalizarComercioHistorial(data);
+    return leerEntradas(data);
   };
 
   const alta = async (nueva: NuevaAltaComercio): Promise<{ ficha: ComercioItem; idempotente: boolean }> => {

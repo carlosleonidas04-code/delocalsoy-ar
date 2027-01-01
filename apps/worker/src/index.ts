@@ -5,6 +5,7 @@ import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
 import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
+import { mandarCorreos } from './correos.js';
 import { borrarFotos, compararFotos } from './fotos.js';
 import { recordarFrenos } from './frenos.js';
 import { limpiarVencidos } from './limpieza.js';
@@ -151,6 +152,13 @@ async function main(): Promise<void> {
       if (senales.processed > 0) logJson('info', 'pasada', { pass: passes, group: 'ola3-senales', ...senales });
     } catch (err) {
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'ola3-senales', error: err instanceof Error ? err.message : String(err) });
+    }
+    // 8.2: en cada pasada, que alguien está esperando el enlace.
+    try {
+      const correos = await mandarCorreos();
+      if (correos.mandados + correos.descartados + correos.pendientes > 0) logJson(correos.pendientes > 0 ? 'error' : 'info', 'correos', { ...correos });
+    } catch (err) {
+      logJson('error', 'correos_fallo', { error: err instanceof Error ? err.name : 'error' });
     }
     if (Date.now() - lastReconcileAt >= RECONCILE_INTERVAL_MS) {
       lastReconcileAt = Date.now();

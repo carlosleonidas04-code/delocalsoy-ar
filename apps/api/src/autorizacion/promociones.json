@@ -1,0 +1,7 @@
+{
+  "operaciones": {
+    "POST /productos/:productoId/promocion": "sesion",
+    "DELETE /productos/:productoId/promocion": "sesion",
+    "GET /productos/:productoId/precio-antes": "sesion"
+  }
+}

@@ -102,7 +102,7 @@
   },
   "/api/comercios/{id}": {
     "get": {
-      "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, atributos, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
+      "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, descripcion, horario y atributos, que cuenta el comercio, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
       "parameters": [
         {
           "name": "id",
@@ -126,7 +126,7 @@
       }
     },
     "patch": {
-      "summary": "MARKET-CAP MK-1 (#243): edición de atributos y de local_a_la_calle (si se publica el punto exacto; la respuesta trae en lat y lng el punto que quedó a la vista, o null) SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
+      "summary": "5.8 (§6): lo que el titular comprobado cambia de su ficha, en el momento: descripcion, horario, atributos y local_a_la_calle (si se publica el punto exacto; la respuesta trae en lat y lng el que quedó a la vista, o null). 403 sin eco del motivo (Ley 25.326). El sello comercio.atributos_editados dice qué campos cambiaron, sin lo escrito",
       "parameters": [
         {
           "name": "id",
@@ -139,10 +139,10 @@
       ],
       "responses": {
         "200": {
-          "description": "Atributos actualizados + sello comercio.atributos_editados en events_raw"
+          "description": "Lo que se mandó, más campos: los que cambiaron"
         },
         "400": {
-          "description": "Datos inválidos (contrato Zod)"
+          "description": "Datos inválidos, o algo que no se puede mostrar (codigo: texto en la descripción, texto_horario en el horario, sorteo)"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
@@ -152,6 +152,12 @@
         },
         "404": {
           "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "codigo: falta_telefono (para hacer envíos) o en_revision (la moderación está mirando la descripción)"
+        },
+        "429": {
+          "description": "Muchos cambios en el día"
         },
         "500": {
           "description": "Fallo al editar o sellar"
@@ -246,7 +252,7 @@
   },
   "/api/comercios/{id}/historial": {
     "get": {
-      "summary": "MARKET-CAP MK-2 (#254): bitácora pública del comercio (F-3) — entradas derivadas 1:1 de los sellos comercio.* en events_raw (única fuente de verdad, ADR-032 — nunca una tabla mutable), lista blanca por sello (COMERCIO_SELLOS_HISTORIAL, 7 variantes); identificador_hash JAMÁS expuesto (Ley 25.326 — solo su hash vivió en el sello); guard 404 idéntico al GET del comercio (ADR-036); ficha sin transiciones → lista vacía honesta (R15); salida validada por ComercioHistorialSchema en @delocalsoy/contracts",
+      "summary": "Qué cambió en la ficha y cuándo, de los sellos (ADR-032), con las ofertas publicadas y retiradas, las promociones y el titular. Los 200 más nuevos, del más viejo al más nuevo. Ningún renglón dice quién lo hizo; el nombre de una oferta sale solo si hoy se ve",
       "parameters": [
         {
           "name": "id",
@@ -888,7 +894,7 @@
   },
   "/api/comercios/{id}/quien-vende": {
     "get": {
-      "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP",
+      "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP. Trae en whatsapp las 10 cifras si el titular lo prendió, o null (5.8)",
       "parameters": [
         {
           "name": "id",
@@ -1169,6 +1175,143 @@
         },
         "503": {
           "description": "Sin depósito, o se está procesando otra"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/contacto": {
+    "get": {
+      "summary": "5.8: el teléfono del comercio y si muestra su WhatsApp, para su titular",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{telefono: 10 cifras | null, mostrar_whatsapp}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "put": {
+      "summary": "5.8 (D-MA-26): cargar, cambiar o sacar el teléfono, y prender o apagar el WhatsApp. Pide el código de la aplicación, salvo para apagarlo. Si cambia el teléfono, le llega un aviso a la cuenta, sin el número",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "ContactoSchema: telefono, mostrar_whatsapp, codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Cómo quedó: {telefono, mostrar_whatsapp}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "codigo: falta el código o no es ese"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "codigo: segundo_paso, falta_telefono, hace_envios o cambio"
+        },
+        "429": {
+          "description": "Muchos intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/dejar": {
+    "post": {
+      "summary": "5.8 (§6): dejar de ser titular. Pide el código. Borra el teléfono y la cuenta para cobrar, apaga las promociones y retira las ofertas; el comercio sigue en la guía",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DejarComercioSchema: codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{comercio_id, titular: false}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "codigo: no es ese"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "codigo: segundo_paso"
+        },
+        "429": {
+          "description": "Muchos intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
         }
       }
     }

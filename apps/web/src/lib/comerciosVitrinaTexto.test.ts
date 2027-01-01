@@ -4,18 +4,14 @@
 // la historia nunca muestra hashes ni pseudónimos de personas (Ley 25.326).
 
 import { describe, expect, it } from 'vitest';
-import type { ComercioHistorialEntrada, ComercioItem } from './comercios';
+import type { ComercioItem } from './comercios';
 import {
-  EXPLICACION_HISTORIAL,
   INTRO_VITRINA,
-  MENSAJE_CARGANDO_HISTORIAL,
   MENSAJE_CARGANDO_VITRINA,
-  MENSAJE_ERROR_HISTORIAL,
   MENSAJE_ERROR_VITRINA,
-  MENSAJE_HISTORIAL_VACIO,
   MENSAJE_VITRINA_VACIA,
   TITULO_VITRINA,
-  descripcionHistorialVecino,
+  comoAtiende,
   etiquetaEstadoFichaVecino,
   etiquetaHabilitacionVecino,
   etiquetaNodoVecino,
@@ -37,20 +33,9 @@ const TODAS_LAS_CLAVES_HABILITACION = ['verificada', 'en_tramite', 'silencio_pos
 const TODAS_LAS_CLAVES_TITULAR = ['sin_reclamo', 'reclamada', 'verificada', 'desistida', 'rechazada', 'algo_nuevo'];
 const TODOS_LOS_ESTADOS_FICHA = ['verified', 'community_validated', 'pending', 'synthetic_demo', 'algo_nuevo'];
 
-const T = '2026-12-01T10:00:00Z';
-const ENTRADAS: ComercioHistorialEntrada[] = [
-  { type: 'comercio.ingestado', occurred_at: T, sintetico: false },
-  { type: 'comercio.estado_cambiado', estado_anterior: 'propuesto', estado_nuevo: 'aprobado', justificacion: 'ficha revisada', moderador_hash: 'abc123hash', occurred_at: T, sintetico: false },
-  { type: 'comercio.titularidad_reclamada', metodo: 'expediente', occurred_at: T, sintetico: false },
-  { type: 'comercio.titularidad_verificada', metodo: 'expediente', verificado_por_hash: 'zzz999hash', occurred_at: T, sintetico: false },
-  { type: 'comercio.titularidad_desistida', metodo: null, occurred_at: T, sintetico: false },
-  { type: 'comercio.habilitacion_actualizada', estado_anterior: 'en_tramite', estado_nuevo: 'verificada', fuente_key: 'fuente_interna_xyz', justificacion: 'presentó la habilitación', actualizado_por_hash: 'qqq777hash', occurred_at: T, sintetico: false },
-  { type: 'comercio.atributos_editados', occurred_at: T, sintetico: false },
-];
-
 function comercio(parcial: Partial<ComercioItem> = {}): ComercioItem {
   return {
-    id: 'c1', titulo: 'Panadería La Esquina', descripcion: null, nodo_key: 'capital', subnodo_key: null,
+    id: 'c1', titulo: 'Panadería La Esquina', descripcion: null, horario: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' }, nodo_key: 'capital', subnodo_key: null,
     lat: null, lng: null, rubro: { id: 'food_drink', rama: null, label: 'Comida y bebida' },
     estado: 'aprobado', habilitacion_estado: 'verificada', titularidad_estado: 'sin_reclamo',
     estado_epistemico: 'verified', ...parcial,
@@ -60,14 +45,12 @@ function comercio(parcial: Partial<ComercioItem> = {}): ComercioItem {
 function textosVisibles(): string[] {
   return [
     TITULO_VITRINA, INTRO_VITRINA, MENSAJE_CARGANDO_VITRINA, MENSAJE_ERROR_VITRINA, MENSAJE_VITRINA_VACIA,
-    MENSAJE_CARGANDO_HISTORIAL, MENSAJE_ERROR_HISTORIAL, MENSAJE_HISTORIAL_VACIO, EXPLICACION_HISTORIAL,
     ...TODAS_LAS_CLAVES_HABILITACION.map(etiquetaHabilitacionVecino),
     ...TODAS_LAS_CLAVES_TITULAR.map(etiquetaTitularVecino),
     ...TODOS_LOS_ESTADOS_FICHA.map(etiquetaEstadoFichaVecino),
     etiquetaOrigenVecino(true), etiquetaOrigenVecino(false),
     etiquetaNodoVecino('capital'), etiquetaNodoVecino('caucete'), etiquetaNodoVecino('iglesia'),
     textoCantidadComercios(0), textoCantidadComercios(1), textoCantidadComercios(5),
-    ...ENTRADAS.map(descripcionHistorialVecino),
   ];
 }
 
@@ -129,32 +112,13 @@ describe('Vitrina de comercios — honestidad de la ausencia (R15)', () => {
   });
 });
 
-describe('Vitrina de comercios — privacidad del historial (Ley 25.326)', () => {
-  it('ninguna entrada muestra hashes, pseudónimos ni claves internas', () => {
-    for (const e of ENTRADAS) {
-      const texto = descripcionHistorialVecino(e);
-      for (const secreto of ['abc123hash', 'zzz999hash', 'qqq777hash', 'ttt555hash', 'fuente_interna_xyz', 'expediente']) {
-        expect(texto.includes(secreto), 'se filtró "' + secreto + '" en: ' + texto).toBe(false);
-      }
-    }
-  });
-
-  it('cada cambio dice qué pasó y conserva el motivo público', () => {
-    expect(descripcionHistorialVecino(ENTRADAS[1])).toContain('«propuesta» a «aprobada»');
-    expect(descripcionHistorialVecino(ENTRADAS[1])).toContain('Motivo: «ficha revisada»');
-    expect(descripcionHistorialVecino(ENTRADAS[5])).toContain('«Habilitación en trámite» a «Habilitación verificada»');
-    expect(descripcionHistorialVecino(ENTRADAS[5])).toContain('Motivo: «presentó la habilitación»');
-  });
-
-  it('sin motivo no se inventa uno', () => {
-    const sinMotivo: ComercioHistorialEntrada = { ...(ENTRADAS[1] as Extract<ComercioHistorialEntrada, { type: 'comercio.estado_cambiado' }>), justificacion: '  ' };
-    expect(descripcionHistorialVecino(sinMotivo)).not.toContain('Motivo');
-  });
-
-  it('un estado de ficha desconocido se declara sin clasificar y no muestra el código', () => {
-    const raro: ComercioHistorialEntrada = { ...(ENTRADAS[1] as Extract<ComercioHistorialEntrada, { type: 'comercio.estado_cambiado' }>), estado_nuevo: 'codigo_raro_42' };
-    const texto = descripcionHistorialVecino(raro);
-    expect(texto).toContain('sin clasificar');
-    expect(texto).not.toContain('codigo_raro_42');
+describe('Vitrina de comercios — cómo atiende', () => {
+  it('dice solo lo que contó, y un pago que no conoce no se muestra', () => {
+    const nada = { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' };
+    expect(comoAtiende(nada)).toBeNull();
+    expect(comoAtiende({ ...nada, pagos: ['cripto'] })).toBeNull();
+    expect(comoAtiende({ venta_directa: true, delivery: true, pagos: ['efectivo', 'qr', 'debito'], accesibilidad: 'no_tiene' })).toBe(
+      'Vende en el local. Hace envíos. Se paga con efectivo, QR o débito. No puede entrar una silla de ruedas.',
+    );
   });
 });

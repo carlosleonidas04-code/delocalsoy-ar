@@ -317,7 +317,6 @@ describe('ART-R4 — ficha e historial (F-3, 404 sin eco)', () => {
             {
               type: 'comercio.titularidad_verificada',
               metodo: 'cuit',
-              verificado_por_hash: 'abc123',
               occurred_at: '2026-10-22T12:00:00.000Z',
             },
           ],

@@ -74,6 +74,7 @@ import ppsRouter from './routes/pps.js';
 import practicasRouter from './routes/practicas.js';
 import productosRouter from './routes/productos.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
+import recuperarRouter from './routes/recuperar.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
 import reportesRouter from './routes/reportes.js';
@@ -88,9 +89,11 @@ import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
+import miComercioRouter from './routes/miComercio.js';
 import bloqueosRouter from './routes/bloqueos.js';
 import fotosRouter from './routes/fotos.js';
 import ofertasDelTitularRouter from './routes/ofertasDelTitular.js';
+import promocionesRouter from './routes/promociones.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
@@ -131,6 +134,13 @@ export const MODULOS: Modulo[] = [
     plano: 'cuenta',
     modulo: 'auth',
     nota: 'CORE-004 R3 (ADR-031): registro/login/me con JWT HS256 y roles. Fail-closed sin JWT_SECRET. La API key R8 subsiste para operaciones de sistema.',
+  },
+  {
+    prefijo: '/api/auth',
+    router: recuperarRouter,
+    plano: 'cuenta',
+    modulo: 'recuperar',
+    nota: '8.2 a 8.4: lo que se hace desde un correo, con un enlace de un solo uso: contraseña nueva, confirmar el correo y cambiarlo. No abre sesión ni dice si una cuenta existe. Sin correo saliente configurado no se piden enlaces.',
   },
   {
     prefijo: '/api/auth/segundo-paso',
@@ -274,6 +284,13 @@ export const MODULOS: Modulo[] = [
   },
   {
     prefijo: '/api/comercios',
+    router: miComercioRouter,
+    plano: 'economia',
+    modulo: 'mi-comercio',
+    nota: '5.8, parte D (D-MA-26): el teléfono del comercio y dejar de ser titular, los dos con el código de la aplicación. El número sale solo por «Datos de quien vende», si el titular lo quiso.',
+  },
+  {
+    prefijo: '/api/comercios',
     router: pasesRouter,
     plano: 'economia',
     modulo: 'pases',
@@ -362,6 +379,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'ofertas-del-titular',
     nota: '5.8, parte A (D-MA-1): decir cómo está hoy una oferta, retirarla y volver a publicarla. Solo su titular comprobado. Montado en /api: el router declara /productos.',
+  },
+  {
+    prefijo: '/api',
+    router: promocionesRouter,
+    plano: 'economia',
+    modulo: 'promociones',
+    nota: '5.8, parte C (D-MA-2 y D-MA-4): poner y apagar la promoción de una oferta, y el precio tachado que saldría hoy. Solo su titular comprobado. Montado en /api: el router declara /productos.',
   },
   {
     prefijo: '/api',
