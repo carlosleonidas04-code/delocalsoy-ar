@@ -28,6 +28,10 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - El servidor de la web tiene que mandar las cabeceras de `CABECERAS_WEB` (`apps/web/politicaContenido.ts`; en Vercel ya las manda `apps/web/vercel.json`) y, con HTTPS, `Strict-Transport-Security`. El resto de la política de contenido ya va en el HTML.
 - Base y Redis escuchan solo en la propia máquina (`docker-compose.yml`). En producción, sin puerto público y con otra clave.
 
+### Prueba de carga
+
+Antes de abrir a más gente, en una máquina de prueba: base `carga` con las migraciones y la carga inicial, `psql -d carga -v ON_ERROR_STOP=1 -f scripts/carga/llenar.sql`, la API contra esa base y `node scripts/carga/cien.mjs 100 http://127.0.0.1:3000`. Falla si algo no contesta bien o si 1 de cada 20 pedidos tarda más de un segundo.
+
 ## 2. Instalación
 
 `pnpm install --frozen-lockfile`. La deuda de lockfile por lucide-react (#238) quedó **RESUELTA**: lockfile regenerado y CI con frozen-lockfile desde los PRs #354/#355 (EV-066 re-anclada, ver `docs/EV_NUMERACION_F0C1.md`).

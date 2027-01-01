@@ -6,6 +6,7 @@
  * R15: un registro de demostración lo dice siempre, tenga el estado que tenga;
  * sin punto no se dibuja; un estado desconocido no muestra su código.
  */
+import { REPORTES_EN_EL_MAPA } from '@delocalsoy/contracts';
 import type { MapGeometryLayerKey } from './capasMapa';
 import type { CategoriaNodo } from './artefactoA1';
 import { nombreCategoria } from './categoriasReporte';
@@ -126,6 +127,12 @@ export async function leerItems(departamento: string, transporte: Transporte = p
   ]);
   return armarItems(registros, reportes, capas, categorias);
 }
+
+/** Si el servidor cortó la lista, se dice: lo que falta no es que no exista. */
+export const notaDeReportes = (items: readonly ItemMapa[]): string | null =>
+  items.filter((i) => i.tipo === 'Reporte').length >= REPORTES_EN_EL_MAPA
+    ? `De los reportes, acá están los ${REPORTES_EN_EL_MAPA} más nuevos.`
+    : null;
 
 export interface LecturaComparada {
   capas: CapaLugar[];

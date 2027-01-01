@@ -17,7 +17,7 @@ import type { DatosTerritorio } from '../hooks/useDatosTerritorio';
 import type { FocoMapa } from '../hooks/useFocoMapa';
 import { useLectura } from '../hooks/useLectura';
 import { MAP_GEOMETRY_LAYER_GROUPS, nombreCapa, type MapGeometryLayerKey } from '../lib/capasMapa';
-import { DE_DEMOSTRACION, leerCabeceras, leerItems, type ItemMapa } from '../lib/datosLugar';
+import { DE_DEMOSTRACION, leerCabeceras, leerItems, notaDeReportes, type ItemMapa } from '../lib/datosLugar';
 import { DEPARTAMENTOS, nombreDepartamento } from '../lib/departamentos';
 import { fechaLarga } from '../lib/fechas';
 import { llevarA } from '../lib/llevarA';
@@ -218,9 +218,12 @@ export default function PantallaMapa({
             <ListaLugares
               de={`${departamento}/${visibles.join()}`}
               nota={
-                lugar?.lugar
-                  ? `Se cargan por departamento: acá está todo lo de ${nombre}, no solo lo de ${lugar.lugar.nombre}.`
-                  : null
+                [
+                  lugar?.lugar ? `Se cargan por departamento: acá está lo de todo ${nombre}, no solo lo de ${lugar.lugar.nombre}.` : null,
+                  notaDeReportes(items),
+                ]
+                  .filter((n) => n !== null)
+                  .join(' ') || null
               }
               filas={filasDe(aLaVista, nombre)}
               vacia={items.length === 0 ? undefined : 'Lo que hay cargado está sin marcar. Marcalo en «Qué ver en el mapa».'}

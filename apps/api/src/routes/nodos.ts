@@ -9,6 +9,7 @@ import {
   FICHAS_METODOLOGICAS,
   OBSERVATORIO_KPI_KEYS,
   PEDIDOS_DPV_ESPERADOS,
+  REPORTES_EN_EL_MAPA,
   SubnodoFiltroSchema,
   VIG013_KPI_KEYS,
 } from '@delocalsoy/contracts';
@@ -145,7 +146,8 @@ router.get('/:key/reportes', async (req: Request, res: Response) => {
       // publico lo excluye; el reportero lo ve en GET /api/reportes/mios.
       where: { nodo_id: nodo.id, estado: { not: 'descartado' } },
       select: REPORTE_PUBLICO,
-      orderBy: { created_at: 'desc' },
+      orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+      take: REPORTES_EN_EL_MAPA,
     });
     res.json({ success: true, data: rows, count: rows.length });
   } catch (error) {
