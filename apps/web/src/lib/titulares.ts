@@ -64,7 +64,7 @@ export interface MisComercios {
 
 export type QuienVende =
   | { puede_vender: false }
-  | ({ puede_vender: true; comprobado_en: string; cobra_por_aca: boolean } & DatosDeQuienVende);
+  | ({ puede_vender: true; comprobado_en: string; cobra_por_aca: boolean; /** Diez cifras, si el comercio lo muestra. */ whatsapp: string | null } & DatosDeQuienVende);
 
 export interface TitularPorRevisar {
   reclamo_id: string;

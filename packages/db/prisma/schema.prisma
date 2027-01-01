@@ -406,6 +406,7 @@ model activos {
   fotos               fotos[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
+  contacto comercio_contacto?
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -1271,6 +1272,7 @@ model comercio_titulares {
   usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
   cuentas comercio_cuentas_cobro[]
   pases   comercio_pases[]
+  contactos comercio_contacto[]
 
   @@index([activo_id])
   @@index([usuario_id])
@@ -1300,6 +1302,22 @@ model comercio_cuentas_cobro {
   @@index([titular_id])
   @@index([estado, creada_en])
   @@map("comercio_cuentas_cobro")
+}
+
+/// El teléfono del comercio (5.8, parte D). Aparte de comercio_ficha a propósito:
+/// ninguna lectura pública lo trae de arrastre. Se borra al dejar de ser titular.
+model comercio_contacto {
+  activo_id        String   @id
+  titular_id       String
+  telefono         String // 10 cifras
+  mostrar_whatsapp Boolean  @default(false)
+  cambiado_en      DateTime @default(now())
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([titular_id])
+  @@map("comercio_contacto")
 }
 
 /// El código para pasar un comercio (5.7, parte E). Uno por comercio; se borra al usarlo, al anularlo o al vencer.

@@ -65,6 +65,7 @@ export const UsuarioRegistroSchema = z.object({
 export * from './comercios.js';
 export * from './titulares.js';
 export * from './cuentaCobro.js';
+export * from './miComercio.js';
 export * from './avisosPropios.js';
 export * from './noSeVende.js';
 export * from './ofertas.js';

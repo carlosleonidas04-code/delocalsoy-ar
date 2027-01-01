@@ -1,8 +1,9 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { prisma, Prisma } from '@delocalsoy/db';
-import { LETRAS_DEL_PASE, type FaltaParaPublicar, type FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
+import { FRENO_ABIERTO, LETRAS_DEL_PASE, type FaltaParaPublicar, type FaltaParaRecibirPedidos } from '@delocalsoy/contracts';
 import { Rechazo, seudonimo, turno, type Tx } from '../nucleo/index.js';
 import { avisar } from './avisar.js';
+import { turnoDeLosAvisos } from './avisosDeContenido.js';
 import { cuentasVivas, seMuestra, sinDato, VIVAS } from './cuentaCobro.js';
 import { frenosQueLeTocan } from './frenosDeLugar.js';
 import { habilitado, lugarAbierto, rubroHabilitado, vendeComida } from './mercadoApertura.js';
@@ -165,6 +166,15 @@ export async function cuentaVisible(
   };
 }
 
+/** El WhatsApp, si el titular lo prendió. Para «Datos de quien vende» y para ningún listado. */
+export async function whatsappALaVista(activoId: string): Promise<string | null> {
+  const fila = await prisma.comercio_contacto.findFirst({
+    where: { activo_id: activoId, mostrar_whatsapp: true, titular: { estado: 'comprobado' } },
+    select: { telefono: true },
+  });
+  return fila?.telefono ?? null;
+}
+
 // ── Las palabras de siempre ──
 
 const COMO_SE_LLAMABA: Record<string, string> = {
@@ -212,9 +222,10 @@ export const tieneRelacion = async (base: Pick<Tx, 'comercio_titulares'>, usuari
 
 const DIA = 86_400_000;
 export const enDias = (dias: number): Date => new Date(Date.now() + dias * DIA);
-/** Quien venga después no lee los mensajes de antes, ni ve a quién había bloqueado el anterior ni las fotos que no llegó a poner. */
+/** Quien venga después no lee los mensajes de antes, ni ve a quién había bloqueado el anterior, su teléfono ni las fotos que no llegó a poner. */
 async function empezarDeCero(tx: Tx, activoId: string, ahora: Date): Promise<void> {
   await tx.comercio_ficha.update({ where: { activo_id: activoId }, data: { mensajes_desde: ahora, recibe_mensajes: true } });
+  await tx.comercio_contacto.deleteMany({ where: { activo_id: activoId } });
   await tx.bloqueos.deleteMany({ where: { activo_id: activoId, lo_puso: 'comercio' } });
   await tx.fotos.updateMany({ where: { activo_id: activoId, estado: 'suelta' }, data: { estado: 'borrada', borrar_en: ahora } });
 }
@@ -297,6 +308,30 @@ export async function avisarAlTitular(tx: Tx, reclamo: { id: string; activo_id: 
 }
 
 /**
+ * Deja de ser titular y no viene nadie (5.8, §6): se borran el teléfono, la
+ * cuenta para cobrar y el código para pasarlo, y se retiran las ofertas, porque
+ * ya nadie responde por ellas. Las promociones las apaga la base. Se llama con
+ * los dos turnos tomados: el del comercio y el de los avisos.
+ */
+export async function dejarDeSerTitular(tx: Tx, fila: TitularFila): Promise<void> {
+  const ahora = new Date();
+  const suyas = { activo_id: fila.activo_id };
+  await tx.comercio_cuentas_cobro.updateMany({ where: { titular_id: fila.id, estado: { in: VIVAS } }, data: sinDato('quitada') });
+  await tx.comercio_pases.deleteMany({ where: suyas });
+  await tx.comercio_titulares.update({
+    where: { id: fila.id },
+    data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
+  });
+  const aLaVistaOEsperando = { ...suyas, estado: { in: ['aprobado', 'propuesto'] } };
+  await tx.oferta_frenos.updateMany({ where: { producto: aLaVistaOEsperando, estado: { in: [...FRENO_ABIERTO] } }, data: { estado: 'corregida', decidido_en: ahora } });
+  await tx.productos.updateMany({ where: aLaVistaOEsperando, data: { estado: 'archivado', retirada_en: ahora } });
+  // La que está mirando la moderación también: decida lo que decida, no vuelve a salir sin nadie que responda.
+  await tx.productos.updateMany({ where: { ...suyas, estado: 'pausado' }, data: { estado: 'archivado', retirada_en: ahora } });
+  await empezarDeCero(tx, fila.activo_id, ahora);
+  await reflejar(tx, fila.activo_id);
+}
+
+/**
  * La persona borra su cuenta. Lo que tenía comprobado termina: el comercio queda
  * sin titular y sus datos legales esperan los 3 años de siempre (D-MA-23), ya
  * sin la cuenta. Los reclamos que no llegaron a comprobarse se borran.
@@ -304,26 +339,22 @@ export async function avisarAlTitular(tx: Tx, reclamo: { id: string; activo_id: 
 export async function soltarComercios(tx: Tx, usuarioId: string): Promise<void> {
   const mias = async () => (await tx.comercio_titulares.findMany({ where: { usuario_id: usuarioId, estado: { not: 'terminado' } } })) as TitularFila[];
   const turnos = [...new Set((await mias()).map((f) => f.activo_id))].sort();
-  for (const activoId of turnos) await turnoDelComercio(tx, activoId);
+  for (const activoId of turnos) {
+    await turnoDelComercio(tx, activoId);
+    await turnoDeLosAvisos(tx, activoId);
+  }
   // Desde acá, un reclamo nuevo de esta cuenta espera y no entra.
   await tx.$queryRaw`SELECT 1 FROM usuarios WHERE id = ${usuarioId} FOR UPDATE`;
   const filas = await mias();
   if (filas.some((f) => !turnos.includes(f.activo_id))) throw new Rechazo(409, 'tus comercios cambiaron en este momento: probá de nuevo');
-  const ahora = new Date();
   for (const fila of filas) {
     if (fila.estado === 'comprobado') {
-      await tx.comercio_cuentas_cobro.updateMany({ where: { titular_id: fila.id, estado: { in: VIVAS } }, data: sinDato('quitada') });
-      await tx.comercio_pases.deleteMany({ where: { titular_id: fila.id } });
-      await tx.comercio_titulares.update({
-        where: { id: fila.id },
-        data: { estado: 'terminado', terminado_en: ahora, por_revisar_desde: null, borrar_en: enDias(DIAS_TERMINADO) },
-      });
-      await empezarDeCero(tx, fila.activo_id, ahora);
+      await dejarDeSerTitular(tx, fila);
     } else {
       if (ABIERTOS.includes(fila.estado) && fila.con_codigo) await avisarAlTitular(tx, fila, 'pase_sin_terminar');
       await tx.comercio_titulares.delete({ where: { id: fila.id } });
+      await reflejar(tx, fila.activo_id);
     }
-    await reflejar(tx, fila.activo_id);
   }
 }
 

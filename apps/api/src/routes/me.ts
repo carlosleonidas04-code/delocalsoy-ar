@@ -8,7 +8,8 @@ import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
 import { conContrasena } from '../lib/contrasena.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
 import { frenosQueLeTocan, loQueSeLee } from '../lib/frenosDeLugar.js';
-import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
+import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, miTitularidad, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
+import { resumenDe } from '../lib/resumenDeComercio.js';
 import { abrirSesion, cerrarTodas } from '../lib/sesiones.js';
 import { Rechazo, registrar } from '../nucleo/index.js';
 
@@ -172,6 +173,10 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       where: { titular: { usuario_id: session.id } },
       select: { activo_id: true, creado_en: true, vence_en: true },
     });
+    const telefonos_de_mis_comercios = await prisma.comercio_contacto.findMany({
+      where: { titular: { usuario_id: session.id } },
+      select: { activo_id: true, telefono: true, mostrar_whatsapp: true, cambiado_en: true },
+    });
     const avisos = await prisma.avisos_propios.findMany({
       where: { usuario_id: session.id },
       orderBy: { creado_en: 'asc' },
@@ -222,6 +227,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         comercios_reclamados,
         cuentas_para_cobrar,
         codigos_para_pasar,
+        telefonos_de_mis_comercios,
         avisos,
         avisos_elegidos,
         lo_que_aviso: lo_que_aviso.map(({ caso, ...propio }) => ({ ...propio, ...caso })),
@@ -282,6 +288,23 @@ router.get('/comercios', requireJwt, async (_req: Request, res: Response) => {
   } catch (err) {
     console.error('[me] comercios:', sinDatos(err));
     res.status(500).json({ success: false, error: 'fallo al obtener tus comercios' });
+  }
+});
+
+// GET /api/me/comercios/:id/resumen — cuántas cosas hay en cada pestaña (5.8).
+// Para quien no es su titular comprobado, el comercio no está.
+router.get('/comercios/:id/resumen', requireJwt, async (req: Request, res: Response) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const titular = await miTitularidad(prisma, req.params.id, (res.locals.usuario as { id: string }).id);
+    res.json({ success: true, data: await resumenDe(titular) });
+  } catch (err) {
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
+    console.error('[me] resumen:', sinDatos(err));
+    res.status(500).json({ success: false, error: 'fallo al obtener el resumen' });
   }
 });
 

@@ -31,6 +31,9 @@ import {
   PantallaMisDatos,
   PantallaMisOfertas,
   PantallaPasar,
+  PantallaResumen,
+  PantallaMiFicha,
+  PantallaHistorial,
   PantallaPortal,
   PantallaPortalParte,
   PantallaPreguntar,
@@ -79,7 +82,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
 
 export function DestinoActivo({
   ruta,
@@ -147,6 +150,9 @@ export function DestinoActivo({
       {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'cuentaCobro' && ruta.titularDe !== null && <PantallaCuentaCobro key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'pasar' && ruta.titularDe !== null && <PantallaPasar key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'resumen' && ruta.titularDe !== null && <PantallaResumen key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'miFicha' && ruta.titularDe !== null && <PantallaMiFicha key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'historial' && ruta.titularDe !== null && <PantallaHistorial key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'misOfertas' && ruta.titularDe !== null && <PantallaMisOfertas key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'promociones' && ruta.titularDe !== null && (
         <PantallaPromociones key={[ruta.titularDe, ...Object.values(ruta.promocion)].join()} comercioId={ruta.titularDe} {...ruta.promocion} />

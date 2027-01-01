@@ -19,7 +19,6 @@ import type {
 } from './servicioInformativo';
 import type {
   ComercioDetalle,
-  ComercioHistorialEntrada,
   ComercioItem,
   ComerciosQuery,
 } from './comercios';
@@ -352,11 +351,6 @@ export interface DataSource<TContext = unknown> {
   // implementaciones convergen (paridad sintética incluida).
   listComercios?(input?: ComerciosQuery): Promise<ComercioItem[]>;
   getComercio?(id: string): Promise<ComercioDetalle>;
-  // MARKET-CAP MK-2 (#254, sub-épica #152): historial público F-3 —
-  // bitácora derivada de sellos append-only (ADR-032), JAMÁS una tabla
-  // mutable. Opcional por contrato (ADR-029); la paridad sintética marca
-  // cada entrada sintetico: true y la UI la etiqueta [SINTÉTICO] (R15).
-  getComercioHistorial?(id: string): Promise<ComercioHistorialEntrada[]>;
   // NCAP-FE #163 (cascada NODO-CAPITAL, ratificada DH 2026-11-05): vista del
   // nodo Capital — Banco de Potencialidades (NCAP-R6, GET /api/oportunidades),
   // corredores v0.1 (NCAP-R4, GET /api/corredores) y accesibilidad peatonal
@@ -915,6 +909,8 @@ export class SyntheticDataSource implements DataSource {
       id: 'syn-com-capital-01',
       titulo: '[SINTÉTICO] Almacén y despensa de proximidad del microcentro (demo)',
       descripcion: 'Demo sintética del Mercado de Proximidad: ficha de ejemplo del rubro Alimentación y bebidas (canon de 11, #243).',
+      horario: null,
+      atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
       nodo_key: 'capital',
       subnodo_key: 'sj_capital_centro',
       lat: -31.5372,
@@ -929,6 +925,8 @@ export class SyntheticDataSource implements DataSource {
       id: 'syn-com-capital-02',
       titulo: '[SINTÉTICO] Taller de oficios del corredor Libertador (demo)',
       descripcion: 'Demo sintética del Mercado de Proximidad: ficha de ejemplo del rubro Hogar y servicios técnicos (canon de 11, #243).',
+      horario: null,
+      atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
       nodo_key: 'capital',
       subnodo_key: 'sj_capital_centro',
       lat: -31.5413,
@@ -968,55 +966,6 @@ export class SyntheticDataSource implements DataSource {
       });
     }
     return { ficha: { ...ficha }, operativa: null, productos: [], count_productos: 0 };
-  }
-
-  // MARKET-CAP MK-2 (#254): paridad sintética del historial F-3 — ciclo
-  // demo por ficha (H6: toda ficha viva tiene al menos 1 sello
-  // comercio.ingestado). Cada entrada declara sintetico: true (R15: la
-  // demo se declara SIEMPRE — el panel la etiqueta [SINTÉTICO], jamás se
-  // disfraza de registro sellado real).
-  private readonly syntheticHistorialComercios: Record<string, ComercioHistorialEntrada[]> = {
-    'syn-com-capital-01': [
-      { type: 'comercio.ingestado', occurred_at: '2026-10-08T12:00:00.000Z', sintetico: true },
-      {
-        type: 'comercio.titularidad_reclamada',
-        metodo: 'documento_verificable',
-        occurred_at: '2026-10-09T12:00:00.000Z',
-        sintetico: true,
-      },
-      {
-        type: 'comercio.titularidad_verificada',
-        metodo: 'documento_verificable',
-        verificado_por_hash: 'syn-hash-moderador-demo',
-        occurred_at: '2026-10-09T13:00:00.000Z',
-        sintetico: true,
-      },
-      {
-        type: 'comercio.habilitacion_actualizada',
-        estado_anterior: 'sin_dato',
-        estado_nuevo: 'verificada',
-        fuente_key: 'fuente_siic_web',
-        justificacion: 'Certificado web SIIC presentado por el titular (demo sintética, ADR-035).',
-        actualizado_por_hash: 'syn-hash-titular-demo',
-        occurred_at: '2026-10-10T12:00:00.000Z',
-        sintetico: true,
-      },
-    ],
-    'syn-com-capital-02': [
-      { type: 'comercio.ingestado', occurred_at: '2026-10-08T12:30:00.000Z', sintetico: true },
-    ],
-  };
-
-  public async getComercioHistorial(id: string): Promise<ComercioHistorialEntrada[]> {
-    const historial = this.syntheticHistorialComercios[id];
-    if (historial === undefined) {
-      throw new DataSourceHttpError({
-        status: 404,
-        endpoint: '/api/comercios/' + id + '/historial',
-        message: 'Historial no disponible en la demo sintética (R5: sin fallback silencioso)',
-      });
-    }
-    return historial.map((e) => ({ ...e }));
   }
 
   // NCAP-FE #163 (cascada NODO-CAPITAL, ratificada DH 2026-11-05): paridad

@@ -65,18 +65,27 @@ export type ComercioHabilitacion = z.infer<typeof ComercioHabilitacionSchema>;
 export const ComercioAtributosSchema = z.object({
   venta_directa: z.boolean().default(false),
   delivery: z.boolean().default(false),
-  pagos: z.array(z.enum(['efectivo', 'qr', 'debito', 'credito'])).default([]),
-  accesibilidad: z.enum(['verificada', 'declarada', 'unknown']).default('unknown'),
+  pagos: z.array(z.enum(['transferencia', 'efectivo', 'qr', 'debito', 'credito'])).default([]),
+  // ¿Puede entrar una silla de ruedas? declarada: dice que sí; no_tiene: dice que no.
+  accesibilidad: z.enum(['verificada', 'declarada', 'no_tiene', 'unknown']).default('unknown'),
   feria_espacio_publico: z.string().regex(/^[a-z0-9_]+$/).optional(), // -> feature public_space
 }).strict();
 export type ComercioAtributos = z.infer<typeof ComercioAtributosSchema>;
 
 /** Lo que edita el titular comprobado. Sin «sí, tengo local a la calle» el punto exacto no se publica. */
 export const ComercioEdicionSchema = z
-  .object({ atributos: ComercioAtributosSchema.optional(), local_a_la_calle: z.boolean().optional() })
-  .refine((e) => e.atributos !== undefined || e.local_a_la_calle !== undefined, {
-    message: 'falta qué editar: atributos o local_a_la_calle',
-  });
+  .object({
+    atributos: ComercioAtributosSchema.optional(),
+    local_a_la_calle: z.boolean().optional(),
+    /** Qué hace el comercio. Vacía, se saca. */
+    descripcion: z.string().trim().max(2000).nullable().optional(),
+    horario: z.string().trim().max(200).nullable().optional(),
+  })
+  .refine((e) => Object.values(e).some((v) => v !== undefined), { message: 'falta qué editar: descripcion, horario, atributos o local_a_la_calle' });
+
+/** Qué puede decir el historial que cambió. */
+export const CAMPOS_DE_LA_FICHA = ['descripcion', 'horario', 'venta_directa', 'delivery', 'pagos', 'accesibilidad', 'feria_espacio_publico', 'local_a_la_calle'] as const;
+export type CampoDeLaFicha = (typeof CAMPOS_DE_LA_FICHA)[number];
 
 // ─── Titularidad (reclamo verificado - sin PII en claro) ───
 
@@ -183,6 +192,11 @@ export const COMERCIO_SELLOS_HISTORIAL = [
   'comercio.titular_cambiado',
   'comercio.habilitacion_actualizada',
   'comercio.atributos_editados',
+  // 5.8, parte D
+  'comercio.titular_dejado',
+  'comercio.promocion',
+  'producto.publicado',
+  'producto.estado_cambiado',
 ] as const;
 
 export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
@@ -192,7 +206,6 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     estado_anterior: z.string(),
     estado_nuevo: z.string(),
     justificacion: z.string(),
-    moderador_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
   z.object({
@@ -204,14 +217,12 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     type: z.literal('comercio.titularidad_verificada'),
     metodo: z.string(),
     motivo: z.string().optional(), // desde el WP-2.12
-    verificado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
   z.object({
     type: z.literal('comercio.titularidad_rechazada'),
     metodo: z.string().nullable(),
     motivo: z.string(),
-    rechazado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
   z.object({
@@ -229,11 +240,35 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     estado_nuevo: z.string(),
     fuente_key: z.string().nullable(),
     justificacion: z.string(),
-    actualizado_por_hash: z.string(),
     occurred_at: z.string(),
   }).strict(),
   z.object({
     type: z.literal('comercio.atributos_editados'),
+    /** Los de antes de la parte D del 5.8 no lo dicen. */
+    campos: z.array(z.enum(CAMPOS_DE_LA_FICHA)).optional(),
+    occurred_at: z.string(),
+  }).strict(),
+  z.object({ type: z.literal('comercio.titular_dejado'), occurred_at: z.string() }).strict(),
+  // `oferta`: el nombre de hoy, si se ve. El sello no lo guarda, y de una que ya no se ve no se dice cuál era.
+  z.object({
+    type: z.literal('comercio.promocion'),
+    accion: z.enum(['publicada', 'apagada']),
+    oferta: z.string().nullable(),
+    forma: z.enum(['precio', 'llevas_pagas']),
+    precio_centavos: z.number().nullable(),
+    lleva: z.number().nullable(),
+    paga: z.number().nullable(),
+    precio_antes_centavos: z.number().nullable(),
+    desde: z.string(),
+    hasta: z.string(),
+    occurred_at: z.string(),
+  }).strict(),
+  z.object({ type: z.literal('producto.publicado'), oferta: z.string().nullable(), occurred_at: z.string() }).strict(),
+  z.object({
+    type: z.literal('producto.estado_cambiado'),
+    estado: z.enum(['aprobado', 'archivado']),
+    oferta: z.string().nullable(),
+    motivo: z.string().nullable(),
     occurred_at: z.string(),
   }).strict(),
 ]);

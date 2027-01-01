@@ -21,7 +21,7 @@ import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import type { TipoDeOferta } from '../lib/cargarOferta';
 import { resolverRuta, type RutaId, type RutaResuelta } from '../rutas';
 
-const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'promociones', 'nuevaPromocion', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
+const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'historial', 'misOfertas', 'promociones', 'nuevaPromocion', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
 

@@ -8,6 +8,7 @@
     "POST /logout-all": "sesion",
     "PUT /nombre": "sesion",
     "PUT /contrasena": "sesion",
-    "POST /borrar": "sesion"
+    "POST /borrar": "sesion",
+    "GET /comercios/:id/resumen": "sesion"
   }
 }

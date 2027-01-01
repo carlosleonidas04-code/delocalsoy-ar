@@ -4,6 +4,7 @@ import {
   jsonLdComercio,
   facetasDesdeQuery,
   queryDesdeFacetas,
+  normalizarComercios,
   type ComercioItem,
 } from './comercios';
 
@@ -15,7 +16,7 @@ function fixture(parcial: Partial<ComercioItem> = {}): ComercioItem {
     subnodo_key: null,
     lat: null,
     lng: null,
-    descripcion: null,
+    descripcion: null, horario: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
     rubro: { id: 'retail', rama: 'productos', label: 'Retail' },
     estado: 'activo',
     habilitacion_estado: 'sin_dato',
@@ -26,6 +27,26 @@ function fixture(parcial: Partial<ComercioItem> = {}): ComercioItem {
 }
 
 describe('MK-3c C3 — SCHEMA_ORG_RUBRO (mapa honesto rubro canon → schema.org)', () => {
+  it('H1: la ficha pública proyecta SOLO titularidad { estado } — sin hash del reclamante en el ítem', () => {
+    const items = normalizarComercios({
+      data: [
+        {
+          id: 'c-1',
+          titulo: 'Comercio real',
+          nodo_key: 'capital',
+          rubro: { id: 'food_drink', rama: 'comercios', label: 'Alimentación y bebidas' },
+          estado: 'aprobado',
+          habilitacion: { estado: 'sin_dato' },
+          titularidad: { estado: 'reclamada', reclamado_por_hash: 'hash-que-no-debe-viajar' },
+          estado_epistemico: 'community_validated',
+        },
+      ],
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0].titularidad_estado).toBe('reclamada');
+    expect(JSON.stringify(items[0]).includes('reclamado_por_hash')).toBe(false);
+  });
+
   it('cubre las 11 claves del canon de rubros, sin inventar subtipos', () => {
     expect(Object.keys(SCHEMA_ORG_RUBRO).sort()).toEqual([
       'culture_leisure',

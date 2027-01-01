@@ -56,7 +56,8 @@ export async function decidirAviso(tx: Tx, caso: CasoFila, o: Objeto, accion: Ac
       await avisarAlTitular(tx, o, 'descripcion_fuera', hecho);
       return { o, estado: null };
     }
-    if (caso.oculto || seSaco) {
+    // Si después de sacarla el titular escribió otra, no se pisa.
+    if ((caso.oculto || seSaco) && o.texto[0] === null) {
       await tx.activos.update({ where: { id: o.id }, data: { descripcion } });
       await avisarAlTitular(tx, o, 'descripcion_se_ve', hecho);
     }
@@ -78,7 +79,7 @@ export async function decidirAviso(tx: Tx, caso: CasoFila, o: Objeto, accion: Ac
   }
   if (accion === 'dejar') {
     await cerrar({ huella: huellaDe(o.texto) });
-    if (porAviso === null || o.estado !== (seSaco ? 'archivado' : 'pausado')) return { o, estado: null };
+    if (porAviso === null || (o.estado !== (seSaco ? 'archivado' : 'pausado') && !o.retirada)) return { o, estado: null };
     await tx.oferta_frenos.update({ where: { id: porAviso.id }, data: { estado: 'aprobada', ...decidida } });
     if (o.retirada) return { o, estado: null };
     await exigirHabilitacion(tx, o.activo_id, o.que_es);

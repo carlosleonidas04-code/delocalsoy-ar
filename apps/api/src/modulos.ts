@@ -88,6 +88,7 @@ import territorioRouter from './routes/territorio.js';
 import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
+import miComercioRouter from './routes/miComercio.js';
 import bloqueosRouter from './routes/bloqueos.js';
 import fotosRouter from './routes/fotos.js';
 import ofertasDelTitularRouter from './routes/ofertasDelTitular.js';
@@ -272,6 +273,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'cuenta-cobro',
     nota: '5.7, parte B (D-MA-3): dónde le pagan al comercio. Solo el titular, con el código de la aplicación; un cambio se muestra a las 24 horas y se puede frenar. La plataforma no recibe la plata.',
+  },
+  {
+    prefijo: '/api/comercios',
+    router: miComercioRouter,
+    plano: 'economia',
+    modulo: 'mi-comercio',
+    nota: '5.8, parte D (D-MA-26): el teléfono del comercio y dejar de ser titular, los dos con el código de la aplicación. El número sale solo por «Datos de quien vende», si el titular lo quiso.',
   },
   {
     prefijo: '/api/comercios',
