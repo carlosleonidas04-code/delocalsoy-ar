@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { montarLiveWs } from './dev/liveWsServer';
 import { montarStaging } from './dev/stagingMiddleware';
 import { CABECERAS_WEB, politicaContenido } from './politicaContenido';
+import { presentacion } from './presentacion';
 
 export default defineConfig(({ mode }) => {
   // MONTAR-1 (#442): loadEnv lee el .env de la RAÍZ del monorepo (mismo contrato
@@ -55,6 +56,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       politicaContenido(),
+      presentacion(env.SITIO_WEB || process.env.SITIO_WEB),
       {
         name: 'delocalsoy-api-horizon3',
         configureServer(server) {
