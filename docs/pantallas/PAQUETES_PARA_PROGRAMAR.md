@@ -895,4 +895,4 @@ El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, 
 
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
 
-El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789626-9b81, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas y 393 archivos en el lienzo: «Revisá tu pedido» (193) y «Revisar el paquete» (264) tienen el mismo nombre, `ola5-revisar`, y hoy ese archivo muestra solo la 264. El dibujo de la 193 hay que recuperarlo; mientras tanto vale su ficha.
+El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789861-78ea, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas. El mismo día se recuperó el dibujo de «Revisá tu pedido» (193), que desde el 26-dic tapaba «Revisar el paquete» (264) por usar el mismo nombre: la 264 pasó a `ola5-revisarpaquete` (#1217).

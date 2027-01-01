@@ -2,7 +2,7 @@
 
 Estado: APROBADAS por la DH en el hilo el 1-ene-2027 («Doy visto bueno y firmo en las propuestas»). Quedan ratificadas en el repositorio con la firma de la DH en este PR. Paquetes 5.27, 5.28 y 5.29.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798789626-9b81). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798789861-78ea). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
 
 ## 1. De dónde sale
 
@@ -1159,4 +1159,4 @@ Taller de telar de ejemplo
 
 ## 6. Comprobación
 
-Las 10 pantallas nuevas y Mercado se revisaron a 390 píxeles de ancho, en su estado inicial y con cada atajo: nada se sale de costado, el texto tiene un contraste de 6,7 a 1 o más sobre fondo liso y los botones miden 44 píxeles o más. La casilla de «Colgar un aviso» es más chica, pero se toca todo su renglón. Ninguna se pisa en el lienzo (393 archivos). El foco y el orden del teclado se comprueban al programar.
+Las 10 pantallas nuevas y Mercado se revisaron a 390 píxeles de ancho, en su estado inicial y con cada atajo: nada se sale de costado, el texto tiene un contraste de 6,7 a 1 o más sobre fondo liso y los botones miden 44 píxeles o más. La casilla de «Colgar un aviso» es más chica, pero se toca todo su renglón. Ninguna se pisa en el lienzo (394 pantallas). El foco y el orden del teclado se comprueban al programar.
