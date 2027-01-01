@@ -39,17 +39,19 @@ async function telefono(browser: Browser, errores: string[][]): Promise<Page> {
 
 /** Los estados que solo aparecen después de tocar algo: `accesibilidad.spec.ts` no llega. */
 async function seLee(page: Page): Promise<void> {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Los colores cambian de a poco y cada navegador a su ritmo: sin transiciones se mide el color que queda.
+  await page.evaluate(() => {
+    const quieto = new CSSStyleSheet();
+    quieto.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; }');
+    document.adoptedStyleSheets = [quieto];
+  });
   for (const colorScheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme });
-    // El color pasa de a poco, y lo de adentro arranca cuando termina lo de afuera: se mide cuando ya no se mueve nada.
-    await page.waitForFunction(async () => {
-      await new Promise((listo) => setTimeout(listo, 100));
-      return document.getAnimations().length === 0;
-    });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
     const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.flatMap((v) => v.nodes.map((x) => `${colorScheme} ${v.id}: ${x.target.join(' ')}`))).toEqual([]);
   }
+  await page.evaluate(() => void (document.adoptedStyleSheets = []));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'la página se va de ancho').toBeLessThanOrEqual(0);
 }
 
