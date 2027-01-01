@@ -41,11 +41,18 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'pnpm --filter @delocalsoy/api exec tsx src/server.ts',
+      // Como en producción (7.1): compilados y con las claves comprobadas.
+      command: 'pnpm --filter "@delocalsoy/api..." --filter "@delocalsoy/worker..." build && pnpm --filter @delocalsoy/api start',
       cwd: raiz,
       url: `${API}/api/health`,
+      timeout: 180_000,
       env: { PORT: new URL(API).port, JWT_SECRET, SEGUNDO_PASO_KEY: 'recorridos-segundo-paso-32-letras-o-mas', TITULARES_KEY: 'recorridos-titulares-32-letras-o-mas-ok' },
       reuseExistingServer: false,
+    },
+    {
+      command: 'pnpm --filter @delocalsoy/worker start',
+      cwd: raiz,
+      wait: { stdout: /worker_arrancado/ },
     },
     {
       command: `pnpm --filter @delocalsoy/web exec vite build && pnpm --filter @delocalsoy/web exec vite preview --host 127.0.0.1 --port ${new URL(WEB).port} --strictPort`,

@@ -10,6 +10,7 @@
     "db:migrate": "pnpm --filter @delocalsoy/db prisma:migrate"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "turbo": "^2.0.0"
   },
   "pnpm": {

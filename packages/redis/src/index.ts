@@ -31,6 +31,19 @@ function redisTarget(): { host: string; port: number } {
   }
 }
 
+/**
+ * Qué tiene de malo REDIS_URL para arrancar en producción, sin mostrar su valor.
+ * Este cliente no manda contraseña ni cifra: con una dirección que lo pide, los
+ * eventos no saldrían nunca y nadie se enteraría.
+ */
+export function problemaDeRedisUrl(): string | null {
+  const url = process.env.REDIS_URL ?? '';
+  if (url === '') return 'falta REDIS_URL';
+  if (!URL.canParse(url) || !/^rediss?:\/\/./.test(url)) return 'REDIS_URL no es una dirección de Redis';
+  const { protocol, password } = new URL(url);
+  return protocol === 'rediss:' || password !== '' ? 'REDIS_URL pide contraseña o cifrado, y este cliente no los usa' : null;
+}
+
 // Parser RESP mínimo: cubre los tipos que usa el transporte (+, -, :, $, *).
 // Devuelve null si la respuesta aún está incompleta; lanza si Redis manda
 // un error (-ERR ...).
