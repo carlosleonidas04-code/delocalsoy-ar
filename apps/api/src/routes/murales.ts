@@ -130,6 +130,7 @@ router.get(
     if (filas.length > TOPE) console.warn('[murales] un lugar pasó el tope de la lista');
     const data: MuralesDelLugar = {
       lugar: ref(unidades.get(lugar)!),
+      departamento: nodo,
       centro: centroDe(unidades, lugar),
       murales: filas.slice(0, TOPE).map((m) => enLista(m, unidades)),
     };

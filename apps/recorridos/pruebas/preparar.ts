@@ -3,7 +3,7 @@
  * sobre la misma base. Nunca sobre una base con personas: por eso pide que sea local.
  */
 import { prisma } from '@delocalsoy/db';
-import { AVISO, COMERCIO, idDe, LUGAR, MENSAJE, REPORTE, type Rol } from './entorno';
+import { AVISO, COMERCIO, idDe, LUGAR, MENSAJE, MURAL, RECLAMO, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
@@ -51,5 +51,23 @@ export default async function preparar(): Promise<void> {
     prisma.avisos.create({
       data: { id: AVISO, nodo_key: 'capital', titulo: 'Corte de agua programado', cuerpo: 'El martes a la mañana no hay agua en el centro.', tipo: 'servicio_publico', fuente_key: 'recorridos', fuente_nombre: 'Fuente de prueba', fecha_corte: '2026-12-01', certeza: 'verificado', created_by_hash: 'recorridos', hash: AVISO },
     }));
+  await siFalta(prisma.murales.findUnique({ where: { id: MURAL } }), async () => {
+    const hoy = new Date();
+    const deAca = { nodo_key: 'capital', lat: -31.5375, lng: -68.5364 };
+    await prisma.murales.create({
+      data: {
+        ...deAca, id: MURAL, donde: 'Calle de prueba y Mendoza', nombre: 'El sol de prueba', estado: 'publicado',
+        reclamos: {
+          create: {
+            id: RECLAMO, usuario_id: idDe('ciudadano'), estado: 'comprobado', nombre_artistico: 'Colectivo de prueba', palabras: 'El sol es el de todas las mañanas acá.', pruebas: ['boceto'],
+            recibe_mensajes: true, recibe_aportes: true, alias: 'sol.de.prueba', alias_estado: 'comprobado', alias_comprobado_en: hoy, comprobado_en: hoy,
+            mensajes: { create: { usuario_id: idDe('admin'), firma: 'alguien de Centro', texto: 'Paso todos los días y me cambia la mañana.' } },
+          },
+        },
+      },
+    });
+    await prisma.murales.create({ data: { ...deAca, id: `${MURAL}-solo`, donde: 'Pasaje de prueba', estado: 'publicado' } });
+    await prisma.murales.create({ data: { ...deAca, id: `${MURAL}-espera`, donde: 'Paredón de prueba', estado: 'espera' } });
+  });
   await prisma.$disconnect();
 }

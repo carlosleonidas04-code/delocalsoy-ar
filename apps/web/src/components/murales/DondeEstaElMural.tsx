@@ -6,7 +6,7 @@ import { Campo } from '../titulares/CamposDeQuienVende';
 import { SubirFoto, type Subida } from './SubirFoto';
 
 /** El mapa se pide recién si alguien lo abre, y si no llega se sigue sin el punto. */
-function Marcar({ departamento, centro, escrito, alCambiar }: { departamento: string; centro: { lat: number; lng: number } | null; escrito: DondeEscrito; alCambiar: (c: Partial<DondeEscrito>) => void }) {
+function Marcar({ departamento, lugar, centro, escrito, alCambiar }: { departamento: string; lugar: string; centro: { lat: number; lng: number } | null; escrito: DondeEscrito; alCambiar: (c: Partial<DondeEscrito>) => void }) {
   const [abierto, setAbierto] = useState(false);
   const [caido, setCaido] = useState(false);
   const [Mapa, setMapa] = useState<ComponentType<PropsMapaPunto> | null>(null);
@@ -36,7 +36,7 @@ function Marcar({ departamento, centro, escrito, alCambiar }: { departamento: st
       {abierto && caido && <p role="status">No pudimos mostrar el mapa. Podés mandarlo igual, sin el punto.</p>}
       {abierto && !caido && Mapa === null && <p role="status">Cargando el mapa…</p>}
       {abierto && !caido && Mapa !== null && (
-        <Mapa key={departamento} departamento={departamento} centro={centro} lat={escrito.lat} lng={escrito.lng} alMover={(lat, lng) => alCambiar({ lat, lng })} alCaer={() => setCaido(true)} />
+        <Mapa key={lugar} departamento={departamento} centro={centro} lat={escrito.lat} lng={escrito.lng} alMover={(lat, lng) => alCambiar({ lat, lng })} alCaer={() => setCaido(true)} />
       )}
       {escrito.lat !== '' && (
         <p role="status">
@@ -53,6 +53,7 @@ function Marcar({ departamento, centro, escrito, alCambiar }: { departamento: st
 export function DondeEstaElMural({
   id,
   departamento,
+  lugar,
   centro,
   escrito,
   alCambiar,
@@ -63,6 +64,7 @@ export function DondeEstaElMural({
 }: {
   id: string;
   departamento: string;
+  lugar: string;
   centro: { lat: number; lng: number } | null;
   escrito: DondeEscrito;
   alCambiar: (c: Partial<DondeEscrito>) => void;
@@ -74,7 +76,7 @@ export function DondeEstaElMural({
   return (
     <>
       <Campo id={`${id}-donde`} titulo="¿En qué calle o esquina?" ayuda="La esquina o la cuadra alcanza. Sin números de casa." valor={escrito.donde} alCambiar={(donde) => alCambiar({ donde })} mal={mal} largo={120} />
-      <Marcar departamento={departamento} centro={centro} escrito={escrito} alCambiar={alCambiar} />
+      <Marcar departamento={departamento} lugar={lugar} centro={centro} escrito={escrito} alCambiar={alCambiar} />
       <h3>Una foto</h3>
       <p className="datos-nota">Sin personas que pasan, sin patentes y sin números de casa. No se publica: la ven la moderación y su artista, si aparece.</p>
       <SubirFoto para="mural" boton={boton} subidas={foto === null ? [] : [foto]} alCambiar={([f]) => alFoto(f ?? null)} />

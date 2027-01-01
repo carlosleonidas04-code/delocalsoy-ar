@@ -70,6 +70,16 @@ const TABLA = {
   // Proponer un lugar que falta y la ficha de uno (WP-3.8).
   sumarLugar: { ejemplo: '#/territorio/capital/sumar', patron: /^#\/territorio\/([a-z0-9_]{1,200})\/sumar$/, destino: 'sumarLugar', parametros: ['clave'] },
   lugarPublico: { ejemplo: '#/que-hay/l-1', patron: /^#\/que-hay\/([A-Za-z0-9_-]{1,64})$/, destino: 'lugarPublico', parametros: ['id'] },
+  // Murales y arte del lugar (WP-3.10).
+  murales: { ejemplo: '#/murales/capital', patron: /^#\/murales\/([a-z0-9_]{1,200})$/, destino: 'murales', parametros: ['clave'] },
+  sumarMural: { ejemplo: '#/murales/capital/sumar', patron: /^#\/murales\/([a-z0-9_]{1,200})\/sumar$/, destino: 'sumarMural', parametros: ['clave'] },
+  pinteUnMural: { ejemplo: '#/murales/capital/es-mio', patron: /^#\/murales\/([a-z0-9_]{1,200})\/es-mio$/, destino: 'esMiMural', parametros: ['clave'] },
+  mural: { ejemplo: '#/mural/m-1', patron: /^#\/mural\/([A-Za-z0-9_-]{1,64})$/, destino: 'mural', parametros: ['id'] },
+  esMiMural: { ejemplo: '#/mural/m-1/es-mio', patron: /^#\/mural\/([A-Za-z0-9_-]{1,64})\/es-mio$/, destino: 'esMiMural', parametros: ['id'] },
+  avisarMural: { ejemplo: '#/mural/m-1/avisar', patron: /^#\/mural\/([A-Za-z0-9_-]{1,64})\/avisar$/, destino: 'avisarMural', parametros: ['id'] },
+  misMurales: { ejemplo: '#/mi/murales', patron: /^#\/mi\/murales$/, destino: 'misMurales' },
+  miMural: { ejemplo: '#/mi/murales/r-1', patron: /^#\/mi\/murales\/([A-Za-z0-9_-]{1,64})$/, destino: 'misMurales', parametros: ['id'] },
+  comprobarMurales: { ejemplo: '#/gestion/murales', patron: /^#\/gestion\/murales$/, destino: 'comprobarMurales' },
   // El detalle de un reporte (WP-3.5): cualquiera puede compartir su dirección.
   reporte: { ejemplo: '#/senal/r-1', patron: /^#\/senal\/([A-Za-z0-9_-]{1,64})$/, destino: 'reporte', parametros: ['id'] },
   datos: { ejemplo: '#/datos', patron: /^#\/datos$/, destino: 'datos' },

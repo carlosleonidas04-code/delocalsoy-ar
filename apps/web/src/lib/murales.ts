@@ -134,8 +134,9 @@ export const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.sl
 // ── Lo que no salió ──
 
 /** Lo que dice el servidor de estos casos ya viene en palabras y sin repetir lo escrito. */
-const SE_MUESTRA = new Set(['texto', 'foto', 'sacado']);
+const SE_MUESTRA = new Set(['foto', 'sacado']);
 export function porQueNoElMural(r: Fallo): string {
+  if (r.codigo === 'texto') return 'Lo que escribiste tiene un teléfono, un correo, una red o datos de una persona. Escribilo sin eso.';
   if (r.codigo === 'codigo') return 'Ese código no es. Probá con el que ves ahora.';
   if (r.codigo === 'segundo_paso') return 'Todavía no activaste el segundo paso. Activalo desde Mi cuenta y volvé.';
   if (r.codigo === 'cambio_concurrente') return 'Esto cambió mientras lo mirabas. Volvé a la lista y abrilo de nuevo.';
@@ -185,7 +186,10 @@ export async function achicar(archivo: File): Promise<Blob> {
   }
 }
 
-export async function subirFoto(foto: Blob, para: 'mural' | 'prueba_mural'): Promise<Respuesta<{ id: string }>> {
+/** El servidor arma las fotos de a una: si está con la de otra persona, se espera un momento y se vuelve a probar. */
+const VECES = 5;
+const ESPERA_MS = 2000;
+export async function subirFoto(foto: Blob, para: 'mural' | 'prueba_mural', vez = 1): Promise<Respuesta<{ id: string }>> {
   if (foto.size > PESO_DE_FOTO) return { ok: false, estado: 413, error: '', falta: [] };
   let respuesta: Response;
   try {
@@ -194,6 +198,10 @@ export async function subirFoto(foto: Blob, para: 'mural' | 'prueba_mural'): Pro
     return { ok: false, estado: 0, error: '', falta: [] };
   }
   const leido = (await respuesta.json().catch(() => ({}))) as { data?: { id: string }; error?: unknown };
+  if (respuesta.status === 503 && respuesta.headers.get('Retry-After') !== null && vez < VECES) {
+    await new Promise((listo) => setTimeout(listo, ESPERA_MS));
+    return subirFoto(foto, para, vez + 1);
+  }
   return respuesta.ok && leido.data !== undefined ? { ok: true, datos: leido.data } : { ok: false, estado: respuesta.status, error: String(leido.error ?? ''), falta: [] };
 }
 export function porQueNoLaFoto({ estado, error }: Fallo): string {

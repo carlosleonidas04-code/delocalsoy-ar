@@ -53,6 +53,7 @@
 .marca { display: block; fill: #0d3b66; stroke: #ffffff; stroke-width: 2; }
 .marca--problems { fill: #a3280c; }
 .marca--public_space { fill: #17683a; }
+.marca--murales { fill: #7a2d8c; }
 .marca--corredores { fill: #6b2fa0; }
 .marca-caja { flex: none; display: inline-flex; }
 .marca-mapa { display: flex; align-items: center; justify-content: center; }

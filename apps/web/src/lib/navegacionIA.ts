@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -68,6 +68,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   cuentaCobro: 'Mi cuenta para cobrar',
   pasar: 'Pasarlo a otra persona',
   recibir: 'Recibir un comercio',
+  comprobarMurales: 'Comprobar murales y artistas',
+  misMurales: 'Mis murales',
   cuenta: 'Mi cuenta',
   comoSeVe: 'Cómo se ve',
   ayuda: 'Ayuda',
@@ -79,6 +81,11 @@ const DE_UN_LUGAR: Partial<Record<DestinoIA, { barra: DestinoIA; titulo: string 
   expediente: { barra: 'inicio', titulo: 'La ficha del lugar' },
   sumarLugar: { barra: 'inicio', titulo: 'Sumar un lugar que falta' },
   lugarPublico: { barra: 'inicio', titulo: 'Un lugar público' },
+  murales: { barra: 'inicio', titulo: 'Murales y arte' },
+  mural: { barra: 'inicio', titulo: 'Un mural' },
+  sumarMural: { barra: 'inicio', titulo: 'Sumar un mural' },
+  esMiMural: { barra: 'inicio', titulo: 'Es mi mural' },
+  avisarMural: { barra: 'inicio', titulo: 'Avisar que algo está mal' },
   reporte: { barra: 'inicio', titulo: 'El reporte' },
   portalParte: { barra: 'portal', titulo: 'Portal' },
   donde: { barra: 'portal', titulo: 'Dónde está la plataforma' },
@@ -122,6 +129,9 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
  * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
  * - '#/senal/:id' → 'reporte', el detalle de un reporte (WP-3.5).
+ * - '#/murales/:clave' → 'murales', con '/sumar' → 'sumarMural' y con '/es-mio' → 'esMiMural'; '#/mural/:id' → 'mural',
+ *   con '/es-mio' → 'esMiMural' y con '/avisar' → 'avisarMural'; '#/mi/murales' (y '/:id') → 'misMurales' y
+ *   '#/gestion/murales' → 'comprobarMurales' (WP-3.10).
  * - '#lab' → 'lab' (Transparencia, guard isLabRoute #541).
  * - '#nodo/:key' o '#nodo/:key/:sub' → 'mapa' (el itinerario del nodo es superficie del
  *   destino Mapa, IT-R5; WP-0.6·2: el subnodo se valida contra el catálogo en App).

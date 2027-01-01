@@ -15,7 +15,7 @@
       ],
       "responses": {
         "200": {
-          "description": "{lugar, centro, murales: [{id, nombre, donde, lugar, punto, artistas, foto_id, dominio_publico, autor}]}"
+          "description": "{lugar, departamento, centro, murales: [{id, nombre, donde, lugar, punto, artistas, foto_id, dominio_publico, autor}]}"
         },
         "400": {
           "description": "Falta el lugar"

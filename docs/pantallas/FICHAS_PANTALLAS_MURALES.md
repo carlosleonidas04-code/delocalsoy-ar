@@ -1,6 +1,6 @@
 # Fichas de «Murales y arte del lugar»
 
-Estado: la DH pidió el apartado el 24-dic-2026 y decidió ese día que se entra desde «Qué hay» del lugar y que los murales son una capa del mapa («A y C en mural»). Las 6 pantallas están dibujadas, y la DH les dio el visto el 25-dic-2026, al ratificar el paquete 3.10 en el #1149. La ratificación de esta ficha es la etiqueta `r9-ratificado` del pedido de fusión que la suma. Nada de esto está programado: va en el paquete 3.10 de `PAQUETES_PARA_PROGRAMAR.md`.
+Estado: la DH pidió el apartado el 24-dic-2026 y decidió ese día que se entra desde «Qué hay» del lugar y que los murales son una capa del mapa («A y C en mural»). Las 6 pantallas están dibujadas, y la DH les dio el visto el 25-dic-2026, al ratificar el paquete 3.10 en el #1149. La ratificación de esta ficha es la etiqueta `r9-ratificado` del pedido de fusión que la suma. Programado en el paquete 3.10 (EV-360), con lo que falta en `PAQUETES_PARA_PROGRAMAR.md`.
 
 Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP), pantallas 227 a 232. Donde los textos difieren, vale esta ficha.
 

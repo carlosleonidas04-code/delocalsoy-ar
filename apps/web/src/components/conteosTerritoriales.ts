@@ -64,6 +64,7 @@ export function conteosTerritoriales(
       assets: capaVacia('assets'),
       problems: capaVacia('problems'),
       public_space: capaVacia('public_space'),
+      murales: capaVacia('murales'),
       corredores: capaVacia('corredores'),
     },
     total: 0,

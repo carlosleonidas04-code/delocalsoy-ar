@@ -174,6 +174,8 @@ export interface MuralEnLista {
 }
 export interface MuralesDelLugar {
   lugar: LugarRef;
+  /** Su clave: el mapa para marcar el punto se abre ahí. */
+  departamento: string;
   /** Desde dónde se mide la cercanía si no se sabe dónde está quien mira. */
   centro: { lat: number; lng: number } | null;
   murales: MuralEnLista[];

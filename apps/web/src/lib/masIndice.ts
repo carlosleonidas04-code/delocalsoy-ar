@@ -43,6 +43,7 @@ export const PLANOS_MAS: readonly PlanoMas[] = [
       { titulo: 'Información de Caucete', seccion: 'informacion-caucete' },
       { titulo: 'Datos abiertos', hash: '#/datos' },
       { titulo: 'Libro de sellos', hash: '#/datos/auditoria' },
+      { titulo: 'Mis murales', hash: '#/mi/murales' },
     ],
   },
   {

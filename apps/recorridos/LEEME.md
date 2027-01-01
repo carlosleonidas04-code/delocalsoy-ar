@@ -7,6 +7,8 @@ celular, a 390 px. Corre sola en cada PR: `.github/workflows/recorridos.yml`.
 
 - **`alfa.spec.ts`**: las tres tareas de `docs/operativa/OP-R3-protocolo-alfa.md`, desde Iglesia,
   Caucete y Capital. Abrir, reportar con ubicación, crear la cuenta y ver «Recibido».
+- **`murales.spec.ts`**: un mural de punta a punta, con fotos: lo suma un vecino, lo aprueba la
+  moderación, lo reclama quien lo pintó, lo confirman, le dan las gracias, le escriben y contesta.
 - **`accesibilidad.spec.ts`**: todas las pantallas de `apps/web/src/rutas.ts`, en claro y en
   oscuro. Sin fallas de WCAG 2.2 A y AA que axe pueda ver, sin desborde de ancho, sin errores de
   la página, sin respuestas de error y sin quedar en «No encontramos…».
@@ -25,7 +27,7 @@ pnpm --filter @delocalsoy/recorridos recorrer
 
 Con `CON_SAFARI=1` suma WebKit. Compila, levanta y apaga solo la API (3301), el worker y la
 web (3300), como en producción. Carga tres
-cuentas y cinco datos de prueba, por eso se niega a correr contra una base que no sea local.
+cuentas y seis datos de prueba, por eso se niega a correr contra una base que no sea local.
 
 ## Al sumar una pantalla
 

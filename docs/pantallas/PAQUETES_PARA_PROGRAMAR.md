@@ -303,7 +303,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.10 · Murales y arte del lugar (nuevo)
 
-**Estado:** Nuevo, ratificado por la DH el 25-dic-2026 (#1149). Dibujadas el 24-dic, con su ficha en `FICHAS_PANTALLAS_MURALES.md`. Van después del 3.2 («Qué hay») y del 2.5 (la capa del mapa). Los aportes al artista, después del 5.7, porque usan una cuenta comprobada.
+**Estado:** Programado (EV-360, espera la firma): `#/murales/:lugar`, desde «Qué hay», la capa «Murales» del mapa, `#/mi/murales` desde Más y `#/gestion/murales` desde Gestión. Faltan la fecha en que se pintó (la ficha no dice dónde se pregunta) y los enlaces a pantallas que no existen: «Avisos para mí», los oficios y reportar carteles.
 
 - «Murales y arte» · Murales · `mur-lista`
 - «Un mural» · Murales · `mur-ficha`
