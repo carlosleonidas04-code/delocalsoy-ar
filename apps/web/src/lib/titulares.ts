@@ -45,6 +45,7 @@ export interface MiComercio extends DatosDeQuienVende {
   comercio_id: string;
   titulo: string;
   nodo_key: string;
+  subnodo_key?: string | null;
   estado: 'reclamado' | 'a_corregir' | 'comprobado' | 'no_comprobado';
   en_revision: boolean;
   metodo: 'expediente' | 'cuit';

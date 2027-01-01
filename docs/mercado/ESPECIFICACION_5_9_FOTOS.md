@@ -22,7 +22,7 @@ Tres ideas ordenan todo: la foto que llega nunca se guarda, se guarda otra hecha
 
 | Hoy | Problema |
 |---|---|
-| `merchantProductImageUpload.ts` achica la foto en el teléfono y la manda a `/api/merchant-products/photos` | Esa ruta no existe y la D-MA-1 dice que no se construye. La foto queda solo en el teléfono |
+| `merchantProductImageUpload.ts` (retirado con el 5.8, parte B) achicaba la foto en el teléfono y la mandaba a `/api/merchant-products/photos` | Esa ruta no existe y la D-MA-1 dice que no se construye. La foto queda solo en el teléfono |
 | El teléfono le saca la ubicación, el servidor no la mira | Quien manda la foto sin pasar por la pantalla la publica con la ubicación adentro (D-MA-33) |
 | `sw.js` guarda para siempre en el teléfono todo lo que no empieza con `/api/` | Una foto retirada se seguiría viendo |
 | La política de contenido solo deja imágenes del propio sitio y del IGN | Está bien así: las fotos tienen que salir del propio sitio |
@@ -142,7 +142,7 @@ Cambiar las fotos de una oferta a la vista vale en el momento y no toca la promo
 | Parte | Qué entra | Necesita |
 |---|---|---|
 | A | El guardado: tabla, depósito, rearmar, entregar, borrar y las variables. Una tabla de usos dice los permisos y los topes de cada uno | Nada para programarla. Para prenderla en producción, el depósito contratado |
-| B | El uso `oferta`: subir siendo titular, el botón en «Cargar una oferta» y las fotos en la oferta. Se retira `merchantProductImageUpload.ts` | A, 5.7, parte A, y 5.8, parte B |
+| B | El uso `oferta`: subir siendo titular, el botón en «Cargar una oferta» y las fotos en la oferta. | A, 5.7, parte A, y 5.8, parte B |
 | C | «Fotos nuevas» para quien modera y ocultar por aviso | B y 5.13, parte B |
 | D | El QR. No usa el depósito | 5.7, partes B y D |
 

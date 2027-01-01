@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLectura } from '../../hooks/useLectura';
 import { cuando, paraQuienVende } from '../../lib/frenosDeLugar';
 import { hashDeComercio } from '../../lib/navegacionIA';
+import { hashMisOfertas } from '../../lib/misOfertas';
 import {
   comoEsta,
   FALTA_EN_PALABRAS,
@@ -93,7 +94,7 @@ function LoQueFalta({ c }: { c: MiComercio }) {
 }
 
 function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: boolean; alDejar: () => void }) {
-  const enlaces: [string, string][] = [];
+  const enlaces: [string, string][] = c.estado === 'comprobado' ? [['Mis ofertas', hashMisOfertas(c.comercio_id)]] : [];
   if (c.estado === 'no_comprobado') enlaces.push(['Reclamar de nuevo', hashEsMio(c.comercio_id)]);
   if (c.estado === 'a_corregir' || (c.estado === 'comprobado' && c.correccion_pedida)) enlaces.push(['Corregir lo que te pidieron', hashMisDatos(c.comercio_id)]);
   else if (c.estado === 'comprobado') enlaces.push(['Mis datos de quien vende', hashMisDatos(c.comercio_id)]);

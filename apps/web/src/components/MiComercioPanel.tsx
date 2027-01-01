@@ -14,7 +14,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { hashBloqueadosDe, hashBloquearPersona } from '../lib/titulares';
 import { RecibirMensajes } from './titulares/RecibirMensajes';
-import { Package } from 'lucide-react';
 import { CLAVE_TOKEN_SESION } from '../lib/sesion';
 import { TEXTO_BOTON_INGRESAR } from '../lib/ingresoCuenta';
 import { IngresarCuenta } from './IngresarCuenta';
@@ -85,32 +84,7 @@ export function MiComercioPanel() {
 
   return (
     <section className="card vitrina-comercios" aria-labelledby="mi-comercio-titulo">
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.5rem',
-        }}
-      >
-        <h3 id="mi-comercio-titulo" style={{ margin: 0 }}>
-          {TITULO_MI_COMERCIO}
-        </h3>
-        <a
-          href="#productos-comercio"
-          className="vitrina-comercios__boton"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.375rem',
-            textDecoration: 'none',
-          }}
-        >
-          <Package size={15} aria-hidden="true" />
-          <span>Preparar productos (borrador local)</span>
-        </a>
-      </div>
+      <h3 id="mi-comercio-titulo">{TITULO_MI_COMERCIO}</h3>
       {estado.tipo !== 'sin_sesion' && (
         <EstadoDeMisComercios alVencerse={() => setEstado({ tipo: 'sin_sesion' })} alCambiar={() => void cargar()} />
       )}

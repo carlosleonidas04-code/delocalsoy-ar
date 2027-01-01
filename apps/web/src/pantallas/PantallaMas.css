@@ -24,7 +24,6 @@
   cursor: pointer;
   scroll-margin-top: 6rem; /* la barra de arriba queda fija al desplazar */
 }
-#productos-comercio { scroll-margin-top: 6rem; }
 .mas-fila::after { content: '›' / ''; font-size: 1.375rem; line-height: 1; color: var(--color-text-secondary); }
 .mas-fila[aria-expanded='true']::after { transform: rotate(90deg); }
 .mas-panel { padding-bottom: 16px; }

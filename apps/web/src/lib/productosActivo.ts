@@ -96,5 +96,9 @@ export function normalizarResultadoAlta(status: number, payload: unknown): Resul
   }
   const frenado = status === 409 && (payload as { codigo?: unknown } | null)?.codigo === 'comercio_frenado';
   if (frenado) return { ok, codigo: 'permiso', mensaje: 'Tu comercio está frenado y no puede publicar. En «Mi cuenta», «Qué se decidió sobre lo tuyo», leés por qué.', producto };
+  // Solo lo contesta así el camino del titular: esta pantalla no le pide lo que hace falta (5.8).
+  if (status === 400 && (payload as { codigo?: unknown } | null)?.codigo === 'datos') {
+    return { ok, codigo: 'datos', mensaje: 'Este comercio es tuyo: cargá la oferta desde Más, «Mi comercio», «Mis ofertas». Ahí se publica en el momento.', producto };
+  }
   return { ok, codigo: ok ? 'ok' : status === 401 ? 'credenciales' : status === 404 ? 'no_encontrado' : status === 409 ? 'duplicado' : status === 400 ? 'datos' : status === 403 ? 'permiso' : 'no_disponible', mensaje: mensajeErrorAlta(status), producto };
 }
