@@ -97,19 +97,209 @@
                         ],
                         "properties": {
                           "cuentas": {
-                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                            "type": "object",
+                            "required": [
+                              "hoy",
+                              "total",
+                              "serie"
+                            ],
+                            "properties": {
+                              "hoy": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "total": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "serie": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "semana",
+                                    "valor"
+                                  ],
+                                  "properties": {
+                                    "semana": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "valor": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "reportes": {
-                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                            "type": "object",
+                            "required": [
+                              "hoy",
+                              "total",
+                              "serie"
+                            ],
+                            "properties": {
+                              "hoy": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "total": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "serie": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "semana",
+                                    "valor"
+                                  ],
+                                  "properties": {
+                                    "semana": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "valor": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "corroboradores": {
-                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                            "type": "object",
+                            "required": [
+                              "hoy",
+                              "total",
+                              "serie"
+                            ],
+                            "properties": {
+                              "hoy": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "total": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "serie": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "semana",
+                                    "valor"
+                                  ],
+                                  "properties": {
+                                    "semana": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "valor": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "avanzaron": {
-                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                            "type": "object",
+                            "required": [
+                              "hoy",
+                              "total",
+                              "serie"
+                            ],
+                            "properties": {
+                              "hoy": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "total": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "serie": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "semana",
+                                    "valor"
+                                  ],
+                                  "properties": {
+                                    "semana": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "valor": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "resueltos": {
-                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                            "type": "object",
+                            "required": [
+                              "hoy",
+                              "total",
+                              "serie"
+                            ],
+                            "properties": {
+                              "hoy": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "total": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "serie": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "semana",
+                                    "valor"
+                                  ],
+                                  "properties": {
+                                    "semana": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "valor": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
