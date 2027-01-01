@@ -36,15 +36,16 @@ Los pasos 2 y 3 van a la vez. Si uno no se cumple, no se pasa al siguiente.
 **Las dos personas que moderan** leen lo que llega y deciden. Cada una:
 
 1. Crea su cuenta desde la plataforma, como cualquiera.
-2. **(servidor)** Recibe el rol. Todavía no hay una pantalla para esto: se hace en la base, con el correo de la cuenta. Antes, confirmar con la persona que ese correo es el suyo.
+2. **(servidor)** Recibe el rol, con el correo de su cuenta. Antes, confirmar con la persona que ese correo es el suyo.
 
-   ```sql
-   UPDATE usuarios SET rol = 'moderador' WHERE email = '<correo>' AND rol = 'ciudadano' RETURNING id, rol;
+   ```
+   pnpm --filter @delocalsoy/api equipo dar <correo> moderador
    ```
 
-   Tiene que contestar una sola fila. Anotar fuera de la plataforma a quién se le dio, cuándo y quién lo pidió: este cambio no deja sello.
-3. **(servidor)** Recibe el código del segundo paso: `segundo-paso permiso <id>` (`docs/RUNBOOK.md`, secciones 1 y 4). Se le pasa por un medio que no sea su correo, y vence a los tres días.
-4. Sale, vuelve a entrar y activa el segundo paso en «Mi cuenta». Sin eso no puede moderar.
+   El comando muestra un código para el segundo paso. Se le pasa por un medio que no sea su correo, y vence a los tres días. Anotar fuera de la plataforma a quién se le dio y quién lo pidió: el sello dice que alguien entró al equipo, no quién.
+3. Vuelve a entrar y activa el segundo paso en «Mi cuenta», con ese código. Sin eso no puede moderar.
+
+Cuando alguien deja de moderar, ese mismo día: `equipo sacar <correo>`.
 
 Antes de abrir, acordar entre las tres:
 
@@ -103,15 +104,13 @@ El estado del lugar cambia solo: «En activación» con la persona referente rat
 
 - **Se queda sin moderación:** si queda una sola persona, dejar de invitar hasta sumar otra. Si no queda ninguna, avisar en el grupo que los reportes no se están leyendo.
 - **Algo sale mal con las ventas de un lugar:** una cuenta de administración frena los pedidos nuevos en Gestión › «Frenar los pedidos de un lugar».
-- **Alguien escribió un dato de una persona en un reporte:** si está abierto, sacarlo primero, en Gestión, con «No corresponde», y averiguar después. No vuelve: si el problema era real, hay que contarlo de nuevo sin ese dato. Si ya está resuelto, Gestión no lo puede sacar: avisar en el momento a quien opera el servidor.
+- **Alguien escribió un dato de una persona en un reporte:** sacarlo primero, con «No corresponde», y averiguar después. Si está abierto, desde Gestión o desde su página. Si ya está resuelto, desde su página, con «Sacar de la vista». No vuelve: si el problema era real, hay que contarlo de nuevo sin ese dato. Lo escrito queda guardado y lo ve solo quien lo contó: para borrarlo del todo hay que avisar a quien opera el servidor.
 
 Parar no borra nada, y se puede volver a empezar.
 
 ## Qué falta para que esta guía alcance sola
 
-- Una pantalla o un comando para dar y sacar el rol de moderación, con su sello.
 - Una forma de que una persona deje de ser referente.
-- Sacar de la vista un reporte ya resuelto. Hoy solo se puede desde la base.
 - Recuperar la contraseña: hasta que haya correo saliente, quien la pierde no puede volver a entrar.
 - La dirección pública y el servidor.
 - Probarla: se escribió leyendo la plataforma, y todavía nadie abrió un lugar con ella. El lugar piloto es la primera prueba; lo que se aprenda ahí se corrige acá.

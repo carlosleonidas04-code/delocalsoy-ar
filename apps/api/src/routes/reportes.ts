@@ -82,8 +82,8 @@ async function sellarEvento(type: string, payload: Record<string, unknown>): Pro
 
 // R5 (#206, ADR-039): duplicados sugeridos por proximidad — SUGERENCIA en la
 // respuesta del alta, nunca una fusión automática. Solo reportes abiertos
-// (received|evaluating|in_progress — resolved y descartado son terminales y
-// dejan de ser sugeribles) del mismo nodo, y solo reales (is_synthetic =
+// (received|evaluating|in_progress — resolved y descartado ya
+// no son sugeribles) del mismo nodo, y solo reales (is_synthetic =
 // false: el demo nunca es duplicado de un reporte ciudadano). Doble filtro
 // espacial: pre-caja en grados sobre el índice GiST de reportes.geom (cota
 // superior — 1° de latitud ≈ 111 320 m, cubre el círculo en ambas
@@ -715,7 +715,7 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
 
     // Matriz del ciclo (ADR-038): la ruta decide contra REPORTE_TRANSICIONES
     // — un salto fuera de la matriz es inválido (400), la moderación no
-    // inventa caminos. resolved y descartado son terminales en v1.
+    // inventa caminos. Un resuelto solo puede salir de la vista (EV-364).
     const permitidas = REPORTE_TRANSICIONES[reporte.estado as keyof typeof REPORTE_TRANSICIONES] ?? [];
     if (!permitidas.includes(parsed.estado)) {
       res.status(400).json({

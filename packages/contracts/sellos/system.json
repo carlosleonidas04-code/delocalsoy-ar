@@ -4,5 +4,11 @@
     "dominio": "cuenta (8.4)",
     "origen": "EV-338",
     "frase": "Una persona cambió su contraseña o borró su cuenta."
+  },
+  {
+    "sello": "system.rol",
+    "dominio": "equipo (9.2)",
+    "origen": "EV-363",
+    "frase": "Una cuenta entró al equipo que modera o administra, cambió de rol o lo dejó."
   }
 ]

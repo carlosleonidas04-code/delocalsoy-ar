@@ -176,7 +176,11 @@ const DE_REPORTE: Record<string, Opcion[]> = {
   received: [deReporte('evaluating', 'En evaluación'), NO_CORRESPONDE],
   evaluating: [deReporte('in_progress', 'En gestión'), NO_CORRESPONDE],
   in_progress: [deReporte('resolved', 'Resuelto'), NO_CORRESPONDE],
+  resolved: [NO_CORRESPONDE],
 };
+
+/** Desde su página, en cualquier estado: deja de verse y no vuelve (EV-364). */
+export const SACAR_UN_REPORTE: Opcion[] = [{ ...NO_CORRESPONDE, texto: 'No corresponde: deja de verse y no vuelve' }];
 
 /** Para un comercio que todavía no se publicó, también cuando se llega por su código. */
 export const DE_COMERCIO_NUEVO: Opcion[] = [

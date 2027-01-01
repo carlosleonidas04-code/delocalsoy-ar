@@ -65,8 +65,8 @@ describe('EV-051 CORE-005 R1 — contratos reportes (#206)', () => {
       expect(REPORTE_TRANSICIONES.in_progress).toEqual(['resolved', 'descartado']);
     });
 
-    it('resolved y descartado son terminales (sin reapertura en v1)', () => {
-      expect(REPORTE_TRANSICIONES.resolved).toEqual([]);
+    it('nada se reabre: un resuelto solo puede salir de la vista', () => {
+      expect(REPORTE_TRANSICIONES.resolved).toEqual(['descartado']);
       expect(REPORTE_TRANSICIONES.descartado).toEqual([]);
     });
 

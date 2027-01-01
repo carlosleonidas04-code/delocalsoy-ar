@@ -51,7 +51,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   misMurales: [['#/mi/murales', 'ciudadano']],
   miMural: [[`#/mi/murales/${RECLAMO}`, 'ciudadano']],
   comprobarMurales: [['#/gestion/murales', 'admin']],
-  reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano']],
+  reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano'], [`#/senal/${REPORTE}`, 'moderador']],
   datos: [['#/datos']],
   sellos: [['#/datos/auditoria']],
   comprobar: [['#/comprobar/codigo'], ['#/comprobar/huella'], ['#/comprobar/registro']],
