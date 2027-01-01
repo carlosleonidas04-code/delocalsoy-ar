@@ -55,6 +55,7 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 | Campo | Qué guarda |
 |---|---|
 | `clase`, `titulo`, `detalle` | Qué es y para qué. Con el control de datos personales de siempre |
+| `tipo` | Solo en un evento: los tipos del filtro «¿Qué te gusta?» (música y teatro, patrimonio, deporte, cielo y naturaleza, fiestas del pueblo) |
 | `nodo_key`, `subnodo_key` | El departamento y el barrio o paraje |
 | `lugar_activo_id` o `lugar_feature_id` | El lugar con ficha (§4). Uno de los dos |
 | `invita_tipo`, `invita_nombre`, `organizacion_id` | El grupo, la institución, el municipio o el comercio. Nunca una persona |
@@ -75,9 +76,9 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 2. **D-EN-2. Invita un grupo.** Se ve el nombre del grupo, nunca el de una persona.
 3. **D-EN-3. En un lugar con ficha, nunca en una casa.** Si el lugar no está, se propone en el mismo paso y se revisan los dos juntos. Una asamblea en un lugar que espera revisión se ve igual, con «Lugar a confirmar».
 4. **D-EN-4. Cada clase conserva su control**, el de la tabla de arriba.
-5. **D-EN-5. Tres palabras: confirmado, falta confirmar y suspendido.** Suspender o cambiar la fecha pide un motivo y sale al instante. Lo hace quien lo cargó o quien modera, como ya dice la D-VI-13. En una jornada o una feria con puestos, también la organización que la hace. El suspendido se ve hasta su fecha.
+5. **D-EN-5. Tres palabras: confirmado, falta confirmar y suspendido.** Suspender o cambiar la fecha pide un motivo y sale al instante. Lo hace quien lo cargó o quien modera. La D-VI-13 lo permite al instante solo para suspender: acá se amplía al cambio de fecha. En una feria o un evento ya publicado, cambiar el nombre, el detalle o el lugar vuelve a revisión, y mientras tanto se ve lo anterior. En una jornada o una feria con puestos, también la organización que la hace. El suspendido se ve hasta su fecha.
 6. **D-EN-6. No se guarda quién va.** «Pienso ir» suma uno sin anotar la cuenta. Lo que alguien necesita para participar (traslado, intérprete, cuidado de chicos, letra grande) tampoco la lleva. Hay dos excepciones, porque ahí la persona se anota: la jornada, que pide un acuerdo por la ley 25.855, y la mesa por sorteo. Siguen con sus reglas.
-7. **D-EN-7. «Avisame si cambia» es aparte y voluntario.** Guarda la cuenta solo para avisar, y se borra al día siguiente del encuentro. No lo ve quien organiza.
+7. **D-EN-7. «Avisame si cambia» es aparte y voluntario.** Guarda la cuenta solo para avisar, y se borra al día siguiente del encuentro. No lo ve quien organiza. En los eventos no aparece: diría qué día viaja esa cuenta, y la D-VI-14 no lo permite. Ahí el cambio se ve al abrir «Mi viaje».
 8. **D-EN-8. Después se cuenta qué pasó.** Una asamblea y una jornada lo piden. Si a los 7 días nadie lo contó, dice «Todavía no contaron qué pasó». La cantidad de personas se muestra desde 5.
 9. **D-EN-9. Van por fecha.** Sin «me gusta», sin comentarios, sin chat y sin decir cuál junta más gente.
 10. **D-EN-10. No entra un acto de un partido ni de una campaña.** Una sesión del concejo, una fiesta patronal o una reunión de la unión vecinal sí. Quien revisa rechaza lo otro con ese motivo. La asamblea no pasa por revisión previa: si se usa para eso, se avisa y la moderación la saca.
@@ -86,7 +87,7 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 
 **Cómo se hace.** El teléfono crea una clave al azar y con ella se puede sacar el «Pienso ir». La sesión se pide para frenar a quien quiera inflar el número, y el límite de intentos se cuenta en memoria. Alguien podría sumar dos veces desde dos teléfonos: para calcular las sillas no importa.
 
-**Y el viaje.** «Sumar a mi viaje» sigue solo en el teléfono (D-VI-14). En los eventos no aparece «Pienso ir».
+**Y el viaje.** «Sumar a mi viaje» sigue solo en el teléfono (D-VI-14). En los eventos no aparecen «Pienso ir» ni «Avisame si cambia». Las pantallas de turismo piden los encuentros de todo el departamento, sin mandar las fechas que eligió la persona; la cuenta la hace el teléfono.
 
 ## 4. El lugar exacto
 
@@ -208,6 +209,7 @@ Si los eventos o las ferias se adelantan, la parte D va antes que ellos.
 - Un lugar protegido no aparece al buscar, y un reporte enlazado a uno que pasó a protegido no lo nombra.
 - Un «sigue igual» no cambia los días de un reporte.
 - Un encuentro suspendido lo dice en la lista, en la ficha del lugar y en el tema.
+- Ninguna pantalla de turismo manda al servidor las fechas del viaje.
 - Un encuentro sin lugar con ficha no se puede guardar.
 - La ficha de un lugar sin nada no muestra partes vacías.
 
@@ -216,8 +218,9 @@ Si los eventos o las ferias se adelantan, la parte D va antes que ellos.
 1. Las diez reglas del encuentro (D-EN-1 a 10).
 2. Las cinco del lugar exacto (D-LE-1 a 5).
 3. Las cinco del hilo (D-HI-1 a 5).
-4. Los plazos del §6 y las partes del §9.
-5. Que una propuesta y un pedido a un organismo se puedan unir. La D-PL-23 dejó ese vínculo para decidirlo aparte. Unirlos no convierte la propuesta en un reclamo formal.
+4. Que un cambio de fecha salga al instante, que amplía la D-VI-13.
+5. Los plazos del §6 y las partes del §9.
+6. Que una propuesta y un pedido a un organismo se puedan unir. La D-PL-23 dejó ese vínculo para decidirlo aparte. Unirlos no convierte la propuesta en un reclamo formal.
 
 Dos conviene mirarlas con cuidado, porque son de criterio y no técnicas: **D-EN-10**, que deja afuera los actos de partidos y campañas, y **D-HI-4**, que lleva cada propuesta con respaldo a la próxima asamblea.
 
