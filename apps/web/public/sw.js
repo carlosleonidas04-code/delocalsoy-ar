@@ -8,20 +8,41 @@
  * - Ante fallo de red en una navegacion se cae al shell precacheado,
  *   nunca a una pantalla que simule datos.
  */
-const VERSION = 'delocalsoy-ux003-v2';
-const SHELL = [
-  '/',
+// La compilación pone acá su huella (sinConexion.ts): cada versión guarda lo suyo.
+const VERSION = 'delocalsoy-__COMPILACION__';
+// Los archivos de la pantalla de inicio, que se bajan aparte: también los pone la compilación.
+const INICIO = [];
+const SUELTOS = [
   '/manifest.webmanifest',
   '/icono-delocalsoy.svg',
   '/icono-delocalsoy-maskable.svg',
 ];
 
+// Sin mirar Vary: hay servidores que contestan «Vary: Origin» y el archivo guardado no se encontraba.
+const guardado = (req) => caches.open(VERSION).then((cache) => cache.match(req, { ignoreVary: true }));
+
+/**
+ * La página se guarda junto con los archivos que nombra, o no se guarda: sola,
+ * sin conexión se ve en blanco. Si algo falla no se instala, sigue sirviendo la
+ * versión anterior y el navegador vuelve a probar en la próxima visita.
+ */
+async function guardarTodo() {
+  const pagina = await fetch('/', { cache: 'reload' });
+  if (!pagina.ok) throw new Error('la página contestó ' + pagina.status);
+  const html = await pagina.clone().text();
+  const suyos = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+  const cache = await caches.open(VERSION);
+  await Promise.all([...new Set([...SUELTOS, ...INICIO, ...suyos])].map(async (ruta) => {
+    const res = await fetch(ruta);
+    // Un servidor que contesta la página en lugar del archivo que falta no sirve.
+    if (!res.ok || (res.headers.get('content-type') || '').includes('text/html')) throw new Error('falta ' + ruta);
+    await cache.put(ruta, res);
+  }));
+  await cache.put('/', pagina);
+}
+
 self.addEventListener('install', (evento) => {
-  evento.waitUntil(
-    caches.open(VERSION).then((cache) =>
-      Promise.allSettled(SHELL.map((ruta) => cache.add(ruta)))
-    )
-  );
+  evento.waitUntil(guardarTodo());
 });
 
 self.addEventListener('activate', (evento) => {
@@ -46,7 +67,7 @@ self.addEventListener('fetch', (evento) => {
     // Navegacion: red primero, fallback al shell precacheado.
     evento.respondWith(
       fetch(req).catch(() =>
-        caches.match('/').then((r) => r || Response.error())
+        guardado('/').then((r) => r || Response.error())
       )
     );
     return;
@@ -54,7 +75,7 @@ self.addEventListener('fetch', (evento) => {
 
   // Estaticos: cache primero, luego red (y se llena la cache al acierto).
   evento.respondWith(
-    caches.match(req).then((enCache) => {
+    guardado(req).then((enCache) => {
       if (enCache) return enCache;
       return fetch(req).then((res) => {
         if (res && res.ok && res.type === 'basic') {
