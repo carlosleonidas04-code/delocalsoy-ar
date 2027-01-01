@@ -117,13 +117,13 @@ Son un punto de partida nuestro, no una norma.
 | El comercio acepta | Suben las apartadas. Si no alcanza, 409: no se acepta más de lo que queda, salvo que también sea por encargo |
 | Se retira | Bajan las apartadas y las que tiene |
 | Se cancela | Bajan las apartadas |
-| Salió y vuelve sin entregarse | Bajan las apartadas, sola. Está otra vez para vender |
+| Salió y vuelve sin entregarse | Bajan solas las apartadas. Está otra vez para vender |
 | Vuelve después de entregada, por un arrepentimiento o un cambio | Queda «Por revisar». Con un toque, el comercio dice si se puede vender |
 
 **Cuando un pedido vuelve.** La D-MA-14 dice que lo que vuelve se suma de nuevo al stock. Acá se cumple, separando dos casos:
 
 - **Nunca llegó a manos de quien compró:** se canceló, no había nadie o no lo retiró. Se suma sola, sin que el comercio haga nada.
-- **Ya la tuvo quien compró.** Puede volver usada, rota o con otra cosa adentro. Cuando el comercio confirma que la recibió, sube `por_revisar` y «Mis ofertas» pregunta: «Volvió una campera azul, talle M. ¿Se puede vender?». «Sí» la suma a las que tiene. «No» la saca de la cuenta. Mientras no contesta, no está a la venta y se le recuerda ahí mismo. Contestar no cambia la devolución de la plata, que sigue sus plazos (5.11 §6).
+- **Ya la tuvo quien compró.** Puede volver usada, rota o con otra cosa adentro. Cuando el comercio confirma que la recibió, sube `por_revisar` y «Mis ofertas» pregunta: «Volvió una campera azul, talle M. ¿Se puede vender?». «Sí» la suma a las que tiene. «No» la deja afuera de la cuenta. Mientras no contesta, no está a la venta y se le recuerda ahí mismo. Contestar no cambia la devolución de la plata, que sigue sus plazos (5.11 §6).
 
 Si el comercio no cuenta unidades, los dos casos dejan la casilla como estaba.
 
