@@ -18,9 +18,21 @@
     "frase": "Una oferta quedó esperando que la mire una persona, o se decidió sin cambiarla."
   },
   {
+    "sello": "producto.hoy",
+    "dominio": "productos (5.8)",
+    "origen": "EV-359",
+    "frase": "Un comercio dijo cómo está hoy una oferta."
+  },
+  {
     "sello": "producto.propuesto",
     "dominio": "productos",
     "origen": "#189",
     "frase": "Se propuso un producto."
+  },
+  {
+    "sello": "producto.publicado",
+    "dominio": "productos (5.8)",
+    "origen": "EV-359",
+    "frase": "Un comercio publicó una oferta."
   }
 ]

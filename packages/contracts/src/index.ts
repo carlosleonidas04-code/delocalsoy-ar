@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { enlaceWeb } from "./enlace.js";
+import { CAMPOS_DEL_TITULAR, PRECIO_MAXIMO } from "./ofertas.js";
 
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
 // apps/api consume desde acá; se eliminan los schemas Zod locales duplicados).
@@ -66,6 +67,7 @@ export * from './titulares.js';
 export * from './cuentaCobro.js';
 export * from './avisosPropios.js';
 export * from './noSeVende.js';
+export * from './ofertas.js';
 export * from './frenosDeOfertas.js';
 export * from './avisosDeContenido.js';
 export * from './segundasRevisiones.js';
@@ -1269,7 +1271,9 @@ export const ProductoAltaSchema = z.object({
     .trim()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug: minúsculas, números y guiones")
     .min(2)
-    .max(60),
+    .max(60)
+    // Sin él, lo arma el servidor (5.8).
+    .optional(),
   nombre: z.string().trim().min(3, "El nombre debe tener al menos 3 caracteres").max(120),
   categoria: z
     .string()
@@ -1303,7 +1307,7 @@ export const ProductoPrecioCentavosSchema = z
   .number()
   .int("precio_centavos: entero — jamás float (MK-3 D2)")
   .min(1, "precio_centavos: mínimo 1 centavo — sin precio publicado se declara null, no 0")
-  .max(100000000, "precio_centavos: máximo ARS 1.000.000,00");
+  .max(PRECIO_MAXIMO, "precio_centavos: máximo $ 20.000.000");
 
 // Fecha de vigencia YYYY-MM-DD (caducidad DECLARADA, no silenciosa — RFC-027):
 // la oferta con ventana vencida sigue publicada con estado DERIVADO 'vencida'
@@ -1315,7 +1319,8 @@ export const ProductoFechaSchema = z
 
 // Edición de oferta (MK-3b, patrón PATCH habilitación MK-2 #254): titular
 // verificado del comercio padre o moderador|admin — la API es la compuerta
-// (403 real sin eco, Ley 25.326). Justificación pública >=10 (ADR-038).
+// (403 real sin eco, Ley 25.326). La justificación pública >=10 (ADR-038) la
+// da la moderación; quien vende no explica por qué cambia lo suyo (D-MA-1).
 // Al menos un campo editable: el PATCH vacío es un error de datos, no un
 // no-op silencioso (R15). Todos los campos son opcionales (edición parcial);
 // null limpia el campo declarado (sin precio / sin ventana de vigencia).
@@ -1340,12 +1345,15 @@ export const ProductoEdicionSchema = z
       .string()
       .trim()
       .min(10, "ADR-038: el cambio exige justificación pública (mínimo 10 caracteres)")
-      .max(500),
+      .max(500)
+      .optional(),
+    /** La que tenía a la vista quien edita: si ya es otra, 409 (5.8). */
+    version: z.number().int().min(1).optional(),
+    ...z.object(CAMPOS_DEL_TITULAR).partial().shape,
   })
   .strict()
   .superRefine((v, ctx) => {
-    const campos = ["nombre", "categoria", "temporada_meses", "precio_centavos", "vigencia_desde", "vigencia_hasta"] as const;
-    if (!campos.some((c) => v[c] !== undefined)) {
+    if (!Object.entries(v).some(([c, valor]) => valor !== undefined && c !== "justificacion" && c !== "version")) {
       ctx.addIssue({ code: "custom", message: "sin campos para editar — el PATCH vacío es un error de datos (R15)" });
       return;
     }
@@ -1378,10 +1386,29 @@ export const ProductoFiltroSchema = z.object({
     .regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)?$/, "rubro: código del canon (food_drink) o legado (cat-*)")
     .max(60)
     .optional(),
-  precio_max: z.coerce.number().int().min(1).max(100000000).optional(),
+  precio_max: z.coerce.number().int().min(1).max(PRECIO_MAXIMO).optional(),
   vigente: z.enum(["true", "false"]).optional(),
   q: z.string().trim().min(2, "q: al menos 2 caracteres").max(60).optional(),
 });
+
+/** Lo que manda el titular al publicar (5.8). Lo que no dice queda sin decir: el servidor contesta qué falta. */
+export const OfertaAltaSchema = z
+  .object({
+    /** La arma el teléfono al abrir el formulario: con la misma, no se publica dos veces. */
+    clave_alta: z.uuid(),
+    nombre: z.string().trim().min(3, "El nombre debe tener al menos 3 caracteres").max(120),
+    categoria: ProductoAltaSchema.shape.categoria,
+    temporada_meses: ProductoAltaSchema.shape.temporada_meses,
+    precio_centavos: ProductoPrecioCentavosSchema.nullable().optional(),
+    vigencia_desde: ProductoFechaSchema.nullable().optional(),
+    vigencia_hasta: ProductoFechaSchema.nullable().optional(),
+    ...z.object(CAMPOS_DEL_TITULAR).partial().shape,
+  })
+  .strict()
+  .refine((v) => !v.vigencia_desde || !v.vigencia_hasta || v.vigencia_hasta >= v.vigencia_desde, {
+    message: "vigencia_hasta no puede ser anterior a vigencia_desde",
+    path: ["vigencia_hasta"],
+  });
 
 export type ProductoEdicion = z.infer<typeof ProductoEdicionSchema>;
 export type ProductoFiltro = z.infer<typeof ProductoFiltroSchema>;

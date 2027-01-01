@@ -14,7 +14,7 @@ import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { avisarAlTitular, decidirAviso, esperarCuentas } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { PUESTO, sacarElFreno, type FrenoDeComercio } from '../lib/frenosDePedidos.js';
-import { paraEscribir, turnoDeLaOferta, type FrenoFila } from '../lib/frenosDeOfertas.js';
+import { paraEscribir, soloLosTextos, turnoDeLaOferta, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import {
   claveDe,
   claveDeRevision,
@@ -255,10 +255,10 @@ router.get('/gestion/segundas-revisiones', requireJwt, requireRole('moderador', 
         const d = valen.get(claveDeRevision(r)) ?? null;
         const delFreno = r.decision_tipo === 'freno';
         const objeto = d === null && !delFreno ? await objetoDe(prisma, r.objeto_tipo, r.objeto_id) : null;
-        const [texto = null, categoria = null] = objeto?.texto ?? [];
+        const [texto = null, categoria = null, descripcion = null] = objeto?.texto ?? [];
         const oferta = r.objeto_tipo === 'oferta';
         const decidiste = r.decidida_por === quien;
-        const queda = { nombre: d?.cambio?.nombre ?? d?.nombre ?? '', categoria: d?.cambio?.categoria ?? d?.categoria ?? null };
+        const queda = { nombre: d?.cambio?.nombre ?? d?.nombre ?? '', categoria: d?.cambio?.categoria ?? d?.categoria ?? null, descripcion: d?.cambio?.descripcion === undefined ? (d?.descripcion ?? null) : d.cambio.descripcion };
         return {
           id: r.id,
           de: r.decision_tipo,
@@ -267,7 +267,7 @@ router.get('/gestion/segundas-revisiones', requireJwt, requireRole('moderador', 
           nodo_key: r.activo.nodo_key,
           nombre: oferta ? (d?.nombre ?? texto) : null,
           categoria: oferta ? (d?.categoria ?? categoria) : null,
-          descripcion: oferta ? null : (d?.descripcion ?? texto),
+          descripcion: d?.descripcion ?? (oferta ? descripcion : texto),
           /** Cómo quedaría, si se decidió sobre una edición. */
           cambio: d?.cambio ?? null,
           que: r.que_se_decidio,
@@ -312,11 +312,10 @@ async function cambiar(tx: Tx, d: Decision, motivo: string, quien: string): Prom
   const ahora = new Date();
   await tx.oferta_frenos.update({ where: { id: d.id }, data: { estado: 'aprobada', motivo, decidido_por: quien, decidido_en: ahora } });
   // De un cambio que se rechazó hace días sale el texto. Lo demás pudo cambiarlo después, sin que nadie lo mire.
-  const { nombre, categoria } = freno.cambio ?? {};
-  const cambio = freno.estado === 'a_corregir' ? (freno.cambio ?? {}) : { ...(nombre === undefined ? {} : { nombre }), ...(categoria === undefined ? {} : { categoria }) };
-  if (cambio.nombre !== undefined || cambio.categoria !== undefined) await seCorrigio(tx, o.id);
+  const cambio = freno.estado === 'a_corregir' ? (freno.cambio ?? {}) : soloLosTextos(freno.cambio ?? {});
+  if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, o.id);
   // Sobre una edición, la oferta sigue como esté: a la vista o en pausa.
-  const noSeVeia = ['pausada', 'sacada'].includes(freno.estado) || ['propuesto', 'rechazado'].includes(o.estado);
+  const noSeVeia = !o.retirada && (['pausada', 'sacada'].includes(freno.estado) || ['propuesto', 'rechazado'].includes(o.estado));
   const estado = noSeVeia ? 'aprobado' : o.estado;
   await tx.productos.update({ where: { id: o.id }, data: { ...paraEscribir(cambio), estado } });
   if (estado === 'aprobado') await avisarAlTitular(tx, o, 'oferta_se_ve', d.id + ':' + ahora.toISOString());

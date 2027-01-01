@@ -2,7 +2,7 @@
  * Ofertas frenadas (5.13, parte A): por qué espera cada una, cómo se vería y qué
  * se puede decidir, en palabras. Quién puede lo controla el servidor.
  */
-import type { CausaDeFreno, DecisionDeOferta } from '@delocalsoy/contracts';
+import type { CamposDelTitular, CausaDeFreno, DecisionDeOferta } from '@delocalsoy/contracts';
 import { fechaYHora } from './fechas';
 import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
@@ -12,6 +12,7 @@ export interface OfertaParaMirar {
   id: string;
   nombre: string;
   categoria: string | null;
+  descripcion?: string | null;
   precio_centavos: number | null;
   estado: string;
   comercio: string;
@@ -24,7 +25,7 @@ export interface OfertaParaMirar {
     estado: string;
     desde: string;
     /** Lo que quiere cambiar quien vende. La versión de antes sigue a la vista. */
-    cambio: { nombre?: string; categoria?: string; temporada_meses?: number[]; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null } | null;
+    cambio: (Partial<CamposDelTitular> & { nombre?: string; categoria?: string; temporada_meses?: number[]; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null }) | null;
   } | null;
   /** En una en pausa: lo que el control encuentra en el texto de ahora. */
   alerta?: { causa: CausaDeFreno; palabra: string | null } | null;
@@ -89,10 +90,12 @@ const fechaDeVigencia = (f: string | null | undefined): string | null => (f ? f.
 export function comoSeVeria(o: OfertaParaMirar): Array<[string, string]> {
   const cambio = o.freno?.cambio ?? {};
   const categoria = cambio.categoria ?? o.categoria;
+  const descripcion = cambio.descripcion === undefined ? o.descripcion : cambio.descripcion;
   const desde = fechaDeVigencia(cambio.vigencia_desde);
   const hasta = fechaDeVigencia(cambio.vigencia_hasta);
   return [
     ['Nombre', cambio.nombre ?? o.nombre],
+    ...(descripcion ? ([['Descripción', descripcion]] as Array<[string, string]>) : []),
     ['Precio', precio(cambio.precio_centavos === undefined ? o.precio_centavos : cambio.precio_centavos)],
     ...(categoria ? ([['Categoría', categoria.replace(/_/g, ' ')]] as Array<[string, string]>) : []),
     ...(cambio.temporada_meses ? ([['Meses', cambio.temporada_meses.map(nombreDelMes).join(', ') || 'sin dato']] as Array<[string, string]>) : []),

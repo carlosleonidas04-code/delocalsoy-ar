@@ -116,7 +116,7 @@ export interface RevisionParaMirar {
   nombre: string | null;
   categoria: string | null;
   descripcion: string | null;
-  cambio: { nombre?: string; categoria?: string } | null;
+  cambio: { nombre?: string; categoria?: string; descripcion?: string | null } | null;
   que: QueSeDecidio;
   motivo_primero: string | null;
   decidida_en: string;

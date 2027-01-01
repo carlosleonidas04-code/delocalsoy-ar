@@ -1,17 +1,32 @@
-import { FRENO_ABIERTO, FUERA_POR_MODERACION, type CausaDeFreno, type EstadoDeFreno } from '@delocalsoy/contracts';
+import { FRENO_ABIERTO, FUERA_POR_MODERACION, type CamposDelTitular, type CausaDeFreno, type EstadoDeFreno } from '@delocalsoy/contracts';
 import { Prisma } from '@delocalsoy/db';
 import { turno, type Tx } from '../nucleo/index.js';
 
 /** Las filas de `oferta_frenos` (5.13, §5): qué espera una oferta y quién lo decidió. */
 
 /** Lo que cambia quien edita, como llega del contrato: las fechas son texto. */
-export interface CambioDeOferta {
+export interface CambioDeOferta extends Partial<CamposDelTitular> {
   nombre?: string;
   categoria?: string;
   temporada_meses?: number[];
   precio_centavos?: number | null;
   vigencia_desde?: string | null;
   vigencia_hasta?: string | null;
+  /** Qué titular la escribió: desde que se aplica, lo obliga. No se muestra. */
+  a_cargo_de?: string;
+}
+
+/** Lo que escribe una persona y pasa por el control. */
+export const TEXTOS = ['nombre', 'categoria', 'descripcion'] as const;
+export const cambiaUnTexto = (c: CambioDeOferta, antes: { nombre: string; categoria: string | null; descripcion: string | null }): boolean =>
+  TEXTOS.some((t) => c[t] !== undefined && c[t] !== antes[t]);
+export const soloLosTextos = (c: CambioDeOferta): CambioDeOferta => Object.fromEntries(TEXTOS.filter((t) => c[t] !== undefined).map((t) => [t, c[t]]));
+
+/** El cambio que espera, para mostrarlo. */
+export function loQueCambia(cambio: CambioDeOferta | null): Omit<CambioDeOferta, 'a_cargo_de'> | null {
+  if (cambio === null) return null;
+  const { a_cargo_de: _titular, ...resto } = cambio;
+  return resto;
 }
 
 export interface FrenoFila {
@@ -45,9 +60,11 @@ const aFecha = (dia: string | null): Date | null => (dia === null ? null : new D
 
 /** El cambio, listo para escribir en `productos`. */
 export function paraEscribir(cambio: CambioDeOferta): Prisma.productosUncheckedUpdateInput {
-  const { vigencia_desde, vigencia_hasta, ...resto } = cambio;
+  const { vigencia_desde, vigencia_hasta, cuotas, detalle, ...resto } = cambio;
   return {
     ...resto,
+    ...(cuotas === undefined ? {} : { cuotas: cuotas ?? Prisma.DbNull }),
+    ...(detalle === undefined ? {} : { detalle: detalle ?? Prisma.DbNull }),
     ...(vigencia_desde === undefined ? {} : { vigencia_desde: aFecha(vigencia_desde) }),
     ...(vigencia_hasta === undefined ? {} : { vigencia_hasta: aFecha(vigencia_hasta) }),
   };
@@ -55,4 +72,4 @@ export function paraEscribir(cambio: CambioDeOferta): Prisma.productosUncheckedU
 
 /** `null` borra el cambio guardado. */
 export const cambioParaGuardar = (cambio: CambioDeOferta | null) =>
-  cambio === null || Object.keys(cambio).length === 0 ? Prisma.DbNull : (cambio as Prisma.InputJsonObject);
+  cambio === null || Object.keys(cambio).length === 0 ? Prisma.DbNull : (cambio as unknown as Prisma.InputJsonObject);

@@ -151,7 +151,7 @@
       ],
       "responses": {
         "200": {
-          "description": "OK — envelope {success, data, count}. En un comercio, solo las aprobadas (5.13)"
+          "description": "OK — envelope {success, data, count}. En un comercio, las ofertas a la vista, con los campos de GET /api/productos/{productoId} (5.8)"
         },
         "404": {
           "description": "Activo no encontrado o restricted — 404 sin eco (honesto, ADR-036/R15)"
@@ -162,7 +162,7 @@
       }
     },
     "post": {
-      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174): alta ciudadana autenticada (requireJwt) — el producto nace 'propuesto' con slug único por activo; autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); anti-PII server-side antes de persistir (ADR-020); sello producto.propuesto en events_raw con rollback si falla",
+      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174): alta ciudadana autenticada (requireJwt) — el producto nace 'propuesto' con slug único por activo; autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); anti-PII server-side antes de persistir (ADR-020); sello producto.propuesto en events_raw con rollback si falla. Si quien la carga es titular comprobado del comercio, manda OfertaAltaSchema y sale en el momento, con el sello producto.publicado (5.8, D-MA-1)",
       "parameters": [
         {
           "name": "id",
@@ -174,11 +174,14 @@
         }
       ],
       "responses": {
+        "200": {
+          "description": "La misma clave_alta ya se había mandado: la oferta que está, con ya_estaba"
+        },
         "201": {
-          "description": "Producto creado (estado: propuesto) + sello en events_raw. En un comercio, freno dice por qué la tiene que mirar una persona (5.13)"
+          "description": "Producto creado (estado: propuesto) + sello en events_raw. En un comercio, freno dice por qué la tiene que mirar una persona (5.13). Al titular, camino: publicada o espera"
         },
         "400": {
-          "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor. También un enlace o una cuenta para cobrar, si es de un comercio (codigo: texto)"
+          "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor. También un enlace o una cuenta para cobrar, si es de un comercio (codigo: texto). Al titular le dice qué falta (codigo oferta_incompleta, con falta)"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
@@ -187,7 +190,10 @@
           "description": "Activo no encontrado o restricted — 404 sin eco (ADR-036/R15)"
         },
         "409": {
-          "description": "Slug ya existente para el activo (P2002 → 409). Codigo comercio_frenado: a su titular, si la moderación lo frenó (5.13)"
+          "description": "Slug ya existente para el activo (P2002 → 409). Codigo comercio_frenado: a su titular, si la moderación lo frenó (5.13). Al titular: falta_para_publicar, con falta; muchas_ofertas; ya_termino"
+        },
+        "429": {
+          "description": "Más de 50 altas en el día para ese comercio"
         },
         "500": {
           "description": "Error interno sanitizado (R5a, #100)"

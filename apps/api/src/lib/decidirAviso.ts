@@ -79,6 +79,7 @@ export async function decidirAviso(tx: Tx, caso: CasoFila, o: Objeto, accion: Ac
     await cerrar({ huella: huellaDe(o.texto) });
     if (porAviso === null || o.estado !== (seSaco ? 'archivado' : 'pausado')) return { o, estado: null };
     await tx.oferta_frenos.update({ where: { id: porAviso.id }, data: { estado: 'aprobada', ...decidida } });
+    if (o.retirada) return { o, estado: null };
     await tx.productos.update({ where: { id: o.id }, data: { estado: 'aprobado' } });
     await avisarAlTitular(tx, o, 'oferta_se_ve', hecho);
     return { o, estado: 'aprobado' };

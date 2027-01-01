@@ -145,6 +145,7 @@ export function MirarloDeNuevo({ r, alVolver }: { r: RevisionParaMirar; alVolver
   const otra = porQueLeTocaAOtra(r);
   const nombre = r.cambio?.nombre ?? r.nombre;
   const categoria = r.cambio?.categoria ?? r.categoria;
+  const descripcion = r.cambio?.descripcion === undefined ? r.descripcion : r.cambio.descripcion;
   return (
     <>
       <button type="button" className="datos-boton" onClick={alVolver}>
@@ -160,7 +161,7 @@ export function MirarloDeNuevo({ r, alVolver }: { r: RevisionParaMirar; alVolver
         <section>
           <h3>{r.cambio === null ? 'Lo que se publicó' : 'El cambio que pidió'}</h3>
           <p>
-            {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? 'La descripción ya no está guardada.' : `«${r.descripcion}»`) : `«${nombre}»`}
+            {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? 'La descripción ya no está guardada.' : `«${r.descripcion}»`) : `«${nombre}»${descripcion ? ` · «${descripcion}»` : ''}`}
             {r.objeto_tipo === 'oferta' && categoria !== null && ` · categoría «${categoria.replace(/_/g, ' ')}»`}
           </p>
           {porQueSeFreno(r.alerta).map((t) => (

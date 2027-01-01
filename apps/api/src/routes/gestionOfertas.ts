@@ -14,7 +14,7 @@ import { casoAbierto, seCorrigio } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { fueraPorModeracion, paraEscribir, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
+import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { PUESTO } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
 import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
@@ -36,6 +36,7 @@ interface OfertaFila {
   activo_id: string;
   nombre: string;
   categoria: string | null;
+  descripcion: string | null;
   precio_centavos: number | null;
   estado: string;
   created_at: Date;
@@ -94,13 +95,14 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
+          descripcion: p.descripcion,
           precio_centavos: p.precio_centavos,
           estado: p.estado,
           comercio: p.activo.titulo,
           comercio_id: p.activo_id,
           comercio_frenado: frenados.has(p.activo_id),
           publicada: p.created_at,
-          freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: freno.cambio },
+          freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: loQueCambia(freno.cambio) },
           // La pudo editar mientras estaba en pausa: quien la vuelve a mostrar tiene que saberlo.
           alerta: p.estado === 'pausado' ? porQueEspera(p, false) : null,
           visto: vistoDe(p, p.frenos),
@@ -160,10 +162,10 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
     await cerrar(abierto.id, 'aprobada');
     const cambio = abierto.cambio ?? {};
     const estado = p.estado === 'propuesto' ? 'aprobado' : p.estado;
-    if (cambio.nombre !== undefined || cambio.categoria !== undefined) await seCorrigio(tx, p.id);
+    if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, p.id);
     await tx.productos.update({ where: { id: p.id }, data: { ...paraEscribir(cambio), estado } });
     if (estado === 'aprobado') await avisarle('oferta_se_ve');
-    return { producto: p, estado, campos: Object.keys(cambio) };
+    return { producto: p, estado, campos: Object.keys(loQueCambia(cambio) ?? {}) };
   }
 
   if ((await casoAbierto(tx, 'oferta', p.id)) !== null) throw new TieneAviso();
