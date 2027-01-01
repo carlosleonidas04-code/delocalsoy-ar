@@ -32,13 +32,58 @@ CREATE FUNCTION "promocion_en_curso"(desde DATE, hasta DATE, apagada_en TIMESTAM
   SELECT apagada_en IS NULL AND ahora >= (desde + INTERVAL '3 hours') AT TIME ZONE 'UTC' AND ahora < "promocion_termina_en"(hasta)
 $$;
 
+-- Para el tachado, a la vista es cuando se podía comprar: desde que empieza hasta que
+-- termina, aunque siga publicada. Y el precio de 1.000 g no es el de 100 g.
+ALTER TABLE "oferta_precios" ADD COLUMN "contenido_cantidad" DOUBLE PRECISION, ADD COLUMN "contenido_medida" TEXT;
+
+CREATE FUNCTION "oferta_empieza_en"(vigencia_desde TIMESTAMP) RETURNS TIMESTAMPTZ LANGUAGE sql STABLE AS $$
+  SELECT (vigencia_desde::date + INTERVAL '3 hours') AT TIME ZONE 'UTC'
+$$;
+
+-- «hasta» puede ser un día que todavía no llegó: el fin que tiene puesto la oferta.
+CREATE OR REPLACE FUNCTION "productos_anotar_precio"() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+  ahora CONSTANT TIMESTAMP(3) := clock_timestamp() AT TIME ZONE 'UTC';
+  se_veia CONSTANT BOOLEAN := TG_OP = 'UPDATE' AND OLD."estado" = 'aprobado' AND OLD."precio_centavos" IS NOT NULL;
+  se_ve CONSTANT BOOLEAN := NEW."estado" = 'aprobado' AND NEW."precio_centavos" IS NOT NULL;
+  empieza CONSTANT TIMESTAMP(3) := GREATEST(ahora, "oferta_empieza_en"(NEW."vigencia_desde") AT TIME ZONE 'UTC');
+  termina CONSTANT TIMESTAMP(3) := "oferta_termina_en"(NEW."vigencia_hasta", NEW."detalle") AT TIME ZONE 'UTC';
+BEGIN
+  IF se_veia AND se_ve
+     AND (OLD."precio_centavos", OLD."unidad", OLD."contenido_cantidad", OLD."contenido_medida", OLD."vigencia_desde"::date, "oferta_termina_en"(OLD."vigencia_hasta", OLD."detalle"))
+       IS NOT DISTINCT FROM (NEW."precio_centavos", NEW."unidad", NEW."contenido_cantidad", NEW."contenido_medida", NEW."vigencia_desde"::date, "oferta_termina_en"(NEW."vigencia_hasta", NEW."detalle")) THEN
+    RETURN NULL;
+  END IF;
+  IF se_veia THEN
+    -- La que todavía no empezó no estuvo a la vista. La que ya terminó queda como está.
+    DELETE FROM "oferta_precios" WHERE "producto_id" = NEW."id" AND "desde" >= ahora;
+    UPDATE "oferta_precios" SET "hasta" = ahora WHERE "producto_id" = NEW."id" AND ("hasta" IS NULL OR "hasta" > ahora);
+  END IF;
+  IF se_ve AND (termina IS NULL OR termina > empieza) THEN
+    INSERT INTO "oferta_precios" ("producto_id", "precio_centavos", "unidad", "contenido_cantidad", "contenido_medida", "desde", "hasta")
+      VALUES (NEW."id", NEW."precio_centavos", NEW."unidad", NEW."contenido_cantidad", NEW."contenido_medida", empieza, termina);
+  END IF;
+  RETURN NULL;
+END $$;
+DROP TRIGGER "productos_precio" ON "productos";
+CREATE TRIGGER "productos_precio" AFTER INSERT OR UPDATE OF "estado", "precio_centavos", "unidad", "contenido_cantidad", "contenido_medida", "vigencia_desde", "vigencia_hasta", "detalle" ON "productos"
+  FOR EACH ROW EXECUTE FUNCTION "productos_anotar_precio"();
+
+-- Las que ya están a la vista, con lo que traen, su comienzo y su fin.
+UPDATE "oferta_precios" op SET
+    "contenido_cantidad" = p."contenido_cantidad", "contenido_medida" = p."contenido_medida",
+    "desde" = GREATEST(op."desde", "oferta_empieza_en"(p."vigencia_desde") AT TIME ZONE 'UTC'),
+    "hasta" = "oferta_termina_en"(p."vigencia_hasta", p."detalle") AT TIME ZONE 'UTC'
+  FROM "productos" p WHERE p."id" = op."producto_id" AND op."hasta" IS NULL;
+DELETE FROM "oferta_precios" WHERE "hasta" <= "desde";
+
 -- Apagar la que esté sin terminar. La llama la base y no cada ruta: retirar, sacar,
 -- aplicar un cambio que esperaba y cambiar de titular pasan por lugares distintos, y
 -- uno que se olvide dejaría una promoción sobre un precio que ya no es.
 CREATE FUNCTION "productos_apagar_promocion"() RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW."estado" = 'archivado' OR (OLD."precio_centavos", OLD."precio_sin_impuestos_centavos", OLD."unidad", OLD."sin_cargo")
-       IS DISTINCT FROM (NEW."precio_centavos", NEW."precio_sin_impuestos_centavos", NEW."unidad", NEW."sin_cargo") THEN
+  IF NEW."estado" = 'archivado' OR (OLD."precio_centavos", OLD."precio_sin_impuestos_centavos", OLD."unidad", OLD."contenido_cantidad", OLD."contenido_medida", OLD."sin_cargo")
+       IS DISTINCT FROM (NEW."precio_centavos", NEW."precio_sin_impuestos_centavos", NEW."unidad", NEW."contenido_cantidad", NEW."contenido_medida", NEW."sin_cargo") THEN
     UPDATE "promociones" SET "apagada_en" = clock_timestamp() AT TIME ZONE 'UTC'
       WHERE "producto_id" = NEW."id" AND "apagada_en" IS NULL AND "promocion_termina_en"("hasta") > now();
   END IF;

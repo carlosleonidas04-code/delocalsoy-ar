@@ -135,7 +135,7 @@ function Listo({ c, o, p }: { c: MiComercio; o: OfertaMia; p: PromocionPropia })
       </TituloDePantalla>
       <p>{queEs(p)}</p>
       <p>{renglonDe(p)}</p>
-      <p>Se apaga sola al terminar el {fecha(p.hasta)}. Mientras dure, el precio de la oferta no se cambia.</p>
+      <p>Se apaga sola al terminar el {fecha(p.hasta)}. Mientras dure, el precio de la oferta y cuánto trae no se cambian.</p>
       <a className="datos-boton datos-enlace" href={hashPromociones(c.comercio_id)}>
         Ir a promociones
       </a>

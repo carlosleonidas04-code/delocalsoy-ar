@@ -192,7 +192,7 @@ async function editar(tx: Tx, activo: ElActivo, productoId: string, usuario: str
   const antes = await laOferta(tx, productoId, version);
   const seVe = antes.estado === 'aprobado';
   if (TOCAN_EL_PRECIO.some((c) => pedido[c] !== undefined && pedido[c] !== antes[c]) && (await sinTerminar(tx, productoId)) !== null) {
-    throw new NoSeGuarda(409, { codigo: 'con_promocion', error: 'la oferta tiene una promoción: apagala para cambiar el precio' });
+    throw new NoSeGuarda(409, { codigo: 'con_promocion', error: 'la oferta tiene una promoción: apagala para cambiar el precio o lo que trae' });
   }
   const escribir = async (c: CambioDeOferta, mas: { estado?: string } = {}): Promise<OfertaFila> => {
     if (cambiaUnTexto(c, antes)) await seCorrigio(tx, productoId);

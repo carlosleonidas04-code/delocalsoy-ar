@@ -122,6 +122,7 @@ describe.skipIf(!dbUp)('promociones', () => {
 
   it('un precio más bajo se ve igual en todas las rutas, con el tachado, y al apagarla vuelve el de siempre', async () => {
     await cambiar({ contenido_cantidad: 500, contenido_medida: 'g', cuotas: { cantidad: 2, monto_centavos: 50_000, cft_anual: 0 } });
+    await llevaDias(10);
     const r = await poner({ limite: 'hasta 20 por día' });
     expect(r, JSON.stringify(r.body)).toMatchObject({ status: 201, body: { data: { precio_centavos: 80_000, precio_antes_centavos: 100_000, hasta: dia(5) } } });
     for (const vista of await enTodas()) {
@@ -163,6 +164,57 @@ describe.skipIf(!dbUp)('promociones', () => {
     expect((await pedir('GET', `/api/productos/${o}/precio-antes`, ANA)).body.data).toEqual({ precio_antes_centavos: 100_000, puede_desde: null });
     expect((await poner({ precio_centavos: 150_000 })).body).toMatchObject({ codigo: 'precio', precio_antes_centavos: 100_000 });
     expect((await poner({ precio_centavos: 90_000 })).body.data.precio_antes_centavos).toBe(100_000);
+  });
+
+  const deAntes = async (id = o) => (await pedir('GET', `/api/productos/${id}/precio-antes`, ANA)).body.data;
+  const tramos = (id = o) => prisma.oferta_precios.findMany({ where: { producto_id: id }, orderBy: { id: 'asc' } }) as Promise<Array<{ desde: Date; hasta: Date | null }>>;
+  /** Corre hacia atrás todo lo de la oferta, como si hubieran pasado esos días. */
+  const pasan = (dias: number, id = o) =>
+    prisma.$transaction([
+      // Sin los disparadores: no es un cambio de la oferta, es el tiempo que pasa.
+      prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
+      prisma.$executeRaw`UPDATE "productos" SET "vigencia_desde" = "vigencia_desde" - ${dias} * INTERVAL '1 day', "vigencia_hasta" = "vigencia_hasta" - ${dias} * INTERVAL '1 day',
+        "detalle" = CASE WHEN "detalle" ? 'para_el' THEN jsonb_set("detalle", '{para_el}', to_jsonb((("detalle" ->> 'para_el')::date - ${dias}::int)::text)) ELSE "detalle" END WHERE "id" = ${id}`,
+      prisma.$executeRaw`UPDATE "oferta_precios" SET "desde" = "desde" - ${dias} * INTERVAL '1 day', "hasta" = "hasta" - ${dias} * INTERVAL '1 day' WHERE "producto_id" = ${id}`,
+    ]);
+
+  it('los días en que ya había terminado no cuentan, tampoco al ponerle otra fecha', async () => {
+    const id = await nueva({ vigencia_hasta: dia(0) });
+    await pasan(9, id);
+    expect((await deAntes(id)).precio_antes_centavos).toBeNull();
+    expect((await pedir('PATCH', `/api/productos/${id}`, ANA, { vigencia_hasta: dia(20) })).status).toBe(200);
+    expect(await deAntes(id)).toMatchObject({ precio_antes_centavos: null });
+    expect((await poner({}, ANA, id)).body.codigo).toBe('sin_precio_de_antes');
+    // El primer rato quedó cerrado el día que terminó.
+    const [viejo, nuevo] = await tramos(id);
+    expect(Date.now() - viejo.hasta!.getTime()).toBeGreaterThan(7 * DIA);
+    expect(Date.now() - nuevo.desde.getTime()).toBeLessThan(60_000);
+  });
+
+  it('la que se deja lista para más adelante cuenta desde que empieza', async () => {
+    const id = await nueva({ vigencia_desde: dia(10) });
+    expect((await tramos(id))[0].desde.toISOString()).toBe(`${dia(10)}T03:00:00.000Z`);
+    await pasan(9, id);
+    expect((await deAntes(id)).precio_antes_centavos).toBeNull();
+    await pasan(9, id);
+    expect((await deAntes(id)).precio_antes_centavos).toBe(100_000);
+    // Si se adelanta antes de empezar, no queda un rato que nunca fue.
+    const otra = await nueva({ vigencia_desde: dia(10) });
+    await pedir('PATCH', `/api/productos/${otra}`, ANA, { vigencia_desde: dia(0) });
+    expect(await tramos(otra)).toHaveLength(1);
+  });
+
+  it('si trae otra cantidad, los 7 días empiezan de nuevo', async () => {
+    await cambiar({ contenido_cantidad: 1000, contenido_medida: 'g' });
+    expect((await deAntes()).precio_antes_centavos).toBeNull();
+    await llevaDias(8);
+    expect((await deAntes()).precio_antes_centavos).toBe(100_000);
+    await cambiar({ contenido_cantidad: 100 });
+    expect((await poner()).body.codigo).toBe('sin_precio_de_antes');
+    await cambiar({ contenido_cantidad: 1000 });
+    expect((await poner()).status).toBe(201);
+    await prisma.productos.update({ where: { id: o }, data: { contenido_cantidad: 100 } });
+    expect((await leer()).promocion).toBeNull();
   });
 
   it('6: el tachado escrito a mano no se lee', async () => {
@@ -217,7 +269,7 @@ describe.skipIf(!dbUp)('promociones', () => {
 
   it('con una sin terminar no se toca el precio; lo demás sí, y retirarla la apaga', async () => {
     await poner();
-    for (const mal of [{ precio_centavos: 120_000 }, { unidad: 'kilo' }, { precio_sin_impuestos_centavos: 1 }]) expect((await cambiar(mal)).body.codigo).toBe('con_promocion');
+    for (const mal of [{ precio_centavos: 120_000 }, { unidad: 'kilo' }, { contenido_cantidad: 100, contenido_medida: 'g' }, { precio_sin_impuestos_centavos: 1 }]) expect((await cambiar(mal)).body.codigo).toBe('con_promocion');
     expect((await cambiar({ descripcion: 'Con masa madre.', precio_centavos: 100_000 })).status).toBe(200);
     expect((await leer()).precio_centavos).toBe(80_000);
     await pedir('POST', `/api/productos/${o}/retirar`, ANA, {});

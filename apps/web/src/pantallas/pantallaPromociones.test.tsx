@@ -59,7 +59,7 @@ it('«Mis ofertas» y el formulario avisan de la promoción', () => {
   expect(textoDe(html)).toContain('Ver o apagar la promoción : Pan casero');
   expect(html).toContain('href="#/mi/comercio/c1/promociones/nueva/o2"');
   expect(html).not.toContain('promociones/nueva/o1');
-  expect(textoDe(renderToStaticMarkup(createElement(PantallaCargarOferta, { comercioId: 'c1', tipo: null, borradorId: null, ofertaId: 'o1' })))).toContain('mientras dure, el precio no se cambia');
+  expect(textoDe(renderToStaticMarkup(createElement(PantallaCargarOferta, { comercioId: 'c1', tipo: null, borradorId: null, ofertaId: 'o1' })))).toContain('mientras dure, el precio y cuánto trae no se cambian');
 });
 
 it('cualquiera lee el precio de antes, las fechas, el límite, quién la pone y la frase de la ley', () => {

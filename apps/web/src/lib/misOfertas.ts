@@ -224,7 +224,7 @@ function elMotivo({ fallo, deLaOferta }: NoSalio, que: 'nueva' | 'cambio' | 'acc
     case 'cambio_concurrente':
       return `Esta oferta cambió en otro teléfono y lo tuyo no se guardó. Abrila de nuevo desde «${CUAL}» para ver cómo quedó.`;
     case 'con_promocion':
-      return 'Esta oferta tiene una promoción sin terminar: mientras dure, el precio no se cambia. Apagala en «Promociones» y probá de nuevo.';
+      return 'Esta oferta tiene una promoción sin terminar: mientras dure, el precio y cuánto trae no se cambian. Apagala en «Promociones» y probá de nuevo.';
     case 'la_saco_moderacion':
       return 'La sacó la moderación: no se puede volver a publicar desde acá.';
     case 'ya_esta':

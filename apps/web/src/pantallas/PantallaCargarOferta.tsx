@@ -236,7 +236,7 @@ function Formular({
     <>
       {oferta !== undefined && oferta.promocion !== null && (
         <p>
-          Esta oferta tiene una promoción sin terminar: mientras dure, el precio no se cambia.{' '}
+          Esta oferta tiene una promoción sin terminar: mientras dure, el precio y cuánto trae no se cambian.{' '}
           <a className="datos-enlace" href={hashPromociones(c.comercio_id)}>
             Ver o apagar la promoción
           </a>

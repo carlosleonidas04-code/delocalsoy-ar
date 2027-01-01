@@ -679,6 +679,8 @@ model oferta_precios {
   producto_id     String
   precio_centavos Int
   unidad          String?
+  contenido_cantidad Float?
+  contenido_medida String?
   desde           DateTime
   hasta           DateTime?
 

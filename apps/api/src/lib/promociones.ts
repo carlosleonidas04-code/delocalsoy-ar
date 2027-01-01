@@ -24,7 +24,7 @@ export interface PromocionFila {
 type Lector = Pick<Tx, 'promociones' | 'oferta_precios'>;
 
 /** Con una promoción sin terminar no se cambian. */
-export const TOCAN_EL_PRECIO = ['precio_centavos', 'precio_sin_impuestos_centavos', 'unidad', 'sin_cargo'] as const;
+export const TOCAN_EL_PRECIO = ['precio_centavos', 'precio_sin_impuestos_centavos', 'unidad', 'contenido_cantidad', 'contenido_medida', 'sin_cargo'] as const;
 
 const DIA = 86_400_000;
 const TRES_HORAS = 3 * 3_600_000;
@@ -57,7 +57,7 @@ export const esLaMisma = (p: PromocionFila, pedido: PromocionAlta): boolean =>
 
 // ── El tachado ──
 
-/** Un rato a la vista a un precio. Sin `hasta`, sigue. */
+/** Un rato a la vista a un precio. Sin `hasta`, o con uno que no llegó, sigue. */
 export interface Tramo {
   precio: number;
   desde: number;
@@ -101,11 +101,11 @@ export function desdeCuando(tramos: readonly Tramo[], promociones: readonly Rato
   return null;
 }
 
-/** El tachado que saldría ahora, o desde qué día puede haber uno. Solo cuentan los precios de la misma unidad. */
-export async function elPrecioDeAntes(base: Lector, oferta: { id: string; unidad: string | null }, ahora = Date.now()): Promise<{ precio_antes_centavos: number | null; puede_desde: string | null }> {
+/** El tachado que saldría ahora, o desde qué día puede haber uno. Solo cuentan los precios de lo mismo: la unidad y lo que trae. */
+export async function elPrecioDeAntes(base: Lector, oferta: { id: string; unidad: string | null; contenido_cantidad: number | null; contenido_medida: string | null }, ahora = Date.now()): Promise<{ precio_antes_centavos: number | null; puede_desde: string | null }> {
   const [precios, promociones] = await Promise.all([
     base.oferta_precios.findMany({
-      where: { producto_id: oferta.id, unidad: oferta.unidad, OR: [{ hasta: null }, { hasta: { gt: new Date(ahora - PROMOCION.mirando * DIA) } }] },
+      where: { producto_id: oferta.id, unidad: oferta.unidad, contenido_cantidad: oferta.contenido_cantidad, contenido_medida: oferta.contenido_medida, OR: [{ hasta: null }, { hasta: { gt: new Date(ahora - PROMOCION.mirando * DIA) } }] },
     }) as Promise<Array<{ precio_centavos: number; desde: Date; hasta: Date | null }>>,
     base.promociones.findMany({ where: { producto_id: oferta.id, hasta: { gte: diaDe(ahora - (PROMOCION.mirando + 1) * DIA) } } }) as Promise<PromocionFila[]>,
   ]);
