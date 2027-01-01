@@ -31,10 +31,13 @@ function ElPanel() {
       espera="Cargando el panel…"
       vacio="Todavía no hay datos: el panel arranca el primer día con un reporte real."
       estaVacia={(datos) => datos.inicio === null}
-      lleno={(datos) => (
+      lleno={(datos) => {
+        // Acá el inicio nunca es null (lo vacío ya se dijo arriba), pero no se adivina (R15).
+        const desde = datos.inicio === null ? 'el primer reporte' : (fechaDelDato(datos.inicio) ?? datos.inicio);
+        return (
         <>
           <p className="datos-nota">
-            Del {fechaDelDato(datos.inicio) ?? datos.inicio} hasta hoy: {datos.semanas} {datos.semanas === 1 ? 'semana' : 'semanas'}. Sin datos de personas y sin comparar
+            Del {desde} hasta hoy: {datos.semanas} {datos.semanas === 1 ? 'semana' : 'semanas'}. Sin datos de personas y sin comparar
             lugares.
           </p>
           {NOMBRES.map(({ clave, nombre }) => {
@@ -58,7 +61,8 @@ function ElPanel() {
             );
           })}
         </>
-      )}
+      );
+      }}
     />
   );
 }
