@@ -124,8 +124,11 @@ CROSS JOIN LATERAL (
 ) t
 -- Resolución 4/2025, artículo 2: cuánto sale el kilo, el litro o el metro. Hasta 50 g o ml, cada 10.
 LEFT JOIN LATERAL (
-  SELECT round(p."precio_centavos" / c."cuanto" * c."por")::int AS "precio_por_medida_centavos",
-         CASE WHEN c."por" = 10 THEN '10 ' || c."base" ELSE CASE c."base" WHEN 'g' THEN 'kilo' WHEN 'ml' THEN 'litro' ELSE 'metro' END END AS "precio_por_medida"
+  -- Muy poco contenido a mucho precio no entra en un entero, y tampoco dice nada. La
+  -- cuenta va en el CASE: en el WHERE, PostgreSQL convierte antes de filtrar, y una sola
+  -- oferta haría fallar la lectura de todas. Sin dividir, que también se puede pasar.
+  SELECT CASE WHEN e."entra" THEN round(p."precio_centavos" / c."cuanto" * c."por")::int END AS "precio_por_medida_centavos",
+         CASE WHEN NOT e."entra" THEN NULL WHEN c."por" = 10 THEN '10 ' || c."base" ELSE CASE c."base" WHEN 'g' THEN 'kilo' WHEN 'ml' THEN 'litro' ELSE 'metro' END END AS "precio_por_medida"
   FROM (
     SELECT b."base", b."cuanto", CASE WHEN b."base" = 'cm' THEN 100 WHEN b."cuanto" <= 50 THEN 10 ELSE 1000 END AS "por"
     FROM (
@@ -133,8 +136,8 @@ LEFT JOIN LATERAL (
              p."contenido_cantidad" * CASE p."contenido_medida" WHEN 'kg' THEN 1000 WHEN 'l' THEN 1000 WHEN 'm' THEN 100 ELSE 1 END AS "cuanto"
     ) b
   ) c
-  WHERE p."precio_centavos" IS NOT NULL AND p."unidad" IN ('unidad', 'docena') AND c."cuanto" > 0
-    -- Muy poco contenido a mucho precio no entra en un entero, y tampoco dice nada.
-    AND p."precio_centavos" / c."cuanto" * c."por" < 2147483647
+  CROSS JOIN LATERAL (
+    SELECT COALESCE(p."unidad" IN ('unidad', 'docena') AND p."precio_centavos"::float8 * c."por" < 2147483647::float8 * c."cuanto", false) AS "entra"
+  ) e
 ) m ON true
 WHERE p."estado" = 'aprobado';

@@ -254,7 +254,7 @@ Lo dibuja el hilo de pantallas. La parte A no lo espera.
 
 Para el abogado, sin frenar este paquete: si un trabajo u oficio tiene siempre 10 días para arrepentirse, también cuando ya empezó. Para el contador: qué pone como precio sin impuestos nacionales quien es monotributista.
 
-## 13. Cómo quedó la parte A (EV-359)
+## 13. Cómo quedó la parte A (EV-358)
 
 Lo de esta sección manda sobre lo de arriba donde no coincidan.
 
@@ -262,6 +262,9 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **Las columnas `arrepentimiento` y `formas`** se guardan en dos cada una: `sin_arrepentimiento_por` y `anticipacion_dias`. A las unidades se suma `porcion`, que pide la ficha de comida.
 - **`a_cargo_de`** dice qué titular publicó o revisó la oferta por última vez. Si ya no es el comprobado, `se_puede_pedir` da falso. Así se cumple «si cambia el titular» sin tocar las ofertas.
 - **El nombre que la identifica en una dirección** (`slug`) no sale del nombre de la oferta: quedaría a la vista aunque después se corrija.
+
+- **`se_hace_en`** acepta solo los valores del §3 de la especificación del 5.2: el lugar del comercio, su departamento, `san_juan` o `fuera`. Con texto libre entraba un teléfono.
+- **Quien modera** tampoco publica una comida si el comercio perdió la habilitación mientras esperaba.
 
 Reglas que faltaban y se deciden al firmar:
 

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
+  FUERA_DE_SU_LUGAR,
   LIMITES_DE_OFERTAS,
   OFERTA_VACIA,
   faltaEnLaOferta,
@@ -130,6 +131,17 @@ export async function yaTermino(tx: Pick<Tx, '$queryRaw'>, vigenciaHasta: string
   const [{ termino }] = await tx.$queryRaw<Array<{ termino: boolean }>>`
     SELECT COALESCE("oferta_termina_en"(${vigenciaHasta}::date::timestamp, ${detalle === null ? null : JSON.stringify(detalle)}::jsonb) <= now(), false) AS termino`;
   return termino;
+}
+
+/** Un teléfono o un alias entran en esa forma: solo vale el lugar del comercio, o lo que ya decía (5.2, §3). */
+export function revisarDonde(donde: string | null | undefined, activo: { nodo_key: string; subnodo_key: string | null }, antes: string | null = null): void {
+  if (donde == null || [antes, activo.nodo_key, activo.subnodo_key, ...FUERA_DE_SU_LUGAR].includes(donde)) return;
+  throw new NoSeGuarda(400, { codigo: 'datos', error: 'decí dónde se hace con una de las opciones: tu lugar, tu departamento, otro lugar de San Juan o afuera' });
+}
+
+/** Las dos fechas juntas: una sola puede venir en el cambio. */
+export function revisarFechas(desde: string | null, hasta: string | null): void {
+  if (desde !== null && hasta !== null && hasta < desde) throw new NoSeGuarda(400, { codigo: 'datos', error: 'la fecha «hasta» es anterior a la fecha «desde»' });
 }
 
 export const TERMINO = new NoSeGuarda(409, { codigo: 'ya_termino', error: 'esa fecha ya pasó: cambiala para publicarla de nuevo' });

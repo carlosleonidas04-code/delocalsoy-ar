@@ -94,6 +94,50 @@ describe.skipIf(!dbUp)('publicar al instante', () => {
     expect(Object.keys(vista).filter((k) => /hash|a_cargo|clave|version/.test(k))).toEqual([]);
   });
 
+  it('un precio por medida que no entra en un entero no deja sin leer a las demás', async () => {
+    const otra = await nueva({ ...conPrecio(1000), contenido_cantidad: 1, contenido_medida: 'kg' });
+    for (const trae of [{ contenido_cantidad: 5, contenido_medida: 'cm' }, { contenido_cantidad: 60, contenido_medida: 'g' }, { contenido_cantidad: 1e-320, contenido_medida: 'kg' }]) {
+      const cara = await nueva({ ...conPrecio(1_500_000_000), ...trae });
+      for (const enLista of await enLasListas(cara.id)) expect(enLista).toMatchObject({ precio_centavos: 1_500_000_000, precio_por_medida_centavos: null, precio_por_medida: null });
+      expect((await leer(otra.id)).precio_por_medida_centavos).toBe(1000);
+      expect((await pedir('GET', '/api/productos', null)).status).toBe(200);
+    }
+  });
+
+  it('«dónde se hace» es el lugar del comercio o afuera: no entra un teléfono ni un alias', async () => {
+    for (const se_hace_en of ['2645551234', 'llamame_al_2645551234', 'alias_ana_perez_mp', 'capital']) {
+      expect((await publicar(ofertaDePrueba('Queso', { se_hace_en }))).status, se_hace_en).toBe(400);
+    }
+    for (const se_hace_en of ['jachal', 'san_juan', 'fuera']) await nueva({ se_hace_en });
+    const o = await nueva({ se_hace_en: 'jachal' });
+    expect((await cambiar(o.id, { se_hace_en: '2645551234' })).status).toBe(400);
+    expect((await leer(o.id)).se_hace_en).toBe('jachal');
+  });
+
+  it('una fecha sola se mira con la que ya estaba, y un carácter nulo es un dato malo', async () => {
+    const o = await nueva({ vigencia_desde: dia(5) });
+    expect((await cambiar(o.id, { vigencia_hasta: dia(4) })).status).toBe(400);
+    expect((await cambiar(o.id, { nombre: 'Pan\u0000casero' })).status).toBe(400);
+  });
+
+  it('quien modera: los toques de «hoy» no le voltean la decisión, y no publica comida sin habilitación', async () => {
+    const otro = await nuevoComercio();
+    const comida = { tipo: 'comida', detalle: { para_el: null, pedir_hasta: '12:30', contiene: [] } };
+    const o = await nueva({}, otro);
+    expect((await cambiar(o.id, { ...comida, nombre: 'Guiso de pistola' })).body.camino).toBe('espera');
+    const { habilitacion } = await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: otro } });
+    await prisma.comercio_ficha.update({ where: { activo_id: otro }, data: { habilitacion: { estado: 'sin_dato' } } });
+    const fila = async () => (await pedir('GET', '/api/gestion/ofertas-frenadas?ver=frenadas', MOD)).body.data.find((f: any) => f.id === o.id);
+    const { visto } = await fila();
+    const decidir = () => pedir('POST', `/api/gestion/ofertas/${o.id}/decision`, MOD, { accion: 'publicar', visto, sin_relacion: true });
+    expect(await decidir()).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
+    expect((await leer(o.id)).tipo).toBe('producto');
+    await prisma.comercio_ficha.update({ where: { activo_id: otro }, data: { habilitacion } });
+    await pedir('PUT', `/api/productos/${o.id}/hoy`, ANA, { hoy: 'no_hay' });
+    expect((await decidir()).status).toBe(200);
+    expect(await leer(o.id)).toMatchObject({ tipo: 'comida', hoy: 'no_hay' });
+  });
+
   it('1: en el comercio de otra persona, 403 sin decir de quién es', async () => {
     const o = await nueva();
     for (const r of [

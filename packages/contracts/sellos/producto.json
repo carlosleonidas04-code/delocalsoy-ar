@@ -20,7 +20,7 @@
   {
     "sello": "producto.hoy",
     "dominio": "productos (5.8)",
-    "origen": "EV-359",
+    "origen": "EV-358",
     "frase": "Un comercio dijo cómo está hoy una oferta."
   },
   {
@@ -32,7 +32,7 @@
   {
     "sello": "producto.publicado",
     "dominio": "productos (5.8)",
-    "origen": "EV-359",
+    "origen": "EV-358",
     "frase": "Un comercio publicó una oferta."
   }
 ]

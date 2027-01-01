@@ -28,6 +28,8 @@ import {
   porQueNoSale,
   propia,
   respondio,
+  revisarDonde,
+  revisarFechas,
   slugNuevo,
   turnoParaPublicar,
   yaTermino,
@@ -56,7 +58,9 @@ type ElActivo = Lugar & { id: string };
 const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
 
 function leido<T extends z.ZodType>(res: Response, esquema: T, cuerpo: unknown): z.infer<T> | null {
-  const r = esquema.safeParse(cuerpo);
+  // La base no guarda el carácter nulo: sin esto sería un 500.
+  const nulo = JSON.stringify(cuerpo ?? null).includes('\\u0000');
+  const r = esquema.safeParse(nulo ? null : cuerpo);
   if (r.success) return r.data;
   res.status(400).json({
     success: false,
@@ -118,6 +122,7 @@ export async function altaDelTitular(req: Request, res: Response, activo: ElActi
     const { clave_alta: _clave, ...datos } = pedido;
     const { entera, cambio } = conLoSuyo(OFERTA_VACIA, datos);
     completa(entera);
+    revisarDonde(entera.se_hace_en, activo);
     if (await pasoElLimite(res, 'ofertas-altas:' + activo.id, LIMITES_DE_OFERTAS.altas_por_dia, UN_DIA_SEG)) return;
     const freno = controlDe({ nombre: pedido.nombre, categoria: pedido.categoria ?? null, descripcion: entera.descripcion });
 
@@ -200,12 +205,15 @@ async function editar(tx: Tx, activo: ElActivo, productoId: string, usuario: str
   const solo = conLoSuyo(antes, pedido);
   const junto = tocaTextos ? conLoSuyo(antes, { ...pendiente, ...pedido }) : solo;
   completa(junto.entera);
+  revisarDonde(pedido.se_hace_en, activo, antes.se_hace_en);
+  const dia = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+  const fecha = (c: CambioDeOferta, cual: 'vigencia_desde' | 'vigencia_hasta') => (c[cual] === undefined ? dia(antes[cual]) : c[cual]);
+  revisarFechas(fecha(junto.cambio, 'vigencia_desde'), fecha(junto.cambio, 'vigencia_hasta'));
   // Lo que ya no se ve ni espera pasa por el control al volver a publicarse.
   if (!seVe && antes.estado !== 'propuesto') return { ...nada, fila: await escribir(solo.cambio) };
 
-  const hasta = (c: CambioDeOferta) => (c.vigencia_hasta === undefined ? (antes.vigencia_hasta?.toISOString().slice(0, 10) ?? null) : c.vigencia_hasta);
-  const termino = await yaTermino(tx, hasta(junto.cambio), junto.entera.detalle);
-  const habiaTerminado = seVe && (await yaTermino(tx, hasta({}), antes.detalle));
+  const termino = await yaTermino(tx, fecha(junto.cambio, 'vigencia_hasta'), junto.entera.detalle);
+  const habiaTerminado = seVe && (await yaTermino(tx, dia(antes.vigencia_hasta), antes.detalle));
   // Que vuelva a verse una que terminó, o que pase a ser comida, es publicar.
   if (seVe && ((habiaTerminado && !termino) || (junto.entera.tipo === 'comida' && antes.tipo !== 'comida'))) {
     const noSale = await porQueNoSale(tx, activo.id, junto.entera.tipo);

@@ -7,6 +7,9 @@ export const HOY = ['disponible', 'a_pedido', 'no_hay'] as const;
 /** Lo que trae una comida. `no_se` es «No estoy seguro»; sin ninguno, «Sin dato». */
 export const QUE_TIENE_UNA_COMIDA = ['gluten', 'leche', 'huevo', 'mani_o_frutos_secos', 'pescado_o_mariscos', 'soja', 'no_se'] as const;
 
+/** Además del lugar del comercio y de su departamento, que van con su clave (5.2, §3). */
+export const FUERA_DE_SU_LUGAR: readonly string[] = ['san_juan', 'fuera'];
+
 /** En centavos: $ 20.000.000. Entra en un entero de la base. */
 export const PRECIO_MAXIMO = 2_000_000_000;
 export const LIMITES_DE_OFERTAS = { a_la_vista: 200, altas_por_dia: 50, cambios_por_dia: 200 } as const;

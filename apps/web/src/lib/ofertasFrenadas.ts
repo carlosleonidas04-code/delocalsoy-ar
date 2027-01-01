@@ -157,6 +157,7 @@ export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
     case 404:
     case 409:
       if (r.codigo === 'tiene_aviso') return 'Alguien avisó algo de esta oferta y falta contestarle. Se decide en Gestión, «Avisos y segundas revisiones».';
+      if (r.codigo === 'sin_habilitacion') return 'Es comida y el comercio no tiene la habilitación comprobada. Comprobala primero en la ficha del comercio, y después publicala.';
       return 'La oferta cambió, o alguien ya decidió, mientras la mirabas. Volvé a la lista y abrila de nuevo.';
     case 429:
       return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';

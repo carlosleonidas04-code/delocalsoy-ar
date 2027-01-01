@@ -14,6 +14,7 @@ import { casoAbierto, seCorrigio } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
+import { habilitado } from '../lib/mercadoApertura.js';
 import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { PUESTO } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
@@ -40,7 +41,8 @@ interface OfertaFila {
   precio_centavos: number | null;
   estado: string;
   created_at: Date;
-  updated_at: Date;
+  tipo: string | null;
+  version: number;
   activo: { titulo: string; nodo_key: string; subnodo_key: string | null };
   frenos: FrenoFila[];
 }
@@ -121,6 +123,8 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
 class Cambio extends Error {}
 /** Hay un aviso de la gente sin contestar: se decide allá, y le llega la respuesta a quien avisó. */
 class TieneAviso extends Error {}
+/** Es comida y el comercio no tiene la habilitación comprobada (5.8, §13). */
+class SinHabilitacion extends Error {}
 
 type Accion = DecisionDeOferta['accion'];
 interface Decidido {
@@ -159,9 +163,14 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
       await avisarle('oferta_no_se_publica');
       return { producto: p, estado: p.estado === 'propuesto' ? 'rechazado' : p.estado, campos: [] };
     }
-    await cerrar(abierto.id, 'aprobada');
     const cambio = abierto.cambio ?? {};
     const estado = p.estado === 'propuesto' ? 'aprobado' : p.estado;
+    // La pudo perder mientras esto esperaba. Una comida que ya se ve puede cambiar el texto.
+    if ((cambio.tipo ?? p.tipo) === 'comida' && (p.tipo !== 'comida' || p.estado !== estado)) {
+      const ficha = await tx.comercio_ficha.findUnique({ where: { activo_id: p.activo_id }, select: { habilitacion: true } });
+      if (!habilitado(ficha?.habilitacion)) throw new SinHabilitacion();
+    }
+    await cerrar(abierto.id, 'aprobada');
     if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, p.id);
     await tx.productos.update({ where: { id: p.id }, data: { ...paraEscribir(cambio), estado } });
     if (estado === 'aprobado') await avisarle('oferta_se_ve');
@@ -252,6 +261,9 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
     if (err instanceof Cambio) responderQueCambio(res);
     else if (err instanceof TieneAviso) {
       res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos y segundas revisiones»' });
+    }
+    else if (err instanceof SinHabilitacion) {
+      res.status(409).json({ success: false, codigo: 'sin_habilitacion', error: 'es comida y el comercio no tiene la habilitación comprobada: no se puede publicar' });
     }
     else if (err instanceof Rechazo) res.status(err.status).json({ success: false, error: err.message });
     else {

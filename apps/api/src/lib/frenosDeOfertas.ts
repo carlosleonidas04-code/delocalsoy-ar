@@ -52,9 +52,9 @@ export const frenoAbierto = (base: Lector, productoId: string) => elQueEsta(base
 /** La moderación la sacó de la vista. Mientras esté, el titular no la vuelve a publicar (5.8). */
 export const fueraPorModeracion = (base: Lector, productoId: string) => elQueEsta(base, productoId, FUERA_POR_MODERACION);
 
-/** Lo que tenía a la vista quien decide: cambia con cada edición y con cada decisión. */
-export const vistoDe = (producto: { updated_at: Date }, frenos: Array<Pick<FrenoFila, 'actualizado_en'>>): string =>
-  [producto.updated_at, ...frenos.map((f) => f.actualizado_en)].map((d) => d.getTime()).join('.');
+/** Lo que tenía a la vista quien decide: cambia con cada edición y con cada decisión. Decir cómo está hoy no la cambia: si no, un comercio trabaría la decisión a toques. */
+export const vistoDe = (producto: { version: number }, frenos: Array<Pick<FrenoFila, 'actualizado_en'>>): string =>
+  [producto.version, ...frenos.map((f) => f.actualizado_en.getTime())].join('.');
 
 const aFecha = (dia: string | null): Date | null => (dia === null ? null : new Date(dia + 'T00:00:00.000Z'));
 

@@ -468,7 +468,7 @@
           "description": "Oferta no encontrada"
         },
         "409": {
-          "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente), o tiene un aviso de la gente sin contestar (codigo: tiene_aviso)"
+          "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente), tiene un aviso de la gente sin contestar (codigo: tiene_aviso), o es comida y el comercio no tiene la habilitación comprobada (codigo: sin_habilitacion)"
         },
         "500": {
           "description": "Error interno sanitizado"
