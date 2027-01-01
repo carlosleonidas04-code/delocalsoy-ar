@@ -109,6 +109,7 @@ export function DecidirAviso({ c, alVolver }: { c: CasoParaMirar; alVolver: () =
         {c.objeto_tipo === 'oferta' ? (
           <p>
             «{c.nombre}»{c.categoria !== null && ` · categoría «${c.categoria.replace(/_/g, ' ')}»`}
+            {c.descripcion !== null && ` · «${c.descripcion}»`}
           </p>
         ) : (
           <p>{c.descripcion === null ? 'El comercio no tiene descripción a la vista.' : `«${c.descripcion}»`}</p>

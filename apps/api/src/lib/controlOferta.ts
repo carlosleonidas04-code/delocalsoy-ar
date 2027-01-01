@@ -51,8 +51,8 @@ export interface Freno {
 }
 
 /** Por qué tiene que mirarla una persona, o null. Lo que dice pesa más que quién la cargó. */
-export function porQueEspera(oferta: { nombre: string; categoria: string | null }, deOtraPersona: boolean): Freno | null {
-  const texto = [oferta.nombre, oferta.categoria ?? ''].join(' . ');
+export function porQueEspera(oferta: { nombre: string; categoria: string | null; descripcion?: string | null }, deOtraPersona: boolean): Freno | null {
+  const texto = [oferta.nombre, oferta.categoria ?? '', oferta.descripcion ?? ''].join(' . ');
   const palabra = palabraQueNoSeVende(texto);
   if (palabra !== null) return { causa: 'no_se_vende', palabra };
   const frase = fraseSinTacc(texto);

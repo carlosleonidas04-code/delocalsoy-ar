@@ -78,13 +78,15 @@ describe('lo que hay en un lugar (WP-2.5)', () => {
     expect(pieDeCapa([])).toBeNull();
   });
 
-  it('lee las cuatro rutas públicas del departamento', async () => {
+  it('lee las cinco rutas públicas del departamento', async () => {
     const base = '/api/nodos/caucete';
     const items = await leerItems(
       'caucete',
-      servidor({ [`${base}/features`]: [registro({})], [`${base}/reportes`]: [reporte], [`${base}/capas`]: capas, [`${base}/categorias`]: categorias }),
+      servidor({ [`${base}/features`]: [registro({})], [`${base}/reportes`]: [reporte], [`${base}/capas`]: capas, [`${base}/categorias`]: categorias,
+        '/api/murales?lugar=caucete': { lugar: { clave: 'caucete', nombre: 'Caucete', escalon: 'departamento' }, departamento: 'caucete', centro: null, murales: [{ id: 'm1', nombre: null, donde: 'Pasaje Uno', lugar: { clave: 'caucete', nombre: 'Caucete', escalon: 'departamento' }, punto: null, artistas: [], foto_id: null, dominio_publico: false, autor: null }] } }),
     );
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3);
+    expect(items.find((i) => i.capa === 'murales')).toMatchObject({ nombre: 'Mural sin nombre', estado: 'Espera a su artista', enlace: '#/mural/m1' });
   });
 
   it('si llegaron tantos reportes como manda el servidor de una vez, se dice que son los más nuevos', () => {

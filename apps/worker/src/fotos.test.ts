@@ -87,6 +87,21 @@ describe.skipIf(!dbUp)('las fotos que se van', () => {
     expect(await quedan(puesta)).toEqual([0, 0]);
   });
 
+  it('la de un mural que ya no está y las pruebas de un reclamo que se borró se van', async () => {
+    const ahora = new Date();
+    const mural = await prisma.murales.create({ data: { nodo_key: 'capital', donde: marca } });
+    const deMural = { uso: 'mural', activo_id: null };
+    const conMural = await foto({ ...deMural, estado: 'en_revision', mural_id: mural.id });
+    const sinMural = await foto({ ...deMural, estado: 'en_revision' });
+    const suelta = await foto({ ...deMural, estado: 'suelta', borrar_en: new Date(ahora.getTime() + HORA) });
+    const prueba = await foto({ uso: 'prueba_mural', activo_id: null, estado: 'en_revision' });
+    expect(await borrarFotos(ahora, deposito())).toEqual({ borradas: 2, pendientes: 0 });
+    expect(await Promise.all([conMural, sinMural, suelta, prueba].map(quedan))).toEqual([[1, 2], [0, 0], [1, 2], [0, 0]]);
+    await prisma.murales.delete({ where: { id: mural.id } });
+    expect(await borrarFotos(ahora, deposito())).toEqual({ borradas: 1, pendientes: 0 });
+    await prisma.fotos.deleteMany({ where: { id: suelta } });
+  });
+
   it('con el nombre del depósito mal puesto, la foto no figura borrada', async () => {
     const mal = s3({ endpoint, deposito: 'otro', clave: 'clave', secreto: 'secreto' });
     const id = await foto({ estado: 'borrada', borrar_en: new Date() });

@@ -31,7 +31,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 | D-MA-4 | Las promociones no son contenido de la plataforma (`MV-MARKETPLACE-CANALES` §4) | Las pone el comercio, con su nombre, desde cuándo y hasta cuándo, y el límite de stock si lo hay |
 | D-MA-5 | Solo orden alfabético, sin ordenar por precio (ficha del mercado, §1) | El orden lo elige quien busca: más cerca, más nuevo o precio. Si no elige, primero su barrio, después su distrito, su departamento y el resto; dentro de cada escalón, primero lo que está abierto y confirmado hoy (ajuste de la sección 9). La portada rota. La regla está escrita a la vista |
 | D-MA-6 | El teléfono de quien ofrece se ve con el pedido aceptado (DH, 23-dic-2026) | El comercio puede elegir mostrar su WhatsApp siempre. Si no lo elige, queda como hoy |
-| D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas |
+| D-MA-7 | Un dibujo en lugar de fotos (D-MK-7) | Hasta 3 fotos por oferta. Se les borra la ubicación antes de guardarlas. En las vidrieras de ropa, inmuebles y turismo el límite es otro: D-VI-3 (`../pantallas/FICHAS_PANTALLAS_VIDRIERAS.md`) |
 | D-MA-8 | No guardar el CUIT, solo su huella | **Cambio de veredicto (DH, 23-dic-2026, noche): se guarda el número completo y se muestra a quien compró, tras aceptarse el pedido, siempre. Mayor seguridad para quien compra**. La sección 11 (D-MA-15) adelanta el momento: se ve antes de confirmar |
 
 ### Precisiones de cada una

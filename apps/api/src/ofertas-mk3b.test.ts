@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { comprobarDePrueba, reclamarDePrueba } from './titular-de-prueba.js';
+import { COMPLETA, comprobarDePrueba, conPrecio, reclamarDePrueba } from './titular-de-prueba.js';
 
 // MARKET-CAP MK-3b (#426, sub-épica #152): ofertas del Mercado de Proximidad.
 // Decisiones ratificadas por la DH 2026-11-07: catálogo público de ofertas
@@ -136,7 +136,11 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     return { comercioId, tokenTitular, tokenModerador };
   }
 
+  /** La de un comercio, completa y esperando. Publicarla al instante se prueba en ofertas-al-instante.test.ts. */
   async function productoAprobado(activoId: string, token: string, slug: string, nombre: string): Promise<string> {
+    if ((await prisma.comercio_ficha.count({ where: { activo_id: activoId } })) > 0) {
+      return (await prisma.productos.create({ data: { activo_id: activoId, slug, nombre, estado: 'propuesto', temporada_meses: [], created_by_hash: 'x', ...COMPLETA } })).id;
+    }
     const alta = await fetch(base + '/api/activos/' + activoId + '/productos', {
       method: 'POST',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + token },
@@ -167,7 +171,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
       body: JSON.stringify({
-        precio_centavos: 2500,
+        ...conPrecio(2500),
         vigencia_desde: desde,
         vigencia_hasta: hasta,
         justificacion: 'precio de temporada de la aceituna de prueba',
@@ -175,7 +179,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     });
     expect(editar.status, 'PATCH de oferta por el titular').toBe(200);
     const body: any = await editar.json();
-    expect(body.campos_editados).toEqual(['precio_centavos', 'vigencia_desde', 'vigencia_hasta']);
+    expect(body.campos_editados).toEqual(['precio_centavos', 'vigencia_desde', 'vigencia_hasta', 'unidad', 'precio_sin_impuestos_centavos']);
     expect(body.data.precio_centavos).toBe(2500);
 
     // la ficha pública de la oferta deriva el estado de vigencia (RFC-027)
@@ -193,14 +197,16 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     });
     expect(sello, 'falta el sello producto.atributos_editados').not.toBeNull();
     expect(sello.payload.nodo_key).toBe('iglesia');
-    expect(sello.payload.campos_editados).toEqual(['precio_centavos', 'vigencia_desde', 'vigencia_hasta']);
-    expect(sello.payload.actualizado_por_hash).toMatch(/^[0-9a-f]{32}$/);
+    expect(sello.payload.campos_editados).toEqual(['precio_centavos', 'vigencia_desde', 'vigencia_hasta', 'unidad', 'precio_sin_impuestos_centavos']);
+    // Lo cambió su titular: ni por qué ni quién (5.8, §8).
+    expect(Object.keys(sello.payload)).not.toEqual(expect.arrayContaining(['actualizado_por_hash']));
+    expect(Object.keys(sello.payload)).not.toEqual(expect.arrayContaining(['justificacion']));
     const selloTexto = JSON.stringify(sello.payload);
     expect(selloTexto).not.toContain('@');
     expect(selloTexto).not.toContain('example.test');
   });
 
-  it('compuertas del PATCH: 401 sin sesión, 403 no titular, 400 vacío/justificación corta/precio float/vigencia invertida/PII', async () => {
+  it('compuertas del PATCH: 401 sin sesión, 403 no titular, 400 vacío/precio float/vigencia invertida/PII', async () => {
     const { comercioId, tokenTitular } = await comercioAprobadoConTitular(
       'mk3b-' + ts + '-b',
       'Comercio test MK-3b panadería',
@@ -231,13 +237,6 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
       body: JSON.stringify({ justificacion: 'solo justificación sin campos' }),
     });
     expect(vacio.status, 'PATCH sin campos editables es 400 (R15)').toBe(400);
-
-    const corta = await fetch(base + '/api/productos/' + productoId, {
-      method: 'PATCH',
-      headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
-      body: JSON.stringify({ nombre: 'Pan casero editado', justificacion: 'corta' }),
-    });
-    expect(corta.status, 'ADR-038 justificación >=10').toBe(400);
 
     const flotante = await fetch(base + '/api/productos/' + productoId, {
       method: 'PATCH',
@@ -335,7 +334,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
       body: JSON.stringify({
-        precio_centavos: 2500,
+        ...conPrecio(2500),
         vigencia_desde: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
         vigencia_hasta: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),
         justificacion: 'precio vigente de la aceituna orgánica',
@@ -345,7 +344,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },
       body: JSON.stringify({
-        precio_centavos: 100,
+        ...conPrecio(100),
         vigencia_hasta: '2020-01-01',
         justificacion: 'oferta con ventana vencida declarada',
       }),
@@ -384,7 +383,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     await qCorto.arrayBuffer();
   });
 
-  it('ficha pública de la oferta: 404 sin eco para propuesta, comercio archivado y sin comercio; moderación edita sin ser titular', async () => {
+  it('ficha pública de la oferta: 404 sin eco para propuesta, comercio archivado y sin comercio; la moderación no edita la de un comercio con titular', async () => {
     const { comercioId, tokenTitular, tokenModerador } = await comercioAprobadoConTitular(
       'mk3b-' + ts + '-e',
       'Comercio test MK-3b tienda',
@@ -400,7 +399,6 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     expect(inexistente.status).toBe(404);
     await inexistente.arrayBuffer();
 
-    // moderación edita la oferta sin ser titular (esModeracion, frontera #254)
     await fetch(base + '/api/productos/' + propuestaId + '/estado', {
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
@@ -411,9 +409,10 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenModerador },
       body: JSON.stringify({ precio_centavos: 99999, justificacion: 'precio corregido por moderación MK-3b' }),
     });
-    expect(editarModerador.status).toBe(200);
+    // Lo que publicó un comercio lo obliga a él: nadie más se lo escribe (5.8, §4).
+    expect(editarModerador.status).toBe(403);
     const fichaModerada: any = await (await fetch(base + '/api/productos/' + propuestaId)).json();
-    expect(fichaModerada.data.precio_centavos).toBe(99999);
+    expect(fichaModerada.data.precio_centavos).toBeNull();
     expect(fichaModerada.data.comercio.rubro.id).toBe('retail');
   });
 

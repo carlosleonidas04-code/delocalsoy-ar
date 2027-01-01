@@ -127,8 +127,8 @@ async function queFalta(base: Lector, activoId: string): Promise<{ falta: FaltaP
 }
 
 /** Vacío: puede publicar. La usa el 5.8. */
-export const faltaParaPublicar = async (activoId: string): Promise<FaltaParaPublicar[]> =>
-  (await queFalta(prisma, activoId)).falta;
+export const faltaParaPublicar = async (activoId: string, base: Lector = prisma): Promise<FaltaParaPublicar[]> =>
+  (await queFalta(base, activoId)).falta;
 
 /**
  * Vacío: puede recibir un pedido. La usa el 5.11, adentro de la transacción. El

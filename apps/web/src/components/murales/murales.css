@@ -1,0 +1,21 @@
+/* WP-3.10: murales y arte del lugar. Se descarga con sus pantallas; colores del tema. */
+.mural-foto { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; background: var(--color-bg-inset); }
+.mural-foto--chica { width: 88px; height: 88px; flex: none; object-fit: cover; }
+.pantalla-datos .mural-lista { margin: 8px 0 0; padding: 0; list-style: none; }
+.mural-lista > li { border-bottom: 1px solid var(--color-border-default); }
+.mural-fila { min-height: var(--touch-target-min); padding: 10px 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); text-decoration: none; line-height: 1.35; }
+.mural-fila > span > * { display: block; }
+.mural-fila strong { text-decoration: underline; text-underline-offset: 3px; }
+.mural-fila small { font-size: 0.875rem; color: var(--color-text-secondary); }
+.mural-dicho { margin: 12px 0; padding-left: 12px; border-left: 3px solid var(--color-border-strong); font-style: italic; }
+.mural-subidas { margin: 8px 0; padding: 0; list-style: none; }
+.mural-subidas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.mural-archivo { position: relative; display: inline-flex; align-items: center; overflow: hidden; }
+.pantalla-datos label.mural-archivo { margin: 4px 0; display: inline-flex; }
+.mural-archivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.mural-archivo:focus-within { outline: 3px solid var(--color-accent-primary); outline-offset: 2px; }
+.mural-mapa { margin: 12px 0; }
+.mural-peligro { border-color: var(--state-rechazado-fg); color: var(--state-rechazado-fg); }
+.mural-mensaje { padding: 12px 0; border-bottom: 1px solid var(--color-border-default); }
+/* La placa es un papel: blanca y negra en cualquier tema, para que el código se lea. */
+.mural-placa { display: block; width: 100%; max-width: 360px; height: auto; margin: 12px auto; border: 1px solid var(--color-border-strong); }

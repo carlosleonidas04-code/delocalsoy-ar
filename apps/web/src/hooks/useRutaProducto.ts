@@ -73,6 +73,11 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     /** Dónde se suma un lugar que falta, y el lugar público que se mira (WP-3.8). */
     sumarEn: id === 'sumarLugar' ? ruta!.parametros.clave : null,
     lugarPublicoId: id === 'lugarPublico' ? ruta!.parametros.id : null,
+    /** De qué lugar son los murales, y cuál se mira: el mural o, en «Mis murales», el reclamo (WP-3.10). */
+    murales: {
+      clave: id === 'murales' || id === 'sumarMural' || id === 'pinteUnMural' ? ruta!.parametros.clave : null,
+      id: id === 'mural' || id === 'esMiMural' || id === 'avisarMural' || id === 'miMural' ? ruta!.parametros.id : null,
+    },
     /** El reporte que nombra la dirección (WP-3.5). */
     reporteId: id === 'reporte' ? ruta!.parametros.id : null,
     /** El lugar que nombra la dirección; mientras la lista no llega, su departamento. */

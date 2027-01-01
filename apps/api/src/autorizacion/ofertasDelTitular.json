@@ -1,0 +1,7 @@
+{
+  "operaciones": {
+    "PUT /productos/:productoId/hoy": "sesion",
+    "POST /productos/:productoId/retirar": "sesion",
+    "POST /productos/:productoId/volver": "sesion"
+  }
+}

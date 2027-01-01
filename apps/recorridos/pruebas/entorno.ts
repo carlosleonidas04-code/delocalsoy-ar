@@ -12,6 +12,8 @@ export const MENSAJE = 'recorridos-mensaje';
 export const LUGAR = 'recorridos-lugar';
 export const REPORTE = 'recorridos-reporte';
 export const AVISO = 'recorridos-aviso';
+export const MURAL = 'recorridos-mural';
+export const RECLAMO = 'recorridos-reclamo';
 export const PATRIMONIO = 'seed-activo-achango';
 
 export type Rol = 'ciudadano' | 'moderador' | 'admin';

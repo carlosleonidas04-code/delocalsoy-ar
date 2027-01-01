@@ -253,3 +253,23 @@ Lo dibuja el hilo de pantallas. La parte A no lo espera.
 8. **Los números para empezar:** precio de hasta $ 20.000.000, 200 ofertas a la vista, 50 altas y 200 cambios por día.
 
 Para el abogado, sin frenar este paquete: si un trabajo u oficio tiene siempre 10 días para arrepentirse, también cuando ya empezó. Para el contador: qué pone como precio sin impuestos nacionales quien es monotributista.
+
+## 13. Cómo quedó la parte A (EV-358)
+
+Lo de esta sección manda sobre lo de arriba donde no coincidan.
+
+- **El precio de cada momento lo anota la base**, con un disparador, y no cada ruta: publican, pausan y sacan varias, y una que se olvide dejaría un tachado falso. Lo mismo la `version`.
+- **Las columnas `arrepentimiento` y `formas`** se guardan en dos cada una: `sin_arrepentimiento_por` y `anticipacion_dias`. A las unidades se suma `porcion`, que pide la ficha de comida.
+- **`a_cargo_de`** dice qué titular publicó o revisó la oferta por última vez. Si ya no es el comprobado, `se_puede_pedir` da falso. Así se cumple «si cambia el titular» sin tocar las ofertas.
+- **El nombre que la identifica en una dirección** (`slug`) no sale del nombre de la oferta: quedaría a la vista aunque después se corrija.
+
+- **`se_hace_en`** acepta solo los valores del §3 de la especificación del 5.2: el lugar del comercio, su departamento, `san_juan` o `fuera`. Con texto libre entraba un teléfono.
+- **Quien modera** tampoco publica una comida si el comercio perdió la habilitación mientras no se veía: al aprobarla, al volver a mostrarla, al descartar un aviso o en una segunda revisión.
+
+Reglas que faltaban y se deciden al firmar:
+
+1. **Comida sin habilitación no se publica**, tampoco desde un comercio de otro rubro. Antes se miraba solo el rubro del comercio.
+2. **Una oferta que esperaba sale sola cuando el titular la corrige**, si el control ya no encuentra nada y al comercio no le falta nada.
+3. **El cambio que frena el control espera entero**, con su precio. Lo único que se aplica en el momento es cómo está hoy.
+4. **Volver a mostrar una que terminó es publicar**: con el comercio frenado, no se puede.
+5. **La que retiró quien vende no vuelve a verse** porque la moderación cambie su decisión.
