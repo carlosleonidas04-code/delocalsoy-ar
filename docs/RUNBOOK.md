@@ -20,6 +20,14 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - Una vez por semana, y al arrancar, el worker anota en `fotos_comparadas` cuántos archivos sobran y cuántos faltan. No los borra: hay que mirarlo.
 - No hay copia de respaldo de las fotos. Si el depósito se pierde, las ofertas siguen con el dibujo del rubro.
 
+### Correo (8.2)
+
+- Sin configurar, no salen correos y todo lo demás sigue: la contraseña no se recupera y el correo no se cambia. La pantalla lo dice.
+- En producción: `CORREO_SERVIDOR`, `CORREO_USUARIO`, `CORREO_CLAVE`, `CORREO_REMITENTE` y `SITIO_WEB` (con `https://`), en la API y en el worker, y `CORREO_PUERTO` si no es 587. Si el servidor no cifra, no se manda nada. Al cambiar de proveedor se cambian solo estas variables.
+- Para programar y probar: `CORREO_CARPETA`, con la ruta completa y la misma para los dos. Cada correo queda como un archivo. Compilados no se acepta. Esos archivos traen enlaces que abren cuentas: borrarlos al terminar.
+- El worker anota `correos` con `mandados`, `descartados` y `pendientes`, sin direcciones. Si falla, prueba de nuevo cada vez más espaciado, hasta que el enlace pierde sentido. `pendientes` que no baja quiere decir que el proveedor no contesta o rechaza la clave.
+- Recuperar la contraseña no saltea el segundo paso. Quien modera y además perdió el teléfono sigue necesitando a otra persona del equipo.
+
 ### Seguridad al publicar
 
 - API detrás de un proxy: `TRUST_PROXY` con la cantidad de proxies propios (casi siempre `1`). Sin ella, los límites por IP no se aplican; con un número de más, cualquiera inventa su IP.

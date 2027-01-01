@@ -74,6 +74,7 @@ import ppsRouter from './routes/pps.js';
 import practicasRouter from './routes/practicas.js';
 import productosRouter from './routes/productos.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
+import recuperarRouter from './routes/recuperar.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
 import reportesRouter from './routes/reportes.js';
@@ -133,6 +134,13 @@ export const MODULOS: Modulo[] = [
     plano: 'cuenta',
     modulo: 'auth',
     nota: 'CORE-004 R3 (ADR-031): registro/login/me con JWT HS256 y roles. Fail-closed sin JWT_SECRET. La API key R8 subsiste para operaciones de sistema.',
+  },
+  {
+    prefijo: '/api/auth',
+    router: recuperarRouter,
+    plano: 'cuenta',
+    modulo: 'recuperar',
+    nota: '8.2 a 8.4: lo que se hace desde un correo, con un enlace de un solo uso: contraseña nueva, confirmar el correo y cambiarlo. No abre sesión ni dice si una cuenta existe. Sin correo saliente configurado no se piden enlaces.',
   },
   {
     prefijo: '/api/auth/segundo-paso',

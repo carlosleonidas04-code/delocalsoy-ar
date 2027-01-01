@@ -112,7 +112,15 @@ export const SegundoPasoDesactivarSchema = z.object({
 /** Corregir los datos y borrar la cuenta (8.4). */
 export const CuentaNombreSchema = z.object({ display_name: z.string().trim().min(3).max(80) });
 export const CuentaContrasenaSchema = z.object({ password: z.string().min(1), nueva: z.string().min(8) });
+export const CuentaCorreoSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1) });
 export const CuentaBorrarSchema = z.object({ password: z.string().min(1), entiendo: z.literal(true) });
+
+// ─── Lo que se hace desde un correo (8.2 y 8.3) ───
+
+export const RecuperarSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
+/** El secreto del enlace: 32 bytes al azar. */
+export const EnlaceSchema = z.object({ enlace: z.string().regex(/^[\w-]{43}$/) });
+export const ClaveNuevaSchema = EnlaceSchema.extend({ nueva: z.string().min(8) });
 
 // ─── ARTEFACTOS-ROLES AR1 (#400, épica #399): residencia y visitante ───
 

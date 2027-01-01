@@ -9,6 +9,7 @@ import { useSesion } from '../components/artefactos/SesionProvider';
 import { BorrarCuenta, CuentaBorrada } from '../components/cuenta/BorrarCuenta';
 import { CerrarSesion } from '../components/cuenta/CerrarSesion';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
+import { ConfirmarCorreo, faltaConfirmar } from '../components/cuenta/ConfirmarCorreo';
 import { CorregirMisDatos } from '../components/cuenta/CorregirMisDatos';
 import { DondeVivis } from '../components/cuenta/DondeVivis';
 import { MisReportes } from '../components/cuenta/MisReportes';
@@ -80,6 +81,7 @@ function LaCuenta({
       <p>Entraste como {usuario.display_name ?? usuario.email}.</p>
       <p>{fraseDePerfil(usuario, zona === null ? null : nombreDeZona(zona))}</p>
       {usuario.falta_segundo_paso === true && <FaltaSegundoPaso />}
+      {faltaConfirmar(usuario) && <ConfirmarCorreo />}
       {!esVisitante && (
         <>
           <MisReportes cuenta={usuario.id} alVencerse={alVencerse} />

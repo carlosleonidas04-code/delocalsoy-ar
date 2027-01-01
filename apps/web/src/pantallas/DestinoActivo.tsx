@@ -17,6 +17,8 @@ import {
   PantallaPromociones,
   PantallaCargas,
   PantallaComoSeVe,
+  PantallaCorreo,
+  PantallaRecuperar,
   PantallaComprobar,
   PantallaCuenta,
   PantallaCuentaCobro,
@@ -165,6 +167,8 @@ export function DestinoActivo({
       {destino === 'recibir' && <PantallaRecibir />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
       {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}
+      {destino === 'recuperar' && <PantallaRecuperar enlace={ruta.claveNueva} />}
+      {destino === 'correo' && ruta.correo !== null && <PantallaCorreo key={ruta.correo.enlace} {...ruta.correo} />}
       {destino === 'comoSeVe' && <PantallaComoSeVe {...comoSeVe} />}
       {destino === 'ayuda' && <PantallaAyuda />}
       {destino === 'bienvenida' && <PantallaBienvenida onElegirLugar={onAbrirSelector} />}

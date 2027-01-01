@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'recuperar' | 'correo' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -78,6 +78,8 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   comprobarMurales: 'Comprobar murales y artistas',
   misMurales: 'Mis murales',
   cuenta: 'Mi cuenta',
+  recuperar: 'Recuperar la contraseña',
+  correo: 'Tu correo',
   comoSeVe: 'Cómo se ve',
   ayuda: 'Ayuda',
   bienvenida: 'Bienvenida',
@@ -137,6 +139,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/mi/comercio/:id/bloqueados' → 'bloquear' (5.13, parte D; en la barra se marca Más).
  * - '#/mi' → 'cuenta' (WP-2.9, Mi cuenta; en la barra se marca Más), y su
  *   bloque '#/mi/reportes' (WP-2.15); '#/mi/segundo-paso', '#/mi/corregir' y '#/mi/borrar' son pantallas suyas (WP-8.1 y 8.4).
+ * - '#/recuperar' y '#/clave-nueva/:enlace' → 'recuperar', y '#/correo/confirmar|cambiar/:enlace' → 'correo' (WP-8.2 y 8.3; en la barra se marca Más).
  * - '#/como-se-ve', '#/ayuda' y '#/bienvenida' (WP-2.17; en la barra se marca Más).
  * - '#/territorio' → 'donde' y '#/territorio/:clave', con '/hay', '/pasa' o '/cuida' → 'expediente' (WP-3.2).
  * - '#/senal/:id' → 'reporte', el detalle de un reporte (WP-3.5).

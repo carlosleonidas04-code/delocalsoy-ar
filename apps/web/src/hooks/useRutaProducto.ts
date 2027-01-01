@@ -16,6 +16,7 @@ import { useArbolLugares } from '../lib/catalogoLugares';
 import type { NodoCanonicoId } from '../lib/departamentosNav';
 import type { LugarElegido, VistaExpediente } from '../lib/lugarElegido';
 import { nombreDepartamento } from '../lib/departamentos';
+import type { QueAbre } from '../lib/porCorreo';
 import type { ParteDelPortal } from '../lib/portal';
 import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import type { TipoDeOferta } from '../lib/cargarOferta';
@@ -126,6 +127,9 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
       codigo: id === 'comprobarCodigo' ? ruta!.parametros.codigo : null,
     },
     bloqueCuenta: id === 'bloqueCuenta' ? ruta!.parametros.bloque : null,
+    /** El enlace que llegó por correo (8.2 y 8.3). */
+    claveNueva: id === 'claveNueva' ? ruta!.parametros.enlace : null,
+    correo: id === 'correo' ? { que: ruta!.parametros.que as QueAbre, enlace: ruta!.parametros.enlace } : null,
   };
 }
 

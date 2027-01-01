@@ -51,6 +51,8 @@ export const PantallaPromociones = pantallaDiferida(() => import('./PantallaProm
 export const PantallaCargarOferta = pantallaDiferida(() => import('./PantallaCargarOferta'));
 export const PantallaRecibir = pantallaDiferida(() => import('./PantallaRecibir'));
 export const PantallaCuenta = pantallaDiferida(() => import('./PantallaCuenta'));
+export const PantallaRecuperar = pantallaDiferida(() => import('./PantallaRecuperar'));
+export const PantallaCorreo = pantallaDiferida(() => import('./PantallaCorreo'));
 export const PantallaComoSeVe = pantallaDiferida(() => import('./PantallaComoSeVe'));
 export const PantallaAyuda = pantallaDiferida(() => import('./PantallaAyuda'));
 export const PantallaBienvenida = pantallaDiferida(() => import('./PantallaBienvenida'));
@@ -109,6 +111,8 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   promociones: PantallaPromociones,
   recibir: PantallaRecibir,
   cuenta: PantallaCuenta,
+  recuperar: PantallaRecuperar,
+  correo: PantallaCorreo,
   comoSeVe: PantallaComoSeVe,
   ayuda: PantallaAyuda,
   bienvenida: PantallaBienvenida,

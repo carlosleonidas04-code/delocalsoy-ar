@@ -119,9 +119,11 @@ export const esGestion = (usuario: { rol: string }): boolean => usuario.rol === 
 
 const SOLO_LECTURA = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+/** Lo único que escribe una cuenta de visitante: sus propios datos, que la ley le deja corregir y borrar (25.326). */
+const DEL_VISITANTE: readonly string[] = ['/logout-all', '/nombre', '/contrasena', '/correo', '/correo/confirmar', '/borrar'].map((r) => '/api/me' + r);
+
 // Con el pase ya validado. El visitante solo lee (ADR-031): se controla acá, y
-// no ruta por ruta, para que una ruta nueva no se lo olvide. Lo único que
-// escribe es el cierre de sus propias sesiones.
+// no ruta por ruta, para que una ruta nueva no se lo olvide.
 function admitir(req: Request, res: Response, next: NextFunction, user: UsuarioJWT): void {
   res.setHeader('Cache-Control', 'no-store');
   res.locals.usuario = user;
@@ -129,7 +131,7 @@ function admitir(req: Request, res: Response, next: NextFunction, user: UsuarioJ
     next();
     return;
   }
-  if (user.rol === 'visitante' && req.originalUrl.split('?')[0].replace(/\/+$/, '') !== '/api/me/logout-all') {
+  if (user.rol === 'visitante' && !DEL_VISITANTE.includes(req.originalUrl.split('?')[0].replace(/\/+$/, ''))) {
     res.status(403).json({ success: false, error: 'la cuenta de visitante es de solo lectura' });
     return;
   }

@@ -91,6 +91,10 @@ export interface UsuarioSesion {
   practica_acreditada_en?: string | null;
   /** Modera o administra y todavía no activó el segundo paso: entró como ciudadano. */
   falta_segundo_paso?: boolean;
+  /** Abrió el enlace que le llegó al correo. Solo lo dice /api/auth/me. */
+  correo_confirmado?: boolean;
+  /** La plataforma puede mandar correos: sin eso no se confirma ni se cambia. */
+  manda_correos?: boolean;
   /** Solo al entrar con un código de repuesto: cuántos le quedan. */
   repuestos_quedan?: number;
 }
@@ -174,6 +178,8 @@ interface RespuestaAuth {
   practica_acreditada?: boolean;
   practica_acreditada_en?: string | null;
   segundo_paso?: 'configurar';
+  correo_confirmado?: boolean;
+  manda_correos?: boolean;
 }
 
 interface RespuestaLogin {
@@ -199,6 +205,8 @@ function parseUsuario(crudo: RespuestaAuth): UsuarioSesion {
     practica_acreditada: typeof crudo.practica_acreditada === "boolean" ? crudo.practica_acreditada : null,
     practica_acreditada_en: typeof crudo.practica_acreditada_en === "string" ? crudo.practica_acreditada_en : null,
     ...(crudo.segundo_paso === 'configurar' ? { falta_segundo_paso: true } : {}),
+    ...(typeof crudo.correo_confirmado === 'boolean' ? { correo_confirmado: crudo.correo_confirmado } : {}),
+    ...(typeof crudo.manda_correos === 'boolean' ? { manda_correos: crudo.manda_correos } : {}),
   };
 }
 

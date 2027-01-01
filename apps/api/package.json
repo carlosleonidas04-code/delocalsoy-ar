@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@delocalsoy/contracts": "workspace:*",
+    "@delocalsoy/correo": "workspace:*",
     "@delocalsoy/db": "workspace:*",
     "@delocalsoy/fotos": "workspace:*",
     "@delocalsoy/redis": "workspace:*",

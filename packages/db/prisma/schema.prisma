@@ -259,6 +259,9 @@ model usuarios {
   // en el JWT (claim ses) y requireJwt lo compara contra esta columna; logout-all
   // lo incrementa → todo JWT previo 401 aunque no haya expirado.
   session_epoch Int          @default(1) @map("session_epoch")
+  // WP-8.2: abrió el enlace que le llegó. Sin esto no se recupera la contraseña:
+  // el correo puede estar mal escrito y ser de otra persona.
+  correo_confirmado_en DateTime? @map("correo_confirmado_en")
   created_at    DateTime @default(now()) @map("created_at")
   updated_at    DateTime @updatedAt @map("updated_at")
 
@@ -267,6 +270,7 @@ model usuarios {
 
   segundo_paso segundo_paso?
   sesiones     sesiones[]
+  correos      correos[]
 
   comercios_reclamados comercio_titulares[]
 
@@ -316,6 +320,29 @@ model sesiones {
   @@index([usuario_id])
   @@index([vence_en])
   @@map("sesiones")
+}
+
+/// WP-8.2: los correos por mandar y los enlaces que siguen sirviendo. El secreto del
+/// enlace lo inventa el worker al mandarlo: acá queda su sha256. Usar un enlace borra
+/// la fila; las vencidas las borra la limpieza de cada hora.
+model correos {
+  id         String    @id @default(cuid())
+  clase      String    @map("clase") // contrasena | confirmar | cambiar | aviso_cambio | aviso_contrasena
+  usuario_id String?   @map("usuario_id") // null al pedir la contraseña: si hay una cuenta lo mira el worker
+  para       String    @map("para")
+  huella     String?   @unique @map("huella")
+  vence_en   DateTime? @map("vence_en")
+  creado_en  DateTime  @default(now()) @map("creado_en")
+  probar_en  DateTime  @default(now()) @map("probar_en")
+  intentos   Int       @default(0) @map("intentos")
+  mandado_en DateTime? @map("mandado_en")
+
+  usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([mandado_en, probar_en])
+  @@index([usuario_id])
+  @@index([para])
+  @@map("correos")
 }
 
 /// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna

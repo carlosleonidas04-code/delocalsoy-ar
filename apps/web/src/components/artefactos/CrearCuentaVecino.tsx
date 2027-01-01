@@ -47,8 +47,10 @@ import {
   validarIngreso,
   type ErrorDeIngreso,
 } from '../../lib/ingresoCuenta';
+import { ConfirmarCorreo, faltaConfirmar } from '../cuenta/ConfirmarCorreo';
 import { CampoClave } from '../ingreso/CampoClave';
 import { EntrarConCodigo, EntroConRepuesto } from '../ingreso/EntrarConCodigo';
+import { OlvideMiClave } from '../ingreso/OlvideMiClave';
 import { QueGuardamos } from '../ingreso/QueGuardamos';
 
 const almacenNavegador = {
@@ -91,7 +93,7 @@ type Etapa = 'datos' | 'residencia';
 type Modo = 'alta' | 'entrar';
 
 export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaLista, onCancelar, onVisitante, nivel = 3 }: PropsCrearCuentaVecino) {
-  const { abrir, refrescar } = useSesion();
+  const { estado, abrir, refrescar } = useSesion();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
 
   const sesion = useMemo(
@@ -114,6 +116,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
 
   const [modo, setModo] = useState<Modo>(modoInicial);
   const [etapa, setEtapa] = useState<Etapa>('datos');
+  const [recienCreada, setRecienCreada] = useState(false);
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [nombreParaMostrar, setNombreParaMostrar] = useState('');
@@ -181,6 +184,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
       abrir(await sesion.iniciar(correo.trim(), clave));
       // La cuenta ya está creada: si falla el repaso de la sesión, no se dice lo contrario.
       await refrescar().catch(() => undefined);
+      setRecienCreada(true);
       setEtapa('residencia');
       setAviso('Listo: tu cuenta está creada.');
     } catch (e) {
@@ -330,6 +334,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         <button type="button" className="crear-cuenta-vecino__boton" onClick={onCuentaLista} disabled={cargando}>
           Declarar después (podés hacerlo desde Mi cuenta)
         </button>
+        {recienCreada && estado.tipo === 'sesion' && faltaConfirmar(estado.usuario) && <ConfirmarCorreo reciente nivel={nivel === 2 ? 3 : 4} />}
       </div>
     );
   }
@@ -395,6 +400,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
           nueva={modo === 'alta'}
           nota={modo === 'alta' ? TEXTO_NOTA_CLAVE : undefined}
         />
+        {modo === 'entrar' && <OlvideMiClave aparte={onCancelar !== undefined} />}
         {modo === 'alta' && (
           <>
             <label htmlFor="crear-cuenta-nombre">Un nombre para mostrarte (opcional)</label>

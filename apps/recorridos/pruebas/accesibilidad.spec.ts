@@ -9,7 +9,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { resolverRuta, type RutaId } from '../../web/src/rutas';
-import { AVISO, BORRADOR, COMERCIO, conBorrador, entrar, erroresDe, LUGAR, MENSAJE, MURAL, OFERTA, PATRIMONIO, RECLAMO, REPORTE, sinInternet, type Rol } from './entorno';
+import { AVISO, BORRADOR, COMERCIO, conBorrador, ENLACE_BUENO, entrar, erroresDe, LUGAR, MENSAJE, MURAL, OFERTA, PATRIMONIO, RECLAMO, REPORTE, sinInternet, type Rol } from './entorno';
 
 /** Una dirección y con qué cuenta se abre; sin cuenta si no dice nada. */
 type Visita = readonly [hash: string, rol?: Rol];
@@ -82,6 +82,9 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   decisiones: [['#/mi/decisiones', 'ciudadano']],
   cuenta: [['#/mi'], ['#/mi', 'ciudadano']],
   bloqueCuenta: ['reportes', 'segundo-paso', 'corregir', 'borrar'].map((b) => [`#/mi/${b}`, 'ciudadano'] as const),
+  recuperar: [['#/recuperar']],
+  claveNueva: [[`#/clave-nueva/${ENLACE_BUENO}`], [`#/clave-nueva/${'x'.repeat(43)}`]],
+  correo: [[`#/correo/confirmar/${'x'.repeat(43)}`], [`#/correo/cambiar/${'x'.repeat(43)}`, 'ciudadano']],
   comoSeVe: [['#/como-se-ve']],
   ayuda: [['#/ayuda']],
   bienvenida: [['#/bienvenida']],
@@ -93,8 +96,8 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
 /** La maqueta interna: se abre y no tiene que dar errores. No cumple la norma y en Safari se va de ancho. */
 const SIN_LA_NORMA: readonly string[] = ['lab'];
 
-/** Un código que se busca a propósito sin que exista, y la maqueta interna, que pide rutas que nunca hubo. */
-const PUEDE_FALTAR: readonly string[] = ['comprobarCodigo', 'lab'];
+/** Un código o un enlace que se busca a propósito sin que exista, y la maqueta interna, que pide rutas que nunca hubo. */
+const PUEDE_FALTAR: readonly string[] = ['comprobarCodigo', 'claveNueva', 'correo', 'lab'];
 
 /** Falta conocida: la web la pide en todas las pantallas y la API no la tiene. */
 const NO_EXISTEN: readonly string[] = ['/api/modelo-federado'];

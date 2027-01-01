@@ -225,6 +225,14 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(resolverRuta('#comercio/' + 'a'.repeat(65))).toBeNull();
   });
 
+  it('los enlaces de los correos abren su pantalla con el código entero, y uno cortado o cambiado no abre otra cosa', () => {
+    const e = 'aZ0_-'.repeat(8) + 'abc';
+    expect(resolverRuta('#/recuperar')?.ruta.destino).toBe('recuperar');
+    expect(resolverRuta('#/clave-nueva/' + e)?.parametros).toEqual({ enlace: e });
+    expect(resolverRuta('#/correo/cambiar/' + e)?.parametros).toEqual({ que: 'cambiar', enlace: e });
+    for (const h of ['#/clave-nueva/', '#/clave-nueva/a.b', '#/correo/' + e, '#/correo/borrar/' + e]) expect(resolverRuta(h)).toBeNull();
+  });
+
   it('equivalencia con la API pública de lib/navegacionIA.ts (delegación sin cambio)', () => {
     const hashes = [
       '',

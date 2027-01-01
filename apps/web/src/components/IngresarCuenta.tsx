@@ -43,6 +43,7 @@ import {
 import { NODOS_NAV_ITEMS } from '../lib/departamentosNav';
 import { CampoClave } from './ingreso/CampoClave';
 import { EntrarConCodigo, EntroConRepuesto } from './ingreso/EntrarConCodigo';
+import { OlvideMiClave } from './ingreso/OlvideMiClave';
 import { QueGuardamos } from './ingreso/QueGuardamos';
 
 const almacenNavegador = {
@@ -248,6 +249,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
           nueva={modo !== 'entrar'}
           nota={modo === 'entrar' ? undefined : TEXTO_NOTA_CLAVE}
         />
+        {modo === 'entrar' && <OlvideMiClave aparte />}
         {modo === 'visitante' && (
           <>
             <label htmlFor="ingreso-nodo-transito">{ETIQUETA_NODO_TRANSITO}</label>
