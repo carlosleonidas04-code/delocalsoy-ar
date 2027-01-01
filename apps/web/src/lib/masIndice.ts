@@ -113,6 +113,7 @@ export function planosVisibles({
 const SECCION_POR_DIRECCION: Readonly<Record<string, SeccionMas>> = {
   'mercado-proximidad': 'comercios',
   'mi-comercio': 'mi-comercio',
+  // La de «Productos ofrecidos», que se retiró (5.8): los enlaces guardados siguen andando.
   'productos-comercio': 'mi-comercio',
 };
 

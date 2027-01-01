@@ -5,10 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   derivarEstadoVigencia,
-  mensajeErrorEdicion,
   normalizarOferta,
-  precioEnteroValido,
-  validarEdicionOferta,
 } from './ofertas';
 
 const FICHA = {
@@ -54,44 +51,5 @@ describe('normalizarOferta (Tablero O2 #784 — GET /api/productos/:id)', () => 
     expect(derivarEstadoVigencia('2027-01-01', null, HOY)).toBe('programada');
     expect(derivarEstadoVigencia('2026-11-01', '2027-03-31', HOY)).toBe('vigente');
     expect(derivarEstadoVigencia('2026-01-01', '2026-06-30', HOY)).toBe('vencida');
-  });
-
-  it('precio: solo centavos AR enteros (float rechazado en el cliente)', () => {
-    expect(precioEnteroValido(450000)).toBe(true);
-    expect(precioEnteroValido(4500.5)).toBe(false);
-    expect(precioEnteroValido(-1)).toBe(false);
-    expect(precioEnteroValido('4500')).toBe(false);
-  });
-});
-
-describe('validarEdicionOferta (espejo de ProductoEdicionSchema)', () => {
-  it('acepta edición parcial válida con justificación ≥10', () => {
-    const v = validarEdicionOferta({ precio_centavos: 480000, justificacion: 'ajuste de costo de frascos nuevos' });
-    expect(v.ok).toBe(true);
-  });
-
-  it('rechaza PATCH vacío, precio float, fechas invertidas y justificación corta', () => {
-    expect(validarEdicionOferta({ justificacion: 'cambio con justificación larga' }).ok).toBe(false);
-    expect(validarEdicionOferta({ precio_centavos: 4500.5, justificacion: 'ajuste de precio por frascos' }).ok).toBe(false);
-    expect(validarEdicionOferta({ vigencia_desde: '2027-01-01', vigencia_hasta: '2026-01-01', justificacion: 'ventana corregida a pedido' }).ok).toBe(false);
-    expect(validarEdicionOferta({ nombre: 'Miel de monte', justificacion: 'corta' }).ok).toBe(false);
-  });
-
-  it('null limpia la fecha (limpieza declarada del contrato)', () => {
-    expect(validarEdicionOferta({ vigencia_hasta: null, justificacion: 'quitamos la ventana de vigencia' }).ok).toBe(true);
-  });
-});
-
-describe('mapa de estados del PATCH (mensajes sin eco del valor)', () => {
-  it('mapea 200/400/401/403/404/500', () => {
-    expect(mensajeErrorEdicion(200)).toContain('actualizada');
-    expect(mensajeErrorEdicion(403)).toContain('no puede editar');
-    expect(mensajeErrorEdicion(404)).toContain('ya no está disponible');
-  });
-
-  it('aserción de no-eco: ningún mensaje contiene el valor enviado', () => {
-    const m = mensajeErrorEdicion(400);
-    expect(m).not.toContain('4500.5');
-    expect(m).not.toContain('Miel');
   });
 });

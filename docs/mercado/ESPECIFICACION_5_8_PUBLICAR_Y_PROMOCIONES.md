@@ -273,3 +273,19 @@ Reglas que faltaban y se deciden al firmar:
 3. **El cambio que frena el control espera entero**, con su precio. Lo único que se aplica en el momento es cómo está hoy.
 4. **Volver a mostrar una que terminó es publicar**: con el comercio frenado, no se puede.
 5. **La que retiró quien vende no vuelve a verse** porque la moderación cambie su decisión.
+
+## 14. Cómo quedó la parte B (EV-365)
+
+Lo de esta sección manda sobre lo de arriba donde no coincidan.
+
+- **Direcciones:** `#/mi/comercio/:id/ofertas`, y adentro `/nueva`, `/nueva/producto|comida|trabajo`, `/borrador/:id` y `/editar/:id`. Se llega desde «Mi comercio».
+- **Qué falta lo dice la misma función que usa el servidor** (`faltaEnLaOferta`), de a una cosa por vez y con el foco en el campo.
+- **Por dónde salió una oferta lo dice el servidor:** publicada, en revisión o guardada. La pantalla no lo supone.
+- **No hay «Mandar a revisión»** para quien todavía no es titular comprobado: la pantalla lo manda a «Mi comercio» a comprobarse. El servidor sigue aceptando la carga de otra persona.
+- **Los borradores** viven solo en el teléfono, separados por cuenta y por comercio, hasta 20. Al cerrar todas las sesiones se ofrece borrarlos. Una oferta que no se pudo publicar porque al comercio le falta algo queda como borrador.
+- **Si se corta la conexión**, tocar «Publicar» de nuevo no la publica dos veces: el borrador y el alta usan la misma clave.
+- **Una comida que terminó** se publica de nuevo con un toque, para hoy o para mañana.
+- **Quien modera ve la oferta entera** en «Ofertas frenadas», y no solo el nombre y el precio.
+- **Se retira el panel «Productos ofrecidos»**, que guardaba solo en el navegador y llamaba a una ruta que no existe. Lo que alguien tenga guardado ahí deja de verse: nunca estuvo publicado.
+
+Queda para después: las fotos (5.9, parte B), las promociones (parte C) y «Ver cómo quedó», que necesita la ficha nueva (parte D).

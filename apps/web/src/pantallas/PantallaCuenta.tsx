@@ -98,6 +98,7 @@ function LaCuenta({
         alVencerse={alVencerse}
       />
       <TusDatos
+        cuenta={usuario.id}
         esVisitante={esVisitante}
         alCerrarTodas={() => alSalir('Listo. Cerramos tu sesión en todos los dispositivos.')}
         alVencerse={alVencerse}

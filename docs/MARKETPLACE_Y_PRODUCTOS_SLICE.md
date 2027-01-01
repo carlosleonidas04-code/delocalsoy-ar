@@ -6,6 +6,9 @@
 - Sobre la vitrina MK-1 se suma la barra desplegable en cascada **Nodo › Subnodo** exclusiva del Mercado de Proximidad, los 15 rubros de proximidad y búsqueda alfabética sin ranking.
 
 ## 2. Honestidad R15 sobre lo que vive solo en el dispositivo
+
+> **Retirado por el 5.8, parte B (EV-365):** «Productos ofrecidos» ya no existe, y el §4 tampoco vale. Las ofertas se cargan en «Mis ofertas», contra el servidor.
+
 - **Productos ofrecidos (`ProductosOfrecidosPanel.tsx`, `merchantProductsStore.ts`, `merchantProductImageUpload.ts`):** mientras el servidor no responda `200 OK` en `/api/merchant-products`, la interfaz declara de forma prominente y permanente **`En este dispositivo, no publicado`**.
 - Ningún borrador local puede quedar marcado ni mostrarse como `publicado` (`getEstadoPublicacionVisible` fuerza `'En este dispositivo, no publicado'`, el botón de publicar se oculta y la opción `'publicado'` del formulario queda deshabilitada cuando no hay servidor conectado).
 - **Mensajería:** se eliminó el almacenamiento local que simulaba respuestas bidireccionales; el canal activo vuelve a ser estrictamente MK-4a (`POST /api/comercios/:id/relay` + `GET /api/comercios/relay/mios`).

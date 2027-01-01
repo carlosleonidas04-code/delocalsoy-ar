@@ -130,7 +130,8 @@ describe.skipIf(!dbUp)('publicar al instante', () => {
     const { habilitacion } = await prisma.comercio_ficha.findUniqueOrThrow({ where: { activo_id: otro } });
     await prisma.comercio_ficha.update({ where: { activo_id: otro }, data: { habilitacion: { estado: 'sin_dato' } } });
     const fila = async () => (await pedir('GET', '/api/gestion/ofertas-frenadas?ver=frenadas', MOD)).body.data.find((f: any) => f.id === o.id);
-    const { visto } = await fila();
+    const { visto, ...leida } = await fila();
+    expect(leida).toMatchObject({ formas: ['en_el_local'], freno: { cambio: { tipo: 'comida' } } });
     const decidir = () => pedir('POST', `/api/gestion/ofertas/${o.id}/decision`, MOD, { accion: 'publicar', visto, sin_relacion: true });
     expect(await decidir()).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
     expect((await leer(o.id)).tipo).toBe('producto');

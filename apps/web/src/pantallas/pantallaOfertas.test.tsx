@@ -2,7 +2,8 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { caminoDeOfertas, comoQuedo, comoSeVeria, fallaAlDecidir, opcionesDeOferta, precio, type OfertaParaMirar, type Ver } from '../lib/ofertasFrenadas';
+import { caminoDeOfertas, comoQuedo, fallaAlDecidir, opcionesDeOferta, precio, type OfertaParaMirar, type Ver } from '../lib/ofertasFrenadas';
+import { comoSeVeria } from '../lib/comoSeVeria';
 import { FrenarComercio, ListaDeFrenados, UnComercioFrenado } from '../components/gestion/FrenoDeComercio';
 import { fallaDelFreno, queFaltaParaElFreno, type ComercioFrenado } from '../lib/frenosDeComercios';
 import PantallaOfertas, { DecidirOferta } from './PantallaOfertas';
@@ -88,6 +89,15 @@ describe('en palabras', () => {
     expect([precio(null), precio(123_450).replace(/\s/g, ' ')]).toEqual(['a consultar', '$ 1.234,50']);
     expect(comoSeVeria(conCambio)).toContainEqual(['Hasta', '01/05/2027']);
     expect(comoSeVeria({ ...conCambio, freno: { ...conCambio.freno!, cambio: { temporada_meses: [1, 12] } } })).toContainEqual(['Meses', 'enero, diciembre']);
+    const comida = oferta({
+      tipo: 'comida', unidad: 'docena', precio_sin_impuestos_centavos: 1_000_000, formas: ['lo_llevo'], vigencia_desde: '2027-01-05T00:00:00.000Z',
+      detalle: { para_el: '2027-01-06', pedir_hasta: '12:30', contiene: ['gluten'] }, freno: null,
+    });
+    const plano = comoSeVeria(comida).map((r) => r.join(': ').replace(/\s/g, ' '));
+    for (const t of ['Precio: $ 12.000 la docena', 'Sin impuestos nacionales: $ 10.000', 'Para cuándo: 06/01/2027', 'Se pide hasta las: 12:30', 'Tiene: Trigo, avena, cebada o centeno', 'Cómo se consigue: La llevo', 'Desde: 05/01/2027']) {
+      expect(plano).toContain(t);
+    }
+    expect(comoSeVeria(oferta({ cuotas: { cantidad: 3, monto_centavos: 50_000, cft_anual: 12.5 } })).find(([q]) => q === 'En cuotas')?.[1].replace(/\s/g, ' ')).toBe('3 de $ 500, costo financiero 12,5 %');
     expect(caminoDeOfertas('publicadas', 2, ' pan ')).toBe('/api/gestion/ofertas-frenadas?ver=publicadas&pagina=2&q=pan');
     expect(caminoDeOfertas('publicadas', 1, 'p')).not.toContain('q=');
   });

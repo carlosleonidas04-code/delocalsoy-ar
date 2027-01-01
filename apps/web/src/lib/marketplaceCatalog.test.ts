@@ -5,20 +5,10 @@ import {
   MARKETPLACE_RUBROS_15,
   NODOS_MERCADO_SELECTOR,
   TEXTOS_MERCADO_PROXIMIDAD,
-  TEXTOS_PRODUCTOS_STUDIO,
-  deriveAvailabilityFromStock,
-  detectarDatoPersonalTexto,
   filtrarComerciosMarketplace,
   filtrarComerciosRealesMK1,
-  formatPriceArs,
-  getEstadoPublicacionVisible,
   getSubnodosParaMercado,
   matchComercioConSubnodo,
-  formatCentavosArs,
-  parseOptionalPriceArs,
-  parsePrecioArs,
-  precioOpcionalDesdeTexto,
-  validateMerchantProductInput,
 } from './marketplaceCatalog';
 import { SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
 
@@ -130,167 +120,22 @@ describe('Vitrina MK-1 — preservación de todos los estados reales y cascada N
   });
 });
 
-describe('Honestidad R15 y cuidado de datos personales (Ley 25.326)', () => {
-  it('nunca muestra como publicado un producto guardado únicamente en el dispositivo', () => {
-    expect(
-      getEstadoPublicacionVisible({
-        estadoPublicacion: 'publicado',
-        syncMode: 'local_device',
-      })
-    ).toBe('En este dispositivo, no publicado');
-
-    expect(
-      getEstadoPublicacionVisible({
-        estadoPublicacion: 'publicado',
-        syncMode: 'api',
-      })
-    ).toBe('Publicado en servidor');
-  });
-
-  it('detecta CUIT, correo electrónico o teléfono en descripciones públicas', () => {
-    expect(detectarDatoPersonalTexto('Elaborado el mismo día con harina orgánica')).toBeNull();
-    expect(detectarDatoPersonalTexto('Contacto vecino@ejemplo.com')).not.toBeNull();
-    expect(detectarDatoPersonalTexto('Llamar al 264 412-3456')).not.toBeNull();
-    expect(detectarDatoPersonalTexto('CUIT 20-12345678-9')).not.toBeNull();
-  });
-});
-
-describe('Productos ofrecidos del comerciante — precios opcionales, stock y validación', () => {
-  it('acepta precios opcionales sin exigir comparador y formatea ARS', () => {
-    expect(parseOptionalPriceArs('')).toEqual({ valid: true, value: null });
-    expect(parseOptionalPriceArs('2450.5')).toEqual({ valid: true, value: 2450.5 });
-    expect(parseOptionalPriceArs('-10')).toEqual({ valid: false, value: null });
-    expect(formatPriceArs(null)).toBe('Precio a consultar');
-  });
-
-  it('deriva disponibilidad según cantidad en stock y umbral bajo', () => {
-    expect(deriveAvailabilityFromStock(0, 3, 'disponible')).toBe('sin_stock');
-    expect(deriveAvailabilityFromStock(0, 3, 'a_pedido')).toBe('a_pedido');
-    expect(deriveAvailabilityFromStock(2, 3, 'disponible')).toBe('bajo_stock');
-    expect(deriveAvailabilityFromStock(10, 3, 'disponible')).toBe('disponible');
-  });
-
-  it('exige al menos una modalidad de entrega y promo menor al precio base', () => {
-    expect(
-      validateMerchantProductInput({
-        nombre: 'Dulce de membrillo',
-        precioOpcionalArs: 3000,
-        precioPromocionalArs: 3500,
-        retiroEnLocal: true,
-        envioBarrial: false,
-      })
-    ).toContain('menor');
-
-    expect(
-      validateMerchantProductInput({
-        nombre: 'Dulce de membrillo',
-        precioOpcionalArs: 3000,
-        precioPromocionalArs: 2500,
-        retiroEnLocal: false,
-        envioBarrial: false,
-      })
-    ).toContain('entrega');
-
-    expect(
-      validateMerchantProductInput({
-        nombre: 'Dulce de membrillo',
-        precioOpcionalArs: null,
-        precioPromocionalArs: null,
-        retiroEnLocal: true,
-        envioBarrial: true,
-      })
-    ).toBeNull();
-  });
-
-  it('cumple OP-R1: ningún texto de interfaz expone siglas de ingeniería', () => {
-    const prohibidas = [
-      'HITUB',
-      'PostGIS',
-      'SHA-256',
-      'Ed25519',
-      'CORE-0',
-      'Track A',
-      'Sincronizar núcleo',
-    ];
-    const textos = [
-      ...Object.values(TEXTOS_MERCADO_PROXIMIDAD),
-      ...Object.values(TEXTOS_PRODUCTOS_STUDIO),
-    ];
-    for (const t of textos) {
-      for (const sig of prohibidas) {
-        expect(t.includes(sig)).toBe(false);
-      }
+it('cumple OP-R1: ningún texto de interfaz expone siglas de ingeniería', () => {
+  const prohibidas = [
+    'HITUB',
+    'PostGIS',
+    'SHA-256',
+    'Ed25519',
+    'CORE-0',
+    'Track A',
+    'Sincronizar núcleo',
+  ];
+  const textos = Object.values(TEXTOS_MERCADO_PROXIMIDAD);
+  for (const t of textos) {
+    for (const sig of prohibidas) {
+      expect(t.includes(sig)).toBe(false);
     }
-  });
-});
-
-describe('Precio tolerante (diseño §4.6) — entrada como la escribe un vecino, centavos exactos', () => {
-  it.each([
-    ['1500', 150000, '$ 1.500'],
-    ['1.500', 150000, '$ 1.500'],
-    ['1.500,50', 150050, '$ 1.500,50'],
-    ['1500,5', 150050, '$ 1.500,50'],
-    ['1500.50', 150050, '$ 1.500,50'],
-    ['$ 1.500', 150000, '$ 1.500'],
-    ['  2.800  ', 280000, '$ 2.800'],
-    ['1.234.567', 123456700, '$ 1.234.567'],
-  ])('«%s» se entiende como %i centavos', (entrada, centavos, texto) => {
-    const r = parsePrecioArs(entrada);
-    expect(r.estado).toBe('ok');
-    expect(r.centavos).toBe(centavos);
-    expect(r.mensaje).toBe(`Se mostrará: ${texto}`);
-  });
-
-  it('no adivina lo ambiguo ni acepta basura', () => {
-    for (const entrada of ['1,500', '-5', 'abc', '1.500.50', '1,5,0', '12a']) {
-      const r = parsePrecioArs(entrada);
-      expect(r.estado).toBe('error');
-      expect(r.mensaje).toBe('Escribilo así: 1500 o 1.500,50');
-    }
-  });
-
-  it('vacío es «precio a consultar», cero pide «Sin cargo» y lo enorme pide confirmar', () => {
-    expect(parsePrecioArs('').estado).toBe('vacio');
-    expect(parsePrecioArs('   ').estado).toBe('vacio');
-    expect(parsePrecioArs('0').estado).toBe('cero');
-    expect(parsePrecioArs('0,00').estado).toBe('cero');
-    expect(parsePrecioArs('100.000.001').estado).toBe('confirmar');
-    expect(parsePrecioArs('100.000.000').estado).toBe('ok');
-  });
-
-  it('corrige el error H6: «1.500» ya no se guarda como $ 1,5', () => {
-    expect(parseOptionalPriceArs('1.500')).toEqual({ valid: true, value: 1500 });
-    expect(parseOptionalPriceArs('1.500,00')).toEqual({ valid: true, value: 1500 });
-    expect(parseOptionalPriceArs('$ 1500')).toEqual({ valid: true, value: 1500 });
-    expect(parseOptionalPriceArs('1,500')).toEqual({ valid: false, value: null });
-  });
-
-
-  it('no guarda cero ni un monto enorme sin la confirmación de la persona', () => {
-    expect(precioOpcionalDesdeTexto('1.500')).toEqual({
-      valid: true,
-      value: 1500,
-      mensaje: 'Se mostrará: $ 1.500',
-    });
-    expect(precioOpcionalDesdeTexto('')).toEqual({ valid: true, value: null, mensaje: '' });
-    const ambiguo = precioOpcionalDesdeTexto('1,500');
-    expect(ambiguo.valid).toBe(false);
-    expect(ambiguo.mensaje).toBe('Escribilo así: 1500 o 1.500,50');
-    expect(precioOpcionalDesdeTexto('0').valid).toBe(false);
-    expect(precioOpcionalDesdeTexto('0', { sinCargo: true })).toEqual({
-      valid: true,
-      value: 0,
-      mensaje: '¿Es gratis? Marcá «Sin cargo».',
-    });
-    expect(precioOpcionalDesdeTexto('100.000.001').valid).toBe(false);
-    expect(precioOpcionalDesdeTexto('100.000.001', { montoConfirmado: true }).valid).toBe(true);
-  });
-  it('round-trip centavos → texto → centavos', () => {
-    for (const c of [100, 150, 99, 150000, 150050, 12345678]) {
-      const texto = formatCentavosArs(c).replace('$ ', '');
-      expect(parsePrecioArs(texto).centavos).toBe(c);
-    }
-  });
+  }
 });
 
 describe('Conciliación catálogo ↔ base (#1044, #1051): el filtro por lugar del mercado consume matchIds', () => {
