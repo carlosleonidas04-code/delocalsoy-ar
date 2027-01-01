@@ -1,5 +1,5 @@
 /**
- * Afiche con QR, en A4 y listo para imprimir.
+ * Afiche con QR, en A4 y listo para imprimir; agrandado a A3 no pierde nitidez.
  *
  *   node scripts/presentacion/afiche.mjs <dirección https> <archivo.pdf> [lugar]
  *
@@ -14,8 +14,8 @@ const url = new URL(direccion);
 if (url.protocol !== 'https:') throw new Error('la dirección tiene que empezar con https://');
 
 const seguro = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-// Q: se sigue leyendo con una cuarta parte tapada o gastada.
-const qr = qrcode(0, 'Q');
+// H, el nivel que más aguanta: en la calle se gasta y le pegan cosas encima. Aun así, solo una parte chica.
+const qr = qrcode(0, 'H');
 qr.addData(url.href);
 qr.make();
 
@@ -40,8 +40,8 @@ await pagina.setContent(`<!doctype html><html lang="es"><title>Afiche de DELocal
 <div><h1>Mirá qué pasa en tu lugar y contá lo que falta</h1><p class="lugar">${seguro(lugar ?? 'San Juan')}</p></div>
 <div class="medio"><div class="qr" role="img" aria-label="Código QR que abre ${seguro(url.href)}">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div>
 <ol><li>Apuntá la cámara del teléfono al código.</li><li>Elegí tu lugar.</li><li>Mirá qué se contó, o contá un problema.</li></ol></div>
-<p class="direccion">${seguro(url.host + (url.pathname === '/' ? '' : url.pathname) + url.hash)}</p>
-<p class="pie">Para mirar no hace falta cuenta. Tu nombre no se muestra cuando contás un problema.<br>Si alguien corre peligro ahora, no lo cargues acá: llamá al 911.</p></html>`);
+<p class="direccion">${seguro(url.host + (url.pathname === '/' ? '' : url.pathname) + url.search + url.hash)}</p>
+<p class="pie">Para mirar no hace falta cuenta; para contar un problema, sí. Tu nombre no se muestra.<br>Si alguien corre peligro ahora, no lo cargues acá: llamá al 911.</p></html>`);
 await pagina.evaluate(() => document.fonts.ready);
 await pagina.pdf({ path: archivo, format: 'A4', printBackground: true, tagged: true });
 await navegador.close();

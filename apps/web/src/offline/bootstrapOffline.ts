@@ -1,7 +1,6 @@
 /**
  * Bootstrap offline - UX-003 (#226). Se importa UNA vez desde main.tsx.
- * - Inserta <link rel="manifest"> y <meta name="theme-color"> (NO se toca
- *   index.html: es "diseno" para el scope-guard #134).
+ * - Inserta <meta name="theme-color">; el manifiesto lo enlaza index.html.
  * - Registra /sw.js (solo en contexto seguro).
  * - Monta banner/toast, sincroniza al volver la red y a pedido manual.
  *
@@ -48,13 +47,7 @@ export function iniciarOffline(): void {
 
   const doc = document;
 
-  // Manifest + theme-color dinamicos (index.html intacto).
-  if (!doc.querySelector('link[rel="manifest"]')) {
-    const link = doc.createElement('link');
-    link.setAttribute('rel', 'manifest');
-    link.setAttribute('href', '/manifest.webmanifest');
-    doc.head.appendChild(link);
-  }
+  // theme-color dinamico; el manifiesto lo enlaza index.html.
   if (!doc.querySelector('meta[name="theme-color"]')) {
     const meta = doc.createElement('meta');
     meta.setAttribute('name', 'theme-color');
