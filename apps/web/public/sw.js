@@ -8,7 +8,7 @@
  * - Ante fallo de red en una navegacion se cae al shell precacheado,
  *   nunca a una pantalla que simule datos.
  */
-const VERSION = 'delocalsoy-ux003-v1';
+const VERSION = 'delocalsoy-ux003-v2';
 const SHELL = [
   '/',
   '/manifest.webmanifest',
