@@ -263,4 +263,16 @@ describe.skipIf(!dbUp)('la cuenta, desde el correo', () => {
       process.env.CORREO_CARPETA = '/tmp/delocalsoy-correos-de-prueba';
     }
   });
+
+  it('el visitante corrige y borra lo suyo, y sigue sin escribir en ninguna otra parte', async () => {
+    const v = await cuenta('visitante', { rol: 'visitante', confirmado: false });
+    expect((await pedir('PUT', '/api/me/nombre', v.token, { display_name: 'De paso' })).status).toBe(200);
+    expect((await pedir('POST', '/api/me/correo/confirmar', v.token, {})).status).toBeLessThan(300);
+    for (const [metodo, ruta] of [['POST', '/api/reportes'], ['PUT', '/api/me/residencia']]) {
+      expect((await pedir(metodo, ruta, v.token, {})).status, ruta).toBe(403);
+    }
+    expect((await pedir('POST', '/api/me/borrar', v.token, { password: 'otra', entiendo: true })).status).toBe(403);
+    expect((await pedir('POST', '/api/me/borrar', v.token, { password: CLAVE, entiendo: true })).status).toBe(200);
+    expect((await pedir('GET', '/api/auth/me', v.token)).status).toBe(401);
+  });
 });

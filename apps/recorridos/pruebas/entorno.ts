@@ -1,10 +1,17 @@
 /** Dónde corre todo y con qué cuentas. Son datos de prueba: ninguno sirve afuera. */
 import { createHmac } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
 
 export const API = process.env.RECORRIDOS_API ?? 'http://127.0.0.1:3301';
 export const WEB = process.env.RECORRIDOS_WEB ?? 'http://127.0.0.1:3300';
 export const JWT_SECRET = 'recorridos-secreto-solo-para-pruebas';
+
+/** Acá deja `correo.mjs`, como archivos, los correos que manda el worker. */
+export const BUZON = join(tmpdir(), 'delocalsoy-recorridos-correos');
+/** La dirección pública que va en los correos: en producción tiene que ser https. */
+export const SITIO = 'https://recorridos.example';
 
 /** Lo que deja cargado `preparar.ts`. El patrimonio viene en las semillas. */
 export const COMERCIO = 'recorridos-comercio';
