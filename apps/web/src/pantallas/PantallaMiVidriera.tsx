@@ -64,7 +64,7 @@ function Armar({ id, titulo, leida }: { id: string; titulo: string; leida: MiVid
     setHecho('✓ Guardada. Ya la ven los vecinos.');
   };
 
-  const { para_elegir, en_revision, frase_hasta } = guardada;
+  const { para_elegir, en_revision, frase_oculta, frase_hasta } = guardada;
   const elegidas = escrita.destacadas.flatMap((x) => para_elegir.find((o) => o.id === x) ?? []);
   const verFicha = hashDeComercio(id);
   return (
@@ -77,7 +77,7 @@ function Armar({ id, titulo, leida }: { id: string; titulo: string; leida: MiVid
         <ElToldo color={escrita.toldo}>
           <strong>{titulo}</strong>
         </ElToldo>
-        {escrita.frase.trim() !== '' && <LaFrase frase={escrita.frase.trim()} />}
+        {escrita.frase.trim() !== '' && !frase_oculta && <LaFrase frase={escrita.frase.trim()} />}
         {elegidas.length > 0 && <p>{elegidas.map((o) => o.nombre).join(' · ')}</p>}
       </div>
       <form className="gestion-paso" onSubmit={(e) => void guardar(e)} noValidate>
@@ -103,7 +103,7 @@ function Armar({ id, titulo, leida }: { id: string; titulo: string; leida: MiVid
         )}
         <UnaDeVarias id="mi-vidriera-toldo" titulo="Color del toldo" mal={false} opciones={OPCIONES_DE_TOLDO} valor={escrita.toldo} alElegir={(t) => escribir({ toldo: t as Toldo })} />
         {en_revision ? (
-          <p>La moderación está mirando lo que dice tu comercio. Mientras tanto la frase no se ve ni se puede cambiar.</p>
+          <p>La moderación está mirando lo que dice tu comercio. Mientras tanto la frase {frase_oculta ? 'no se ve ni se puede cambiar' : 'no se puede cambiar'}.</p>
         ) : (
           <Campo
             id="mi-vidriera-frase"

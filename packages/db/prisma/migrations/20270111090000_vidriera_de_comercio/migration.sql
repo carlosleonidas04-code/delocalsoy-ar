@@ -6,7 +6,6 @@ CREATE TABLE "comercio_vidrieras" (
   "toldo" TEXT NOT NULL,
   "frase" TEXT,
   "frase_hasta" TIMESTAMP(3),
-  "frase_sacada" TEXT,
   CONSTRAINT "comercio_vidrieras_pkey" PRIMARY KEY ("activo_id"),
   CONSTRAINT "comercio_vidrieras_destacadas_check" CHECK (cardinality("destacadas") <= 3),
   CONSTRAINT "comercio_vidrieras_toldo_check" CHECK ("toldo" IN ('amarillo', 'celeste', 'verde', 'ladrillo')),
@@ -15,3 +14,6 @@ CREATE TABLE "comercio_vidrieras" (
 CREATE INDEX "comercio_vidrieras_titular_id_idx" ON "comercio_vidrieras"("titular_id");
 ALTER TABLE "comercio_vidrieras" ADD CONSTRAINT "comercio_vidrieras_activo_id_fkey" FOREIGN KEY ("activo_id") REFERENCES "activos"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comercio_vidrieras" ADD CONSTRAINT "comercio_vidrieras_titular_id_fkey" FOREIGN KEY ("titular_id") REFERENCES "comercio_titulares"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Lo que la moderación ocultó, sacó o dejó de esa frase: va en el caso, como la descripción.
+ALTER TABLE "casos_de_contenido" ADD COLUMN "frase" TEXT, ADD COLUMN "huella_frase" TEXT;

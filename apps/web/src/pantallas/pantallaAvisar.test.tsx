@@ -108,7 +108,7 @@ describe('Avisos sobre lo publicado', () => {
     mundo.datos = { data: [caso(), caso({ id: 'k2', objeto_tipo: 'comercio', nombre: null, descripcion: 'Pan.', oculto: true, que_tiene: ['datos_de_persona', 'falso'], avisos: 1 })], total: 2, por_pagina: 10 };
     const t = dibujar(createElement(PantallaAvisosDeContenido));
     expect(t).toContain('Sigue a la vista Vende algo que no se puede Oferta «Remedios sueltos» · Capital · Entró el 20 dic 2026 · 2 avisos');
-    expect(t).toContain('Está oculta mientras la mirás Muestra datos de una persona · Es falso o confunde Descripción de Kiosco de ejemplo');
+    expect(t).toContain('Está oculta mientras la mirás Muestra datos de una persona · Es falso o confunde Lo que dice Kiosco de ejemplo');
   });
   it('sin permiso no muestra nada', () => {
     mundo.rol = 'ciudadano';

@@ -68,8 +68,8 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     }),
     // Mientras alguien la espera, no: la segunda revisión puede devolverla. Con el comercio sacado, nadie la contesta.
     prisma.$executeRaw`
-      UPDATE casos_de_contenido c SET guardado = NULL
-       WHERE c.estado = 'cerrado' AND c.guardado IS NOT NULL AND c.decidido_en < ${new Date(ahora.getTime() - DESCRIPCION_MS)}
+      UPDATE casos_de_contenido c SET guardado = NULL, frase = NULL
+       WHERE c.estado = 'cerrado' AND (c.guardado IS NOT NULL OR c.frase IS NOT NULL) AND c.decidido_en < ${new Date(ahora.getTime() - DESCRIPCION_MS)}
          AND NOT EXISTS (SELECT 1 FROM segundas_revisiones r JOIN activos a ON a.id = r.activo_id AND a.visibilidad <> 'restricted'
                           WHERE r.decision_tipo = 'aviso' AND r.decision_id = c.id AND r.estado = 'espera')`,
     prisma.casos_de_contenido.deleteMany({ where: { estado: 'cerrado', decidido_en: hace(FRENOS_MS) } }),

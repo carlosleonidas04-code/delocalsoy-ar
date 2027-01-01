@@ -353,15 +353,17 @@ describe('Mi comercio · resumen, ficha e historial (5.8, parte D)', () => {
     expect(textoDe(ver(PantallaMiFicha))).toContain('Primero hay que comprobar que sos titular.');
   });
   it('la vidriera muestra cómo queda, y solo deja elegir lo que ya se ve', () => {
-    const vidriera = { destacadas: ['o2'], toldo: 'ladrillo', frase: 'Hay facturas', frase_hasta: '2027-01-08T15:00:00Z', en_revision: false, para_elegir: [{ id: 'o1', nombre: 'Pan' }, { id: 'o2', nombre: 'Semitas' }] };
+    const vidriera = { destacadas: ['o2'], toldo: 'ladrillo', frase: 'Hay facturas', frase_hasta: '2027-01-08T15:00:00Z', en_revision: false, frase_oculta: false, para_elegir: [{ id: 'o1', nombre: 'Pan' }, { id: 'o2', nombre: 'Semitas' }] };
     const con = (algo: object = {}) => (mundo.lecturas.leerMiVidriera = listo({ mio: mio({ estado: 'comprobado' }), vidriera: { ...vidriera, ...algo } }));
     con();
     expect(ver(PantallaMiVidriera)).toContain('data-toldo="ladrillo"');
     expect(textoDe(ver(PantallaMiVidriera))).toContain('Dice el comercio: «Hay facturas»');
     expect(textoDe(ver(PantallaMiVidriera))).toContain('12 de 80 letras');
     expect(ver(PantallaMiVidriera).match(/<input[^>]*type="checkbox"/g)).toHaveLength(2);
-    con({ en_revision: true });
+    con({ en_revision: true, frase_oculta: true });
     expect(ver(PantallaMiVidriera)).not.toContain('id="mi-vidriera-frase"');
+    // La muestra es lo que ven los vecinos: con la frase oculta, tampoco está.
+    expect(textoDe(ver(PantallaMiVidriera))).not.toContain('Dice el comercio');
     con({ para_elegir: [], destacadas: [] });
     expect(ver(PantallaMiVidriera)).toContain('href="#/mi/comercio/c1/ofertas/nueva"');
     mundo.lecturas.leerMiVidriera = listo({ mio: mio(), vidriera: null });

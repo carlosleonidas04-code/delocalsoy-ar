@@ -10,6 +10,7 @@ import { dejarDeSerTitular, hechoDe, miTitularidad, sinDatos, turnoDelComercio }
 import { NoSeGuarda } from '../lib/ofertasDelTitular.js';
 import { cambiarLaVidriera, miVidriera } from '../lib/vidriera.js';
 import { Rechazo, registrar } from '../nucleo/index.js';
+import { leido } from './ofertasDelTitular.js';
 
 /**
  * El teléfono del comercio, dejar de ser titular (5.8, parte D) y la vidriera (parte E). Con una sesión
@@ -188,17 +189,14 @@ router.put(
   ruta('guardar la vidriera', async (req, res) => {
     const { id } = req.params;
     const usuario = yo(res);
-    const pedido = VidrieraSchema.safeParse(req.body);
-    if (!pedido.success) {
-      invalido(res, pedido.error.issues);
-      return;
-    }
+    const pedido = leido(res, VidrieraSchema, req.body);
+    if (pedido === null) return;
     await miTitularidad(prisma, id, usuario);
     if (await pasoElLimite(res, 'vidriera:' + usuario, 60, 86_400)) return;
     try {
       const r = await registrar({
         escribir: async (tx) => {
-          const queda = await cambiarLaVidriera(tx, id, usuario, pedido.data);
+          const queda = await cambiarLaVidriera(tx, id, usuario, pedido);
           if (queda === null) throw new SinCambios();
           return queda;
         },

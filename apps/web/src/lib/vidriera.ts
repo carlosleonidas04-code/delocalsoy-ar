@@ -42,6 +42,8 @@ export function porQueNoLaVidriera(fallo: Fallo): string {
       return 'Esa frase la sacó la moderación. Escribí otra.';
     case 'en_revision':
       return 'La moderación está mirando lo que dice tu comercio. Esperá a que conteste para cambiar la frase.';
+    case 'comercio_frenado':
+      return 'Tu comercio está frenado. Mientras tanto no se puede poner una frase nueva.';
     case 'no_se_ve':
       return 'Una de las que elegiste ya no se ve. Volvé a abrir esta pantalla para ver cuáles quedan.';
     default:

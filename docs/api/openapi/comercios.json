@@ -154,7 +154,7 @@
           "description": "Comercio no encontrado (honesto, R15)"
         },
         "409": {
-          "description": "codigo: falta_telefono (para hacer envíos) o en_revision (la moderación está mirando la descripción)"
+          "description": "codigo: falta_telefono (para hacer envíos) en_revision (la moderación está mirando lo que dice el comercio) o comercio_frenado (no entra una descripción nueva)"
         },
         "429": {
           "description": "Muchos cambios en el día"
@@ -1276,7 +1276,7 @@
       ],
       "responses": {
         "200": {
-          "description": "{destacadas: [id], toldo, frase, frase_hasta, en_revision, para_elegir: [{id, nombre}]}"
+          "description": "{destacadas: [id], toldo, frase, frase_hasta, en_revision, frase_oculta, para_elegir: [{id, nombre}]}"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
@@ -1345,7 +1345,7 @@
           "description": "Cómo quedó, con la misma forma que el GET. Si cambió algo, lo anota el sello comercio.vidriera, sin lo escrito"
         },
         "400": {
-          "description": "Datos inválidos, o la frase no se puede mostrar (codigo: texto o sorteo)"
+          "description": "Datos inválidos (codigo: datos), o la frase no se puede mostrar (codigo: texto o sorteo)"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
@@ -1357,7 +1357,7 @@
           "description": "Comercio no encontrado, o esta cuenta no es su titular"
         },
         "409": {
-          "description": "Una de las elegidas ya no se ve (codigo: no_se_ve), o la moderación está mirando el texto del comercio (codigo: en_revision)"
+          "description": "Una de las elegidas ya no se ve (codigo: no_se_ve), o la moderación está mirando lo que dice el comercio (codigo: en_revision), o el comercio está frenado y la frase es nueva (codigo: comercio_frenado)"
         },
         "429": {
           "description": "Demasiados cambios en el día"

@@ -33,7 +33,7 @@ const revision = (algo: Partial<NonNullable<MiDecision['revision']>> = {}) => ({
   id: 'r1', estado: 'espera' as const, pedida_en: DIA, contestar_hasta: '2026-12-28T15:00:00.000Z', contestada_en: null, motivo: null, detalle: 'Es pan de molde.', se_puede_retirar: true, ...algo,
 });
 const paraMirar = (algo: Partial<RevisionParaMirar> = {}): RevisionParaMirar => ({
-  id: 'r1', de: 'oferta', objeto_tipo: 'oferta', comercio: 'Panadería de ejemplo', nodo_key: 'capital', nombre: 'Pan casero', categoria: 'pan_dulce', descripcion: null, cambio: null, que: 'no_se_publica',
+  id: 'r1', de: 'oferta', objeto_tipo: 'oferta', comercio: 'Panadería de ejemplo', nodo_key: 'capital', nombre: 'Pan casero', categoria: 'pan_dulce', descripcion: null, frase: null, cambio: null, que: 'no_se_publica',
   motivo_primero: 'No se entiende qué es.', decidida_en: DIA, por_que: 'no_vieron', detalle: 'Es pan de molde.', pedida_en: DIA, contestar_hasta: '2026-12-28T15:00:00.000Z',
   se_puede_cambiar: true, alerta: null, es_tuyo: false, la_decidiste: false, le_toca_a_otra: false, visto: 'v', ...algo,
 });
@@ -50,7 +50,7 @@ describe('Qué se decidió sobre lo tuyo', () => {
     mundo.datos = { data: [mia(), mia({ decision_id: 'f2', objeto_tipo: 'comercio', nombre: null, que: 'sacada', revision: revision() })] };
     const t = dibujar(createElement(PantallaDecisiones));
     expect(t).toContain('Oferta «Pan casero» No se publica · 20 dic 2026 Podés pedir otra revisión hasta el 19 ene 2027');
-    expect(t).toContain('Descripción de Panadería de ejemplo Se sacó · 20 dic 2026 Pediste otra revisión: se contesta hasta el 28 dic 2026');
+    expect(t).toContain('Lo que dice Panadería de ejemplo Se sacó · 20 dic 2026 Pediste otra revisión: se contesta hasta el 28 dic 2026');
   });
   it('sin cuenta pide ingresar, y sin nada lo dice', () => {
     mundo.datos = { data: [] };
@@ -140,6 +140,7 @@ describe('Segundas revisiones, para quien modera', () => {
   it('cómo quedó y por qué no se guardó', () => {
     expect(comoQuedoLaRevision('cambio', paraMirar({ cambio: { nombre: 'Pan' } }))[0]).toContain('Se hace el cambio');
     expect(comoQuedoLaRevision('cambio', paraMirar({ objeto_tipo: 'comercio' }))[0]).toContain('La descripción se ve de nuevo');
+    expect(comoQuedoLaRevision('cambio', paraMirar({ objeto_tipo: 'comercio', descripcion: null, frase: 'Hay pan' }))[0]).toBe('✓ Cambió la decisión. La frase no vuelve sola: el comercio la puede escribir de nuevo.');
     expect(comoQuedoLaRevision('igual', paraMirar())[0]).toContain('queda como estaba');
     expect(fallaDeLaRevision(fallo(409, undefined, 'alguien avisó algo de esta oferta'))).toContain('«Avisos»');
     expect(fallaDeLaRevision(fallo(409))).toContain('Volvé a la lista');

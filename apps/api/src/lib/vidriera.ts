@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { Tx } from '../nucleo/index.js';
 import { casoAbierto, fraseDeHoy, turnoDeLosAvisos } from './avisosDeContenido.js';
 import { loQueNoSeGuarda, porQueEspera } from './controlOferta.js';
-import { NoSeGuarda } from './ofertasDelTitular.js';
+import { NoSeGuarda, sinFreno } from './ofertasDelTitular.js';
 import { miTitularidad, turnoDelComercio } from './titular.js';
 
 /** Lo que el comercio elige mostrar primero en su propia ficha (5.8, parte E). No mueve nada en las listas. */
@@ -15,7 +15,6 @@ interface Fila {
   toldo: string;
   frase: string | null;
   frase_hasta: Date | null;
-  frase_sacada: string | null;
 }
 type Elegible = VidrieraPublica['destacadas'][number] & { activo_id: string };
 
@@ -30,7 +29,7 @@ export async function vidrierasDe(comercios: string[]): Promise<Map<string, Vidr
   const ids = filas.map((f) => f.activo_id);
   const [ofertas, ocultos] = await Promise.all([
     aLaVistaDe(prisma, ids),
-    prisma.casos_de_contenido.findMany({ where: { objeto_tipo: 'comercio', objeto_id: { in: ids }, oculto: true, estado: { not: 'cerrado' } }, select: { objeto_id: true } }) as Promise<Array<{ objeto_id: string }>>,
+    prisma.casos_de_contenido.findMany({ where: { objeto_tipo: 'comercio', objeto_id: { in: ids }, oculto: true, frase: { not: null }, estado: { not: 'cerrado' } }, select: { objeto_id: true } }) as Promise<Array<{ objeto_id: string }>>,
   ]);
   const enRevision = new Set(ocultos.map((c) => c.objeto_id));
   return new Map(
@@ -61,18 +60,20 @@ export async function miVidriera(base: Pick<Tx, 'comercio_vidrieras' | 'casos_de
     frase,
     frase_hasta: frase === null ? null : fila!.frase_hasta!.toISOString(),
     en_revision: caso?.oculto === true,
+    frase_oculta: caso?.oculto === true && caso.frase !== null,
     para_elegir: ofertas.map(({ id, nombre }) => ({ id, nombre })),
   };
 }
 
-function revisarLaFrase(frase: string, sacada: string | null): void {
+async function revisarLaFrase(tx: Tx, activoId: string, frase: string): Promise<void> {
   const no = (codigo: string, error: string) => new NoSeGuarda(400, { codigo, error });
   // Nadie la mira antes de que se vea: lo que en una oferta espera, acá no se guarda.
   if (loQueNoSeGuarda([frase]) !== null || porQueEspera({ nombre: frase, categoria: null }, false) !== null) {
     throw no('texto', 'no se guardó: la frase dice algo que no se puede mostrar. Sacalo y probá de nuevo');
   }
   if (ataUnSorteo(frase)) throw no('sorteo', 'no se puede atar un sorteo a una compra');
-  if (frase === sacada) throw new NoSeGuarda(403, { codigo: 'la_saco_moderacion', error: 'esa frase la sacó la moderación: escribí otra' });
+  const sacada = { objeto_tipo: 'comercio', objeto_id: activoId, estado: 'cerrado', accion: 'sacar', frase };
+  if ((await tx.casos_de_contenido.count({ where: sacada })) > 0) throw new NoSeGuarda(403, { codigo: 'la_saco_moderacion', error: 'esa frase la sacó la moderación: escribí otra' });
 }
 
 /** Null si no cambió nada: ahí no hay sello. */
@@ -87,7 +88,10 @@ export async function cambiarLaVidriera(tx: Tx, activoId: string, usuarioId: str
   }
   const otraFrase = pedido.frase !== antes.frase;
   if (otraFrase && antes.en_revision) throw new NoSeGuarda(409, { codigo: 'en_revision', error: 'la moderación está mirando lo que dice tu comercio: esperá a que conteste' });
-  if (otraFrase && pedido.frase !== null) revisarLaFrase(pedido.frase, fila?.frase_sacada ?? null);
+  if (otraFrase && pedido.frase !== null) {
+    await sinFreno(tx, activoId);
+    await revisarLaFrase(tx, activoId, pedido.frase);
+  }
   if (fila !== null && !otraFrase && pedido.toldo === antes.toldo && JSON.stringify(pedido.destacadas) === JSON.stringify(antes.destacadas)) return null;
   const datos = {
     titular_id: titular.id,

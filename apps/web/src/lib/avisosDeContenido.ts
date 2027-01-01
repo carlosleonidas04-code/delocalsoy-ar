@@ -43,7 +43,7 @@ export function quePasa(tipo: ObjetoDeAviso, r: Recibido, conCuenta: boolean): s
     // Sin cuenta se mira la conexión, y puede haber sido otra persona de la casa.
     !r.ya_estaba ? '✓ Aviso recibido.' : conCuenta ? 'Ya lo habías avisado. Con una vez alcanza.' : 'Ya nos llegó este aviso desde tu conexión.',
     r.oculto
-      ? `${tipo === 'oferta' ? 'La oferta' : 'La descripción del comercio'} queda oculta hasta que la revisen, hoy mismo.`
+      ? tipo === 'oferta' ? 'La oferta queda oculta hasta que la revisen, hoy mismo.' : 'Lo que dice el comercio queda oculto hasta que lo revisen, hoy mismo.'
       : 'Lo revisan en 2 días hábiles. Mientras tanto se sigue viendo.',
     conCuenta
       ? 'Te contamos qué se decidió en «Lo que avisaste», con el motivo.'
@@ -142,7 +142,7 @@ export interface PaginaDeCasos {
 export const caminoDeCasos = (pagina: number): string => `/api/gestion/avisos-de-contenido?pagina=${pagina}`;
 export const leerCasos = (camino: string): Promise<PaginaDeCasos> => leerCuerpo<PaginaDeCasos>(camino, ['data'], conSesion);
 
-export const tituloDelCaso = (c: CasoParaMirar): string => (c.objeto_tipo === 'oferta' ? `Oferta «${c.nombre}»` : `Descripción de ${c.comercio}`);
+export const tituloDelCaso = (c: CasoParaMirar): string => (c.objeto_tipo === 'oferta' ? `Oferta «${c.nombre}»` : `Lo que dice ${c.comercio}`);
 export const queDicen = (c: CasoParaMirar): string => c.que_tiene.map((q) => QUE_TIENE[q]).join(' · ');
 export const cuantosAvisos = (n: number): string => (n === 1 ? '1 aviso' : `${n} avisos`);
 

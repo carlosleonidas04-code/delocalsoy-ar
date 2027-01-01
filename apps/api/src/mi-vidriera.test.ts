@@ -76,6 +76,26 @@ const oferta = (activo_id: string, titular: string, cambios: object = {}) =>
     },
   });
 
+const MODERA = signToken({ id: cuenta('mode'), rol: 'moderador' });
+const avisarDe = (id: string, quien: string) => pedir('POST', '/api/avisos-de-contenido', quien, { objeto_tipo: 'comercio', objeto_id: id, que_tiene: 'datos_de_persona' });
+/** Lo que se le oculta a la gente con un aviso nuevo. El tope por cuenta y por día no es lo que se prueba acá. */
+const seOculta = async (id: string): Promise<boolean> => {
+  await prisma.avisos_de_contenido.updateMany({ where: { usuario_id: cuenta('beto') }, data: { usuario_id: null } });
+  for (const clave of ['avisos-de-contenido:', 'vidriera:']) for (const q of ['ana', 'beto']) await redisCommand(['DEL', 'rl:auth:' + clave + cuenta(q)]).catch(() => null);
+  const r = await avisarDe(id, BETO); expect(r.status, r.texto).toBe(201); return r.body.data.oculto;
+};
+const buscar = async (lista: string, es: (x: any) => boolean) => {
+  const { total } = (await pedir('GET', lista, MODERA)).body;
+  for (let p = 1; p <= Math.ceil(total / 10); p++) {
+    const c = (await pedir('GET', `${lista}?pagina=${p}`, MODERA)).body.data.find(es);
+    if (c !== undefined) return c;
+  }
+};
+const casoDe = (id: string) => buscar('/api/gestion/avisos-de-contenido', (x) => x.objeto_id === id);
+const decidir = (c: { id: string; visto: string }, accion: string) => pedir('POST', `/api/gestion/avisos-de-contenido/${c.id}/decision`, MODERA, { accion, visto: c.visto, motivo: 'Lo miramos y quedó decidido así.', sin_relacion: true });
+const vencerLaFrase = (id: string) => prisma.comercio_vidrieras.update({ where: { activo_id: id }, data: { frase_hasta: new Date(Date.now() - 1000) } });
+const laDescripcion = async (id: string) => (await prisma.activos.findUniqueOrThrow({ where: { id } })).descripcion;
+
 describe.skipIf(!dbUp)('mi vidriera', () => {
   beforeAll(async () => {
     server = createApp().listen(0, '127.0.0.1');
@@ -171,7 +191,7 @@ describe.skipIf(!dbUp)('mi vidriera', () => {
   it('un aviso por datos de una persona la oculta, y la moderación la saca o la devuelve', async () => {
     const { id } = await comercio({ descripcion: 'Tejidos de Jáchal' });
     await poner(id, { frase: 'Preguntá por Juan de la esquina' });
-    const avisar = (quien: string) => pedir('POST', '/api/avisos-de-contenido', quien, { objeto_tipo: 'comercio', objeto_id: id, que_tiene: 'datos_de_persona' });
+    const avisar = (quien: string) => avisarDe(id, quien);
     expect((await avisar(BETO)).body.data.oculto).toBe(true);
     expect(await publica(id)).toMatchObject({ toldo: 'verde', frase: null });
     expect(await enLaLista(id)).toMatchObject({ frase: null });
@@ -182,17 +202,9 @@ describe.skipIf(!dbUp)('mi vidriera', () => {
     expect([espera.status, espera.body.codigo]).toEqual([409, 'en_revision']);
     expect((await poner(id, { frase: 'Preguntá por Juan de la esquina', toldo: 'celeste' })).status).toBe(200);
 
-    const MODERA = signToken({ id: cuenta('mode'), rol: 'moderador' });
-    const caso = async () => {
-      const { total } = (await pedir('GET', '/api/gestion/avisos-de-contenido', MODERA)).body;
-      for (let p = 1; p <= Math.ceil(total / 10); p++) {
-        const c = (await pedir('GET', `/api/gestion/avisos-de-contenido?pagina=${p}`, MODERA)).body.data.find((x: { objeto_id: string }) => x.objeto_id === id);
-        if (c !== undefined) return c;
-      }
-    };
+    const caso = () => casoDe(id);
     const visto = await caso();
     expect([visto.descripcion, visto.frase, visto.categoria]).toEqual(['Tejidos de Jáchal', 'Preguntá por Juan de la esquina', null]);
-    const decidir = (c: { id: string; visto: string }, accion: string) => pedir('POST', `/api/gestion/avisos-de-contenido/${c.id}/decision`, MODERA, { accion, visto: c.visto, motivo: 'Lo miramos y quedó decidido así.', sin_relacion: true });
     expect((await decidir(visto, 'dejar')).status).toBe(200);
     expect(await publica(id)).toMatchObject({ frase: 'Preguntá por Juan de la esquina' });
     // Ya la miró una persona: el mismo texto no se oculta otra vez, pero se puede sacar.
@@ -202,6 +214,81 @@ describe.skipIf(!dbUp)('mi vidriera', () => {
     const deNuevo = await poner(id, { frase: 'Preguntá por Juan de la esquina' });
     expect([deNuevo.status, deNuevo.body.codigo]).toEqual([403, 'la_saco_moderacion']);
     expect((await poner(id, { frase: 'Hay mantas' })).status).toBe(200);
+  });
+
+  it('de una frase que se sacó, el titular lee por qué, pide otra revisión y quien la contesta la ve', async () => {
+    for (const descripcion of [null, 'Tejidos de Jáchal']) {
+      const { id } = await comercio({ descripcion });
+      await poner(id, { frase: 'Preguntá por Juan' });
+      expect(await seOculta(id)).toBe(true);
+      expect((await decidir(await casoDe(id), 'sacar')).status).toBe(200);
+      const mia = async () => (await pedir('GET', '/api/me/decisiones', ANA)).body.data.find((d: { comercio_id: string }) => d.comercio_id === id);
+      const d = await mia();
+      expect(d).toMatchObject({ que: 'sacada', motivo: 'Lo miramos y quedó decidido así.' });
+      const pedida = await pedir('POST', '/api/me/segundas-revisiones', ANA, { de: d.de, decision_id: d.decision_id, decidida_en: d.decidida_en, por_que: 'no_vieron', detalle: 'Juan es el nombre del local.' });
+      expect(pedida.status).toBe(201);
+      const r = await buscar('/api/gestion/segundas-revisiones', (x) => x.id === pedida.body.data.id);
+      expect(r).toMatchObject({ descripcion, frase: 'Preguntá por Juan', se_puede_cambiar: true });
+      const contestada = await pedir('POST', `/api/gestion/segundas-revisiones/${r.id}/decision`, MODERA, { resultado: 'cambio', visto: r.visto, motivo: 'Es el nombre del local.', sin_relacion: true });
+      expect([contestada.status, contestada.body.error]).toEqual([200, undefined]);
+      expect(await laDescripcion(id)).toBe(descripcion);
+      // No vuelve sola, pero la puede escribir, y ya la miró una persona.
+      expect(await publica(id)).toMatchObject({ frase: null });
+      expect((await poner(id, { frase: 'Preguntá por Juan' })).status).toBe(200);
+      expect(await seOculta(id)).toBe(false);
+    }
+  });
+
+  it('si la frase se vence mientras la miran, el caso la sigue mostrando y no se puede volver a poner', async () => {
+    const { id } = await comercio({ descripcion: 'Tejidos de Jáchal' });
+    await poner(id, { frase: 'Preguntá por Juan' });
+    await seOculta(id);
+    await vencerLaFrase(id);
+    const c = await casoDe(id);
+    expect([c.descripcion, c.frase]).toEqual(['Tejidos de Jáchal', 'Preguntá por Juan']);
+    await decidir(c, 'sacar');
+    expect((await poner(id, { frase: 'Preguntá por Juan' })).body.codigo).toBe('la_saco_moderacion');
+  });
+
+  it('lo que una persona ya miró no se oculta otra vez porque cambie la frase', async () => {
+    const { id } = await comercio({ descripcion: 'Tejidos de Jáchal' });
+    await seOculta(id);
+    await decidir(await casoDe(id), 'dejar');
+    // Una frase nueva: se oculta sola, y la descripción sigue.
+    await poner(id, { frase: 'Hay mantas' });
+    expect(await seOculta(id)).toBe(true);
+    expect([await laDescripcion(id), (await publica(id)).frase]).toEqual(['Tejidos de Jáchal', null]);
+    expect((await pedir('GET', camino(id), ANA)).body.data).toMatchObject({ en_revision: true, frase_oculta: true });
+    await decidir(await casoDe(id), 'dejar');
+    expect((await publica(id)).frase).toBe('Hay mantas');
+    expect(await seOculta(id)).toBe(false);
+    await decidir(await casoDe(id), 'dejar');
+    // Vencida no cuenta como un cambio.
+    await vencerLaFrase(id);
+    expect(await seOculta(id)).toBe(false);
+    await decidir(await casoDe(id), 'dejar');
+    // Y una descripción nueva se oculta sin llevarse la frase que ya se miró.
+    await poner(id, { frase: 'Hay mantas' });
+    await prisma.activos.update({ where: { id }, data: { descripcion: 'Preguntá por Juan' } });
+    expect(await seOculta(id)).toBe(true);
+    expect([await laDescripcion(id), (await publica(id)).frase]).toEqual([null, 'Hay mantas']);
+  });
+
+  it('un carácter que la base no guarda es un pedido inválido, y uno invisible no es una frase', async () => {
+    const { id } = await comercio();
+    for (const frase of ['Hay pan\0', 'Hay pan \uD83C']) expect((await poner(id, { frase })).status).toBe(400);
+    expect((await poner(id, { frase: '\u200B' })).body.data.frase).toBeNull();
+  });
+
+  it('con el comercio frenado no entra un texto nuevo, pero se puede sacar el que está', async () => {
+    const { id } = await comercio({ descripcion: 'Tejidos de Jáchal' });
+    await poner(id, { frase: 'Hay mantas' });
+    await prisma.frenos_pedidos.create({ data: { alcance: 'comercio', clave: id, activo_id: id, causa: 'engano', motivo: 'Lo estamos mirando.' } });
+    const ficha = (descripcion: string) => pedir('PATCH', `/api/comercios/${id}`, ANA, { descripcion });
+    for (const r of [await poner(id, { frase: 'Hay ponchos' }), await ficha('Otra cosa')]) expect([r.status, r.body.codigo]).toEqual([409, 'comercio_frenado']);
+    expect((await poner(id, { frase: 'Hay mantas', toldo: 'celeste' })).status).toBe(200);
+    expect((await poner(id, { frase: null })).status).toBe(200);
+    expect((await ficha('')).status).toBe(200);
   });
 
   it('al dejar el comercio se borra', async () => {

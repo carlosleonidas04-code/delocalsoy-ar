@@ -338,6 +338,11 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **Una que se retira, se frena o termina sale sola.** Si vuelve a verse y no se cambió la vidriera, vuelve a su lugar.
 - **La frase dura 7 días desde que se escribe.** Cambiar el toldo no le suma días.
 - **La frase no espera revisión.** Lo que en una oferta quedaría frenado, acá no se guarda, y un sorteo tampoco.
-- **Un aviso sobre el comercio mira la descripción y la frase juntas.** Si se oculta por datos de una persona, dejan de verse las dos, y la frase no se cambia hasta que la moderación conteste. Si la saca, esa misma frase no se puede volver a poner. Si después se decide que estaba bien, la frase no vuelve sola, pero se puede escribir de nuevo.
+- **Quien modera mira la descripción y la frase juntas,** y si las saca, son las dos. Un aviso por datos de una persona oculta solo lo que nadie miró todavía: si la descripción ya se dejó, una frase nueva se oculta sola, y que la frase se venza no cuenta como un cambio.
+- **El caso guarda la frase que se ocultó o se sacó,** aunque se venza mientras espera. Con eso el titular lee por qué se sacó y puede pedir otra revisión, y quien la contesta la ve. Se borra a los 45 días, como la descripción.
+- **Una frase sacada no se puede volver a poner.** Si después se decide que estaba bien, no vuelve sola, pero se puede escribir de nuevo.
+- **Con el comercio frenado no entra una frase ni una descripción nueva:** 409 `comercio_frenado`. Sacar la que está, sí. Vale también para la ficha de la parte D.
 - **El sello `comercio.vidriera` dice de qué comercio es,** y no qué escribió: el §8 lo pedía sin el comercio, y así el historial del §6 no lo podía contar.
 - **Al dejar de ser titular, o al pasar el comercio, la vidriera se borra.**
+
+Queda para después: ordenar las ofertas «como lo elige quien busca» dentro de la vidriera del lugar, que llega con el 5.10.

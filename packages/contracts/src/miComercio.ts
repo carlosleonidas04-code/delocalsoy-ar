@@ -110,7 +110,8 @@ export const VidrieraSchema = z
       .string()
       .trim()
       .max(VIDRIERA.frase_letras)
-      .transform((f) => f || null)
+      // Un espacio invisible no es una frase.
+      .transform((f) => (/[^\p{C}\p{Z}]/u.test(f) ? f : null))
       .nullable(),
   })
   .strict();
@@ -137,7 +138,9 @@ export interface MiVidriera {
   toldo: Toldo;
   frase: string | null;
   frase_hasta: string | null;
-  /** La moderación está mirando el texto del comercio: la frase no se ve ni se cambia. */
+  /** La moderación está mirando lo que dice el comercio: la frase no se cambia. */
   en_revision: boolean;
+  /** Y además no se ve. */
+  frase_oculta: boolean;
   para_elegir: Array<{ id: string; nombre: string }>;
 }
