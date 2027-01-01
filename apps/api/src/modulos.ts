@@ -700,6 +700,7 @@ export const MODULOS: Modulo[] = [
   {
     prefijo: '/api/gestion',
     router: gestionAdopcionRouter,
+    plano: 'decision',
     modulo: 'gestion-adopcion',
     nota: '9.4 (Ola 9, épica #1117): el panel de adopción. Declara /gestion/adopcion: las cinco medidas del piloto, solo lectura, solo moderación, sin sello y sin datos de personas.',
   }
