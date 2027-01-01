@@ -725,7 +725,7 @@ Tomate triturado está en promoción hasta el 10 de enero.
 
 **Cómo se comporta:**
 
-- Un dibujo por rubro y, debajo, ropa, libros, inmuebles y turismo. Los libros tienen su vidriera aparte (312 a 315).
+- Un dibujo por rubro y, debajo, dos listas: «Alguien que lo haga» y «También». Los libros, los oficios, la belleza y las demás que se sumaron después (desde la 312) tienen sus fichas en el PR #1228.
 - Un rubro cerrado no se muestra al programarla, o dice que espera, según decida la DH.
 
 **Aceptación:** adentro de cada rubro se ve primero lo del lugar. Nadie paga por estar antes.
@@ -746,7 +746,15 @@ Cada rubro se elige a su manera: por peso, por medida, por sabor o por persona.
 [ Florería ] → ola5-vid-floreria
 [ Kiosco ] → ola5-vid-kiosco
 [ Almacén, de todo ] → ola5-almacen
+Alguien que lo haga
+[ Oficios de la casa Tocá dónde está el problema ] → ola5-vid-oficios
+[ Arreglos y repuestos Celulares, heladeras y más ] → ola5-vid-arreglos
+[ Belleza y bienestar Pelo, uñas, maquillaje, piel y masajes ] → ola5-vid-belleza
+[ Artesanías y costura Listo para llevar o a tu medida ] → ola5-vid-artesanias
+[ Muebles a medida Poné tus medidas y miralo dibujado ] → ola5-vid-muebles
 También
+[ Bicicletería Tocá la parte de la bici ] → ola5-vid-bici
+[ Mascotas Cuánto le dura cada bolsa ] → ola5-vid-mascotas
 [ Ropa, calzado y deporte Por talle, medida y color ] → ola5-ropa
 [ Libros Por título, autor, editorial o año ] → ola5-libros
 [ Cartelera de inmuebles Comprar, alquilar o por unos meses ] → ola5-inmuebles
