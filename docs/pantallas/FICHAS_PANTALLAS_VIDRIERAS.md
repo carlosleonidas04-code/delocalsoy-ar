@@ -96,7 +96,7 @@ Las otras vidrieras
 
 (con las medidas puestas)
 [ Mis medidas están puestas pecho 98 · cintura 84 · pie 25,6 cm ]
-12 cosas · 9 en tu talle
+12 cosas · 9 en tu talle, de las que ves
 [ Campera rompeviento $ 48.000 Textil de ejemplo Tu talle acá: M ] → ola5-prenda
 [ Remera que seca rápido $ 16.500 Deportes de ejemplo Tu talle acá: L ] → ola5-prenda
 [ Guardapolvo $ 27.000 Taller de costura de ejemplo Tu talle acá: M ] → ola5-prenda
@@ -152,7 +152,7 @@ Estado
 
 **Cómo se comporta:**
 
-- Al tocar un color cambian el dibujo y lo que queda de cada talle. Un talle sin existencias ofrece «Avisarme cuando haya».
+- Al tocar un color cambian el dibujo y lo que queda de cada talle. Cada talle dice «hay», «quedan pocos» (1 o 2) o «no hay», nunca el número (D-MA-14). Uno que no hay ofrece «Avisarme cuando haya».
 - «Ver cuánto mide» dibuja las medidas sobre la prenda. Debajo va la misma información en tabla, en centímetros y con la prenda apoyada.
 - «Cómo rinde» va de 1 a 5, con sus números en texto. Lo declara quien vende.
 - La ficha técnica cambia según sea ropa, calzado o accesorio. Lo que no se cargó no se muestra.
@@ -172,7 +172,7 @@ Color: azul
 [ Azul | Rojo | Negro ] (se elige)
 Talle
 [ Poner mis medidas ] → ola5-ropa
-[ S · quedan 3 | M · quedan 2 | L · queda 1 | XL · no hay | XXL · queda 1 ] (se elige)
+[ S · hay | M · quedan pocos | L · quedan pocos | XL · no hay | XXL · quedan pocos ] (se elige)
 [ Agregar a mi lista ]
 Fotos
 hasta 6
@@ -203,6 +203,7 @@ Pecho
 Largo
 Manga
 (tabla o grilla: S · 50 · 64 · 60 · M …)
+Medida en el M. Las demás son calculadas.
 Ficha técnica
 Para
 correr, cerro y bici
@@ -232,8 +233,8 @@ No usar secadora ni plancha.
 No usar suavizante: tapa la tela.
 Qué hay de cada uno
 Color
-(tabla o grilla: S · M · L · XL · XXL …)
-Lo actualiza el comercio. «–» es que hoy no hay.
+(grilla: S · M · L · XL · XXL, con «hay», «pocos» o «no» en cada color)
+Lo actualiza el comercio. «Pocos» es que quedan 1 o 2.
 Si no te queda
 Cambio de talle: 15 días, sin uso y con su etiqueta.
 Si la compraste por acá, tenés 10 días para arrepentirte y te devuelven la plata.
@@ -244,7 +245,7 @@ Lo hecho a tu medida no tiene arrepentimiento.
 Zapatillas para correr
 $ 89.000
 Calzados de ejemplo · Centro
-[ 36 · no hay | 37 · queda 1 | 38 · quedan 2 | 39 · queda 1 | 40 · no hay | 41 · quedan 2 | 42 · queda 1 | 43 · queda 1 ] (se elige)
+[ 36 · no hay | 37 · quedan pocos | 38 · quedan pocos | 39 · quedan pocos | 40 · no hay | 41 · quedan pocos | 42 · quedan pocos | 43 · quedan pocos ] (se elige)
 Amortigua
 4 de 5
 Agarre
@@ -254,7 +255,8 @@ Livianas
 Plantilla
 Ancho
 Taco
-(tabla o grilla: 36 · 23,1 · 8,6 · 37 · 23,8 …)
+(tabla o grilla: 36 · 23,1 · 8,6 · 3 · 37 …)
+Medida en el 40. Las demás son calculadas.
 correr en calle
 Capellada
 tejido sintético
@@ -281,7 +283,7 @@ $ 36.000
 Color: verde
 [ Verde | Amarillo ] (se elige)
 Un solo tamaño
-[ Único · quedan 4 ] (se elige)
+[ Único · hay ] (se elige)
 Aguanta peso
 Liviana
 Alto
@@ -324,7 +326,10 @@ Elegí un talle.
 **Cómo se comporta:**
 
 - Arriba, Abajo, Calzado o Accesorio: cada uno pide sus medidas y sus datos.
-- «¿Cuántas tenés?» es una grilla de color por talle. Se suma de a una y cero quiere decir «no hay».
+- «¿Qué tenés?» es una grilla de color por talle. Se suma de a una, o se marca solo si hay. El número lo ve solo el comercio.
+- Un solo precio para todos los talles y colores. Lo que sale otra cosa se carga aparte.
+- «Niñez» cambia la lista de talles. «A medida» saca la grilla y las medidas, y pide los días de anticipación.
+- «Más datos» abre lo opcional: para qué sirve, cómo rinde, peso, cuidado, cambio de talle y dónde se hizo.
 - Se mide una sola prenda y las demás se calculan. Quien vende las puede corregir.
 - Las fotos van con su lugar: de frente, de espalda, la etiqueta, un detalle. Sin fotos se ve un dibujo del color elegido.
 
@@ -342,12 +347,23 @@ Nombre
 (campo: Ej.: campera rompeviento)
 Precio final
 (campo: Ej.: 48000)
-En pesos y con impuestos. Si un talle sale otra cosa, lo cambiás después.
+En pesos y con impuestos. Es el mismo para todos los colores y talles. Si un talle sale otra cosa, cargalo aparte.
+Precio sin impuestos nacionales
+(campo: Ej.: 39669)
+Lo pide la ley. Lo ves en tu factura o te lo dice tu contador.
+¿Para quién es?
+[ Adultos | Niñez ] (se elige)
+¿Cómo está?
+[ Nueva | Usada ] (se elige)
 Colores
 [ Negro | Blanco | Rojo | Azul | Verde | Amarillo | Violeta | Natural ] (se elige)
 Elegí los que tenés. Si tiene estampa, elegí el color que más se ve.
+Talles
+[ S al XXL | XS al 5XL | A medida ] (se elige)
+¿Cómo se consigue?
+[ En el local | Lo llevo | Por encargo ] (se elige)
 Medidas de la prenda
-Medí una sola, apoyada en la mesa. Con esa calculamos las demás y las corregís si hace falta.
+Medí el talle M, apoyado en la mesa. Con esa calculamos las demás y las corregís si hace falta.
 Pecho
 (campo: cm)
 Largo
@@ -365,6 +381,7 @@ Tiene
 ¿De qué está hecha?
 (campo: Ej.: 80 % algodón, 20 % poliéster)
 Lo dice la etiqueta.
+[ Más datos ]
 Fotos
 Hasta 6. Con una alcanza. Sin fotos se ve un dibujo del color que elegiste.
 [ De frente | De espalda | La etiqueta | Un detalle | Puesta | Otra ] (se elige)
@@ -374,13 +391,14 @@ Sale en el momento. Si vendés una marca, tiene que ser original: las réplicas 
 
 (con los datos cargados)
 Azul, Rojo
-¿Cuántas tenés?
-Tocá para sumar de a una. En cero quiere decir «no hay».
+¿Qué tenés?
+[ Cuento cuántas tengo | Solo marco si hay ] (se elige)
+Tocá para sumar de a una. En cero quiere decir «no hay». El número lo ves solo vos.
 Color
 (tabla o grilla: S · M · L · XL · XXL …)
 En total: 13
 [ Poner todo en cero ]
-Pecho por talle: S 50 · M 54 · L 58 · XL 62 · XXL 66. Medimos desde el M.
+Pecho por talle: S 50 · M 54 · L 58 · XL 62 · XXL 66. Medida en el M; las demás son calculadas.
 
 (publicada)
 Listo
@@ -389,10 +407,20 @@ Campera rompeviento: 2 colores, 7 en total.
 [ Ver cómo la ven ] → ola5-prenda
 [ Cargar otra parecida ]
 Cuando vendés una
-Se descuenta sola del talle y color que eligieron. Si vendés en el mostrador, la restás con un toque.
-[ Ver mi stock ] → ola5-stock
+Si la vendés en el mostrador, la restás con un toque en «Mis ofertas». Si te la piden por acá, se aparta sola cuando aceptás el pedido.
+Quien compra lee «hay», «quedan pocos» o «no hay». El número lo ves solo vos.
+[ Ir a mis ofertas ] → ola5-misofertas
+
+(a medida)
+Violeta
+A medida
+Se hace por encargo. Las medidas de la persona se las tomás vos: no se mandan por acá. No tiene arrepentimiento, y se lo decimos antes de que te encargue.
+¿Con cuántos días de anticipación?
+(campo: Ej.: 7)
 
 (al tocar «Abajo»)
+[ 38 al 46 | 36 al 60 ] (se elige)
+Medí el talle 40, apoyado en la mesa. Con esa calculamos las demás y las corregís si hace falta.
 Cintura
 Cadera
 [ Corto | Al tobillo | Largo ] (se elige)
@@ -400,21 +428,51 @@ Cintura
 [ Elástico | Botón | Cordón | Se estira | Refuerzo en rodillas ] (se elige)
 
 (al tocar «Calzado»)
+[ 36 al 43 | 36 al 48 ] (se elige)
+Medí el talle 37, apoyado en la mesa. Con esa calculamos las demás y las corregís si hace falta.
 Plantilla
 Ancho
 Taco
-Para
-[ Calle | Correr | Cerro | Pasto | Piso de gimnasio | Trabajo ] (se elige)
+Cordones
+[ Sí | No ] (se elige)
 Horma
 [ Angosta | Común | Ancha | Puntera de seguridad | Plantilla que se saca ] (se elige)
 
 (al tocar «Accesorio»)
+Medilo apoyado en la mesa.
 Alto
 Fondo
 Qué es
 [ Mochila | Gorra | Cinturón | Bufanda o chalina | Medias | Bolso ] (se elige)
 Se regula
-[ Sí | No ] (se elige)
+
+(al tocar «Niñez»)
+[ 2 al 8 | 10 al 16 ] (se elige)
+Medí el talle 4, apoyado en la mesa. Con esa calculamos las demás y las corregís si hace falta.
+
+(al tocar «Más datos»)
+[ Cerrar más datos ]
+Nada de esto es obligatorio. Lo que no cargás no se muestra.
+¿Para qué sirve? Hasta 3
+[ Todos los días | Correr | Fútbol | Cerro y bici | Gimnasio y danza | Escuela | Trabajo ] (se elige)
+Cómo rinde, de 1 a 5
+Abrigo
+[ 1 | 2 | 3 | 4 | 5 ] (se elige)
+Frena el viento
+[ 1 | 2 | 3 | 4 | 5 ] (se elige)
+Frena el agua
+[ 1 | 2 | 3 | 4 | 5 ] (se elige)
+Deja respirar
+[ 1 | 2 | 3 | 4 | 5 ] (se elige)
+Peso, en gramos
+(campo: Ej.: 210)
+Cómo se cuida
+[ Lavar a máquina | Lavar a mano | Agua fría | Sin secadora | Sin plancha ] (se elige)
+Cambio de talle
+[ Sin cambio | 7 días | 15 días | 30 días ] (se elige)
+¿Dónde se hizo?
+[ En mi lugar | En San Juan | En otro lado | No lo digo ] (se elige)
+Cómo rinde y dónde se hizo los declarás vos, y así se dice.
 
 (al tocar «Publicar»)
 Escribí el nombre.

@@ -67,6 +67,7 @@ No hay un tipo nuevo. Es `tipo: producto`, y `detalle` acepta `null` o este esqu
 | `cuantas` | Lo que tiene el comercio, de 0 a 999. `null` si no cuenta |
 | `hay` | Sí o no, cuando no cuenta. `null` si cuenta. Una condición de la base pide uno de los dos |
 | `apartadas` | Las de pedidos aceptados que todavía no se retiraron. Nunca menor que 0 |
+| `por_revisar` | Las que volvieron después de entregadas y esperan que el comercio diga si se venden. No cuentan para vender |
 
 - **Hay una fila por cada cruce** de color y talle, como mucho 96. Las crea y las saca el servidor, en la misma transacción que cambia `colores` o `talles`. Una nueva empieza en cero.
 - **Para vender quedan** `cuantas − apartadas`. Puede dar menos de cero si se vendió en el mostrador algo que estaba apartado: se le avisa al comercio y no se cancela ningún pedido solo (D-MA-14).
@@ -116,7 +117,15 @@ Son un punto de partida nuestro, no una norma.
 | El comercio acepta | Suben las apartadas. Si no alcanza, 409: no se acepta más de lo que queda, salvo que también sea por encargo |
 | Se retira | Bajan las apartadas y las que tiene |
 | Se cancela | Bajan las apartadas |
-| Vuelve por un arrepentimiento o un cambio | Nada solo: puede volver usada. El comercio la suma si la vende de nuevo |
+| Salió y vuelve sin entregarse | Bajan las apartadas, sola. Está otra vez para vender |
+| Vuelve después de entregada, por un arrepentimiento o un cambio | Queda «Por revisar». Con un toque, el comercio dice si se puede vender |
+
+**Cuando un pedido vuelve.** La D-MA-14 dice que lo que vuelve se suma de nuevo al stock. Acá se cumple, separando dos casos:
+
+- **Nunca llegó a manos de quien compró:** se canceló, no había nadie o no lo retiró. Se suma sola, sin que el comercio haga nada.
+- **Ya la tuvo quien compró.** Puede volver usada, rota o con otra cosa adentro. Cuando el comercio confirma que la recibió, sube `por_revisar` y «Mis ofertas» pregunta: «Volvió una campera azul, talle M. ¿Se puede vender?». «Sí» la suma a las que tiene. «No» la saca de la cuenta. Mientras no contesta, no está a la venta y se le recuerda ahí mismo. Contestar no cambia la devolución de la plata, que sigue sus plazos (5.11 §6).
+
+Si el comercio no cuenta unidades, los dos casos dejan la casilla como estaba.
 
 Aceptar es una sola orden a la base, que aparta únicamente si alcanza. Un encargo con varias cosas las toma siempre en el mismo orden, para que dos pedidos no se traben entre sí. `encargo_cosas` guarda la casilla y, aparte, el color y el talle en palabras: la copia no cambia aunque después se saque el talle.
 
@@ -134,7 +143,7 @@ La cuenta se hace en el teléfono. El servidor manda las medidas de cada prenda 
 | Accesorio, a medida o sin medidas | No se sugiere nada |
 
 - Con los números del dibujo da lo mismo que se aprobó: con 98 de pecho y una prenda recta de 50 en S y 54 en M, es el M. Con un pie de 25,6, es el 41.
-- Si ninguno alcanza: «Ninguno de estos talles te alcanza». Si el tuyo está agotado, se dice, y no se ofrece otro como si fuera el tuyo.
+- Si ninguno alcanza: «Ninguno de estos talles te alcanza». Si hasta el más chico te queda con más de 12 cm de sobra, o 1,5 en calzado, tampoco se sugiere: «Esta prenda no viene en tu medida». Si el tuyo está agotado, se dice, y no se ofrece otro como si fuera el tuyo.
 - **«9 en tu talle»** cuenta solo lo que ya se cargó en la pantalla. Para contar todo habría que mandar las medidas al servidor.
 - Los márgenes van en un archivo de la web, con sus pruebas. Falta probarlos con ropa real antes de abrir.
 
@@ -166,6 +175,7 @@ Las escrituras usan `registrar()`, preguntan `esTitular` a la base y toman `turn
 | `GET /api/comercios/:id/ofertas` | El titular | Ya existe. Suma la grilla con sus números |
 | `GET /api/productos/:id` | Cualquiera | Suma `detalle` y las casillas, sin números |
 | `GET /api/mercado/ofertas?vidriera=ropa` | Cualquiera | §7. Con las medidas de cada prenda |
+| `POST /api/productos/:id/vueltas` | El titular | Casilla y si se puede vender. Resuelve una sola por vez. Si no queda ninguna por revisar, 409 |
 | `PUT` y `DELETE /api/me/esperas/:casilla`, `GET /api/me/esperas` | Con sesión | §7. `no-store` |
 
 **Sellos.** `producto.grilla` (nuevo): solo `accion`, en `TIPOS_SOLO_CONTEO`. No lleva la oferta, el talle ni la cantidad: con eso cualquiera sabría cuánto vende un comercio. Esperar un talle no deja sello ni aparece en los registros. Los pasos de un pedido usan los sellos del 5.11.
@@ -179,7 +189,7 @@ Las escrituras usan `registrar()`, preguntan `esTitular` a la base y toman `turn
 | A | Contrato, migración, publicar y cambiar con grilla, las dos vistas, los rubros nuevos | 5.8, partes A y C |
 | B | «Cargar una prenda», con sus borradores, y la grilla en «Mis ofertas» | A y 5.8, parte B |
 | C | La vidriera, «Una prenda», «Tu talle acá» y 6 fotos | B, 5.9 parte B y 5.10 partes A a C |
-| D | Apartar, descontar y devolver con los pedidos | A y 5.11, parte A |
+| D | Apartar, descontar y devolver con los pedidos, y «Por revisar» | A, B y 5.11, partes A y E |
 | E | «Avisarme cuando haya» | C |
 
 - **La migración** va después de la del 5.8, parte C: las dos cambian `ofertas_publicas` (aquella suma la promoción y toca el precio; esta, solo `hoy` y `se_puede_pedir`) y la segunda tiene que partir de cómo quedó la primera. Su fecha, posterior a la última de main.
@@ -208,7 +218,9 @@ Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada
 | 15 | Pasar un talle de 0 a 1 diez veces | Cada persona recibe un aviso |
 | 16 | Pedir una prenda sin elegir talle, o antes de la parte D | Rechazado |
 | 17 | Agotar todos los talles | La oferta dice «Hoy no hay» en todas las rutas a la vez |
-| 18 | Subir en la lista con más talles, más colores o más fotos | La lista sale igual |
+| 18 | Cancelar un pedido aceptado, o que vuelva sin entregarse | La unidad está otra vez para vender, una sola vez |
+| 19 | Devolver una prenda ya entregada, y que el comercio conteste dos veces | No está a la venta hasta que contesta. Se suma una como mucho |
+| 20 | Subir en la lista con más talles, más colores o más fotos | La lista sale igual |
 
 Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscuro. La grilla se usa con teclado y cada casilla dice su color y su talle. El color nunca es la única señal.
 
@@ -222,7 +234,10 @@ Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscur
 6. **«Cargar una prenda»:** «Se descuenta sola» aparece recién con la parte D, y «Ver mi stock», con el 5.18.
 7. **«Una prenda»:** faltan «Medida en el M, las demás son calculadas», «Ninguno de estos talles te alcanza» y el enlace a la tabla de medidas del cuerpo, si el abogado dice que corresponde.
 8. **«Ropa, calzado y deporte»:** «9 en tu talle» pasa a «9 en tu talle, de las que ves».
-9. **«Qué querés ofrecer» y «Mis ofertas»:** falta la entrada «Una prenda o calzado» y el toque para restar una.
+9. **«Qué querés ofrecer» y «Mis ofertas»:** falta la entrada a ropa y el toque para restar una.
+10. **«Mis ofertas»:** falta «Volvió una… ¿Se puede vender?», con «Sí» y «No».
+
+Del 1 al 9 ya están corregidos en el lienzo (versión 1798797860-caf7) y en las fichas, salvo el enlace a la tabla de medidas del 7, que espera al abogado. El 10 se dibuja antes de la parte D.
 
 ## 12. Lo que decide la DH al firmar
 
@@ -232,6 +247,7 @@ Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscur
 4. **Un solo precio para todos los talles de una oferta** (§4).
 5. **Contar por talle se adelanta al 5.18,** y es opcional: quien no quiere contar marca «hay» o «no hay» (§3).
 6. **Nadie le dice al comercio cuántas personas esperan un talle** (§7).
-7. **Los números para empezar:** 8 colores, 12 talles, «quedan pocos» desde 2, 20 avisos por cuenta y 60 días.
+7. **Una prenda que vuelve después de entregada espera que el comercio la mire** antes de ponerse a la venta. La que no llegó a entregarse vuelve sola. Precisa la D-MA-14, solo para estas prendas (§5).
+8. **Los números para empezar:** 8 colores, 12 talles, «quedan pocos» desde 2, 20 avisos por cuenta y 60 días.
 
 **Para el abogado, sin frenar la parte A.** La [ley 27.521](https://www.argentina.gob.ar/normativa/nacional/ley-27521-333533/texto) y el [decreto 375/2021](https://www.argentina.gob.ar/normativa/nacional/norma-350787/texto) piden a quien vende ropa o calzado mostrar la tabla normalizada de medidas del cuerpo, también en la venta a distancia. Dejan afuera los accesorios, lo hecho a medida y el diseño de autor. Las medidas de la prenda que guarda este paquete son otra cosa y no la reemplazan. No encontré publicada esa tabla para el comercio: el decreto la ata a un estudio del INTI, cuyos [resultados se presentaron en noviembre de 2024](https://www.infobae.com/tendencias/2024/11/06/las-medidas-del-cuerpo-de-los-argentinos-que-revelo-el-estudio-antropometrico-clave-para-la-ley-de-talles/). Hay dos preguntas: si hoy ya se puede exigir, y si alcanza con que la plataforma la muestre una vez para todos los comercios. También falta comprobar que la ley no esté entre las que derogó el Senado el 18-dic-2026 («Hojarasca»): las notas que leí no la nombran, y el texto oficial todavía no estaba publicado.
