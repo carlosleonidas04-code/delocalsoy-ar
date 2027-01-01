@@ -2,7 +2,7 @@
 
 Estado: PROPUESTAS, dibujadas el 1-ene-2027 a pedido de la DH. Todavía no tienen su visto bueno. Paquete 5.33 (propuesto).
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798824038-344b). Cada dibujo se abre con `#artboard-<nombre>`. Las obras y sus autores son reales y conocidos, salvo los que dicen «de ejemplo»; las editoriales, ediciones, precios, comercios e ISBN son de ejemplo.
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798840886-919c). Cada dibujo se abre con `#artboard-<nombre>`. Las obras y sus autores son reales y conocidos, salvo los que dicen «de ejemplo»; las editoriales, ediciones, precios, comercios e ISBN son de ejemplo.
 
 ## 1. De dónde sale
 
@@ -17,11 +17,12 @@ Esperan la firma de la DH.
 1. **D-LI-1.** Se venden libros impresos y originales. No se publican fotocopias, copias impresas ni archivos. Quien publica lo declara.
 2. **D-LI-2.** Un libro nuevo lleva el precio de tapa que fijó su editorial o importador, y no entra en promociones. El usado, el antiguo y el agotado llevan el precio que pone quien vende. Sale de la [ley 25.542](https://www.argentina.gob.ar/normativa/nacional/71549/texto), artículos 1 y 6.
 3. **D-LI-3.** La plataforma no fija ni corrige el precio. Si dos librerías cargan el mismo ISBN nuevo a precios distintos, le avisa a cada una para que revise. No lo muestra en público.
-4. **D-LI-4.** Un libro usado, antiguo o agotado muestra su estado, lo que hay que saber y al menos dos fotos de ese ejemplar.
+4. **D-LI-4.** Un libro usado, antiguo o agotado muestra su estado, lo que hay que saber y al menos dos fotos de ese ejemplar. El tope es el de siempre: 3 por aviso (D-MA-7).
 5. **D-LI-5.** La tapa que se ve en la vidriera la dibuja la plataforma con el título y el autor. No se copian tapas ni contratapas de otros sitios.
 6. **D-LI-6.** Lo que una persona busca no se guarda con su cuenta: lo que alguien lee dice mucho de esa persona. «Busco un libro» se guarda solo si lo pide, dura 60 días, hasta 20, y se borra con la cuenta.
 7. **D-LI-7.** Quienes venden libros ven qué títulos se buscan solo si la persona lo permite. Ven el título y si lo acepta nuevo o usado. No ven quién es, de qué lugar, cuánto pagaría ni cuántas personas lo buscan.
 8. **D-LI-8.** Todo va en orden alfabético. No hay más vendidos, recomendados ni lugares pagos.
+9. **D-LI-9.** Donde se puede agregar a la lista, pedir o sacar turno, se ven el precio final y, debajo, el precio sin impuestos nacionales; y el precio por kilo, litro o metro cuando se vende por peso o medida o viene envasado (D-MA-16).
 
 **Lo que no se decidió:** vender un libro usado propio sin ser comercio. Hoy vende solo un titular comprobado con CUIT (ADR-095). Una persona puede darlo en «Dar y reusar», sin plata.
 
@@ -55,7 +56,7 @@ Esperan la firma de la DH.
 
 **Cómo se comporta:**
 
-- Los libros se ven de lomo, en estantes por género. Tocar uno lo saca del estante y muestra la tapa, el precio y cuántos ejemplares hay. Los géneros con pocos libros comparten estante.
+- Los libros se ven de lomo, en estantes por género. Tocar uno lo saca del estante y muestra la tapa, el precio y cuántos avisos hay. Nunca dice cuántos tiene un comercio. Los géneros con pocos libros comparten estante.
 - «Ver en lista» muestra lo mismo sin estantes.
 - Una sola caja busca por título, autor, editorial o ISBN.
 - «Mirar por» cambia entre género, autor (de la A a la Z, por apellido), editorial y año de la obra.
@@ -110,7 +111,7 @@ Facundo
 Domingo F. Sarmiento
 Ensayo · la obra es de 1845
 De $ 7.000 a $ 18.900
-3 ejemplares · nuevo, usado
+3 avisos · nuevo, usado
 [ Abrir este libro ] → ola5-libro
 
 (mirando por autor)
@@ -218,7 +219,7 @@ Don Quijote de la Mancha
 Miguel de Cervantes
 Novela · la obra es de 1605
 De $ 16.000 a $ 39.000
-2 ejemplares · nuevo, usado
+2 avisos · nuevo, usado
 
 (al tocar «Don Segundo Sombra»)
 Don Segundo Sombra Ricardo Güiraldes
@@ -226,7 +227,7 @@ Don Segundo Sombra
 Ricardo Güiraldes
 Novela · la obra es de 1926
 $ 15.800
-1 ejemplar · nuevo
+1 aviso · nuevo
 
 (al tocar «Juvenilia»)
 Juvenilia Miguel Cané
@@ -234,7 +235,7 @@ Juvenilia
 Miguel Cané
 Novela · la obra es de 1884
 $ 3.800
-1 ejemplar · usado
+1 aviso · usado
 
 (al tocar «Los miserables»)
 Los miserables Victor Hugo
@@ -263,7 +264,7 @@ Martín Fierro
 José Hernández
 Poesía · la obra es de 1872
 De $ 5.000 a $ 42.000
-3 ejemplares · nuevo, usado, antiguo o agotado
+3 avisos · nuevo, usado, antiguo o agotado
 
 (al tocar «Historias de Calingasta»)
 Historias de Calingasta Autora de ejemplo
@@ -283,7 +284,7 @@ Cuentos de la selva Horacio Quiroga
 Cuentos de la selva
 Infantil · la obra es de 1918
 $ 12.600
-2 ejemplares · nuevo
+2 avisos · nuevo
 
 (al tocar «Matemática 4»)
 Matemática 4 Equipo de ejemplo
@@ -312,7 +313,7 @@ $ 9.800
 
 - Junta todas las ediciones y los ejemplares de la obra: nuevos, usados y antiguos.
 - Cada uno dice precio, editorial, año de la edición, páginas, estado, quién lo vende, dónde y si está hoy o lo traen.
-- Un libro nuevo sale lo mismo en todas: se dice, y se elige por cercanía.
+- Si los nuevos tienen el mismo precio, lo dice y se elige por cercanía. Si dos librerías lo cargaron distinto, no lo dice (D-LI-3).
 - Las fotos son del ejemplar usado que se eligió.
 - «Del mismo autor» abre sus otros libros.
 
@@ -329,8 +330,8 @@ Domingo F. Sarmiento
 Ensayo · la obra es de 1845 · de San Juan
 La tapa la dibujamos nosotros. Las fotos reales están en cada ejemplar.
 ¿Cuál querés?
-[ Todos | Nuevo | Usado | Nuevo $ 18.900 Editorial de ejemplo A, 2022 320 páginas · tapa blanda Librería de ejemplo · Centro, Capital Hoy hay | Nuevo $ 18.900 Editorial de ejemplo A, 2022 320 páginas · tapa blanda Librería del este, de ejemplo · Caucete Lo traen en 7 días | Usado $ 7.000 Editorial de ejemplo B, 2005 304 páginas · tapa blanda Subrayado con lápiz en 12 páginas Usados de ejemplo · Trinidad, Capital Hay uno ] (se elige)
-Un libro nuevo sale lo mismo en todas las librerías: el precio lo fija la editorial. Elegí la que te quede más cerca.
+[ Todos | Nuevo | Usado | Nuevo $ 18.900 $ 18.900 sin impuestos nacionales Editorial de ejemplo A, 2022 320 páginas · tapa blanda Librería de ejemplo · Centro, Capital Hoy hay | Nuevo $ 18.900 $ 18.900 sin impuestos nacionales Editorial de ejemplo A, 2022 320 páginas · tapa blanda Librería del este, de ejemplo · Caucete Lo traen en 7 días | Usado $ 7.000 $ 7.000 sin impuestos nacionales Editorial de ejemplo B, 2005 304 páginas · tapa blanda Subrayado con lápiz en 12 páginas Usados de ejemplo · Trinidad, Capital Hay uno ] (se elige)
+El nuevo sale lo mismo en estas librerías: el precio lo fija la editorial. Elegí la que te quede más cerca.
 [ Agregar a mi lista ]
 Ficha del libro
 Título
@@ -372,7 +373,8 @@ José Hernández
 Martín Fierro
 José Hernández
 Poesía · la obra es de 1872
-[ Antiguo o agotado | Nuevo $ 14.500 Editorial de ejemplo A, 2023 224 páginas · tapa blanda Librería de ejemplo · Centro, Capital Hoy hay | Usado $ 5.000 Editorial de ejemplo B, 1998 208 páginas · tapa blanda Buen estado, con el nombre de un dueño anterior Usados de ejemplo · Trinidad, Capital Hay uno | Antiguo o agotado $ 42.000 Editorial de ejemplo C, 1962 256 páginas · tapa dura Tapa gastada, hojas completas Usados de ejemplo · Trinidad, Capital Hay uno ] (se elige)
+[ Antiguo o agotado | Nuevo $ 14.500 $ 14.500 sin impuestos nacionales Editorial de ejemplo A, 2023 224 páginas · tapa blanda Librería de ejemplo · Centro, Capital Hoy hay | Usado $ 5.000 $ 5.000 sin impuestos nacionales Editorial de ejemplo B, 1998 208 páginas · tapa blanda Buen estado, con el nombre de un dueño anterior Usados de ejemplo · Trinidad, Capital Hay uno | Antiguo o agotado $ 42.000 $ 42.000 sin impuestos nacionales Editorial de ejemplo C, 1962 256 páginas · tapa dura Tapa gastada, hojas completas Usados de ejemplo · Trinidad, Capital Hay uno ] (se elige)
+El precio de un libro nuevo lo fija la editorial.
 Martín Fierro
 José Hernández
 (tabla o grilla: 1872)
@@ -385,7 +387,7 @@ Autora de ejemplo
 Historias de Calingasta
 Autora de ejemplo
 Historia y memorias · la obra es de 2024 · de San Juan
-[ Nuevo $ 16.000 Edición de autor, de ejemplo, 2024 144 páginas · tapa blanda Autores de ejemplo · Calingasta Hoy hay ] (se elige)
+[ Nuevo $ 16.000 $ 16.000 sin impuestos nacionales Edición de autor, de ejemplo, 2024 144 páginas · tapa blanda Autores de ejemplo · Calingasta Hoy hay ] (se elige)
 Historias de Calingasta
 Autora de ejemplo
 (tabla o grilla: 2024)
@@ -395,14 +397,12 @@ Edición de autor, de ejemplo
 
 (solo usados)
 Fotos de este ejemplar
-hasta 6
+hasta 3
 Foto 1
 La tapa.
 Foto 2
-El lomo.
-Foto 3
 La página con la editorial y el año.
-Foto 4
+Foto 3
 Lo que está gastado.
 Editorial de ejemplo B
 (tabla o grilla: 2005)
@@ -418,7 +418,7 @@ usado
 Recuerdos de provincia
 Recuerdos de provincia
 Historia y memorias · la obra es de 1850 · de San Juan
-[ Nuevo $ 17.200 Editorial de ejemplo B, 2021 288 páginas · tapa blanda Librería del este, de ejemplo · Caucete Lo traen en 7 días ] (se elige)
+[ Nuevo $ 17.200 $ 17.200 sin impuestos nacionales Editorial de ejemplo B, 2021 288 páginas · tapa blanda Librería del este, de ejemplo · Caucete Lo traen en 7 días ] (se elige)
 Recuerdos de provincia
 (tabla o grilla: 1850 · 2021 · 288)
 [ Facundo 1845 ]
@@ -498,9 +498,9 @@ Poné el título o el autor.
 
 - Arriba están los títulos que alguien busca: «Lo tengo» completa el formulario.
 - Con el ISBN, leído con la cámara o escrito, se completan los datos. Si está mal escrito, lo dice.
-- Si es usado o antiguo, pide el estado y dos fotos.
+- Si es usado o antiguo, pide el estado y dos fotos. El tope es 3.
 - «Precio de tapa» para el nuevo; «Precio» para los demás.
-- Después de publicar se puede cargar otro. Para muchos, la planilla de «Cargar de a muchos».
+- Después de publicar se puede cargar otro. Para muchos, la planilla de «Cargar de a muchos» (294), que tiene que aceptar ISBN, precio y cantidad: va en el #1227.
 
 **Aceptación:** sale al instante si el titular está comprobado (D-MA); se declara que es un original; la edición no puede ser anterior a la obra.
 
@@ -550,8 +550,8 @@ Va más chico, al lado del precio. Si no sabés cuánto es, preguntale a tu cont
 [ Lo buscan en el local | Lo mando | Nos encontramos ] (se elige)
 [ Más datos, si querés ]
 Fotos
-Hasta 6. Si no subís, mostramos una tapa dibujada.
-[ La tapa | El lomo | La editorial | Lo gastado | Otra | Otra más ] (se elige)
+Hasta 3. Si no subís, mostramos una tapa dibujada.
+[ La tapa | El lomo | La editorial | Lo gastado | Otra ] (se elige)
 La foto es del libro que vendés. Sin gente ni datos personales. No subas páginas enteras: alcanza con la de la editorial.
 ( ) (casilla)
 Es un libro original. No es una fotocopia ni una copia impresa
@@ -576,7 +576,7 @@ Lo que hay que saber
 Hojas sueltas, subrayados, humedad, un nombre escrito.
 Precio, en pesos
 Lo ponés vos.
-Hasta 6. De un usado van al menos dos: la tapa y lo que está gastado.
+Hasta 3. De un usado van al menos dos: la tapa y lo que está gastado.
 [ La tapa | Lo gastado ] (se elige)
 
 (con un ISBN mal escrito)
@@ -627,4 +627,4 @@ Las fichas de la 296, la 303 y la 307 están en el #1227: esos tres renglones se
 
 ## 7. Cómo se probó
 
-A 390 píxeles, tocando cada botón: nada se sale de costado ni da error. Se probó la búsqueda por autor, título, editorial, ISBN y con errores de tipeo; los años de obra y de edición; el control del ISBN en 10 y 13 cifras; y publicar uno nuevo y uno usado. Son 424 pantallas en el lienzo y ninguna se pisa. No se abrieron en el visor del lienzo.
+A 390 píxeles, tocando cada botón: nada se sale de costado ni da error. Se probó la búsqueda por autor, título, editorial, ISBN y con errores de tipeo; los años de obra y de edición; el control del ISBN en 10 y 13 cifras; y publicar uno nuevo y uno usado. Son 435 pantallas en el lienzo y ninguna se pisa. No se abrieron en el visor del lienzo.

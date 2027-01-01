@@ -788,18 +788,20 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - «317 · Artesanías y costura a medida» · Oficios y belleza · `ola5-vid-artesanias`
 - «318 · Oficios de la casa» · Oficios y belleza · `ola5-vid-oficios`
 - «325 · Cargar lo que hago o vendo» · Oficios y belleza · `ola5-cargarhago`
+- **Falta antes:** un código para cada rubro en la taxonomía y en `apps/api/src/lib/mercadoApertura.ts`. Electricidad espera al abogado (D-OF-15).
 
 ### 5.35 · Belleza y bienestar, y trabajos hechos (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto. Espera que la DH sume el rubro a la D-MA-37 (D-OF-1). Piel, aparatos y masajes esperan además al abogado. Las fotos y el video necesitan el 5.9 y el lugar donde guardarlos.
+**Estado:** Propuesto. Espera que la DH sume el rubro a la D-MA-37. Va después del 5.9 y de la agenda. Piel, depilación, aparatos y masajes esperan además al abogado (D-OF-2). El video espera una decisión de gasto (D-OF-5).
 
 - «319 · Belleza y bienestar» · Oficios y belleza · `ola5-vid-belleza`
 - «320 · Un trabajo hecho» · Oficios y belleza · `ola5-trabajo`
 - «321 · Subir un trabajo» · Oficios y belleza · `ola5-subirtrabajo`
+- «326 · Te piden permiso» · Oficios y belleza · `ola5-permisotrabajo`
 
 ### 5.36 · Arreglos, muebles a medida y mascotas (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto. Espera que la DH sume los tres rubros a la D-MA-37 (D-OF-1).
+**Estado:** Propuesto. Espera que la DH sume los tres rubros a la D-MA-37. Va después del 5.10.
 
 - «322 · Arreglos y repuestos» · Oficios y belleza · `ola5-vid-arreglos`
 - «323 · Muebles a medida» · Oficios y belleza · `ola5-vid-muebles`
@@ -893,10 +895,10 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
 | 5.29 · Turismo: circuitos, eventos y Mi viaje | 5 | Después de abrir (1-ene-2027) |
-| 5.33 · Libros | 4 | Propuesto (1-ene-2027) |
-| 5.34 · Bicicletería, artesanías y oficios | 4 | Propuesto (1-ene-2027) |
-| 5.35 · Belleza y bienestar, y trabajos hechos | 3 | Propuesto, espera el rubro (1-ene-2027) |
-| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Propuesto, espera el rubro (1-ene-2027) |
+| 5.33 · Libros | 4 | Con el 5.8 y el 5.10 (propuesto el 1-ene-2027) |
+| 5.34 · Bicicletería, artesanías y oficios | 4 | Con el 5.10 y el 5.11 (propuesto el 1-ene-2027) |
+| 5.35 · Belleza y bienestar, y trabajos hechos | 4 | Después del 5.9 y la agenda, si entra el rubro (propuesto el 1-ene-2027) |
+| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Después del 5.10, si entran los rubros (propuesto el 1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -939,4 +941,4 @@ El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 
 
 El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789861-78ea, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas. El mismo día se recuperó el dibujo de «Revisá tu pedido» (193), que desde el 26-dic estaba tapado por «Revisar el paquete» (264) por usar el mismo nombre: la 264 pasó a `ola5-revisarpaquete` (#1217).
 
-El 1-ene-2027, a la noche, se sumaron a mano las 14 pantallas del 5.33 al 5.36 (312 a 325; lienzo 1798840342-82a9, fichas en `FICHAS_PANTALLAS_LIBROS.md` y `FICHAS_PANTALLAS_OFICIOS_Y_BELLEZA.md`). Las 288 a 311 están en el #1227.
+El 1-ene-2027, a la noche, se sumaron a mano las 15 pantallas del 5.33 al 5.36 (312 a 326; lienzo 1798840886-919c, fichas en `FICHAS_PANTALLAS_LIBROS.md` y `FICHAS_PANTALLAS_OFICIOS_Y_BELLEZA.md`). Con las 24 del #1227 (288 a 311) son 435 pantallas.

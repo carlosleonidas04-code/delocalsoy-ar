@@ -2,7 +2,7 @@
 
 Estado: PROPUESTAS, dibujadas el 1-ene-2027 a pedido de la DH. Todavía no tienen su visto bueno. Paquetes 5.34, 5.35 y 5.36 (propuestos).
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798840342-82a9). Cada dibujo se abre con `#artboard-<nombre>`. Nombres, precios, medidas y tiempos son de ejemplo.
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798840886-919c). Cada dibujo se abre con `#artboard-<nombre>`. Nombres, precios, medidas y tiempos son de ejemplo.
 
 ## 1. De dónde sale
 
@@ -10,18 +10,22 @@ Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798840342-8
 - A las 14:22 sumó «uñas, maquillaje y demás oficios afines, relacionados con peluquería, tratamientos estéticos no invasivos y masajes». La peluquería pasó a ser «Belleza y bienestar».
 - A las 14:27 pidió «Que se pueda subir fotos y videos de cortes de pelos, de tratamientos de color, y demás, uñas con arreglos, y otras opciones».
 
-Elegir dibujarlos no los abre. La D-MA-37 ya tiene oficios sin matrícula, costura y artesanías, y bicicletería. **Belleza y bienestar, arreglos y repuestos, muebles a medida y mascotas entran solo si la DH lo firma.**
+Elegir dibujarlos no los abre. La D-MA-37 ya tiene oficios sin matrícula, costura y artesanías, y bicicletería. **Belleza y bienestar, arreglos y repuestos, muebles a medida y mascotas entran solo si la DH los suma a la D-MA-37.** Es una pregunta aparte, junto con florería y kiosco: firmar las reglas de abajo no abre ningún rubro.
 
 ## 2. Reglas propuestas por el diseño
 
 Esperan la firma de la DH.
 
-1. **D-OF-1.** Se suman a la D-MA-37 cuatro rubros: belleza y bienestar, arreglos y repuestos, muebles a medida, y mascotas. Hasta la firma, lo que alguien carga en ellos no se ve.
-2. **D-OF-2.** En belleza y bienestar entran pelo y barba, uñas, maquillaje, cejas y pestañas, limpieza e hidratación de la piel, depilación con cera y masajes de descanso. No entra nada que inyecte, corte o queme la piel. El láser y los demás aparatos esperan la respuesta del abogado.
+1. **D-OF-1.** Un rubro se abre solo si está en la D-MA-37. Un rubro que no está abierto no se muestra. Lo que alguien carga en un rubro que espera queda guardado y no se ve.
+2. **D-OF-2.** Cuando el rubro se abre, entran pelo y barba, uñas, maquillaje, y cejas y pestañas. **Esperan la respuesta del abogado, y hasta entonces no se muestran ni se cargan:** la limpieza y la hidratación de la piel, toda depilación (con cera también), los masajes, el láser y los demás aparatos. Lo que inyecta, corta o quema la piel no entra.
 3. **D-OF-3.** Un masaje no se ofrece como cura ni como rehabilitación. El aviso dice que es para descansar.
 4. **D-OF-4.** El precio cambia por el trabajo o por el largo del pelo, nunca por ser mujer o varón.
-5. **D-OF-5.** Un trabajo hecho se muestra con hasta 3 fotos, un «antes y después» y un video de hasta 30 segundos. Es propio y va sin filtros ni retoques. El video no arranca solo, dice cuántos datos gasta y lleva escrito lo que se dice o se ve.
-6. **D-OF-6.** Si se reconoce a una persona, el trabajo se ve recién cuando ella acepta desde un enlace. Puede retirarlo cuando quiera: se oculta en el momento, y después lo mira una persona del equipo. No hace falta que tenga cuenta.
+5. **D-OF-5.** Un trabajo hecho se muestra con hasta 3 fotos y, aparte, un «antes» y un «después»: 5 en total. **Amplía la D-MA-7** (3 fotos por oferta) solo para los trabajos hechos. Es propio y va sin filtros ni retoques. **El video espera:** necesita gasto, como dice la D-VI-3, y no se muestra hasta que la DH lo apruebe. Cuando se apruebe, dura hasta 30 segundos, no arranca solo, dice cuántos datos gasta y lleva escrito lo que se dice o se ve.
+6. **D-OF-6.** Si se reconoce a una persona, el trabajo se ve recién cuando ella acepta desde un enlace, que vale 7 días. No hace falta que tenga cuenta.
+   - **Con ese enlace lo retira cuando quiera.** Sale en el momento y queda retirado, sin que nadie lo revise.
+   - **Quien no tiene el enlace** usa «Soy yo y no di permiso». Entra como un aviso de «muestra datos de una persona», con las reglas de la 5.13 §8: oculta solo si quien avisa tiene cuenta, hasta 3 por día, y no vuelve a ocultar lo que alguien ya miró.
+   - **El límite:** el enlace lo manda quien publica, así que la plataforma no puede asegurar quién aceptó. Quien publica declara que no acepta por la otra persona, y quien acepta declara que es ella y que tiene 18 años o más.
+   - **Si se comprueba que aceptó en su lugar,** el trabajo se saca y ese comercio no puede subir otros con personas. Lo decide una persona y se puede pedir una segunda revisión.
 7. **D-OF-7.** No se publica un trabajo donde aparezca alguien menor de 18, aunque la familia esté de acuerdo.
 8. **D-OF-8.** En piel y en masajes se muestra el lugar y los materiales, no el cuerpo de quien se atiende.
 9. **D-OF-9.** Una bici usada se publica con su número de cuadro, y quien vende declara que es suya o que tiene la factura. La plataforma no comprueba de quién fue.
@@ -29,25 +33,30 @@ Esperan la firma de la DH.
 11. **D-OF-11.** En arreglos se dice antes cuánto sale revisar, cuántos días de garantía hay y si el repuesto es original, alternativo o usado. Nadie pide la clave de un celular o una computadora.
 12. **D-OF-12.** En mascotas no se venden animales, remedios, pipetas ni vacunas.
 13. **D-OF-13.** La medida del mueble, del animal o de la ropa queda en el teléfono. Sale solo cuando la persona la manda para pedir un precio.
+14. **D-OF-14.** Donde se puede agregar a la lista, pedir o sacar turno, se ven el precio final y, debajo, el precio sin impuestos nacionales; y el precio por kilo, litro o metro cuando se vende por peso o medida o viene envasado (D-MA-16).
+15. **D-OF-15.** Electricidad no se muestra entre los oficios hasta saber si pide matrícula en San Juan. La D-MA-37 abre los oficios sin matrícula y nadie comprueba una.
 
 ## 3. Lo que falta saber
 
-- **Estética y masajes en San Juan.** Busqué y no encontré una ley provincial que diga quién puede hacer limpieza de piel, usar aparatos o dar masajes, ni qué habilitación pide cada municipio. Otras provincias sí lo regulan: [Chubut](https://e-legis-ar.msal.gov.ar/htdocs/legisalud/migration/pdf/32129.pdf) pide matrícula a cosmetólogas, cosmiatras y esteticistas. La [ley 24.317](https://www.argentina.gob.ar/normativa/nacional/norma-716/texto), de kinesiología, vale para la Ciudad de Buenos Aires. Es pregunta para el abogado. Piel y masajes no se programan antes de su respuesta; pelo, uñas, maquillaje y cejas, sí.
+- **Estética y masajes en San Juan.** Busqué y no encontré una ley provincial que diga quién puede hacer limpieza de piel, usar aparatos o dar masajes, ni qué habilitación pide cada municipio. Otras provincias sí lo regulan: [Chubut](https://e-legis-ar.msal.gov.ar/htdocs/legisalud/migration/pdf/32129.pdf) pide matrícula a cosmetólogas, cosmiatras y esteticistas. La [ley 24.317](https://www.argentina.gob.ar/normativa/nacional/norma-716/texto), de kinesiología, vale para la Ciudad de Buenos Aires. Es la pregunta 38 del abogado, y la espera está en la D-OF-2.
 - **Animales.** «No se venden animales» ya es regla (D-MA-31). Acá se suman los remedios veterinarios, que esa regla nombra solo como medicamentos.
+- **Electricidad.** No encontré la norma de San Juan. Es la pregunta 41 del abogado, y la espera está en la D-OF-15.
 - **El video** pesa más que una foto. Se guarda donde se guarden las fotos (5.9), y ese lugar no está elegido porque los gastos están suspendidos. Cada trabajo con un video de 30 segundos puede ocupar unos 5 MB: es una cuenta nuestra, sin medir.
 
 ## 4. Lo que piden al servidor
 
 - Lo propio de cada rubro va en `detalle`, con un esquema por rubro, como en la ropa (5.27).
 - **`trabajos`:** de quién es, rubro, qué se hizo, minutos, precio de ese trabajo, mes, y estado (`espera permiso`, `visible`, `oculto`, `retirado`). Las fotos usan la tabla del 5.9 con un uso nuevo.
-- **El permiso:** un enlace de un solo uso para aceptar y otro para retirar. Del permiso se guarda la fecha y si aceptó. No se pide nombre, documento ni teléfono de quien aparece.
+- **El permiso:** un enlace al azar, que vale 7 días para contestar y después sirve solo para retirar. Del permiso se guarda la fecha y si aceptó. No se pide nombre, documento ni teléfono de quien aparece.
 - **El video:** se arma de nuevo, sin ubicación ni datos del teléfono, y se guarda chico. La foto o el video que llegó no se guarda.
 - **Los turnos** usan la agenda que ya está dibujada (103 y 104). Cada servicio dice sus minutos y solo se ofrecen las horas donde entra todo lo elegido.
 - **Los pedidos de precio** son los de «Un oficio» (45) y «Precios que me pasaron» (148): sin nombre, teléfono ni dirección hasta aceptar. Un mismo pedido puede ir a varias personas.
 - **El alimento:** la cuenta de los días sale de la tabla del envase, que carga el comercio. La del dibujo es de ejemplo y no se programa.
 - **Nunca:** en una respuesta pública, en los sellos o en los registros, quién aparece en un trabajo, quién pidió un masaje o qué se atendió.
 
-**Cuándo:** bicicletería y artesanías, con el 5.10. Oficios, con el 5.11. Belleza, después del 5.9 y de la agenda. Arreglos, muebles y mascotas, después de la firma del rubro.
+**Antes de programar:** bicicletería, costura y artesanías, y oficios están en la D-MA-37 pero no tienen código en la taxonomía ni en `apps/api/src/lib/mercadoApertura.ts`. Los cuatro rubros nuevos, tampoco.
+
+**Cuándo:** bicicletería y artesanías, con el 5.10. Oficios, con el 5.11. Belleza, después del 5.9 y de la agenda. Arreglos, muebles y mascotas, después del 5.10. Los cuatro últimos, solo si su rubro entra en la D-MA-37.
 
 ## 5. Las pantallas
 
@@ -86,23 +95,28 @@ Para rodado 26, o para cualquiera.
 Cámara 26
 Válvula gruesa · Bicicletería de ejemplo · Centro
 $ 5.200
+$ 4.298 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cubierta lisa 26
 Para calle · Bicicletería de ejemplo · Centro
 $ 16.500
+$ 13.636 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cubierta con tacos 26
 Para tierra · Bicicletería de ejemplo · Centro
 $ 21.000
+$ 17.355 sin impuestos nacionales
 [ Agregar a mi lista ]
 Que me lo arreglen
 Emparchar o cambiar la cámara
 En el día · Taller de bicicletas de ejemplo
 $ 3.000
+$ 2.479 sin impuestos nacionales
 [ Pedirlo ]
 Centrar una rueda
 1 día · Taller de bicicletas de ejemplo
 $ 6.500
+$ 5.372 sin impuestos nacionales
 [ Pedirlo ]
 El arreglo lo cobra el taller al entregar. Si encuentra otra cosa, te pregunta antes.
 Bicis enteras
@@ -110,6 +124,7 @@ Bicis enteras
 Bici de paseo, de ejemplo
 Rodado 26 · nueva
 $ 185.000
+$ 152.893 sin impuestos nacionales
 [ Agregar a mi lista ]
 De una usada se muestra el número de cuadro. Anotalo: sirve si alguna vez la tenés que reclamar. No comprobamos de quién fue.
 Van por orden alfabético y primero lo de tu lugar. Nadie paga para aparecer antes.
@@ -123,11 +138,14 @@ Para rodado 29, o para cualquiera.
 Cadena de 7 velocidades 29
 116 eslabones · Bicicletería de ejemplo · Centro
 $ 14.500
+$ 11.983 sin impuestos nacionales
 Regular los frenos
 $ 4.000
+$ 3.306 sin impuestos nacionales
 Bici de montaña, de ejemplo
 Rodado 29 · usada · cuadro AB-00000
 $ 240.000
+$ 198.347 sin impuestos nacionales
 
 (Una de chicos)
 Asiento
@@ -135,12 +153,15 @@ Para rodado 16, o para cualquiera.
 Asiento ancho
 Con resortes · Bicicletería de ejemplo · Centro
 $ 18.900
+$ 15.620 sin impuestos nacionales
 Asiento chico 16
 De niñez · Bicicletería de ejemplo · Centro
 $ 11.000
+$ 9.091 sin impuestos nacionales
 Bici de niñez, de ejemplo
 Rodado 16 · nueva
 $ 98.000
+$ 80.992 sin impuestos nacionales
 
 (No hay para ese rodado)
 Para rodado 12, o para cualquiera.
@@ -175,31 +196,37 @@ Frenos
 Zapatas de freno
 El par · Bicicletería de ejemplo · Centro
 $ 3.900
+$ 3.223 sin impuestos nacionales
 Cable de freno
 Con funda · Bicicletería de ejemplo · Centro
 $ 2.800
+$ 2.314 sin impuestos nacionales
 
 (al tocar «Cadena»)
 Cadena de 1 velocidad 26
 112 eslabones · Bicicletería de ejemplo · Centro
 $ 9.800
+$ 8.099 sin impuestos nacionales
 Cadena de 7 velocidades 26
 
 (al tocar «Manubrio»)
 Manubrio
 Puños
 $ 4.200
+$ 3.471 sin impuestos nacionales
 
 (al tocar «Pedales»)
 Pedales
 Pedales
 $ 8.700
+$ 7.190 sin impuestos nacionales
 
 (al tocar «Luces»)
 Luces
 Luz de adelante y de atrás
 A pila · Bicicletería de ejemplo · Centro
 $ 9.900
+$ 8.182 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 [ ✓ En mi lista ]
@@ -241,26 +268,32 @@ Listo para llevar
 Manta de telar
 Taller de telar de ejemplo · 6 días de trabajo
 $ 95.000
+$ 78.512 sin impuestos nacionales
 [ Agregar a mi lista ]
 Camino de mesa
 Taller de telar de ejemplo · lana de oveja
 $ 32.000
+$ 26.446 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cinturón trenzado
 Talabartería de ejemplo · cuero vacuno
 $ 24.000
+$ 19.835 sin impuestos nacionales
 [ Agregar a mi lista ]
 Juego de 4 tazas
 Ceramista de ejemplo · apto para comida, lo declara quien lo hace
 $ 28.000
+$ 23.140 sin impuestos nacionales
 [ Agregar a mi lista ]
 Tabla de algarrobo
 Carpintería de ejemplo
 $ 21.000
+$ 17.355 sin impuestos nacionales
 [ Agregar a mi lista ]
 Delantal
 Costurera de ejemplo
 $ 15.000
+$ 12.397 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cada pieza es única: la que ves es la que te llevás.
 Quiénes lo hacen
@@ -326,6 +359,7 @@ Sumaste una cosa a tu lista.
 - Cada persona dice dónde trabaja, cuánto sale la visita y cuándo puede.
 - Un mismo pedido va a una o a varias.
 - Con olor a gas no ofrece a nadie: dice qué hacer y a quién llamar.
+- Los problemas de electricidad están dibujados, pero no se muestran hasta que se resuelva la D-OF-15.
 
 **Aceptación:** el gas no se contrata (D-MA-37); el pedido no lleva dirección ni teléfono.
 
@@ -356,6 +390,7 @@ Plomería cerca tuyo
 Ana, de ejemplo
 Trabaja en Centro y Trinidad
 Visita $ 6.000
+$ 4.959 sin impuestos nacionales
 Puede mañana. La visita se descuenta si aceptás.
 ( ) (casilla)
 Pedirle precio a Ana
@@ -368,6 +403,7 @@ Pedirle precio a Beto
 Cooperativa de ejemplo
 Trabaja en Capital y Rivadavia
 Visita $ 5.000
+$ 4.132 sin impuestos nacionales
 Puede en dos días. Da factura.
 ( ) (casilla)
 Pedirle precio a Cooperativa de ejemplo
@@ -431,7 +467,7 @@ Carpintería cerca tuyo
 
 **Cómo se comporta:**
 
-- Seis partes: pelo y barba, uñas, maquillaje, cejas y pestañas, piel y depilación, y masajes.
+- Seis partes: pelo y barba, uñas, maquillaje, cejas y pestañas, piel y depilación, y masajes. Las dos últimas están dibujadas, pero no se muestran hasta la respuesta del abogado (D-OF-2).
 - Arriba, los trabajos hechos, que se filtran por fotos o videos.
 - En pelo se prueba el largo y el color sobre un dibujo. En uñas, la forma, el largo, el color y el arreglo. No se sube la cara de nadie.
 - Se eligen varios servicios: el precio y el tiempo se suman.
@@ -463,6 +499,7 @@ Probá un color: castaño
 En total
 $ 9.000
 30 minutos
+$ 7.438 sin impuestos nacionales
 El precio cambia por el largo y el trabajo, no por si sos mujer o varón.
 ¿Con quién?
 [ Me da igual | Caro, de ejemplo | Leo, de ejemplo ] (se elige)
@@ -490,6 +527,7 @@ Mostrá tus trabajos con fotos y video, y cargá cuánto dura cada cosa.
 Probá un color: cobrizo
 $ 49.500
 3 h
+$ 40.909 sin impuestos nacionales
 Antes de la tintura o el pegamento
 Hacé una prueba de alergia dos días antes, como dice el envase. Si alguna vez tuviste una reacción, avisá.
 
@@ -507,6 +545,7 @@ Arreglo
 [ Lisas | Francesa | Con brillo | Con dibujo | Manos | Esmalte que dura | Uñas esculpidas | Retirar lo que tengo | Pies ] (se elige)
 $ 17.000
 1 h
+$ 14.050 sin impuestos nacionales
 El precio cambia por el trabajo, no por si sos mujer o varón.
 Para cuidar tus uñas
 Que te lo retiren, no lo arranques. Si te arde o te pica, no sigas y avisá.
@@ -521,12 +560,14 @@ En piel y masajes se muestra el lugar, no el cuerpo de quien se atiende.
 [ Suave | Media | Firme ] (se elige)
 $ 15.000
 50 minutos
+$ 12.397 sin impuestos nacionales
 Es para descansar
 No reemplaza una consulta. Con un golpe, fiebre, embarazo o dolor fuerte, consultá antes.
 
 (No entra ese día)
 $ 67.500
 4 h 10 min
+$ 55.785 sin impuestos nacionales
 
 (Turno pedido)
 [ Pedir mañana a las 10:00 ]
@@ -536,6 +577,7 @@ $ 67.500
 (al tocar «Uñas»)
 $ 8.000
 40 minutos
+$ 6.612 sin impuestos nacionales
 
 (al tocar «Maquillaje»)
 [ Foto De novia Salón de ejemplo · Centro ] → ola5-trabajo
@@ -545,6 +587,7 @@ $ 8.000
 ¿Para qué?
 [ Una fiesta | Una boda | Actuar o bailar | Todos los días ] (se elige)
 $ 18.000
+$ 14.876 sin impuestos nacionales
 
 (al tocar «Cejas y pestañas»)
 [ Antes y después Cejas con forma Salón de ejemplo · Centro ] → ola5-trabajo
@@ -552,12 +595,14 @@ $ 18.000
 [ Dar forma a las cejas | Teñir cejas | Levantar pestañas | Pestañas pelo por pelo ] (se elige)
 $ 5.000
 20 minutos
+$ 4.132 sin impuestos nacionales
 
 (al tocar «Piel y depilación»)
 [ Foto El gabinete Salón de ejemplo · Centro ] → ola5-trabajo
 [ Video, 20 s Cómo es una limpieza Estudio de ejemplo · Centro ] → ola5-trabajo
 [ Limpieza de piel | Hidratación | Depilación con cera ] (se elige)
 $ 16.000
+$ 13.223 sin impuestos nacionales
 Piel sana
 Si tenés una herida, una mancha que cambió o un tratamiento en curso, primero consultá a tu médico o médica.
 
@@ -571,10 +616,12 @@ Si tenés una herida, una mancha que cambió o un tratamiento en curso, primero 
 (al tocar «Hasta los hombros»)
 $ 10.800
 35 minutos
+$ 8.926 sin impuestos nacionales
 
 (al tocar «Largo»)
 $ 13.500
 45 minutos
+$ 11.157 sin impuestos nacionales
 
 (al tocar «negro»)
 Probá un color: negro
@@ -593,17 +640,21 @@ Elegí algo
 
 (al tocar «Lavado»)
 $ 12.000
+$ 9.917 sin impuestos nacionales
 
 (al tocar «Color»)
 $ 33.000
 2 h
+$ 27.273 sin impuestos nacionales
 
 (al tocar «Peinado»)
 $ 21.000
 1 h 15 min
+$ 17.355 sin impuestos nacionales
 
 (al tocar «Flequillo»)
 $ 12.500
+$ 10.331 sin impuestos nacionales
 
 (al tocar «10:00»)
 [ Pedir hoy a las 10:00 ]
@@ -637,10 +688,10 @@ Elegí una hora.
 
 **Cómo se comporta:**
 
-- Foto, video, y «antes y después» con una barra que se mueve.
+- Foto, y «antes y después» con una barra que se mueve. El video está dibujado, pero su botón no aparece hasta que la DH lo apruebe (D-OF-5).
 - Dice qué se hizo, cuánto llevó, cuánto salió y cómo cuidarlo.
 - «Quiero uno así» lo guarda para mostrarlo en el turno.
-- «Soy yo y quiero que lo saquen» lo oculta en el momento.
+- «Soy yo y no di permiso» manda un aviso. Lo que retira en el momento es el enlace del permiso (326).
 
 **Aceptación:** se cumplen D-OF-5 y D-OF-6; la barra se usa con teclado; nunca promete el mismo resultado.
 
@@ -667,9 +718,9 @@ Retoque de raíz a las seis semanas, más o menos.
 [ Ver el salón ] → ola5-comercio
 Cómo se muestran los trabajos
 Son de quien los publica y van sin filtros.
-Quien aparece dio permiso y lo puede retirar cuando quiera.
+Quien aparece dio permiso. Con su enlace lo retira cuando quiera, en el momento.
 No prometen que a vos te quede igual.
-[ Soy yo y quiero que lo saquen ]
+[ Soy yo y no di permiso ]
 [ Avisar que algo está mal ] → ola2-denunciar
 
 (El video andando)
@@ -684,8 +735,9 @@ Mové para comparar
 (campo: 50)
 Las dos fotos son de la misma persona, con la misma luz.
 
-(Pidió que lo saquen)
-✓ Ya no se ve. Una persona lo revisa y te contesta.
+(No dio permiso)
+✓ Avisado: lo mira una persona. Si entraste con tu cuenta, puede quedar oculto mientras tanto.
+[ Tengo el enlace con que di permiso ] → ola5-permisotrabajo
 
 (al tocar «Video»)
 [ Ver el video ]
@@ -710,7 +762,8 @@ Se lo muestran cuando pidas el turno, para hablarlo antes.
 - Sirve para los seis servicios de belleza y también para costura, muebles y arreglos de la casa.
 - En piel y masajes solo deja subir el lugar.
 - El antes y el después van juntos.
-- Si se reconoce a alguien, da un enlace para pedirle permiso y el trabajo espera.
+- Si se reconoce a alguien, quien publica confirma que no va a aceptar en su lugar. Recibe un enlace para mandarle y el trabajo espera.
+- El lugar del video no aparece hasta que la DH lo apruebe.
 - No hace falta poner minutos ni precio.
 
 **Aceptación:** se cumplen D-OF-5 a 8; con alguien menor de 18 no se publica; la foto y el video llevan su texto.
@@ -751,7 +804,7 @@ Queda escrito abajo, para quien no lo puede oír o ver.
 
 (Un corte, con cara)
 Falta que te diga que sí
-Mandale el enlace a quien aparece. Hasta entonces no lo ve nadie más que vos.
+Mandale el enlace a quien aparece: vale 7 días. Hasta entonces no lo ve nadie más que vos. Si se comprueba que aceptaste en su lugar, el trabajo se saca y no podés subir otros con personas.
 [ Copiar el enlace para pedir permiso ]
 [ Ver cómo queda ] → ola5-trabajo
 [ Subir otro ]
@@ -772,6 +825,7 @@ Está en tu ficha y en la vidriera de tu rubro.
 
 (al tocar «Sí, se la reconoce»)
 Te damos un enlace para mandarle. Se ve recién cuando dice que sí, y lo puede retirar cuando quiera.
+Se lo mando a esa persona. No voy a aceptar yo en su lugar
 
 (al tocar «Publicar»)
 Elegí al menos una foto o un video.
@@ -814,7 +868,7 @@ Lo que suele salir
 Servicio técnico de ejemplo
 Lo llevás al local · contesta en 2 días
 $ 38.000 a $ 62.000
-Revisarlo sale $ 5.000 y se descuenta · da 90 días de garantía
+Revisarlo sale $ 5.000 ($ 4.132 sin impuestos nacionales) y se descuenta · da 90 días de garantía
 [ Consultarle ]
 Taller del barrio, de ejemplo
 Lo llevás al local · contesta en una semana
@@ -834,10 +888,12 @@ Solo el repuesto
 Cargador
 Dice para qué modelos sirve · Repuestos de ejemplo
 $ 12.000
+$ 9.917 sin impuestos nacionales
 [ Agregar a mi lista ]
 Vidrio templado
 Por modelo · Repuestos de ejemplo
 $ 4.500
+$ 3.719 sin impuestos nacionales
 [ Agregar a mi lista ]
 Van por orden alfabético y primero lo de tu lugar. Nadie paga para aparecer antes.
 ¿Arreglás cosas?
@@ -854,6 +910,7 @@ $ 27.000 a $ 95.000
 Burlete
 Se corta a medida · Repuestos de ejemplo
 $ 15.000
+$ 12.397 sin impuestos nacionales
 
 (Un cable pelado)
 Si no lo sabés, llevalo igual.
@@ -865,6 +922,7 @@ $ 5.400 a $ 15.000
 Capacitor
 Por medida · Repuestos de ejemplo
 $ 3.500
+$ 2.893 sin impuestos nacionales
 
 (Consulta mandada)
 ✓ Consulta mandada a Servicio técnico de ejemplo.
@@ -877,6 +935,7 @@ $ 22.500 a $ 70.000
 Memoria
 Dice para qué equipos sirve · Repuestos de ejemplo
 $ 28.000
+$ 23.140 sin impuestos nacionales
 
 (al tocar «Lavarropas»)
 [ No desagota ] (se elige)
@@ -885,6 +944,7 @@ $ 19.800 a $ 60.000
 Bomba de desagote
 Por marca y modelo · Repuestos de ejemplo
 $ 26.000
+$ 21.488 sin impuestos nacionales
 
 (al tocar «Televisor»)
 [ No se ve | No se oye ] (se elige)
@@ -893,6 +953,7 @@ $ 22.500 a $ 80.000
 Control remoto
 Por marca · Repuestos de ejemplo
 $ 9.500
+$ 7.851 sin impuestos nacionales
 
 (al tocar «Cocina eléctrica»)
 [ No calienta ] (se elige)
@@ -900,6 +961,7 @@ $ 18.000 a $ 45.000
 $ 16.200 a $ 45.000
 Resistencia
 $ 16.000
+$ 13.223 sin impuestos nacionales
 
 (al tocar «Licuadora»)
 [ Pierde ] (se elige)
@@ -907,8 +969,10 @@ $ 5.000 a $ 14.000
 $ 4.500 a $ 14.000
 Vaso
 $ 13.500
+$ 11.157 sin impuestos nacionales
 Cuchilla
 $ 7.800
+$ 6.446 sin impuestos nacionales
 
 (al tocar «Se mojó»)
 Apagalo y no lo enchufes, aunque parezca que anda.
@@ -973,6 +1037,7 @@ Ya hechos, que entran ahí
 Biblioteca de pino
 80 × 170 × 28 cm · Carpintería de ejemplo
 $ 78.000
+$ 64.463 sin impuestos nacionales
 [ Agregar a mi lista ]
 Van por orden alfabético y primero lo de tu lugar. Nadie paga para aparecer antes.
 ¿Hacés muebles?
@@ -987,6 +1052,7 @@ Cargás qué hacés, con qué maderas y cuánto tardás.
 Mesa de álamo
 120 × 75 × 70 cm · Carpintería de ejemplo
 $ 110.000
+$ 90.909 sin impuestos nacionales
 
 (No pasa por la puerta)
 (campo: 150)
@@ -997,6 +1063,7 @@ Entero no pasa. Pedí que lo armen adentro.
 Placard de melamina
 140 × 200 × 55 cm · Carpintería de ejemplo
 $ 210.000
+$ 173.554 sin impuestos nacionales
 
 (Mandado)
 ✓ Mandado, con las medidas y el dibujo.
@@ -1023,7 +1090,7 @@ Sumaste una cosa a tu lista.
 **Cómo se comporta:**
 
 - Con el animal, el peso y la edad dice cuántos días dura cada bolsa y cuánto sale por día.
-- Puede avisar antes de que se termine, si la persona lo pide.
+- «Hoy abrí una bolsa» anota la fecha en el teléfono, y la pantalla dice cuándo comprar la próxima. No manda avisos ni sale del teléfono.
 - Suma baño y corte de pelo con turno.
 
 **Aceptación:** se cumple D-OF-12; con un peso imposible no hace la cuenta; dice que una dieta especial la indica el veterinario.
@@ -1045,33 +1112,38 @@ Alimento
 Alimento para perro, 3 kilos
 Forrajería de ejemplo · Centro
 $ 9.800
+$ 8.099 sin impuestos nacionales
 Le dura unos 13 días
 $ 3.267 el kilo · $ 754 por día
 [ Agregar a mi lista ]
 Alimento para perro, 15 kilos
 Forrajería de ejemplo · Centro
 $ 39.000
+$ 32.231 sin impuestos nacionales
 Le dura unos 63 días
 $ 2.600 el kilo · $ 619 por día
 [ Agregar a mi lista ]
 Alimento suelto, 1 kilo
 Forrajería de ejemplo · Centro
 $ 3.100
+$ 2.562 sin impuestos nacionales
 Le dura unos 4 días
 $ 3.100 el kilo · $ 775 por día
 [ Agregar a mi lista ]
 La cuenta sale de la tabla del envase, que carga el comercio. Si tu animal tiene una dieta especial, seguí lo que dijo su veterinario.
-¿Te aviso antes de que se termine?
-Come unos 240 gramos por día. Te avisamos 5 días antes de que se acabe la última bolsa que compraste.
-[ Sí, avisame ]
+¿Cuándo comprar la próxima?
+Come unos 240 gramos por día. Lo calcula este teléfono y te lo muestra acá, sin mandarte avisos.
+[ Hoy abrí una bolsa ]
 Otras cosas
 Correa
 Con cierre reforzado · Forrajería de ejemplo
 $ 8.500
+$ 7.025 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cucha
 Mide 70 × 50 cm adentro · Forrajería de ejemplo
 $ 46.000
+$ 38.017 sin impuestos nacionales
 [ Agregar a mi lista ]
 Baño y corte de pelo
 Con turno, según el tamaño.
@@ -1089,19 +1161,23 @@ Cargás el peso de la bolsa y su tabla, y la cuenta se hace sola.
 (campo: 4)
 Alimento para gato, 3 kilos
 $ 14.500
+$ 11.983 sin impuestos nacionales
 Le dura unos 46 días
 $ 4.833 el kilo · $ 315 por día
 Alimento para gato, 10 kilos
 $ 42.000
+$ 34.711 sin impuestos nacionales
 Le dura unos 154 días
 $ 4.200 el kilo · $ 273 por día
-Come unos 65 gramos por día. Te avisamos 5 días antes de que se acabe la última bolsa que compraste.
+Come unos 65 gramos por día. Lo calcula este teléfono y te lo muestra acá, sin mandarte avisos.
 Arena
 4 kilos · Forrajería de ejemplo
 $ 5.200
+$ 4.298 sin impuestos nacionales
 Rascador
 Con base de madera · Forrajería de ejemplo
 $ 23.000
+$ 19.008 sin impuestos nacionales
 
 (Un cachorro)
 Le dura unos 14 días
@@ -1110,7 +1186,7 @@ Le dura unos 71 días
 $ 2.600 el kilo · $ 549 por día
 Le dura unos 5 días
 $ 3.100 el kilo · $ 620 por día
-Come unos 210 gramos por día. Te avisamos 5 días antes de que se acabe la última bolsa que compraste.
+Come unos 210 gramos por día. Lo calcula este teléfono y te lo muestra acá, sin mandarte avisos.
 
 (Un peso mal puesto)
 Revisá el peso: va en kilos.
@@ -1124,14 +1200,17 @@ $ 3.100 el kilo
 (al tocar «Conejo o cobayo»)
 Alimento para conejo, 2 kilos
 $ 8.900
+$ 7.355 sin impuestos nacionales
 La cuenta todavía no está para este animal
 $ 4.450 el kilo
 Heno
 1 kilo · Forrajería de ejemplo
 $ 4.200
+$ 3.471 sin impuestos nacionales
 Bebedero
 250 mililitros · Forrajería de ejemplo
 $ 6.100
+$ 5.041 sin impuestos nacionales
 
 (al tocar «Cachorro»)
 Le dura unos 8 días
@@ -1140,15 +1219,15 @@ Le dura unos 39 días
 $ 2.600 el kilo · $ 1.000 por día
 Le dura unos 3 días
 $ 3.100 el kilo · $ 1.033 por día
-Come unos 380 gramos por día. Te avisamos 5 días antes de que se acabe la última bolsa que compraste.
+Come unos 380 gramos por día. Lo calcula este teléfono y te lo muestra acá, sin mandarte avisos.
 
 (al tocar «Agregar a mi lista»)
 [ ✓ En mi lista ]
 Sumaste una cosa a tu lista.
 [ Ver mi lista ] → ola5-lista
 
-(al tocar «Sí, avisame»)
-[ ✓ Te vamos a avisar ]
+(al tocar «Hoy abrí una bolsa»)
+[ ✓ Anotado: empezó hoy ]
 ```
 
 #### 325 · Cargar lo que hago o vendo
@@ -1164,6 +1243,7 @@ Sumaste una cosa a tu lista.
 - Dos preguntas propias por rubro y el resto igual para todos.
 - El precio es fijo, «desde» o a convenir.
 - En un rubro que espera la firma, deja cargar y avisa que todavía no se ve.
+- Electricidad, piel, depilación y masajes no aparecen entre las opciones mientras esperen (D-OF-2 y 15).
 - Frena en el momento el gas, los remedios, los animales y lo que solo hace un médico.
 
 **Aceptación:** se cumplen D-OF-1, 2, 9, 10 y 12; el precio sin impuestos es obligatorio cuando hay precio.
@@ -1197,7 +1277,7 @@ Precio sin impuestos, en pesos
 ( ) (casilla)
 Es mía o tengo la factura de compra
 [ Publicar ]
-[ Mostrar trabajos hechos, con fotos o video ] → ola5-subirtrabajo
+[ Mostrar trabajos hechos, con fotos ] → ola5-subirtrabajo
 
 (Oficios, a convenir)
 ¿Qué arreglás?
@@ -1280,6 +1360,65 @@ Desde cuánto, en pesos
 Decí qué es.
 ```
 
+#### 326 · Te piden permiso
+
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-permisotrabajo) · `ola5-permisotrabajo`
+
+**Para qué:** que quien aparece en una foto decida.
+
+**Se entra desde:** el enlace que le manda quien publica.
+
+**Cómo se comporta:**
+
+- Muestra la foto y dice quién la quiere mostrar, dónde se va a ver y que no lleva su nombre.
+- Para aceptar, confirma que es la persona y que tiene 18 años o más. Para decir que no, alcanza con un toque.
+- Con el mismo enlace la saca cuando quiera, sin dar motivos.
+- Si no contesta en 7 días, no se muestra.
+- Si no es ella, o la presionaron, puede avisar. Al local no se le dice quién avisó.
+
+**Aceptación:** se cumple D-OF-6; funciona sin cuenta; no pide nombre, documento ni teléfono; la foto no se puede abrir desde otro enlace.
+
+**Textos, en orden:**
+
+```text
+¿Dejás que muestren esta foto?
+Salón de ejemplo quiere mostrar un trabajo donde aparecés.
+La foto que se mostraría
+Qué pasa si decís que sí
+La ve cualquiera que entre a la plataforma, junto al trabajo y su precio.
+No se escribe tu nombre.
+Con este mismo enlace la sacás cuando quieras, sin dar motivos.
+Si no contestás en 7 días, no se muestra.
+( ) (casilla)
+Soy la persona que aparece y tengo 18 años o más
+[ Sí, pueden mostrarla ]
+[ No quiero ]
+No hace falta tener cuenta ni dar tu nombre.
+¿No sos vos, o te presionaron?
+Contalo. Lo mira una persona del equipo y no le decimos al local quién avisó.
+[ Avisar que algo está mal ] → ola2-denunciar
+
+(Dijo que sí)
+✓ Diste permiso
+Guardá este enlace: es el que sirve para sacarla.
+[ Sacarla ahora ]
+
+(Dijo que no)
+Listo: no se muestra
+Al local le decimos solo que no hay permiso.
+
+(La sacó)
+✓ Ya no se ve
+Se sacó en el momento. Para mostrarla otra vez te la tienen que pedir de nuevo.
+
+(Venció)
+Este enlace venció
+La foto no se mostró. Si querés, pediles otro enlace.
+
+(al tocar «Sí, pueden mostrarla»)
+Confirmá que sos vos y que tenés 18 o más.
+```
+
 ## 6. Cambios en pantallas que ya estaban
 
 - `ola5-mercado`: «Oficios de la casa», «Belleza y bienestar» y «Artesanías y costura».
@@ -1289,4 +1428,4 @@ La ficha de la 296 está en el #1227: esos renglones se suman ahí.
 
 ## 7. Cómo se probó
 
-A 390 píxeles, tocando cada botón desde cada atajo: nada se sale de costado ni da error. Se probaron los controles de las cargas: formulario vacío, un teléfono escrito, el antes sin el después, alguien menor de 18, palabras que no se ofrecen y medidas imposibles. Son 434 pantallas en el lienzo, ninguna se pisa y todos los enlaces llegan. No se abrieron en el visor del lienzo ni se midió el contraste.
+A 390 píxeles, tocando cada botón desde cada atajo: nada se sale de costado ni da error. Se probaron los controles de las cargas: formulario vacío, un teléfono escrito, el antes sin el después, alguien menor de 18, palabras que no se ofrecen y medidas imposibles. Son 435 pantallas en el lienzo, ninguna se pisa y todos los enlaces llegan. No se abrieron en el visor del lienzo ni se midió el contraste.
