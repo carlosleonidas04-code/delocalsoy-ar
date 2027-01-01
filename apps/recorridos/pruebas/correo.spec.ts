@@ -120,8 +120,9 @@ test('la cuenta: confirmar el correo, recuperar la contraseña y cambiar de corr
   await enlaceDe(correo, 'Tu contraseña cambió');
 
   // En el primer teléfono la sesión se cerró.
-  await uno.goto('/#/mi');
+  // Sigue en «Mi cuenta». Ir de nuevo antes de recargar cortaba un pedido a la mitad, y Safari lo anota como error.
   await uno.reload();
+  await expect(uno).toHaveURL(/#\/mi$/);
   await expect(uno.getByRole('button', { name: 'Quiero crearla' })).toBeVisible();
 
   // Entra con la nueva y cambia de correo.
