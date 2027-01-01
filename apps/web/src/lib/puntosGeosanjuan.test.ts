@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SUBNODOS_NAV_CATALOG } from './nodosSubnodosCatalog';
+import { BARRIOS_REPETIDOS } from './nodosSubnodosRepetidos';
 
 const SQL = readFileSync(
   new URL('../../../../packages/db/prisma/seed-subnodos-puntos-geosanjuan.sql', import.meta.url),
@@ -16,7 +17,8 @@ const enBase = new Map(
     { lat: Number(m[2]), lng: Number(m[3]), ficha: m[4].replace(/''/g, "'") },
   ])
 );
-const barrios = SUBNODOS_NAV_CATALOG.filter((s) => s.tipoLabel.startsWith('Barrio') && s.lat != null);
+// Los 15 repetidos ya no están en el catálogo, pero siguen en la base.
+const barrios = [...SUBNODOS_NAV_CATALOG, ...BARRIOS_REPETIDOS].filter((s) => s.tipoLabel.startsWith('Barrio') && s.lat != null);
 
 describe('puntos de GEOSanJuan: el catálogo y la base dicen lo mismo', () => {
   it('están los mismos barrios, con el mismo punto y la ficha que cita el catálogo', () => {
