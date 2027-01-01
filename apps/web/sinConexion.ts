@@ -6,7 +6,8 @@ import type { Plugin } from 'vite';
 /** Lo que sw.js trae escrito y la compilación completa. */
 const VERSION = '__COMPILACION__';
 const INICIO = 'const INICIO = [];';
-const PANTALLA = '/src/pantallas/PantallaInicio.tsx';
+/** La de inicio, y la bienvenida: quien entró una sola vez puede no haberla terminado. */
+const PANTALLAS = ['/src/pantallas/PantallaInicio.tsx', '/src/pantallas/PantallaBienvenida.tsx'];
 
 interface Archivo {
   type: string;
@@ -15,10 +16,8 @@ interface Archivo {
   viteMetadata?: { importedCss: Set<string> };
 }
 
-/** La pantalla de inicio y todo lo que necesita para dibujarse. */
+/** Lo primero que se ve y todo lo que necesita para dibujarse. */
 export function archivosDeInicio(compilado: Record<string, Archivo>): string[] {
-  const entrada = Object.keys(compilado).find((n) => compilado[n].facadeModuleId?.endsWith(PANTALLA));
-  if (entrada === undefined) throw new Error(`no está ${PANTALLA} en lo compilado`);
   const suyos = new Set<string>();
   const sumar = (nombre: string): void => {
     if (suyos.has(nombre)) return;
@@ -26,7 +25,11 @@ export function archivosDeInicio(compilado: Record<string, Archivo>): string[] {
     compilado[nombre]?.imports?.forEach(sumar);
     compilado[nombre]?.viteMetadata?.importedCss.forEach((css) => suyos.add(css));
   };
-  sumar(entrada);
+  for (const pantalla of PANTALLAS) {
+    const entrada = Object.keys(compilado).find((n) => compilado[n].facadeModuleId?.endsWith(pantalla));
+    if (entrada === undefined) throw new Error(`no está ${pantalla} en lo compilado`);
+    sumar(entrada);
+  }
   return [...suyos].sort().map((n) => `/${n}`);
 }
 

@@ -33,14 +33,15 @@ describe('sw.js se completa al compilar', () => {
     expect(() => sellarSw(compilada('x'), ['/assets/no-esta.js'])).toThrow('no se compiló');
   });
 
-  it('la pantalla de inicio va con lo que importa y sus estilos', () => {
+  it('el inicio y la bienvenida van con lo que importan y sus estilos', () => {
     const chunk = (imports: string[], css: string[] = [], facadeModuleId: string | null = null) =>
       ({ type: 'chunk', imports, facadeModuleId, viteMetadata: { importedCss: new Set(css) } });
     expect(archivosDeInicio({
       'assets/i.js': chunk(['assets/p.js'], ['assets/i.css'], '/x/src/pantallas/PantallaInicio.tsx'),
       'assets/p.js': chunk(['assets/i.js'], ['assets/p.css']),
+      'assets/b.js': chunk(['assets/p.js'], ['assets/b.css'], '/x/src/pantallas/PantallaBienvenida.tsx'),
       'assets/otra.js': chunk([]),
-    })).toEqual(['/assets/i.css', '/assets/i.js', '/assets/p.css', '/assets/p.js']);
+    })).toEqual(['/assets/b.css', '/assets/b.js', '/assets/i.css', '/assets/i.js', '/assets/p.css', '/assets/p.js']);
     expect(() => archivosDeInicio({ 'assets/otra.js': chunk([]) })).toThrow();
   });
 });

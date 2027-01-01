@@ -10,7 +10,7 @@ Guía para preparar un departamento y abrirlo (paquete 9.8, #1117). La puede seg
 |---|---|
 | 1. Elegir | Hay alguien del lugar que quiere hacerlo |
 | 2. Equipo | Una persona referente ratificada y dos que moderan, con su segundo paso |
-| 3. Datos | La ficha del lugar dice «Con fuente» y lo cargado se revisó con alguien de ahí |
+| 3. Datos | Cada dato de «Qué hay» dice su fuente, y se revisó con alguien de ahí |
 | 4. Probar | Tres vecinos hacen las tres tareas sin ayuda |
 | 5. Invitar | 30 a 50 personas entran con el enlace o el afiche |
 | 6. Las primeras 8 semanas | Cada reporte tiene respuesta |
@@ -55,7 +55,7 @@ Antes de abrir, acordar entre las tres:
 ## 3. Revisar los datos
 
 1. Abrir la ficha del lugar (`#/territorio/<clave>`) y mirar «Qué hay». Cada dato tiene que decir de dónde salió.
-2. Recorrer la lista de barrios y parajes con alguien de ahí. Lo que falta se propone desde la misma ficha; lo que está mal se anota para corregirlo.
+2. Recorrer la lista de barrios y parajes con alguien de ahí. Un barrio o un paraje que falta, o que está mal, se anota y lo carga quien opera el servidor. Una escuela, una plaza u otro lugar abierto a la comunidad se propone desde la misma ficha, con «Sumar un lugar que falta».
 3. **(servidor)** Ver qué lugares no tienen un punto en el mapa. Esos no se pueden centrar:
 
    ```sql
@@ -103,7 +103,7 @@ El estado del lugar cambia solo: «En activación» con la persona referente rat
 
 - **Se queda sin moderación:** si queda una sola persona, dejar de invitar hasta sumar otra. Si no queda ninguna, avisar en el grupo que los reportes no se están leyendo.
 - **Algo sale mal con las ventas de un lugar:** una cuenta de administración frena los pedidos nuevos en Gestión › «Frenar los pedidos de un lugar».
-- **Se publicó un dato de una persona:** ocultarlo primero, desde Gestión, y averiguar después.
+- **Alguien escribió un dato de una persona en un reporte:** si está abierto, sacarlo primero, en Gestión, con «No corresponde», y averiguar después. No vuelve: si el problema era real, hay que contarlo de nuevo sin ese dato. Si ya está resuelto, Gestión no lo puede sacar: avisar en el momento a quien opera el servidor.
 
 Parar no borra nada, y se puede volver a empezar.
 
@@ -111,6 +111,7 @@ Parar no borra nada, y se puede volver a empezar.
 
 - Una pantalla o un comando para dar y sacar el rol de moderación, con su sello.
 - Una forma de que una persona deje de ser referente.
+- Sacar de la vista un reporte ya resuelto. Hoy solo se puede desde la base.
 - Recuperar la contraseña: hasta que haya correo saliente, quien la pierde no puede volver a entrar.
 - La dirección pública y el servidor.
 - Probarla: se escribió leyendo la plataforma, y todavía nadie abrió un lugar con ella. El lugar piloto es la primera prueba; lo que se aprenda ahí se corrige acá.

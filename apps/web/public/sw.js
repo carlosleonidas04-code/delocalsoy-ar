@@ -10,7 +10,7 @@
  */
 // La compilación pone acá su huella (sinConexion.ts): cada versión guarda lo suyo.
 const VERSION = 'delocalsoy-__COMPILACION__';
-// Los archivos de la pantalla de inicio, que se bajan aparte: también los pone la compilación.
+// Los archivos del inicio y de la bienvenida, que se bajan aparte: también los pone la compilación.
 const INICIO = [];
 const SUELTOS = [
   '/manifest.webmanifest',
@@ -20,6 +20,9 @@ const SUELTOS = [
 
 // Sin mirar Vary: hay servidores que contestan «Vary: Origin» y el archivo guardado no se encontraba.
 const guardado = (req) => caches.open(VERSION).then((cache) => cache.match(req, { ignoreVary: true }));
+
+// Hay servidores que contestan la página en lugar del archivo que falta: eso no se guarda.
+const esPagina = (res) => (res.headers.get('content-type') || '').includes('text/html');
 
 /**
  * La página se guarda junto con los archivos que nombra, o no se guarda: sola,
@@ -34,8 +37,7 @@ async function guardarTodo() {
   const cache = await caches.open(VERSION);
   await Promise.all([...new Set([...SUELTOS, ...INICIO, ...suyos])].map(async (ruta) => {
     const res = await fetch(ruta);
-    // Un servidor que contesta la página en lugar del archivo que falta no sirve.
-    if (!res.ok || (res.headers.get('content-type') || '').includes('text/html')) throw new Error('falta ' + ruta);
+    if (!res.ok || esPagina(res)) throw new Error('falta ' + ruta);
     await cache.put(ruta, res);
   }));
   await cache.put('/', pagina);
@@ -78,7 +80,7 @@ self.addEventListener('fetch', (evento) => {
     guardado(req).then((enCache) => {
       if (enCache) return enCache;
       return fetch(req).then((res) => {
-        if (res && res.ok && res.type === 'basic') {
+        if (res && res.ok && res.type === 'basic' && !esPagina(res)) {
           const copia = res.clone();
           caches.open(VERSION).then((cache) => cache.put(req, copia));
         }
