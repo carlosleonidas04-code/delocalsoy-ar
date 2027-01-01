@@ -899,14 +899,14 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
 | 5.29 · Turismo: circuitos y Mi viaje | 3 | Después de abrir (1-ene-2027) |
-| 5.30 · El almacén digital | 8 | Para abrir (propuesto el 1-ene-2027) |
-| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo florería, kiosco y vinoteca (propuesto el 1-ene-2027) |
-| 5.32 · Gestión del comercio | 4 | La 308 para abrir; el resto con el 5.18 (propuesto el 1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
 | 5.22 · Dar y reusar | 2 | Después de abrir |
 | 5.23 · Trabajo y estudio | 11 | Después de abrir |
+| 5.30 · El almacén digital | 8 | Para abrir (propuesto el 1-ene-2027) |
+| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo florería, kiosco y vinoteca (propuesto el 1-ene-2027) |
+| 5.32 · Gestión del comercio | 4 | La 308 para abrir; el resto con el 5.18 (propuesto el 1-ene-2027) |
 
 Además propongo, dentro de paquetes del tablero: «Herramientas por rol» en el 2.15; el segundo paso y recuperar una cuenta en el 8.1; los incidentes en el 7.6; las clases en el 5.14; «Qué hay este mes», el sello y la compra entre comercios en el 5.15; Plaza por sector con los espacios verdes del 4.4, y el reparto de las pantallas dentro del 4.1 a 4.3, del 5.8, 5.10, 5.11 y 5.12, y en partes del 5.6 y el 5.16.
 
