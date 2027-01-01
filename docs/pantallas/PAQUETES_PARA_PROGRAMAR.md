@@ -14,6 +14,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 - **Después de abrir** (2-ago-2027): 5.6, 5.14, 5.15, 5.16, 5.18 y tres de los nuevos: Organizaciones, Dar y reusar, y Trabajo y estudio.
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
 - Las dos decisiones de la DH del 24-dic sobre el mercado, avisos al teléfono y preguntas a la vista, son los paquetes 5.19 y 5.20 del PR #1153: van para abrir. La parte de adentro de los avisos va con el 5.7.
+- El 1-ene-2027, a la tarde, la DH pidió el almacén digital, las vidrieras por rubro y más ayuda para la gestión del comercio: 24 pantallas, en los paquetes 5.30, 5.31 y 5.32 (nuevos, propuestos). Florería, kiosco y vinoteca esperan una decisión de la DH.
 - Una cosa del orden que no estaba escrita: los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
 
 ## 1. Cómo se lee
@@ -612,6 +613,38 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «277 · Una prenda» · Vidrieras · `ola5-prenda`
 - «278 · Cargar una prenda» · Vidrieras · `ola5-cargarprenda`
 
+### 5.30 · El almacén digital (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Va con el 5.10. La parte de quien vende (293 a 295) puede ir apenas termine el 5.8. «Si falta algo» va con el 5.11.
+
+- «288 · Un almacén» · Almacén y rubros · `ola5-almacen`
+- «289 · Comparar en una góndola» · Almacén y rubros · `ola5-gondola`
+- «290 · Traer mi lista» · Almacén y rubros · `ola5-almacenlista`
+- «291 · Si falta algo» · Almacén y rubros · `ola5-sifalta`
+- «292 · Precios a la vista» · Almacén y rubros · `ola5-preciosclaros`
+- «293 · Mis góndolas» · Almacén y rubros · `ola5-misgondolas`
+- «294 · Cargar de a muchos» · Almacén y rubros · `ola5-cargarmuchos`
+- «295 · Cambiar precios de a muchos» · Almacén y rubros · `ola5-cambiarprecios`
+
+- **También toca:** «Mercado · portada» (`ola5-mercado`, del 5.10), «Mi lista» (`ola5-lista`, del 5.11) y «Mis ofertas» (`ola5-misofertas`, del 5.8).
+
+### 5.31 · Vidrieras por rubro (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. Florería, kiosco y vinoteca no se programan hasta que la DH decida (D-MA-31 y D-MA-37).
+
+- «296 · Las vidrieras» · Almacén y rubros · `ola5-vidrieras`
+- «297 · Panadería» · Almacén y rubros · `ola5-vid-panaderia`
+- «298 · Carnicería» · Almacén y rubros · `ola5-vid-carniceria`
+- «299 · Verdulería» · Almacén y rubros · `ola5-vid-verduleria`
+- «300 · Heladería» · Almacén y rubros · `ola5-vid-heladeria`
+- «301 · Cafetería» · Almacén y rubros · `ola5-vid-cafeteria`
+- «302 · Ferretería» · Almacén y rubros · `ola5-vid-ferreteria`
+- «303 · Librería» · Almacén y rubros · `ola5-vid-libreria`
+- «304 · Florería (espera decisión)» · Almacén y rubros · `ola5-vid-floreria`
+- «305 · Kiosco (espera decisión)» · Almacén y rubros · `ola5-vid-kiosco`
+- «306 · Vinoteca (espera decisión)» · Almacén y rubros · `ola5-vid-vinoteca`
+- «307 · Cargar según mi rubro» · Almacén y rubros · `ola5-cargarubro`
+
 ### 5.3 · Vitrina por lugar
 
 **Estado:** Sigue. Va después del 3.2 y del 5.10: es la pestaña «Qué circula» del expediente.
@@ -750,6 +783,17 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
   - «Mi alojamiento» · Alojamiento · `ola5-alojagestion`
   - «Comprobar alojamientos» · Alojamiento · `rol-alojamientos`
 
+### 5.32 · Gestión del comercio: pedidos, mañana, mercadería y lo que se pasa (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. «Preparar los pedidos» va con el 5.11 y el 5.17. El resto, con el 5.18, que tiene el stock y las ventas que necesita.
+
+- «308 · Preparar los pedidos» · Almacén y rubros · `ola5-prepararpedidos`
+- «309 · Qué preparo para mañana» · Almacén y rubros · `ola5-manana`
+- «310 · Entró mercadería» · Almacén y rubros · `ola5-entromercaderia`
+- «311 · Lo que se pasa» · Almacén y rubros · `ola5-loquesepasa`
+
+- **También toca:** «Mi negocio hoy» (`ola5-tablero`).
+
 ### 5.28 · Cartelera de inmuebles (nuevo, 1-ene-2027)
 
 **Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. No se programa hasta que conteste el abogado: si la cartelera es corretaje para la ley 1108-A y si un dueño puede publicar directo (D-VI-10).
@@ -855,6 +899,9 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
 | 5.29 · Turismo: circuitos y Mi viaje | 3 | Después de abrir (1-ene-2027) |
+| 5.30 · El almacén digital | 8 | Para abrir (propuesto el 1-ene-2027) |
+| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo florería, kiosco y vinoteca (propuesto el 1-ene-2027) |
+| 5.32 · Gestión del comercio | 4 | La 308 para abrir; el resto con el 5.18 (propuesto el 1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -892,6 +939,8 @@ Reglas:
 Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con las 335 fichas de esta carpeta y las 18 que no tienen ficha acá: cada pantalla está en un solo paquete. Ya programadas: 15. En paquetes del tablero o del PR #1153: 255. En paquetes propuestos: 83. Hay 4 paquetes en partes y 15 pantallas que otro paquete también toca.
 
 El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.
+
+El 1-ene-2027 a la tarde se sumaron a mano las 24 pantallas del 5.30, el 5.31 y el 5.32 (lienzo 1798822660-62c8, fichas en `FICHAS_PANTALLAS_ALMACEN_Y_RUBROS.md`). El lienzo queda en 420 pantallas, contando las dos de eventos del 5.29 que suma el PR #1221.
 
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
 
