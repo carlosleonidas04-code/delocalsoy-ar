@@ -10,12 +10,15 @@
  * Se cambia desde «Mis ofertas» (5.8, parte B).
  */
 
+import { promocionDe, type PromocionALaVista } from './promociones';
+
 export interface OfertaFicha {
   id: string;
   nombre: string | null;
   estado: string | null;
   categoria: string | null;
   precio_centavos: number | null;
+  promocion: PromocionALaVista | null;
   vigencia_desde: string | null;
   vigencia_hasta: string | null;
   comercio: {
@@ -82,6 +85,7 @@ export function normalizarOferta(payload: unknown): OfertaFicha | null {
     estado: comoTexto(d.estado),
     categoria: comoTexto(d.categoria),
     precio_centavos: comoNumero(d.precio_centavos),
+    promocion: promocionDe(d),
     vigencia_desde: comoTexto(d.vigencia_desde),
     vigencia_hasta: comoTexto(d.vigencia_hasta),
     comercio,

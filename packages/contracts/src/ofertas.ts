@@ -109,3 +109,39 @@ export const OFERTA_VACIA: OfertaEntera = {
 
 export const RetirarOfertaSchema = z.object({ version: z.number().int().min(1).optional() }).strict();
 export const OfertaHoySchema = z.object({ hoy: CAMPOS_DEL_TITULAR.hoy }).strict();
+
+// ── Promociones (5.8, parte C; D-MA-2) ──
+
+export const FORMAS_DE_PROMOCION = ['precio', 'llevas_pagas'] as const;
+/** Cuánto dura como mucho, con cuánta anticipación se deja lista y de qué sale el precio tachado. En días. */
+export const PROMOCION = { dura: 30, antes: 30, tachado: 7, mirando: 30, lleva_hasta: 12, limite: 60 } as const;
+
+const DATOS_DE_PROMOCION = {
+  /** La de la oferta que se está mirando. */
+  version: z.number().int().min(1).optional(),
+  limite: z.string().trim().min(1).max(PROMOCION.limite).nullable().optional(),
+  desde: dia,
+  hasta: dia,
+};
+/** El precio tachado no se pide: si viene, no se lee. */
+export const PromocionAltaSchema = z.discriminatedUnion('forma', [
+  z.object({ forma: z.literal('precio'), precio_centavos: centavos, ...DATOS_DE_PROMOCION }),
+  z.object({ forma: z.literal('llevas_pagas'), lleva: z.number().int().min(2).max(PROMOCION.lleva_hasta), paga: z.number().int().min(1), ...DATOS_DE_PROMOCION }),
+]);
+export type PromocionAlta = z.infer<typeof PromocionAltaSchema>;
+
+/** Lo que mira quien la puso. */
+export interface PromocionPropia {
+  forma: (typeof FORMAS_DE_PROMOCION)[number];
+  precio_centavos: number | null;
+  lleva: number | null;
+  paga: number | null;
+  limite: string | null;
+  precio_antes_centavos: number | null;
+  desde: string;
+  hasta: string;
+}
+
+const SORTEO = /\b(?:sorte(?:o|os|a|an|amos|ar|aremos)|rifas?|rifamos|premios?|bingos?|loterias?|raspaditas?)\b/;
+/** Un sorteo no se ata a una compra (D-MA-2; decreto 274/2019). */
+export const ataUnSorteo = (texto: string): boolean => SORTEO.test(texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase());

@@ -46,6 +46,7 @@ import {
   type OfertaMia,
   type Salio,
 } from '../lib/misOfertas';
+import { hashPromociones } from '../lib/promociones';
 import { MI_COMERCIO, hashEsMio, type MiComercio } from '../lib/titulares';
 
 const TIPOS: ReadonlyArray<readonly [TipoDeOferta, string, string]> = [
@@ -233,6 +234,14 @@ function Formular({
   }
   return (
     <>
+      {oferta !== undefined && oferta.promocion !== null && (
+        <p>
+          Esta oferta tiene una promoción sin terminar: mientras dure, el precio no se cambia.{' '}
+          <a className="datos-enlace" href={hashPromociones(c.comercio_id)}>
+            Ver o apagar la promoción
+          </a>
+        </p>
+      )}
       <form className="gestion-paso" onSubmit={(e) => void mandar(e)} noValidate>
         {oferta !== undefined && <p>No hace falta explicar el cambio. El historial anota qué cambió y cuándo.</p>}
         <CamposDeOferta f={f} alCambiar={cambiar} mal={mal?.campo ?? null} donde={donde} esNueva={oferta === undefined} />

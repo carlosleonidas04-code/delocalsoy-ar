@@ -35,6 +35,7 @@ import {
   yaTermino,
   type OfertaFila,
 } from '../lib/ofertasDelTitular.js';
+import { TOCAN_EL_PRECIO, sinTerminar } from '../lib/promociones.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
 
@@ -47,7 +48,7 @@ import { registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
  * dirección con lo que carga otra persona y con lo que no es de un comercio.
  */
 const router: Router = Router();
-const UN_DIA_SEG = 86_400;
+export const UN_DIA_SEG = 86_400;
 
 interface Lugar {
   nodo_key: string;
@@ -55,9 +56,9 @@ interface Lugar {
 }
 type ElActivo = Lugar & { id: string };
 
-const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
+export const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
 
-function leido<T extends z.ZodType>(res: Response, esquema: T, cuerpo: unknown): z.infer<T> | null {
+export function leido<T extends z.ZodType>(res: Response, esquema: T, cuerpo: unknown): z.infer<T> | null {
   // La base no guarda el carácter nulo ni medio emoji: sin esto sería un 500.
   let roto = false;
   JSON.stringify(cuerpo, (_clave, v) => ((roto ||= typeof v === 'string' && /\0|[\uD800-\uDFFF]/u.test(v)), v));
@@ -80,7 +81,7 @@ function traeLoQueNoVa(res: Response, o: { nombre?: string; categoria?: string; 
   return true;
 }
 
-function fallo(res: Response, donde: string, err: unknown): void {
+export function fallo(res: Response, donde: string, err: unknown): void {
   if (respondio(res, err)) return;
   // Sin el mensaje: el de la base puede traer lo que se quiso guardar.
   console.error('[ofertas] ' + donde + ':', err instanceof Error ? err.name : 'error');
@@ -190,6 +191,9 @@ async function editar(tx: Tx, activo: ElActivo, productoId: string, usuario: str
   const titular = await miTitular(tx, activo.id, usuario);
   const antes = await laOferta(tx, productoId, version);
   const seVe = antes.estado === 'aprobado';
+  if (TOCAN_EL_PRECIO.some((c) => pedido[c] !== undefined && pedido[c] !== antes[c]) && (await sinTerminar(tx, productoId)) !== null) {
+    throw new NoSeGuarda(409, { codigo: 'con_promocion', error: 'la oferta tiene una promoción: apagala para cambiar el precio' });
+  }
   const escribir = async (c: CambioDeOferta, mas: { estado?: string } = {}): Promise<OfertaFila> => {
     if (cambiaUnTexto(c, antes)) await seCorrigio(tx, productoId);
     return (await tx.productos.update({
@@ -292,7 +296,7 @@ export async function edicionDelTitular(req: Request, res: Response, activo: ElA
 }
 
 /** De qué comercio es. Para quien no es su titular, 403 sin decir de quién. */
-async function elActivoDe(req: Request, res: Response): Promise<ElActivo | null> {
+export async function elActivoDe(req: Request, res: Response): Promise<ElActivo | null> {
   const p = (await prisma.productos.findUnique({
     where: { id: req.params.productoId },
     select: { activo: { select: { id: true, nodo_key: true, subnodo_key: true } } },

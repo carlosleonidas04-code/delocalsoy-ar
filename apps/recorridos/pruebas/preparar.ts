@@ -3,7 +3,7 @@
  * sobre la misma base. Nunca sobre una base con personas: por eso pide que sea local.
  */
 import { prisma } from '@delocalsoy/db';
-import { AVISO, COMERCIO, COMERCIO_QUE_VENDE, idDe, LUGAR, MENSAJE, MURAL, OFERTA, permisoDe, RECLAMO, REPORTE, type Rol } from './entorno';
+import { AVISO, COMERCIO, CON_HISTORIA, COMERCIO_QUE_VENDE, idDe, LUGAR, MENSAJE, MURAL, OFERTA, permisoDe, RECLAMO, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
@@ -57,6 +57,18 @@ export default async function preparar(): Promise<void> {
       },
     });
   });
+  for (const { id, nombre } of CON_HISTORIA) {
+    await siFalta(prisma.productos.findUnique({ where: { id } }), async () => {
+      const titular = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: COMERCIO_QUE_VENDE } });
+      await prisma.productos.create({
+        data: {
+          id, activo_id: COMERCIO_QUE_VENDE, slug: id, nombre, categoria: 'retail', estado: 'aprobado', temporada_meses: [], created_by_hash: 'recorridos',
+          tipo: 'producto', formas: ['en_el_local'], arrepentimiento: 'tiene', condicion: 'nuevo', precio_centavos: 1_200_000, precio_sin_impuestos_centavos: 991_736, unidad: 'unidad', a_cargo_de: titular.id,
+        },
+      });
+      await prisma.oferta_precios.updateMany({ where: { producto_id: id }, data: { desde: new Date(Date.now() - 10 * 86_400_000) } });
+    });
+  }
   await siFalta(prisma.activos.findUnique({ where: { id: LUGAR } }), () =>
     prisma.activos.create({
       data: {

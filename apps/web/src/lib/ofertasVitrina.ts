@@ -13,6 +13,7 @@
 //  - v1 sin pagos: se dice que acá no se compra ni se paga.
 
 import { etiquetaNodoVecino, etiquetaZonaVecino } from './comerciosVitrinaTexto';
+import { promocionDe, type PromocionALaVista } from './promociones';
 
 export type VigenciaOferta = 'sin_vigencia' | 'programada' | 'vigente' | 'vencida' | 'sin_clasificar';
 
@@ -20,7 +21,9 @@ export interface OfertaItem {
   id: string;
   nombre: string;
   categoria: string | null;
+  /** El de hoy: con una promoción en curso, el de la promoción. */
   precio_centavos: number | null;
+  promocion: PromocionALaVista | null;
   vigencia_desde: string | null;
   vigencia_hasta: string | null;
   vigencia: VigenciaOferta;
@@ -56,6 +59,7 @@ export function normalizarListaOfertas(payload: unknown): OfertaItem[] | null {
       categoria: texto(o.categoria),
       precio_centavos:
         typeof o.precio_centavos === 'number' && Number.isInteger(o.precio_centavos) && o.precio_centavos >= 0 ? o.precio_centavos : null,
+      promocion: promocionDe(o),
       vigencia_desde: texto(o.vigencia_desde),
       vigencia_hasta: texto(o.vigencia_hasta),
       vigencia: VIGENCIAS.has(v) ? (v as VigenciaOferta) : 'sin_clasificar',

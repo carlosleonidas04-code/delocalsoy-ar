@@ -27,6 +27,7 @@ import { aQuienesBloqueo, quienBloqueo } from '../lib/bloqueos.js';
 import { loQueNoSeManda } from '../lib/controlOferta.js';
 import type { FrenoFila } from '../lib/frenosDeOfertas.js';
 import { habilitado } from '../lib/mercadoApertura.js';
+import { lasSinTerminar } from '../lib/promociones.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
@@ -630,8 +631,9 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       where: { objeto_tipo: 'oferta', objeto_id: { in: ids }, estado: 'a_corregir' },
       select: { objeto_id: true, motivo: true },
     })) as Array<{ objeto_id: string; motivo: string | null }>;
+    const promociones = await lasSinTerminar(ids);
     const pedidoDe = new Map(pedidos.map((p) => [p.objeto_id, p.motivo]));
-    res.json({ success: true, data: ofertas.map((o) => ({ ...o, pedido: pedidoDe.get(o.id) ?? null })), count: ofertas.length });
+    res.json({ success: true, data: ofertas.map((o) => ({ ...o, pedido: pedidoDe.get(o.id) ?? null, promocion: promociones.get(o.id) ?? null })), count: ofertas.length });
   } catch (err) {
     console.error('[comercios] ofertas propias:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las ofertas del comercio' });

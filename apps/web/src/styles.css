@@ -2982,6 +2982,15 @@ code {
   font-weight: 700;
 }
 
+.oferta-promocion a {
+  color: inherit;
+}
+
+.oferta-promocion p {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+}
+
 .ofertas__etiqueta {
   align-self: flex-start;
   padding: 0.125rem 0.5rem;

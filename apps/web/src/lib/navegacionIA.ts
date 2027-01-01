@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'misOfertas' | 'cargarOferta' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -69,6 +69,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   pasar: 'Pasarlo a otra persona',
   misOfertas: 'Mis ofertas',
   cargarOferta: 'Cargar una oferta',
+  promociones: 'Promociones',
   recibir: 'Recibir un comercio',
   comprobarMurales: 'Comprobar murales y artistas',
   misMurales: 'Mis murales',
@@ -119,7 +120,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
  * - '#/mi/comercio/:id/ofertas' → 'misOfertas', y con '/nueva', '/borrador/:id' o '/editar/:id' →
- *   'cargarOferta' (5.8, parte B; en la barra se marca Más).
+ *   'cargarOferta'; '#/mi/comercio/:id/promociones' (y '/nueva') → 'promociones' (5.8; en la barra se marca Más).
  * - '#/gestion/frenar-un-lugar' → 'frenarUnLugar' (5.13, solo administración).
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/patrimonio' (y '/:id') → 'cuidarPatrimonio'; '#/gestion/publicar-aviso' → 'publicarAviso' (WP-3.7).

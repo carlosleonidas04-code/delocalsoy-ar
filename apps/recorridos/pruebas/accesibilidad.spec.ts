@@ -37,6 +37,8 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   cuentaCobro: [[`#/mi/comercio/${COMERCIO}/cobro`, 'ciudadano']],
   pasar: [[`#/mi/comercio/${COMERCIO}/pasar`, 'ciudadano']],
   misOfertas: [[`#/mi/comercio/${COMERCIO}/ofertas`, 'ciudadano']],
+  promociones: [[`#/mi/comercio/${COMERCIO}/promociones`, 'ciudadano']],
+  nuevaPromocion: [[`#/mi/comercio/${COMERCIO}/promociones/nueva`, 'ciudadano'], [`#/mi/comercio/${COMERCIO}/promociones/nueva/${OFERTA}`, 'ciudadano']],
   nuevaOferta: ['', '/producto', '/comida', '/trabajo'].map((t) => [`#/mi/comercio/${COMERCIO}/ofertas/nueva${t}`, 'ciudadano'] as const),
   seguirOferta: [[`#/mi/comercio/${COMERCIO}/ofertas/borrador/${BORRADOR}`, 'ciudadano']],
   editarOferta: [[`#/mi/comercio/${COMERCIO}/ofertas/editar/${OFERTA}`, 'ciudadano']],

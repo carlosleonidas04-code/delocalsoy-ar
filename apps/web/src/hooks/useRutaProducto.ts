@@ -21,7 +21,7 @@ import type { VistaComprobar } from '../pantallas/PantallaComprobar';
 import type { TipoDeOferta } from '../lib/cargarOferta';
 import { resolverRuta, type RutaId, type RutaResuelta } from '../rutas';
 
-const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
+const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'promociones', 'nuevaPromocion', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
 
@@ -99,6 +99,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
       borradorId: id === 'seguirOferta' ? ruta!.parametros.borrador : null,
       ofertaId: id === 'editarOferta' ? ruta!.parametros.oferta : null,
     },
+    /** Las promociones, o poner una (5.8, parte C). */
+    promocion: { nueva: id === 'nuevaPromocion', ofertaId: id === 'nuevaPromocion' ? (ruta!.parametros.oferta ?? null) : null },
     /** Qué pantalla del Portal es y qué nombra (WP-3.7): «#lugar/:id» es la ficha de Patrimonio. */
     portal: {
       parte: (id === 'portalParte' ? ruta!.parametros.parte : id === 'lugar' ? 'patrimonio' : 'avisos') as ParteDelPortal,

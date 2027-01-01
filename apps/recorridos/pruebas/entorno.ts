@@ -11,6 +11,8 @@ export const COMERCIO = 'recorridos-comercio';
 export const COMERCIO_QUE_VENDE = 'recorridos-vende-comercio';
 export const MENSAJE = 'recorridos-mensaje';
 export const OFERTA = 'recorridos-oferta';
+/** Hace diez días que se ven al mismo precio: pueden tener uno tachado. Una por navegador, que corren a la vez. */
+export const CON_HISTORIA = ['chromium', 'webkit'].map((n) => ({ id: `recorridos-manta-${n}`, nombre: `Manta de telar ${n}` }));
 export const BORRADOR = 'recorridos-borrador';
 export const LUGAR = 'recorridos-lugar';
 export const REPORTE = 'recorridos-reporte';

@@ -11,6 +11,7 @@ import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import '../components/gestion/gestion.css';
 import { LoQueLeFalta } from '../components/ofertas/LoQueLeFalta';
 import '../components/ofertas/ofertas.css';
+import { Preguntar } from '../components/ofertas/Preguntar';
 import { ConMiCuenta, NoSeGuardo } from '../components/titulares/ConMiCuenta';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
@@ -40,31 +41,11 @@ import {
   type OfertaMia,
   type Salio,
 } from '../lib/misOfertas';
+import { fecha, hashNuevaPromocion, hashPromociones, puedeTenerPromocion } from '../lib/promociones';
 import { LO_QUE_SE_DECIDIO, MI_COMERCIO, hashEsMio, type MiComercio } from '../lib/titulares';
 
 const TITULO = 'mis-ofertas-comercio';
 type Accion = () => Promise<Salio | NoSalio>;
-
-/** La pregunta antes de retirar o de borrar. Al abrirse toma el foco. */
-function Preguntar({ pregunta, si, ocupado, alConfirmar, alVolver }: { pregunta: string; si: string; ocupado: boolean; alConfirmar: () => void; alVolver: () => void }) {
-  const texto = useRef<HTMLParagraphElement>(null);
-  useEffect(() => texto.current?.focus(), []);
-  return (
-    <div className="gestion-paso">
-      <p ref={texto} tabIndex={-1}>
-        {pregunta}
-      </p>
-      <div className="gestion-botones">
-        <button type="button" className="datos-boton" disabled={ocupado} onClick={alConfirmar}>
-          {si}
-        </button>
-        <button type="button" className="datos-boton" disabled={ocupado} onClick={alVolver}>
-          Volver
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function UnaOferta({ c, o, alHacer }: { c: MiComercio; o: OfertaMia; alHacer: (hecho: string) => void }) {
   // Cómo está hoy cambia acá mismo: releer toda la lista haría perder el lugar.
@@ -106,6 +87,11 @@ function UnaOferta({ c, o, alHacer }: { c: MiComercio; o: OfertaMia; alHacer: (h
       {queTiene(o).map((renglon) => (
         <p key={renglon}>{renglon}</p>
       ))}
+      {o.promocion !== null && (
+        <p>
+          {o.promocion.desde > diaEnSanJuan() ? `Promoción desde el ${fecha(o.promocion.desde)}` : 'Promoción'} hasta el {fecha(o.promocion.hasta)}
+        </p>
+      )}
       {grupo === 'no_se_ven' && (
         <p>
           <a className="datos-enlace" href={LO_QUE_SE_DECIDIO}>
@@ -185,6 +171,17 @@ function UnaOferta({ c, o, alHacer }: { c: MiComercio; o: OfertaMia; alHacer: (h
               <span className="sr-only">: {vista.nombre}</span>
             </a>
           )}
+          {o.promocion !== null ? (
+            <a className="datos-boton datos-enlace" href={hashPromociones(c.comercio_id)}>
+              Ver o apagar la promoción<span className="sr-only">: {vista.nombre}</span>
+            </a>
+          ) : (
+            puedeTenerPromocion(o) && (
+              <a className="datos-boton datos-enlace" href={hashNuevaPromocion(c.comercio_id, o.id)}>
+                Ponerle una promoción<span className="sr-only">: {vista.nombre}</span>
+              </a>
+            )
+          )}
           {sePuedeRetirar(o) && (
             <button type="button" ref={botonRetirar} className="datos-boton" disabled={ocupado} onClick={() => setPreguntando(true)}>
               Retirar<span className="sr-only">: {vista.nombre}</span>
@@ -227,6 +224,7 @@ function LasOfertas({ c, ofertas, cuenta, alHacer }: { c: MiComercio; ofertas: O
   const [borrado, setBorrado] = useState('');
   const tituloDeBorradores = useRef<HTMLParagraphElement>(null);
   const falta = c.falta_para_publicar ?? [];
+  const enMarcha = ofertas.filter((o) => o.promocion !== null && o.promocion.desde <= diaEnSanJuan()).length;
   const grupos = GRUPOS.map(([grupo, titulo]) => [titulo, ofertas.filter((o) => grupoDe(o) === grupo)] as const).filter(([, suyas]) => suyas.length > 0);
   return (
     <>
@@ -235,6 +233,13 @@ function LasOfertas({ c, ofertas, cuenta, alHacer }: { c: MiComercio; ofertas: O
           Nueva oferta
         </a>
       </p>
+      {ofertas.length > 0 && (
+        <p>
+          <a className="datos-enlace" href={hashPromociones(c.comercio_id)}>
+            Promociones · {enMarcha} en marcha
+          </a>
+        </p>
+      )}
       {falta.length === 0 ? (
         <p>Lo que publicás se ve en el momento. Un control automático frena lo que no se puede vender o lo que nadie comprobó.</p>
       ) : (
