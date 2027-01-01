@@ -42,8 +42,11 @@ async function seLee(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const colorScheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme });
-    // El color pasa de a poco: se mide cuando terminó.
-    await page.evaluate(() => new Promise(requestAnimationFrame).then(() => Promise.allSettled(document.getAnimations().map((a) => a.finished))));
+    // El color pasa de a poco, y lo de adentro arranca cuando termina lo de afuera: se mide cuando ya no se mueve nada.
+    await page.waitForFunction(async () => {
+      await new Promise((listo) => setTimeout(listo, 100));
+      return document.getAnimations().length === 0;
+    });
     const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.flatMap((v) => v.nodes.map((x) => `${colorScheme} ${v.id}: ${x.target.join(' ')}`))).toEqual([]);
   }
@@ -74,9 +77,13 @@ test('la cuenta: confirmar el correo, recuperar la contraseña y cambiar de corr
   const dos = await telefono(browser, errores);
   const confirmar = await enlaceDe(correo, 'Confirmá tu correo');
   await dos.goto(confirmar);
+  await expect(titulo(dos, 'Confirmá tu correo')).toBeFocused();
+  await seLee(dos);
+  await dos.getByRole('button', { name: 'Confirmar mi correo' }).click();
   await expect(dos.getByText('✓ Tu correo quedó confirmado.')).toBeVisible();
   await seLee(dos);
   await dos.reload();
+  await dos.getByRole('button', { name: 'Confirmar mi correo' }).click();
   await expect(titulo(dos, 'Este enlace ya no sirve')).toBeVisible();
   await seLee(dos);
 
@@ -132,6 +139,7 @@ test('la cuenta: confirmar el correo, recuperar la contraseña y cambiar de corr
   const cambiar = await enlaceDe(otro, 'Confirmá tu correo nuevo');
   await enlaceDe(correo, 'Pidieron cambiar el correo de tu cuenta');
   await dos.goto(cambiar);
+  await dos.getByRole('button', { name: 'Usar este correo' }).click();
   await expect(dos.getByText('✓ Tu correo cambió. Desde ahora entrás con el nuevo.')).toBeVisible();
 
   // Con el de antes ya no se entra; con el nuevo, sí.

@@ -13,7 +13,7 @@ import {
   type Rol,
 } from '../lib/auth.js';
 import { abrirSesion, cerrarSesion, renovarSesion } from '../lib/sesiones.js';
-import { pedirCorreo } from '../lib/correos.js';
+import { esperaPara, pedirCorreo } from '../lib/correos.js';
 import { olvidarIntentos, rateLimitAuth } from '../lib/rate-limit.js';
 import { comprobarCodigo, rolExigeSegundoPaso, segundoPasoDisponible } from '../lib/segundoPaso.js';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -81,7 +81,7 @@ function seudonimoAr1(usuarioId: string): string {
 
 /** El enlace para confirmar el correo. Si no se puede anotar, la cuenta queda igual: se pide de nuevo desde «Mi cuenta». */
 async function pedirConfirmar(usuario: { id: string; email: string }): Promise<void> {
-  if (!hayCorreo()) return;
+  if (!hayCorreo() || (await esperaPara(usuario.email)) > 0) return;
   await pedirCorreo(prisma, 'confirmar', usuario.email, usuario.id).catch((err: unknown) =>
     console.error('[auth] confirmar correo:', err instanceof Error ? err.name : 'error'),
   );

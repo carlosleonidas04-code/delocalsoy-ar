@@ -46,8 +46,8 @@ const TEMAS: ReadonlyArray<{ id: string; titulo: string; preguntas: ReadonlyArra
         'No puedo entrar',
         <>
           <p>
-            Fijate que el correo sea el mismo con el que hiciste la cuenta. Si no te acordás de la contraseña, te mandamos un
-            enlace para elegir otra.
+            Fijate que el correo sea el mismo con el que hiciste la cuenta. Si no te acordás de la contraseña, podés pedir un
+            enlace por correo para elegir otra. Si todavía no podemos mandar correos, te lo decimos al pedirlo.
           </p>
           <Enlace a="#/recuperar">Recuperar la contraseña</Enlace>
         </>,

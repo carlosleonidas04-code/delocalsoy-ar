@@ -25,13 +25,13 @@ export const cartas = {
   confirmar: (enlace: string) =>
     carta(
       'Confirmá tu correo',
-      'Con este correo se hizo una cuenta en DELocalSoy.AR. Si es tuya, abrí este enlace para confirmarlo:',
+      'Con este correo se hizo una cuenta en DELocalSoy.AR. Si es tuya, abrí este enlace y tocá «Confirmar mi correo»:',
       enlace,
       'Sirve una sola vez y vence en 3 días. Con el correo confirmado podés recuperar la contraseña si un día la perdés.',
       'Si no hiciste ninguna cuenta, no abras el enlace.',
     ),
   cambiar: (enlace: string) =>
-    carta('Confirmá tu correo nuevo', 'Pediste que tu cuenta use este correo. Para cambiarlo, abrí este enlace:', enlace, 'Sirve una sola vez y vence en 1 día. Hasta que lo abras, seguís entrando con el de antes.', 'Si no fuiste vos, no hagas nada: sin abrir el enlace no cambia nada.'),
+    carta('Confirmá tu correo nuevo', 'Pediste que tu cuenta use este correo. Para cambiarlo, abrí este enlace y tocá «Usar este correo»:', enlace, 'Sirve una sola vez y vence en 1 día. Hasta entonces, seguís entrando con el de antes.', 'Si no fuiste vos, no toques nada: la cuenta sigue con el correo de antes.'),
   /** El correo nuevo ya es de otra cuenta. Lo sabe solo quien abre ese correo. */
   yaTieneCuenta: () =>
     carta('Este correo ya tiene una cuenta', 'Alguien pidió usar este correo en otra cuenta. No se puede, porque ya hay una hecha con él.', 'Si fuiste vos, usá otro correo o entrá con la cuenta que ya tenés. Si no fuiste vos, no hace falta que hagas nada.'),
@@ -41,6 +41,7 @@ export const cartas = {
       'Alguien entró a tu cuenta y pidió que use otro correo. Si fuiste vos, no hace falta que hagas nada.',
       'Si no fuiste vos, cambiá tu contraseña ahora. Eso frena el cambio y cierra todas las sesiones:',
       `${sitio}/#/recuperar`,
+      'Hacelo enseguida. Cuando acepten el cambio desde el otro correo, con este ya no se puede recuperar la cuenta.',
     ),
   avisoContrasena: (sitio: string) =>
     carta('Tu contraseña cambió', 'La contraseña de tu cuenta cambió recién. Si fuiste vos, no hace falta que hagas nada.', 'Si no fuiste vos, pedí una nueva ahora:', `${sitio}/#/recuperar`),

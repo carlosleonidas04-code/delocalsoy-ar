@@ -53,7 +53,8 @@ async function queDecir({ clase, usuario_id, para }: Fila, sitio: string): Promi
     case 'confirmar':
       return cuenta.email === para && cuenta.correo_confirmado_en === null ? con(cartas.confirmar) : null;
     case 'cambiar':
-      return (await prisma.usuarios.count({ where: { email: para } })) > 0 ? sin(cartas.yaTieneCuenta()) : con(cartas.cambiar);
+      // Con cuenta, la carta no lleva el enlace, pero la fila queda igual: si no, quien lo pidió lo vería en la copia de sus datos.
+      return con((await prisma.usuarios.count({ where: { email: para } })) > 0 ? () => cartas.yaTieneCuenta() : cartas.cambiar);
     case 'aviso_cambio':
       return sin(cartas.avisoCambio(sitio));
     case 'aviso_contrasena':
@@ -87,10 +88,12 @@ export async function mandarCorreos(ahora: () => Date = () => new Date(), correo
     }
     const secreto = decir.conEnlace ? randomBytes(32).toString('base64url') : null;
     if (secreto !== null) {
-      const puesta = await prisma.correos.updateMany({
-        where: { id: fila.id },
-        data: { usuario_id: decir.usuario, huella: createHash('sha256').update(secreto).digest('hex'), vence_en: new Date(hoy.getTime() + dura!) },
-      });
+      const data = { usuario_id: decir.usuario, huella: createHash('sha256').update(secreto).digest('hex'), vence_en: new Date(hoy.getTime() + dura!) };
+      // Primero la cuenta y después el correo, en el mismo orden que la API.
+      const [, puesta] = await prisma.$transaction([
+        prisma.$queryRaw`SELECT 1 FROM usuarios WHERE id = ${decir.usuario} FOR KEY SHARE`,
+        prisma.correos.updateMany({ where: { id: fila.id }, data }),
+      ]);
       // Se canceló en el medio: por ejemplo, ya cambió la contraseña.
       if (puesta.count === 0) continue;
     }

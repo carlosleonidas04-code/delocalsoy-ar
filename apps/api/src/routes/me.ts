@@ -7,7 +7,7 @@ import { CuentaBorrarSchema, CuentaContrasenaSchema, CuentaCorreoSchema, CuentaN
 import { esGestion, hashPassword, requireJwt, requireRole, signToken, type Rol } from '../lib/auth.js';
 import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
 import { conContrasena } from '../lib/contrasena.js';
-import { anularEnlaces, esperaPara, pedirCorreo } from '../lib/correos.js';
+import { anularEnlaces, esperaPara, pedirCorreo, tomarCuenta } from '../lib/correos.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
 import { frenosQueLeTocan, loQueSeLee } from '../lib/frenosDeLugar.js';
 import { ABIERTOS, faltaParaPublicar, faltaParaRecibirPedidos, segundoPasoActivo, sinDatos, soltarComercios, type TitularFila } from '../lib/titular.js';
@@ -200,9 +200,10 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creada_en: 'asc' },
       select: { rol: true, creada_en: true, vence_en: true },
     });
-    // Los enlaces que siguen sirviendo y los avisos por mandar; lo demás ya se borró.
+    // Los enlaces que siguen sirviendo y los avisos por mandar; lo demás ya se borró. Lo que otra
+    // cuenta pidió para este correo no se muestra; los de la contraseña, si el correo es de verdad suyo.
     const correos = await prisma.correos.findMany({
-      where: { OR: [{ usuario_id: session.id }, { para: usuario.email }] },
+      where: { OR: [{ usuario_id: session.id }, ...(usuario.correo_confirmado_en === null ? [] : [{ para: usuario.email, clase: 'contrasena' }])] },
       orderBy: { creado_en: 'asc' },
       select: { clase: true, para: true, creado_en: true, mandado_en: true, vence_en: true },
     });
@@ -405,12 +406,14 @@ router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
     if (!usuario) return;
     const cambiada = await registrar({
       escribir: async (tx) => {
+        await tomarCuenta(tx, usuario.id);
         await tx.sesiones.deleteMany({ where: { usuario_id: usuario.id } });
         await anularEnlaces(tx, usuario);
         if (usuario.correo_confirmado_en !== null && hayCorreo()) await pedirCorreo(tx, 'aviso_contrasena', usuario.email, usuario.id);
-        // La misma que se comprobó: si cambió en el medio, no se pisa.
+        // La misma que se comprobó: si cambió en el medio, no se pisa, y esta sesión ya se cerró.
+        if ((await tx.usuarios.count({ where: { id: usuario.id, password_hash: usuario.password_hash } })) === 0) throw new Rechazo(401, 'sesión inválida: la contraseña cambió recién');
         return tx.usuarios.update({
-          where: { id: usuario.id, password_hash: usuario.password_hash },
+          where: { id: usuario.id },
           data: { password_hash: hashPassword(cuerpo.data.nueva), session_epoch: { increment: 1 } },
         });
       },
@@ -423,6 +426,10 @@ router.put('/contrasena', requireJwt, async (req: Request, res: Response) => {
     await abrirSesion(req, res, { usuarioId: usuario.id, rol, epoch });
     res.set('Cache-Control', 'no-store').json({ success: true, data: { token: signToken({ id: usuario.id, rol, ses: epoch }) } });
   } catch (err) {
+    if (err instanceof Rechazo) {
+      res.status(err.status).json({ success: false, error: err.message });
+      return;
+    }
     console.error('[me] contraseña:', sinDatos(err));
     res.status(500).json({ success: false, error: 'fallo al cambiar la contraseña' });
   }
@@ -449,9 +456,11 @@ router.post('/correo', requireJwt, async (req: Request, res: Response) => {
       return;
     }
     if (await pasoElLimite(res, 'correos-de:' + usuario.id, CORREOS_POR_HORA, 3600)) return;
-    const espera = await esperaPara(email);
+    // Al de ahora también le llega uno.
+    const espera = (await esperaPara(usuario.email)) || (await esperaPara(email));
     if (espera > 0) return responder429(res, espera);
     await prisma.$transaction(async (tx: Parameters<typeof pedirCorreo>[0]) => {
+      await tomarCuenta(tx, usuario.id);
       // Uno por vez: si se pide otro, el de antes ya no cambia nada.
       await tx.correos.deleteMany({ where: { usuario_id: usuario.id, clase: 'cambiar' } });
       await pedirCorreo(tx, 'aviso_cambio', usuario.email, usuario.id);

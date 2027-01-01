@@ -90,11 +90,11 @@ describe.skipIf(!dbUp)('mandar los correos', () => {
   });
 
   it('confirmar, cambiar y los avisos', async () => {
-    const [nueva, ya, otra] = [await cuenta('nueva', false), await cuenta('ya'), await cuenta('otra')];
+    const [nueva, ya, otra, pide] = [await cuenta('nueva', false), await cuenta('ya'), await cuenta('otra'), await cuenta('pide')];
     await pedir('confirmar', nueva.email, nueva.id, 5000);
     await pedir('confirmar', ya.email, ya.id, 4000);
     await pedir('cambiar', `${marca}-libre@example.test`, ya.id, 3000);
-    await pedir('cambiar', otra.email, ya.id, 2000);
+    await pedir('cambiar', otra.email, pide.id, 2000);
     await pedir('aviso_cambio', ya.email, ya.id, 1000);
     await pedir('aviso_contrasena', ya.email, ya.id);
     expect(await mandar()).toEqual({ mandados: 5, descartados: 1, pendientes: 0 });
@@ -103,7 +103,21 @@ describe.skipIf(!dbUp)('mandar los correos', () => {
     expect(secretoDe(cartas[1], 'correo/cambiar')).toHaveLength(43);
     // El aviso al de antes no dice cuál es el nuevo.
     expect(cartas[3].texto).not.toContain('libre');
-    expect((await prisma.correos.findMany({ orderBy: { creado_en: 'asc' } })).map((f: { clase: string }) => f.clase)).toEqual(['confirmar', 'cambiar']);
+    expect((await prisma.correos.findMany({ orderBy: { creado_en: 'asc' } })).map((f: { clase: string }) => f.clase)).toEqual(['confirmar', 'cambiar', 'cambiar']);
+    // La fila de la dirección ocupada queda igual que la otra: quien lo pidió la ve en la copia de sus datos.
+    const [libre, ocupada] = await prisma.correos.findMany({ where: { clase: 'cambiar' }, orderBy: { creado_en: 'asc' } });
+    for (const f of [libre, ocupada]) expect(f).toMatchObject({ huella: expect.any(String), vence_en: expect.any(Date), mandado_en: expect.any(Date) });
+    expect(cartas[2].texto).not.toMatch(/http/);
+  });
+
+  it('si se cancela mientras sale, el enlace que llega no sirve', async () => {
+    const c = await cuenta('cancela');
+    await pedir('contrasena', c.email);
+    // Lo que hace la API al cambiar la contraseña, justo cuando la carta está viajando.
+    const mientras = { mandar: async (x: Carta) => { await prisma.correos.deleteMany({ where: { usuario_id: c.id } }); cartas.push(x); } };
+    expect(await mandarCorreos(() => new Date(), mientras, SITIO)).toEqual({ mandados: 1, descartados: 0, pendientes: 0 });
+    expect(cartas).toHaveLength(1);
+    expect(await prisma.correos.count({ where: { OR: [{ usuario_id: c.id }, { para: c.email }] } })).toBe(0);
   });
 
   it('si no sale, insiste cada vez más espaciado y a la hora lo deja', async () => {

@@ -1,9 +1,8 @@
 /** «Tu correo» (8.2 y 8.4): se llega desde el enlace, para confirmarlo (`#/correo/confirmar/…`) o para cambiarlo (`#/correo/cambiar/…`). */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { clienteCuentaPropia } from '../components/cuenta/useGuardar';
 import '../components/datos/datos.css';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
-import { Esperando } from '../components/Esperando';
 import '../components/ingreso/ingreso.css';
 import { ErrorDeCuenta } from '../lib/cuentaPropia';
 import { clientePorCorreo, SIN_CONEXION, type QueAbre, type Resultado } from '../lib/porCorreo';
@@ -51,22 +50,25 @@ function MandarmeOtro() {
 
 export default function PantallaCorreo({ que, enlace }: { que: QueAbre; enlace: string }) {
   const [resultado, setResultado] = useState<Resultado | null>(null);
-  const pedido = useRef(false);
-  const abrir = () => {
-    setResultado(null);
-    void clientePorCorreo.abrir(que, enlace).then(setResultado);
+  const [ocupado, setOcupado] = useState(false);
+  const aceptar = async () => {
+    if (ocupado) return;
+    setOcupado(true);
+    setResultado(await clientePorCorreo.abrir(que, enlace));
+    setOcupado(false);
   };
-  // Una sola vez: el enlace se gasta al abrirlo y el segundo pedido diría que no sirve.
-  useEffect(() => {
-    if (pedido.current) return;
-    pedido.current = true;
-    abrir();
-  });
 
+  // Abrirlo no alcanza: la dirección pudo estar mal escrita y haberle llegado a otra persona.
   if (resultado === null) {
     return (
-      <div className="card pantalla-datos por-correo" key="abriendo">
-        <Esperando texto="Abriendo el enlace…" onReintentar={abrir} />
+      <div className="card pantalla-datos por-correo" key="preguntar">
+        <TituloDePantalla>{que === 'confirmar' ? 'Confirmá tu correo' : 'Tu correo nuevo'}</TituloDePantalla>
+        <p>{que === 'confirmar' ? 'Con este correo se hizo una cuenta. ¿Es tuya?' : 'Una cuenta pidió usar este correo. ¿Es la tuya?'}</p>
+        <button type="button" className={`${BOTON} ${BOTON}--primario`} aria-disabled={ocupado} onClick={() => void aceptar()}>
+          {ocupado ? 'Un momento…' : que === 'confirmar' ? 'Confirmar mi correo' : 'Usar este correo'}
+        </button>
+        <h2>¿No fuiste vos?</h2>
+        <p>Cerrá esta página. Si nadie toca el botón, no cambia nada.</p>
       </div>
     );
   }
@@ -106,8 +108,8 @@ export default function PantallaCorreo({ que, enlace }: { que: QueAbre; enlace: 
       ) : (
         <>
           <p role="alert">{SIN_CONEXION}</p>
-          <button type="button" className={`${BOTON} ${BOTON}--primario`} onClick={abrir}>
-            Probar de nuevo
+          <button type="button" className={`${BOTON} ${BOTON}--primario`} aria-disabled={ocupado} onClick={() => void aceptar()}>
+            {ocupado ? 'Un momento…' : 'Probar de nuevo'}
           </button>
         </>
       )}

@@ -19,8 +19,17 @@ describe('la cuenta, desde el correo', () => {
     for (const parte of ['Recuperar la contraseña', 'Mandarme el enlace', '¿Ya no usás ese correo?', 'Crear otra cuenta']) expect(t).toContain(parte);
   });
 
-  it('con un enlace, primero se fija si sirve: no muestra el formulario ni da nada por hecho', () => {
-    for (const e of [createElement(PantallaRecuperar, { enlace: 'abc' }), createElement(PantallaCorreo, { que: 'confirmar', enlace: 'abc' }), createElement(PantallaCorreo, { que: 'cambiar', enlace: 'abc' })]) {
+  it('confirmar o cambiar el correo pide un toque: abrir el enlace no alcanza', () => {
+    for (const [que, boton] of [['confirmar', 'Confirmar mi correo'], ['cambiar', 'Usar este correo']] as const) {
+      const t = texto(createElement(PantallaCorreo, { que, enlace: 'abc' }));
+      expect(t).toContain(boton);
+      expect(t).toContain('¿No fuiste vos?');
+      expect(t).not.toContain('✓');
+    }
+  });
+
+  it('con el enlace de la contraseña, primero se fija si sirve: no muestra el formulario ni da nada por hecho', () => {
+    for (const e of [createElement(PantallaRecuperar, { enlace: 'abc' })]) {
       const t = texto(e);
       expect(renderToStaticMarkup(e)).toContain('class="esperando"'); // el texto aparece si tarda
       expect(t).not.toMatch(/✓|Guardar/);

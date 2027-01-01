@@ -135,6 +135,18 @@ describe.skipIf(!dbUp)('la cuenta, desde el correo', () => {
     expect(r.map((x) => x.status).sort()).toEqual([200, 410]);
   });
 
+  it('cambiar la contraseña por correo, desde la cuenta y cambiar el correo a la vez: esperan, ninguno se traba', async () => {
+    for (let i = 0; i < 8; i += 1) {
+      const c = await cuenta(`juntos-${i}`);
+      const [clave, correo] = [await enlace('contrasena', c.id, c.email), await enlace('cambiar', c.id, `${marca}-juntos-nuevo-${i}@example.test`)];
+      const estados = (
+        await Promise.all([poner(clave), publica('/correo/cambiar', { enlace: correo }), pedir('PUT', '/api/me/contrasena', c.token, { password: CLAVE, nueva: 'desde-la-cuenta' }), poner(clave)])
+      ).map((r) => r.status);
+      expect(estados.filter((e) => e === 500), estados.join()).toEqual([]);
+      expect(estados).toContain(200);
+    }
+  });
+
   it('no sirve vencido, de otra clase, inventado, de un correo que ya no es el de la cuenta ni sin confirmar', async () => {
     const [c, sin] = [await cuenta('malos'), await cuenta('malos-sin', { confirmado: false })];
     const malos = [
@@ -227,6 +239,29 @@ describe.skipIf(!dbUp)('la cuenta, desde el correo', () => {
     expect([r.status, r.body]).toEqual([202, { success: true, data: { pedido: true } }]);
     expect((await publica('/correo/cambiar', { enlace: await enlace('cambiar', c.id, otra.email) })).status).toBe(409);
     expect((await prisma.usuarios.findUnique({ where: { id: c.id } }))?.email).toBe(c.email);
+  });
+
+  it('a una dirección le llegan diez por hora, contando el alta y los avisos de cambio', async () => {
+    const email = `${marca}-tope@example.test`;
+    expect((await publica('/register', { email, password: CLAVE })).status).toBe(201);
+    const { id } = (await prisma.usuarios.findUniqueOrThrow({ where: { email } })) as { id: string };
+    const token = signToken({ id, rol: 'ciudadano', ses: 1 });
+    for (let i = 0; i < 4; i += 1) expect((await pedir('POST', '/api/me/correo', token, { email: `${marca}-tope-${i}@example.test`, password: CLAVE })).status).toBe(202);
+    for (let i = 0; i < 5; i += 1) expect((await publica('/recuperar', { email })).status).toBe(202);
+    expect((await publica('/recuperar', { email })).status).toBe(429);
+    expect((await pedir('POST', '/api/me/correo', token, { email: `${marca}-tope-9@example.test`, password: CLAVE })).status).toBe(429);
+    expect(await anotados(email)).toHaveLength(10);
+  });
+
+  it('la copia de los datos no muestra lo que otra cuenta pidió para este correo', async () => {
+    const [c, sinConfirmar, otra] = [await cuenta('copia'), await cuenta('copia-sin', { confirmado: false }), await cuenta('copia-otra')];
+    for (const x of [c, sinConfirmar]) {
+      await enlace('cambiar', otra.id, x.email);
+      await publica('/recuperar', { email: x.email });
+    }
+    const de = async (x: { token: string }) => (await pedir('GET', '/api/me/export', x.token)).body.data.correos.map((f: { clase: string }) => f.clase);
+    expect(await de(c)).toEqual(['contrasena']);
+    expect(await de(sinConfirmar)).toEqual([]);
   });
 
   it('cambiar la contraseña desde la cuenta frena el cambio de correo y avisa', async () => {
