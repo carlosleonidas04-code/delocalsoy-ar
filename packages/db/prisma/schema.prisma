@@ -861,7 +861,8 @@ model mural_reclamos {
   estado              String    @default("espera") // espera | pide_mas | comprobado | no_comprobado
   nombre_artistico    String
   otras_personas      String? // lo lee solo la moderación: cada una se muestra cuando reclama y acepta
-  palabras            String?
+  palabras            String? // las lee la moderación antes de que se vean
+  sin_palabras        Boolean   @default(false) // la moderación las sacó
   pruebas             String[]
   aclaracion          String?
   muestra_foto        Boolean   @default(false)
@@ -916,6 +917,7 @@ model mural_mensajes {
   reclamo_id    String
   usuario_id    String // quien escribió: el artista no lo ve
   firma         String // «alguien de Centro»
+  no_llega      Boolean   @default(false) // de alguien a quien el artista bloqueó: lo ve solo quien escribió
   texto         String
   respuesta     String?
   respondido_en DateTime?

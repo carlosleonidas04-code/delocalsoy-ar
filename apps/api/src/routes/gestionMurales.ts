@@ -182,11 +182,16 @@ router.post(
         const objeto = { tipo: 'mural' as const, id };
         const hecho = id + ':' + ahora.toISOString();
         const propio = m.reclamos.find((x) => x.usuario_id === m.sumado_por);
-        if (propio === undefined) await avisar(tx, { para: [m.sumado_por], clase: estado === 'publicado' ? 'mural_se_ve' : estado === 'otra_foto' ? 'mural_otra_foto' : 'mural_no_se_publica', objeto, hecho });
-        else if (estado !== 'publicado') {
-          // Lo sumó quien dice que lo pintó: lo lee en «Mis murales», con el mismo motivo.
-          await tx.fotos.updateMany({ where: { reclamo_id: propio.id, estado: 'en_revision' }, data: { borrar_en: estado === 'no_publicado' ? enDias(DIAS_PARA_REVISAR) : null } });
-          await avisar(tx, { para: [m.sumado_por], clase: estado === 'otra_foto' ? 'mural_otra_foto' : 'mural_no_se_publica', objeto, hecho });
+        // Lo sumó quien dice que lo pintó: si no se publica, lo lee en «Mis murales», con el mismo motivo.
+        if (propio === undefined || estado !== 'publicado')
+          await avisar(tx, { para: [m.sumado_por], clase: estado === 'publicado' ? 'mural_se_ve' : estado === 'otra_foto' ? 'mural_otra_foto' : 'mural_no_se_publica', objeto, hecho });
+        if (estado !== 'otra_foto') {
+          // Las pruebas que nadie más va a mirar se van a los 90 días. Las de un reclamo que espera, cuando se decida.
+          const miradas = m.reclamos.filter((x) => estado === 'no_publicado' || x.estado !== 'espera').map((x) => x.id);
+          await tx.fotos.updateMany({ where: { reclamo_id: { in: miradas }, estado: 'en_revision', borrar_en: null }, data: { borrar_en: enDias(DIAS_PARA_REVISAR, ahora) } });
+          // Y se entera su artista, o quien pidió que se mirara de nuevo, aunque lo haya sumado otra persona.
+          const suyos = m.reclamos.filter((x) => (x.estado === 'comprobado' || x.otra_revision_en !== null) && (estado === 'publicado' || x.usuario_id !== m.sumado_por));
+          await avisar(tx, { para: suyos.map((x) => x.usuario_id), clase: 'mural_otra_revision', objeto, hecho });
         }
         return m;
       },
@@ -201,12 +206,12 @@ router.post(
 
 const ABIERTOS = ['espera', 'pide_mas', 'comprobado'];
 const RECLAMO = {
-  id: true, usuario_id: true, estado: true, creado_en: true, movido_en: true, nombre_artistico: true, otras_personas: true, aclaracion: true, pruebas: true,
+  id: true, usuario_id: true, estado: true, creado_en: true, movido_en: true, nombre_artistico: true, otras_personas: true, palabras: true, aclaracion: true, pruebas: true,
   muestra_foto: true, recibe_mensajes: true, recibe_aportes: true, otra_revision: true, otra_revision_en: true, decidido_por: true, decidido_en: true,
   _count: { select: { fotos: { where: { uso: 'prueba_mural', estado: 'en_revision' } } } },
 } as const;
 interface ReclamoFila {
-  id: string; usuario_id: string; estado: string; creado_en: Date; movido_en: Date; nombre_artistico: string; otras_personas: string | null; aclaracion: string | null; pruebas: string[];
+  id: string; usuario_id: string; estado: string; creado_en: Date; movido_en: Date; nombre_artistico: string; otras_personas: string | null; palabras: string | null; aclaracion: string | null; pruebas: string[];
   muestra_foto: boolean; recibe_mensajes: boolean; recibe_aportes: boolean; otra_revision: string | null; otra_revision_en: Date | null; decidido_por: string | null; decidido_en: Date | null;
   _count: { fotos: number };
 }
@@ -219,7 +224,7 @@ async function losReclamos(base: Pick<Tx, 'murales'>, muralId: string): Promise<
     select: { id: true, nodo_key: true, artista_dicho: true, fotos: LA_FOTO, reclamos: { where: { estado: { in: ABIERTOS } }, select: RECLAMO, orderBy: [{ creado_en: 'asc' }, { id: 'asc' }] } },
   })) as EnDisputa | null;
   if (m === null) throw noEsta();
-  return { m, visto: vistoDe([m.id, m.fotos[0]?.id, m.reclamos.map((r) => [r.id, r.estado, r.movido_en, r._count.fotos])]) };
+  return { m, visto: vistoDe([m.id, m.fotos[0]?.id, m.reclamos.map((r) => [r.id, r.estado, r.movido_en, r._count.fotos, r.palabras])]) };
 }
 /** Pidieron otra revisión después de la última decisión. */
 const pidioOtra = (r: ReclamoFila): boolean => r.otra_revision_en !== null && r.decidido_en !== null && r.otra_revision_en > r.decidido_en;
@@ -240,6 +245,7 @@ router.get(
         mandado_en: r.creado_en.toISOString(),
         nombre_artistico: r.nombre_artistico,
         otras_personas: r.otras_personas,
+        palabras: r.palabras,
         aclaracion: r.aclaracion,
         pruebas: r.pruebas as PruebaDeMural[],
         cuantas: r._count.fotos,
@@ -269,12 +275,13 @@ router.get(
 );
 
 /** Cierra o deja esperando un reclamo, con su aviso. Las pruebas se van a los 90 días. */
-async function decidir(tx: Tx, res: Response, mural_id: string, r: ReclamoFila, estado: 'comprobado' | 'pide_mas' | 'no_comprobado', motivo: string | null, ahora: Date): Promise<void> {
+async function decidir(tx: Tx, res: Response, mural_id: string, r: ReclamoFila, estado: 'comprobado' | 'pide_mas' | 'no_comprobado', motivo: string | null, ahora: Date, sinPalabras: string[] = []): Promise<void> {
   await tx.mural_reclamos.update({
     where: { id: r.id },
     data: {
       estado, motivo, decidido_por: yo(res), decidido_en: ahora, movido_en: ahora,
       comprobado_en: estado === 'comprobado' ? (r.estado === 'comprobado' ? undefined : ahora) : null,
+      ...(sinPalabras.includes(r.id) ? { palabras: null, sin_palabras: true } : {}),
     },
   });
   await tx.fotos.updateMany({ where: { reclamo_id: r.id, estado: 'en_revision' }, data: { borrar_en: enDias(DIAS_PARA_REVISAR, ahora) } });
@@ -309,7 +316,7 @@ router.post(
       escribir: async (tx) => {
         const m = await paraDecidir(tx, res, muralId, d.visto);
         if (m.reclamos.length !== 1) throw cambio();
-        await decidir(tx, res, muralId, m.reclamos[0], estado, d.motivo ?? null, new Date());
+        await decidir(tx, res, muralId, m.reclamos[0], estado, d.motivo ?? null, new Date(), d.sin_palabras);
         return m;
       },
       sello: (m) => ({ tipo: 'mural.artista', payload: { nodo_key: m.nodo_key, accion: estado, ...(estado === 'comprobado' ? { mural_id: muralId } : {}) } }),
@@ -334,7 +341,7 @@ router.post(
         const ahora = new Date();
         for (const x of m.reclamos) {
           const estado = d.de_quien === 'no_se_sabe' ? 'pide_mas' : d.de_quien === 'todas' || x.id === d.reclamo_id ? 'comprobado' : 'no_comprobado';
-          await decidir(tx, res, muralId, x, estado, d.motivo, ahora);
+          await decidir(tx, res, muralId, x, estado, d.motivo, ahora, d.sin_palabras);
         }
         return m;
       },

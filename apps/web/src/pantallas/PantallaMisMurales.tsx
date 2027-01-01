@@ -319,6 +319,8 @@ export function ElMio({ m, dicho, setDicho, releer, alSacar }: { m: MiMuralEnter
     setMuestra(r ?? antes);
     if (r === null) return;
     setDicho('✓ Guardado.');
+    // Apagarlos con la cuenta sin comprobar borra el nombre y el alias: se vuelve a leer.
+    if (cual === 'aportes' && !valor) releer();
   };
   if (ver === 'placa') return <LaPlaca m={m} alVolver={volver} />;
   if (ver === 'alias') return <CambiarAlias m={m} camino={camino} alVolver={volver} alGuardar={() => cambio('✓ Lo mandaste. Lo comprobamos y te lo mostramos acá.')} />;
@@ -336,6 +338,7 @@ export function ElMio({ m, dicho, setDicho, releer, alSacar }: { m: MiMuralEnter
       </p>
       <p role="status">{dicho}</p>
       {m.motivo !== null && <p className="titular-motivo">Motivo: {m.motivo}</p>}
+      {m.sin_palabras && <p>Las palabras que escribiste no se muestran: la moderación vio que insultan, piden plata, traen un alias o nombran a otra persona.</p>}
       {m.estado !== 'comprobado' && (
         <>
           <Pares

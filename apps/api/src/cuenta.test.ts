@@ -176,6 +176,7 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
       const mural = await prisma.murales.create({ data: { ...en, donde: marca, estado: 'publicado', sumado_por: id } });
       const suyo = await prisma.mural_reclamos.create({ data: { mural_id: mural.id, usuario_id: id, nombre_artistico: 'x' } });
       await prisma.mural_gracias.create({ data: { mural_id: mural.id, usuario_id: id } });
+      await prisma.mural_bloqueos.create({ data: { artista_id: id, usuario_id: id } });
       await prisma.mural_mensajes.create({ data: { reclamo_id: suyo.id, usuario_id: id, firma: 'alguien', texto: 'me gusta' } });
       await prisma.confirmaciones.create({ data: { objeto_tipo: 'reporte', objeto_id: marca, respuesta: 'sigue_igual', confirmante_hash: yo, creado_en: new Date() } });
     }

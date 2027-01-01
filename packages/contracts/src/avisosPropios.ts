@@ -63,6 +63,7 @@ export const AVISOS = {
   mural_mas_pruebas: { ...fijo, grupo: 'murales', frase: 'Hacen falta más pruebas de que pintaste un mural', pantalla: 'mis-murales', te_toca: true },
   mural_no_comprobado: { ...fijo, grupo: 'murales', frase: 'No comprobamos que hayas pintado un mural', pantalla: 'mis-murales' },
   mural_fuera: { ...fijo, grupo: 'murales', frase: 'Un mural tuyo dejó de verse', pantalla: 'mis-murales' },
+  mural_otra_revision: { ...fijo, grupo: 'murales', frase: 'Miramos de nuevo un mural tuyo', pantalla: 'mis-murales' },
   mural_cuenta_coincide: { ...fijo, grupo: 'murales', frase: 'Comprobamos tu alias para recibir aportes', pantalla: 'mis-murales' },
   mural_cuenta_no_coincide: { ...fijo, grupo: 'murales', frase: 'El alias para tus aportes no está a tu nombre', pantalla: 'mis-murales', te_toca: true },
   mural_cuenta_cambiada: { ...fijo, grupo: 'murales', frase: 'Cambió el alias de un mural tuyo. Si no fuiste vos, entrá ahora', pantalla: 'mis-murales' },

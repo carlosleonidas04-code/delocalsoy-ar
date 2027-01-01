@@ -53,7 +53,7 @@ describe('murales y arte', () => {
 
 describe('mis murales', () => {
   const mio: MiMuralEntero = {
-    id: 'r1', mural_id: 'm1', nombre: 'Zonda', donde: 'Mitre y Rioja', lugar, nombre_artistico: 'Ana', estado: 'comprobado', mural_estado: 'publicado', motivo: null, puede_pedir_otra_revision: false,
+    id: 'r1', mural_id: 'm1', nombre: 'Zonda', donde: 'Mitre y Rioja', lugar, nombre_artistico: 'Ana', estado: 'comprobado', mural_estado: 'publicado', motivo: null, puede_pedir_otra_revision: false, sin_palabras: false,
     mandado_en: '2026-12-10T12:00:00.000Z', comprobado_en: '2026-12-12T12:00:00.000Z', pruebas: 2, se_ve_la_foto: true, sin_contestar: 1, muestra: { foto: true, mensajes: true, aportes: false },
     gracias: 38, mensajes: [{ id: 'x1', firma: 'alguien de Centro', texto: '¡Qué lindo!', en: '2026-12-22T12:00:00.000Z', respuesta: null }], alias: null, segundo_paso: false,
   };
@@ -78,7 +78,7 @@ describe('mis murales', () => {
 
 describe('comprobar murales', () => {
   const c = (tipo: CasoDeMural['tipo']): CasoDeMural => ({ tipo, id: 'm1', nombre: null, donde: 'Mitre', lugar, entro: '2026-12-20T12:00:00.000Z', es_parte: false });
-  const r = (id: string, dia: string) => ({ id, mandado_en: `2026-12-${dia}T12:00:00.000Z`, nombre_artistico: `Artista ${id}`, otras_personas: null, aclaracion: null, pruebas: ['boceto' as const], cuantas: 2, pide: { foto: true, mensajes: true, aportes: false }, ya_comprobado: false, otra_revision: null });
+  const r = (id: string, dia: string) => ({ id, mandado_en: `2026-12-${dia}T12:00:00.000Z`, nombre_artistico: `Artista ${id}`, otras_personas: null, palabras: id === 'r1' ? 'Un sol para el barrio.' : null, aclaracion: null, pruebas: ['boceto' as const], cuantas: 2, pide: { foto: true, mensajes: true, aportes: false }, ya_comprobado: false, otra_revision: null });
   const juntos = { visto: 'v', foto_id: null, artista_dicho: null, reclamos: [r('r1', '18'), r('r2', '22')] };
   it('en todos los casos pide decir que no hay relación, y nada arranca marcado', () => {
     const casos = [
@@ -94,6 +94,12 @@ describe('comprobar murales', () => {
     expect(casos[0]).toContain('su artista pidió sacarlo');
     expect(casos[2]).toContain('A ninguna le decimos quién es la otra.');
     expect(casos[3]).toContain('No mandes plata.');
+  });
+  it('quien modera lee las palabras antes de que se vean, y puede no mostrarlas', () => {
+    const html = ver(h(DecidirReclamo, { c: c('reclamo'), d: { ...juntos, reclamos: [r('r1', '18')] }, alDecidir: nada }));
+    expect(html).toContain('«Un sol para el barrio.»');
+    expect(html).toContain('No mostrarlas');
+    expect(ver(h(DecidirReclamo, { c: c('reclamo'), d: { ...juntos, reclamos: [r('r2', '22')] }, alDecidir: nada }))).not.toContain('No mostrarlas');
   });
   it('las pruebas no se abren solas', () => {
     expect(ver(h(DecidirReclamo, { c: c('reclamo'), d: { ...juntos, reclamos: [r('r1', '18')] }, alDecidir: nada }))).toContain('Al abrirlos queda anotado que los miraste.');

@@ -7,9 +7,9 @@ import type { LugarRef } from './territorio.js';
  * ni aportes. La plataforma no toca la plata: solo muestra un alias comprobado.
  */
 
-// Postgres no guarda el carácter nulo.
+// Postgres no guarda el carácter nulo ni medio emoji.
 const texto = (minimo: number, maximo: number) =>
-  z.string().trim().min(minimo).max(maximo).refine((t) => !t.includes('\0'), 'carácter inválido');
+  z.string().trim().min(minimo).max(maximo).refine((t) => !/\0|[\uD800-\uDFFF]/u.test(t), 'carácter inválido');
 const opcional = (maximo: number) => texto(0, maximo).transform((t) => t || null).nullish().transform((t) => t ?? null);
 const clave = z.string().regex(/^[a-z0-9_]{1,200}$/, 'lugar inválido');
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'código inválido');
@@ -18,6 +18,8 @@ const visto = z.string().min(1).max(64);
 const codigo = z.string().trim().min(6).max(20);
 const motivo = texto(10, 500);
 const sinRelacion = z.literal(true);
+/** De quiénes no se muestran las palabras que escribieron: insultan, piden plata o nombran a alguien. */
+const sinPalabras = z.array(id).max(50).optional();
 
 /** Cuántas pruebas se pueden mandar por reclamo. */
 export const PRUEBAS_MAXIMAS = 6;
@@ -135,6 +137,7 @@ export const MuralReclamoDecisionSchema = z
     pruebas: Marca,
     firma: z.enum(['coincide', 'no_coincide', 'no_tiene']),
     motivo: motivo.optional(),
+    sin_palabras: sinPalabras,
     sin_relacion: sinRelacion,
   })
   .strict()
@@ -147,6 +150,7 @@ export const MuralDisputaDecisionSchema = z
     reclamo_id: id.optional(),
     visto,
     motivo,
+    sin_palabras: sinPalabras,
     sin_relacion: sinRelacion,
   })
   .strict()
@@ -243,6 +247,8 @@ export interface MiMural {
   se_ve_la_foto: boolean;
   sin_contestar: number;
   muestra: { foto: boolean; mensajes: boolean; aportes: boolean };
+  /** La moderación no muestra las palabras que escribió. */
+  sin_palabras: boolean;
 }
 export interface MensajeRecibido {
   id: string;
@@ -285,6 +291,8 @@ export interface ReclamoPorDecidir {
   mandado_en: string;
   nombre_artistico: string;
   otras_personas: string | null;
+  /** Al confirmar, las lee cualquiera en la ficha. */
+  palabras: string | null;
   aclaracion: string | null;
   pruebas: PruebaDeMural[];
   cuantas: number;

@@ -26,6 +26,8 @@ export const rutaDeMurales =
   async (req: Request, res: Response): Promise<void> => {
     res.set('Cache-Control', 'no-store');
     try {
+      // La base no guarda ese carácter: nada lo puede tener en su código.
+      if (Object.values(req.params).some((p) => String(p).includes('\0'))) throw new Rechazo(404, 'mural no encontrado');
       await atender(req, res);
     } catch (err) {
       if (err instanceof Rechazo) {
@@ -220,6 +222,8 @@ export async function soltarMurales(tx: Tx, usuarioId: string): Promise<void> {
   for (const r of mios) {
     await turnoDelMural(tx, r.mural_id);
     await sacarArtista(tx, r);
+    // La foto que subió se va con su cuenta, también si el mural sigue.
+    if (r.estado === 'comprobado') await borrarFotosDe(tx, { mural_id: r.mural_id, usuario_id: usuarioId });
     // El que sumó para reclamarlo y nadie llegó a mirar.
     if (r.mural.sumado_por === usuarioId && ['espera', 'otra_foto', 'no_publicado'].includes(r.mural.estado)) {
       await borrarFotosDe(tx, { mural_id: r.mural_id });

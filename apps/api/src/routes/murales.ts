@@ -265,14 +265,17 @@ router.post(
             if (visto.dominio_publico) throw new Rechazo(409, 'quien pintó este mural murió hace más de 70 años. Si no es así, avisá que algo está mal');
             mural = visto;
           }
-          const antes = (await tx.mural_reclamos.findUnique({ where: { mural_id_usuario_id: { mural_id: mural.id, usuario_id: quien } }, select: { id: true, estado: true } })) as { id: string; estado: string } | null;
+          const antes = (await tx.mural_reclamos.findUnique({ where: { mural_id_usuario_id: { mural_id: mural.id, usuario_id: quien } }, select: { id: true, estado: true, alias_comprobado_en: true } })) as { id: string; estado: string; alias_comprobado_en: Date | null } | null;
           if (antes?.estado === 'comprobado') throw new Rechazo(409, 'ya comprobamos que es tuyo: está en «Mis murales»');
           if (antes !== null && antes.estado !== 'no_comprobado') throw new Rechazo(409, 'ya lo estamos comprobando: está en «Mis murales»');
+          // Igual que al cambiarlo desde «Mis murales»: si ya hubo uno comprobado, el nuevo espera 24 horas.
+          const cambiaElAlias = pedido.cuenta !== undefined && antes !== null && antes.alias_comprobado_en !== null;
           const datos = {
             estado: 'espera',
             nombre_artistico: pedido.nombre_artistico,
             otras_personas: pedido.otras_personas,
             palabras: pedido.palabras,
+            sin_palabras: false,
             pruebas: pedido.pruebas,
             aclaracion: null,
             muestra_foto: pedido.muestra_foto,
@@ -282,6 +285,7 @@ router.post(
             alias: pedido.cuenta?.alias ?? null,
             alias_estado: pedido.cuenta === undefined ? null : 'por_comprobar',
             alias_cargado_en: pedido.cuenta === undefined ? null : ahora,
+            alias_visible_desde: cambiaElAlias ? new Date(ahora.getTime() + HORAS_ALIAS_NUEVO * HORA_MS) : null,
             motivo: null,
             otra_revision: null,
             movido_en: ahora,
@@ -292,6 +296,7 @@ router.post(
               ? await tx.mural_reclamos.create({ data: { ...datos, mural_id: mural.id, usuario_id: quien }, select: { id: true } })
               : await tx.mural_reclamos.update({ where: { id: antes.id }, data: datos, select: { id: true } });
           await usarFotos(tx, pedido.fotos, quien, 'prueba_mural', { reclamo_id: id });
+          if (cambiaElAlias) await avisar(tx, { para: [quien], clase: 'mural_cuenta_cambiada', objeto: { tipo: 'mural', id: mural.id }, hecho: id + ':' + ahora.toISOString() });
           return { id, mural };
         },
         // Sin decir de cuál: a quien ya lo reclamó no se le cuenta que hay otra persona.
@@ -303,16 +308,17 @@ router.post(
 );
 
 const MIO = {
-  id: true, usuario_id: true, mural_id: true, nombre_artistico: true, estado: true, motivo: true, otra_revision_en: true, decidido_en: true,
+  id: true, usuario_id: true, mural_id: true, nombre_artistico: true, sin_palabras: true, estado: true, motivo: true, otra_revision_en: true, decidido_en: true,
   creado_en: true, movido_en: true, comprobado_en: true, muestra_foto: true, recibe_mensajes: true, recibe_aportes: true,
   alias: true, alias_estado: true, alias_comprobado_en: true, alias_visible_desde: true,
   mural: {
     select: {
       id: true, nombre: true, donde: true, nodo_key: true, subnodo_key: true, estado: true, dominio_publico: true, sin_foto: true, motivo: true, decidido_en: true,
       reclamos: { where: { estado: 'comprobado' }, select: { muestra_foto: true } },
+      fotos: LA_FOTO,
     },
   },
-  _count: { select: { fotos: { where: { uso: 'prueba_mural', estado: 'en_revision' } }, mensajes: { where: { respuesta: null } } } },
+  _count: { select: { fotos: { where: { uso: 'prueba_mural', estado: 'en_revision' } }, mensajes: { where: { respuesta: null, no_llega: false } } } },
 } satisfies Prisma.mural_reclamosSelect;
 type Mio = Prisma.mural_reclamosGetPayload<{ select: typeof MIO }>;
 
@@ -330,9 +336,10 @@ const comoMio = (r: Mio, unidades: Unidades): MiMural => ({
   mandado_en: r.creado_en.toISOString(),
   comprobado_en: r.comprobado_en?.toISOString() ?? null,
   pruebas: r._count.fotos,
-  se_ve_la_foto: r.estado === 'comprobado' && seVeLaFoto(r.mural),
+  se_ve_la_foto: r.estado === 'comprobado' && seVeLaFoto(r.mural) && r.mural.fotos.length > 0,
   sin_contestar: r._count.mensajes,
   muestra: { foto: r.muestra_foto, mensajes: r.recibe_mensajes, aportes: r.recibe_aportes },
+  sin_palabras: r.sin_palabras,
 });
 
 // GET /api/murales/mios
@@ -372,7 +379,7 @@ router.get(
     const [gracias, mensajes, unidades, segundo_paso] = (await Promise.all([
       suyo ? prisma.mural_gracias.count({ where: { mural_id: r.mural_id } }) : 0,
       suyo
-        ? prisma.mural_mensajes.findMany({ where: { reclamo_id: r.id }, orderBy: [{ creado_en: 'desc' }, { id: 'desc' }], take: 200, select: { id: true, firma: true, texto: true, creado_en: true, respuesta: true } })
+        ? prisma.mural_mensajes.findMany({ where: { reclamo_id: r.id, no_llega: false }, orderBy: [{ creado_en: 'desc' }, { id: 'desc' }], take: 200, select: { id: true, firma: true, texto: true, creado_en: true, respuesta: true } })
         : [],
       leerUnidades(r.mural.nodo_key),
       segundoPasoActivo(yo(res)),
@@ -409,7 +416,11 @@ router.patch(
           if (pedido.aportes === true && r.alias === null) throw new RechazoConCodigo(409, 'falta_alias', 'para recibir aportes, primero cargá tu alias');
           await tx.mural_reclamos.update({
             where: { id: r.id },
-            data: { muestra_foto: pedido.foto, recibe_mensajes: pedido.mensajes, recibe_aportes: pedido.aportes },
+            data: {
+              muestra_foto: pedido.foto, recibe_mensajes: pedido.mensajes, recibe_aportes: pedido.aportes,
+              // Si no quiere aportes, ya nadie va a comprobar la cuenta: el nombre completo no se guarda.
+              ...(pedido.aportes === false && r.alias_estado === 'por_comprobar' ? { nombre_completo: null, alias: null, alias_estado: null, alias_cargado_en: null, alias_visible_desde: null } : {}),
+            },
           });
           return elMio(tx, r.id, yo(res));
         },
@@ -558,7 +569,7 @@ router.delete(
 async function suMensaje(tx: Tx, reclamoId: string, mensajeId: string, quien: string) {
   const mio = await conTurno(tx, reclamoId, quien);
   comprobado(mio);
-  const mensaje = (await tx.mural_mensajes.findFirst({ where: { id: mensajeId, reclamo_id: mio.id }, select: { id: true, usuario_id: true, respuesta: true } })) as { id: string; usuario_id: string; respuesta: string | null } | null;
+  const mensaje = (await tx.mural_mensajes.findFirst({ where: { id: mensajeId, reclamo_id: mio.id, no_llega: false }, select: { id: true, usuario_id: true, respuesta: true } })) as { id: string; usuario_id: string; respuesta: string | null } | null;
   if (mensaje === null) throw new Rechazo(404, 'mensaje no encontrado');
   return { mio, mensaje };
 }
@@ -697,11 +708,11 @@ router.post(
       const m = await conArtista(tx, req.params.id, quien);
       const artista = m.reclamos.find((r) => r.id === artista_id);
       if (artista === undefined) throw new Rechazo(404, 'quien lo pintó ya no está');
-      // A quien bloqueó no se le dice: la respuesta es la misma.
-      const bloqueado = (await tx.mural_bloqueos.count({ where: { artista_id: artista.usuario_id, usuario_id: quien } })) > 0;
-      if (!artista.recibe_mensajes || bloqueado) throw new Rechazo(409, 'quien lo pintó no recibe mensajes por ahora');
-      const { id } = await tx.mural_mensajes.create({ data: { reclamo_id: artista.id, usuario_id: quien, firma: await firmaDe(tx, quien), texto }, select: { id: true } });
-      await avisar(tx, { para: [artista.usuario_id], clase: 'mural_mensaje', objeto: { tipo: 'mural', id: m.id }, hecho: id });
+      if (!artista.recibe_mensajes) throw new Rechazo(409, 'quien lo pintó no recibe mensajes por ahora');
+      // A quien bloqueó no se le dice: ve su mensaje como mandado, y al artista no le llega.
+      const no_llega = (await tx.mural_bloqueos.count({ where: { artista_id: artista.usuario_id, usuario_id: quien } })) > 0;
+      const { id } = await tx.mural_mensajes.create({ data: { no_llega, reclamo_id: artista.id, usuario_id: quien, firma: await firmaDe(tx, quien), texto }, select: { id: true } });
+      if (!no_llega) await avisar(tx, { para: [artista.usuario_id], clase: 'mural_mensaje', objeto: { tipo: 'mural', id: m.id }, hecho: id });
     });
     res.status(201).json({ success: true, data: { mandado: true } });
   }),

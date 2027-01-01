@@ -194,7 +194,13 @@ function LasPruebas({ muralId, r }: { muralId: string; r: ReclamoPorDecidir }) {
   );
 }
 
-function LoQueMando({ muralId, r, titulo }: { muralId: string; r: ReclamoPorDecidir; titulo: string }) {
+/** De quiénes no se muestran las palabras. */
+function usePalabras() {
+  const [sin, setSin] = useState<string[]>([]);
+  return { sin, alCambiar: (id: string, no: boolean) => setSin((antes) => (no ? [...antes, id] : antes.filter((x) => x !== id))) };
+}
+
+function LoQueMando({ muralId, r, titulo, palabras }: { muralId: string; r: ReclamoPorDecidir; titulo: string; palabras: ReturnType<typeof usePalabras> }) {
   return (
     <section className="datos-seccion">
       <h3>{titulo}</h3>
@@ -209,6 +215,17 @@ function LoQueMando({ muralId, r, titulo }: { muralId: string; r: ReclamoPorDeci
           ...(r.ya_comprobado ? [['Estado', 'Ya comprobado'] as const] : []),
         ]}
       />
+      {r.palabras !== null && (
+        <>
+          <p className="datos-nota">Estas palabras las va a leer cualquiera en la ficha del mural:</p>
+          <p>«{r.palabras}»</p>
+          <div className="gestion-paso">
+            <Marca valor={palabras.sin.includes(r.id)} alCambiar={(no) => palabras.alCambiar(r.id, no)}>
+              No mostrarlas: insultan, piden plata, traen un alias o nombran a otra persona.
+            </Marca>
+          </div>
+        </>
+      )}
       <LasPruebas muralId={muralId} r={r} />
     </section>
   );
@@ -229,6 +246,7 @@ export function DecidirReclamo({ c, d, alDecidir }: PropsCaso<ReclamosPorDecidir
   const [motivo, setMotivo] = useState('');
   const [sinRelacion, setSinRelacion] = useState(false);
   const envio = useEnvio();
+  const palabras = usePalabras();
   const r = d.reclamos[0];
   const confirma = pruebas === 'coincide' && firma !== null && firma !== 'no_coincide';
   const decidir = async () => {
@@ -241,7 +259,7 @@ export function DecidirReclamo({ c, d, alDecidir }: PropsCaso<ReclamosPorDecidir
           : ((accion === 'confirmar' ? null : faltaElMotivo(motivo)) ?? (sinRelacion ? null : FALTA_LA_RELACION));
     if (falta !== null || accion === null) return envio.falta(falta ?? '');
     const hecho = await envio.enviar(() =>
-      mandar('POST', `${uno(c)}/decision`, { accion, visto: d.visto, pruebas, firma, ...(accion === 'confirmar' ? {} : { motivo: motivo.trim() }), sin_relacion: true }),
+      mandar('POST', `${uno(c)}/decision`, { accion, visto: d.visto, pruebas, firma, ...(accion === 'confirmar' ? {} : { motivo: motivo.trim() }), sin_palabras: palabras.sin, sin_relacion: true }),
     );
     if (hecho === null) return;
     alDecidir(
@@ -255,7 +273,7 @@ export function DecidirReclamo({ c, d, alDecidir }: PropsCaso<ReclamosPorDecidir
   return (
     <>
       {LA_FOTO_DEL_MURAL(d.foto_id)}
-      <LoQueMando muralId={c.id} r={r} titulo="Lo que mandó" />
+      <LoQueMando muralId={c.id} r={r} titulo="Lo que mandó" palabras={palabras} />
       <Formulario
         envio={envio}
         boton={confirma ? 'Confirmar al artista' : 'Decidir'}
@@ -327,11 +345,12 @@ export function DecidirDisputa({ c, d, alDecidir }: PropsCaso<ReclamosPorDecidir
   const envio = useEnvio();
   const quien = (r: ReclamoPorDecidir, i: number) => `Quien reclamó el ${M.elDia(r.mandado_en)}${d.reclamos.filter((o) => M.elDia(o.mandado_en) === M.elDia(r.mandado_en)).length > 1 ? ` (${i + 1})` : ''}`;
   const dos = d.reclamos.length === 2;
+  const palabras = usePalabras();
   const decidir = async () => {
     const falta = de === null ? 'Elegí de quién es.' : (faltaElMotivo(motivo) ?? (sinRelacion ? null : FALTA_LA_RELACION));
     if (falta !== null || de === null) return envio.falta(falta ?? '');
     const una = de !== 'todas' && de !== 'no_se_sabe';
-    const r = await envio.enviar(() => mandar('POST', `${uno(c)}/decision`, { de_quien: una ? 'una' : de, ...(una ? { reclamo_id: de } : {}), visto: d.visto, motivo: motivo.trim(), sin_relacion: true }));
+    const r = await envio.enviar(() => mandar('POST', `${uno(c)}/decision`, { de_quien: una ? 'una' : de, ...(una ? { reclamo_id: de } : {}), visto: d.visto, motivo: motivo.trim(), sin_palabras: palabras.sin, sin_relacion: true }));
     if (r === null) return;
     alDecidir(
       una
@@ -345,7 +364,7 @@ export function DecidirDisputa({ c, d, alDecidir }: PropsCaso<ReclamosPorDecidir
     <>
       {LA_FOTO_DEL_MURAL(d.foto_id)}
       {d.reclamos.map((r, i) => (
-        <LoQueMando key={r.id} muralId={c.id} r={r} titulo={quien(r, i)} />
+        <LoQueMando key={r.id} muralId={c.id} r={r} titulo={quien(r, i)} palabras={palabras} />
       ))}
       <Formulario
         envio={envio}

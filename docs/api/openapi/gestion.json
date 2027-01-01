@@ -1250,7 +1250,7 @@
       ],
       "responses": {
         "200": {
-          "description": "{visto, foto_id, artista_dicho, reclamos}"
+          "description": "{visto, foto_id, artista_dicho, reclamos}. Cada reclamo trae las palabras que se van a ver en la ficha"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
@@ -1377,6 +1377,13 @@
                 },
                 "motivo": {
                   "type": "string"
+                },
+                "sin_palabras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Códigos de los reclamos cuyas palabras no se muestran"
                 }
               }
             }
@@ -1460,6 +1467,13 @@
                 },
                 "motivo": {
                   "type": "string"
+                },
+                "sin_palabras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Códigos de los reclamos cuyas palabras no se muestran"
                 }
               }
             }

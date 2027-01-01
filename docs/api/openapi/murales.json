@@ -181,7 +181,7 @@
   "/api/murales/reclamos": {
     "post": {
       "summary": "3.10: decir que un mural es propio — requireJwt",
-      "description": "De uno que ya está (mural_id) o de uno nuevo (nuevo). Con cuenta, pide el código del segundo paso. Sello mural.artista, sin decir de cuál.",
+      "description": "De uno que ya está (mural_id) o de uno nuevo (nuevo). Con cuenta, pide el código del segundo paso. Sello mural.artista, sin decir de cuál. Si ya tuvo un alias comprobado en ese reclamo, el nuevo se muestra a las 24 horas.",
       "requestBody": {
         "required": true,
         "content": {
@@ -434,7 +434,8 @@
         "503": {
           "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
         }
-      }
+      },
+      "description": "Apagar los aportes con la cuenta por comprobar borra el nombre completo y el alias."
     }
   },
   "/api/murales/mios/{id}/alias": {
@@ -910,7 +911,7 @@
   "/api/murales/{id}/mensajes": {
     "post": {
       "summary": "3.10: dejarle un mensaje a uno de sus artistas — requireJwt",
-      "description": "De 10 a 500 letras, sin datos de contacto. Llega firmado «alguien de {lugar}». Sin sello.",
+      "description": "De 10 a 500 letras, sin datos de contacto. Llega firmado «alguien de {lugar}». Sin sello. Si el artista bloqueó a quien escribe, responde lo mismo y el mensaje no le llega.",
       "parameters": [
         {
           "name": "id",

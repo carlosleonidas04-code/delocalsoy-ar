@@ -352,17 +352,24 @@ describe.skipIf(!dbUp)('murales', () => {
     bien(await decir(), 201);
     const { mensajes } = bien(await pedir('GET', `/api/murales/mios/${reclamo}`, 'beto'));
     bien(await pedir('POST', `/api/murales/mios/${reclamo}/mensajes/${mensajes[0].id}/avisar`, 'beto', { que_tiene: 'insulta' }), 201);
-    const bloqueada = await decir();
-    bien(await pedir('PATCH', `/api/murales/mios/${reclamo}/muestra`, 'beto', { mensajes: false }));
-    const noRecibe = await pedir('POST', `/api/murales/${mural}/mensajes`, 'cami', { artista_id: reclamo, texto: 'Hola, me gusta mucho.' });
-    expect(bloqueada).toEqual(noRecibe);
-    expect(bloqueada.status).toBe(409);
+    // Ve lo mismo que cualquiera: su mensaje mandado y que el artista recibe. Al artista no le llega.
+    const avisosAntes = (await avisosDe('beto')).length;
+    expect(await decir()).toEqual(await pedir('POST', `/api/murales/${mural}/mensajes`, 'cami', { artista_id: reclamo, texto: 'Hola, me gusta mucho.' }));
+    expect(bien(await pedir('GET', `/api/murales/${mural}/conmigo`, 'ana')).mensajes).toHaveLength(2);
+    expect((await ficha(mural)).artistas[0].recibe_mensajes).toBe(true);
+    expect(await avisosDe('beto')).toHaveLength(avisosAntes + 1);
+    const despues = bien(await pedir('GET', `/api/murales/mios/${reclamo}`, 'beto'));
+    expect([despues.sin_contestar, despues.mensajes.length]).toEqual([2, 2]);
+    const oculto = await prisma.mural_mensajes.findFirstOrThrow({ where: { reclamo_id: reclamo, no_llega: true } });
+    expect((await pedir('POST', `/api/murales/mios/${reclamo}/mensajes/${oculto.id}/respuesta`, 'beto', { texto: 'Hola.' })).status).toBe(404);
+    const copia = (await prisma.$transaction((tx: any) => leerLoPropio(tx, cuenta('beto')))) as any;
+    expect([copia.murales_que_pinte[0].mensajes.length, copia.bloqueos_en_mis_murales.length]).toEqual([2, 1]);
     const caso = (bien(await pedir('GET', '/api/gestion/murales', 'mod')) as Array<{ id: string; tipo: string }>).find((c) => c.tipo === 'aviso')!;
     const a = bien(await pedir('GET', `/api/gestion/murales/avisos/${caso.id}`, 'mod'));
     expect(a).toMatchObject({ mensaje: 'Un mensaje que molesta.', que_tiene: ['insulta'] });
     expect(JSON.stringify(a)).not.toContain(marca);
     bien(await pedir('POST', `/api/gestion/murales/avisos/${caso.id}/decision`, 'mod', { visto: a.visto, accion: 'sacar', motivo: 'Insulta a quien lo pintó.', sin_relacion: true }));
-    expect(bien(await pedir('GET', `/api/murales/mios/${reclamo}`, 'beto')).mensajes).toEqual([]);
+    expect(bien(await pedir('GET', `/api/murales/mios/${reclamo}`, 'beto')).mensajes).toMatchObject([{ texto: 'Hola, me gusta mucho.' }]);
   });
 
   it('avisar que algo está mal, con y sin cuenta, no saca nada hasta que alguien decide', async () => {
@@ -424,6 +431,96 @@ describe.skipIf(!dbUp)('murales', () => {
     expect(await ficha(mural)).toMatchObject({ foto_id: null, artistas: [] });
     expect(await prisma.mural_reclamos.count({ where: { usuario_id: cuenta('beto') } })).toBe(0);
     expect(await prisma.fotos.count({ where: { usuario_id: cuenta('beto'), estado: { not: 'borrada' } } })).toBe(0);
+  });
+
+  it('las palabras las lee la moderación antes de que se vean, y puede no mostrarlas', async () => {
+    const palabras = 'Ayudame con un aporte: mesa.perro en tu billetera.';
+    const mural = await publicado();
+    const reclamo = await reclamar('beto', mural, { palabras });
+    expect(bien(await pedir('GET', `/api/gestion/murales/reclamos/${mural}`, 'mod')).reclamos[0].palabras).toBe(palabras);
+    bien(await mirarReclamo(mural, { ...CONFIRMA, sin_palabras: [reclamo] }));
+    expect((await ficha(mural)).artistas[0].palabras).toBeNull();
+    expect(bien(await pedir('GET', `/api/murales/mios/${reclamo}`, 'beto')).sin_palabras).toBe(true);
+    // Si no las saca, se ven. Y si cambian mientras se miran, hay que mirar de nuevo.
+    const otro = await publicado();
+    const suyo = await reclamar('beto', otro, { palabras: 'Un sol para el barrio.' });
+    const { visto } = bien(await pedir('GET', `/api/gestion/murales/reclamos/${otro}`, 'mod'));
+    await prisma.mural_reclamos.update({ where: { id: suyo }, data: { palabras: 'Otras palabras.' } });
+    expect((await pedir('POST', `/api/gestion/murales/reclamos/${otro}/decision`, 'mod', { visto, sin_relacion: true, ...CONFIRMA })).status).toBe(409);
+    bien(await mirarReclamo(otro, CONFIRMA));
+    expect((await ficha(otro)).artistas[0].palabras).toBe('Otras palabras.');
+  });
+
+  it('reclamar de nuevo con otro alias también espera 24 horas, y avisa', async () => {
+    const { mural, reclamo } = await conArtista();
+    bien(await cargarAlias('beto', reclamo, 'sol.cordillera.ej'));
+    bien(await mirarCuenta(reclamo));
+    await reclamar('cami', mural);
+    const { reclamos } = bien(await pedir('GET', `/api/gestion/murales/reclamos/${mural}`, 'mod'));
+    const deCami = reclamos.find((r: { id: string }) => r.id !== reclamo).id;
+    bien(await mirarReclamo(mural, { de_quien: 'una', reclamo_id: deCami, motivo: 'Sus pruebas tienen fecha.' }, 'disputas'));
+    await reclamar('beto', mural, { cuenta: { nombre_completo: 'Nombre De Prueba', alias: 'otro.alias.ej', codigo: await codigo('beto') } });
+    expect(await avisosDe('beto')).toContain('mural_cuenta_cambiada');
+    bien(await mirarReclamo(mural, { de_quien: 'todas', motivo: 'Lo pintaron las dos.' }, 'disputas'));
+    bien(await mirarCuenta(reclamo));
+    const suyo = async () => (await ficha(mural)).artistas.find((a: { id: string }) => a.id === reclamo).alias;
+    expect(await suyo()).toBeNull();
+    const { alias_visible_desde } = await prisma.mural_reclamos.findUniqueOrThrow({ where: { id: reclamo } });
+    expect(alias_visible_desde!.getTime()).toBeGreaterThan(Date.now() + 23 * 3_600_000);
+    await prisma.mural_reclamos.update({ where: { id: reclamo }, data: { alias_visible_desde: new Date(Date.now() - 1000) } });
+    expect(await suyo()).toBe('otro.alias.ej');
+  });
+
+  it('apagar los aportes con la cuenta por comprobar borra el nombre completo y el alias', async () => {
+    const { reclamo } = await conArtista();
+    bien(await cargarAlias('beto', reclamo, 'sol.cordillera.ej'));
+    bien(await pedir('PATCH', `/api/murales/mios/${reclamo}/muestra`, 'beto', { aportes: false }));
+    expect(await prisma.mural_reclamos.findUniqueOrThrow({ where: { id: reclamo } })).toMatchObject({ nombre_completo: null, alias: null, alias_estado: null });
+    expect((await pedir('PATCH', `/api/murales/mios/${reclamo}/muestra`, 'beto', { aportes: true })).body.codigo).toBe('falta_alias');
+    // Una ya comprobada se queda: no guarda el nombre.
+    bien(await cargarAlias('beto', reclamo, 'sol.cordillera.ej'));
+    bien(await mirarCuenta(reclamo));
+    bien(await pedir('PATCH', `/api/murales/mios/${reclamo}/muestra`, 'beto', { aportes: false }));
+    expect((await prisma.mural_reclamos.findUniqueOrThrow({ where: { id: reclamo } })).alias).toBe('sol.cordillera.ej');
+  });
+
+  it('después de otra revisión, las pruebas vuelven a tener fecha de borrado y se entera quien la pidió', async () => {
+    for (const final of [undefined, { ...mirado, accion: 'no_publicar', desde_la_calle: false, motivo: 'Ya no está en la pared.' }]) {
+      const { mural, reclamo } = await conArtista();
+      bien(await pedir('POST', `/api/murales/${mural}/avisos`, 'ana', { que_tiene: 'danado' }), 201);
+      const caso = (bien(await pedir('GET', '/api/gestion/murales', 'mod')) as Array<{ id: string; tipo: string }>).find((c) => c.tipo === 'aviso')!;
+      const { visto } = bien(await pedir('GET', `/api/gestion/murales/avisos/${caso.id}`, 'mod'));
+      bien(await pedir('POST', `/api/gestion/murales/avisos/${caso.id}/decision`, 'mod', { visto, accion: 'sacar', motivo: 'Ya no está: lo taparon.', sin_relacion: true }));
+      bien(await pedir('POST', `/api/murales/mios/${reclamo}/otra-revision`, 'beto', { por_que: 'Sigue ahí, pasé hoy a verlo.' }));
+      const pruebas = () => prisma.fotos.findMany({ where: { reclamo_id: reclamo, estado: 'en_revision' }, select: { borrar_en: true } });
+      expect(await pruebas()).toEqual([{ borrar_en: null }]);
+      const antes = (await avisosDe('beto')).filter((c) => c === 'mural_otra_revision').length;
+      bien(await revisar(mural, final, 'mod2'));
+      expect((await pruebas())[0].borrar_en!.getTime()).toBeGreaterThan(Date.now() + 89 * 86_400_000);
+      expect((await avisosDe('beto')).filter((c) => c === 'mural_otra_revision')).toHaveLength(antes + 1);
+    }
+  });
+
+  it('la foto que subió su artista se borra con su cuenta, y no vuelve con el sí de otra persona', async () => {
+    const id = bien(await pedir('POST', '/api/murales/reclamos', 'beto', { ...LO_MIO, nuevo: { ...donde, foto_id: await subir('beto') }, fotos: [await subir('beto', 'prueba_mural')] }), 201).id;
+    const { mural_id } = await prisma.mural_reclamos.findUniqueOrThrow({ where: { id } });
+    bien(await revisar(mural_id));
+    bien(await mirarReclamo(mural_id, CONFIRMA));
+    const f = (await ficha(mural_id)).foto_id as string;
+    expect((await foto(f, null)).status).toBe(200);
+    await prisma.$transaction((tx: any) => borrarLoPropio(tx, cuenta('beto')));
+    expect((await prisma.fotos.findUniqueOrThrow({ where: { id: f } })).estado).toBe('borrada');
+    await reclamar('cami', mural_id);
+    bien(await mirarReclamo(mural_id, CONFIRMA));
+    expect(await ficha(mural_id)).toMatchObject({ foto_id: null, artistas: [{}] });
+    expect((await foto(f, null)).status).toBe(404);
+  });
+
+  it('medio emoji o un carácter nulo no rompen nada', async () => {
+    const foto_id = await subir('ana');
+    expect((await pedir('POST', '/api/murales', 'ana', { ...donde, foto_id, nombre: 'Sol \ud83d' })).status).toBe(400);
+    bien(await pedir('POST', '/api/murales', 'ana', { ...donde, foto_id, nombre: 'Sol 🌞' }), 201);
+    for (const camino of ['/api/murales/%00', '/api/murales/mios/%00', '/api/gestion/murales/sugeridos/%00']) expect((await pedir('GET', camino, 'mod')).status, camino).toBe(404);
   });
 
   it('ningún sello dice quién, ni de qué mural se reclamó', async () => {
