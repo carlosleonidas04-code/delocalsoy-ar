@@ -104,7 +104,13 @@ describe.skipIf(!dbUp)('murales', () => {
     for (const n of GENTE) for (const k of ['murales:', 'mural-reclamos:', 'mural-mensajes:', 'mural-avisos:', 'mural-alias:', 'fotos-mural:', 'fotos-prueba_mural:', 'escrituras:']) await redisCommand(['DEL', 'rl:auth:' + k + cuenta(n)]).catch(() => undefined);
   };
 
+  // La base de CI viene sin departamentos: si falta este, se crea acá y se borra al final.
+  let lugarPropio = false;
   beforeAll(async () => {
+    if (!(await prisma.nodos.findUnique({ where: { key: 'santa_lucia' } }))) {
+      await prisma.nodos.create({ data: { key: 'santa_lucia', nombre: 'Santa Lucía', subtitle: 'x', foco: 'x', centro_lat: -31.53, centro_lng: -68.49, poblacion: 0 } });
+      lugarPropio = true;
+    }
     jpg = await sharp({ create: { width: 600, height: 400, channels: 3, background: '#a63' } }).jpeg().toBuffer();
     await prisma.usuarios.createMany({ data: GENTE.map((n) => ({ id: cuenta(n), email: `${cuenta(n)}@example.test`, password_hash: 'x', rol: esMod(n) ? 'moderador' : 'ciudadano' })) });
     await prisma.segundo_paso.createMany({ data: ['beto', 'mod', 'mod2'].map((n) => ({ usuario_id: cuenta(n), clave_cifrada: cifrar(CLAVE, cuenta(n)), activo_en: new Date() })) });
@@ -117,6 +123,7 @@ describe.skipIf(!dbUp)('murales', () => {
     await limpiar();
     await prisma.segundo_paso.deleteMany({ where: { usuario_id: { startsWith: marca } } });
     await prisma.usuarios.deleteMany({ where: { id: { startsWith: marca } } });
+    if (lugarPropio) await prisma.nodos.delete({ where: { key: 'santa_lucia' } });
     rmSync(CARPETA, { recursive: true, force: true });
     await new Promise((r) => server.close(r));
   });
