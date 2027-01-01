@@ -1,0 +1,10 @@
+{
+  "nota": "5.13: lo pide quien es titular; 403 a quien decidió primero si hay otra persona que modere",
+  "operaciones": {
+    "GET /me/decisiones": "sesion",
+    "POST /me/segundas-revisiones": "sesion",
+    "DELETE /me/segundas-revisiones/:id": "sesion",
+    "GET /gestion/segundas-revisiones": "admin, moderador",
+    "POST /gestion/segundas-revisiones/:id/decision": "admin, moderador"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "nota": "M5-S2 #496: apoyo_laboral (ADR-059) — alta/estado con sesión (SOLO la persona titular decide su ciclo; preparador R9/D4 acompaña y valida revisiones, jamás decide), preparador/revision con sesión, cobertura pública k≥5 ADR-069 (agregado sobre personas; sin lectura individual de inserciones, Ley 25.326)",
+  "operaciones": {
+    "POST /": "sesion",
+    "PATCH /:id/estado": "sesion",
+    "PATCH /:id/preparador": "sesion",
+    "PATCH /:id/revision": "sesion",
+    "GET /cobertura": "publica"
+  }
+}

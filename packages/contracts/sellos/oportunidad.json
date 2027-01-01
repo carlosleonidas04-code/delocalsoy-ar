@@ -1,0 +1,32 @@
+[
+  {
+    "sello": "oportunidad.conexion_creada",
+    "dominio": "oportunidades (vínculos actores)",
+    "origen": "NCAP-R6-ext (#165) — fila saldada por C5 #412",
+    "frase": "Se conectó una oportunidad con quien puede ayudar."
+  },
+  {
+    "sello": "oportunidad.estado_cambiado",
+    "dominio": "oportunidades",
+    "origen": "#160",
+    "frase": "Cambió el estado de una oportunidad."
+  },
+  {
+    "sello": "oportunidad.evidencia_validada",
+    "dominio": "oportunidades (gate de evidencia)",
+    "origen": "NCAP-R6-ext (#165, ADR-035) — fila saldada por C5 #412",
+    "frase": "Se validó la prueba que respalda una oportunidad."
+  },
+  {
+    "sello": "oportunidad.propuesta",
+    "dominio": "oportunidades (Bloque 9)",
+    "origen": "#160 (EV-039)",
+    "frase": "Se propuso una oportunidad para el lugar."
+  },
+  {
+    "sello": "oportunidad.scoring_declarado",
+    "dominio": "oportunidades (niveles cualitativos)",
+    "origen": "NCAP-R6-ext (#165, ADR-035) — fila saldada por C5 #412",
+    "frase": "Se describió el impacto, la factibilidad y la urgencia de una oportunidad."
+  }
+]

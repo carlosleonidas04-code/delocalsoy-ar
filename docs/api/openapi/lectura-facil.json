@@ -1,0 +1,50 @@
+{
+  "/api/lectura-facil": {
+    "get": {
+      "summary": "M8-S5: adaptaciones a lectura fácil y evaluaciones anti-adversariales visibles (gate M9-S4)",
+      "responses": {
+        "200": {
+          "description": "Adaptaciones (C3 LIC-02 / WCAG 2.2 AA) y evaluaciones con anexo OWASP LLM Top 10"
+        }
+      }
+    }
+  },
+  "/api/lectura-facil/adaptaciones": {
+    "post": {
+      "summary": "M8-S5: publicar adaptación a lectura fácil con referencia al contenido (jamás copia C15)",
+      "responses": {
+        "201": {
+          "description": "Adaptación publicada"
+        },
+        "400": {
+          "description": "Anti-PII o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: ya existe para el contenido en el nodo"
+        }
+      }
+    }
+  },
+  "/api/lectura-facil/evaluaciones": {
+    "post": {
+      "summary": "M8-S5: evaluación semestral anti-adversarial POR MÓDULO — alto riesgo EU AI Act RECHAZADO por contrato (ADR-080); OWASP LLM Top 10 como anexo (ECO-10); monitoreo 5953-D-2026",
+      "responses": {
+        "201": {
+          "description": "Evaluación acreditada (alto_riesgo_eu_ai_act: false por construcción)"
+        },
+        "400": {
+          "description": "Alto riesgo declarado (rechazado), PII o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Ya existe evaluación para el periodo+módulo (una por semestre)"
+        }
+      }
+    }
+  }
+}

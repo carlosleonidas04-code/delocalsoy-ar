@@ -1,0 +1,8 @@
+{
+  "nota": "M8-S2 #524 (ADR-080): fuentes_autorizadas versionadas con stale visible — alta/versiones con sesión, catálogo público. Archivo separado de fuentes.ts por #1000 (ADR-085): el catálogo espacial + pipeline de ingesta queda en fuentes.ts",
+  "operaciones": {
+    "POST /fuentes": "admin, moderador",
+    "POST /fuentes/:id/versiones": "admin, moderador",
+    "GET /fuentes": "publica"
+  }
+}

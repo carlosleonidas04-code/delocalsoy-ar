@@ -1,0 +1,12 @@
+{
+  "/api/evidencias": {
+    "get": {
+      "summary": "Registro de evidencias ejecutables (EV-xxx)",
+      "responses": {
+        "200": {
+          "description": "OK"
+        }
+      }
+    }
+  }
+}

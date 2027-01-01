@@ -5,6 +5,7 @@ import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
 import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
+import { borrarFotos, compararFotos } from './fotos.js';
 import { recordarFrenos } from './frenos.js';
 import { limpiarVencidos } from './limpieza.js';
 import { logJson } from './logger.js';
@@ -42,6 +43,10 @@ const FRENOS_INTERVAL_MS = 60_000;
 
 // 7.1: lo que tarda en terminar la pasada en curso. Docker corta a los 10 segundos.
 const LIMITE_APAGADO_MS = 8_000;
+
+// 5.9: una foto sacada se borra dentro de la hora; una vez por semana se compara el depósito con la base.
+const FOTOS_INTERVAL_MS = 600_000;
+const COMPARAR_FOTOS_INTERVAL_MS = 7 * 86_400_000;
 
 let running = true;
 let despertar = (): void => {};
@@ -109,6 +114,8 @@ async function main(): Promise<void> {
   await repararSenales('arranque');
   let lastLimpiezaAt = -Infinity;
   let lastFrenosAt = -Infinity;
+  let lastFotosAt = -Infinity;
+  let lastCompararFotosAt = -Infinity;
   let passes = 0;
   while (running) {
     try {
@@ -164,6 +171,24 @@ async function main(): Promise<void> {
         if (frenos > 0) logJson('info', 'frenos_por_mirar', { frenos });
       } catch (err) {
         logJson('error', 'frenos_por_mirar_fallo', { error: err instanceof Error ? err.name : 'error' });
+      }
+    }
+    if (Date.now() - lastFotosAt >= FOTOS_INTERVAL_MS) {
+      lastFotosAt = Date.now();
+      try {
+        const fotos = await borrarFotos();
+        if (fotos.borradas > 0 || fotos.pendientes > 0) logJson(fotos.pendientes > 0 ? 'error' : 'info', 'fotos_borradas', { ...fotos });
+      } catch (err) {
+        logJson('error', 'fotos_borradas_fallo', { error: err instanceof Error ? err.name : 'error' });
+      }
+    }
+    if (Date.now() - lastCompararFotosAt >= COMPARAR_FOTOS_INTERVAL_MS) {
+      lastCompararFotosAt = Date.now();
+      try {
+        const diferencia = await compararFotos();
+        if (diferencia !== null) logJson(diferencia.sobran + diferencia.faltan > 0 ? 'error' : 'info', 'fotos_comparadas', { ...diferencia });
+      } catch (err) {
+        logJson('error', 'fotos_comparadas_fallo', { error: err instanceof Error ? err.name : 'error' });
       }
     }
     if (Date.now() - lastLimpiezaAt >= LIMPIEZA_INTERVAL_MS) {

@@ -1,0 +1,27 @@
+{
+  "/api/practicas/acreditar": {
+    "post": {
+      "summary": "LIC-DLUI LIC-R3 (LIC-03 #452, épica #448): Práctica Territorial Acreditada — acto institucional decision_dh: solo admin acredita (patrón VIG-012); Opción B ratificada por la DH: el practicante ES un ciudadano con atributo (patrón AR1 #400), NO un rol — la acreditación jamás promueve el rol. El mandato de la DH NUNCA se persiste ni se responde (solo su hash sha256 truncado, Ley 25.326/ADR-027); el referente comunitario valida y no decide (D4: nombre opcional que exige consentimiento_confirmado ADR-027); la referencia externa es nullable (la UNSJ quedó fuera, decisión DH). Atributos practica_* sobre la cuenta + sello practica.acreditada SIN PII (practicante_hash, mandato_hash, referente_rol, referencia_externa_presente, created_by_hash) con rollback de los atributos si el sello falla (R4/R15); re-acreditación renueva (patrón residencia AR1); GET /api/auth/me expone el atributo. El sello habilita la compuerta DL-7 del relevamiento en POST /api/reportes (clave relevamiento: protocolo versionado LIC-R2 v1.0, evidencia obligatoria ADR-035, 4 dimensiones del espacio — jamás puntajes de personas ni de accesibilidad, R5/ADR-036).",
+      "responses": {
+        "201": {
+          "description": "Practicante acreditado: atributo practica_acreditada=true sobre la cuenta ciudadana + sello practica.acreditada sin PII (el mandato jamás en la respuesta)"
+        },
+        "400": {
+          "description": "Datos inválidos (PracticaAcreditacionSchema) / cuenta no ciudadana (el practicante es ciudadano con sello, no un rol) / PII en referencia_externa o referente (ADR-020 cond. 1)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin acredita (acto decision_dh, ADR-031)"
+        },
+        "404": {
+          "description": "Usuario no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  }
+}

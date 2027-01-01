@@ -18,7 +18,7 @@ HITUB es la capa metodológica de DELocalSoy.AR: el punto de encuentro entre **t
 2. **Obtener evidencia**: ante un fallo, exigir el dato exacto (log, salida de comando) antes de actuar. No se corrige a ciegas.
 3. **Transformar**: aplicar el cambio mínimo, por rama + PR, con la plantilla del repo.
 4. **Verificar**: el CI del PR es la prueba en entorno limpio. Verde = verdad; rojo = más evidencia.
-5. **Registrar**: actualizar `docs/EVIDENCIA.md`, comentar y cerrar el issue. Lo no registrado no ocurrió.
+5. **Registrar**: sumar su archivo en `docs/evidencia/`, comentar y cerrar el issue. Lo no registrado no ocurrió.
 
 ## La sinergia IA ↔ GitHub
 
@@ -48,5 +48,5 @@ Resultado: CI verde ([run 37098706368](https://github.com/carlosleonidas04-code/
 1. **La verdad es ejecutable**: lo que no corre, no existe.
 2. **Nada a ciegas**: todo fix parte de un log o salida real.
 3. **Nada directo a `main`**: todo cambio es un PR verificable.
-4. **Nada sin registro**: toda verificación actualiza `docs/EVIDENCIA.md` y su issue.
+4. **Nada sin registro**: toda verificación suma su archivo en `docs/evidencia/` y actualiza su issue.
 5. **El hub es el repo**: la conversación propone; GitHub dispone.

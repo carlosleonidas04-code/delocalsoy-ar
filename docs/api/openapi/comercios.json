@@ -1,0 +1,1176 @@
+{
+  "/api/comercios": {
+    "get": {
+      "summary": "MARKET-CAP MK-1 (#243, sub-épica #152): lectura pública y anónima de comercios del Mercado de Proximidad — el comercio ES un activo (Opción A ratificada: tipo local|prestador) + ficha 1:1 comercio_ficha; filtros ?rubro= (canon de 11 categorías del lote 3A, NO las 4 legadas de agent.google) ?subnodo= ?habilitacion= ?nodo= (multinodo desde día 1) y ?bbox= (recorte espacial PostGIS, SRID=4326, índice GiST); SOLO lo aprobado se publica (moderación primero, R15); sin dato honesto: habilitación {estado: sin_dato}, titularidad {estado: sin_reclamo} sin revelar si hay reclamo (Ley 25.326); lat y lng en null salvo que el titular comprobado haya dicho que tiene local a la calle, y ?bbox= ubica a los demás en el centro de su subnodo (ADR-027)",
+      "parameters": [
+        {
+          "name": "rubro",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "subnodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "habilitacion",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "nodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "bbox",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; solo comercios aprobados"
+        },
+        "400": {
+          "description": "rubro/subnodo/habilitacion/nodo/bbox inválidos"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "MARKET-CAP MK-1 (#243): propuesta ciudadana autenticada (requireJwt) — el comercio nace propuesto con pseudónimo sha256(usuario_id) sin PII (Ley 25.326, ADR-027); anti-PII server-side antes de persistir; subnodo validado contra los subnodos del nodo declarado (400 ajeno, 404 nodo inexistente); idempotencia por hash de alta; sello comercio.ingestado en events_raw con rollback si falla; frontera MK-0: la habilitación COMERCIAL vive en comercio_ficha (la de prestadores Ley 2400-T sigue en activos_operativa.habilitacion); v1 SIN pagos (MK-5 fase 2, ADR propio Ley 24.240/AFIP) y SIN PII de contacto (relay por plataforma, decisión DH)",
+      "responses": {
+        "200": {
+          "description": "Reintento idempotente del mismo alta (hash único) — envelope {success, data, idempotente: true}, sin sello nuevo"
+        },
+        "201": {
+          "description": "Comercio creado (estado: propuesto) + sello comercio.ingestado en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod), PII detectada (sin eco del valor) o subnodo inexistente o ajeno al nodo declarado"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        },
+        "409": {
+          "description": "Colisión de hash de alta"
+        },
+        "500": {
+          "description": "Fallo al crear o sellar el alta"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/relay/mios": {
+    "get": {
+      "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja UNIFICADA del titular (requireJwt; decisión DH: ambas formas de bandeja) — los comercios que el usuario reclamó (por pseudónimo sha256(usuario_id), ADR-027), cada uno con título, nodo/subnodo, titularidad_estado, mensajes asc take 100 y count; los mensajes se leen SOLO con titularidad verificada (ADR-095 §7): reclamada → mensajes vacío y count con los que esperan; rechazada → vacío y count 0; restricted/fuera del ciclo público quedan fuera sin eco (ADR-036); quien no reclamó nada recibe count 0 honesto (R15)",
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: [{comercio_id, titulo, nodo_key, subnodo_key, titularidad_estado, recibe_mensajes, mensajes: [{id, mensaje, created_at, bloqueada}], count}], count}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Fallo al leer la bandeja (sanitizado AUD-06)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}": {
+    "get": {
+      "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, atributos, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data} con la ficha del comercio"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "patch": {
+      "summary": "MARKET-CAP MK-1 (#243): edición de atributos y de local_a_la_calle (si se publica el punto exacto; la respuesta trae en lat y lng el punto que quedó a la vista, o null) SOLO por el titular verificado (requireJwt) — 403 sin eco del motivo (Ley 25.326: no se revela si existe reclamo ni de quién); sello comercio.atributos_editados con rollback (extensión mínima documentada del MK-0 §2.4: toda escritura queda sellada)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Atributos actualizados + sello comercio.atributos_editados en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo el titular verificado puede editar la ficha (sin eco del motivo, Ley 25.326)"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Fallo al editar o sellar"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/estado": {
+    "patch": {
+      "summary": "MARKET-CAP MK-1 (#243, ADR-038): moderación del comercio — requireRole moderador|admin; justificación pública obligatoria por transición (>= 10 caracteres, 400 sin justificación); matriz COMERCIO_TRANSICIONES del ciclo (400 salto inválido, 409 ya en estado — sin transición no hay evento); anti-PII sobre la justificación antes de sellar (sin eco del valor); sello comercio.estado_cambiado con {estado_anterior, estado_nuevo, justificacion, moderador_hash} en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado + sello comercio.estado_cambiado en events_raw"
+        },
+        "400": {
+          "description": "Salto inválido (matriz COMERCIO_TRANSICIONES), contrato Zod o justificación < 10 caracteres — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "El comercio ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/habilitacion": {
+    "patch": {
+      "summary": "MARKET-CAP MK-2 (#254, ADR-038): habilitación COMERCIAL del comercio — titular verificado o moderador|admin (403 sin eco del motivo, Ley 25.326); justificación pública obligatoria (>= 10 caracteres, 400 sin justificación); anti-PII sobre la justificación antes de sellar (sin eco del valor); sello comercio.habilitacion_actualizada con {estado_anterior, estado_nuevo, justificacion, autor_hash} en events_raw con rollback si falla; 409 ya en ese estado (sin transición no hay evento)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Habilitación actualizada + sello comercio.habilitacion_actualizada en events_raw"
+        },
+        "400": {
+          "description": "Contrato Zod o justificación < 10 caracteres — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente o no titular verificado (sin eco del motivo, Ley 25.326). Verificada y silencio_positivo los pone solo la moderación (codigo: la_comprueba_moderacion)"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "El comercio ya tiene esa habilitación (sin transición no hay evento)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/historial": {
+    "get": {
+      "summary": "MARKET-CAP MK-2 (#254): bitácora pública del comercio (F-3) — entradas derivadas 1:1 de los sellos comercio.* en events_raw (única fuente de verdad, ADR-032 — nunca una tabla mutable), lista blanca por sello (COMERCIO_SELLOS_HISTORIAL, 7 variantes); identificador_hash JAMÁS expuesto (Ley 25.326 — solo su hash vivió en el sello); guard 404 idéntico al GET del comercio (ADR-036); ficha sin transiciones → lista vacía honesta (R15); salida validada por ComercioHistorialSchema en @delocalsoy/contracts",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; data: {comercio_id, entradas[]: {tipo, occurred_at, sintetico y campos por variante de sello}}"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/relay": {
+    "post": {
+      "summary": "MARKET-CAP MK-4a (#427, épica #422): relay por plataforma — mensaje del canal ÚNICO de contacto (requireJwt; diseño ratificado por la DH 2026-11-07, traza #427): 202 Accepted = asíncrono honesto (el envío no promete lectura); compuerta de canal: cursa SOLO con titularidad reclamada O verificada (409 sin titular reclamado — no existe canal alternativo con PII de reemplazo, Ley 25.326); mensaje anti-PII de punta a punta (compuerta ADR-020 cond. 1 ANTES de persistir, rechazo sin eco del valor); remitente SOLO como pseudónimo sha256(usuario_id) truncado (ADR-027); idempotencia por hash (usuario+comercio+mensaje) → 200 idempotente, jamás duplicado; sello comercio.relay_recibido SOLO en el libro contable (decisión DH: NO entra al historial F-3) con rollback (R4/R15); 404 sin eco para inexistente/restricted/fuera del ciclo público (ADR-036)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Reintento idempotente del mismo mensaje (hash único) — envelope {success, idempotente: true, data: {estado: aceptado}}, sin duplicado"
+        },
+        "202": {
+          "description": "Relay aceptado — envelope {success, data: {relay_id, estado: aceptado}} + sello comercio.relay_recibido en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (RelayMensajeSchema: mensaje trim 10-500, strict) o PII detectada (sin eco del valor, ADR-020 cond. 1). También un enlace o una cuenta para cobrar (codigo: texto)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado (honesto y sin eco, R15/ADR-036)"
+        },
+        "409": {
+          "description": "El comercio no tiene titular reclamado (reclamada O verificada, decisión DH 2026-11-07). También si bloqueó al comercio (codigo: lo_bloqueaste) o si el comercio no recibe mensajes (codigo: no_recibe_mensajes): quien está bloqueado recibe esa misma respuesta"
+        },
+        "500": {
+          "description": "Fallo al enviar o sellar el relay (sanitizado AUD-06)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    },
+    "get": {
+      "summary": "MARKET-CAP MK-4a (#427, épica #422): bandeja del titular POR comercio (requireJwt) — SOLO quien reclamó la titularidad (SOLO verificada, ADR-095 §7; reclamado_por_hash == pseudónimo del lector, ADR-027) lee los mensajes recibidos; 403 sin eco del motivo (Ley 25.326: no se revela si existe titular ni quién); orden por created_at asc con take 100 = recorte honesto declarado (MK-0 §2.5); vacío honesto (count 0 ≠ null, R15); quién escribió no sale, ni con seudónimo (5.13)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: [{id, mensaje, creado_por_hash, created_at}], count}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo el titular puede leer la bandeja (sin eco del motivo, Ley 25.326)"
+        },
+        "404": {
+          "description": "Comercio no encontrado"
+        },
+        "500": {
+          "description": "Fallo al leer la bandeja (sanitizado AUD-06)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/reclamos": {
+    "post": {
+      "summary": "5.7: pedir figurar como titular, con los cuatro datos que ve quien compra (D-MA-15)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "ReclamoTitularSchema: metodo, expediente (solo con ese método), nombre_legal, cuit, domicilio, domicilio_es_para_reclamos, correo_atencion, data_fiscal_url, declaracion_consentimiento"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Reclamo recibido: {reclamo_id, estado, correo_igual_al_de_la_cuenta}"
+        },
+        "400": {
+          "description": "Datos inválidos: CUIT con dígito verificador, correo, domicilio de 8 a 160 letras"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+        },
+        "409": {
+          "description": "Esta cuenta ya tiene un reclamo abierto o es titular"
+        },
+        "429": {
+          "description": "Demasiados intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/reclamos/mio": {
+    "patch": {
+      "summary": "5.7: corregir lo que pidió moderación",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "CorreccionReclamoSchema: uno o más de los datos"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Vuelve a estar en revisión"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+        },
+        "409": {
+          "description": "El reclamo se está revisando"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+        }
+      }
+    },
+    "delete": {
+      "summary": "5.7: desistir del reclamo propio",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Reclamo retirado"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/datos-legales": {
+    "patch": {
+      "summary": "5.7: el titular comprobado cambia sus datos. Con otro nombre o CUIT se comprueba de nuevo y, mientras tanto, el comercio no vende",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DatosLegalesSchema: uno o más de los datos"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Guardado: {por_revisar, correo_igual_al_de_la_cuenta}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o no hay un reclamo propio en ese estado: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/cuenta-cobro": {
+    "get": {
+      "summary": "5.7: la cuenta para cobrar, para el titular comprobado: la que vale y el cambio que espera",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{cuenta, cambio, se_muestra, ultima}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "put": {
+      "summary": "5.7: cargar o cambiar la cuenta para cobrar. Pide el código de la aplicación. Un cambio se muestra cuando está comprobado y pasaron 24 horas",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "CuentaCobroSchema: tipo (alias|cbu), valor, enlace_pago, es_del_titular, codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Guardada, por comprobar"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "El código no es correcto"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "La cuenta no tiene activado el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados intentos (Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    },
+    "delete": {
+      "summary": "5.7: dejar de cobrar por acá. Pide el código de la aplicación",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "{codigo}"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Quitada"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "El código no es correcto"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "No hay ninguna cuenta cargada, o falta activar el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados intentos (Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/cuenta-cobro/frenar": {
+    "post": {
+      "summary": "5.7: frenar un cambio que todavía no se mostró; vuelve la cuenta de antes. No pide código",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "{no_fui_yo}: con true se cierran todas las sesiones"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{frenada, sesiones_cerradas}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "No hay un cambio en espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/pasar": {
+    "get": {
+      "summary": "5.7: para quien es titular, si hay un código sin usar y si el cambio está en marcha. No dice quién lo recibe",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{codigo: {vence_en} | null, en_curso: {desde, a_corregir} | null}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "post": {
+      "summary": "5.7: crear el código para pasar el comercio. Pide el código de la aplicación. Vale 7 días y una vez; es la única vez que se ve y reemplaza al anterior (D-MA-32)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "PasarComercioSchema: codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{pase, vence_en}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "El código de la aplicación no es correcto"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "Falta activar el segundo paso, o ya hay un cambio en marcha (codigo: segundo_paso | en_curso)"
+        },
+        "429": {
+          "description": "Demasiados intentos (Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY o TITULARES_KEY"
+        }
+      }
+    },
+    "delete": {
+      "summary": "5.7: anular el código o, si ya se usó, cortar el cambio antes de que se decida. No pide código",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{accion: anulado | cortado}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "409": {
+          "description": "No hay ningún código ni cambio en marcha"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/reclamos/ver-codigo": {
+    "post": {
+      "summary": "5.7: qué comercio es, antes de escribir los datos. No gasta el código",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "VerPaseSchema: codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{comercio_id, comercio, nodo_key, lugar, segundo_paso_activo}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "409": {
+          "description": "El código no sirve (venció, se usó, se anuló o no existe: la respuesta es la misma), o esta cuenta ya es titular o ya lo reclamó (codigo: pase | ya_titular | ya_reclamado)"
+        },
+        "429": {
+          "description": "Demasiados intentos (Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta TITULARES_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/reclamos/con-codigo": {
+    "post": {
+      "summary": "5.7: recibir un comercio con los cuatro datos que ve quien compra. Gasta el código y abre un reclamo; hasta que se decide, el comercio no vende",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "RecibirComercioSchema: codigo, nombre_legal, cuit, domicilio, domicilio_es_para_reclamos, correo_atencion, declaracion_consentimiento"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{comercio_id, estado}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "409": {
+          "description": "El código no sirve, falta el segundo paso, o esta cuenta ya es titular o ya lo reclamó (codigo: pase | segundo_paso | ya_titular | ya_reclamado)"
+        },
+        "429": {
+          "description": "Demasiados intentos (Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta TITULARES_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/quien-vende": {
+    "get": {
+      "summary": "5.7: a quién se le compra (D-MA-15). Sin sesión, de a un comercio, con noindex, no-store y 30 por hora y por IP",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Si el comercio puede publicar (lo mismo que falta_para_publicar vacío): nombre_legal, cuit, domicilio, correo_atencion, data_fiscal_url, comprobado y comprobado_en. Si no: {puede_vender: false}"
+        },
+        "404": {
+          "description": "Comercio no encontrado"
+        },
+        "429": {
+          "description": "Demasiados intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/bloqueos": {
+    "get": {
+      "summary": "5.13: a quiénes bloqueó el comercio — requireJwt, solo el titular comprobado",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "id, desde, mensaje y escribio_en. Nunca la cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o la cuenta no es su titular"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "post": {
+      "summary": "5.13: bloquear a quien mandó un mensaje al comercio — requireJwt, solo el titular comprobado. No avisa",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "BloquearPersonaSchema: mensaje_id"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Ya estaba bloqueada"
+        },
+        "201": {
+          "description": "Bloqueada"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio o mensaje no encontrado"
+        },
+        "409": {
+          "description": "Es una cuenta propia (codigo: propio) o ya no existe (codigo: sin_cuenta)"
+        },
+        "429": {
+          "description": "Más de 30 en un día"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/bloqueos/{bloqueoId}": {
+    "delete": {
+      "summary": "5.13: desbloquear — requireJwt, solo el titular comprobado",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "bloqueoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Desbloqueada"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/recibe-mensajes": {
+    "patch": {
+      "summary": "5.13: dejar de recibir mensajes o volver a recibirlos — requireJwt, solo el titular comprobado. Afuera no se dice",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "RecibeMensajesSchema: recibe"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Cómo quedó"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o la cuenta no es su titular"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/ofertas": {
+    "get": {
+      "summary": "Las ofertas de un comercio en cualquier estado, con su historia, su freno y lo que haya que corregir. Solo quien es titular comprobado, o moderación.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Las ofertas, de la más nueva a la más vieja"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es titular ni modera"
+        },
+        "404": {
+          "description": "El comercio no existe"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/fotos": {
+    "post": {
+      "summary": "5.9: subir una foto — requireJwt, solo el titular comprobado. Se rearma sin datos adentro y queda suelta 24 horas",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "image/jpeg": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "image/png": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "image/webp": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "id, ancho y alto"
+        },
+        "400": {
+          "description": "No es una foto que se pueda leer"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o la cuenta no es su titular"
+        },
+        "409": {
+          "description": "Ya hay 10 fotos sueltas"
+        },
+        "413": {
+          "description": "Pesa más de 3 MB"
+        },
+        "415": {
+          "description": "El cuerpo llegó comprimido"
+        },
+        "429": {
+          "description": "Más de 60 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Sin depósito, o se está procesando otra"
+        }
+      }
+    }
+  }
+}

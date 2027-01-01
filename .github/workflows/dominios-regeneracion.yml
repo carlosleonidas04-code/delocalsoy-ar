@@ -1,10 +1,10 @@
 name: dominios-regeneracion
 
-# S2 del índice vivo por dominio (#910): compuerta de integridad documental.
-# Verifica que la tabla de totales de docs/DOMINIOS.md derive exactamente de
-# docs/api/openapi.json. No reemplaza a compuerta-r9 (rutas de CODEOWNERS):
-# falla solo si alguien editó la tabla a mano o tocó la openapi sin regenerar.
-# Regeneración local: node scripts/regenerar-dominios.mjs
+# Índice vivo por dominio (#910). Las listas se arman con sus partes (openapi por
+# dominio, permisos por archivo de ruta, sellos por familia) y quedan en el
+# resumen de cada corrida: ya no se guardan en el repositorio. Falla si una parte
+# de la openapi tiene un camino repetido o de otro dominio.
+# Localmente: node scripts/listas.mjs
 
 on:
   pull_request:
@@ -23,5 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: La tabla de dominios deriva de openapi.json
-        run: node scripts/regenerar-dominios.mjs --check
+      - name: Las listas se arman con sus partes
+        run: node scripts/listas.mjs >> "$GITHUB_STEP_SUMMARY"

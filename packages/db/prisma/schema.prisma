@@ -390,6 +390,7 @@ model activos {
   segundas_revisiones segundas_revisiones[]
   frenos_pedidos      frenos_pedidos[]
   bloqueos            bloqueos[]
+  fotos               fotos[]
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   comercio_relay  comercio_relay[]
@@ -623,6 +624,7 @@ model productos {
 
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   frenos oferta_frenos[]
+  fotos  fotos[]
 
   @@unique([activo_id, slug])
   @@index([estado])
@@ -769,6 +771,28 @@ model frenos_pedidos {
 /// Bloquear (5.13, parte D; D-MA-32): corta lo nuevo entre una cuenta y un
 /// comercio, y no avisa. Quién bloqueó a quién no sale en ninguna respuesta:
 /// cada parte ve solo su lista. Al desbloquear se borra la fila.
+model fotos {
+  id          String    @id @default(uuid()) // lo único que aparece en la dirección
+  uso         String // packages/contracts/src/fotos.ts
+  activo_id   String?
+  producto_id String? // null hasta que se publica la oferta
+  orden       Int?
+  que_se_ve   String?
+  ancho       Int
+  alto        Int
+  estado      String // suelta | en_revision | puesta | oculta | borrada
+  creada_en   DateTime  @default(now())
+  borrar_en   DateTime?
+
+  activo   activos?   @relation(fields: [activo_id], references: [id], onDelete: SetNull)
+  producto productos? @relation(fields: [producto_id], references: [id], onDelete: SetNull)
+
+  @@index([activo_id, estado])
+  @@index([producto_id])
+  @@index([borrar_en])
+  @@map("fotos")
+}
+
 model bloqueos {
   id         String   @id @default(cuid())
   usuario_id String // la cuenta que compra, de los dos lados

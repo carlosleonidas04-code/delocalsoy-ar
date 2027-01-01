@@ -1,0 +1,6 @@
+{
+  "nota": "M1-S2 #486: publicación pública de la fórmula versionada (ADR-047) — solo lectura",
+  "operaciones": {
+    "GET /formula": "publica"
+  }
+}

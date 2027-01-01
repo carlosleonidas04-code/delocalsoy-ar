@@ -1,0 +1,5 @@
+{
+  "operaciones": {
+    "GET /:nodo": "publica"
+  }
+}

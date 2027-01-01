@@ -1,0 +1,26 @@
+[
+  {
+    "sello": "comision.mandato_ratificado",
+    "dominio": "comision_emisoras",
+    "origen": "M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)",
+    "frase": "Se confirmó el mandato de una comisión."
+  },
+  {
+    "sello": "comision.mandato_registrado",
+    "dominio": "comision_emisoras",
+    "origen": "M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)",
+    "frase": "Se registró el mandato de una comisión."
+  },
+  {
+    "sello": "comision.resolucion_derogada",
+    "dominio": "comision_emisoras",
+    "origen": "M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)",
+    "frase": "Una comisión dejó sin efecto una resolución."
+  },
+  {
+    "sello": "comision.resolucion_registrada",
+    "dominio": "comision_emisoras",
+    "origen": "M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)",
+    "frase": "Una comisión registró una resolución."
+  }
+]

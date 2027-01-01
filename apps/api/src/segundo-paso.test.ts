@@ -14,7 +14,7 @@ process.env.RATE_LIMIT_MAX = '20';
 
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
-const { MATRIZ_AUTORIZACION } = await import('./lib/autorizacion.js');
+const { leerPermisos, pideRol } = await import('./lib/autorizacion.js');
 const { dispositivoReconocido, firmarDispositivo, signToken, verifyToken } = await import('./lib/auth.js');
 const { aBase32, cifrar, codigoDe, deBase32, descifrar, intervaloDe, intervaloQueCoincide, permisoParaActivar, permisoValido } = await import('./lib/segundoPaso.js');
 
@@ -127,7 +127,7 @@ describe.skipIf(!dbUp)('entrar con el segundo paso', () => {
     // Todas las rutas con rol, sacadas de los routers montados y no de una lista a mano.
     const { MODULOS } = await import('./modulos.js');
     const { readFileSync } = await import('node:fs');
-    const conRol = new Set(MATRIZ_AUTORIZACION.filter((f) => f.roles.length > 0).map((f) => f.archivo));
+    const conRol = new Set(leerPermisos().filter((f) => Object.values(f.operaciones).some(pideRol)).map((f) => f.archivo));
     let probadas = 0;
     for (const archivo of conRol) {
       const fuente = readFileSync(new URL('./routes/' + archivo, import.meta.url), 'utf8');

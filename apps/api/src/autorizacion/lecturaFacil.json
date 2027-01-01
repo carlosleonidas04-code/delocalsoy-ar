@@ -1,0 +1,8 @@
+{
+  "nota": "M8-S5 #527: lectura fácil + evaluación anti-adversarial semestral (ADR-078/081, ECO-10); alto riesgo EU AI Act evitado por construcción",
+  "operaciones": {
+    "POST /adaptaciones": "sesion",
+    "POST /evaluaciones": "sesion",
+    "GET /": "publica"
+  }
+}

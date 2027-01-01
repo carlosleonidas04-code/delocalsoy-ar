@@ -1,0 +1,609 @@
+{
+  "/api/voluntariado/abc": {
+    "get": {
+      "summary": "M6-S2: el Acuerdo Básico Común (Ley 25.855) público, versionado y en lenguaje llano; consentimiento granular por convocatoria (ADR-071); C19 fichas DDHH; patrón DL-12 (consentimientos del patrimonio).",
+      "responses": {
+        "200": {
+          "description": "Versión vigente, texto, regla y cautela"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias/{id}/abc": {
+    "post": {
+      "summary": "M6-S2: la persona registra su aceptación versionada del ABC POR convocatoria (consentimiento granular); versión distinta de la vigente → 400; idempotencia → 409; sello voluntariado.abc_aceptado sin PII. La postulación exige esta aceptación registrada: sin ella NO hay participación (ADR-071).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "version"
+              ],
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "enum": [
+                    "L25.855-ABC-v1"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Aceptación registrada"
+        },
+        "400": {
+          "description": "Versión distinta de la vigente (a nivel contrato)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Convocatoria no encontrada"
+        },
+        "409": {
+          "description": "Aceptación ya registrada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias": {
+    "post": {
+      "summary": "M6-S1: la organización publica una convocatoria de voluntariado como actor social (ADR-041) con cupo obligatorio y lista de espera visible (ADR-070, voluntariado unificado al ledger M3); nace publicada (R15); sello voluntariado.convocatoria_publicada.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "organizacion_nombre",
+                "titulo",
+                "cupo"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                },
+                "organizacion_nombre": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "cupo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "plazo_fecha": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Convocatoria publicada (estado publicada, R15)"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII (ADR-027)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: la convocatoria ya está publicada"
+        }
+      }
+    },
+    "get": {
+      "summary": "M6-S1: catálogo público honesto de convocatorias con cupo, aceptados y en_espera COMPUTADO (lista de espera visible: la demanda insatisfecha es señal, C13/C12); sin hashes (Ley 25.326/ECO-1); el 0 es dato honesto (DL-5).",
+      "responses": {
+        "200": {
+          "description": "Catálogo con convocatorias, por_nodo, regla y cautela"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias/{id}/postulaciones": {
+    "post": {
+      "summary": "M6-S1: la persona se postula con sesión; ADR-071: sin aceptación versionada de la base común (Ley 25.855) NO hay participación (acepto_base_comun exigido a nivel contrato); una postulación por persona por convocatoria (409); sello voluntariado.postulacion_recibida.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "acepto_base_comun"
+              ],
+              "properties": {
+                "mensaje": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "acepto_base_comun": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Postulación registrada (estado postulada, R15)"
+        },
+        "400": {
+          "description": "Sin base común aceptada (ADR-071) o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Convocatoria no encontrada"
+        },
+        "409": {
+          "description": "Ya postulada (idempotencia) o convocatoria no publicada"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias/{id}/postulaciones/{pid}/confirmacion": {
+    "post": {
+      "summary": "M6-S4: DOBLE aceptación — la persona confirma su postulación ACEPTADA por la organización → participación activa; SOLO quien se postuló (403); solo aceptadas (409); idempotencia (409); sello voluntariado.participacion_activa.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "pid",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Participación activa (doble aceptación completa)"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien se postuló confirma"
+        },
+        "404": {
+          "description": "Convocatoria o postulación no encontrada"
+        },
+        "409": {
+          "description": "Postulación no aceptada o participación ya confirmada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/fondo/horas": {
+    "post": {
+      "summary": "M6-S5: ENTRADA al fondo comunitario de horas por subnodo — la persona dona horas excedentes (tipo donacion_fondo, C14 ledger M3); sello voluntariado.fondo_donacion.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "horas"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                },
+                "horas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24
+                },
+                "nota": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Donación registrada (entrada_donacion)"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Donación ya registrada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/fondo/asignaciones": {
+    "post": {
+      "summary": "M6-S5: SALIDA del fondo — horas asignadas a hogares que aún no pueden reciprocar (reciprocidad diferida, no caridad); decisión CON REFERENTE jamás algorítmica (ADR-073); bajo reglas públicas versionadas (ADR-057, literal); saldo TOPE DURO: excederlo → 409 agotado honesto; sello voluntariado.fondo_asignacion sin PII.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "horas",
+                "reglas_version",
+                "referente"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                },
+                "horas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24
+                },
+                "reglas_version": {
+                  "type": "string",
+                  "enum": [
+                    "REGLAS-FONDO-v1"
+                  ]
+                },
+                "referente": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "motivo": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Asignación registrada con saldo_restante"
+        },
+        "400": {
+          "description": "Datos inválidos, versión de reglas errónea o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Fondo agotado para ese monto (estado honesto) o asignación duplicada"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/fondo": {
+    "get": {
+      "summary": "M6-S5: estado público honesto del fondo por subnodo: entradas, salidas, saldo y estado (con_saldo | agotado | sin_movimientos) + reglas públicas versionadas vigentes (ADR-057); sin hashes ni filas por persona (Ley 25.326/ECO-1).",
+      "responses": {
+        "200": {
+          "description": "por_subnodo + reglas_version + reglas_texto + regla/cautela"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/participaciones/{id}/evaluacion": {
+    "patch": {
+      "summary": "M6-S4: evaluación BILATERAL de la participación (una por rol: persona u organización, sin ranking público); ajeno 403; duplicada por rol 409; sello voluntariado.participacion_evaluada sin PII.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "rol",
+                "valoracion"
+              ],
+              "properties": {
+                "rol": {
+                  "type": "string",
+                  "enum": [
+                    "persona",
+                    "organizacion"
+                  ]
+                },
+                "valoracion": {
+                  "type": "string",
+                  "enum": [
+                    "buena",
+                    "mejorable"
+                  ]
+                },
+                "comentario": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Evaluación registrada"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien participa evalúa en su rol"
+        },
+        "404": {
+          "description": "Participación no encontrada"
+        },
+        "409": {
+          "description": "Evaluación ya registrada para el rol (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/participaciones": {
+    "get": {
+      "summary": "M6-S4: agregado público de participaciones por nodo con k-anonimato ≥5 (ADR-069): con < 5 participantes distintos los agregados son null + insuficiente_datos (JAMÁS 0 fabricado); sin filas por persona (Ley 25.326/ECO-1). El voluntariado no sustituye empleo (Ley 25.855) ni tapa al Estado (listas de espera visibles, C13).",
+      "responses": {
+        "200": {
+          "description": "por_nodo con participantes_distintos, agregados (null si insuficiente) y regla/cautela"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias/{id}/postulaciones/{pid}/sosten": {
+    "patch": {
+      "summary": "M6-S3: revisión de sosten (patrón M4, cada 30 días): continua agenda próxima revisión +30 días; pausa_activa SIN penalización; finaliza EXIGE motivo. SOLO quien publicó (403); solo sobre participaciones activas (409); tope de convocatorias activas por persona (default 2); reconocimiento no competitivo (ADR-072); sello voluntariado.sosten_revision sin PII.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "pid",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "resultado"
+              ],
+              "properties": {
+                "resultado": {
+                  "type": "string",
+                  "enum": [
+                    "continua",
+                    "pausa_activa",
+                    "finaliza"
+                  ]
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Revisión registrada (penalizacion: false — pausa_activa sin penalización)"
+        },
+        "400": {
+          "description": "Datos inválidos: finaliza sin motivo o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien publicó registra las revisiones"
+        },
+        "404": {
+          "description": "Convocatoria o postulación no encontrada"
+        },
+        "409": {
+          "description": "Participación no activa o revisión duplicada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/voluntariado/convocatorias/{id}/postulaciones/{pid}": {
+    "patch": {
+      "summary": "M6-S1: SOLO quien publicó la convocatoria resuelve (403); matriz CERRADA: postulada → aceptada/rechazada, aceptada → acreditada; cupo TOPE DURO de aceptadas (409 cupo completo: la postulación queda en lista de espera); acreditada EXIGE referente (ADR-070: toda acción acredita trabajo_comunitario validado por referente, C14 ledger M3); rechazada exige motivo (D23); sellos voluntariado.postulacion_estado y voluntariado.trabajo_acreditado sin PII.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "pid",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "aceptada",
+                    "rechazada",
+                    "acreditada"
+                  ]
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                },
+                "referente": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada (aceptada, rechazada o acreditada)"
+        },
+        "400": {
+          "description": "Datos inválidos: rechazada sin motivo o acreditada sin referente"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien publicó la convocatoria resuelve"
+        },
+        "404": {
+          "description": "Convocatoria o postulación no encontrada"
+        },
+        "409": {
+          "description": "Transición no permitida o cupo completo (lista de espera)"
+        }
+      }
+    }
+  }
+}

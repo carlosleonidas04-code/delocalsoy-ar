@@ -1,0 +1,512 @@
+{
+  "/api/reportes": {
+    "post": {
+      "summary": "CORE-005 R2 (#206): alta ciudadana de un reporte territorial — requireJwt; el reporte nace received (ReporteEstadoSchema R1: received | evaluating | in_progress | resolved | descartado), autor = pseudónimo sha256(usuario_id) truncado sin PII (Ley 25.326, ADR-027); categoría validada contra el vocabulario real del nodo (404 nodo inexistente, 400 categoría ajena); anti-PII sobre la descripción antes de persistir (ADR-020 cond. 1); idempotencia por hash único (mismo ciudadano + mismo reporte → 200 idempotente, sin sello nuevo); sello reporte.recibido en events_raw con rollback si falla; visible en GET /api/nodos/{key}/reportes CORE-005 R5 (#206, ADR-039): la respuesta incluye duplicados_sugeridos — reportes abiertos reales del mismo nodo dentro del radio de proximidad (sugerencia, NUNCA fusión automática; duplicados_verificados honesto). LIC-DLUI LIC-R3 (#452, épica #448): el body con clave relevamiento activa el canal del practicante acreditado (compuerta DL-7: solo cuenta con sello practica.acreditada, 403 real sin sello; patrón VIG-011 AMC — sin la clave el alta CORE-005 queda intacta): relevamiento del tramo REAL de la capa sidewalks del nodo (404 si el tramo no existe, 400 fecha futura R15), con evidencia obligatoria (ADR-035) y 4 dimensiones del espacio bajo el protocolo versionado LIC-R2 v1.0 — jamás puntajes de personas ni de accesibilidad (R5/ADR-036); sello reporte.recibido extendido con {feature_id, version, fecha_relevamiento} sin el texto del relevamiento.",
+      "responses": {
+        "200": {
+          "description": "Reintento idempotente del mismo reporte — envelope {success, data, idempotente: true, duplicados_sugeridos, duplicados_verificados}"
+        },
+        "201": {
+          "description": "Reporte creado (estado: received) + sello reporte.recibido en events_raw + duplicados_sugeridos (reportes abiertos del mismo nodo dentro del radio, con distancia_m — ADR-039: sugerencia, nunca fusión; duplicados_verificados: false honesto R15 si la consulta de sugerencia falló)"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod R1), PII detectada (sin eco del valor) o categoría inexistente en el vocabulario del nodo"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/reportes/mios": {
+    "get": {
+      "summary": "CORE-005 R4 (#206, ADR-038): suscripción del reportero — requireJwt; los reportes del ciudadano por created_by_hash (pseudónimo sha256 truncado, sin PII — Ley 25.326, ADR-027); cada reporte con estado, nodo_key y las transiciones justificadas derivadas 1:1 de los sellos reporte.estado_cambiado en events_raw (única fuente de verdad, ADR-032); el reportero ve su ciclo completo, incluido el descartado (nunca publicable) — la transparencia del propio reclamo es suya",
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; data: reportes del ciudadano (id, nodo_key, categoria, descripcion, estado, lat, lng, created_at, transiciones[] con justificación y moderador_hash)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/reportes/{id}/corroboracion": {
+    "post": {
+      "summary": "NODO-VIG-3 VIG-011 (#378, épica #377): corroboración ciudadana — requireJwt; la comunidad corrobora, NUNCA verifica (R15: la promoción a verified es solo técnica — organismo, estudio, inspección). Un reportante distinto = un peso: el autor de un reporte abierto no corrobora el propio (400), un reporte cerrado no admite corroboración (409) y el mismo vecino re-corroborando es idempotente por hash determinista del par (usuario, reporte) → 200 {peso: false} sin sello nuevo (R4). Sello reporte.corroborado en events_raw sin PII (reportante_hash = pseudónimo sha256, ADR-027); tras sellar, la convergencia del cluster se re-deriva (fail-open honesto: la corroboración YA está acreditada; cluster_verificado: false si el cómputo falla, R15).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Reintento idempotente del mismo vecino — envelope {success, data: {reporte_id, peso: false}, idempotente: true} (sin nuevo peso ni sello, R4)"
+        },
+        "201": {
+          "description": "Corroboración sellada {reporte_id, peso: true} + cluster re-derivado si el reporte es del AMC (cluster + cluster_verificado honesto)"
+        },
+        "400": {
+          "description": "Datos inválidos (ReporteCorroboracionSchema), PII en la nota (sin eco del valor) o el autor corroborando su propio reporte"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Reporte no encontrado"
+        },
+        "409": {
+          "description": "El reporte está cerrado (resolved | descartado) — no hay nada que corroborar"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/reportes/{id}/estado": {
+    "patch": {
+      "summary": "CORE-005 R3 (#206, ADR-038): moderación transparente del reporte — requireRole moderador|admin; justificación pública obligatoria por transición (>=10 caracteres, 400 sin justificación); matriz REPORTE_TRANSICIONES del ciclo (400 salto inválido, 409 sin transición — resolved y descartado terminales en v1); anti-PII sobre la justificación antes de sellar (sin eco del valor); sello reporte.estado_cambiado con {estado_anterior, estado_nuevo, justificacion, moderador_hash} en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado + sello reporte.estado_cambiado en events_raw"
+        },
+        "400": {
+          "description": "Salto inválido (matriz ADR-038), contrato Zod (justificación >=10) o PII en la justificación — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Reporte no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "El reporte ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Con codigo observado: no pasa a resuelto mientras haya un «sigue igual» sin que otra persona haya dicho después que cambió. Con codigo lo_destrabaste: lo destrabó la respuesta de esta misma cuenta, y lo cierra otra (WP-3.4a)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/reportes/{id}/historial": {
+    "get": {
+      "summary": "CORE-005 R4 (#206, ADR-038): historial público del reporte — anónimo; transiciones derivadas 1:1 de los sellos reporte.estado_cambiado en events_raw (única fuente de verdad, ADR-032 — nunca una tabla mutable), en orden por occurred_at; descartado nunca publicable (404 — su historial es del reportero en /mios); reporte sin transiciones → transiciones vacías (honesto, R15); contrato ReporteHistorialSchema (R1) valida la salida",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: {reporte_id, transiciones[]: {estado_anterior, estado_nuevo, justificacion, moderador_hash, occurred_at}}}"
+        },
+        "404": {
+          "description": "Reporte no encontrado o descartado (nunca publicable — honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/reportes/{id}": {
+    "get": {
+      "operationId": "reporteDetalle",
+      "summary": "El detalle público de un reporte (WP-3.5)",
+      "description": "Categoría en palabras, descripción, estado, lugar con sus migas, punto, historial del cambio más viejo al más nuevo y corroboraciones (el número desde 5). Nunca trae datos de quien lo cargó ni de quien lo moderó. Un reporte descartado o de muestra da 404.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "El reporte",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "categoria",
+                      "descripcion",
+                      "estado",
+                      "creado_en",
+                      "lugar",
+                      "punto",
+                      "historial",
+                      "corroboraciones",
+                      "observado",
+                      "admite_confirmar",
+                      "se_arreglo",
+                      "revisiones"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "descripcion": {
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string",
+                        "enum": [
+                          "received",
+                          "evaluating",
+                          "in_progress",
+                          "resolved"
+                        ]
+                      },
+                      "creado_en": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "lugar": {
+                        "type": "object",
+                        "required": [
+                          "clave",
+                          "nombre",
+                          "escalon",
+                          "migas"
+                        ],
+                        "properties": {
+                          "clave": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "escalon": {
+                            "type": "string",
+                            "enum": [
+                              "departamento",
+                              "distrito",
+                              "localidad",
+                              "barrio",
+                              "paraje",
+                              "subparaje"
+                            ]
+                          },
+                          "migas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "clave",
+                                "nombre",
+                                "escalon"
+                              ],
+                              "properties": {
+                                "clave": {
+                                  "type": "string"
+                                },
+                                "nombre": {
+                                  "type": "string"
+                                },
+                                "escalon": {
+                                  "type": "string",
+                                  "enum": [
+                                    "departamento",
+                                    "distrito",
+                                    "localidad",
+                                    "barrio",
+                                    "paraje",
+                                    "subparaje"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "punto": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "lat",
+                              "lng"
+                            ],
+                            "properties": {
+                              "lat": {
+                                "type": "number"
+                              },
+                              "lng": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "historial": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "de",
+                            "a",
+                            "en",
+                            "justificacion"
+                          ],
+                          "properties": {
+                            "de": {
+                              "type": "string"
+                            },
+                            "a": {
+                              "type": "string"
+                            },
+                            "en": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "justificacion": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "corroboraciones": {
+                        "description": "el número desde 5; por debajo, pocas",
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 5
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "pocas"
+                            ]
+                          }
+                        ]
+                      },
+                      "observado": {
+                        "type": "boolean",
+                        "description": "alguien que pasó dice que sigue igual y todavía no se revisó"
+                      },
+                      "admite_confirmar": {
+                        "type": "boolean"
+                      },
+                      "se_arreglo": {
+                        "description": "cuántas personas dicen que se arregló: el número desde 5; por debajo, pocas",
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 5
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "pocas"
+                            ]
+                          }
+                        ]
+                      },
+                      "revisiones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "en",
+                            "justificacion"
+                          ],
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "justificacion": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Reporte no encontrado o descartado (nunca publicable — honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/reportes/{id}/confirmaciones": {
+    "post": {
+      "operationId": "reporteConfirmar",
+      "summary": "¿Pasaste por ahí? Contar cómo está un reporte (WP-3.4a)",
+      "description": "Una persona, una respuesta. Se puede con el reporte resuelto, o en evaluación o en gestión sin cambios hace 30 días. La ubicación se compara en el teléfono y no se manda. La nota la lee solo quien modera.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "respuesta"
+              ],
+              "properties": {
+                "respuesta": {
+                  "type": "string",
+                  "enum": [
+                    "se_arreglo",
+                    "sigue_igual",
+                    "cambio_parcial"
+                  ]
+                },
+                "estaba_cerca": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "nota": {
+                  "type": "string",
+                  "maxLength": 280
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Respuesta guardada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "respuesta"
+                    ],
+                    "properties": {
+                      "respuesta": {
+                        "type": "string",
+                        "enum": [
+                          "se_arreglo",
+                          "sigue_igual",
+                          "cambio_parcial"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Cuerpo inválido, coordenadas_no, requiere_foto o datos_personales (campo codigo)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Cuenta de visitante: solo lee"
+        },
+        "404": {
+          "description": "No existe, está descartado o es de muestra"
+        },
+        "409": {
+          "description": "ya_respondiste o no_admite (campo codigo)"
+        },
+        "500": {
+          "description": "Falla del servidor"
+        }
+      }
+    }
+  }
+}

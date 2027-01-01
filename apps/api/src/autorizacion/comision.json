@@ -1,0 +1,11 @@
+{
+  "nota": "M3-S5 #494: comision_emisora (ADR-057, extensión D4) — gobernanza ejecutora, nunca legisladora paralela (M7): mandato nace pendiente_ratificacion (la firma real es acto de la DH, ADR-031/044); sin mandato ratificado no hay resolución; resoluciones numeradas selladas sin PII; los saldos individuales jamás se tocan",
+  "operaciones": {
+    "POST /mandatos": "sesion",
+    "POST /mandatos/:id/ratificar": "admin",
+    "POST /resoluciones": "sesion",
+    "POST /resoluciones/:id/derogar": "sesion",
+    "GET /documentos": "publica",
+    "GET /cobertura": "publica"
+  }
+}

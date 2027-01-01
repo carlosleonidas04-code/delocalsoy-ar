@@ -1,0 +1,8 @@
+{
+  "nota": "5.13: frenar un comercio y sacar el freno; 403 a quien es su titular",
+  "operaciones": {
+    "GET /comercios-frenados": "admin, moderador",
+    "POST /comercios/:id/freno": "admin, moderador",
+    "DELETE /comercios/:id/freno": "admin, moderador"
+  }
+}

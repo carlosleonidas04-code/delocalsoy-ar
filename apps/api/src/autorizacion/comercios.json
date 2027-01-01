@@ -1,0 +1,15 @@
+{
+  "operaciones": {
+    "POST /": "sesion",
+    "GET /": "publica",
+    "GET /:id": "publica",
+    "PATCH /:id/habilitacion": "sesion",
+    "GET /:id/ofertas": "sesion",
+    "GET /:id/historial": "publica",
+    "PATCH /:id/estado": "admin, moderador",
+    "PATCH /:id": "sesion",
+    "GET /relay/mios": "sesion",
+    "POST /:id/relay": "sesion",
+    "GET /:id/relay": "sesion"
+  }
+}

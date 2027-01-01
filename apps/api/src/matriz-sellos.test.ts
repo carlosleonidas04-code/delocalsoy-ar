@@ -2,91 +2,58 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Test de matriz de sellos (C5, #412 — mejora de la hoja de mantenimiento):
-// la validación automática que docs/MATRIZ_SELLOS.md v0.2 prometía. Tres
-// dientes que fallan ruidosamente si el doc, el espejo o el código divergan.
-// (El backtick de las filas del doc se construye con fromCharCode para no
-// necesitar literales de plantilla en este archivo.)
+// Matriz de sellos (C5, #412): todo sello que emite la API está documentado.
+// Cada familia tiene su archivo en packages/contracts/sellos/ (la familia es lo
+// que va antes del primer punto), con dominio, origen y la frase que lee la
+// gente. La web lee los mismos archivos: no hay copia que mantener.
 //
-// 1. DOC — la tabla Matriz parsea a exactamente 46 filas + set mínimo de
-//    sellos canónicos (guard anti-regex-podrido: si la regex dejara de
-//    matchear, un conteo en 0 delata el podrimiento — nunca pasa en silencio).
-// 2. ESPEJO — MATRIZ_SELLOS_V0_2 (apps/web/src/lib/artefactoA4.ts) es 1:1
-//    con el doc: mismos sellos en el mismo orden.
-// 3. EMISORES — todo sello de dominio emitido en apps/api/src (sin .test.ts,
-//    sin comentarios) tiene fila en la matriz: la regla 5 de
-//    docs/MANTENIMIENTO.md con diente en CI. system.* queda excluido: son
-//    sellos internos reservados (H-01) fuera del alcance de la matriz —
-//    precedente: la suite A4 usa system.mode_change como type SIN fila.
+// 1. LOS ARCHIVOS — cada sello una vez, completo y en el archivo de su familia.
+// 2. EMISORES — todo sello de dominio emitido en apps/api/src (sin .test.ts,
+//    sin comentarios) está documentado: la regla 5 de docs/MANTENIMIENTO.md.
+//    system.* queda excluido: son sellos internos reservados (H-01).
 //
 // El inverso NO se exige (R15): semillas SQL emiten sellos documentados que
 // no aparecen en apps/api/src (patrimonio.ingestado, fuente.registrada,
-// subnodo.creado, operativa.ingestado, capa.registrada, corredor.creado) —
-// la matriz los documenta igual.
+// subnodo.creado, operativa.ingestado, capa.registrada, corredor.creado).
 
-const BT = String.fromCharCode(96);
 const RAIZ = new URL('../../../', import.meta.url);
-const DOC = readFileSync(new URL('docs/MATRIZ_SELLOS.md', RAIZ), 'utf8');
-const A4 = readFileSync(new URL('apps/web/src/lib/artefactoA4.ts', RAIZ), 'utf8');
+const DIR_SELLOS = new URL('packages/contracts/sellos/', RAIZ);
 
-// Diente 1 — el doc: filas de 4 columnas de la tabla Matriz. La tabla
-// Consumidores (2 columnas) y las cabeceras no matchean.
-const RE_FILA = new RegExp(
-  '^\\| ' + BT + '([a-z][a-z0-9_.]+)' + BT + ' \\| (.+?) \\| (.+?) \\| (.+?) \\|$'
-);
-const filasDoc = DOC.split('\n')
-  .map((l) => RE_FILA.exec(l))
-  .filter((m): m is RegExpExecArray => m !== null)
-  .map((m) => ({ sello: m[1], dominio: m[2], origen: m[3], estado: m[4] }));
+interface Sello {
+  sello: string;
+  dominio: string;
+  origen: string;
+  frase: string;
+}
+const familias = readdirSync(DIR_SELLOS).map((archivo) => {
+  const texto = readFileSync(new URL(archivo, DIR_SELLOS), 'utf8');
+  return { archivo, texto, sellos: JSON.parse(texto) as Sello[] };
+});
+const documentados = new Set(familias.flatMap((f) => f.sellos.map((s) => s.sello)));
 
-const SELLOS_CANONICOS = [
-  'reporte.recibido',
-  'cluster.creado',
-  'residencia.declarada',
-  'visitante.registrado',
-  'comercio.ingestado',
-  'activo.propuesto',
-  'pedido.presentado',
-  'mediador.registrado',
-] as const;
-
-describe('C5 (#412) — diente 1: la tabla Matriz de docs/MATRIZ_SELLOS.md', () => {
-  it('parsea exactamente 150 filas', () => {
-    expect(filasDoc).toHaveLength(150);
-  });
-
-  it('contiene el set mínimo de sellos canónicos (guard anti-regex-podrido)', () => {
-    const sellos = filasDoc.map((f) => f.sello);
-    for (const canon of SELLOS_CANONICOS) {
-      expect(sellos).toContain(canon);
+describe('C5 (#412) — los archivos de packages/contracts/sellos/', () => {
+  it('la lectura encuentra los sellos de siempre', () => {
+    expect(documentados.size).toBeGreaterThan(100);
+    for (const canon of ['reporte.recibido', 'cluster.creado', 'residencia.declarada', 'comercio.ingestado', 'pedido.presentado']) {
+      expect([...documentados]).toContain(canon);
     }
   });
 
-  it('no tiene sellos duplicados', () => {
-    const sellos = filasDoc.map((f) => f.sello);
-    expect(new Set(sellos).size).toBe(sellos.length);
+  it.each(familias)('$archivo: completo, sin repetidos, por orden alfabético y de una sola familia', ({ archivo, texto, sellos }) => {
+    expect(sellos.length).toBeGreaterThan(0);
+    // JSON.parse se queda con la última clave repetida, sin avisar.
+    expect(JSON.stringify(sellos, null, 2) + '\n').toBe(texto);
+    const nombres = sellos.map((s) => s.sello);
+    expect(nombres).toEqual([...new Set(nombres)].sort());
+    for (const s of sellos) {
+      expect(s.sello.split('.')[0] + '.json').toBe(archivo);
+      expect(Object.keys(s)).toEqual(['sello', 'dominio', 'origen', 'frase']);
+      for (const campo of Object.values(s)) expect(campo.trim(), s.sello).not.toBe('');
+    }
   });
 });
 
-// Diente 2 — el espejo del cliente web: mismos sellos, mismo orden. El
-// escaneo se acota al segmento del array para no capturar objetos ajenos.
-const I_ESPEJO = A4.indexOf('export const MATRIZ_SELLOS_V0_2');
-const I_FIN = A4.indexOf('];', I_ESPEJO);
-const SEG_ESPEJO = I_ESPEJO >= 0 && I_FIN > I_ESPEJO ? A4.slice(I_ESPEJO, I_FIN) : '';
-const RE_ESPEJO = /\{\s*sello:\s*'([^']+)',\s*dominio:\s*'([^']+)',\s*origen:\s*'([^']+)'\s*\}/g;
-const espejo: Array<{ sello: string; dominio: string; origen: string }> = [];
-for (let m = RE_ESPEJO.exec(SEG_ESPEJO); m !== null; m = RE_ESPEJO.exec(SEG_ESPEJO)) {
-  espejo.push({ sello: m[1], dominio: m[2], origen: m[3] });
-}
-
-describe('C5 (#412) — diente 2: el espejo MATRIZ_SELLOS_V0_2 es 1:1 con el doc', () => {
-  it('tiene las mismas 150 filas en el mismo orden', () => {
-    expect(espejo).toHaveLength(150);
-    expect(espejo.map((f) => f.sello)).toEqual(filasDoc.map((f) => f.sello));
-  });
-});
-
-// Diente 3 — emisores: escaneo de apps/api/src sin .test.ts ni comentarios.
+// Emisores: escaneo de apps/api/src sin .test.ts ni comentarios.
 function sinComentarios(src: string): string {
   return src
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -139,16 +106,14 @@ for (const rel of archivosApi) {
   }
 }
 
-describe('C5 (#412) — diente 3: todo sello emitido en apps/api/src tiene fila', () => {
+describe('C5 (#412) — todo sello emitido en apps/api/src está documentado', () => {
   it('el escaneo encuentra emisores (guard anti-regex-podrido: >= 100)', () => {
     expect(emisores.size).toBeGreaterThanOrEqual(100);
   });
 
   for (const [sello, archivos] of emisores) {
-    it('sello ' + sello + ' (' + archivos.join(', ') + ') tiene fila en la matriz', () => {
-      expect(filasDoc.some((f) => f.sello === sello)).toBe(true);
+    it('sello ' + sello + ' (' + archivos.join(', ') + ') está en packages/contracts/sellos/', () => {
+      expect(documentados.has(sello)).toBe(true);
     });
   }
 });
-
-

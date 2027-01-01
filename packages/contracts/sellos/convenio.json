@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "convenio.declarado",
+    "dominio": "convenios",
+    "origen": "LIC-DLUI LIC-R9 (#456, épica #448 — DL-14)",
+    "frase": "Se registró un convenio."
+  },
+  {
+    "sello": "convenio.referencia_enlazada",
+    "dominio": "convenio_referencias",
+    "origen": "OBJE-CAMPUS RFC-034 (#601, épica #531 — enlaces D3 enlazar-jamás-copiar)",
+    "frase": "Se sumó un enlace a un convenio."
+  }
+]

@@ -2,11 +2,16 @@
 
 # Matriz de autorización — RFC-006 (#577, épica #531)
 
-> Espejo humano de `apps/api/src/lib/autorizacion.ts`. El diente anti-drift
-> (`apps/api/src/obje-rfc006-autorizacion.test.ts`) contrasta esta tabla
-> contra el código real de `apps/api/src/routes/` en cada corrida de CI:
-> agregar una ruta, un guard o un archivo sin actualizar la matriz, el test
-> y este documento hace fallar el build.
+> Quién puede usar cada operación se declara en `apps/api/src/autorizacion/`, un
+> archivo por cada archivo de `apps/api/src/routes/`, con el mismo nombre. La
+> prueba `apps/api/src/obje-rfc006-autorizacion.test.ts` lo compara, operación
+> por operación, con las guardas del router ya armado: una ruta nueva sin
+> declarar, o una guarda que se saca, hace fallar el build. La lista completa se
+> ve con `node scripts/listas.mjs` y en el resumen del workflow
+> `dominios-regeneracion` de cada PR.
+>
+> Este documento explica las reglas. Lo propio de un archivo de ruta va en la
+> `nota` de su archivo de permisos.
 
 ## Canon que la matriz custodia
 
@@ -45,93 +50,25 @@
   (`visibilizacion.ts`) y responde una consulta (`respuestas.ts`).
 - **Límites de uso**: 60 escrituras por minuto y por cuenta; en registro y
   login, 5 intentos por correo e IP y 60 por IP cada 5 minutos.
-- `jwtRefs` es un conteo de TEXTO (import + usos + menciones en comentario):
-  su fuerza no es semántica, es que ningún cambio pasa desapercibido.
 
-## Matriz (72 archivos de ruta)
+## Qué dice cada archivo
 
-| Archivo | Endpoints | Guard | Roles en escritura |
-|---|---|---|---|
-| `activos.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `actoresSociales.ts` | 3 | `requireJwt` | — |
-| `alertas.ts` | 3 | `requireJwt` | — |
-| `amenazas.ts` | 2 | público | — |
-| `apoyoLaboral.ts` | 5 | `requireJwt` | — |
-| `asistente.ts` | 4 | `requireJwt` | — |
-| `atlas.ts` | 1 | público | — |
-| `auth.ts` | 6 | `requireJwt` | — |
-| `avisosDeContenido.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `avisosPropios.ts` | 6 | `requireJwt` | — |
-| `bloqueos.ts` | 7 | `requireJwt` | — |
-| `capacidades.ts` | 5 | `requireJwt` | — |
-| `comercios.ts` | 11 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `comision.ts` | 6 | `requireJwt` | `requireRole('admin')` |
-| `comunicacion.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `conexiones.ts` | 4 | `requireJwt` | — |
-| `convenios.ts` | 5 | `requireJwt` | `requireRole('admin')` |
-| `corredores.ts` | 2 | público | — |
-| `cuentaCobro.ts` | 4 | `requireJwt` | — |
-| `cuidados.ts` | 13 | `requireJwt` | — |
-| `curricular.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `destrezas.ts` | 4 | `requireJwt` | — |
-| `events.ts` | 1 | público | — |
-| `evidencias.ts` | 1 | público | — |
-| `fichasValoracion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `fuentes.ts` | 6 | `requireJwt` | `requireRole('admin')` |
-| `fuentesAutorizadas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `georeport.ts` | 3 | público | — |
-| `gestion.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` (son lecturas) |
-| `gestionCuentasCobro.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `gestionFrenos.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `gestionFrenosDeLugar.ts` | 4 | `requireJwt` | `requireRole('admin')` |
-| `gestionOfertas.ts` | 2 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `gestionTitulares.ts` | 4 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `health.ts` | 2 | público | — |
-| `healthDetailed.ts` | 1 | `requireJwt` | `requireRole('admin')` |
-| `hogares.ts` | 2 | `requireJwt` | — |
-| `indiceAcogida.ts` | 3 | `requireJwt` | — |
-| `lecturaFacil.ts` | 3 | `requireJwt` | — |
-| `me.ts` | 9 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
-| `lugares.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `mediadores.ts` | 2 | `requireJwt` | `requireRole('admin')` |
-| `mercado.ts` | 14 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `mercadoFrenos.ts` | 1 | público | — |
-| `modeloFederado.ts` | 1 | público | — |
-| `nodos.ts` | 12 | público | — |
-| `oportunidades.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `participacion.ts` | 17 | `requireJwt` | — |
-| `pases.ts` | 5 | `requireJwt` | — |
-| `patrimonio.ts` | 9 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `pedidos.ts` | 4 | `requireJwt` | `requireRole('admin')` |
-| `portafolios.ts` | 4 | `requireJwt` | `requireRole('admin', 'ciudadano', 'moderador')` |
-| `pps.ts` | 3 | `requireJwt` | `requireRole('admin')` |
-| `practicas.ts` | 1 | `requireJwt` | `requireRole('admin')` |
-| `productos.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `reciprocidad.ts` | 14 | `requireJwt` | — |
-| `referenciasExternas.ts` | 2 | `requireJwt` | — |
-| `referentes.ts` | 10 | `requireJwt` | `requireRole('admin')` |
-| `reportes.ts` | 7 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `respuestas.ts` | 3 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `salud.ts` | 2 | `requireJwt` | `requireRole('admin')` |
-| `scoringSocial.ts` | 1 | público | — |
-| `segundasRevisiones.ts` | 5 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `segundoPaso.ts` | 7 | `requireJwt` | — |
-| `sellos.ts` | 2 | público | — |
-| `showcase.ts` | 1 | público | — |
-| `tallerTransito.ts` | 5 | `requireJwt` | — |
-| `territorio.ts` | 5 | público | — |
-| `territorios.ts` | 5 | público | — |
-| `titulares.ts` | 5 | `requireJwt`, salvo «quién vende» | — |
-| `visibilizacion.ts` | 6 | `requireJwt` | `requireRole('admin', 'moderador')` |
-| `voluntariado.ts` | 13 | `requireJwt` | `requireRole('admin', 'moderador')` |
+| Valor | Quién pasa |
+|---|---|
+| `publica` | Cualquiera, sin cuenta. Si escribe algo, `publicas_que_escriben` dice por qué |
+| `sesion` | Cualquier cuenta (`requireJwt`) |
+| `admin, moderador` | Esos roles, con sesión (`requireRole`) |
+| `clave` | Quien opera la plataforma (`exigirClave`) |
+
+Lo que decide la ruta después de la guarda, como «solo quien es titular», va en
+la `nota`.
 
 ## Notas por archivo
 
 - `fuentes.ts` / `fuentesAutorizadas.ts` (#1000, ADR-085): el catálogo
   espacial + pipeline de ingesta vive en `fuentes.ts` (alta admin); el
   listado RAG de `fuentes_autorizadas` versionadas vive en
-  `fuentesAutorizadas.ts` (ADR-080, M8-S2). Los conteos de la tabla son
-  POR ARCHIVO contra el código real (PR A #949: matriz recalculada).
+  `fuentesAutorizadas.ts` (ADR-080, M8-S2).
 
 - `auth.ts`: register / register-visitante / login son públicos (rate
   limit R5a); renovar / salir se identifican con la cookie de la sesión

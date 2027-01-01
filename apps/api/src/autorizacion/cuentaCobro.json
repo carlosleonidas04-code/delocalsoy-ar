@@ -1,0 +1,9 @@
+{
+  "nota": "5.7: solo el titular comprobado (404 para los demás); cargar y quitar piden además el código de la aplicación",
+  "operaciones": {
+    "GET /:id/cuenta-cobro": "sesion",
+    "PUT /:id/cuenta-cobro": "sesion",
+    "POST /:id/cuenta-cobro/frenar": "sesion",
+    "DELETE /:id/cuenta-cobro": "sesion"
+  }
+}

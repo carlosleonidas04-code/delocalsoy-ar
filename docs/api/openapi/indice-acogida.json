@@ -1,0 +1,82 @@
+{
+  "/api/indice-acogida": {
+    "get": {
+      "summary": "M9-S1: Índice de Acogida v1 — última versión por nodo: núcleo de 5 subindicadores con fórmula PUBLICADA en contracts (20% c/u, ADR-053) + panel ampliado P1..P3 SIN pesos (ADR-066); k≥5 por subindicador (ADR-069): base < 5 → null + insuficiente_datos, JAMÁS 0 fabricado. M9-S4 (#511): expone auditoria_privacidad — gate anti-reidentificación server-side de toda publicación agregada (bloqueada → insuficiente_datos).",
+      "responses": {
+        "200": {
+          "description": "por_nodo con la última versión + regla y cautela; vacío honesto sin versiones"
+        }
+      }
+    }
+  },
+  "/api/indice-acogida/versiones": {
+    "post": {
+      "summary": "M9-S1: cómputo con sesión que AGREGA una versión nueva por nodo — historia NUNCA sobrescrita (ADR-066); recompute idempotente del mismo día y mismo contenido → 409; sello indice_acogida.version_registrada sin PII.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Versión registrada (append-only)"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Recompute idempotente: mismo día y mismo contenido"
+        }
+      }
+    }
+  },
+  "/api/indice-acogida/nodos/{nodo}": {
+    "get": {
+      "summary": "M9-S1: historial completo de versiones del Índice de Acogida de un nodo (append-only visible, orden desc); la historia NUNCA se sobrescribe (ADR-066).",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Versiones del nodo en orden descendente"
+        },
+        "400": {
+          "description": "Nodo desconocido"
+        }
+      }
+    }
+  }
+}

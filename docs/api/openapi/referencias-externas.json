@@ -1,0 +1,138 @@
+{
+  "/api/referencias-externas": {
+    "get": {
+      "summary": "M0-S3 (#484, épica #459 Plataforma Social León XIV): lectura PÚBLICA honesta de referencias externas federadas (ADR-043/047/049 — enlazar, jamás copiar: DL-7) con filtros ?fuente=, ?nodo= y ?estado=. estado_lectura COMPUTADO en lectura (unverified | stale | verificada — ADR-038: el desactualizado se expone, jamás se borra). Orden DECLARADO anti-ranking (cronológico por alta, jamás score — R5/ADR-036).",
+      "parameters": [
+        {
+          "name": "fuente",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "inaes",
+              "rupepys",
+              "economia_social_sj",
+              "ign",
+              "otra"
+            ]
+          }
+        },
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        },
+        {
+          "name": "estado",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "verificada"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope con la lista pública de referencias externas; la tabla nace VACÍA (R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "post": {
+      "summary": "M0-S3: alta de referencia externa con sesión (cualquier rol autenticado — la escritura jamás es anónima). ENLAZAR, jamás copiar: la fila apunta a la fuente externa (INAES, RUPEPYS, catálogo Economía Social SJ, IGN); guard cor_* → 400 (los corredores viven en su dominio, jamás se duplican — ADR-047/049). Nace estado=unverified (R15). Anti-PII server-side ANTES de persistir y sin eco (ADR-027/Ley 25.326). Idempotencia sha256 → 409. Sello social.referencia_enlazada con rollback (R4/R15).",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "fuente",
+                "referencia_externa"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "fuente": {
+                  "type": "string",
+                  "enum": [
+                    "inaes",
+                    "rupepys",
+                    "economia_social_sj",
+                    "ign",
+                    "otra"
+                  ]
+                },
+                "referencia_externa": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "description": "enlace o ID externo — el contenido vive en la fuente, jamás se copia"
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Referencia externa enlazada, estado unverified (R15)"
+        },
+        "400": {
+          "description": "Payload inválido, anti-PII (sin eco) o cor_* (los corredores jamás se duplican)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Referencia ya enlazada (idempotencia sha256)"
+        },
+        "500": {
+          "description": "Fallo al sellar el enlace (rollback R4/R15)"
+        }
+      }
+    }
+  }
+}

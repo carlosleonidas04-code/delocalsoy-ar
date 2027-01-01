@@ -1,0 +1,296 @@
+{
+  "/api/patrimonio": {
+    "get": {
+      "summary": "Los lugares con ficha de patrimonio, por orden alfabético (3.7) — público, sin sesión",
+      "description": "Todos los aprobados, también los de ubicación en reserva: la protección es un dato público (ADR-036). Envelope {success, data: [{activo_id, titulo, tipo, nodo_key, subnodo_key, lugar, visibilidad, proteccion_nivel, demostracion}], count}. Sin punto; con visibilidad restricted, nodo_key, subnodo_key y lugar van en null.",
+      "responses": {
+        "200": {
+          "description": "La lista"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/patrimonio/observaciones/{observacionId}/estado": {
+    "patch": {
+      "summary": "Revisar un testimonio de patrimonio (3.7) — requireRole moderador|admin",
+      "description": "De espera a publicado o no_publicado, con un motivo de 10 a 500 letras que queda en el registro público (sello patrimonio.testimonio_revisado, sin datos de personas). Un testimonio se lee recién publicado. No lo revisa quien lo escribió. Body: {estado, motivo, desde?}.",
+      "parameters": [
+        {
+          "name": "observacionId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{observacion_id, estado}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el motivo parece tener datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o es su propio testimonio"
+        },
+        "404": {
+          "description": "Testimonio no encontrado"
+        },
+        "409": {
+          "description": "Ya lo revisó otra persona"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/patrimonio/{activoId}": {
+    "get": {
+      "summary": "NODO-VIG VIG-004 (NVIG-R6 #173, épica #167): ficha patrimonial pública del activo — declaratoria, conservación, reglas de acceso con fuente, sensible_status y el historial de cambios con su motivo (3.7); NUNCA expone sensible ni sensible_nota (ADR-036). El punto y la entrada salen solo con visibilidad public; con generalized va la zona, y con restricted, ni la zona",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}; suma lugar, demostracion y cambios [{que, motivo, creado_en}]; NUNCA sensible ni sensible_nota (ADR-036)"
+        },
+        "404": {
+          "description": "Activo no encontrado o sin ficha patrimonial (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno"
+        }
+      }
+    },
+    "patch": {
+      "summary": "NODO-VIG VIG-004 (NVIG-R6 #173): custodia patrimonial — requireRole moderador|admin; upsert de la ficha (se crea si no existe); transición de visibilidad del activo (public|generalized|restricted, ADR-036) en la misma escritura; anti-PII sobre todo texto (sin eco del valor); sello patrimonio.custodiado en events_raw (custodio_hash sha32, sin PII) con rollback si falla; pide un motivo público de 10 a 500 letras, que queda en el historial de la ficha (3.7), y escribe solo lo que vino",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ficha patrimonial actualizada (o creada) + visibilidad del activo sincronizada + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod), falta el motivo, no cambia nada, o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Activo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/patrimonio/{activoId}/consentimientos": {
+    "get": {
+      "summary": "LIC-DLUI LIC-R7 (#450, épica #448 — DL-12): bandeja pública anónima del registro de consentimientos del portador (patrimonio cultural vivo y memoria oral) — extensión OPERATIVA del instrumento VIG-009 (custodio_hash); el PORTADOR no se identifica jamás (Ley 25.326, ADR-027): la fila acredita QUE existe el consentimiento y sus alcances, nunca QUIÉN lo otorgó; nace honesta en 0 (R15: preparar el instrumento no es simular otorgamientos)",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count, portador_nota}; data: consentimientos (id, activo_id, firmante_rol, alcances, vigencia_desde, vigencia_hasta, estado vigente|revocado, revocado_en, motivo, custodio_hash, created_at)"
+        },
+        "404": {
+          "description": "Activo no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "LIC-DLUI LIC-R7 (#450, épica #448 — DL-12): registro del consentimiento REAL (moderador|admin — acto institucional que da fe de un consentimiento obtenido fuera de línea; registrante como custodio_hash sha32), SOLO sobre activos con ficha patrimonial VIG-004; consentimiento granular NUNCA pre-marcado (ADR-027): cada alcance literal true explícito (memoria_oral, practica_viva, imagen_persona, nombre_portador — ausente = no otorgado), declaracion z.literal(true) hace imposible el consentimiento implícito, firmante por ROL comunitario (portador | familiar_autorizado | referente_comunitario) jamás nombre civil (gramática VIG-009 R3); idempotencia por hash (custodio|activo|rol|alcances|vigencia) — la duplicada responde 200 duplicada:true; sello patrimonio.consentido accion otorgado con rollback: sin sello no hay consentimiento acreditado",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Consentimiento duplicado (idempotencia por hash): duplicada:true, sin nueva fila ni sello"
+        },
+        "201": {
+          "description": "Consentimiento registrado + sello patrimonio.consentido (payload {activo_id, consentimiento_id, accion otorgado, firmante_rol, alcances, vigencia_desde, custodio_hash} — sin PII)"
+        },
+        "400": {
+          "description": "Payload inválido (contrato Zod: alcance sin literal true, declaracion ausente/false, fechas mal formateadas)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol sin permiso (exige moderador|admin)"
+        },
+        "404": {
+          "description": "Activo no encontrado o sin ficha patrimonial VIG-004"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/patrimonio/{activoId}/consentimientos/{consentimientoId}": {
+    "patch": {
+      "summary": "LIC-DLUI LIC-R7 (#450, épica #448 — DL-12): retiro del consentimiento (moderador|admin) — transición vigente → revocado, revocable en cualquier momento (gramática VIG-009 R3), jamás DELETE (ADR-038); anti-PII sobre el motivo (ADR-020 cond. 1, Ley 25.326); sello patrimonio.consentido accion revocado con rollback: sin sello no hay retiro acreditado",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "consentimientoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Consentimiento revocado + sello patrimonio.consentido accion revocado (payload {activo_id, consentimiento_id, accion revocado, firmante_rol, custodio_hash} — sin PII)"
+        },
+        "400": {
+          "description": "Payload inválido (contrato Zod) o rechazado por anti-PII (ADR-020 cond. 1, Ley 25.326)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol sin permiso (exige moderador|admin)"
+        },
+        "404": {
+          "description": "Consentimiento no encontrado para el activo"
+        },
+        "409": {
+          "description": "El consentimiento ya está revocado (sin re-transición)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/patrimonio/{activoId}/observaciones": {
+    "get": {
+      "summary": "NODO-VIG VIG-009 (#241, épica #239): observaciones de estado patrimonial ya revisadas (3.7) — anónima; cada observación con fecha, checklist de 5 dimensiones (grietas, cornisas, techos, maderos, muros), evidencia con procedencia ADR-035 y observador como hash pseudónimo sha256 truncado sin PII (Ley 25.326, ADR-027); el estado de conservación global se declara SIEMPRE no verificado aquí — la observación es testimonio, jamás diagnóstico (R15): solo un informe técnico oficial acredita estado",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count, estado_conservacion_global (SIEMPRE null), estado_conservacion_nota}; data: observaciones (id, activo_id, fecha_observacion, checklist, nota, evidencia, created_at), sin el seudónimo de quien observó"
+        },
+        "404": {
+          "description": "Activo no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-VIG VIG-009 (#241, épica #239): alta ciudadana autenticada (requireJwt) de observación de estado patrimonial append-only, SOLO sobre activos con ficha patrimonial VIG-004; testimonio del EDIFICIO, nunca de personas — anti-PII sobre nota y evidencia (ADR-020 cond. 1, Ley 25.326); autor como hash pseudónimo sha256 truncado; idempotencia por hash único (autor|activo|fecha|checklist|nota) — la duplicada responde 200 duplicada:true sin nueva fila ni sello; sello patrimonio.observado en events_raw con rollback: sin sello no hay observación acreditada (ADR-032); el estado de conservación global de la ficha NO cambia por observaciones (R15); se ve recién cuando alguien la revisa (3.7), la fecha no puede ser futura y la evidencia es opcional",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Observación duplicada (idempotencia por hash): duplicada:true, sin nueva fila ni sello"
+        },
+        "201": {
+          "description": "Observación registrada, a la espera de su revisión + sello patrimonio.observado (payload {activo_id, observacion_id, fecha_observacion, observador_hash})"
+        },
+        "400": {
+          "description": "Payload inválido (contrato Zod) o rechazado por anti-PII (ADR-020 cond. 1, Ley 25.326)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Activo no encontrado o sin ficha patrimonial VIG-004"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

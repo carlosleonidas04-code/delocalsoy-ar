@@ -1,0 +1,15 @@
+{
+  "/api/showcase": {
+    "get": {
+      "summary": "NODO-VIG VIG-007 (NVIG-R9 #193, épica #167): recorrido federado de la demo final (Caucete → Capital → Valle de Iglesia) — lectura pública anónima del estado REAL de los tres nodos: counts derivados del dominio con exclusión ADR-036 (las fichas patrimoniales cuentan también para restricted: la declaratoria es registro público, decisión DH VIG-004); sin snapshots → kpis 0 honesto (R15); guion referenciado (docs/nodes/valle-de-iglesia/VIG-007-DEMO-FINAL.md: 13 pasos, 4 escenarios, 10 criterios con estado real); contrato ShowcaseResponseSchema como fuente única",
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; data: {recorrido [caucete, capital, iglesia], nodos (subnodos, kpis, activos_aprobados, fichas_patrimoniales, operativas, productos_aprobados, rag_fragmentos, kpis_detalle por nodo), guion {doc, pasos}}"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  }
+}

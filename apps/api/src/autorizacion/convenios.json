@@ -1,0 +1,9 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /cobertura": "publica",
+    "POST /": "admin",
+    "GET /:id/referencias": "publica",
+    "POST /:id/referencias": "admin"
+  }
+}

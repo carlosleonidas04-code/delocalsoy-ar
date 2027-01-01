@@ -1,0 +1,47 @@
+{
+  "/api/health": {
+    "get": {
+      "summary": "Honest Runtime Health (R5, mode resuelto desde events_raw — R7)",
+      "responses": {
+        "200": {
+          "description": "OK (mode: real) o estado declarado (synthetic | degraded); redis: ok|down — transporte Redis Streams (ADR-032, R4a); projection_lag: {events_raw_no_system, event_projections, lag} | null — lag de proyección non-system vs non-system (AUD-08 #103, D4; null honesto sin base, R15)"
+        }
+      }
+    }
+  },
+  "/api/health/detailed": {
+    "get": {
+      "summary": "A1 observabilidad (#290, hoja M1, RUNBOOK seccion 6): salud detallada por componente — requireJwt + rol admin (ADR-031); expone internals operativos (latencias, XLEN del stream events:raw, XINFO GROUPS con lag/pending por consumer group, projection_lag non-system vs non-system y proceso). R15: sin base o sin Redis responde 200 con el estado parcial real (null declarado, status degraded), nunca OK silencioso; GET /api/health sigue siendo el health publico honesto (R5)",
+      "responses": {
+        "200": {
+          "description": "OK — {status: ok|degraded, db: {connected, latency_ms}, redis: {ping, latency_ms, stream, consumer_groups}, projection_lag: {events_raw_no_system, event_projections, lag}|null, process: {uptime_seconds, node_version, pid, memory_rss_mb}, timestamp}"
+        },
+        "401": {
+          "description": "Bearer token ausente o invalido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere admin)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/health/mode": {
+    "patch": {
+      "summary": "Authenticated Mode Switch, sellado en events_raw (R5/R8)",
+      "responses": {
+        "200": {
+          "description": "Transición sellada (y referencia publicada al stream events:raw — ADR-032, fail-open)"
+        },
+        "401": {
+          "description": "Unauthorized"
+        },
+        "503": {
+          "description": "No se pudo sellar la transición (sin base)"
+        }
+      }
+    }
+  }
+}

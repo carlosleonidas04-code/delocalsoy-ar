@@ -1,0 +1,7 @@
+{
+  "nota": "M0-S3 #484: enlazar, jamás copiar (DL-7/ADR-043) — lectura pública, alta con sesión",
+  "operaciones": {
+    "GET /": "publica",
+    "POST /": "sesion"
+  }
+}

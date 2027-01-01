@@ -11,6 +11,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SUBNODOS_NAV_CATALOG } from '../../../apps/web/src/lib/nodosSubnodosCatalog';
+import { BARRIOS_REPETIDOS } from '../../../apps/web/src/lib/nodosSubnodosRepetidos';
 
 const DESTINO = fileURLToPath(new URL('../prisma/seed-subnodos-puntos-geosanjuan.sql', import.meta.url));
 // La ficha citada es la procedencia: sin ficha no se carga el punto.
@@ -18,7 +19,8 @@ const RE_FICHA = /GEOSanJuan.*Ficha: «([^»]+)»/;
 
 const texto = (s: string) => "'" + s.replace(/'/g, "''") + "'";
 
-const filas = SUBNODOS_NAV_CATALOG.flatMap((s) => {
+// Los repetidos no se muestran, pero su fila sigue en la base con su punto.
+const filas = [...SUBNODOS_NAV_CATALOG, ...BARRIOS_REPETIDOS].flatMap((s) => {
   const ficha = RE_FICHA.exec(s.notaR15 ?? '')?.[1];
   if (s.lat == null || s.lng == null || ficha === undefined) return [];
   return [`  (${texto(s.id)}, ${s.lat}, ${s.lng}, ${texto(ficha)})`];

@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "activo.estado_cambiado",
+    "dominio": "activos (PATCH moderación)",
+    "origen": "#111 · EV-034 — fila saldada por C5 #412",
+    "frase": "Cambió el estado de un recurso."
+  },
+  {
+    "sello": "activo.ingestado",
+    "dominio": "activos (seed VIG-002)",
+    "origen": "#179",
+    "frase": "Se cargó un recurso del lugar."
+  },
+  {
+    "sello": "activo.propuesto",
+    "dominio": "activos",
+    "origen": "#204 · EV-035",
+    "frase": "Se propuso un recurso del lugar."
+  }
+]

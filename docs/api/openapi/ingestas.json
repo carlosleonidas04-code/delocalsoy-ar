@@ -1,0 +1,123 @@
+{
+  "/api/ingestas": {
+    "get": {
+      "summary": "NODO-CAU R2 (#138/#147): lectura pública y anónima de ingestas publicadas — el pipeline en curso queda para custodia (R15/ADR-036); ?nodo= filtra por nodo",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; solo estado publicado"
+        },
+        "400": {
+          "description": "nodo inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-CAU R2 (#138/#147): alta de ingesta curada — requireRole admin (decisión DH 2026-10-15); NC-EV-09: procedencia completa obligatoria (fuente del catálogo, capa/servicio, fecha de acceso y de corte, CRS origen/normalizado, escala/precisión; id externo y transformaciones opcionales); anti-PII server-side antes de persistir (ADR-020); autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); idempotencia por hash único; sello ingesta.creada en events_raw con rollback si falla",
+      "responses": {
+        "200": {
+          "description": "Ingesta idéntica ya existente (idempotente: true)"
+        },
+        "201": {
+          "description": "Ingesta creada (estado: recibido) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod, NC-EV-09) o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere admin)"
+        },
+        "404": {
+          "description": "Fuente no encontrada en el catálogo de procedencia (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/ingestas/{id}": {
+    "get": {
+      "summary": "NODO-CAU R2 (#138/#147): ficha pública de una ingesta publicada; el pipeline en curso no se publica (404 sin eco — honesto, R15)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}; procedencia completa (fuente, fechas, CRS, escala/precisión, transformaciones)"
+        },
+        "404": {
+          "description": "Ingesta no encontrada o no publicada (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/ingestas/{id}/estado": {
+    "patch": {
+      "summary": "NODO-CAU R2 (#138/#147): avance del pipeline de procedencia — requireRole admin (decisión DH 2026-10-15); solo hacia adelante: recibido → validado_tecnicamente → validado_territorialmente → publicado; salto inválido 400, mismo estado 409; sello ingesta.estado_cambiado en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado + sello en events_raw"
+        },
+        "400": {
+          "description": "Transición inválida, contrato Zod o PII en el motivo — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere admin)"
+        },
+        "404": {
+          "description": "Ingesta no encontrada (honesto, R15)"
+        },
+        "409": {
+          "description": "La ingesta ya está en ese estado, o avanzó mientras tanto (sin transición no hay evento)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

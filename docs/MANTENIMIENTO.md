@@ -19,7 +19,7 @@ Ya vigentes (invariantes existentes):
 Nuevas (ratificadas 2026-10-26, reversibles):
 
 4. **Límite de tamaño de archivo fuente**: un archivo de `src/` que supere ~1.500 líneas es deuda declarada y debe partirse por slices verticales antes de crecer más (caso emblemático: `apps/web/src/App.tsx`).
-5. **Dominio nuevo = contrato completo en el mismo PR**: contracts Zod + openapi + suite E2E + regla documental. Un sello nuevo sin fila en `docs/MATRIZ_SELLOS.md` es deuda al cierre del PR.
+5. **Dominio nuevo = contrato completo en el mismo PR**: contracts Zod + openapi + suite E2E + regla documental. Un sello nuevo se suma al archivo de su familia en `packages/contracts/sellos/`; sin eso, las pruebas fallan. Nada de esto se escribe dos veces: dónde va cada cosa está en `docs/DONDE_VA_CADA_COSA.md`.
 6. **Lotes de agentes externos solo por rama + manifiesto**: entrega vía rama `agent-google/*` (o equivalente) con base SHA + árbol completo + manifiesto ruta+bytes+md5. El canal de pegado de chat queda desestimado para acreditación (3 rondas fallidas, no determinista).
 7. **La cascada de merge vive en este documento**, no en la memoria de los agentes.
 8. **Numeración EV**: antes de cualquier cascada de registros post-merge, la tabla `docs/EV_NUMERACION_F0C1.md` debe estar al día (cierre del conflicto F0-C1).
@@ -36,7 +36,7 @@ Nuevas (ratificadas 2026-10-26, reversibles):
 | --- | --- |
 | PRs abiertos con CI sano | ≤ 5 |
 | Archivo fuente más grande | < 1.500 líneas (exceso = deuda declarada) |
-| Sellos con fila en `docs/MATRIZ_SELLOS.md` | 100% |
+| Sellos documentados en `packages/contracts/sellos/` | 100% |
 | Auditoría R12 | 1 informe mensual publicado |
 | Ciclo issue → merge con CI sano | < 1 día |
 

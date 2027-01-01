@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "destrezas.oferta_declarada",
+    "dominio": "destrezas_intercambio",
+    "origen": "M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055)",
+    "frase": "Alguien ofreció enseñar o compartir lo que sabe."
+  },
+  {
+    "sello": "destrezas.oferta_estado",
+    "dominio": "destrezas_intercambio",
+    "origen": "M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055)",
+    "frase": "Cambió el estado de una oferta para compartir saberes."
+  }
+]

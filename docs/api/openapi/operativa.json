@@ -1,0 +1,28 @@
+{
+  "/api/operativa/{activoId}": {
+    "get": {
+      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174): operativa pública del activo — horario, temporada de picos, capacidad honesta (capacity_status unknown → null, R15: distinguido ≠ habilitado) y habilitación con verificación; activo restricted → 404 sin eco (ADR-036)",
+      "parameters": [
+        {
+          "name": "activoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}; horario, temporada, capacidad y habilitación del activo — honesto, nunca inventado (R15)"
+        },
+        "404": {
+          "description": "Activo no encontrado, sin operativa o restricted — 404 sin eco (honesto, ADR-036/R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  }
+}

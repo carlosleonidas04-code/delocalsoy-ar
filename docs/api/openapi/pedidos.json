@@ -1,0 +1,120 @@
+{
+  "/api/pedidos": {
+    "get": {
+      "summary": "NODO-VIG-3 VIG-012 (#379, épica #377): tablero público de pedidos formales del nodo ante Vialidad Provincial (DPV) — cobertura/fecha contra el documento vecinal interno (15 pedidos esperados, procedencia declarada, sin firmantes expuestos — ADR-027), NUNCA un puntaje global (R5/R15). La tabla nace VACÍA: «0 de 15 presentados · 0 respondidos (corte …)» es el estado honesto del día 1. Estado efectivo DERIVADO en lectura: presentado con plazo vencido y sin respuesta → sin_respuesta (nunca se almacena ni se sella — no existe el evento «no contestaron», existe la fecha vencida, R15). Evidencia ampliada: cada cluster citado muestra el título REAL del punto crítico corroborado del AMC (pc-* community_validated, VIG-011: «N reportes de M vecinos») o NULL honesto si el feature fue retirado.",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: {esperados_documento, presentados, respondidos, respondidos_en_plazo, respondidos_tardio, sin_respuesta, en_espera, fecha_corte, cobertura, fuente, pedidos: [{key, nodo_key, bloque, tema, destinatario, fecha_presentacion, plazo_dias, estado, estado_efectivo, respondido_en, nota_respuesta, evidencia: [{cluster_key, titulo, estado}]}]}, count}"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-VIG-3 VIG-012 (#379): registro de un pedido REALMENTE presentado — solo admin (acto institucional del nodo ante el organismo, ADR-031; ciudadano y moderador 403). R15: preparar la nota ≠ presentarla — la fecha de presentación es real (la futura se rechaza 400). Anti-PII sobre el tema (ADR-020 cond. 1) y evidencia_cluster_keys validada contra features pc-* community_validated del AMC (VIG-011). Idempotencia por hash (200 sin sello nuevo); key única (409). Sello pedido.presentado en events_raw sin PII y sin tema, con rollback si falla (R4/R15).",
+      "responses": {
+        "200": {
+          "description": "Reintento idempotente del mismo pedido — envelope {success, data, idempotente: true} sin sello nuevo (R4)"
+        },
+        "201": {
+          "description": "Pedido registrado en estado presentado + sello pedido.presentado"
+        },
+        "400": {
+          "description": "Datos inválidos (PedidoAltaSchema) / fecha futura (R15) / tema con PII / evidencia pc-* inexistente o sin validación comunitaria"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin presenta pedidos formales (ADR-031)"
+        },
+        "409": {
+          "description": "Ya existe un pedido con esa key"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/pedidos/{key}": {
+    "get": {
+      "summary": "NODO-VIG-3 VIG-012 (#379): seguimiento público de un pedido — historial de transiciones DERIVADO de los sellos pedido.presentado / pedido.respondido (ADR-038: la línea de tiempo es la acreditación, nunca el estado puntual de la fila) + estado_efectivo derivado en lectura. Sin PII (ADR-027, Ley 25.326).",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: {…pedido público, estado_efectivo, evidencia, transiciones: [{estado_nuevo, occurred_at}]}}"
+        },
+        "404": {
+          "description": "Pedido no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/pedidos/{key}/respuesta": {
+    "post": {
+      "summary": "NODO-VIG-3 VIG-012 (#379): registro de la respuesta del organismo — solo admin (acto institucional). La fecha de respuesta es real (la futura se rechaza 400, R15) y el estado final se DERIVA contra el plazo declarado: respondido_en_plazo si llegó a más tardar el día fecha_presentacion + plazo_dias, respondido_tardio después — nunca se declara a mano. Reintento sobre un pedido ya respondido → 409. Anti-PII sobre la nota. Sello pedido.respondido sin PII y sin nota, con rollback si falla (R4/R15).",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Respuesta registrada con estado DERIVADO (respondido_en_plazo | respondido_tardio) + sello pedido.respondido"
+        },
+        "400": {
+          "description": "Datos inválidos (PedidoRespuestaSchema) / fecha futura (R15) / nota con PII"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo admin registra respuestas (ADR-031)"
+        },
+        "404": {
+          "description": "Pedido no encontrado"
+        },
+        "409": {
+          "description": "El pedido ya tiene respuesta registrada"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  }
+}

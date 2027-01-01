@@ -1,0 +1,10 @@
+{
+  "nota": "5.7: cada cuenta su reclamo (404 si no es suyo); «quién vende» es pública, de a uno y con límite por IP",
+  "operaciones": {
+    "POST /:id/reclamos": "sesion",
+    "PATCH /:id/reclamos/mio": "sesion",
+    "DELETE /:id/reclamos/mio": "sesion",
+    "PATCH /:id/datos-legales": "sesion",
+    "GET /:id/quien-vende": "publica"
+  }
+}

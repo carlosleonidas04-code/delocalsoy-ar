@@ -1,0 +1,8 @@
+{
+  "nota": "WP-3.6: reportes públicos de la Capital en formato abierto, sin escrituras",
+  "operaciones": {
+    "GET /services.:formato": "publica",
+    "GET /requests.:formato": "publica",
+    "GET /requests/:id.:formato": "publica"
+  }
+}

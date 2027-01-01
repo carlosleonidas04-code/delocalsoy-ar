@@ -1,0 +1,284 @@
+{
+  "/api/comunicacion/avisos": {
+    "get": {
+      "operationId": "comunicacionAvisosList",
+      "summary": "Listar avisos públicos de comunicación (LIC-R8)",
+      "description": "Bandeja de avisos públicos del nodo (LIC-DLUI LIC-R8, #451 — épica #448, DL-13). Filtros nodo/tipo/estado validados (nodo contra el vocabulario → 400 si no existe). Anti-PII por diseño: el aviso es institucional, jamás personal (Ley 25.326). Un aviso con nodo_key san_juan es de toda la provincia y sale con cualquier nodo (3.7).",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "deprecated": false,
+          "schema": {
+            "type": "string"
+          },
+          "example": "caucete",
+          "description": "Filtrar por nodo (key). Sin el parámetro devuelve todos los nodos."
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "required": false,
+          "deprecated": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "servicios",
+              "obras",
+              "cultura",
+              "emergencia",
+              "general"
+            ]
+          },
+          "description": "Filtrar por tipo de aviso."
+        },
+        {
+          "name": "estado",
+          "in": "query",
+          "required": false,
+          "deprecated": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "publicado",
+              "retirado"
+            ]
+          },
+          "description": "Filtrar por estado del aviso."
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Lista de avisos (vacía = sin avisos aún, estado honesto R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nodo_key",
+                        "tipo",
+                        "titulo",
+                        "cuerpo",
+                        "estado",
+                        "fuente_key",
+                        "fecha_corte",
+                        "hash",
+                        "created_at"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "nodo_key": {
+                          "type": "string"
+                        },
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "servicios",
+                            "obras",
+                            "cultura",
+                            "emergencia",
+                            "general"
+                          ]
+                        },
+                        "titulo": {
+                          "type": "string"
+                        },
+                        "cuerpo": {
+                          "type": "string"
+                        },
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "borrador",
+                            "publicado",
+                            "retirado"
+                          ]
+                        },
+                        "fuente_key": {
+                          "type": "string",
+                          "description": "Procedencia ADR-035: todo aviso cita su fuente."
+                        },
+                        "fecha_corte": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "hash": {
+                          "type": "string",
+                          "description": "sha256(titulo|nodo|fuente_key|fecha_corte) — idempotencia anti-duplicado."
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "error": {}
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Filtro inválido (nodo inexistente / tipo o estado fuera de catálogo)"
+        }
+      },
+      "tags": [
+        "comunicacion"
+      ]
+    },
+    "post": {
+      "operationId": "comunicacionAvisoCreate",
+      "summary": "Publicar un aviso (admin-only, LIC-R8)",
+      "description": "Alta curada solo admin (requireRole) con procedencia obligatoria (fuente_key + fecha_corte, ADR-035), anti-PII compuerta (@ en titulo/cuerpo → 400), nodo validado contra el vocabulario, idempotencia por hash sha256(titulo|nodo|fuente_key|fecha_corte) → 409 duplicado, sello 'comunicacion.aviso_publicado' en events_raw con rollback si falla. El desmentido y el comunitario pueden no vencer; en los demás caduca_en es obligatorio, y nunca antes que fecha_corte. fuente_nombre (opcional) es quién lo dice, como se escribe. nodo_key san_juan: toda la provincia (3.7).",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "tipo",
+                "titulo",
+                "cuerpo",
+                "fuente_key",
+                "fecha_corte"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string"
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "servicios",
+                    "obras",
+                    "cultura",
+                    "emergencia",
+                    "general"
+                  ]
+                },
+                "titulo": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "cuerpo": {
+                  "type": "string"
+                },
+                "fuente_key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "fecha_corte": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Aviso creado + sello comunicacion.aviso_publicado (payload {aviso_id, nodo_key, tipo, fuente_key, fecha_corte, created_by_hash} — sin PII)"
+        },
+        "400": {
+          "description": "Payload inválido (contrato Zod), PII detectada (@) o nodo inexistente"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol sin permiso (exige admin)"
+        },
+        "409": {
+          "description": "Duplicado: mismo hash (titulo|nodo|fuente_key|fecha_corte)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      },
+      "tags": [
+        "comunicacion"
+      ]
+    }
+  },
+  "/api/comunicacion/cobertura": {
+    "get": {
+      "operationId": "comunicacionCobertura",
+      "summary": "Cobertura de avisos por nodo (LIC-R8)",
+      "description": "Honesto (R15): «X de N» nodos con al menos un aviso publicado. N sin avisos es un estado legítimo que se reporta, no se maquilla.",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Cobertura",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "nodos_con_avisos",
+                      "nodos_total"
+                    ],
+                    "properties": {
+                      "nodos_con_avisos": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "nodos_total": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "error": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "comunicacion"
+      ]
+    }
+  }
+}

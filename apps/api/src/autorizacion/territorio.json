@@ -1,0 +1,10 @@
+{
+  "nota": "WP-3.1: lectura pública de un lugar, sin escrituras",
+  "operaciones": {
+    "GET /": "publica",
+    "GET /buscar": "publica",
+    "GET /:clave/hijos": "publica",
+    "GET /:clave/reportes": "publica",
+    "GET /:clave": "publica"
+  }
+}

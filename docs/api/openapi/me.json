@@ -1,0 +1,647 @@
+{
+  "/api/me/avisos-de-contenido": {
+    "get": {
+      "summary": "5.13: lo que avisó esta cuenta y qué se decidió, con el motivo; las últimas 30",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/decisiones": {
+    "get": {
+      "summary": "5.13: lo que se decidió sobre los comercios de esta cuenta, con el motivo, y cómo va la segunda revisión; las últimas 50",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data}. No dice quién decidió ni quién avisó"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/segundas-revisiones": {
+    "post": {
+      "summary": "5.13: pedir que otra persona mire una decisión; una vez por decisión y hasta 30 días después",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "PedirRevisionSchema: de (oferta | aviso | freno), decision_id, decidida_en, por_que y detalle (10 letras)"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Pedida, con la fecha hasta la que se contesta"
+        },
+        "400": {
+          "description": "Datos inválidos, o un detalle con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Decisión no encontrada, o es de un comercio de otra persona"
+        },
+        "409": {
+          "description": "Ya se pidió (codigo: ya_pedida), pasó el plazo o la decisión cambió (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/segundas-revisiones/{id}": {
+    "delete": {
+      "summary": "5.13: retirar el pedido; no se puede volver a pedir",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Retirado"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Pedido no encontrado"
+        },
+        "409": {
+          "description": "Ya se había contestado (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/export": {
+    "get": {
+      "summary": "OBJE-CAMPUS RFC-006 (#577, épica #531): derecho de ACCESO (ARCO, Ley 25.326) — la cuenta exporta SUS datos: perfil completo (incluido el email, dato del propio titular, jamás de terceros) + su huella en events_raw (sellos referenciados por usuario_id o por su pseudónimo created_by_hash, patrón CORE-005 R2). Cualquier rol autenticado.",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {cuenta, sellos}, meta: {derecho, alcance: 'datos propios — jamás terceros'}}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido / sesión revocada (epoch RFC-006)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/reportes-seguidos": {
+    "get": {
+      "operationId": "meReportesSeguidos",
+      "summary": "Los reportes que seguís (WP-3.4a)",
+      "description": "Lo que la cuenta reportó, corroboró o contó cómo está, del cambio más nuevo al más viejo. Uno descartado lo ve solo quien lo reportó.",
+      "responses": {
+        "200": {
+          "description": "La lista",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "categoria",
+                        "estado",
+                        "observado",
+                        "lugar",
+                        "ultimo_cambio",
+                        "relacion"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "categoria": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "received",
+                            "evaluating",
+                            "in_progress",
+                            "resolved",
+                            "descartado"
+                          ]
+                        },
+                        "observado": {
+                          "type": "boolean"
+                        },
+                        "lugar": {
+                          "type": "object",
+                          "required": [
+                            "clave",
+                            "nombre",
+                            "escalon"
+                          ],
+                          "properties": {
+                            "clave": {
+                              "type": "string"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "escalon": {
+                              "type": "string",
+                              "enum": [
+                                "departamento",
+                                "distrito",
+                                "localidad",
+                                "barrio",
+                                "paraje",
+                                "subparaje"
+                              ]
+                            }
+                          }
+                        },
+                        "ultimo_cambio": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "a",
+                                "en",
+                                "justificacion"
+                              ],
+                              "properties": {
+                                "a": {
+                                  "type": "string"
+                                },
+                                "en": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "justificacion": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "relacion": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "reporte",
+                              "corroboracion",
+                              "confirmacion"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "500": {
+          "description": "Falla del servidor"
+        }
+      }
+    }
+  },
+  "/api/me/logout-all": {
+    "post": {
+      "summary": "OBJE-CAMPUS RFC-006 (#577, épica #531): derecho de revocación (Ley 25.326) — incrementa usuarios.session_epoch → todo JWT emitido antes queda inválido (401 en requireJwt) aunque no haya expirado. Borra también las sesiones largas (WP-8.1). Solo la sesión vigente puede revocar (fail-closed, R8). Cualquier rol autenticado.",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {session_epoch}, meta: {efecto}} — el epoch nuevo invalida los JWT previos"
+        },
+        "401": {
+          "description": "Token sin claim ses / sesión revocada / usuario inexistente (fail-closed)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/nombre": {
+    "put": {
+      "summary": "Cambia el nombre visible de la propia cuenta (3 a 80 letras). Lo ve solo la persona. Cualquier rol autenticado (WP-8.4).",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {display_name}}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/contrasena": {
+    "put": {
+      "summary": "Cambia la contraseña con la de ahora; cierra las demás sesiones y sella system.cuenta (WP-8.4).",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {token}}: el pase nuevo de esta sesión"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "La contraseña no es la de la cuenta"
+        },
+        "429": {
+          "description": "Demasiados intentos (header Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/borrar": {
+    "post": {
+      "summary": "Derecho de supresión (Ley 25.326, WP-8.4): borra la cuenta en el momento, con la contraseña y entiendo: true. Lo publicado queda sin nombre, los comercios quedan sin titular y se sella system.cuenta.",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: {borrada: true}}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "La contraseña no es la de la cuenta"
+        },
+        "409": {
+          "description": "La cuenta modera o administra: primero hay que quitarle esa tarea"
+        },
+        "429": {
+          "description": "Demasiados intentos (header Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/oportunidades": {
+    "get": {
+      "summary": "Lo que anotó esta cuenta en el Banco de Potencialidades, en cualquier estado (hasta 100, lo más nuevo primero)",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data: [{id, tipo, titulo, descripcion, estado, nodo_key, subnodo_key, created_at}], count}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/residencia": {
+    "put": {
+      "summary": "ARTEFACTOS-ROLES AR1 (#400, épica #399): auto-declaración de residencia — el vecino es un ATRIBUTO de la cuenta ciudadana, NO un rol (decisión DH 2026-11-06). Solo la clave de un subnodo REAL del vocabulario + timestamp: sin verificación (R15), sin domicilio jamás (Ley 25.326 / ADR-027). La re-declaración renueva el atributo y sella de nuevo (append-only: el historial vive en events_raw). Sello 'residencia.declarada' SIN PII (solo subnodo_key + pseudónimo sha256 truncado) con rollback si falla (R4/R15). El visitante es solo lectura v0.2: 403.",
+      "responses": {
+        "200": {
+          "description": "Atributo declarado — envelope {success, data: {residencia_subnodo_key, residencia_declarada_en}} + sello residencia.declarada"
+        },
+        "400": {
+          "description": "Datos inválidos (ResidenciaAltaSchema) / subnodo inexistente en el vocabulario (R15)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Solo ciudadano|moderador|admin declara residencia — el visitante es solo lectura (v0.2)"
+        },
+        "429": {
+          "description": "Demasiados intentos (header Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/me/comercios": {
+    "get": {
+      "summary": "5.7: los comercios que reclamó esta cuenta, sus propios datos y qué le falta a cada uno para vender",
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data, count, segundo_paso_activo}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/avisos": {
+    "get": {
+      "summary": "5.19: los avisos de esta cuenta, de a 30 y lo más nuevo primero. Frases fijas; el nombre del comercio va solo si la cuenta todavía lo puede ver",
+      "parameters": [
+        {
+          "name": "grupo",
+          "in": "query",
+          "required": false,
+          "description": "Un grupo del catálogo.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "antes",
+          "in": "query",
+          "required": false,
+          "description": "El id del último que ya se ve.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope {success, data, hay_mas, nuevos}"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "El aviso de «antes» no es de esta cuenta"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/avisos/nuevos": {
+    "get": {
+      "summary": "5.19: cuántos avisos sin ver tiene esta cuenta",
+      "responses": {
+        "200": {
+          "description": "{nuevos}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/avisos/vistos": {
+    "post": {
+      "summary": "5.19: marcar vistos los avisos hasta una fecha",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "AvisosVistosSchema: hasta (la fecha del más nuevo que se ve) y grupo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{vistos}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/avisos/{id}/visto": {
+    "post": {
+      "summary": "5.19: marcar visto un aviso",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{visto}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Aviso no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/avisos/preferencias": {
+    "get": {
+      "summary": "5.19: qué grupos de avisos ve esta cuenta",
+      "responses": {
+        "200": {
+          "description": "Los grupos, con prendido y se_apaga"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "put": {
+      "summary": "5.19: prender o apagar un grupo de avisos",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "AvisosPreferenciaSchema: grupo y prendido"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{grupo, prendido}"
+        },
+        "400": {
+          "description": "Datos inválidos, o ese grupo no se puede apagar"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/bloqueos": {
+    "get": {
+      "summary": "5.13: a qué comercios bloqueó esta cuenta — requireJwt",
+      "responses": {
+        "200": {
+          "description": "id, comercio_id, comercio y desde. Que un comercio la haya bloqueado no se dice"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "post": {
+      "summary": "5.13: bloquear a un comercio — requireJwt. No avisa",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "BloquearComercioSchema: comercio_id"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Ya estaba bloqueado"
+        },
+        "201": {
+          "description": "Bloqueado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado"
+        },
+        "409": {
+          "description": "El comercio es de esta cuenta (codigo: propio)"
+        },
+        "429": {
+          "description": "Más de 30 en un día"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/me/bloqueos/{id}": {
+    "delete": {
+      "summary": "5.13: desbloquear a un comercio — requireJwt",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Desbloqueado"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  }
+}

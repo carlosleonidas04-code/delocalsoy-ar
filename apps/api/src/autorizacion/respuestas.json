@@ -1,0 +1,8 @@
+{
+  "nota": "M8-S3 #525: respuestas_asistente (ADR-079) — consultas/salidas con sesión, registro público con citas abribles y abstención explícita",
+  "operaciones": {
+    "POST /consultas": "sesion",
+    "POST /consultas/:id/respuestas": "admin, moderador",
+    "GET /consultas": "publica"
+  }
+}

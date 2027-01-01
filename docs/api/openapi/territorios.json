@@ -1,0 +1,183 @@
+{
+  "/api/territorios": {
+    "get": {
+      "summary": "PostGIS BBOX Spatial Filter (SRID=4326)",
+      "parameters": [
+        {
+          "name": "bbox",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK"
+        },
+        "400": {
+          "description": "Invalid BBOX"
+        }
+      }
+    },
+    "post": {
+      "summary": "Crea un territorio. Es de quien opera la plataforma: pide la clave de operación.",
+      "parameters": [
+        {
+          "name": "x-api-key",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nombre"
+              ],
+              "properties": {
+                "nombre": {
+                  "type": "string"
+                },
+                "provincia": {
+                  "type": "string"
+                },
+                "activo": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Creado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Falta la clave de operación o no coincide"
+        }
+      }
+    }
+  },
+  "/api/territorios/{id}": {
+    "get": {
+      "summary": "Un territorio por su id. Público.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "El territorio"
+        },
+        "404": {
+          "description": "No existe"
+        }
+      }
+    },
+    "put": {
+      "summary": "Cambia un territorio. Pide la clave de operación.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "x-api-key",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string"
+                },
+                "provincia": {
+                  "type": "string"
+                },
+                "activo": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Cambiado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Falta la clave de operación o no coincide"
+        },
+        "404": {
+          "description": "No existe"
+        }
+      }
+    },
+    "delete": {
+      "summary": "Desactiva un territorio, no lo borra. Pide la clave de operación.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "x-api-key",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Desactivado"
+        },
+        "401": {
+          "description": "Falta la clave de operación o no coincide"
+        },
+        "404": {
+          "description": "No existe"
+        }
+      }
+    }
+  }
+}

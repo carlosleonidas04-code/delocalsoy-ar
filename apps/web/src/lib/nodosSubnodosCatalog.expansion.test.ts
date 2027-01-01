@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNode } from './nodosSubnodosCatalog';
+import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, findSubnodoById, getNodoNavItem, getSubnodosByNode } from './nodosSubnodosCatalog';
+import { BARRIOS_REPETIDOS } from './nodosSubnodosRepetidos';
 
 // EXPANSIÓN 19 NODOS (mandato DH 14/12/2026): catálogo de 3 → 19 nodos con
 // 238 entidades nuevas (77 distritos + 129 parajes + 32 barrios GSN).
@@ -70,15 +71,15 @@ import { NODOS_NAV_ITEMS, SUBNODOS_NAV_CATALOG, getNodoNavItem, getSubnodosByNod
 const PER_NODE: Record<string, number> = {
   "albardon": 50,
   "angaco": 19,
-  "calingasta": 61,
-  "chimbas": 129,
+  "calingasta": 60,
+  "chimbas": 127,
   "jachal": 69,
   "nueve_de_julio": 19,
-  "pocito": 110,
-  "rawson": 222,
-  "rivadavia": 152,
-  "san_martin": 31,
-  "santa_lucia": 125,
+  "pocito": 109,
+  "rawson": 220,
+  "rivadavia": 151,
+  "san_martin": 30,
+  "santa_lucia": 119,
   "sarmiento": 40,
   "ullum": 33,
   "veinticinco_de_mayo": 38,
@@ -95,8 +96,21 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(new Set(nuevos)).toEqual(new Set(Object.keys(PER_NODE)));
   });
 
-  it('catálogo: 19 + 1377 entradas (7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta + 114 altas Tanda 6 25 de Mayo/Zonda/Ullum/San Martín/Sarmiento/Valle Fértil)', () => {
-    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1377);
+  it('catálogo: 19 + 1362 entradas (1377 menos los 15 barrios repetidos; 7 existentes + lotes expansión + tanda 1 asentamientos + 136 altas barrios Capital + 225 altas Tanda 2 Chimbas/Pocito + 347 altas Tanda 3 Rawson/Rivadavia + 179 altas Tanda 4 Albardón/Santa Lucía/Angaco/9 de Julio + 127 altas Tanda 5 Caucete/Iglesia/Jáchal/Calingasta + 114 altas Tanda 6 25 de Mayo/Zonda/Ullum/San Martín/Sarmiento/Valle Fértil)', () => {
+    expect(SUBNODOS_NAV_CATALOG.length).toBe(19 + 1362);
+  });
+
+  it('los 15 barrios repetidos no están en el catálogo y su clave abre el que queda', () => {
+    expect(BARRIOS_REPETIDOS).toHaveLength(15);
+    for (const r of BARRIOS_REPETIDOS) {
+      expect(SUBNODOS_NAV_CATALOG.some((s) => s.id === r.id), r.id).toBe(false);
+      const queda = findSubnodoById(r.id);
+      expect(queda?.id, r.id).toBe(r.quedaEn);
+      expect(queda?.nodoId, r.id).toBe(r.nodoId);
+      // Mismo lugar: a menos de unos 100 metros.
+      expect(Math.abs(queda!.lat! - r.lat!), r.id).toBeLessThan(0.001);
+      expect(Math.abs(queda!.lng! - r.lng!), r.id).toBeLessThan(0.001);
+    }
   });
 
   it('cada nodo nuevo tiene su count de subnodos en el catálogo', () => {
@@ -108,7 +122,7 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
   });
 
   it('los 3 nodos previos conservan sus entradas (capital 4+8+136 barrios Tanda 1, caucete 8+9 tanda 1 + 57 altas Tanda 5, iglesia 7 + 13 altas Tanda 5)', () => {
-    expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(148); // 4 existentes + 8 barrios + 136 altas Tanda 1
+    expect(getSubnodosByNode('nodo-capital-san-juan').length).toBe(147); // 4 existentes + 8 barrios + 136 altas Tanda 1 − San Martín repetido
     expect(getSubnodosByNode('nodo-caucete-este').length).toBe(74); // 17 previos + 57 altas Tanda 5
     expect(getSubnodosByNode('nodo-valle-de-iglesia').length).toBe(20); // 7 previos + 13 altas Tanda 5
   });
@@ -162,7 +176,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     // y 2 sin ficha). Ningún null nuevo.
     // − 5 puntos que caían en otro departamento según los límites del IGN
     // (control del 23/12/2026, WP-1.6): pasan a null honesto.
-    expect(conPunto).toBe(1365);
+    // − 15 barrios repetidos, todos con punto (nodosSubnodosRepetidos.ts).
+    expect(conPunto).toBe(1350);
   });
 
   it('spot-check centroides sincronizados (Tanda 1, Georef)', () => {
@@ -189,7 +204,7 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(carril!.notaR15).toContain('GEOSanJuan');
     // Tanda 1 altas (DH 15/12): San Martín resuelto con ficha Capital/Concepción;
     // alta nueva 12 de Octubre con punto GEOSanJuan citado por ficha.
-    const sanmartin = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_san_martin');
+    const sanmartin = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_capital_b_barrio_san_martin');
     expect(sanmartin!.lat).toBeCloseTo(-31.521271, 5);
     expect(sanmartin!.lng).toBeCloseTo(-68.529558, 5);
     expect(sanmartin!.coordsProtected).toBe(false);
@@ -206,10 +221,8 @@ describe('nodosSubnodosCatalog — expansión 19 nodos', () => {
     expect(chimbasII!.notaR15).toContain('GEOSanJuan');
     // Homónimo resuelto (veredicto DH 16/12): punto de la única ficha
     // «Barrio Chimbas II» (misma URL 3196).
-    const chimbasB = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_chimbas_b_barrio_chimbas');
-    expect(chimbasB!.lat).toBeCloseTo(-31.501240, 5);
-    expect(chimbasB!.lng).toBeCloseTo(-68.523938, 5);
-    expect(chimbasB!.coordsProtected).toBe(false);
+    // Era el mismo punto dos veces: la clave vieja abre «Barrio Chimbas II».
+    expect(findSubnodoById('sj_chimbas_b_barrio_chimbas')?.id).toBe('sj_chimbas_b_barrio_chimbas_ii');
     // Tanda 3 altas (Rawson + Rivadavia): punto GEOSanJuan citado por ficha.
     const rim22 = SUBNODOS_NAV_CATALOG.find(s => s.id === 'sj_rivadavia_b_asentamiento_rim_22');
     expect(rim22!.lat).toBeCloseTo(-31.514622, 5);

@@ -1,0 +1,41 @@
+{
+  "/api/avisos-de-contenido": {
+    "post": {
+      "summary": "5.13: avisar que una oferta o un comercio publicado está mal, con o sin cuenta. Con cuenta, «datos_de_persona» puede sacarlo de la vista hasta que lo mire una persona",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "AvisoDeContenidoSchema: objeto_tipo (oferta | comercio), objeto_id, que_tiene y detalle (obligatorio solo con «otra», 10 letras)"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Ya lo había avisado: no suma"
+        },
+        "201": {
+          "description": "Recibido. oculto dice si dejó de verse"
+        },
+        "400": {
+          "description": "Datos inválidos, o un detalle con datos personales (codigo: texto)"
+        },
+        "401": {
+          "description": "Mandó un pase que no vale: no se toma como un aviso sin cuenta"
+        },
+        "404": {
+          "description": "Eso no está a la vista"
+        },
+        "429": {
+          "description": "5 por día con cuenta, 3 por día sin cuenta"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  }
+}
