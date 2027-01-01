@@ -252,3 +252,9 @@ export function contarPorEstado(lugares: readonly { estado: EstadoActivacion }[]
   for (const l of lugares) cuenta[l.estado] += 1;
   return cuenta;
 }
+
+/**
+ * Cuántos reportes manda de una vez el mapa de un departamento: los más nuevos.
+ * Con veinte mil, mandarlos todos eran 3,4 MB en un celular.
+ */
+export const REPORTES_EN_EL_MAPA = 500;

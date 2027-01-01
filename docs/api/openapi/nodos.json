@@ -277,7 +277,7 @@
   },
   "/api/nodos/{key}/reportes": {
     "get": {
-      "summary": "Reportes del nodo (flujo received → resolved). Sin quién reportó: ni seudónimo, ni alias, ni mediador, ni consentimiento (ADR-027).",
+      "summary": "Los 500 reportes más nuevos del nodo (flujo received → resolved); todos, de a páginas, en /api/territorio/{clave}/reportes. Sin quién reportó: ni seudónimo, ni alias, ni mediador, ni consentimiento (ADR-027).",
       "parameters": [
         {
           "name": "key",

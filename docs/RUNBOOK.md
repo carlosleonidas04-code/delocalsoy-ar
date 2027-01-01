@@ -26,7 +26,11 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - API en producción: `NODE_ENV=production`. Con eso la cookie de la sesión sale siempre con `Secure`; sin eso ni `TRUST_PROXY`, detrás de un proxy sale sin esa marca.
 - Límites de uso, si hiciera falta moverlos: `RATE_LIMIT_MAX` (5 por correo e IP), `RATE_LIMIT_IP_MAX` (60 por IP) y `RATE_LIMIT_WINDOW_SEG` (300) para registro y login; `RATE_LIMIT_ESCRITURAS_MAX` (60 por cuenta y por minuto) y `RATE_LIMIT_ESCRITURAS_IP_MAX` (300 por IP y por minuto, para todo lo que no es leer). En un taller con muchos celulares en el mismo wifi, subir las dos que son por IP.
 - El servidor de la web tiene que mandar las cabeceras de `CABECERAS_WEB` (`apps/web/politicaContenido.ts`; en Vercel ya las manda `apps/web/vercel.json`) y, con HTTPS, `Strict-Transport-Security`. El resto de la política de contenido ya va en el HTML.
-- Base y Redis escuchan solo en la propia máquina (`docker-compose.yml`). En producción, sin puerto público y con otra clave.
+- Base y Redis escuchan solo en la propia máquina (`docker-compose.yml`). En producción, sin puerto público, y la base con otra clave.
+
+### Prueba de carga
+
+Antes de abrir a más gente, en una máquina de prueba: base `carga` con las migraciones y la carga inicial, `psql -d carga -f scripts/carga/llenar.sql`, la API contra esa base y `node scripts/carga/cien.mjs 100 http://127.0.0.1:3000`. Falla si algo no contesta bien o si 1 de cada 20 pedidos tarda más de un segundo.
 
 ## 2. Instalación
 
@@ -40,8 +44,16 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 
 ## 4. Levantar servicios
 
-- **API**: `apps/api/src/server.ts` (CI lo corre con tsx).
-- **Worker**: `apps/worker/src/index.ts` (CI: `WORKER_INTERVAL_MS=500`). Tres consumer groups: `core004-worker`, `vig003-kpi`, `vig006-rag-index`.
+- **Para programar**: `pnpm --filter @delocalsoy/api dev` y `pnpm --filter @delocalsoy/worker dev`. Corren con tsx, sin compilar.
+- **En producción (7.1)**: compilados y solo con Node 20 o más. Así los corren `Recorridos` y el job `vertical` en cada PR.
+  1. `pnpm install --frozen-lockfile`, `pnpm --filter @delocalsoy/db db:generate` y `pnpm --filter "@delocalsoy/api..." --filter "@delocalsoy/worker..." build`.
+  2. API, desde `apps/api`: `node --conditions=compilado --enable-source-maps dist/server.js`. Worker, desde `apps/worker`: lo mismo con `dist/index.js`. Sin `--conditions=compilado` no arranca: busca los paquetes sin compilar. En el servidor, siempre `node` directo: con `pnpm start` el aviso de apagado llega a pnpm y la API queda viva. Lo que los corra tiene que volver a levantarlos si se caen: el worker se cae si Redis no contesta justo al arrancar.
+  3. Compilados, `NODE_ENV` es `production` si falta o está vacía; con otro valor, las claves no se comprueban. Si falta o está mal `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `SEGUNDO_PASO_KEY` o `TITULARES_KEY` (las tres claves, de 32 caracteres o más), la API no arranca y anota cuáles en `api_sin_configurar`. El worker pide las dos direcciones (`worker_sin_configurar`).
+  4. La API escucha solo en la propia máquina. Si el proxy está en otra, `HOST=0.0.0.0`.
+  5. Para apagarlos, `SIGTERM`: terminan lo que están haciendo, hasta 8 segundos, y anotan `api_detenida` y `worker_detenido`. Si no llegan, salen con error. Lo que el worker deje a medias lo retoma al volver.
+  6. Segundo paso de una cuenta, en el servidor: desde `apps/api`, `node --conditions=compilado dist/segundo-paso.js permiso <id>` o `quitar <id>`.
+- `REDIS_URL` con contraseña o cifrado (`rediss://`) todavía no se puede usar: el cliente propio no los manda, y el arranque lo avisa. El Redis va en la red privada.
+- **Worker**: `WORKER_INTERVAL_MS` es cada cuánto mira (CI: 500). Tres consumer groups: `core004-worker`, `vig003-kpi`, `vig006-rag-index`.
 - **Web**: dev server de Vite en puerto 3000; build con `tsc -b` estricto (un import sin uso en un test rompe el build — TS6133).
 
 ## 5. Flujo vertical E2E

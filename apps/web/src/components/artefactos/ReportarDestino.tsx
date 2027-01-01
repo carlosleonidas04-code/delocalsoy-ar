@@ -39,6 +39,7 @@
  * 44 px, aria-live SC 4.1.3, texto mínimo 0.875 rem — regla REF-R4).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent } from 'react';
+import { REPORTES_EN_EL_MAPA } from '@delocalsoy/contracts';
 import { SelectorLugar } from '../SelectorLugar';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
@@ -155,6 +156,14 @@ export function sugeridosDeBandeja(
     .filter((s) => s.distancia_m <= RADIO_PRE_CHEQUEO_M)
     .sort((a, b) => a.distancia_m - b.distancia_m)
     .slice(0, 5);
+}
+
+/** Qué decir cuando no aparece ninguno: si la lista vino cortada, no se afirma que no haya. */
+export function sinParecidosTexto(bandeja: ReportePublico[] | null): string {
+  if (bandeja === null) return 'sin bandeja cargada: el pre-chequeo local se declara no disponible';
+  return bandeja.length >= REPORTES_EN_EL_MAPA
+    ? `entre los ${REPORTES_EN_EL_MAPA} reportes más nuevos no hay uno abierto parecido a menos de 100 m; al enviar se busca en todos`
+    : 'sin reportes abiertos parecidos a menos de 100 m en la bandeja del nodo';
 }
 
 /** REF-R8: los 3 estados honestos de duplicados_verificados (R15).
@@ -749,7 +758,7 @@ export function ReportarDestino({ elegido = null, onElegirLugar }: PropsReportar
                 </div>
               ) : (
                 <p className="reportar-destino__nota">
-                  {bandeja === null ? "sin bandeja cargada: el pre-chequeo local se declara no disponible" : "sin reportes abiertos parecidos a menos de 100 m en la bandeja del nodo"}
+                  {sinParecidosTexto(bandeja)}
                 </p>
               )}
               {exitoCorroborar && <p role="status" aria-live="polite">{exitoCorroborar}</p>}

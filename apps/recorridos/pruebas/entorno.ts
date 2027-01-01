@@ -8,6 +8,7 @@ export const JWT_SECRET = 'recorridos-secreto-solo-para-pruebas';
 
 /** Lo que deja cargado `preparar.ts`. El patrimonio viene en las semillas. */
 export const COMERCIO = 'recorridos-comercio';
+export const MENSAJE = 'recorridos-mensaje';
 export const LUGAR = 'recorridos-lugar';
 export const REPORTE = 'recorridos-reporte';
 export const AVISO = 'recorridos-aviso';

@@ -138,6 +138,22 @@ describe.skipIf(!dbUp)('Rutas del vocabulario CORE-002 (CORE-003, #83)', () => {
     }
   });
 
+  it('GET /api/nodos/:key/reportes — con miles cargados manda solo los más nuevos', async () => {
+    const nodo = await prisma.nodos.findUnique({ where: { key: 'pocito' } });
+    const marca = 'tope-' + Date.now().toString(36);
+    const fila = (i: number) => ({
+      id: `${marca}-${i}`, hash: `${marca}-${i}`, nodo_id: nodo.id, categoria: 'broken_lamp', lat: -31.68, lng: -68.58,
+      is_synthetic: false, created_at: new Date(Date.UTC(2030, 0, 1) + i * 1000),
+    });
+    await prisma.reportes.createMany({ data: Array.from({ length: 503 }, (_, i) => fila(i)) });
+    try {
+      const body: any = await (await fetch(base + '/api/nodos/pocito/reportes')).json();
+      expect(body.data.map((r: any) => r.id)).toEqual(Array.from({ length: 500 }, (_, i) => `${marca}-${502 - i}`));
+    } finally {
+      await prisma.reportes.deleteMany({ where: { id: { startsWith: marca } } });
+    }
+  });
+
   it('db:seed re-ejecutado no duplica el vocabulario (idempotencia total)', async () => {
     const antes = await Promise.all([
       prisma.nodos.count(),

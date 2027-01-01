@@ -4,7 +4,8 @@
 // duplicados_verificados (R15: fail-open jamás se lee como «sin duplicados»).
 
 import { describe, expect, it } from 'vitest';
-import { estadoDuplicadosTexto, sugeridosDeBandeja } from './ReportarDestino';
+import { REPORTES_EN_EL_MAPA } from '@delocalsoy/contracts';
+import { estadoDuplicadosTexto, sinParecidosTexto, sugeridosDeBandeja } from './ReportarDestino';
 import type { ReportePublico } from '../../lib/artefactoA1';
 
 function fila(parcial: Partial<ReportePublico>): ReportePublico {
@@ -27,6 +28,13 @@ function fila(parcial: Partial<ReportePublico>): ReportePublico {
 
 describe('ReportarDestino — pre-chequeo de duplicados (PIZ-R6/EV-120)', () => {
   const punto = { lat: -31.5375, lng: -68.5364 };
+
+  it('si la lista vino cortada, no dice que no haya: dice dónde miró', () => {
+    const lejos = (n: number) => Array.from({ length: n }, (_, i) => fila({ id: 'l' + i, lat: -31.6 }));
+    expect(sinParecidosTexto(lejos(REPORTES_EN_EL_MAPA - 1))).toContain('sin reportes abiertos parecidos');
+    expect(sinParecidosTexto(lejos(REPORTES_EN_EL_MAPA))).toContain('entre los 500 reportes más nuevos');
+    expect(sinParecidosTexto(null)).toContain('no disponible');
+  });
 
   it('sugeridos: solo abiertos, no sintéticos y con punto, a menos de 100 m', () => {
     const bandeja = [

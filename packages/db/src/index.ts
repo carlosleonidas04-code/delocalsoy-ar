@@ -72,6 +72,13 @@ const prismaVivo: any = new Proxy(
   },
 );
 
+/** Qué tiene de malo DATABASE_URL para arrancar en producción, sin mostrar su valor. */
+export function problemaDeDatabaseUrl(): string | null {
+  const url = process.env.DATABASE_URL ?? '';
+  if (url === '') return 'falta DATABASE_URL';
+  return /^postgres(ql)?:\/\/./.test(url) ? null : 'DATABASE_URL no es una dirección de Postgres';
+}
+
 export { prismaVivo as prisma };
 export * from '@prisma/client';
 export * from './kpi.js';

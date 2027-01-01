@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { REPORTES_EN_EL_MAPA } from '@delocalsoy/contracts';
 import {
   armarItems,
   capaDe,
@@ -6,6 +7,7 @@ import {
   leerCabeceras,
   leerItems,
   leerParaComparar,
+  notaDeReportes,
   pieDeCapa,
   type Registro,
 } from './datosLugar';
@@ -83,6 +85,12 @@ describe('lo que hay en un lugar (WP-2.5)', () => {
       servidor({ [`${base}/features`]: [registro({})], [`${base}/reportes`]: [reporte], [`${base}/capas`]: capas, [`${base}/categorias`]: categorias }),
     );
     expect(items).toHaveLength(2);
+  });
+
+  it('si llegaron tantos reportes como manda el servidor de una vez, se dice que son los más nuevos', () => {
+    const con = (n: number) => armarItems([registro({})], Array.from({ length: n }, (_, i) => ({ ...reporte, id: 'p' + i })), capas, categorias);
+    expect(notaDeReportes(con(REPORTES_EN_EL_MAPA - 1))).toBeNull();
+    expect(notaDeReportes(con(REPORTES_EN_EL_MAPA))).toBe('De los reportes, acá están los 500 más nuevos.');
   });
 
   it('una falla se dice con su causa: nunca una lista vacía', async () => {
