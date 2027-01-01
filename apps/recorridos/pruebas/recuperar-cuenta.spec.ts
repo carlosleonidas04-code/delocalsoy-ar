@@ -5,7 +5,7 @@
  */
 import { prisma } from '@delocalsoy/db';
 import { expect, test, type Page } from '@playwright/test';
-import { enlaceDe, seLee, telefono, titulo } from './buzon';
+import { buzon, enlaceDe, seLee, telefono, titulo } from './buzon';
 import { API, idDe } from './entorno';
 import { codigoDeAhora, conSegundoPaso } from './segundo-paso';
 
@@ -45,7 +45,7 @@ async function abrir(page: Page, nombre: string): Promise<void> {
 }
 async function comprobarYAvisar(page: Page, nombre: string): Promise<void> {
   await abrir(page, nombre);
-  await expect(page.getByText('Correo de la cuenta')).toBeVisible();
+  await expect(page.getByText('Correo de la cuenta', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Avisar y esperar 24 horas' }).click();
   await expect(page.getByRole('alert')).toContainText('Todavía no alcanza para comprobarlo.');
   await page.getByLabel('Sí', { exact: true }).check();
@@ -138,7 +138,7 @@ test('el aviso se perdió: se puede mandar de nuevo o cerrar el pedido', async (
   await equipo.getByRole('button', { name: 'Cerrar sin cambiar nada' }).click();
   await expect(titulo(equipo, 'Pedido cerrado')).toBeFocused();
   await seLee(equipo);
-  await enlaceDe(c.email, 'No pudimos comprobar que la cuenta es tuya');
+  await expect.poll(async () => (await buzon(c.email)).map((x) => x.asunto), { timeout: 20_000 }).toContain('No pudimos comprobar que la cuenta es tuya');
   expect(await prisma.segundo_paso.count({ where: { usuario_id: c.id } })).toBe(1);
   expect(errores.flat()).toEqual([]);
 });
