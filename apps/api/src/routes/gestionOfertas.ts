@@ -14,7 +14,8 @@ import { casoAbierto, seCorrigio } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { fueraPorModeracion, paraEscribir, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
+import { exigirHabilitacion, respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
+import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { PUESTO } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
 import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
@@ -36,10 +37,12 @@ interface OfertaFila {
   activo_id: string;
   nombre: string;
   categoria: string | null;
+  descripcion: string | null;
   precio_centavos: number | null;
   estado: string;
   created_at: Date;
-  updated_at: Date;
+  tipo: string | null;
+  version: number;
   activo: { titulo: string; nodo_key: string; subnodo_key: string | null };
   frenos: FrenoFila[];
 }
@@ -94,13 +97,14 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
+          descripcion: p.descripcion,
           precio_centavos: p.precio_centavos,
           estado: p.estado,
           comercio: p.activo.titulo,
           comercio_id: p.activo_id,
           comercio_frenado: frenados.has(p.activo_id),
           publicada: p.created_at,
-          freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: freno.cambio },
+          freno: freno && { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, desde: freno.creado_en, cambio: loQueCambia(freno.cambio) },
           // La pudo editar mientras estaba en pausa: quien la vuelve a mostrar tiene que saberlo.
           alerta: p.estado === 'pausado' ? porQueEspera(p, false) : null,
           visto: vistoDe(p, p.frenos),
@@ -157,19 +161,22 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
       await avisarle('oferta_no_se_publica');
       return { producto: p, estado: p.estado === 'propuesto' ? 'rechazado' : p.estado, campos: [] };
     }
-    await cerrar(abierto.id, 'aprobada');
     const cambio = abierto.cambio ?? {};
     const estado = p.estado === 'propuesto' ? 'aprobado' : p.estado;
-    if (cambio.nombre !== undefined || cambio.categoria !== undefined) await seCorrigio(tx, p.id);
+    // Una comida que ya se ve puede cambiar el texto.
+    if (p.tipo !== 'comida' || p.estado !== estado) await exigirHabilitacion(tx, p.activo_id, cambio.tipo ?? p.tipo);
+    await cerrar(abierto.id, 'aprobada');
+    if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, p.id);
     await tx.productos.update({ where: { id: p.id }, data: { ...paraEscribir(cambio), estado } });
     if (estado === 'aprobado') await avisarle('oferta_se_ve');
-    return { producto: p, estado, campos: Object.keys(cambio) };
+    return { producto: p, estado, campos: Object.keys(loQueCambia(cambio) ?? {}) };
   }
 
   if ((await casoAbierto(tx, 'oferta', p.id)) !== null) throw new TieneAviso();
   const fuera = await fueraPorModeracion(tx, p.id);
   if (accion === 'volver_a_mostrar') {
     if (p.estado !== 'pausado' || fuera === null) throw new Cambio();
+    await exigirHabilitacion(tx, p.activo_id, p.tipo);
     await cerrar(fuera.id, 'aprobada');
     await pasarA('aprobado');
     await avisarle('oferta_se_ve');
@@ -251,6 +258,7 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
     else if (err instanceof TieneAviso) {
       res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos y segundas revisiones»' });
     }
+    else if (respondioSinHabilitacion(res, err)) return;
     else if (err instanceof Rechazo) res.status(err.status).json({ success: false, error: err.message });
     else {
       console.error('[gestion] decidir una oferta:', err instanceof Error ? err.message : String(err));

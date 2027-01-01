@@ -2,7 +2,7 @@ import { DIAS_PARA_PEDIRLA, type DeDonde, type ObjetoDeAviso, type PorQueDeNuevo
 import { hashContenido, type Tx } from '../nucleo/index.js';
 import type { CasoFila } from './avisosDeContenido.js';
 import { PUESTO, type FrenoDeComercio } from './frenosDePedidos.js';
-import type { CambioDeOferta, FrenoFila } from './frenosDeOfertas.js';
+import { cambiaUnTexto, loQueCambia, type CambioDeOferta, type FrenoFila } from './frenosDeOfertas.js';
 
 /**
  * Las decisiones en contra de quien vende que siguen valiendo, y quién puede
@@ -57,6 +57,7 @@ interface ProductoLeido {
   activo_id: string;
   nombre: string;
   categoria: string | null;
+  descripcion: string | null;
   estado: string;
   frenos: Array<Decidida<FrenoFila>>;
 }
@@ -74,7 +75,7 @@ function valeElFreno(f: FrenoFila, p: ProductoLeido): boolean {
       if (p.frenos.some((otro) => ['espera', 'a_corregir'].includes(otro.estado) || (otro.estado === 'no_se_publica' && otro.creado_en > f.creado_en))) return false;
       const c = f.cambio;
       if (c === null) return p.estado === 'rechazado';
-      return ['aprobado', 'pausado'].includes(p.estado) && ((c.nombre ?? p.nombre) !== p.nombre || (c.categoria ?? p.categoria) !== p.categoria);
+      return ['aprobado', 'pausado'].includes(p.estado) && cambiaUnTexto(c, p);
     }
     default:
       return false;
@@ -116,7 +117,7 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
         activo_id: { in: activos },
         OR: [{ frenos: { some: { decidido_en: { not: null } } } }, { id: { in: casos.map((c) => c.objeto_id) } }],
       },
-      select: { id: true, activo_id: true, nombre: true, categoria: true, estado: true, frenos: true },
+      select: { id: true, activo_id: true, nombre: true, categoria: true, descripcion: true, estado: true, frenos: true },
     }),
     base.activos.findMany({ where: { id: { in: activos } }, select: { id: true, descripcion: true } }),
   ])) as [ProductoLeido[], Array<{ id: string; descripcion: string | null }>];
@@ -137,8 +138,8 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
           decidida_por: f.decidido_por,
           nombre: p.nombre,
           categoria: p.categoria,
-          descripcion: null,
-          cambio: f.cambio,
+          descripcion: p.descripcion,
+          cambio: loQueCambia(f.cambio),
         }),
       ),
   );

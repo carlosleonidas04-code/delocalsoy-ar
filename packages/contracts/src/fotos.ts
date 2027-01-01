@@ -16,6 +16,9 @@ export interface UsoDeFoto {
 }
 export const USOS_DE_FOTO = {
   oferta: { deUnComercio: true, porDia: 60, sueltas: 10, seRevisaAntes: false, publica: true },
+  // Las sube cualquiera con cuenta (WP-3.10). La del mural se ve con el sí de su artista; las pruebas, nunca.
+  mural: { deUnComercio: false, porDia: 20, sueltas: 10, seRevisaAntes: true, publica: true },
+  prueba_mural: { deUnComercio: false, porDia: 20, sueltas: 10, seRevisaAntes: true, publica: false },
 } as const satisfies Record<string, UsoDeFoto>;
 export type UsoDeUnaFoto = keyof typeof USOS_DE_FOTO;
 

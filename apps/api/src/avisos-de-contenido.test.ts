@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import { COMPLETA, conPrecio } from './titular-de-prueba.js';
 
 // 5.13, parte B (D-MA-31 y D-MA-33): avisar que algo publicado está mal. Los
 // números de cada prueba son los intentos del §11 de la especificación.
@@ -57,7 +58,7 @@ describe.skipIf(!dbUp)('avisar que algo está mal', () => {
       },
     })).id as string;
   const oferta = async (activo_id: string, estado = 'aprobado') =>
-    (await prisma.productos.create({ data: { activo_id, slug: `cosa-${++n}`, nombre: `Pan ${n}`, estado, temporada_meses: [], created_by_hash: 'x' } })).id as string;
+    (await prisma.productos.create({ data: { activo_id, slug: `cosa-${++n}`, nombre: `Pan ${n}`, estado, temporada_meses: [], created_by_hash: 'x', ...COMPLETA } })).id as string;
   const avisar = (objeto_tipo: string, objeto_id: string, que_tiene: string, token: string | null, mas: object = {}, desde?: string) =>
     pedir('POST', '/api/avisos-de-contenido', token, { objeto_tipo, objeto_id, que_tiene, ...mas }, desde);
   const lista = async (token = MOD): Promise<any[]> => {
@@ -299,7 +300,7 @@ describe.skipIf(!dbUp)('avisar que algo está mal', () => {
     expect((await decidir(o, 'corregir')).status).toBe(200);
     expect(await caso(o)).toMatchObject({ estado: 'a_corregir', pedido: MOTIVO });
     const editar = (cambio: object) => pedir('PATCH', `/api/productos/${o}`, ANA, { ...cambio, justificacion: 'Lo que pidieron.' });
-    expect((await editar({ precio_centavos: 100_00 })).status).toBe(200);
+    expect((await editar(conPrecio(100_00))).status).toBe(200);
     expect((await caso(o)).estado).toBe('a_corregir');
     expect((await editar({ nombre: 'Pan de campo' })).status).toBe(200);
     expect(await caso(o)).toMatchObject({ estado: 'espera', nombre: 'Pan de campo', oculto: true });

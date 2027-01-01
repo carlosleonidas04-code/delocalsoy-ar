@@ -76,7 +76,7 @@ function Tarjeta({ items, onCerrar }: { items: readonly ItemMapa[]; onCerrar: ()
           const fecha = fechaLarga(i.fecha);
           return (
             <li key={i.id}>
-              <strong>{i.nombre}</strong>
+              <strong>{i.enlace === undefined ? i.nombre : <a href={i.enlace}>{i.nombre}</a>}</strong>
               <span>{i.tipo}</span>
               <span className="mapa-nota">
                 {[`Fuente: ${i.fuente ?? 'sin dato'}`, i.estado, i.deEjemplo ? DE_DEMOSTRACION : null, fecha].filter((p) => p !== null).join(' · ')}

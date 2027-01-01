@@ -1,0 +1,16 @@
+{
+  "nota": "3.10: quien lo sumó o lo reclama no decide, aunque modere (403)",
+  "operaciones": {
+    "GET /murales": "admin, moderador",
+    "GET /murales/sugeridos/:id": "admin, moderador",
+    "POST /murales/sugeridos/:id/decision": "admin, moderador",
+    "GET /murales/reclamos/:muralId": "admin, moderador",
+    "GET /murales/reclamos/:muralId/pruebas/:reclamoId": "admin, moderador",
+    "POST /murales/reclamos/:muralId/decision": "admin, moderador",
+    "POST /murales/disputas/:muralId/decision": "admin, moderador",
+    "GET /murales/cuentas/:id": "admin, moderador",
+    "POST /murales/cuentas/:id/decision": "admin, moderador",
+    "GET /murales/avisos/:id": "admin, moderador",
+    "POST /murales/avisos/:id/decision": "admin, moderador"
+  }
+}

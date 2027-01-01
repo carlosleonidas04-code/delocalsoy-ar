@@ -9,6 +9,7 @@ import {
   type ClaseDeAviso,
   type DefinicionDeAviso,
   type GrupoDeAviso,
+  type ObjetoDeUnAviso,
 } from '@delocalsoy/contracts';
 import { requireJwt } from '../lib/auth.js';
 import { ABIERTOS } from '../lib/titular.js';
@@ -66,18 +67,28 @@ router.get(
       orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
       take: POR_PAGINA + 1,
       ...(antes === undefined ? {} : { cursor: { id: antes }, skip: 1 }),
-    })) as Array<{ id: string; clase: ClaseDeAviso; objeto_id: string; creado_en: Date; visto_en: Date | null }>;
+    })) as Array<{ id: string; clase: ClaseDeAviso; objeto_tipo: ObjetoDeUnAviso; objeto_id: string; creado_en: Date; visto_en: Date | null }>;
+    const de = (tipo: ObjetoDeUnAviso): string[] => filas.filter((f) => f.objeto_tipo === tipo).map((f) => f.objeto_id);
     // El nombre se lee ahora, con el permiso de ahora: quien ya no tiene nada que
     // ver con el comercio ve el aviso sin nombre ni enlace.
     const comercios = (await prisma.activos.findMany({
       where: {
-        id: { in: filas.map((f) => f.objeto_id) },
+        id: { in: de('comercio') },
         visibilidad: { not: 'restricted' },
         titulares: { some: { usuario_id: yo(res), estado: { in: ['comprobado', 'no_comprobado', ...ABIERTOS] } } },
       },
       select: { id: true, titulo: true },
     })) as Array<{ id: string; titulo: string }>;
-    const nombre = new Map(comercios.map((c) => [c.id, c.titulo]));
+    // De un mural, si está a la vista o si es de quien lo sumó o de quien lo pintó.
+    const murales = (await prisma.murales.findMany({
+      where: {
+        id: { in: de('mural') },
+        estado: { not: 'sacado' },
+        OR: [{ estado: 'publicado' }, { sumado_por: yo(res) }, { reclamos: { some: { usuario_id: yo(res) } } }],
+      },
+      select: { id: true, nombre: true, donde: true },
+    })) as Array<{ id: string; nombre: string | null; donde: string }>;
+    const nombre = new Map([...comercios.map((c) => [c.id, c.titulo] as const), ...murales.map((m) => [m.id, m.nombre ?? m.donde] as const)]);
     res.json({
       success: true,
       data: filas.slice(0, POR_PAGINA).map((f) => {

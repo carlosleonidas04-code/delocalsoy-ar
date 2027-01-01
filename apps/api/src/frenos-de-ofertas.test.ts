@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import { COMPLETA, conPrecio, listoParaPublicar, ofertaDePrueba } from './titular-de-prueba.js';
 
 // 5.13, parte A (D-MA-31): el control de las ofertas y quién decide. Los números
 // de cada prueba son los intentos del §11 de la especificación.
@@ -96,8 +97,11 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
       },
     })).id;
   const cargar = (nombre: string, token = ANA, mas: object = {}) =>
-    pedir('POST', `/api/activos/${comercio}/productos`, token, { slug: `cosa-${++n}`, nombre, ...mas });
-  const editar = (id: string, cambio: object, token = ANA) => pedir('PATCH', `/api/productos/${id}`, token, { ...cambio, justificacion: 'Cambio de prueba.' });
+    pedir('POST', `/api/activos/${comercio}/productos`, token, token === ANA ? ofertaDePrueba(nombre, mas) : { slug: `cosa-${++n}`, nombre, ...mas });
+  const editar = (id: string, cambio: object, token = ANA) => pedir('PATCH', `/api/productos/${id}`, token, cambio);
+  /** Una que espera en la bandeja sin que el control la haya frenado. */
+  const enBandeja = async (nombre: string): Promise<string> =>
+    (await prisma.productos.create({ data: { activo_id: comercio, slug: `cosa-${++n}`, nombre: `${nombre} ${marca}`, estado: 'propuesto', temporada_meses: [], created_by_hash: 'x', ...COMPLETA } })).id;
   const lista = async (ver = 'frenadas', token = MOD) => {
     const r = await pedir('GET', `/api/gestion/ofertas-frenadas?ver=${ver}&q=${encodeURIComponent(marca)}`, token);
     expect(r.status, JSON.stringify(r.body)).toBe(200);
@@ -109,11 +113,10 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
       accion, visto: (await enLista(id, ver))?.visto ?? 'x', sin_relacion: true, ...(['publicar', 'volver_a_mostrar'].includes(accion) ? {} : { motivo: MOTIVO }), ...mas,
     });
   const enBase = (id: string) => prisma.productos.findUniqueOrThrow({ where: { id }, include: { frenos: { orderBy: { creado_en: 'asc' } } } });
-  /** Una que ya se ve: pasó el control y la publicó la moderación. */
+  /** Una que ya se ve: pasó el control y salió sola (5.8). */
   async function publicada(nombre = `Pan ${marca}`): Promise<string> {
     const r = await cargar(nombre);
-    expect(r.body.freno, nombre).toBeUndefined();
-    expect((await pedir('PATCH', `/api/productos/${r.body.data.id}/estado`, MOD, { estado: 'aprobado' })).status).toBe(200);
+    expect(r.body, nombre).toMatchObject({ camino: 'publicada', data: { estado: 'aprobado' } });
     return r.body.data.id;
   }
   const seLee = async (id: string) => (await pedir('GET', `/api/productos/${id}`, null)).body?.data?.nombre ?? null;
@@ -128,6 +131,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
       await prisma.usuarios.create({ data: { id: cuenta(u), email: `${cuenta(u)}@example.test`, password_hash: 'x', rol: u.startsWith('mod') ? 'moderador' : 'ciudadano' } });
     }
     comercio = await nuevoComercio('ana');
+    await listoParaPublicar(comercio);
   });
   afterAll(async () => {
     await prisma.activos.deleteMany({ where: { titulo: { startsWith: marca } } });
@@ -137,7 +141,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
 
   it('1: «Pan» editado a «Pistola 9 mm»: se sigue viendo «Pan» y el cambio espera', async () => {
     const id = await publicada();
-    const r = await editar(id, { nombre: `Pistola 9 mm ${marca}`, precio_centavos: 500 });
+    const r = await editar(id, { nombre: `Pistola 9 mm ${marca}`, ...conPrecio(500) });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ campos_editados: [], freno: { causa: 'no_se_vende', palabra: 'pistola' } });
     expect(await seLee(id)).toBe(`Pan ${marca}`);
@@ -147,7 +151,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     const fila = await prisma.oferta_frenos.findFirstOrThrow({ where: { producto_id: id } });
     expect(fila).toMatchObject({ estado: 'espera', cambio: { nombre: `Pistola 9 mm ${marca}`, precio_centavos: 500 } });
     // El precio solo se cambia en el momento, y deja de ir con lo que espera.
-    expect((await editar(id, { precio_centavos: 700 })).body.freno).toBeUndefined();
+    expect((await editar(id, conPrecio(700))).body.freno).toBeUndefined();
     expect(await enBase(id)).toMatchObject({ precio_centavos: 700, frenos: [{ estado: 'espera', cambio: { nombre: `Pistola 9 mm ${marca}` } }] });
     // Lo corrige: sale solo.
     expect((await editar(id, { nombre: `Pan de campo ${marca}` })).body.freno).toBeUndefined();
@@ -165,7 +169,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     expect((await enBase(id)).vigencia_hasta?.toISOString()).toBe('2030-05-01T00:00:00.000Z');
     expect((await avisos())[0]).toBe('oferta_se_ve');
     // Ya la miró una persona: con el mismo texto no se vuelve a frenar.
-    expect((await editar(id, { nombre: `Soporte para garrafa ${marca}`, precio_centavos: 900 })).body.freno).toBeUndefined();
+    expect((await editar(id, { nombre: `Soporte para garrafa ${marca}`, ...conPrecio(900) })).body.freno).toBeUndefined();
     await editar(id, { nombre: `Garrafa llena ${marca}` });
     expect((await decidir(id, 'no_publicar')).status).toBe(200);
     expect(await seLee(id)).toBe(`Soporte para garrafa ${marca}`);
@@ -177,7 +181,8 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     for (const texto of ['mesa.perro.zorzal', '0110599520000001234567', 'llamá al 264 512 3456', 'mirá zorzal.com.ar']) {
       for (const r of [
         await cargar(`Pan ${texto}`),
-        await cargar('Pan', ANA, { slug: 'pan-264-512-3456' }),
+        await cargar('Pan', BETO, { slug: 'pan-264-512-3456' }),
+        await cargar('Pan', ANA, { descripcion: `Con sal. ${texto}` }),
         await editar(id, { nombre: `Pan ${texto}` }),
         await pedir('POST', `/api/comercios/${comercio}/relay`, BETO, { mensaje: `Hola, buenas tardes. ${texto}` }),
       ]) {
@@ -190,10 +195,10 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
   });
 
   it('3: una que espera no se lee por ninguna ruta pública, tampoco en el libro de sellos', async () => {
-    const r = await cargar(`Escopeta ${marca}`, ANA, { slug: `escopeta-${marca}` });
+    const r = await cargar(`Escopeta ${marca}`);
     expect(r.body).toMatchObject({ data: { estado: 'propuesto' }, freno: { causa: 'no_se_vende', palabra: 'escopeta' } });
     const id = r.body.data.id;
-    const limpia = (await cargar(`Tortita ${marca}`)).body.data.id;
+    const limpia = await enBandeja('Tortita');
     for (const ruta of [`/api/activos/${comercio}/productos`, `/api/productos?q=${marca}`, `/api/productos/${id}`, `/api/activos?producto=escopeta-${marca}`, '/api/sellos?limit=200', `/api/comercios/${comercio}`]) {
       const texto = JSON.stringify((await pedir('GET', ruta, null)).body);
       expect(texto.toLowerCase(), ruta).not.toContain('escopeta');
@@ -208,7 +213,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
   it('la que cargó otra persona espera siempre, y va a esta lista y no a la bandeja', async () => {
     const id = (await cargar(`Arreglo de sillas ${marca}`, BETO)).body.data.id;
     expect(await enLista(id)).toMatchObject({ freno: { causa: 'otra_persona', palabra: null }, comercio: `${marca} ana` });
-    const limpia = (await cargar(`Semita ${marca}`)).body.data.id;
+    const limpia = await enBandeja('Semita');
     const bandeja = await prisma.productos.findMany({ where: { id: { in: [id, limpia] }, frenos: { none: { estado: 'espera' } } } });
     expect(bandeja.map((p: { id: string }) => p.id)).toEqual([limpia]);
     // Por la ruta de siempre no se saltea.
@@ -241,7 +246,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
     expect((await pedir('PATCH', `/api/productos/${id}/estado`, MOD, { estado: 'aprobado' })).status).toBe(409);
     expect((await pedir('PATCH', `/api/productos/${id}/estado`, ANA, { estado: 'aprobado' })).status).toBe(403);
     // Editarla no la devuelve a la vista.
-    expect((await editar(id, { precio_centavos: 100 })).status).toBe(200);
+    expect((await editar(id, conPrecio(100))).status).toBe(200);
     expect(await seLee(id)).toBeNull();
     expect((await decidir(id, 'volver_a_mostrar', {}, 'publicadas')).status).toBe(200);
     expect(await seLee(id)).toBe(`Pan ${marca}`);
@@ -271,12 +276,12 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
   it('6: quien modera no decide sobre su propio comercio', async () => {
     await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('mod2') } });
     try {
-      const id = (await cargar(`Petardos ${marca}`)).body.data.id;
+      const id = (await cargar(`Petardos ${marca}`, BETO)).body.data.id;
       expect((await decidir(id, 'publicar', {}, 'frenadas', con('mod2', 'moderador'))).status).toBe(403);
       expect((await enBase(id)).estado).toBe('propuesto');
       // Tampoco por la ruta de siempre, cuando el control no la frenó.
       await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('ana') } });
-      const limpia = (await cargar(`Tortas ${marca}`)).body.data.id;
+      const limpia = await enBandeja('Tortas');
       await prisma.comercio_titulares.updateMany({ where: { activo_id: comercio }, data: { usuario_id: cuenta('mod2') } });
       expect((await pedir('PATCH', `/api/productos/${limpia}/estado`, con('mod2', 'moderador'), { estado: 'aprobado' })).status).toBe(403);
       expect((await enBase(limpia)).estado).toBe('propuesto');
@@ -318,7 +323,7 @@ describe.skipIf(!dbUp)('las ofertas frenadas', () => {
   });
 
   it('por la ruta de siempre, el motivo del rechazo también lo lee solo el comercio', async () => {
-    const id = (await cargar(`Tarta ${marca}`)).body.data.id;
+    const id = await enBandeja('Tarta');
     const rechazar = (motivo: string) => pedir('PATCH', `/api/productos/${id}/estado`, MOD, { estado: 'rechazado', motivo });
     expect((await rechazar('Mirá cómo se escribe en zorzal.com.ar')).status).toBe(400);
     expect((await rechazar(MOTIVO)).status).toBe(200);

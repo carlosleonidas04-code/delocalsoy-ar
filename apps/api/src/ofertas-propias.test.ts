@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { OFERTA_VACIA } from '@delocalsoy/contracts';
 import { armarOfertasPropias, motivoVisible, type ProductoParaLectura, type SelloEstadoProducto } from './lib/ofertasPropias.js';
 
 const AHORA = Date.parse('2026-06-15T12:00:00.000Z');
 
 function producto(parcial: Partial<ProductoParaLectura> & Pick<ProductoParaLectura, 'id' | 'estado'>): ProductoParaLectura {
   return {
+    ...OFERTA_VACIA,
+    activo_id: 'c1', categoria: null, temporada_meses: [], hoy_confirmado_en: null, version: 1, clave_alta: null, a_cargo_de: null, retirada_en: null,
+    created_at: new Date(0), termina_en: null, hoy_confirmado: false, se_puede_pedir: false,
     nombre: 'Dulce de membrillo',
     slug: 'dulce-de-membrillo',
     precio_centavos: 150000,
@@ -61,14 +65,14 @@ describe('Ofertas propias del comercio (H26) — el rechazo no desaparece', () =
     expect(ofertas[0].se_lee).toBe('Se verá desde el 01/12');
   });
 
-  it('una vencida sigue dicha como vencida, no desaparece', () => {
+  it('una que terminó dice qué día, con el día de San Juan', () => {
     const ofertas = armarOfertasPropias(
-      [producto({ id: 'p1', estado: 'aprobado', vigencia_hasta: new Date('2026-01-01T00:00:00.000Z') })],
+      [producto({ id: 'p1', estado: 'aprobado', termina_en: new Date('2026-01-02T03:00:00.000Z') })],
       [],
       [],
       AHORA,
     );
-    expect(ofertas[0].se_lee).toBe('Vencida · sigue visible marcada como vencida');
+    expect(ofertas[0].se_lee).toBe('Terminó el 01/01 · no sale en las listas');
   });
 
   it('en revisión y retirada usan las palabras del vecino', () => {

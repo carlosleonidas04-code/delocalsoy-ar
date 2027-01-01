@@ -6,13 +6,14 @@
  * R15: un registro de demostración lo dice siempre, tenga el estado que tenga;
  * sin punto no se dibuja; un estado desconocido no muestra su código.
  */
-import { REPORTES_EN_EL_MAPA } from '@delocalsoy/contracts';
+import { REPORTES_EN_EL_MAPA, type MuralEnLista } from '@delocalsoy/contracts';
 import type { MapGeometryLayerKey } from './capasMapa';
 import type { CategoriaNodo } from './artefactoA1';
 import { nombreCategoria } from './categoriasReporte';
 import { vozEstadoReporte } from './estadosReporteVecino';
 import { fechaLarga } from './fechas';
 import { leerLista, pedir, type Transporte } from './lectura';
+import { deQuienEs, hashDeMural, leerMurales, nombreDe as nombreDeMural } from './murales';
 import { enSanJuan, type PuntoMapa } from './puntoMapa';
 
 export interface CapaLugar {
@@ -58,6 +59,8 @@ export interface ItemMapa {
   estado: string | null;
   fecha: string | null;
   deEjemplo: boolean;
+  /** Su ficha, si tiene. */
+  enlace?: string;
 }
 
 export const DE_DEMOSTRACION = 'Dato de demostración';
@@ -89,6 +92,7 @@ export function armarItems(
   reportes: readonly Reporte[],
   capas: readonly CapaLugar[],
   categorias: ReadonlyArray<CategoriaNodo>,
+  murales: readonly MuralEnLista[] = [],
 ): ItemMapa[] {
   const nombreDe = new Map(capas.map((c) => [c.key, c.nombre]));
   return [
@@ -114,18 +118,31 @@ export function armarItems(
       fecha: r.created_at,
       deEjemplo: r.is_synthetic,
     })),
+    ...murales.map((m) => ({
+      id: m.id,
+      capa: 'murales' as const,
+      nombre: nombreDeMural(m),
+      tipo: 'Mural',
+      punto: m.punto,
+      fuente: 'Sumado por la comunidad',
+      estado: deQuienEs(m),
+      fecha: null,
+      deEjemplo: false,
+      enlace: hashDeMural(m.id),
+    })),
   ].sort((a, b) => compare(a.nombre, b.nombre) || compare(a.id, b.id));
 }
 
 export async function leerItems(departamento: string, transporte: Transporte = pedir): Promise<ItemMapa[]> {
   const base = `/api/nodos/${departamento}`;
-  const [registros, reportes, capas, categorias] = await Promise.all([
+  const [registros, reportes, capas, categorias, murales] = await Promise.all([
     leerLista<Registro>(`${base}/features`, transporte),
     leerLista<Reporte>(`${base}/reportes`, transporte),
     leerLista<CapaLugar>(`${base}/capas`, transporte),
     leerLista<CategoriaNodo>(`${base}/categorias`, transporte),
+    leerMurales(departamento, transporte),
   ]);
-  return armarItems(registros, reportes, capas, categorias);
+  return armarItems(registros, reportes, capas, categorias, murales?.murales ?? []);
 }
 
 /** Si el servidor cortó la lista, se dice: lo que falta no es que no exista. */

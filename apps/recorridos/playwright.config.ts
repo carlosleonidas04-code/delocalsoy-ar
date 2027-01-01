@@ -11,6 +11,7 @@ const enCI = process.env.CI !== undefined;
 const celular = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };
 const iphone = { ...devices['iPhone 14'], viewport: { width: 390, height: 664 } };
 const raiz = '../..';
+const FOTOS = { FOTOS_ENDPOINT: 'http://127.0.0.1:3302', FOTOS_DEPOSITO: 'recorridos', FOTOS_CLAVE: 'recorridos', FOTOS_SECRETO: 'recorridos' };
 
 export default defineConfig({
   testDir: './pruebas',
@@ -40,18 +41,20 @@ export default defineConfig({
     ...(process.env.CON_SAFARI === '1' ? [{ name: 'safari', use: { ...iphone, colorScheme: 'light' as const } }] : []),
   ],
   webServer: [
+    { command: 'node pruebas/deposito.mjs 3302', wait: { stdout: /deposito_listo/ } },
     {
       // Como en producción (7.1): compilados y con las claves comprobadas.
       command: 'pnpm --filter "@delocalsoy/api..." --filter "@delocalsoy/worker..." build && pnpm --filter @delocalsoy/api start',
       cwd: raiz,
       url: `${API}/api/health`,
       timeout: 180_000,
-      env: { PORT: new URL(API).port, JWT_SECRET, SEGUNDO_PASO_KEY: 'recorridos-segundo-paso-32-letras-o-mas', TITULARES_KEY: 'recorridos-titulares-32-letras-o-mas-ok' },
+      env: { PORT: new URL(API).port, JWT_SECRET, SEGUNDO_PASO_KEY: 'recorridos-segundo-paso-32-letras-o-mas', TITULARES_KEY: 'recorridos-titulares-32-letras-o-mas-ok', ...FOTOS },
       reuseExistingServer: false,
     },
     {
       command: 'pnpm --filter @delocalsoy/worker start',
       cwd: raiz,
+      env: FOTOS,
       wait: { stdout: /worker_arrancado/ },
     },
     {

@@ -43,6 +43,13 @@ import {
   PantallaCuidarPatrimonio,
   PantallaLugarPublico,
   PantallaSumarLugar,
+  PantallaMurales,
+  PantallaMural,
+  PantallaSumarMural,
+  PantallaEsMiMural,
+  PantallaAvisarMural,
+  PantallaMisMurales,
+  PantallaComprobarMurales,
   PantallaPublicarAviso,
   PantallaReferentes,
   PantallaLoQueConfirmo,
@@ -69,7 +76,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
 
 export function DestinoActivo({
   ruta,
@@ -93,6 +100,13 @@ export function DestinoActivo({
       )}
       {ruta.lugarPublicoId !== null && destino === 'lugarPublico' && <PantallaLugarPublico key={ruta.lugarPublicoId} id={ruta.lugarPublicoId} />}
       {ruta.sumarEn !== null && destino === 'sumarLugar' && <PantallaSumarLugar key={ruta.sumarEn} clave={ruta.sumarEn} />}
+      {ruta.murales.clave !== null && destino === 'murales' && <PantallaMurales clave={ruta.murales.clave} />}
+      {ruta.murales.id !== null && destino === 'mural' && <PantallaMural id={ruta.murales.id} />}
+      {ruta.murales.clave !== null && destino === 'sumarMural' && <PantallaSumarMural clave={ruta.murales.clave} elegido={elegido} onElegirLugar={onAbrirSelector} />}
+      {destino === 'esMiMural' && <PantallaEsMiMural key={ruta.murales.id ?? ruta.murales.clave} clave={ruta.murales.clave} muralId={ruta.murales.id} />}
+      {ruta.murales.id !== null && destino === 'avisarMural' && <PantallaAvisarMural id={ruta.murales.id} />}
+      {destino === 'misMurales' && <PantallaMisMurales id={ruta.murales.id} />}
+      {destino === 'comprobarMurales' && <PantallaComprobarMurales />}
       {destino === 'donde' && <PantallaDondeEsta />}
       {destino === 'mapa' && (
         <PantallaMapa

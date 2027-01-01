@@ -9,7 +9,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { resolverRuta, type RutaId } from '../../web/src/rutas';
-import { AVISO, COMERCIO, entrar, erroresDe, LUGAR, MENSAJE, PATRIMONIO, REPORTE, sinInternet, type Rol } from './entorno';
+import { AVISO, COMERCIO, entrar, erroresDe, LUGAR, MENSAJE, MURAL, PATRIMONIO, RECLAMO, REPORTE, sinInternet, type Rol } from './entorno';
 
 /** Una dirección y con qué cuenta se abre; sin cuenta si no dice nada. */
 type Visita = readonly [hash: string, rol?: Rol];
@@ -42,6 +42,15 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   expediente: [['#/territorio/capital'], ['#/territorio/capital/hay'], ['#/territorio/capital/pasa'], ['#/territorio/capital/cuida']],
   sumarLugar: [['#/territorio/capital/sumar', 'ciudadano']],
   lugarPublico: [[`#/que-hay/${LUGAR}`], [`#/que-hay/${LUGAR}`, 'ciudadano']],
+  murales: [['#/murales/capital']],
+  sumarMural: [['#/murales/capital/sumar', 'ciudadano']],
+  pinteUnMural: [['#/murales/capital/es-mio', 'ciudadano']],
+  mural: [[`#/mural/${MURAL}`], [`#/mural/${MURAL}`, 'moderador'], [`#/mural/${MURAL}-solo`]],
+  esMiMural: [[`#/mural/${MURAL}-solo/es-mio`, 'ciudadano']],
+  avisarMural: [[`#/mural/${MURAL}/avisar`]],
+  misMurales: [['#/mi/murales', 'ciudadano']],
+  miMural: [[`#/mi/murales/${RECLAMO}`, 'ciudadano']],
+  comprobarMurales: [['#/gestion/murales', 'admin']],
   reporte: [[`#/senal/${REPORTE}`], [`#/senal/${REPORTE}`, 'ciudadano'], [`#/senal/${REPORTE}`, 'moderador']],
   datos: [['#/datos']],
   sellos: [['#/datos/auditoria']],

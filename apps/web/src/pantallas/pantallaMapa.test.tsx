@@ -65,7 +65,7 @@ describe('qué ver en el mapa', () => {
 
   it('dice cuántos hay o «Sin dato», nunca un cero (R15)', () => {
     const html = renderToStaticMarkup(createElement(QueVer, { items: [item({})], visibles: ['assets'], onCambiar: nada }));
-    expect(html.match(/que-ver__cuantos">([^<]*)/g)!.map((m) => m.split('>')[1])).toEqual(['1', 'Sin dato', 'Sin dato', 'Sin dato']);
+    expect(html.match(/que-ver__cuantos">([^<]*)/g)!.map((m) => m.split('>')[1])).toEqual(['1', 'Sin dato', 'Sin dato', 'Sin dato', 'Sin dato']);
     expect(html).toContain('Trazado provisional: todavía no lo confirmó el territorio.');
   });
 });
