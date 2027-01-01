@@ -28,5 +28,5 @@ export interface PanelDeAdopcion {
   };
 }
 
-export const leerAdopcion = (): Promise<PanelDeAdopcion> =>
-  leerCuerpo<PanelDeAdopcion>('/api/gestion/adopcion', [], (ruta) => fetch(ruta, { headers: conPermiso() }));
+export const leerAdopcion = async (): Promise<PanelDeAdopcion> =>
+  (await leerCuerpo<{ data: PanelDeAdopcion }>('/api/gestion/adopcion', [], (ruta) => fetch(ruta, { headers: conPermiso() }))).data;

@@ -6,6 +6,7 @@
 import { SoloQuienModera } from '../components/gestion/SoloQuienModera';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { useLectura } from '../hooks/useLectura';
+import { fechaDelDato } from '../lib/fechas';
 import { leerAdopcion, type PanelDeAdopcion } from '../lib/adopcion';
 
 /** Las cinco medidas, en llano, en el orden de la especificación. */
@@ -33,7 +34,7 @@ function ElPanel() {
       lleno={(datos) => (
         <>
           <p className="datos-nota">
-            Del {datos.inicio} hasta hoy: {datos.semanas} {datos.semanas === 1 ? 'semana' : 'semanas'}. Sin datos de personas y sin comparar
+            Del {fechaDelDato(datos.inicio) ?? datos.inicio} hasta hoy: {datos.semanas} {datos.semanas === 1 ? 'semana' : 'semanas'}. Sin datos de personas y sin comparar
             lugares.
           </p>
           {NOMBRES.map(({ clave, nombre }) => {
