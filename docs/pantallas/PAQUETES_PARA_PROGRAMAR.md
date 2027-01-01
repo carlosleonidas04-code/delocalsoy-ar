@@ -585,7 +585,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «261 · Cambiar la franja» · Entrega · `ola5-cambiarfranja`
 - «262 · Listo para retirar» · Entrega · `ola5-retirar`
 - «263 · Encuentro en un lugar público» · Entrega · `ola5-encuentro`
-- «264 · Revisar el paquete» · Entrega · `ola5-revisar`
+- «264 · Revisar el paquete» · Entrega · `ola5-revisarpaquete`
 - «265 · Constancia de entrega» · Entrega · `ola5-constancia`
 
 ### 5.26 · Quien reparte: su día, su tarifa y la red del lugar (nuevo, propuesto el 26-dic)
