@@ -25,21 +25,28 @@ async function cambiar(correo: string, decidir: (cuenta: { rol: Rol; conSegundoP
     escribir: async (tx) => {
       // De a uno: dos a la vez podrían sacar a las dos últimas cuentas de administración.
       await turno(tx, 'equipo');
-      const cuenta = await tx.usuarios.findUnique({ where: { email: correo.trim() }, include: { segundo_paso: true } });
-      if (cuenta === null) throw new Error('No hay una cuenta con ese correo.');
+      const buscado = correo.trim();
+      const parecidas = await tx.usuarios.findMany({
+        // Como lo escribió cada quien al crearla; el «_» y el «%» son letras, no comodines.
+        where: { email: { equals: buscado.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } },
+        include: { segundo_paso: true },
+      });
+      const cuenta = parecidas.find((c) => c.email === buscado) ?? parecidas[0];
+      if (cuenta === undefined) throw new Error('No hay una cuenta con ese correo.');
+      if (parecidas.length > 1 && cuenta.email !== buscado) throw new Error('Hay más de una cuenta con ese correo, con otras mayúsculas: escribilo igual que la persona.');
       const antes = cuenta.rol as Rol;
       const conSegundoPaso = cuenta.segundo_paso?.activo_en != null;
       const ahora = await decidir({ rol: antes, conSegundoPaso }, tx);
       // Cierra las sesiones: la que está abierta sigue diciendo el rol de antes.
       const { session_epoch } = await tx.usuarios.update({ where: { id: cuenta.id }, data: { rol: ahora, session_epoch: { increment: 1 } } });
-      return { id: cuenta.id, antes, ahora, session_epoch, conSegundoPaso };
+      // Acá adentro: si no se puede armar el código, el rol no cambia.
+      const permiso = ahora !== 'ciudadano' && !conSegundoPaso ? permisoParaActivar(cuenta.id, session_epoch) : null;
+      return { id: cuenta.id, antes, ahora, permiso };
     },
     sello: (f) => ({ tipo: 'system.rol', payload: { antes: f.antes, ahora: f.ahora } }),
   });
   if (hecho.estado === 'duplicado') throw new Error('No se pudo dejar el sello: probá de nuevo.');
-  const { id, antes, ahora, session_epoch, conSegundoPaso } = hecho.fila;
-  const loNecesita = ahora !== 'ciudadano' && !conSegundoPaso;
-  return { id, antes, ahora, permiso: loNecesita ? permisoParaActivar(id, session_epoch) : null };
+  return hecho.fila;
 }
 
 /** `confirmado`: se comprobó con la persona que el segundo paso ya activo es suyo. */

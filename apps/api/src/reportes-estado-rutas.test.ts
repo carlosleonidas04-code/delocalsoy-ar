@@ -302,6 +302,17 @@ describe.skipIf(!dbUp)('moderación de reportes (CORE-005 R3 — transparencia d
       expect(r.status, ruta).toBe(200);
       expect(r.texto, ruta).not.toContain(id);
     }
+    // En el libro de sellos siguen los cambios, sin decir de qué reporte ni por qué.
+    const suyos = await prisma.events_raw.findMany({ where: { payload: { path: ['reporte_id'], equals: id } } });
+    const delLibro = (JSON.parse((await leer(`/api/sellos?nodo=${nodo}&limit=200`)).texto).data as any[]).filter((s) => suyos.some((m: any) => m.id === s.id));
+    expect(delLibro.length).toBe(suyos.length);
+    for (const s of delLibro) {
+      expect(s.hash).toBeNull();
+      expect(s.campos_ocultos).toContain('reporte_id');
+      expect(s.payload).not.toHaveProperty('reporte_id');
+      expect(s.payload).not.toHaveProperty('justificacion');
+      if (s.type === 'reporte.estado_cambiado') expect(s.campos_ocultos).toContain('justificacion');
+    }
     // Quien lo contó lo sigue viendo, con el motivo.
     const mios = await leer('/api/reportes/mios', token);
     expect(mios.texto).toContain(id);

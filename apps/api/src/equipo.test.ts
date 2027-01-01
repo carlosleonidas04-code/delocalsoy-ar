@@ -15,7 +15,7 @@ const { darRol, sacarRol } = await import('./lib/equipo.js');
 const { permisoValido } = await import('./lib/segundoPaso.js');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
-const marca = `equipo-${Date.now()}`;
+const marca = `equipo_${Date.now()}`;
 const correo = `${marca}@example.test`;
 let server: Server;
 let base = '';
@@ -56,8 +56,11 @@ describe.skipIf(!dbUp)('dar y sacar el rol de moderación', () => {
     expect(sello.payload).toEqual({ antes: 'ciudadano', ahora: 'moderador' });
     expect(JSON.stringify(sello)).not.toContain(id);
     // Afuera se cuenta, no se lista.
-    const lista = await (await fetch(`${base}/api/sellos?tipo=system.rol`)).json() as { data?: unknown };
-    expect(JSON.stringify(lista)).not.toContain(sello.hash);
+    for (const filtro of ['?type=system.rol', '?limit=200']) {
+      const lista = await (await fetch(`${base}/api/sellos${filtro}`)).json() as { success: boolean; data: { type: string }[] };
+      expect(lista.success).toBe(true);
+      expect(lista.data.filter((s) => s.type === 'system.rol')).toEqual([]);
+    }
   });
 
   it('al sacarlo, quien tenía la sesión abierta deja de moderar en el momento', async () => {
@@ -98,6 +101,32 @@ describe.skipIf(!dbUp)('dar y sacar el rol de moderación', () => {
     } finally {
       await prisma.usuarios.updateMany({ where: { id: { in: ids } }, data: { rol: 'admin' } });
     }
+  });
+
+  it('encuentra la cuenta aunque el correo venga con otras mayúsculas, y no adivina entre dos', async () => {
+    expect((await darRol(correo.toUpperCase(), 'moderador')).ahora).toBe('moderador');
+    await prisma.usuarios.create({ data: { email: correo.replace('equipo', 'Equipo'), password_hash: 'x', rol: 'ciudadano' } });
+    try {
+      await expect(sacarRol(correo.toUpperCase())).rejects.toThrow('más de una cuenta');
+      expect((await sacarRol(correo)).antes).toBe('moderador');
+      // Un comodín de la base no vale por cualquier letra.
+      await expect(darRol(correo.replace('equipo', 'equip_'), 'moderador')).rejects.toThrow('No hay una cuenta');
+    } finally {
+      await prisma.usuarios.deleteMany({ where: { email: { startsWith: marca.replace('equipo', 'Equipo') } } });
+    }
+  });
+
+  it('si no se puede armar el código del segundo paso, el rol no cambia ni queda sello', async () => {
+    const clave = process.env.JWT_SECRET;
+    const cuantos = await sellos();
+    delete process.env.JWT_SECRET;
+    try {
+      await expect(darRol(correo, 'moderador')).rejects.toThrow('JWT_SECRET');
+    } finally {
+      process.env.JWT_SECRET = clave;
+    }
+    expect((await laCuenta()).rol).toBe('ciudadano');
+    expect(await sellos()).toBe(cuantos);
   });
 
   it('un correo que no existe no cambia nada', async () => {
