@@ -792,7 +792,7 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 
 ### 5.35 · Belleza y bienestar, y trabajos hechos (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto. Espera que la DH sume el rubro a la D-MA-37. Va después del 5.9 y de la agenda. Piel, depilación, aparatos y masajes esperan además al abogado (D-OF-2). El video espera una decisión de gasto (D-OF-5).
+**Estado:** Propuesto, espera la firma de la DH. El rubro ya está en la D-MA-37 (1-ene-2027) y le falta su código. Va después del 5.9 y de la agenda. Piel, depilación, aparatos y masajes esperan además al abogado (D-OF-2). El video espera una decisión de gasto (D-OF-5).
 
 - «319 · Belleza y bienestar» · Oficios y belleza · `ola5-vid-belleza`
 - «320 · Un trabajo hecho» · Oficios y belleza · `ola5-trabajo`
@@ -801,7 +801,7 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 
 ### 5.36 · Arreglos, muebles a medida y mascotas (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto. Espera que la DH sume los tres rubros a la D-MA-37. Va después del 5.10.
+**Estado:** Propuesto, espera la firma de la DH. Los tres rubros ya están en la D-MA-37 (1-ene-2027) y les falta su código. Va después del 5.10.
 
 - «322 · Arreglos y repuestos» · Oficios y belleza · `ola5-vid-arreglos`
 - «323 · Muebles a medida» · Oficios y belleza · `ola5-vid-muebles`
@@ -897,8 +897,8 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.29 · Turismo: circuitos, eventos y Mi viaje | 5 | Después de abrir (1-ene-2027) |
 | 5.33 · Libros | 4 | Con el 5.8 y el 5.10 (propuesto el 1-ene-2027) |
 | 5.34 · Bicicletería, artesanías y oficios | 4 | Con el 5.10 y el 5.11 (propuesto el 1-ene-2027) |
-| 5.35 · Belleza y bienestar, y trabajos hechos | 4 | Después del 5.9 y la agenda, si entra el rubro (propuesto el 1-ene-2027) |
-| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Después del 5.10, si entran los rubros (propuesto el 1-ene-2027) |
+| 5.35 · Belleza y bienestar, y trabajos hechos | 4 | Después del 5.9 y la agenda (propuesto el 1-ene-2027) |
+| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Después del 5.10 (propuesto el 1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |

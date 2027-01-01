@@ -10,7 +10,7 @@ Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798840886-9
 - A las 14:22 sumó «uñas, maquillaje y demás oficios afines, relacionados con peluquería, tratamientos estéticos no invasivos y masajes». La peluquería pasó a ser «Belleza y bienestar».
 - A las 14:27 pidió «Que se pueda subir fotos y videos de cortes de pelos, de tratamientos de color, y demás, uñas con arreglos, y otras opciones».
 
-Elegir dibujarlos no los abre. La D-MA-37 ya tiene oficios sin matrícula, costura y artesanías, y bicicletería. **Belleza y bienestar, arreglos y repuestos, muebles a medida y mascotas entran solo si la DH los suma a la D-MA-37.** Es una pregunta aparte, junto con florería y kiosco: firmar las reglas de abajo no abre ningún rubro.
+Elegir dibujarlos no los abre. La D-MA-37 ya tiene oficios sin matrícula, costura y artesanías, y bicicletería. **La DH sumó belleza y bienestar, arreglos y repuestos, muebles a medida y mascotas el mismo día**, junto con florería y kiosco («Los seis», D-MA-37). Las pantallas y las reglas de abajo se firman aparte.
 
 ## 2. Reglas propuestas por el diseño
 
@@ -56,7 +56,7 @@ Esperan la firma de la DH.
 
 **Antes de programar:** bicicletería, costura y artesanías, y oficios están en la D-MA-37 pero no tienen código en la taxonomía ni en `apps/api/src/lib/mercadoApertura.ts`. Los cuatro rubros nuevos, tampoco.
 
-**Cuándo:** bicicletería y artesanías, con el 5.10. Oficios, con el 5.11. Belleza, después del 5.9 y de la agenda. Arreglos, muebles y mascotas, después del 5.10. Los cuatro últimos, solo si su rubro entra en la D-MA-37.
+**Cuándo:** bicicletería y artesanías, con el 5.10. Oficios, con el 5.11. Belleza, después del 5.9 y de la agenda. Arreglos, muebles y mascotas, después del 5.10.
 
 ## 5. Las pantallas
 
@@ -468,7 +468,7 @@ Carpintería cerca tuyo
 **Cómo se comporta:**
 
 - Seis partes: pelo y barba, uñas, maquillaje, cejas y pestañas, piel y depilación, y masajes. Las dos últimas están dibujadas, pero no se muestran hasta la respuesta del abogado (D-OF-2).
-- Arriba, los trabajos hechos, que se filtran por fotos o videos.
+- Arriba, los trabajos hechos. El filtro «Videos» y las tarjetas de video están dibujados, pero no aparecen hasta que la DH apruebe el video (D-OF-5).
 - En pelo se prueba el largo y el color sobre un dibujo. En uñas, la forma, el largo, el color y el arreglo. No se sube la cara de nadie.
 - Se eligen varios servicios: el precio y el tiempo se suman.
 - Solo se pueden tocar las horas donde entra todo.
