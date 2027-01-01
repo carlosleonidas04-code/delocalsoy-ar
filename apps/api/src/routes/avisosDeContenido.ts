@@ -14,6 +14,7 @@ import {
   casoAbierto,
   objetoDe,
   seOculta,
+  sinMirar,
   turnoDeLosAvisos,
   vistoDelCaso,
   type CasoFila,
@@ -58,14 +59,16 @@ const fallo = (res: Response, donde: string, err: unknown): void => {
 };
 
 /** La saca de la vista hasta que la mire una persona. Devuelve lo que hay que guardar para poder devolverla. */
-async function ocultar(tx: Tx, o: Objeto): Promise<string | null> {
+async function ocultar(tx: Tx, o: Objeto): Promise<{ guardado?: string | null; frase?: string | null }> {
   if (o.tipo === 'comercio') {
-    await tx.activos.update({ where: { id: o.id }, data: { descripcion: null } });
-    return o.texto[0];
+    const { descripcion, frase } = await sinMirar(tx, o);
+    if (descripcion !== null) await tx.activos.update({ where: { id: o.id }, data: { descripcion: null } });
+    // La frase sigue en la vidriera, pero con esto en el caso no se ve (lib/vidriera.ts).
+    return { guardado: descripcion, frase };
   }
   await tx.productos.update({ where: { id: o.id }, data: { estado: 'pausado' } });
   await tx.oferta_frenos.create({ data: { producto_id: o.id, causa: 'avisada', estado: 'pausada' } });
-  return null;
+  return {};
 }
 
 class YaEstaba extends Error {
@@ -122,8 +125,9 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
           throw new YaEstaba(antes.oculto);
         }
         if (o === null || !o.seVe) throw new Rechazo(404, 'eso ya no está a la vista');
-        const oculto = que_tiene === 'datos_de_persona' && quien !== null && (await seOculta(tx, o, quien));
-        const guardado = oculto ? await ocultar(tx, o) : null;
+        // Ya oculta no se oculta otra vez: se perdería lo guardado para devolverla.
+        const oculto = que_tiene === 'datos_de_persona' && quien !== null && antes?.oculto !== true && (await seOculta(tx, o, quien));
+        const guardado = oculto ? await ocultar(tx, o) : {};
         const caso =
           antes ??
           ((await tx.casos_de_contenido.create({ data: { objeto_tipo, objeto_id, activo_id: o.activo_id } })) as CasoFila);
@@ -133,7 +137,7 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
             // Si esperaba que lo corrijan, otro aviso lo vuelve a poner en la lista.
             estado: 'espera',
             ...(GRAVES.includes(que_tiene) ? { grave: true } : {}),
-            ...(oculto ? { oculto: true, guardado } : {}),
+            ...(oculto ? { oculto: true, ...guardado } : {}),
           },
         });
         const aviso = await tx.avisos_de_contenido.create({ data: { caso_id: caso.id, que_tiene, detalle, usuario_id: quien, oculto } });
@@ -236,6 +240,8 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             nombre: oferta ? primero : null,
             categoria: oferta ? categoria : null,
             descripcion: oferta ? descripcion : (c.guardado ?? primero),
+            /** La de la vidriera del comercio, aunque esté oculta. */
+            frase: oferta ? null : (c.frase ?? categoria),
             estado: c.estado,
             oculto: c.oculto,
             desde: c.creado_en,

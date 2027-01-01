@@ -72,6 +72,8 @@ export function enElHistorial(e: ComercioHistorialEntrada): { que: string; detal
       return con('Cambió el titular', 'Lo comprobó la moderación.');
     case 'comercio.titular_dejado':
       return con('Quien era titular lo dejó', 'Las ofertas que tenía dejaron de verse.');
+    case 'comercio.vidriera':
+      return con('El comercio cambió su vidriera');
     case 'comercio.habilitacion_actualizada':
       return con(e.estado_nuevo === 'verificada' ? 'Se comprobó la habilitación' : `Cambió la habilitación: ${etiquetaHabilitacionVecino(e.estado_nuevo).toLowerCase()}`, e.justificacion);
     case 'comercio.atributos_editados':

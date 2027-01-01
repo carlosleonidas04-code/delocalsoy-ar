@@ -46,7 +46,7 @@ export const leerMisDecisiones = (_cuenta: string): Promise<{ data: MiDecision[]
 
 export const claveDeDecision = (d: MiDecision): string => [d.de, d.decision_id, d.decidida_en].join('|');
 export const sobreQue = (d: Pick<MiDecision, 'de' | 'objeto_tipo' | 'nombre' | 'comercio'>): string =>
-  d.de === 'freno' ? `Comercio ${d.comercio ?? 'sin nombre'}` : d.objeto_tipo === 'oferta' ? `Oferta «${d.nombre ?? 'sin nombre'}»` : `Descripción de ${d.comercio ?? 'tu comercio'}`;
+  d.de === 'freno' ? `Comercio ${d.comercio ?? 'sin nombre'}` : d.objeto_tipo === 'oferta' ? `Oferta «${d.nombre ?? 'sin nombre'}»` : `Lo que dice ${d.comercio ?? 'tu comercio'}`;
 
 /** «Hay que cambiarla», o que el cambio no salió y lo de antes sigue. */
 export function queSeDecidioEn(d: Pick<MiDecision, 'que' | 'era_un_cambio'> & Partial<Pick<MiDecision, 'sacado' | 'ya_no'>>): string {
@@ -116,6 +116,8 @@ export interface RevisionParaMirar {
   nombre: string | null;
   categoria: string | null;
   descripcion: string | null;
+  /** La de la vidriera de un comercio, si se sacó. */
+  frase: string | null;
   cambio: { nombre?: string; categoria?: string; descripcion?: string | null } | null;
   que: QueSeDecidio;
   motivo_primero: string | null;
@@ -154,7 +156,10 @@ export function porQueLeTocaAOtra(r: RevisionParaMirar): string | null {
 /** Qué pasa si se cambia, dicho antes de elegir. */
 export function siSeCambia(r: RevisionParaMirar): string {
   if (r.de === 'freno') return 'Se saca el freno del comercio.';
-  if (r.objeto_tipo === 'comercio') return 'La descripción se ve de nuevo.';
+  if (r.objeto_tipo === 'comercio') {
+    const vuelve = r.descripcion === null && r.frase !== null ? [] : ['La descripción se ve de nuevo.'];
+    return [...vuelve, ...(r.frase === null ? [] : ['La frase no vuelve sola: el comercio la puede escribir de nuevo.'])].join(' ');
+  }
   return r.cambio === null ? 'La oferta queda a la vista.' : 'Se hace el cambio que se había frenado.';
 }
 

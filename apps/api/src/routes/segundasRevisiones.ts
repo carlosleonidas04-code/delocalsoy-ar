@@ -269,7 +269,9 @@ router.get('/gestion/segundas-revisiones', requireJwt, requireRole('moderador', 
           nodo_key: r.activo.nodo_key,
           nombre: oferta ? (d?.nombre ?? texto) : null,
           categoria: oferta ? (d?.categoria ?? categoria) : null,
-          descripcion: d?.descripcion ?? (oferta ? descripcion : texto),
+          // De una decisión que vale, lo que se sacó y no lo que haya escrito después.
+          descripcion: d !== null ? d.descripcion : oferta ? descripcion : texto,
+          frase: d?.frase ?? null,
           /** Cómo quedaría, si se decidió sobre una edición. */
           cambio: d?.cambio ?? null,
           que: r.que_se_decidio,

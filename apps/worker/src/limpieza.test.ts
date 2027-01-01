@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     const caso = (dias: number, estado = 'cerrado') =>
       prisma.casos_de_contenido.create({
         data: {
-          objeto_tipo: 'comercio', objeto_id: String(dias), activo_id: activo.id, estado, guardado: 'Pan',
+          objeto_tipo: 'comercio', objeto_id: String(dias), activo_id: activo.id, estado, guardado: 'Pan', frase: 'Hay pan',
           decidido_en: new Date(ahora.getTime() - dias * DIA),
           avisos: { create: { que_tiene: 'falso', usuario_id: usuario.id } },
         },
@@ -101,7 +101,8 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     await revision('otra', 3 * 365 - 1, 'igual');
     await revision('vieja', 3 * 365 + 1, 'retirada');
     await limpiarVencidos(ahora);
-    const quedan = (await prisma.casos_de_contenido.findMany({ where: { activo_id: activo.id }, include: { avisos: true } })) as Array<{ objeto_id: string; guardado: string | null; avisos: Array<{ usuario_id: string | null }> }>;
+    const quedan = (await prisma.casos_de_contenido.findMany({ where: { activo_id: activo.id }, include: { avisos: true } })) as Array<{ objeto_id: string; guardado: string | null; frase: string | null; avisos: Array<{ usuario_id: string | null }> }>;
+    for (const c of quedan) expect(c.frase !== null).toBe(c.guardado !== null);
     expect(Object.fromEntries(quedan.map((c) => [c.objeto_id, [c.guardado !== null, c.avisos[0].usuario_id !== null]]))).toEqual({
       44: [true, true], 46: [false, true], 47: [true, true], 48: [false, true], 89: [false, true], 91: [false, false], 100: [true, false], 101: [true, true],
     });

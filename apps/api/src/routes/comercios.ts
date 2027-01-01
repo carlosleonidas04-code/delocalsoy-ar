@@ -29,6 +29,7 @@ import { habilitado } from '../lib/mercadoApertura.js';
 import { mensajesDe } from '../lib/mensajesDeComercio.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
+import { vidrierasDe } from '../lib/vidriera.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
 // alta, hash de relay, hash del identificador de titularidad) pasan a
@@ -439,7 +440,8 @@ router.get('/', async (req: Request, res: Response) => {
       orderBy: { created_at: 'desc' },
       take: 100,
     });
-    const data = (activos as ActivoConFicha[]).map((a: any) => fichaPublica(a));
+    const vidrieras = await vidrierasDe((activos as ActivoConFicha[]).map((a) => a.id));
+    const data = (activos as ActivoConFicha[]).map((a) => ({ ...fichaPublica(a), vidriera: vidrieras.get(a.id) ?? null }));
     res.json({ success: true, data, count: data.length });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
@@ -473,7 +475,7 @@ router.get('/:id', async (req: Request, res: Response) => {
     const ficha = fichaPublica(activo as ActivoConFicha);
     res.json({
       success: true,
-      data: { ...ficha, operativa, productos, count_productos: productos.length },
+      data: { ...ficha, vidriera: (await vidrierasDe([activo.id])).get(activo.id) ?? null, operativa, productos, count_productos: productos.length },
     });
   } catch (err) {
     console.error('[comercios] ficha:', err instanceof Error ? err.message : String(err));

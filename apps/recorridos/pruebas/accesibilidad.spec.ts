@@ -38,6 +38,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   pasar: [[`#/mi/comercio/${COMERCIO}/pasar`, 'ciudadano']],
   resumen: [[`#/mi/comercio/${COMERCIO}`, 'ciudadano']],
   miFicha: [[`#/mi/comercio/${COMERCIO}/ficha`, 'ciudadano']],
+  miVidriera: [[`#/mi/comercio/${COMERCIO}/vidriera`, 'ciudadano']],
   historial: [[`#/comercio/${COMERCIO}/historial`]],
   misOfertas: [[`#/mi/comercio/${COMERCIO}/ofertas`, 'ciudadano']],
   promociones: [[`#/mi/comercio/${COMERCIO}/promociones`, 'ciudadano']],

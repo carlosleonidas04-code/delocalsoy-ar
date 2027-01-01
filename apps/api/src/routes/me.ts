@@ -180,6 +180,10 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       where: { titular: { usuario_id: session.id } },
       select: { activo_id: true, telefono: true, mostrar_whatsapp: true, cambiado_en: true },
     });
+    const mis_vidrieras = await prisma.comercio_vidrieras.findMany({
+      where: { titular: { usuario_id: session.id } },
+      select: { activo_id: true, destacadas: true, toldo: true, frase: true, frase_hasta: true },
+    });
     const avisos = await prisma.avisos_propios.findMany({
       where: { usuario_id: session.id },
       orderBy: { creado_en: 'asc' },
@@ -244,6 +248,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         cuentas_para_cobrar,
         codigos_para_pasar,
         telefonos_de_mis_comercios,
+        mis_vidrieras,
         avisos,
         avisos_elegidos,
         lo_que_aviso: lo_que_aviso.map(({ caso, ...propio }) => ({ ...propio, ...caso })),

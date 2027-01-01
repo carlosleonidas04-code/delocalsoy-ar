@@ -182,6 +182,7 @@ describe('WP-2.2: cada destino abre su pantalla', () => {
     ['pasar', 'Pasarlo a otra persona'],
     ['resumen', 'Mi comercio'],
     ['miFicha', 'Mi ficha'],
+    ['miVidriera', 'Mi vidriera'],
     ['historial', 'Historial de la ficha'],
     ['recibir', 'Recibir un comercio'],
     ['cuenta', '#/como-se-ve'],

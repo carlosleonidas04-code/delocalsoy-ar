@@ -102,7 +102,7 @@
   },
   "/api/comercios/{id}": {
     "get": {
-      "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, descripcion, horario y atributos, que cuenta el comercio, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
+      "summary": "MARKET-CAP MK-1 (#243): ficha pública del comercio — dominio del mercado (rubro del canon de 11 categorías, descripcion, horario y atributos, que cuenta el comercio, y su vidriera: toldo, frase y hasta 3 ofertas, habilitación COMERCIAL, titularidad) SIN PII: el identificador del reclamo nunca sale en claro (solo su hash vive en el sello) y el titular verificado edita vía PATCH; 404 honesto (R15); lat y lng solo con local_a_la_calle en true",
       "parameters": [
         {
           "name": "id",
@@ -154,7 +154,7 @@
           "description": "Comercio no encontrado (honesto, R15)"
         },
         "409": {
-          "description": "codigo: falta_telefono (para hacer envíos) o en_revision (la moderación está mirando la descripción)"
+          "description": "codigo: falta_telefono (para hacer envíos) en_revision (la moderación está mirando lo que dice el comercio) o comercio_frenado (no entra una descripción nueva)"
         },
         "429": {
           "description": "Muchos cambios en el día"
@@ -1257,6 +1257,113 @@
         },
         "503": {
           "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    }
+  },
+  "/api/comercios/{id}/vidriera": {
+    "get": {
+      "summary": "5.8 (parte E): la vidriera del comercio, para su titular, con las ofertas que puede elegir",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{destacadas: [id], toldo, frase, frase_hasta, en_revision, frase_oculta, para_elegir: [{id, nombre}]}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "put": {
+      "summary": "5.8 (parte E): elegir hasta 3 ofertas a la vista, el toldo y una frase de 80 letras que se saca sola a los 7 días. Se ve al guardarla. No cambia el orden de ninguna lista",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "destacadas",
+                "toldo",
+                "frase"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "destacadas": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "toldo": {
+                  "type": "string",
+                  "enum": [
+                    "amarillo",
+                    "celeste",
+                    "verde",
+                    "ladrillo"
+                  ]
+                },
+                "frase": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Cómo quedó, con la misma forma que el GET. Si cambió algo, lo anota el sello comercio.vidriera, sin lo escrito"
+        },
+        "400": {
+          "description": "Datos inválidos (codigo: datos), o la frase no se puede mostrar (codigo: texto o sorteo)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Esa frase la sacó la moderación (codigo: la_saco_moderacion)"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular"
+        },
+        "409": {
+          "description": "Una de las elegidas ya no se ve (codigo: no_se_ve), o la moderación está mirando lo que dice el comercio (codigo: en_revision), o el comercio está frenado y la frase es nueva (codigo: comercio_frenado)"
+        },
+        "429": {
+          "description": "Demasiados cambios en el día"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
         }
       }
     }

@@ -26,6 +26,8 @@ export interface Decision {
   nombre: string | null;
   categoria: string | null;
   descripcion: string | null;
+  /** La frase de la vidriera que se sacó. */
+  frase: string | null;
   /** Lo que iba a cambiar, si se decidió sobre una edición. */
   cambio: CambioDeOferta | null;
 }
@@ -82,10 +84,19 @@ function valeElFreno(f: FrenoFila, p: ProductoLeido): boolean {
   }
 }
 
-function valeElCaso(c: CasoFila, estado: string, descripcion: string | null): boolean {
+interface ComercioLeido {
+  id: string;
+  descripcion: string | null;
+  vidriera: { frase: string | null } | null;
+}
+
+function valeElCaso(c: CasoFila, estado: string, comercio: ComercioLeido | undefined): boolean {
   if (c.accion === 'corregir') return c.estado === 'a_corregir';
   if (c.accion !== 'sacar' || c.estado !== 'cerrado') return false;
-  return c.objeto_tipo === 'oferta' ? estado === 'archivado' : descripcion === null && c.guardado !== null;
+  if (c.objeto_tipo === 'oferta') return estado === 'archivado';
+  if (comercio === undefined) return false;
+  // Sin vidriera, quien escribió la frase ya no es el titular.
+  return (c.guardado !== null && comercio.descripcion === null) || (c.frase !== null && comercio.vidriera?.frase === null);
 }
 
 export const decisionDelFreno = (f: FrenoDeComercio): Decision => ({
@@ -101,6 +112,7 @@ export const decisionDelFreno = (f: FrenoDeComercio): Decision => ({
   nombre: null,
   categoria: null,
   descripcion: null,
+  frase: null,
   cambio: null,
 });
 
@@ -119,8 +131,8 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
       },
       select: { id: true, activo_id: true, nombre: true, categoria: true, descripcion: true, estado: true, frenos: true },
     }),
-    base.activos.findMany({ where: { id: { in: activos } }, select: { id: true, descripcion: true } }),
-  ])) as [ProductoLeido[], Array<{ id: string; descripcion: string | null }>];
+    base.activos.findMany({ where: { id: { in: activos } }, select: { id: true, descripcion: true, vidriera: { select: { frase: true } } } }),
+  ])) as [ProductoLeido[], ComercioLeido[]];
 
   const deFrenos = productos.flatMap((p) =>
     p.frenos
@@ -139,12 +151,13 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
           nombre: p.nombre,
           categoria: p.categoria,
           descripcion: p.descripcion,
+          frase: null,
           cambio: loQueCambia(f.cambio),
         }),
       ),
   );
   const oferta = new Map(productos.map((p) => [p.id, p]));
-  const comercio = new Map(comercios.map((c) => [c.id, c.descripcion]));
+  const comercio = new Map(comercios.map((c) => [c.id, c]));
   const vistos = new Set<string>();
   const deCasos = casos.flatMap((c): Decision[] => {
     // Vienen de la más nueva a la más vieja: vale la última de cada cosa.
@@ -153,7 +166,7 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
     vistos.add(clave);
     const p = oferta.get(c.objeto_id);
     if (c.objeto_tipo === 'oferta' && p === undefined) return [];
-    if (!valeElCaso(c, p?.estado ?? '', comercio.get(c.activo_id) ?? null)) return [];
+    if (!valeElCaso(c, p?.estado ?? '', comercio.get(c.activo_id))) return [];
     return [
       {
         de: 'aviso',
@@ -168,6 +181,7 @@ export async function decisionesQueValen(base: Lector, activos: string[]): Promi
         nombre: p?.nombre ?? null,
         categoria: p?.categoria ?? null,
         descripcion: c.guardado,
+        frase: c.frase,
         cambio: null,
       },
     ];
@@ -229,4 +243,4 @@ export async function porQueLeTocaAOtra(
 
 /** Cambia si se contesta, si se retira o si cambia lo que se está mirando. */
 export const vistoDeLaRevision = (r: RevisionFila, d: Decision | null): string =>
-  hashContenido(JSON.stringify([r.id, r.estado, d && [d.que, d.nombre, d.categoria, d.descripcion, d.cambio]])).slice(0, 40);
+  hashContenido(JSON.stringify([r.id, r.estado, d && [d.que, d.nombre, d.categoria, d.descripcion, d.frase, d.cambio]])).slice(0, 40);

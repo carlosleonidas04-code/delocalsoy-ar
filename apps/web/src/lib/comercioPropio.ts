@@ -86,6 +86,7 @@ export function loQueHay(r: ResumenDeComercio): FilaDelResumen[] {
       dato: [cuantas(a_la_vista, 'publicada', 'publicadas'), en_revision > 0 && `${en_revision} en revisión`, a_corregir > 0 && `${a_corregir} para corregir`].filter(Boolean).join(' · '),
     },
     { hash: hashPromociones(id), titulo: 'Promociones', dato: promos === 0 ? 'Ninguna en marcha' : `${promos} sin terminar, hasta el ${fecha(termina_la_ultima!)}` },
+    { hash: `${hashResumen(id)}/vidriera`, titulo: 'Mi vidriera', dato: 'Elegí qué se ve y la frase de la semana' },
     { hash: hashCuentaCobro(id), titulo: 'Mi cuenta para cobrar', dato: COBRO[r.cuenta_cobro] + el(r.cuenta_comprobada_en) },
     {
       hash: hashMiFicha(id),
@@ -186,7 +187,7 @@ export function loQueCambio(antes: FichaGuardada, f: FichaEscrita): object | nul
 /** Cómo queda la ficha después de guardar ese cambio. */
 export const conElCambio = (antes: FichaGuardada, cambio: object): FichaGuardada => ({ ...antes, ...cambio });
 
-export const DONDE_MIRAR: Partial<Record<string, CampoDeLaFicha>> = { falta_telefono: 'delivery', en_revision: 'descripcion', la_saco_moderacion: 'descripcion', texto: 'descripcion', sorteo: 'descripcion', texto_horario: 'horario' };
+export const DONDE_MIRAR: Partial<Record<string, CampoDeLaFicha>> = { falta_telefono: 'delivery', en_revision: 'descripcion', la_saco_moderacion: 'descripcion', comercio_frenado: 'descripcion', texto: 'descripcion', sorteo: 'descripcion', texto_horario: 'horario' };
 
 /** Por qué no salió. Nunca repite lo que contestó el servidor. */
 export function porQueNoLaFicha(fallo: Fallo): string {
@@ -202,9 +203,11 @@ export function porQueNoLaFicha(fallo: Fallo): string {
     case 'hace_envios':
       return 'Para hacer envíos hace falta un teléfono. Sacá «Hago envíos» y después lo borrás.';
     case 'en_revision':
-      return 'La moderación está mirando tu descripción. Esperá a que conteste para cambiarla.';
+      return 'La moderación está mirando lo que dice tu comercio. Esperá a que conteste para cambiar la descripción.';
     case 'la_saco_moderacion':
       return 'Esa descripción la sacó la moderación. Escribí otra.';
+    case 'comercio_frenado':
+      return 'Tu comercio está frenado. Mientras tanto no se puede escribir otra descripción. Lo demás sí se puede cambiar.';
     case 'no_es_titular':
       return 'Ya no figurás como titular de este comercio. Fijate en Mi comercio.';
     default:

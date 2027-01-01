@@ -16,7 +16,7 @@ function mockComercio(overrides: Partial<ComercioItem> = {}): ComercioItem {
   return {
     id: 'com-1',
     titulo: 'Almacén La Esquina',
-    descripcion: 'Almacén de barrio', horario: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
+    descripcion: 'Almacén de barrio', horario: null, vidriera: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
     nodo_key: 'capital',
     subnodo_key: 'desamparados',
     lat: null,
