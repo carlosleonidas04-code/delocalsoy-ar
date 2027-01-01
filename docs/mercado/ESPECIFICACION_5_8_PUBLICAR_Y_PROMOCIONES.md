@@ -290,3 +290,21 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **Se retira el panel «Productos ofrecidos»**, que guardaba solo en el navegador y llamaba a una ruta que no existe. Lo que alguien tenga guardado ahí deja de verse: nunca estuvo publicado. Queda en el teléfono hasta que se borra la cuenta o los datos del navegador.
 
 Queda para después: las fotos (5.9, parte B), las promociones (parte C) y «Ver cómo quedó», que necesita la ficha nueva (parte D).
+
+## 15. Cómo quedó la parte C (EV-366)
+
+Lo de esta sección manda sobre lo de arriba donde no coincidan.
+
+- **Direcciones:** `#/mi/comercio/:id/promociones`, y `/nueva` o `/nueva/:oferta` para ponerla. Se llega desde «Mis ofertas», también desde cada oferta.
+- **El precio de hoy sale de la vista `ofertas_publicas`.** Con una promoción en curso trae su precio, el precio sin impuestos en la misma proporción, el precio por medida sobre el de hoy y las cuotas vacías. Toda ruta pública la lee de ahí, así que empieza y termina igual en todas, a las 0 de San Juan.
+- **La base apaga la promoción** si la oferta se retira, cambia de precio, de unidad o de cuánto trae, o si su titular deja de serlo. No depende de que cada ruta se acuerde.
+- **Mientras haya una sin terminar, el precio, la unidad y cuánto trae no se cambian:** 409 `con_promocion`, también si todavía no empezó. Hay que apagarla primero. Lo demás se edita como siempre.
+- **Un cambio de precio en revisión** frena poner la promoción hasta que salga.
+- **El límite no espera revisión:** si dice algo que tendría que mirar una persona, como «sin TACC», no se guarda.
+- **El sorteo se busca por palabras** («sorteo», «rifa», «premio», «bingo» y parecidas). Uno dicho de otra forma pasa, y queda para «Avisar que algo está mal».
+- **Mandar la misma dos veces** no crea otra ni suma un sello.
+- **El tachado cuenta solo los precios de lo mismo:** la misma unidad y la misma cantidad. Pasar de «la docena» a «cada una», o de 1.000 g a 100 g, empieza de nuevo los 7 días.
+- **«A la vista» es mientras se podía comprar.** Los días en que la oferta ya había terminado no cuentan, aunque después se le ponga otra fecha. La que se deja lista para más adelante cuenta desde que empieza.
+- **La frase de la ley y su enlace** van en la tarjeta de «Ofertas» y en la ficha. Todavía no hay cómo compartir una oferta: cuando lo haya, tiene que ir ahí también.
+
+Queda para después: el filtro de promociones (5.10), la ficha nueva (parte D) y el borrado de los precios y promociones viejos.

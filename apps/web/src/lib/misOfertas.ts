@@ -2,7 +2,7 @@
  * Mi comercio · ofertas (5.8, parte B): lo que se lee, en qué está cada una y qué
  * se dice cuando algo no salió. Qué se puede publicar lo decide el servidor.
  */
-import type { CausaDeFreno, FaltaEnLaOferta, FaltaParaPublicar } from '@delocalsoy/contracts';
+import type { CausaDeFreno, FaltaEnLaOferta, FaltaParaPublicar, PromocionPropia } from '@delocalsoy/contracts';
 import { enQueDifiere, queFaltaSegunElServidor, type Cuerpo, type OfertaParaEditar } from './cargarOferta';
 import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
@@ -35,6 +35,8 @@ export type OfertaMia = OfertaParaEditar & {
   falta: FaltaEnLaOferta[];
   /** Lo que pidió corregir la moderación de una que se sigue viendo. */
   pedido: string | null;
+  /** La que no terminó, haya empezado o no. */
+  promocion: PromocionPropia | null;
   freno: (FrenoPropio & { estado: string; motivo: string | null; cambio: Partial<OfertaParaEditar> | null }) | null;
 };
 
@@ -221,6 +223,8 @@ function elMotivo({ fallo, deLaOferta }: NoSalio, que: 'nueva' | 'cambio' | 'acc
       return que === 'accion' ? 'Ya terminó. Abrila con «Editar» y cambiale la fecha o la hora.' : 'Esa fecha o esa hora ya pasó. Cambiala y probá de nuevo.';
     case 'cambio_concurrente':
       return `Esta oferta cambió en otro teléfono y lo tuyo no se guardó. Abrila de nuevo desde «${CUAL}» para ver cómo quedó.`;
+    case 'con_promocion':
+      return 'Esta oferta tiene una promoción sin terminar: mientras dure, el precio y cuánto trae no se cambian. Apagala en «Promociones» y probá de nuevo.';
     case 'la_saco_moderacion':
       return 'La sacó la moderación: no se puede volver a publicar desde acá.';
     case 'ya_esta':

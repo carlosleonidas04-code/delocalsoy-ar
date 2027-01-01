@@ -291,6 +291,7 @@ Cada cifra dice de cuántos se miraron.
 - Al tocar uno se abre su ficha en la misma pantalla. «Todos los lugares» vuelve a la lista.
 - El testimonio lleva lo que se vio y qué día. Pasa por revisión.
 - No hay estado de conservación sin un informe técnico oficial.
+- «Lo que viene acá» se suma con el 5.29 (1-ene-2027, espera la firma). Sin eventos ni circuitos no aparece.
 - Toda ficha se puede leer, porque la protección es un dato público. De la ubicación se muestra el punto, la zona o nada.
 
 **Aceptación:**
@@ -326,6 +327,9 @@ Se ve desde la plaza, a toda hora.
 Lo que cuenta la comunidad
 «Mi abuela contaba que de ahí sacaban agua todos.»
 Son testimonios, no un diagnóstico. No mostramos nombres.
+Lo que viene acá
+[ Visita a la casa histórica, de ejemplo · Domingo 3 de enero, de 10 a 12 · Confirmada ] → Qué pasa estos días
+[ Patrimonio a pie por el centro · Un circuito que pasa por acá ] → Un circuito
 Dejá tu testimonio
 Contá lo que viste del edificio, nunca de personas.
 ¿Qué observaste?

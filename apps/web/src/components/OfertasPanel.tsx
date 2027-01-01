@@ -16,6 +16,7 @@ import { etiquetaNodoVecino } from '../lib/comerciosVitrinaTexto';
 import * as O from '../lib/ofertasVitrina';
 import { hashAvisar, hashQuienVende } from '../lib/titulares';
 import { TITULARIDAD_DESCONOCIDA } from '../lib/comercioRelay';
+import { LaPromocion } from './ofertas/LaPromocion';
 import { ComercioRelayForm } from './ComercioRelayForm';
 import { hashDeComercio } from '../lib/navegacionIA';
 
@@ -131,6 +132,7 @@ export function OfertasPanel() {
                 <li key={o.id} className="ofertas__tarjeta">
                   <strong className="ofertas__nombre">{o.nombre}</strong>
                   <span className="ofertas__precio">{O.textoPrecio(o.precio_centavos)}</span>
+                  {o.promocion !== null && <LaPromocion p={o.promocion} comercio={o.comercio} />}
                   <span className="ofertas__texto">{O.textoCategoria(o.categoria)}</span>
                   <span className="ofertas__etiqueta" data-vigencia={o.vigencia}>{O.textoVigencia(o)}</span>
                   <span className="ofertas__texto">{O.textoComercioDeOferta(o.comercio)}</span>

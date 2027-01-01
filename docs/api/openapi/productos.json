@@ -122,7 +122,7 @@
           "description": "Producto no encontrado (honesto, R15)"
         },
         "409": {
-          "description": "Cambió en otro teléfono (cambio_concurrente, con data), o volver a mostrarla es publicar y al comercio le falta algo (falta_para_publicar, comercio_frenado)"
+          "description": "Cambió en otro teléfono (cambio_concurrente, con data), tiene una promoción sin terminar y el cambio toca el precio (con_promocion), o volver a mostrarla es publicar y al comercio le falta algo (falta_para_publicar, comercio_frenado)"
         },
         "429": {
           "description": "Más de 200 cambios en el día para ese comercio"
@@ -287,6 +287,112 @@
         },
         "429": {
           "description": "Más de 200 cambios en el día para ese comercio"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/promocion": {
+    "post": {
+      "summary": "El titular pone una promoción: un precio más bajo, o llevar más y pagar menos, con fecha de fin. El precio tachado lo calcula el servidor (5.8)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Ya estaba puesta igual (ya_estaba)"
+        },
+        "201": {
+          "description": "La promoción, con el precio tachado"
+        },
+        "400": {
+          "description": "Datos, fecha, precio, cantidades, sorteo o texto que no van; o todavía no junta 7 días al precio de siempre (sin_precio_de_antes, con puede_desde)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular)"
+        },
+        "404": {
+          "description": "La oferta no existe"
+        },
+        "409": {
+          "description": "Ya hay una (ya_hay_promocion), la oferta no se ve (no_se_ve), no tiene precio (sin_precio), falta revisarla (sin_revisar), terminó (ya_termino), tiene un cambio de precio en revisión (cambio_en_revision), cambió (cambio_concurrente) o al comercio le falta algo (falta_para_publicar, comercio_frenado)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
+        }
+      }
+    },
+    "delete": {
+      "summary": "El titular apaga la promoción: el precio vuelve al de siempre en el momento (5.8)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Apagada"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular)"
+        },
+        "404": {
+          "description": "La oferta no existe"
+        },
+        "409": {
+          "description": "No hay una sin terminar (no_hay_promocion)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/precio-antes": {
+    "get": {
+      "summary": "El precio tachado que saldría hoy, o desde qué día puede ponerse un precio más bajo (5.8)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "precio_antes_centavos y puede_desde"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular)"
+        },
+        "404": {
+          "description": "La oferta no existe"
         }
       }
     }

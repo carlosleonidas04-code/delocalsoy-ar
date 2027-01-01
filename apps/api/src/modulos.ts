@@ -92,6 +92,7 @@ import cuentaCobroRouter from './routes/cuentaCobro.js';
 import bloqueosRouter from './routes/bloqueos.js';
 import fotosRouter from './routes/fotos.js';
 import ofertasDelTitularRouter from './routes/ofertasDelTitular.js';
+import promocionesRouter from './routes/promociones.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
@@ -370,6 +371,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'ofertas-del-titular',
     nota: '5.8, parte A (D-MA-1): decir cómo está hoy una oferta, retirarla y volver a publicarla. Solo su titular comprobado. Montado en /api: el router declara /productos.',
+  },
+  {
+    prefijo: '/api',
+    router: promocionesRouter,
+    plano: 'economia',
+    modulo: 'promociones',
+    nota: '5.8, parte C (D-MA-2 y D-MA-4): poner y apagar la promoción de una oferta, y el precio tachado que saldría hoy. Solo su titular comprobado. Montado en /api: el router declara /productos.',
   },
   {
     prefijo: '/api',

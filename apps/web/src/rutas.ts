@@ -64,6 +64,8 @@ const TABLA = {
   pasar: { ejemplo: '#/mi/comercio/c-1/pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
   // Las ofertas de un comercio propio (5.8, parte B).
   misOfertas: { ejemplo: '#/mi/comercio/c-1/ofertas', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas$/, destino: 'misOfertas', parametros: ['id'] },
+  promociones: { ejemplo: '#/mi/comercio/c-1/promociones', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/promociones$/, destino: 'promociones', parametros: ['id'] },
+  nuevaPromocion: { ejemplo: '#/mi/comercio/c-1/promociones/nueva/o-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/promociones\/nueva(?:\/([A-Za-z0-9_-]{1,64}))?$/, destino: 'promociones', parametros: ['id', 'oferta'] },
   nuevaOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/nueva/comida', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/nueva(?:\/(producto|comida|trabajo))?$/, destino: 'cargarOferta', parametros: ['id', 'tipo'] },
   seguirOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/borrador/b-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/borrador\/([A-Za-z0-9_-]{1,64})$/, destino: 'cargarOferta', parametros: ['id', 'borrador'] },
   editarOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/editar/o-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/editar\/([A-Za-z0-9_-]{1,64})$/, destino: 'cargarOferta', parametros: ['id', 'oferta'] },

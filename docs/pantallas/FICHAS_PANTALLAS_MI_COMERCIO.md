@@ -549,6 +549,7 @@ Son de vecinos. Por eso no los mostramos antes.
 - Retirar una oferta la saca de la vidriera. El historial queda.
 - Los borradores están solo en este teléfono.
 - «Nueva oferta» pregunta primero qué se quiere ofrecer.
+- Una prenda muestra sus talles con cuántas quedan. Tocar uno resta una, y se puede deshacer (paquete 5.27). Se edita en «Cargar una prenda», no en el formulario común.
 
 **Aceptación:**
 
@@ -578,6 +579,18 @@ Antes $ 3.100. La promoción se apaga sola.
 Lo confirmaste hace 2 días. Tocá una opción si cambió.
 [ Editar ] → Cargar una oferta
 [ Retirar ]
+Así se ve una prenda, en un comercio de ropa
+Campera rompeviento | $ 48.000
+Publicada
+¿Vendiste una en el local?
+Tocá el talle y restamos una. El número lo ves solo vos.
+[ Azul | Rojo ] (se elige)
+[ S · quedan 3 ]
+[ M · quedan 2 ]
+[ L · queda 1 ]
+[ XL · no hay ]
+[ XXL · queda 1 ]
+[ Cambiar talles, colores o datos ] → Cargar una prenda
 También publicadas
 [ Budín de naranja · A consultar · A pedido ] → Cargar una oferta
 [ Facturas surtidas · $ 3.200 la docena · Sin confirmar hace 15 días ] → Cargar una oferta
@@ -595,6 +608,16 @@ Borrador en este teléfono
 No está publicada. Si cambiás de teléfono, no la vas a ver.
 [ Seguir ] → Cargar una oferta
 [ Borrar el borrador ]
+
+(al tocar un talle)
+✓ Restamos una: azul, talle M.
+[ Deshacer ]
+
+(al deshacer)
+Listo, la volvimos a sumar.
+
+(al tocar un talle que no hay)
+De ese talle ya no te quedan en azul.
 
 (al decir cómo está hoy)
 ✓ Disponible · confirmado hoy
@@ -1111,7 +1134,7 @@ Si la persona dice que quedó resuelto, te avisamos acá.
 
 **Cómo se comporta:**
 
-- Un producto abre el formulario de siempre. Comida, trabajo, clase y alquiler tienen el suyo, acá mismo.
+- Un producto abre el formulario de siempre. Ropa, calzado o accesorios abre «Cargar una prenda» (paquete 5.27). Comida, trabajo, clase y alquiler tienen el suyo, acá mismo.
 - «Así se va a ver» se arma mientras se completa.
 - Lo que contiene una comida lo dice quien la hace. «Sin TACC» aparece solo cuando está comprobado.
 - Con el titular comprobado se publica en el momento, con el mismo control automático que las demás ofertas.
@@ -1129,6 +1152,7 @@ Si la persona dice que quedó resuelto, te avisamos acá.
 ¿Qué querés ofrecer?
 Cada cosa pide datos distintos.
 [ Un producto · Algo que se vende por unidad, por kilo o por litro. ] → Cargar una oferta
+[ Ropa, calzado o accesorios · Con sus talles, colores y medidas. ] → Cargar una prenda
 [ Comida para hoy · Un plato o una vianda, con hora para pedir. ]
 [ Un trabajo u oficio · Arreglos, instalaciones, limpieza, fletes. ]
 Las clases, los alquileres y los turnos se suman después de abrir.

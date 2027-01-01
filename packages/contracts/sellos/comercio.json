@@ -42,6 +42,12 @@
     "frase": "Un titular creó o anuló un código para pasar su comercio."
   },
   {
+    "sello": "comercio.promocion",
+    "dominio": "comercios (5.8)",
+    "origen": "EV-366",
+    "frase": "Un comercio puso o apagó una promoción."
+  },
+  {
     "sello": "comercio.relay_recibido",
     "dominio": "comercios (MK-4 relay)",
     "origen": "#427 (EV-098)",

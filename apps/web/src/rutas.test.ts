@@ -114,6 +114,8 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ['#/comercio/c-1/es-mio', 'esMio', 'Es mi comercio', { id: 'c-1' }],
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/ofertas', 'misOfertas', 'Mis ofertas', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/promociones', 'promociones', 'Promociones', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/promociones/nueva/o-1', 'promociones', 'Promociones', { id: 'c-1', oferta: 'o-1' }],
       ['#/mi/comercio/c-1/datos', 'misDatos', 'Mis datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1/cobro', 'cuentaCobro', 'Mi cuenta para cobrar', { id: 'c-1' }],
       ['#/mi/comercio/c-1/pasar', 'pasar', 'Pasarlo a otra persona', { id: 'c-1' }],

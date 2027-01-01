@@ -688,6 +688,7 @@ model productos {
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   titular comercio_titulares? @relation(fields: [a_cargo_de], references: [id])
   precios oferta_precios[]
+  promociones promociones[]
   frenos oferta_frenos[]
   fotos  fotos[]
 
@@ -705,12 +706,36 @@ model oferta_precios {
   producto_id     String
   precio_centavos Int
   unidad          String?
+  contenido_cantidad Float?
+  contenido_medida String?
   desde           DateTime
   hasta           DateTime?
 
   producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
 
   @@index([producto_id, desde])
+}
+
+/// Una promoción de una oferta (5.8, parte C). Si está en curso lo dice la vista
+/// `ofertas_publicas`. La apaga la base al retirar la oferta o cambiar el precio.
+model promociones {
+  id                    String    @id @default(cuid())
+  producto_id           String
+  forma                 String // precio | llevas_pagas
+  precio_centavos       Int?
+  lleva                 Int?
+  paga                  Int?
+  limite                String?
+  precio_antes_centavos Int? // el tachado: lo calcula el servidor
+  desde                 DateTime  @db.Date // días de San Juan
+  hasta                 DateTime  @db.Date
+  apagada_en            DateTime?
+  creada_en             DateTime  @default(now())
+
+  producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+
+  @@index([producto_id, desde])
+  @@map("promociones")
 }
 
 /// Por qué una oferta espera a una persona, y qué se decidió (5.13, parte A). No
