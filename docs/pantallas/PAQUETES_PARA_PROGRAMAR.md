@@ -15,6 +15,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
 - Las dos decisiones de la DH del 24-dic sobre el mercado, avisos al teléfono y preguntas a la vista, son los paquetes 5.19 y 5.20 del PR #1153: van para abrir. La parte de adentro de los avisos va con el 5.7.
 - Una cosa del orden que no estaba escrita: los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
+- **La barra de abajo no se toca al programar otra pantalla.** Desde el 1-ene-2027 el lienzo muestra en las 435 pantallas una barra nueva, PROPUESTA, con Reportar fuera de la cabecera. Cada paquete deja la barra y la cabecera que ya están en el código. La nueva va entera en su propio PR (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
 
 ## 1. Cómo se lee
 

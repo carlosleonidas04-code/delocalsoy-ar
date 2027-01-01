@@ -18,6 +18,8 @@ Prueba alfa OP-R3 (#729): P1 (Iglesia), P2 (Caucete), P3 (Capital). En el repo y
 | Más | (navegación) | agrupa lo que no cabe en los 5 pares de la barra; incluye las entradas **Sociales (Cuidados, Horas, Fortalezas)** |
 
 ## Navegación vigente (tras #950, veredicto DH 11/12)
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: la barra pasa a ser Mi lugar · Mapa · Reportar · Mercado · Más; Portal y Preguntar van en «Más» (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 Barra de 5 pares: **Inicio · Mapa · Preguntar · Más · Portal**, con **Reportar como ACCION_PRIMARIA de TopBarHeader** (aria-current). Portal es el 5.º par, no va dentro de Más.
 
 ## Decisiones y huecos para Vibe y la DH
