@@ -149,8 +149,18 @@ export function enCentavos(escrito: string): number | null {
 const escrito = (centavos: number | null): string =>
   centavos === null ? '' : String(Math.floor(centavos / 100)) + (centavos % 100 === 0 ? '' : ',' + String(centavos % 100).padStart(2, '0'));
 
-const enNumero = (texto: string): number | null => (/^\d+([.,]\d+)?$/.test(texto.trim()) ? Number(texto.trim().replace(',', '.')) : null);
-const conComa = (n: number): string => String(n).replace('.', ',');
+/**
+ * «720», «1,5», «1.5», «0,750» o «1.500», que son mil quinientos, como en el
+ * precio. Null si no se entiende: «1,500» puede ser dos cosas.
+ */
+export function enNumero(escrito: string): number | null {
+  const texto = escrito.trim();
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(texto)) return Number(texto.replace(/\./g, '').replace(',', '.'));
+  if (/^[1-9]\d{0,2},\d{3}$/.test(texto)) return null;
+  return /^\d+([.,]\d+)?$/.test(texto) ? Number(texto.replace(',', '.')) : null;
+}
+/** Con tres decimales lleva un cero más: «1,125» se leería como dudoso. */
+const conComa = (n: number): string => String(n).replace('.', ',').replace(/^([1-9]\d{0,2},\d{3})$/, '$10');
 
 /** El día en San Juan, que va tres horas atrás de UTC todo el año. */
 export const diaEnSanJuan = (sumar = 0, ahora = Date.now()): string => new Date(ahora - 3 * 3_600_000 + sumar * 86_400_000).toISOString().slice(0, 10);
@@ -181,7 +191,7 @@ const DEL_SERVIDOR: Partial<Record<string, QueFaltaEnLaOferta>> = {
   precio_centavos: { campo: 'precio', texto: PRECIO_MAL },
   precio_sin_impuestos_centavos: { campo: 'sin_impuestos', texto: 'Poné el precio sin impuestos nacionales. Lo pide la ley. No puede ser mayor que el final.' },
   unidad: { campo: 'unidad', texto: 'Decí de qué es el precio.' },
-  contenido_cantidad: { campo: 'contenido', texto: 'Revisá cuánto trae. Escribilo así: 720 o 1,5' },
+  contenido_cantidad: { campo: 'contenido', texto: 'Revisá cuánto trae. Escribilo así: 720, 1.500 o 1,5' },
   arrepentimiento: { campo: 'arrepentimiento', texto: 'Decí si se pueden arrepentir.' },
   sin_arrepentimiento_por: { campo: 'sin_arrepentimiento_por', texto: 'Decí por qué no tiene arrepentimiento.' },
   condicion: { campo: 'condicion', texto: 'Decí si es nuevo, usado o se consume.' },
@@ -283,7 +293,7 @@ export function revisarOferta(f: Formulario, ahora = Date.now()): { falta: QueFa
     const cuantas = enNumero(f.cuotas);
     pedir(cuantas !== null && Number.isInteger(cuantas) && cuantas >= 2 && cuantas <= 36, 'cuotas', 'Las cuotas van de 2 a 36.');
     pedir(enCentavos(f.cuota) !== null, 'cuota', 'Revisá cuánto sale cada cuota. Escribilo así: 1500 o 1.500,50');
-    pedir(enNumero(f.cft) !== null, 'cft', 'Poné el costo financiero total. Si es sin interés, poné 0.');
+    pedir(enNumero(f.cft) !== null, 'cft', 'Poné el costo financiero total, así: 45 o 45,5. Si es sin interés, poné 0.');
   }
   const cuerpo = armar(f, ahora);
   pedir(cuerpo.vigencia_desde === null || cuerpo.vigencia_hasta === null || cuerpo.vigencia_hasta >= cuerpo.vigencia_desde, 'hasta', DEL_SERVIDOR.vigencia_hasta!.texto);
@@ -357,14 +367,18 @@ const parejo = (v: unknown): string => {
   return JSON.stringify(v ?? null);
 };
 
+/** En qué difiere lo escrito de como está. */
+export const enQueDifiere = (cuerpo: Cuerpo, antes: OfertaParaEditar): Partial<Cuerpo> =>
+  Object.fromEntries(
+    Object.entries(cuerpo).filter(([c, v]) => parejo(v) !== parejo(c === 'temporada_meses' ? mesesDe(antes.temporada_meses) : antes[c as keyof OfertaParaEditar])),
+  ) as Partial<Cuerpo>;
+
 /**
  * Solo lo que cambió. Si no cambió nada va el nombre, que es como decir «sigue
  * así»: confirma la oferta y, si no se veía, la vuelve a pasar por el control.
  */
 export function loQueCambio(cuerpo: Cuerpo, antes: OfertaParaEditar): Partial<Cuerpo> {
-  const cambio = Object.fromEntries(
-    Object.entries(cuerpo).filter(([c, v]) => parejo(v) !== parejo(c === 'temporada_meses' ? mesesDe(antes.temporada_meses) : antes[c as keyof OfertaParaEditar])),
-  ) as Partial<Cuerpo>;
+  const cambio = enQueDifiere(cuerpo, antes);
   return Object.keys(cambio).length === 0 ? { nombre: cuerpo.nombre } : cambio;
 }
 
@@ -384,6 +398,14 @@ export function seVaAVer(f: Formulario): string {
   if (f.precio.trim() === '') return '';
   const centavos = enCentavos(f.precio);
   return centavos === null ? PRECIO_AL_LADO : `Se va a ver: ${precio(centavos)}`;
+}
+
+/** Cuánto trae, al lado del campo: «1.500» y «1,5» se leen distinto. */
+export function seVaAMedir(f: Formulario): string {
+  if (f.contenido.trim() === '') return '';
+  const n = enNumero(f.contenido);
+  const medida = MEDIDAS.find(([m]) => m === f.medida)?.[1] ?? f.medida;
+  return n === null || n <= 0 ? DEL_SERVIDOR.contenido_cantidad!.texto : `Se va a ver: ${n.toLocaleString('es-AR', { useGrouping: true, maximumFractionDigits: 20 })} ${medida}`;
 }
 
 /** «Así se va a ver», a medida que se completa. */

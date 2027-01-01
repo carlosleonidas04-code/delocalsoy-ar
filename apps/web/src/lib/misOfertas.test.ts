@@ -1,6 +1,7 @@
 /** 5.8, parte B: en qué está cada oferta, qué se dice y qué se entiende de lo que contesta el servidor. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OFERTA_VACIA } from '@delocalsoy/contracts';
+import type { Cuerpo } from './cargarOferta';
 import { cambiarOferta, conSuCambio, confirmada, grupoDe, porQueNoLaOferta, publicarOferta, queTiene, sePuedeRepetir, sePuedeVolver, type NoSalio, type OfertaMia } from './misOfertas';
 
 const oferta = (algo: Partial<OfertaMia> = {}): OfertaMia => ({
@@ -61,15 +62,45 @@ describe('mandar', () => {
   };
   it('por dónde salió lo dice el servidor', async () => {
     const f = contesta(201, { success: true, data: { id: 'o1', nombre: 'Pan' }, camino: 'espera', freno: { causa: 'no_se_vende', palabra: 'pistola' } });
-    expect(await publicarOferta('c 1', 'clave', { nombre: 'Pan' })).toMatchObject({ ok: true, camino: 'espera', freno: { palabra: 'pistola' }, falta: [] });
+    expect(await publicarOferta('c 1', 'clave', { nombre: 'Pan' } as Cuerpo)).toMatchObject({ ok: true, camino: 'espera', freno: { palabra: 'pistola' }, falta: [] });
     expect(f.mock.calls[0][0]).toBe('/api/activos/c%201/productos');
     expect(JSON.parse(String(f.mock.calls[0][1]!.body))).toEqual({ clave_alta: 'clave', nombre: 'Pan' });
   });
   it('separa lo que le falta al comercio de lo que le falta a la oferta', async () => {
     contesta(409, { success: false, codigo: 'falta_para_publicar', error: 'x', falta: ['descripcion'] });
-    expect(await publicarOferta('c1', 'k', {})).toMatchObject({ ok: false, delComercio: ['descripcion'], deLaOferta: [] });
+    expect(await publicarOferta('c1', 'k', {} as Cuerpo)).toMatchObject({ ok: false, delComercio: ['descripcion'], deLaOferta: [] });
     contesta(400, { success: false, codigo: 'oferta_incompleta', error: 'x', falta: [{ campo: 'formas', que: 'y' }] });
     expect(await cambiarOferta('o1', 3, {})).toMatchObject({ ok: false, delComercio: [], deLaOferta: [{ campo: 'formas' }] });
+  });
+
+  describe('si la primera ya había llegado', () => {
+    const escrito: Cuerpo = { ...OFERTA_VACIA, nombre: 'Pan', tipo: 'producto', precio_centavos: 190_000, formas: ['en_el_local'], temporada_meses: [], vigencia_desde: null, vigencia_hasta: null };
+    const contestan = (precio_centavos: number, alCambio: [number, object]) => {
+      const pedidos: [string, string, any][] = [];
+      vi.stubGlobal('window', { localStorage: { getItem: () => 't' } });
+      vi.stubGlobal('fetch', async (ruta: string, init: RequestInit) => {
+        pedidos.push([init.method!, ruta, JSON.parse(String(init.body))]);
+        const [status, cuerpo] = init.method === 'POST' ? [200, { success: true, data: oferta({ ...escrito, precio_centavos, version: 4 }), camino: 'publicada', ya_estaba: true }] : alCambio;
+        return new Response(JSON.stringify(cuerpo), { status: status as number, headers: { 'Content-Type': 'application/json' } });
+      });
+      return pedidos;
+    };
+    it('sin cambios, no manda nada más', async () => {
+      const pedidos = contestan(190_000, [500, {}]);
+      expect(await publicarOferta('c1', 'k', escrito)).toMatchObject({ ok: true, camino: 'publicada' });
+      expect(pedidos).toHaveLength(1);
+    });
+    it('lo que se cambió en el medio va como un cambio', async () => {
+      const pedidos = contestan(150_000, [200, { success: true, data: oferta({ ...escrito, version: 5 }), camino: 'publicada' }]);
+      expect(await publicarOferta('c1', 'k', escrito)).toMatchObject({ ok: true, oferta: { precio_centavos: 190_000 } });
+      expect(pedidos[1]).toEqual(['PATCH', '/api/productos/o1', { version: 4, precio_centavos: 190_000 }]);
+    });
+    it('si ese cambio no se guarda, no dice que salió', async () => {
+      contestan(150_000, [429, { success: false, error: 'x' }]);
+      const r = await publicarOferta('c1', 'k', escrito);
+      expect(r).toMatchObject({ ok: false, quedoLaPrimera: true });
+      expect(porQueNoLaOferta(r as NoSalio, 'nueva')).toContain('lo que cambiaste después no se guardó');
+    });
   });
 });
 

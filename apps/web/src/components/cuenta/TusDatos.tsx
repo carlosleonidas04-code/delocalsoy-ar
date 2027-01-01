@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { borrarTodosLosBorradores, cuantosBorradores } from '../../lib/borradoresDeOfertas';
 import { causaDeCuenta } from '../../lib/cuentaEnPalabras';
 import { FallaEnPalabras, type CausaFalla } from '../FallaEnPalabras';
+import { BorrarBorradores } from './CerrarSesion';
 import { clienteCuenta } from './clienteCuenta';
 import { descargarCopia } from './descargarCopia';
 
@@ -102,12 +103,7 @@ export function TusDatos({ cuenta, esVisitante, alCerrarTodas, alVencerse }: Pro
           <p id="cuenta-pregunta" tabIndex={-1} ref={(p) => p?.focus()}>
             ¿Cerramos tu sesión en todos los dispositivos?
           </p>
-          {borradores > 0 && (
-            <label>
-              <input type="checkbox" checked={borrarBorradores} onChange={(e) => setBorrarBorradores(e.target.checked)} /> Borrar también{' '}
-              {borradores === 1 ? 'mi borrador de oferta' : `mis ${borradores} borradores de ofertas`} de este teléfono
-            </label>
-          )}
+          <BorrarBorradores cuantos={borradores} valor={borrarBorradores} alCambiar={setBorrarBorradores} />
           <div className="datos-paginas">
             <button type="button" className="datos-boton" aria-disabled={cerrando} onClick={() => void cerrarTodas()}>
               {cerrando ? 'Cerrando…' : 'Sí, cerrar todas'}

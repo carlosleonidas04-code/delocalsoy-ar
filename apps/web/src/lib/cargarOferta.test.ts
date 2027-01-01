@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { OfertaAltaSchema, PRECIO_MAXIMO, faltaEnLaOferta } from '@delocalsoy/contracts';
 import {
-  asiSeVaAVer, diaEnSanJuan, dondeSeHace, enCentavos, formularioDe, formularioVacio, loQueCambio, precioEnPalabras, revisarOferta,
+  asiSeVaAVer, diaEnSanJuan, dondeSeHace, enCentavos, enNumero, formularioDe, formularioVacio, loQueCambio, precioEnPalabras, revisarOferta, seVaAMedir,
   type Cuerpo, type Formulario, type OfertaParaEditar, type TipoDeOferta,
 } from './cargarOferta';
 
@@ -30,6 +30,20 @@ describe('los precios escritos', () => {
       expect(enCentavos(escrito), escrito).toBe(centavos);
     }
     for (const mal of ['', '0', '1,500', '1.50.0', '-5', 'mil', '12 pesos', String(PRECIO_MAXIMO)]) expect(enCentavos(mal), mal).toBeNull();
+  });
+  it('las medidas leen los miles igual que el precio', () => {
+    for (const [escrito, n] of [['720', 720], ['1.500', 1500], ['1.500,5', 1500.5], ['1,5', 1.5], ['1.5', 1.5], ['0,750', 0.75], ['0.750', 0.75], ['1500', 1500]] as const) expect(enNumero(escrito), escrito).toBe(n);
+    for (const mal of ['', '1,500', '1.50.0', '-5', 'mil', '1.500.']) expect(enNumero(mal), mal).toBeNull();
+    const c = cuerpoDe(lleno('producto', { contenido: '1.500' }));
+    expect(c.contenido_cantidad).toBe(1500);
+    expect(seVaAMedir(lleno('producto', { contenido: '1.500' }))).toBe('Se va a ver: 1.500 gramos');
+    expect(seVaAMedir(lleno('producto', { contenido: '1,5', medida: 'kg' }))).toBe('Se va a ver: 1,5 kilos');
+    expect(seVaAMedir(lleno('producto', { contenido: '1,500' }))).toContain('Revisá cuánto trae');
+    // Lo guardado se vuelve a leer igual.
+    for (const n of [1500, 1.5, 1.125, 0.125, 99_999.5]) {
+      const f = formularioDe({ ...c, contenido_cantidad: n, categoria: null } as OfertaParaEditar, 'producto');
+      expect(enNumero(f.contenido), String(n)).toBe(n);
+    }
   });
   it('en palabras', () => {
     const o = { tipo: 'producto', precio_centavos: null, sin_cargo: false, unidad: null } as const;

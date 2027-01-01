@@ -43,7 +43,8 @@ export function CamposDeOferta({ f, alCambiar, mal, donde, esNueva }: Props) {
         <UnaDeLaLista
           {...elegir('categoria')}
           titulo="Rubro (opcional)"
-          sinElegir="Sin elegir"
+          // El servidor no deja sacar el rubro de una que ya está: se cambia por otro.
+          sinElegir={esNueva || f.categoria === '' ? 'Sin elegir' : undefined}
           opciones={conElDeAntes(C.RUBROS, f.categoria, (v) => v.replace(/_/g, ' '))}
         />
       )}
@@ -89,6 +90,9 @@ export function CamposDeOferta({ f, alCambiar, mal, donde, esNueva }: Props) {
                 teclado="decimal"
               />
               <UnaDeLaLista {...elegir('medida')} titulo="En qué medida" opciones={C.MEDIDAS} />
+              <p className="datos-nota" aria-live="polite">
+                {C.seVaAMedir(f)}
+              </p>
             </>
           )}
         </>

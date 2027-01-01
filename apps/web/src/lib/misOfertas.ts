@@ -3,7 +3,7 @@
  * se dice cuando algo no salió. Qué se puede publicar lo decide el servidor.
  */
 import type { CausaDeFreno, FaltaEnLaOferta, FaltaParaPublicar } from '@delocalsoy/contracts';
-import { queFaltaSegunElServidor, type OfertaParaEditar } from './cargarOferta';
+import { enQueDifiere, queFaltaSegunElServidor, type Cuerpo, type OfertaParaEditar } from './cargarOferta';
 import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
 import { leerMisComercios, mandar, type Fallo, type MiComercio } from './titulares';
@@ -140,13 +140,17 @@ export function confirmada(o: Pick<OfertaMia, 'hoy' | 'hoy_confirmado' | 'hoy_co
 
 export interface Salio {
   ok: true;
-  oferta: Pick<OfertaMia, 'id' | 'nombre' | 'estado' | 'version' | 'hoy' | 'hoy_confirmado_en' | 'vigencia_desde'>;
+  oferta: OfertaParaEditar & Pick<OfertaMia, 'id' | 'estado' | 'version' | 'hoy_confirmado_en'>;
   camino: 'publicada' | 'espera' | 'guardada';
   freno: FrenoPropio | null;
   falta: FaltaParaPublicar[];
+  /** Ya había llegado con la misma clave: lo que contesta es lo de antes. */
+  yaEstaba: boolean;
 }
 export interface NoSalio {
   ok: false;
+  /** La primera vez había llegado, y lo que se cambió después no se guardó. */
+  quedoLaPrimera?: boolean;
   fallo: Fallo;
   /** Lo que le falta al comercio para publicar. */
   delComercio: FaltaParaPublicar[];
@@ -156,7 +160,7 @@ export interface NoSalio {
 
 /** Como `mandar`, con lo que una oferta contesta de más: por dónde salió y qué falta. */
 async function mandarOferta(metodo: 'POST' | 'PUT' | 'PATCH', camino: string, cuerpo: object): Promise<Salio | NoSalio> {
-  let todo: { camino?: Salio['camino']; freno?: FrenoPropio; falta?: unknown } = {};
+  let todo: { camino?: Salio['camino']; freno?: FrenoPropio; falta?: unknown; ya_estaba?: boolean } = {};
   const r = await mandar<Salio['oferta']>(metodo, camino, cuerpo, async (ruta, init) => {
     const respuesta = await fetch(ruta, init);
     todo = await respuesta
@@ -169,19 +173,36 @@ async function mandarOferta(metodo: 'POST' | 'PUT' | 'PATCH', camino: string, cu
   const falta: unknown[] = Array.isArray(todo.falta) ? todo.falta : [];
   const delComercio = falta.filter((f): f is FaltaParaPublicar => typeof f === 'string');
   if (!r.ok) return { ok: false, fallo: r, delComercio, deLaOferta: falta.filter((f): f is FaltaEnLaOferta => typeof f === 'object' && f !== null) };
-  return { ok: true, oferta: r.datos, camino: todo.camino ?? 'guardada', freno: todo.freno ?? null, falta: delComercio };
+  return { ok: true, oferta: r.datos, camino: todo.camino ?? 'guardada', freno: todo.freno ?? null, falta: delComercio, yaEstaba: todo.ya_estaba === true };
 }
 
 const caminoDe = (id: string): string => `/api/productos/${encodeURIComponent(id)}`;
-export const publicarOferta = (comercioId: string, clave_alta: string, cuerpo: object) =>
+const publicar = (comercioId: string, clave_alta: string, cuerpo: object) =>
   mandarOferta('POST', `/api/activos/${encodeURIComponent(comercioId)}/productos`, { clave_alta, ...cuerpo });
 export const cambiarOferta = (id: string, version: number, cambio: object) => mandarOferta('PATCH', caminoDe(id), { version, ...cambio });
+
+/**
+ * Publica. Si se había cortado la conexión y la primera ya estaba, lo que se
+ * cambió antes de tocar de nuevo va como un cambio: si no, se perdería.
+ */
+export async function publicarOferta(comercioId: string, clave_alta: string, cuerpo: Cuerpo): Promise<Salio | NoSalio> {
+  const r = await publicar(comercioId, clave_alta, cuerpo);
+  if (!r.ok || !r.yaEstaba) return r;
+  const cambio = enQueDifiere(cuerpo, r.oferta);
+  if (Object.keys(cambio).length === 0) return r;
+  const c = await cambiarOferta(r.oferta.id, r.oferta.version, cambio);
+  return c.ok ? c : { ...c, quedoLaPrimera: true };
+}
 export const decirComoEsta = (id: string, hoy: OfertaMia['hoy']) => mandarOferta('PUT', `${caminoDe(id)}/hoy`, { hoy });
 export const retirarOferta = (id: string) => mandarOferta('POST', `${caminoDe(id)}/retirar`, {});
 export const volverAPublicar = (id: string) => mandarOferta('POST', `${caminoDe(id)}/volver`, {});
 
 /** Por qué no salió, en palabras. Nunca repite lo que contestó el servidor. */
-export function porQueNoLaOferta({ fallo, deLaOferta }: NoSalio, que: 'nueva' | 'cambio' | 'accion'): string {
+export function porQueNoLaOferta(r: NoSalio, que: 'nueva' | 'cambio' | 'accion'): string {
+  // Sin conexión se toca de nuevo y sigue desde donde quedó.
+  return (r.quedoLaPrimera === true && r.fallo.estado !== 0 ? 'La oferta ya nos había llegado como estaba antes, y lo que cambiaste después no se guardó. ' : '') + elMotivo(r, que);
+}
+function elMotivo({ fallo, deLaOferta }: NoSalio, que: 'nueva' | 'cambio' | 'accion'): string {
   const CUAL = 'Mis ofertas';
   switch (fallo.codigo) {
     case 'oferta_incompleta':

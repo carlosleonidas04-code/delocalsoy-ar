@@ -219,7 +219,7 @@ function Formular({
       return;
     }
     if (salio.deLaOferta.length > 0) {
-      decir(queFaltaSegunElServidor(salio.deLaOferta[0].campo));
+      decir({ ...queFaltaSegunElServidor(salio.deLaOferta[0].campo), texto: porQueNoLaOferta(salio, oferta === undefined ? 'nueva' : 'cambio') });
       return;
     }
     setFalta(salio.delComercio);
@@ -229,7 +229,7 @@ function Formular({
   };
 
   if (listo !== null) {
-    return <Listo c={c} salio={listo} eraCambio={oferta !== undefined} seVeia={oferta?.estado === 'aprobado'} />;
+    return <Listo c={c} salio={listo} eraCambio={oferta !== undefined} seVeia={listo.oferta.estado === 'aprobado'} />;
   }
   return (
     <>
