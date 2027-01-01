@@ -81,7 +81,7 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 7. **D-EN-7. «Avisame si cambia» es aparte y voluntario.** Guarda la cuenta solo para avisar, y se borra al día siguiente del encuentro. No lo ve quien organiza. En los eventos no aparece: diría qué día viaja esa cuenta, y la D-VI-14 no lo permite. Ahí el cambio se ve al abrir «Mi viaje».
 8. **D-EN-8. Después se cuenta qué pasó.** Una asamblea y una jornada lo piden. Si a los 7 días nadie lo contó, dice «Todavía no contaron qué pasó». La cantidad de personas se muestra desde 5.
 9. **D-EN-9. Van por fecha.** Sin «me gusta», sin comentarios, sin chat y sin decir cuál junta más gente.
-10. **D-EN-10. No entra un acto de un partido ni de una campaña.** Una sesión del concejo, una fiesta patronal o una reunión de la unión vecinal sí. Quien revisa rechaza lo otro con ese motivo. La asamblea no pasa por revisión previa: si se usa para eso, se avisa y la moderación la saca.
+10. **D-EN-10. No entra un acto de un partido ni de una campaña.** Lo decidió la DH el 1-ene-2027 («No entran»). Una sesión del concejo, una fiesta patronal o una reunión de la unión vecinal sí. Quien revisa rechaza lo otro con ese motivo. La asamblea no pasa por revisión previa: si se usa para eso, se avisa y la moderación la saca.
 
 **Por qué no se guarda quién va.** Ir a una asamblea puede mostrar una opinión política, y pedir un intérprete, un dato de salud. La [ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion) llama sensibles a los dos (artículo 2) y prohíbe armar archivos que los revelen, aunque sea de manera indirecta (artículo 7). Un seudónimo no alcanza, porque es siempre el mismo.
 
@@ -222,7 +222,7 @@ Si los eventos o las ferias se adelantan, la parte D va antes que ellos.
 5. Los plazos del §6 y las partes del §9.
 6. Que una propuesta y un pedido a un organismo se puedan unir. La D-PL-23 dejó ese vínculo para decidirlo aparte. Unirlos no convierte la propuesta en un reclamo formal.
 
-Dos conviene mirarlas con cuidado, porque son de criterio y no técnicas: **D-EN-10**, que deja afuera los actos de partidos y campañas, y **D-HI-4**, que lleva cada propuesta con respaldo a la próxima asamblea.
+Una conviene mirarla con cuidado, porque es de criterio y no técnica: **D-HI-4**, que lleva cada propuesta con respaldo a la próxima asamblea.
 
 ## 12. Qué no sé
 
