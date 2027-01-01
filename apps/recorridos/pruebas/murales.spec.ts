@@ -44,8 +44,8 @@ test('un mural: sumarlo, aprobarlo, reclamarlo, confirmarlo y dejarle algo', asy
   const artista = await como(browser, 'ciudadano', errores);
   const deAfuera = await como(browser, null, errores);
 
-  // Lo suma un vecino.
-  await vecino.goto('/#/murales/capital/sumar');
+  // Lo suma un vecino. En Rawson: la otra prueba abre la lista de Capital al mismo tiempo.
+  await vecino.goto('/#/murales/rawson/sumar');
   await vecino.getByRole('button', { name: 'No, lo vi en el barrio' }).click();
   await vecino.getByRole('button', { name: 'Mandar' }).click();
   await expect(vecino.getByRole('alert')).toContainText('Contá en qué calle o esquina está.');
@@ -72,7 +72,7 @@ test('un mural: sumarlo, aprobarlo, reclamarlo, confirmarlo y dejarle algo', asy
   await expect(modera.getByRole('heading', { name: '✓ Publicado sin foto.' })).toBeVisible();
 
   // Se ve sin foto, y su artista lo reclama.
-  await artista.goto('/#/murales/capital');
+  await artista.goto('/#/murales/rawson');
   const fila = artista.getByRole('link').filter({ hasText: donde });
   await expect(fila).toContainText('Espera a su artista');
   await fila.click();
