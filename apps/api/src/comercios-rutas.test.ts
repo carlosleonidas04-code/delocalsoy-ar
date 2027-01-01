@@ -400,7 +400,9 @@ describe.skipIf(!dbUp)('Comercios MARKET-CAP MK-1 (#243, sub-épica #152)', () =
     expect(Object.keys(sello.payload).sort()).toEqual(['comercio_id', 'metodo', 'reclamo_id']);
     expect(JSON.stringify(sello)).not.toContain(CUIT_DE_PRUEBA);
 
-    // edición del titular verificado → 200
+    // edición del titular verificado → 200. Hace envíos: antes tiene que tener teléfono (5.8, parte D).
+    const { id: titular_id } = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: id, estado: 'comprobado' } });
+    await prisma.comercio_contacto.create({ data: { activo_id: id, titular_id, telefono: '2644567890' } });
     const edicion = await fetch(base + '/api/comercios/' + id, {
       method: 'PATCH',
       headers: { ...jsonHeaders, authorization: 'Bearer ' + tokenTitular },

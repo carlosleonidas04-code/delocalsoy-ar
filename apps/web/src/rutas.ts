@@ -62,6 +62,10 @@ const TABLA = {
   misDatos: { ejemplo: '#/mi/comercio/c-1/datos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
   cuentaCobro: { ejemplo: '#/mi/comercio/c-1/cobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
   pasar: { ejemplo: '#/mi/comercio/c-1/pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
+  // El resumen y la ficha de un comercio propio, y el historial de cualquiera (5.8, parte D).
+  resumen: { ejemplo: '#/mi/comercio/c-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'resumen', parametros: ['id'] },
+  miFicha: { ejemplo: '#/mi/comercio/c-1/ficha', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ficha$/, destino: 'miFicha', parametros: ['id'] },
+  historial: { ejemplo: '#/comercio/c-1/historial', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/historial$/, destino: 'historial', parametros: ['id'] },
   // Las ofertas de un comercio propio (5.8, parte B).
   misOfertas: { ejemplo: '#/mi/comercio/c-1/ofertas', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas$/, destino: 'misOfertas', parametros: ['id'] },
   promociones: { ejemplo: '#/mi/comercio/c-1/promociones', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/promociones$/, destino: 'promociones', parametros: ['id'] },

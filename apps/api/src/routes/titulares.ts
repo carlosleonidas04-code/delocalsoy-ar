@@ -17,6 +17,7 @@ import {
   sinDatos,
   todoComprobado,
   turnoDelComercio,
+  whatsappALaVista,
   type TitularFila,
 } from '../lib/titular.js';
 import { Rechazo, registrar, type Tx } from '../nucleo/index.js';
@@ -280,9 +281,11 @@ router.get('/:id/quien-vende', async (req: Request, res: Response) => {
       noEsta(res);
       return;
     }
+    const loQueFalta = await faltaParaPublicar(id);
     // La misma cuenta que ve quien vende: si le falta algo, sus datos no salen.
+    const frenado = loQueFalta.includes('comercio_frenado');
     // Un freno no los tapa: quien ya compró tiene que saber a quién reclamarle, y afuera no se dice que está frenado.
-    const falta = (await faltaParaPublicar(id)).filter((f) => f !== 'comercio_frenado');
+    const falta = loQueFalta.filter((f) => f !== 'comercio_frenado');
     const titular = (await prisma.comercio_titulares.findFirst({
       where: { activo_id: id, estado: 'comprobado' },
     })) as TitularFila | null;
@@ -305,6 +308,8 @@ router.get('/:id/quien-vende', async (req: Request, res: Response) => {
         comprobado_en,
         // Si se le puede pagar por acá. La cuenta la ve quien compra, con el pedido aceptado.
         cobra_por_aca: (await cuentaVisible(id)) !== null,
+        // Solo acá, de a uno: no va en la ficha ni en los listados, para que no se bajen todos juntos (5.8, §6).
+        whatsapp: frenado ? null : await whatsappALaVista(id),
       },
     });
   } catch (err) {

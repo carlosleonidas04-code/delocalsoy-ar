@@ -16,8 +16,9 @@ import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { exigirHabilitacion, respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
-import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
+import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { PUESTO } from '../lib/frenosDePedidos.js';
+import { turnoParaPublicar } from '../lib/ofertasDelTitular.js';
 import { esTitular } from '../lib/titular.js';
 import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
 
@@ -238,9 +239,12 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
   }
   const quien = (res.locals.usuario as { id: string }).id;
   try {
+    const suya = await prisma.productos.findFirst({ where: { id: req.params.id, activo: DEL_COMERCIO }, select: { activo_id: true } });
+    if (suya === null) throw new Rechazo(404, 'oferta no encontrada');
     const r = await registrar({
       escribir: async (tx) => {
-        await turnoDeLaOferta(tx, req.params.id);
+        // Antes el del comercio: si su titular lo está dejando, se espera a que termine.
+        await turnoParaPublicar(tx, suya.activo_id, req.params.id);
         const p = (await tx.productos.findFirst({
           where: { id: req.params.id, activo: DEL_COMERCIO },
           include: {

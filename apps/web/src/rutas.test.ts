@@ -94,7 +94,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(tituloDeDestino('gestion')).toBe('Gestión');
   });
 
-  it('5.7: las cinco pantallas de titular, dentro de Más y con su comercio', () => {
+  it('5.7 y 5.8: las pantallas de titular, dentro de Más y con su comercio', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
       ['#/gestion/ofertas', 'ofertas', 'Ofertas frenadas', {}],
@@ -113,6 +113,9 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ['#/avisar/oferta/o-1', 'avisar', 'Avisar que algo está mal', { tipo: 'oferta', id: 'o-1' }],
       ['#/comercio/c-1/es-mio', 'esMio', 'Es mi comercio', { id: 'c-1' }],
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
+      ['#/mi/comercio/c-1', 'resumen', 'Mi comercio', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/ficha', 'miFicha', 'Mi ficha', { id: 'c-1' }],
+      ['#/comercio/c-1/historial', 'historial', 'Historial de la ficha', { id: 'c-1' }],
       ['#/mi/comercio/c-1/ofertas', 'misOfertas', 'Mis ofertas', { id: 'c-1' }],
       ['#/mi/comercio/c-1/promociones', 'promociones', 'Promociones', { id: 'c-1' }],
       ['#/mi/comercio/c-1/promociones/nueva/o-1', 'promociones', 'Promociones', { id: 'c-1', oferta: 'o-1' }],
@@ -126,7 +129,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       expect(destinoEnBarra(destino)).toBe('mas');
       expect(tituloDeDestino(destino)).toBe(titulo);
     }
-    for (const h of ['#/comercio/c-1', '#/comercio//es-mio', '#/comercio/c 1/es-mio', '#/mi/comercio/c-1']) expect(resolverRuta(h), h).toBeNull();
+    for (const h of ['#/comercio/c-1', '#/comercio//es-mio', '#/comercio/c 1/es-mio', '#/mi/comercio/', '#/mi/comercio/c-1/otra']) expect(resolverRuta(h), h).toBeNull();
   });
 
   it('WP-2.13: «#/gestion/fuentes» abre Cargas de datos, dentro de Más', () => {

@@ -2,7 +2,7 @@
  * Mi comercio · ofertas (5.8, parte B): lo que se lee, en qué está cada una y qué
  * se dice cuando algo no salió. Qué se puede publicar lo decide el servidor.
  */
-import type { CausaDeFreno, FaltaEnLaOferta, FaltaParaPublicar, PromocionPropia } from '@delocalsoy/contracts';
+import { grupoDeOferta, ofertaPuedeVolver, type CausaDeFreno, type FaltaEnLaOferta, type FaltaParaPublicar, type GrupoDeOfertas, type PromocionPropia } from '@delocalsoy/contracts';
 import { enQueDifiere, queFaltaSegunElServidor, type Cuerpo, type OfertaParaEditar } from './cargarOferta';
 import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
@@ -65,7 +65,7 @@ export const conSuCambio = (o: OfertaMia): OfertaMia => ({ ...o, ...(o.freno?.es
 
 // ── En qué está cada una ──
 
-export type Grupo = 'a_la_vista' | 'en_revision' | 'a_corregir' | 'terminadas' | 'no_se_ven' | 'retiradas';
+export type Grupo = GrupoDeOfertas;
 export const GRUPOS: ReadonlyArray<readonly [Grupo, string]> = [
   ['a_la_vista', 'Publicadas'],
   ['en_revision', 'En revisión'],
@@ -75,17 +75,9 @@ export const GRUPOS: ReadonlyArray<readonly [Grupo, string]> = [
   ['retiradas', 'Retiradas por vos'],
 ];
 
-export function grupoDe(o: OfertaMia): Grupo {
-  if (o.estado === 'archivado') return sePuedeVolver(o) ? 'retiradas' : 'no_se_ven';
-  if (o.estado !== 'aprobado' && o.estado !== 'propuesto') return 'no_se_ven';
-  if (o.freno?.estado === 'a_corregir' || o.pedido !== null) return 'a_corregir';
-  if (o.freno?.estado === 'espera') return 'en_revision';
-  if (o.estado_vigencia === 'vencida') return 'terminadas';
-  if (o.falta.length > 0) return 'a_corregir';
-  return o.estado === 'aprobado' ? 'a_la_vista' : 'en_revision';
-}
-
-export const sePuedeVolver = (o: OfertaMia): boolean => o.estado === 'archivado' && o.retirada && o.freno?.estado !== 'sacada';
+/** La misma cuenta que hace el servidor en el resumen. */
+export const grupoDe = (o: OfertaMia): Grupo => grupoDeOferta(o);
+export const sePuedeVolver = (o: OfertaMia): boolean => ofertaPuedeVolver(o);
 export const sePuedeRetirar = (o: OfertaMia): boolean => o.estado === 'aprobado' || o.estado === 'propuesto';
 /** Con un toque: la misma comida, para otro día. */
 export const sePuedeRepetir = (o: OfertaMia): boolean =>

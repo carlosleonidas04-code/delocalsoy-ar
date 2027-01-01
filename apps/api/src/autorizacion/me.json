@@ -10,6 +10,7 @@
     "PUT /contrasena": "sesion",
     "POST /correo": "sesion",
     "POST /correo/confirmar": "sesion",
-    "POST /borrar": "sesion"
+    "POST /borrar": "sesion",
+    "GET /comercios/:id/resumen": "sesion"
   }
 }

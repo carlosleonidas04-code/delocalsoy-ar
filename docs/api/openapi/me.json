@@ -696,5 +696,34 @@
         }
       }
     }
+  },
+  "/api/me/comercios/{id}/resumen": {
+    "get": {
+      "summary": "5.8 (§6): cuántas cosas hay en cada pestaña de «Mi comercio», con las mismas consultas. Sin nombres de quien escribe o compra",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "ResumenDeComercio"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
   }
 }

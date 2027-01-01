@@ -3,14 +3,12 @@ import { z } from 'zod';
 import { prisma, Prisma } from '@delocalsoy/db';
 import {
   BboxStringSchema,
-  COMERCIO_SELLOS_HISTORIAL,
   COMERCIO_TRANSICIONES,
   ComercioAltaSchema,
   ComercioEdicionSchema,
   ComercioEstadoCambioSchema,
   ComercioHabilitacionCambioSchema,
   ComercioHabilitacionEstadoSchema,
-  ComercioHistorialSchema,
   ComercioNodoKeySchema,
   RelayMensajeSchema,
   TAXONOMIA_CANONICA_DELOCALSOY,
@@ -19,15 +17,17 @@ import {
 import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
 import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-publico.js';
-import { armarOfertasPropias, type ProductoParaLectura } from '../lib/ofertasPropias.js';
+import { ofertasDeUnComercio } from '../lib/ofertasPropias.js';
 import { ofertasDelComercio } from '../lib/ofertasPublicas.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
-import { aQuienesBloqueo, quienBloqueo } from '../lib/bloqueos.js';
-import { loQueNoSeManda } from '../lib/controlOferta.js';
-import type { FrenoFila } from '../lib/frenosDeOfertas.js';
+import { quienBloqueo } from '../lib/bloqueos.js';
+import { loQueNoSeGuarda, loQueNoSeManda } from '../lib/controlOferta.js';
+import { cambiarLaFicha, elTitularDe } from '../lib/fichaDelComercio.js';
+import { historialDe } from '../lib/historialDeComercio.js';
 import { habilitado } from '../lib/mercadoApertura.js';
-import { lasSinTerminar } from '../lib/promociones.js';
+import { mensajesDe } from '../lib/mensajesDeComercio.js';
+import { pasoElLimite } from '../lib/rate-limit.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 // WP-1.2 (Ola 1 — piloto del núcleo, ADR-094 D-AR-3): la función local de
 // sello (sellarEvento), la de seudónimo y los createHash sueltos (hash de
@@ -37,6 +37,7 @@ import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 // escritura no hay sello huérfano (R4/R15) — los deshacer a mano de este
 // archivo se retiran.
 import { hashContenido, registrar, seudonimo, transicionar } from '../nucleo/index.js';
+import { fallo, leido } from './ofertasDelTitular.js';
 /**
  * MARKET-CAP MK-1 (#243, sub-épica #152): Mercado de Proximidad — ruta del
  * dominio comercial. Diseño MK-0 ratificado por la DH (2026-10-17, traza #243).
@@ -96,6 +97,7 @@ interface ActivoConFicha {
   created_by_hash: string;
   hash: string | null;
   created_at: Date | string;
+  operativa?: { horario: string | null } | null;
   comercio_ficha: ComercioFichaRow | null;
 }
 // Resolución de rubro por CÓDIGO, nunca por nombre (ADR-035): primero el canon
@@ -140,6 +142,7 @@ function fichaPublica(activo: ActivoConFicha) {
     id: activo.id,
     titulo: activo.titulo,
     descripcion: activo.descripcion,
+    horario: activo.operativa?.horario ?? null,
     nodo_key: activo.nodo_key,
     subnodo_key: activo.subnodo_key ?? null,
     ...puntoPublico(activo),
@@ -371,9 +374,10 @@ router.get('/', async (req: Request, res: Response) => {
       const filas = await prisma.$queryRaw`
         SELECT a.id, a.tipo, a.titulo, a.descripcion, a.estado, a.nodo_key, a.subnodo_key,
                a.lat, a.lng, a.visibilidad, a.is_synthetic, a.created_by_hash, a.hash, a.created_at,
-               cf.rubro_id, cf.rubro_rama, cf.atributos, cf.habilitacion, cf.titularidad, cf.local_a_la_calle_por
+               cf.rubro_id, cf.rubro_rama, cf.atributos, cf.habilitacion, cf.titularidad, cf.local_a_la_calle_por, o.horario
         FROM activos a
           JOIN comercio_ficha cf ON cf.activo_id = a.id
+          LEFT JOIN activos_operativa o ON o.activo_id = a.id
         WHERE a.estado = 'aprobado' AND a.visibilidad = 'public'
           ${rubroFiltro} ${subnodoFiltro} ${nodoFiltro} ${habilitacionFiltro}
           AND ${enElRecuadro(parsedBbox.data.split(',').map(Number))}
@@ -405,6 +409,7 @@ router.get('/', async (req: Request, res: Response) => {
             titularidad: fila.titularidad as Record<string, unknown>,
             local_a_la_calle_por: fila.local_a_la_calle_por as string | null,
           },
+          operativa: { horario: fila.horario as string | null },
         };
         return fichaPublica(activo);
       });
@@ -430,7 +435,7 @@ router.get('/', async (req: Request, res: Response) => {
           },
         },
       },
-      include: { comercio_ficha: true },
+      include: { comercio_ficha: true, operativa: { select: { horario: true } } },
       orderBy: { created_at: 'desc' },
       take: 100,
     });
@@ -598,42 +603,8 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       return;
     }
 
-    const productos = (await prisma.$queryRaw`
-      SELECT p.*, "oferta_termina_en"(p."vigencia_hasta", p."detalle") AS "termina_en",
-             COALESCE(v."hoy_confirmado", false) AS "hoy_confirmado", COALESCE(v."se_puede_pedir", false) AS "se_puede_pedir"
-        FROM "productos" p LEFT JOIN "ofertas_publicas" v ON v."id" = p."id"
-       WHERE p."activo_id" = ${id} ORDER BY p."created_at" DESC, p."id"`) as ProductoParaLectura[];
-    const ids = productos.map((producto) => producto.id);
-    const sellos = ids.length === 0
-      ? []
-      : ((await prisma.events_raw.findMany({
-          where: {
-            type: 'producto.estado_cambiado',
-            OR: ids.map((productoId: string) => ({ payload: { path: ['producto_id'], equals: productoId } })),
-          },
-          orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
-        })) as SelloRow[]);
-
-    const frenos = (await prisma.oferta_frenos.findMany({
-      where: { producto_id: { in: ids } },
-      orderBy: { creado_en: 'asc' },
-    })) as FrenoFila[];
-    const ofertas = armarOfertasPropias(
-      productos,
-      sellos.map((sello) => ({
-        occurred_at: sello.occurred_at.toISOString(),
-        payload: sello.payload,
-      })),
-      frenos,
-    );
-    // Lo que hay que corregir de una que se sigue viendo: no tiene freno que lo diga.
-    const pedidos = (await prisma.casos_de_contenido.findMany({
-      where: { objeto_tipo: 'oferta', objeto_id: { in: ids }, estado: 'a_corregir' },
-      select: { objeto_id: true, motivo: true },
-    })) as Array<{ objeto_id: string; motivo: string | null }>;
-    const promociones = await lasSinTerminar(ids);
-    const pedidoDe = new Map(pedidos.map((p) => [p.objeto_id, p.motivo]));
-    res.json({ success: true, data: ofertas.map((o) => ({ ...o, pedido: pedidoDe.get(o.id) ?? null, promocion: promociones.get(o.id) ?? null })), count: ofertas.length });
+    const ofertas = await ofertasDeUnComercio(id);
+    res.json({ success: true, data: ofertas, count: ofertas.length });
   } catch (err) {
     console.error('[comercios] ofertas propias:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener las ofertas del comercio' });
@@ -655,43 +626,7 @@ router.get('/:id/historial', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const sellos = (await prisma.events_raw.findMany({
-      where: {
-        type: { in: [...COMERCIO_SELLOS_HISTORIAL] },
-        payload: { path: ['comercio_id'], equals: id },
-      },
-      orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
-    })) as SelloRow[];
-    const entries = sellos.flatMap((s): HistorialEntrada[] => {
-      const p = s.payload as Record<string, unknown>;
-      const occurred_at = s.occurred_at.toISOString();
-      switch (s.type) {
-        case 'comercio.ingestado':
-          return [{ type: s.type, occurred_at }];
-        case 'comercio.estado_cambiado':
-          return [{ type: s.type, estado_anterior: p.estado_anterior, estado_nuevo: p.estado_nuevo, justificacion: p.justificacion, moderador_hash: p.moderador_hash, occurred_at }];
-        case 'comercio.titularidad_reclamada':
-          // SIN identificador_hash y SIN reclamado_por_hash (DH §7.2, H1).
-          return [{ type: s.type, metodo: p.metodo, occurred_at }];
-        case 'comercio.titularidad_verificada':
-          return [{ type: s.type, metodo: p.metodo, ...(typeof p.motivo === 'string' ? { motivo: p.motivo } : {}), verificado_por_hash: p.verificado_por_hash, occurred_at }];
-        case 'comercio.titularidad_rechazada':
-          return [{ type: s.type, metodo: p.metodo, motivo: p.motivo, rechazado_por_hash: p.rechazado_por_hash, occurred_at }];
-        case 'comercio.titularidad_desistida':
-          // SIN desistido_por_hash en la salida pública.
-          return [{ type: s.type, metodo: p.metodo ?? null, occurred_at }];
-        case 'comercio.titular_cambiado':
-          return [{ type: s.type, occurred_at }];
-        case 'comercio.habilitacion_actualizada':
-          return [{ type: s.type, estado_anterior: p.estado_anterior, estado_nuevo: p.estado_nuevo, fuente_key: p.fuente_key ?? null, justificacion: p.justificacion, actualizado_por_hash: p.actualizado_por_hash, occurred_at }];
-        case 'comercio.atributos_editados':
-          // SIN titular_hash: es el mismo seudónimo de sus reportes (ADR-027).
-          return [{ type: s.type, occurred_at }];
-        default:
-          return []; // lista blanca: un sello futuro NO se expone por omisión (R15)
-      }
-    });
-    res.json({ success: true, data: ComercioHistorialSchema.parse(entries) });
+    res.json({ success: true, data: await historialDe(id) });
   } catch (err) {
     console.error('[comercios] historial:', err instanceof Error ? err.message : String(err));
     res.status(500).json({ success: false, error: 'fallo al obtener el historial' });
@@ -789,86 +724,47 @@ router.patch('/:id/estado', requireJwt, requireRole('moderador', 'admin'), async
   }
 });
 
-// PATCH /api/comercios/:id — edición de atributos SOLO por el titular
-// verificado. 403 sin eco del motivo (Ley 25.326): no se revela si existe un
-// reclamo ni de quién. Sello 'comercio.atributos_editados' = extensión mínima
-// documentada del MK-0 §2.4 (regla del repo: toda escritura queda sellada).
+// PATCH /api/comercios/:id — la ficha, SOLO por el titular comprobado y en el
+// momento (5.8, §6). 403 sin eco del motivo (Ley 25.326): no se revela si existe
+// un reclamo ni de quién. El sello dice qué cambió, sin lo escrito y sin su
+// seudónimo: uniría el comercio con lo que reporta como vecino.
 router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
   const id = req.params.id;
   const usuario = res.locals.usuario as { id: string };
-
-  const parsedBody = ComercioEdicionSchema.safeParse(req.body);
-  if (!parsedBody.success) {
-    res.status(400).json({ success: false, error: 'datos inválidos', details: parsedBody.error.issues });
+  const pedido = leido(res, ComercioEdicionSchema, req.body);
+  if (pedido === null) return;
+  const enElHorario = loQueNoSeGuarda([pedido.horario]);
+  const que = enElHorario ?? loQueNoSeGuarda([pedido.descripcion]);
+  if (que !== null) {
+    res.status(400).json({ success: false, codigo: enElHorario === null ? 'texto' : 'texto_horario', error: `no se guardó: el texto tiene ${que}. Sacalo y probá de nuevo` });
     return;
   }
-
   try {
     const activo = await prisma.activos.findUnique({ where: { id }, include: { comercio_ficha: true } });
     if (!activo || !activo.comercio_ficha) {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const ficha = activo.comercio_ficha as ComercioFichaRow;
-    if (!(await esTitular(usuario.id, id))) {
-      res.status(403).json({ success: false, error: 'solo el titular verificado puede editar la ficha' });
-      return;
-    }
-    const { atributos, local_a_la_calle } = parsedBody.data;
-    const local_a_la_calle_por =
-      local_a_la_calle === undefined ? ficha.local_a_la_calle_por : local_a_la_calle ? seudonimo(usuario.id) : null;
-    // WP-1.2: edición y sello en la misma transacción (nucleo.registrar);
-    // el deshacer a mano se retira (R4/R15).
-    const rEdicion = await registrar({
-      escribir: (tx) => 
-        tx.comercio_ficha.update({
-          where: { activo_id: id },
-          data: {
-            ...(atributos === undefined ? {} : { atributos: atributos as object }),
-            ...(local_a_la_calle === undefined ? {} : { local_a_la_calle_por }),
-          },
-        }),
-      sello: () => ({
-        tipo: 'comercio.atributos_editados',
-        payload: {
-          comercio_id: id,
-          titular_hash: seudonimo(usuario.id),
-        },
-      }),
+    await elTitularDe(prisma, id, usuario.id);
+    if (await pasoElLimite(res, 'ficha-cambios:' + id, 60, 86_400)) return;
+    const r = await registrar({
+      escribir: (tx) => cambiarLaFicha(tx, id, usuario.id, pedido),
+      sello: ({ campos }) => ({ tipo: 'comercio.atributos_editados', payload: { comercio_id: id, campos } }),
     });
-    if (rEdicion.estado === 'duplicado') {
-      throw new Error('[comercios] edición de atributos rechazada por única violada (P2002 inesperado)');
-    }
+    if (r.estado === 'duplicado') throw new Error('única violada');
     // El punto que quedó a la vista: con la marca puesta puede seguir en null, si nadie lo cargó.
-    const punto = puntoPublico({ ...activo, comercio_ficha: { titularidad: ficha.titularidad, local_a_la_calle_por } });
-    res.json({ success: true, data: { activo_id: id, atributos, local_a_la_calle, ...punto } });
+    const punto = puntoPublico({ ...activo, comercio_ficha: { titularidad: activo.comercio_ficha.titularidad, local_a_la_calle_por: r.fila.local_a_la_calle_por } });
+    res.json({ success: true, data: { activo_id: id, ...pedido, campos: r.fila.campos, ...punto } });
   } catch (err) {
-    console.error('[comercios] editar atributos:', err instanceof Error ? err.message : String(err));
-    res.status(500).json({ success: false, error: 'fallo al editar la ficha' });
+    fallo(res, 'editar la ficha', err);
   }
 });
-
 
 // ── MK-4a (#427, épica #422): relay por plataforma + bandeja del titular ──
 // Canal ÚNICO de contacto (decisión DH MK-0, Ley 25.326): jamás PII de
 // contacto; el mensaje ya es texto anti-PII de punta a punta. El sello
 // comercio.relay_recibido vive SOLO en el libro contable (decisión DH
 // 2026-11-07): NO entra a COMERCIO_SELLOS_HISTORIAL (F-3 queda en 8 sellos).
-
-// Vacío honesto (null ≠ 0, R15). take 100 = recorte honesto declarado (MK-0 §2.5).
-// Los que se le escribieron al titular anterior no pasan al nuevo (D-MA-32).
-const mensajesDe = async (comercioId: string) => {
-  const ficha = await prisma.comercio_ficha.findUnique({ where: { activo_id: comercioId }, select: { mensajes_desde: true } });
-  const filas = (await prisma.comercio_relay.findMany({
-    where: { comercio_id: comercioId, ...(ficha?.mensajes_desde ? { created_at: { gt: ficha.mensajes_desde } } : {}) },
-    orderBy: { created_at: 'asc' },
-    take: 100,
-    select: { id: true, mensaje: true, creado_por_hash: true, created_at: true },
-  })) as Array<{ id: string; mensaje: string; creado_por_hash: string; created_at: Date }>;
-  const bloqueados = await aQuienesBloqueo(prisma, comercioId);
-  // Quién escribió no sale, ni con seudónimo (5.13, §11).
-  return filas.map(({ creado_por_hash, ...m }) => ({ ...m, bloqueada: bloqueados.has(creado_por_hash) }));
-};
 
 // GET /api/comercios/relay/mios — bandeja UNIFICADA del titular (decisión DH:
 // ambas formas): los comercios que el usuario reclamó, con sus mensajes. Los

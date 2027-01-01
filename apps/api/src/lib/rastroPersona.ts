@@ -142,6 +142,8 @@ export const TIPOS_SOLO_CONTEO = [
   'comercio.titular_datos',
   // Que un comercio esté cambiando de cuenta, también.
   'comercio.cuenta_cobro',
+  // Cuándo cambió el teléfono o prendió el WhatsApp.
+  'comercio.contacto',
   // Y que lo estén pasando a otra persona.
   'comercio.pase',
   // Decir que a un comercio le frenaron algo, antes de mirarlo, le hace daño.

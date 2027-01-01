@@ -1,7 +1,9 @@
 import { detectaPII } from './anti-pii.js';
 import { faltaEnLaOferta, type FaltaEnLaOferta } from '@delocalsoy/contracts';
+import { prisma } from '@delocalsoy/db';
 import { loQueCambia, type FrenoFila } from './frenosDeOfertas.js';
 import { propia, type OfertaFila } from './ofertasDelTitular.js';
+import { lasSinTerminar } from './promociones.js';
 
 /**
  * Lectura de las ofertas de un comercio para quien las escribió (H26).
@@ -128,4 +130,44 @@ export function armarOfertasPropias(
           : { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, motivo: freno.motivo, cambio: loQueCambia(freno.cambio) },
     };
   });
+}
+
+/** Todas las de un comercio, en cualquier estado: las leen «Mis ofertas» y el resumen. */
+export async function ofertasDeUnComercio(activoId: string) {
+  const productos = (await prisma.$queryRaw`
+    SELECT p.*, "oferta_termina_en"(p."vigencia_hasta", p."detalle") AS "termina_en",
+           COALESCE(v."hoy_confirmado", false) AS "hoy_confirmado", COALESCE(v."se_puede_pedir", false) AS "se_puede_pedir"
+      FROM "productos" p LEFT JOIN "ofertas_publicas" v ON v."id" = p."id"
+     WHERE p."activo_id" = ${activoId} ORDER BY p."created_at" DESC, p."id"`) as ProductoParaLectura[];
+  const ids = productos.map((producto) => producto.id);
+  const sellos = ids.length === 0
+    ? []
+    : ((await prisma.events_raw.findMany({
+        where: {
+          type: 'producto.estado_cambiado',
+          OR: ids.map((productoId: string) => ({ payload: { path: ['producto_id'], equals: productoId } })),
+        },
+        orderBy: [{ occurred_at: 'asc' }, { id: 'asc' }],
+      })) as Array<{ occurred_at: Date; payload: Record<string, unknown> }>);
+
+  const frenos = (await prisma.oferta_frenos.findMany({
+    where: { producto_id: { in: ids } },
+    orderBy: { creado_en: 'asc' },
+  })) as FrenoFila[];
+  const ofertas = armarOfertasPropias(
+    productos,
+    sellos.map((sello) => ({
+      occurred_at: sello.occurred_at.toISOString(),
+      payload: sello.payload,
+    })),
+    frenos,
+  );
+  // Lo que hay que corregir de una que se sigue viendo: no tiene freno que lo diga.
+  const pedidos = (await prisma.casos_de_contenido.findMany({
+    where: { objeto_tipo: 'oferta', objeto_id: { in: ids }, estado: 'a_corregir' },
+    select: { objeto_id: true, motivo: true },
+  })) as Array<{ objeto_id: string; motivo: string | null }>;
+  const promociones = await lasSinTerminar(ids);
+  const pedidoDe = new Map(pedidos.map((p) => [p.objeto_id, p.motivo]));
+  return ofertas.map((o) => ({ ...o, pedido: pedidoDe.get(o.id) ?? null, promocion: promociones.get(o.id) ?? null }));
 }

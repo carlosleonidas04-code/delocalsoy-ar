@@ -83,7 +83,6 @@ const RE_PROHIBIDO = new RegExp('\\b(?:' + CAMPOS_PROHIBIDOS.join('|') + ')\\b')
 const DEUDA = [
   'activo.estado_cambiado',
   'activo.propuesto',
-  'comercio.atributos_editados',
   'comercio.estado_cambiado',
   'comercio.habilitacion_actualizada',
   'comercio.ingestado',

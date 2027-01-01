@@ -307,4 +307,22 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **«A la vista» es mientras se podía comprar.** Los días en que la oferta ya había terminado no cuentan, aunque después se le ponga otra fecha. La que se deja lista para más adelante cuenta desde que empieza.
 - **La frase de la ley y su enlace** van en la tarjeta de «Ofertas» y en la ficha. Todavía no hay cómo compartir una oferta: cuando lo haya, tiene que ir ahí también.
 
-Queda para después: el filtro de promociones (5.10), la ficha nueva (parte D) y el borrado de los precios y promociones viejos.
+Queda para después: el filtro de promociones (5.10), la tarjeta nueva de la vidriera (parte E) y el borrado de los precios y promociones viejos.
+
+## 16. Cómo quedó la parte D (EV-369)
+
+Lo de esta sección manda sobre lo de arriba donde no coincidan.
+
+- **Direcciones:** `#/mi/comercio/:id` (resumen), `#/mi/comercio/:id/ficha` y `#/comercio/:id/historial`, que lee cualquiera. «Mis comercios» lleva al resumen, y de ahí se entra a todo lo demás.
+- **El WhatsApp se ve en «Datos de quien vende»**, y no en la ficha ni en cada oferta: desde las dos se llega ahí. Es una pantalla que no guardan los buscadores ni el teléfono y que tiene límite por conexión. En los listados, los teléfonos de todos se bajarían juntos.
+- **Con el comercio frenado, el WhatsApp no se muestra.** Los datos para reclamar sí.
+- **El código:** cargar, cambiar o borrar el teléfono, prender el WhatsApp y dejar de ser titular lo piden. Apagar el WhatsApp, no. Si falta o está mal contesta 403 `codigo`, como en el resto de la plataforma, y no el 401 del §6. Una cuenta que no es la titular recibe 404 en el teléfono, en dejar el comercio y en el resumen, y no el 403 del §7: así no se sabe si el comercio tiene titular.
+- **El teléfono no se borra con «Hago envíos» marcado:** 409 `hace_envios`. Primero se saca eso.
+- **La descripción no espera revisión.** Lo que en una oferta quedaría frenado, acá no se guarda, y un sorteo tampoco. Una que ocultó o sacó la moderación no se reemplaza por la misma, y si después se decide que estaba bien, no pisa la nueva.
+- **Nada de lo que cuenta el comercio queda como comprobado,** y la tarjeta pública lo dice. Si el comercio se queda sin titular, la ficha conserva lo escrito. Ahí se leen, desde ahora, qué hace, el horario y cómo atiende.
+- **Dejar de ser titular retira todas sus ofertas,** también la que está mirando la moderación: decida lo que decida, no vuelve a salir sin nadie que responda. Tampoco la que había sacado o rechazado, si después otra persona cambia esa decisión. Lo que proponga un vecino más tarde sigue como siempre. Lo mismo pasa al borrar la cuenta. «Hago envíos» se apaga, porque ya no hay teléfono. Con pedidos sin terminar no se va a poder: esa cuenta la suma el 5.11.
+- **El resumen y cada pantalla cuentan con la misma función,** así que las cantidades coinciden. Quien escribió un mensaje no aparece.
+- **El historial** suma las ofertas, las promociones, qué campos cambiaron y cuándo alguien dejó de ser titular: los últimos 200 cambios. Ya no trae ningún seudónimo. Una oferta se nombra solo si hoy se ve. Una rechazada o en pausa no se cuenta, y de la cuenta para cobrar no dice nada: el dibujo la nombraba, y el sello no dice de qué comercio es a propósito.
+- **El sello del teléfono no dice de qué comercio es,** solo que alguien cambió uno.
+
+Queda para después: «Recibo encargos» (5.11) y «Atiendo con turno» (5.17); cargar un dato nuevo de habilitación, que hoy carga la moderación; y avisar en el teléfono que cambió el número (5.19).
