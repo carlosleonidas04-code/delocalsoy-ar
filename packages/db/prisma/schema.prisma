@@ -683,6 +683,7 @@ model productos {
   clave_alta                    String?
   a_cargo_de                    String? // qué titular la publicó o la revisó
   retirada_en                   DateTime? // la retiró quien vende: puede volver
+  publicada_en                  DateTime? // la primera vez; la pone la base y no cambia más (5.10)
   created_by_hash String   @map("created_by_hash") // pseudónimo — sin PII
   created_at      DateTime @default(now()) @map("created_at")
   updated_at      DateTime @updatedAt @map("updated_at")

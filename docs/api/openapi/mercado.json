@@ -1441,5 +1441,485 @@
         }
       }
     }
+  },
+  "/api/mercado/portada": {
+    "get": {
+      "summary": "5.10: los comercios que tienen lo que se busca, de a 3, con hasta 3 ofertas cada uno — público",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "description": "Clave de un departamento o de un lugar. Sin decirlo, todo San Juan",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "hasta",
+          "in": "query",
+          "description": "Clave del escalón hasta donde se muestra, o san_juan. Sin decirlo, el más chico con 5 comercios que tengan algo a la vista",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "rubro",
+          "in": "query",
+          "description": "Código de uno de los 11 rubros o de uno de adentro",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "schema": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "producto",
+              "comida",
+              "trabajo"
+            ]
+          }
+        },
+        {
+          "name": "hoy_hay",
+          "in": "query",
+          "description": "Solo lo que dice que hoy hay",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "sin_cargo",
+          "in": "query",
+          "description": "Solo lo que es sin cargo",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "promocion",
+          "in": "query",
+          "description": "Solo lo que tiene una promoción en curso",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "se_hace",
+          "in": "query",
+          "description": "Dónde dice el comercio que se hace",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "departamento",
+              "san_juan"
+            ]
+          }
+        },
+        {
+          "name": "forma",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "en_el_local",
+              "por_encargo"
+            ]
+          }
+        },
+        {
+          "name": "orden",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "lugar",
+              "nuevo",
+              "precio"
+            ],
+            "default": "lugar"
+          }
+        },
+        {
+          "name": "seguir",
+          "in": "query",
+          "description": "La marca «siguiente» de la página anterior, como vino",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Con las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
+        },
+        "400": {
+          "description": "Pedido inválido, sin repetir lo que se mandó"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "429": {
+          "description": "Demasiadas búsquedas desde la misma conexión"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/mercado/ofertas": {
+    "get": {
+      "summary": "5.10: las ofertas, con filtros y orden, de a 20 — público",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "description": "Clave de un departamento o de un lugar. Sin decirlo, todo San Juan",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "hasta",
+          "in": "query",
+          "description": "Clave del escalón hasta donde se muestra, o san_juan. Sin decirlo, el más chico con 5 comercios que tengan algo a la vista",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "rubro",
+          "in": "query",
+          "description": "Código de uno de los 11 rubros o de uno de adentro",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "schema": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "producto",
+              "comida",
+              "trabajo"
+            ]
+          }
+        },
+        {
+          "name": "hoy_hay",
+          "in": "query",
+          "description": "Solo lo que dice que hoy hay",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "sin_cargo",
+          "in": "query",
+          "description": "Solo lo que es sin cargo",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "promocion",
+          "in": "query",
+          "description": "Solo lo que tiene una promoción en curso",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "si"
+            ]
+          }
+        },
+        {
+          "name": "se_hace",
+          "in": "query",
+          "description": "Dónde dice el comercio que se hace",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "departamento",
+              "san_juan"
+            ]
+          }
+        },
+        {
+          "name": "forma",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "en_el_local",
+              "por_encargo"
+            ]
+          }
+        },
+        {
+          "name": "orden",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "lugar",
+              "nuevo",
+              "precio"
+            ],
+            "default": "lugar"
+          }
+        },
+        {
+          "name": "seguir",
+          "in": "query",
+          "description": "La marca «siguiente» de la página anterior, como vino",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Con las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
+        },
+        "400": {
+          "description": "Pedido inválido, sin repetir lo que se mandó"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "429": {
+          "description": "Demasiadas búsquedas desde la misma conexión"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/mercado/comercios": {
+    "get": {
+      "summary": "5.10: la guía de comercios, también los que no tienen ofertas, de a 20 — público",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "description": "Clave de un departamento o de un lugar. Sin decirlo, todo San Juan",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "hasta",
+          "in": "query",
+          "description": "Clave del escalón hasta donde se muestra, o san_juan. Sin decirlo, el más chico con 5 comercios que tengan algo a la vista",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "rubro",
+          "in": "query",
+          "description": "Código de uno de los 11 rubros o de uno de adentro",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "schema": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        },
+        {
+          "name": "orden",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "lugar",
+              "nuevo"
+            ],
+            "default": "lugar"
+          }
+        },
+        {
+          "name": "seguir",
+          "in": "query",
+          "description": "La marca «siguiente» de la página anterior, como vino",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Con las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas. Sin punto en el mapa, CUIT ni teléfono"
+        },
+        "400": {
+          "description": "Pedido inválido, sin repetir lo que se mandó"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "429": {
+          "description": "Demasiadas búsquedas desde la misma conexión"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/mercado/rubros": {
+    "get": {
+      "summary": "5.10: los 11 rubros y los de adentro, con cuántos comercios y ofertas hay en cada uno — público",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "description": "Clave de un departamento o de un lugar. Sin decirlo, todo San Juan",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "hasta",
+          "in": "query",
+          "description": "Clave del escalón hasta donde se muestra, o san_juan. Sin decirlo, el más chico con 5 comercios que tengan algo a la vista",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "En orden alfabético. Las cantidades son las del escalón «en»"
+        },
+        "400": {
+          "description": "Pedido inválido, sin repetir lo que se mandó"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/mercado/cerca": {
+    "post": {
+      "summary": "5.10: ofertas o comercios por cercanía. La ubicación va en el cuerpo, no se guarda ni se anota — público",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "ver",
+                "lat",
+                "lng"
+              ],
+              "properties": {
+                "ver": {
+                  "type": "string",
+                  "enum": [
+                    "ofertas",
+                    "comercios"
+                  ]
+                },
+                "lat": {
+                  "type": "number",
+                  "description": "Redondeada a unos 100 metros"
+                },
+                "lng": {
+                  "type": "number",
+                  "description": "Redondeada a unos 100 metros"
+                },
+                "lugar": {
+                  "type": "string"
+                },
+                "hasta": {
+                  "type": "string",
+                  "description": "Sin decirlo, todo San Juan"
+                },
+                "rubro": {
+                  "type": "string"
+                },
+                "q": {
+                  "type": "string"
+                },
+                "seguir": {
+                  "type": "string"
+                }
+              },
+              "description": "También los filtros de la lista de ofertas; los de sí o no van como true"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "La distancia sale solo si el comercio dijo que tiene local a la calle: cuadras hasta 10 y después kilómetros"
+        },
+        "400": {
+          "description": "Pedido inválido, sin repetir lo que se mandó"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "429": {
+          "description": "Demasiadas búsquedas desde la misma conexión"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
   }
 }

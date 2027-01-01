@@ -5,6 +5,7 @@ import type { Tx } from '../nucleo/index.js';
 import { casoAbierto, fraseDeHoy, turnoDeLosAvisos } from './avisosDeContenido.js';
 import { loQueNoSeGuarda, porQueEspera } from './controlOferta.js';
 import { NoSeGuarda, sinFreno } from './ofertasDelTitular.js';
+import { EN_RUBRO_ABIERTO } from './ofertasPublicas.js';
 import { miTitularidad, turnoDelComercio } from './titular.js';
 
 /** Lo que el comercio elige mostrar primero en su propia ficha (5.8, parte E). No mueve nada en las listas. */
@@ -20,7 +21,7 @@ type Elegible = VidrieraPublica['destacadas'][number] & { activo_id: string };
 
 /** Las que ve cualquiera y no terminaron: una retirada sale sola de la vidriera. */
 const aLaVistaDe = (base: Pick<Tx, '$queryRaw'>, comercios: string[]) =>
-  base.$queryRaw`SELECT "id", "activo_id", "nombre", "tipo", "precio_centavos", "unidad", "sin_cargo", "promocion", "precio_antes_centavos" FROM "ofertas_publicas" WHERE "activo_id" = ANY(${comercios}) AND NOT "termino" ORDER BY "nombre", "id"` as Promise<Elegible[]>;
+  base.$queryRaw`SELECT "id", "activo_id", "nombre", "tipo", "precio_centavos", "unidad", "sin_cargo", "promocion", "precio_antes_centavos" FROM "ofertas_publicas" WHERE ${EN_RUBRO_ABIERTO} AND "activo_id" = ANY(${comercios}) AND NOT "termino" ORDER BY "nombre", "id"` as Promise<Elegible[]>;
 
 /** Las de una lista de comercios, en tres lecturas. Con el texto en revisión, la frase no sale. */
 export async function vidrierasDe(comercios: string[]): Promise<Map<string, VidrieraPublica>> {

@@ -69,6 +69,7 @@ export * from './miComercio.js';
 export * from './avisosPropios.js';
 export * from './noSeVende.js';
 export * from './ofertas.js';
+export * from './mercado.js';
 export * from './frenosDeOfertas.js';
 export * from './avisosDeContenido.js';
 export * from './segundasRevisiones.js';
@@ -1399,6 +1400,8 @@ export const ProductoFiltroSchema = z.object({
   precio_max: z.coerce.number().int().min(1).max(PRECIO_MAXIMO).optional(),
   vigente: z.enum(["true", "false"]).optional(),
   q: z.string().trim().min(2, "q: al menos 2 caracteres").max(60).optional(),
+  /** La marca de la página siguiente (5.10). */
+  seguir: z.string().max(200).optional(),
 });
 
 /** Lo que manda el titular al publicar (5.8). Lo que no dice queda sin decir: el servidor contesta qué falta. */

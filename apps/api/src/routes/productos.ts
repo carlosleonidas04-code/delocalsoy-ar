@@ -16,6 +16,7 @@ import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.j
 import { seCorrigio } from '../lib/avisosDeContenido.js';
 import { cambioParaGuardar, frenoAbierto, paraEscribir, turnoDeLaOferta, type CambioDeOferta } from '../lib/frenosDeOfertas.js';
 import { tieneTitular } from '../lib/ofertasDelTitular.js';
+import { leerUltima } from '../lib/marca.js';
 import { ofertaPorId, ofertasALaVista, ofertasDelComercio } from '../lib/ofertasPublicas.js';
 import { Rechazo, registrar, seudonimo } from '../nucleo/index.js';
 import { esTitular } from '../lib/titular.js';
@@ -352,7 +353,7 @@ function noSeGuarda(res: Response, textos: Array<string | null | undefined>): bo
 // (patrimonio, producción) siguen en GET /api/activos/:id/productos (VIG-005):
 // esta superficie es la del Mercado de Proximidad. Filtros ?nodo ?subnodo
 // ?rubro (por CÓDIGO) ?precio_max ?vigente ?q (LIKE simple por nombre);
-// take 100: paginación v1 declarada (MK-0 §2.5). Público anónimo, sin PII.
+// de a 100, con `siguiente` para pedir las que siguen (5.10). Público anónimo, sin PII.
 // Lo que terminó no sale, con o sin ?vigente (5.8, §4): se lee por su enlace.
 router.get('/productos', async (req: Request, res: Response) => {
   try {
@@ -362,8 +363,13 @@ router.get('/productos', async (req: Request, res: Response) => {
       return;
     }
     const f = parsedFiltros.data;
-    const data = await ofertasALaVista(f);
-    res.json({ success: true, data, count: data.length });
+    const desde = f.seguir === undefined ? undefined : leerUltima(f.seguir);
+    if (desde === null) {
+      res.status(400).json({ success: false, error: 'esa página no existe: empezá de nuevo' });
+      return;
+    }
+    const { filas: data, siguiente } = await ofertasALaVista({ ...f, desde });
+    res.json({ success: true, data, count: data.length, siguiente });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[productos] catálogo de ofertas:', err instanceof Error ? err.message : String(err));

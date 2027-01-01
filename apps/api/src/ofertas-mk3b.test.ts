@@ -155,7 +155,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     const { comercioId, tokenTitular, tokenModerador } = await comercioAprobadoConTitular(
       'mk3b-' + ts + '-a',
       'Comercio test MK-3b aceitunas',
-      'local_production'
+      'local_production.crafts'
     );
     const productoId = await productoAprobado(comercioId, tokenTitular, 'oferta-test-mk3b-aceituna', 'Aceituna de mesa de prueba MK-3b');
     const aprobarProducto = await fetch(base + '/api/productos/' + productoId + '/estado', {
@@ -189,7 +189,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     expect(bodyFicha.data.precio_centavos).toBe(2500);
     expect(bodyFicha.data.estado_vigencia).toBe('vigente');
     expect(bodyFicha.data.comercio.id).toBe(comercioId);
-    expect(bodyFicha.data.comercio.rubro.id).toBe('local_production');
+    expect(bodyFicha.data.comercio.rubro.id).toBe('local_production.crafts');
 
     // sello en la fuente de verdad, sin PII
     const sello: any = await prisma.events_raw.findFirst({
@@ -318,7 +318,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     const { comercioId, tokenTitular, tokenModerador } = await comercioAprobadoConTitular(
       'mk3b-' + ts + '-d',
       'Comercio test MK-3b subnodo ' + distrito.key,
-      'local_production',
+      'local_production.crafts',
       distrito.key
     );
     const vigenteId = await productoAprobado(comercioId, tokenTitular, 'oferta-test-mk3b-subnodo', 'Aceituna orgánica de prueba MK-3b');
@@ -353,7 +353,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     const porNodo: any = await (await fetch(base + '/api/productos?nodo=iglesia')).json();
     expect(porNodo.data.some((o: any) => o.id === vigenteId)).toBe(true);
 
-    const porRubro: any = await (await fetch(base + '/api/productos?rubro=local_production')).json();
+    const porRubro: any = await (await fetch(base + '/api/productos?rubro=local_production.crafts')).json();
     expect(porRubro.data.some((o: any) => o.id === vigenteId)).toBe(true);
 
     const porSubnodo: any = await (await fetch(base + '/api/productos?subnodo=' + distrito.key)).json();
@@ -387,7 +387,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     const { comercioId, tokenTitular, tokenModerador } = await comercioAprobadoConTitular(
       'mk3b-' + ts + '-e',
       'Comercio test MK-3b tienda',
-      'retail'
+      'retail.books'
     );
     const propuestaId = await productoAprobado(comercioId, tokenTitular, 'oferta-test-mk3b-tienda', 'Producto propuesto de tienda MK-3b');
 
@@ -413,7 +413,7 @@ describe.skipIf(!dbUp)('Ofertas MARKET-CAP MK-3b (#426, sub-épica #152)', () =>
     expect(editarModerador.status).toBe(403);
     const fichaModerada: any = await (await fetch(base + '/api/productos/' + propuestaId)).json();
     expect(fichaModerada.data.precio_centavos).toBeNull();
-    expect(fichaModerada.data.comercio.rubro.id).toBe('retail');
+    expect(fichaModerada.data.comercio.rubro.id).toBe('retail.books');
   });
 
   it('db:seed re-ejecutado no duplica nada y el catálogo sigue honesto (idempotencia total)', async () => {
