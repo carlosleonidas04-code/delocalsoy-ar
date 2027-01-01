@@ -498,6 +498,10 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «258 · Avisos de lo que sigo» · Personalizar · `vec-avisos`
 - «259 · Qué cambió» · Personalizar · `vec-novedades`
 
+### 4.10 · El encuentro, el lugar exacto y el hilo (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH (`../rediseno/ESPECIFICACION_4_10_ENCUENTRO_LUGAR_EXACTO_E_HILO.md`). Sin pantallas nuevas. Una sola tabla de encuentros para la asamblea (4.7), la jornada (5.6), la feria (5.15) y el evento (5.29): esos paquetes no crean la suya. Su parte A, los días que un reporte está igual, puede ir antes de la beta.
+
 **Ola 5, lo que falta para abrir**
 
 ### 5.8 · Mi comercio: publicar al instante y promociones
@@ -934,6 +938,7 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 4.7 · Decidir juntos | 7 | 22-mar a 16-may |
 | 4.8 · Cómo está el lugar, la rueda vecinal y «Tu mirada» | 4 | 22-mar a 16-may (ratificado el 26-dic, ADR-098) |
 | 4.9 · El vecino elige | 4 | 22-mar a 16-may (propuesto el 26-dic) |
+| 4.10 · El encuentro, el lugar exacto y el hilo | 0 | 22-mar a 16-may; la parte A, antes si entra (propuesto el 1-ene-2027) |
 | 5.24 · Comercio y quien compra eligen | 7 | Para abrir (propuesto el 26-dic) |
 | 5.25 · La entrega de punta a punta | 6 | Para abrir (propuesto el 26-dic) |
 | 5.26 · Quien reparte: su día, su tarifa y la red | 10 | Parte A para abrir; parte B después (propuesto el 26-dic) |
