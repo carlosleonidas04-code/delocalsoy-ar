@@ -43,6 +43,7 @@ import {
 } from '../lib/misOfertas';
 import { fecha, hashNuevaPromocion, hashPromociones, puedeTenerPromocion } from '../lib/promociones';
 import { LO_QUE_SE_DECIDIO, MI_COMERCIO, hashEsMio, type MiComercio } from '../lib/titulares';
+import { hashMiVidriera } from '../lib/vidriera';
 
 const TITULO = 'mis-ofertas-comercio';
 type Accion = () => Promise<Salio | NoSalio>;
@@ -237,6 +238,10 @@ function LasOfertas({ c, ofertas, cuenta, alHacer }: { c: MiComercio; ofertas: O
         <p>
           <a className="datos-enlace" href={hashPromociones(c.comercio_id)}>
             Promociones · {enMarcha} en marcha
+          </a>
+          <br />
+          <a className="datos-enlace" href={hashMiVidriera(c.comercio_id)}>
+            Armar mi vidriera
           </a>
         </p>
       )}

@@ -4,6 +4,8 @@ Estado: pantallas aprobadas por la DH el 23-dic-2026. La ratificación es la eti
 
 Dibujo que manda: [lienzo de la plataforma](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP). Son 12 pantallas. Parten de `ESPECIFICACION_PANTALLAS_PORTAL.md`, que conserva las decisiones de origen. Cada tablero público tiene su pantalla y una lista los junta. Donde los textos difieren, vale esta ficha.
 
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: la barra pasa a ser Mi lugar · Mapa · Reportar · Mercado · Más; Portal y Preguntar van en «Más» (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 ## 1. Reglas
 
 Valen las medidas de `../rediseno/FICHAS_PANTALLAS_OLA2_DESTRABADAS.md` §1 y los textos de espera, de falla y sin conexión de su §2. Además:

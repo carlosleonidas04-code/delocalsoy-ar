@@ -1,8 +1,10 @@
 {
-  "nota": "5.8, parte D: solo el titular comprobado (404 para los demás). Poner o cambiar el teléfono, prender el WhatsApp y dejar de ser titular piden además el código de la aplicación",
+  "nota": "5.8, partes D y E: solo el titular comprobado (404 para los demás). Poner o cambiar el teléfono, prender el WhatsApp y dejar de ser titular piden además el código de la aplicación",
   "operaciones": {
     "GET /:id/contacto": "sesion",
     "PUT /:id/contacto": "sesion",
-    "POST /:id/dejar": "sesion"
+    "POST /:id/dejar": "sesion",
+    "GET /:id/vidriera": "sesion",
+    "PUT /:id/vidriera": "sesion"
   }
 }

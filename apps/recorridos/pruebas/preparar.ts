@@ -17,7 +17,7 @@ export default async function preparar(): Promise<void> {
   if (!deEstaMaquina) throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
   if ((await prisma.subnodos.count()) === 0) throw new Error('La base no tiene lugares: falta correr db:seed.');
 
-  for (const rol of ['ciudadano', 'moderador', 'admin', 'vende'] as Rol[]) {
+  for (const rol of ['ciudadano', 'moderador', 'admin', 'vende', 'recupera'] as Rol[]) {
     const id = idDe(rol);
     // «x» no es un resumen de contraseña: con estas cuentas no se puede entrar por la pantalla.
     await prisma.usuarios.upsert({ where: { id }, update: { rol: permisoDe(rol) }, create: { id, email: `${id}@example.org`, password_hash: 'x', rol: permisoDe(rol) } });

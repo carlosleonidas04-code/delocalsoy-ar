@@ -100,5 +100,11 @@
     "dominio": "comercios",
     "origen": "#248 → #300",
     "frase": "Se verificó quién es el titular de un comercio."
+  },
+  {
+    "sello": "comercio.vidriera",
+    "dominio": "comercios (5.8)",
+    "origen": "EV-370",
+    "frase": "Un comercio cambió su vidriera."
   }
 ]

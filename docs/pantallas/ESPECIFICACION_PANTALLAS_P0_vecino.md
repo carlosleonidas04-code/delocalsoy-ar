@@ -3,6 +3,8 @@
 Fecha original: 2026-12-08 · Revisión: 2026-12-10 (sesión 1 del acople Claude, docs-only) · Autor: Claude (rol de diseño/auditoría) · Estado: PROPUESTA para ratificación de la DH (aterriza en docs/pantallas/; nada de esto toca código).
 Prototipo navegable: lienzo «DELocalSoy.AR — Pantallas P0 del recorrido vecino» (6 pantallas, 390×844, tokens reales del repo).
 
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: la barra pasa a ser Mi lugar · Mapa · Reportar · Mercado · Más; Portal y Preguntar van en «Más» (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 ## 1. Alcance (y lo que queda afuera)
 - Sirve a la épica OPERATIVA #724 y a OP-R3 #729 (go/no-go 30/12): las tres tareas de la alfa interna — (1) crear cuenta y declarar residencia, (2) reportar con ubicación, (3) ver el estado del reporte.
 - Son SOLO front: 0 rutas nuevas, openapi intacta, 0 dependencias nuevas.

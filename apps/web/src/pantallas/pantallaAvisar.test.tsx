@@ -29,7 +29,7 @@ vi.mock('../hooks/useLectura', () => ({
 }));
 
 const caso = (algo: Partial<CasoParaMirar> = {}): CasoParaMirar => ({
-  id: 'k1', objeto_tipo: 'oferta', objeto_id: 'o1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', nombre: 'Remedios sueltos', categoria: null, descripcion: null,
+  id: 'k1', objeto_tipo: 'oferta', objeto_id: 'o1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', nombre: 'Remedios sueltos', categoria: null, descripcion: null, frase: null,
   estado: 'espera', oculto: false, desde: '2026-12-20T15:00:00.000Z', avisos: 2, que_tiene: ['no_se_vende'], detalles: [], pedido: null, alerta: null, se_puede_corregir: true, le_toca_a_otra: false, visto: 'v', ...algo,
 });
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.:,])/g, '$1');
@@ -108,7 +108,7 @@ describe('Avisos sobre lo publicado', () => {
     mundo.datos = { data: [caso(), caso({ id: 'k2', objeto_tipo: 'comercio', nombre: null, descripcion: 'Pan.', oculto: true, que_tiene: ['datos_de_persona', 'falso'], avisos: 1 })], total: 2, por_pagina: 10 };
     const t = dibujar(createElement(PantallaAvisosDeContenido));
     expect(t).toContain('Sigue a la vista Vende algo que no se puede Oferta «Remedios sueltos» · Capital · Entró el 20 dic 2026 · 2 avisos');
-    expect(t).toContain('Está oculta mientras la mirás Muestra datos de una persona · Es falso o confunde Descripción de Kiosco de ejemplo');
+    expect(t).toContain('Está oculta mientras la mirás Muestra datos de una persona · Es falso o confunde Lo que dice Kiosco de ejemplo');
   });
   it('sin permiso no muestra nada', () => {
     mundo.rol = 'ciudadano';

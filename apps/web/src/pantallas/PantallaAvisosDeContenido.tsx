@@ -112,7 +112,10 @@ export function DecidirAviso({ c, alVolver }: { c: CasoParaMirar; alVolver: () =
             {c.descripcion !== null && ` · «${c.descripcion}»`}
           </p>
         ) : (
-          <p>{c.descripcion === null ? 'El comercio no tiene descripción a la vista.' : `«${c.descripcion}»`}</p>
+          <>
+            <p>{c.descripcion === null ? 'El comercio no tiene descripción a la vista.' : `«${c.descripcion}»`}</p>
+            {c.frase !== null && <p>La frase de su vidriera: «{c.frase}»</p>}
+          </>
         )}
         {alerta.map((t) => (
           <p key={t}>{t}</p>

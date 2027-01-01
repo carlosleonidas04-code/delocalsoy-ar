@@ -26,6 +26,11 @@ describe('lo que se hace desde un correo', () => {
     expect(transporte).toHaveBeenNthCalledWith(3, expect.anything(), expect.objectContaining({ body: '{"enlace":"secreto","nueva":"nueva-larga"}' }));
   });
 
+  it('«No fui yo» distingue si llegó a tiempo', async () => {
+    const con = (a_tiempo: boolean) => crearClientePorCorreo(async () => ({ ok: true, status: 200, json: async () => ({ data: { a_tiempo } }) })).abrir('no-fui-yo', 'x');
+    expect([await con(true), await con(false)]).toEqual(['listo', 'tarde']);
+  });
+
   it('antes de pedirlo mira que el correo esté entero, y dice por qué no se pudo', () => {
     expect(['', 'ana', 'ana@casa', 'ana @casa.ar'].every(correoIncompleto)).toBe(true);
     expect(correoIncompleto(' ana@casa.ar ')).toBe(false);

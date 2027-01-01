@@ -20,10 +20,10 @@ describe('la cuenta, desde el correo', () => {
   });
 
   it('confirmar o cambiar el correo pide un toque: abrir el enlace no alcanza', () => {
-    for (const [que, boton] of [['confirmar', 'Confirmar mi correo'], ['cambiar', 'Usar este correo']] as const) {
+    for (const [que, boton] of [['confirmar', 'Confirmar mi correo'], ['cambiar', 'Usar este correo'], ['no-fui-yo', 'No fui yo']] as const) {
       const t = texto(createElement(PantallaCorreo, { que, enlace: 'abc' }));
       expect(t).toContain(boton);
-      expect(t).toContain('¿No fuiste vos?');
+      expect(t).toMatch(/Fuiste vos|¿No fuiste vos|¿Fuiste vos/);
       expect(t).not.toContain('✓');
     }
   });

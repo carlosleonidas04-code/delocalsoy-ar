@@ -271,6 +271,7 @@ model usuarios {
   segundo_paso segundo_paso?
   sesiones     sesiones[]
   correos      correos[]
+  recuperaciones recuperaciones[]
 
   comercios_reclamados comercio_titulares[]
 
@@ -327,7 +328,7 @@ model sesiones {
 /// la fila; las vencidas las borra la limpieza de cada hora.
 model correos {
   id         String    @id @default(cuid())
-  clase      String    @map("clase") // contrasena | confirmar | cambiar | aviso_cambio | aviso_contrasena
+  clase      String    @map("clase") // contrasena | confirmar | cambiar | no_fui_yo | aviso_…
   usuario_id String?   @map("usuario_id") // null al pedir la contraseña: si hay una cuenta lo mira el worker
   para       String    @map("para")
   huella     String?   @unique @map("huella")
@@ -343,6 +344,27 @@ model correos {
   @@index([usuario_id])
   @@index([para])
   @@map("correos")
+}
+
+/// Quien perdió el segundo paso pide que se lo saquen (WP-8.1). Una sin cerrar por cuenta.
+model recuperaciones {
+  id             String    @id @default(cuid())
+  usuario_id     String    @map("usuario_id")
+  estado         String    @default("pedida") @map("estado") // pedida | avisada | sacada | no_fui_yo | cerrada
+  pedida_en      DateTime  @default(now()) @map("pedida_en")
+  ok_correo      Boolean   @default(false) @map("ok_correo") // contestó desde su correo
+  ok_persona     Boolean   @default(false) @map("ok_persona") // la vieron con su documento
+  comprobada_por String?   @map("comprobada_por")
+  aviso_salio_en DateTime? @map("aviso_salio_en") // lo pone el worker al mandarlo: desde ahí corren las 24 horas
+  confirmada_por String?   @map("confirmada_por") // la otra persona, si la cuenta modera o administra
+  cerrada_en     DateTime? @map("cerrada_en")
+  motivo         String?   @map("motivo") // qué no coincidió: lo lee solo el equipo
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id])
+  @@index([cerrada_en, pedida_en])
+  @@map("recuperaciones")
 }
 
 /// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna
@@ -434,6 +456,7 @@ model activos {
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   contacto comercio_contacto?
+  vidriera comercio_vidrieras?
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -776,9 +799,11 @@ model casos_de_contenido {
   grave        Boolean   @default(false) // va primero en la lista
   oculto       Boolean   @default(false) // no se ve mientras se mira
   guardado     String? // la descripción que se quitó de la vista, para poder devolverla
+  frase        String? // la de la vidriera que se ocultó o se sacó
   accion       String?
   motivo       String?
-  huella       String? // del texto que se dejó como está
+  huella       String? // del texto que se dejó como está; de un comercio, la descripción
+  huella_frase String? // de la frase que se dejó como está
   decidido_por String?
   decidido_en  DateTime?
   creado_en    DateTime  @default(now())
@@ -1300,6 +1325,7 @@ model comercio_titulares {
   cuentas comercio_cuentas_cobro[]
   pases   comercio_pases[]
   contactos comercio_contacto[]
+  vidrieras comercio_vidrieras[]
 
   @@index([activo_id])
   @@index([usuario_id])
@@ -1345,6 +1371,22 @@ model comercio_contacto {
 
   @@index([titular_id])
   @@map("comercio_contacto")
+}
+
+/// Mi vidriera (5.8, parte E): hasta 3 ofertas, el toldo y una frase que dura 7 días. Se borra al dejar de ser titular.
+model comercio_vidrieras {
+  activo_id    String    @id
+  titular_id   String
+  destacadas   String[]  @default([]) // ids de productos: al leer quedan solo las que se ven
+  toldo        String
+  frase        String?
+  frase_hasta  DateTime?
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([titular_id])
+  @@map("comercio_vidrieras")
 }
 
 /// El código para pasar un comercio (5.7, parte E). Uno por comercio; se borra al usarlo, al anularlo o al vencer.

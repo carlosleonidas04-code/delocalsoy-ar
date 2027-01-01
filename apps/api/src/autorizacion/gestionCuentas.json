@@ -1,0 +1,11 @@
+{
+  "nota": "8.1: sacar el segundo paso a quien lo perdió; ver el correo queda anotado en accesos_a_datos",
+  "operaciones": {
+    "GET /": "admin",
+    "GET /:id": "admin",
+    "POST /:id/avisar": "admin",
+    "POST /:id/confirmar": "admin",
+    "POST /:id/sacar": "admin",
+    "POST /:id/cerrar": "admin"
+  }
+}

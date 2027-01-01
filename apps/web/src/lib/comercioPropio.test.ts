@@ -75,6 +75,7 @@ describe('el resumen', () => {
       'Mis ofertas': '1 publicada',
       Promociones: 'Ninguna en marcha',
       'Mi cuenta para cobrar': 'Comprobada el 12 dic 2026',
+      'Mi vidriera': 'Elegí qué se ve y la frase de la semana',
       'Mi ficha': 'Habilitación verificada · con teléfono, sin mostrarlo',
     });
     const conCosas = { ...RESUMEN, sin_confirmar: 2, ofertas: { ...RESUMEN.ofertas, a_corregir: 1, en_revision: 3, terminadas: 1 }, cuenta_cobro: 'no_coincide' as const, cuenta_comprobada_en: null };

@@ -307,7 +307,7 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **«A la vista» es mientras se podía comprar.** Los días en que la oferta ya había terminado no cuentan, aunque después se le ponga otra fecha. La que se deja lista para más adelante cuenta desde que empieza.
 - **La frase de la ley y su enlace** van en la tarjeta de «Ofertas» y en la ficha. Todavía no hay cómo compartir una oferta: cuando lo haya, tiene que ir ahí también.
 
-Queda para después: el filtro de promociones (5.10), la tarjeta nueva de la vidriera (parte E) y el borrado de los precios y promociones viejos.
+Queda para después: el filtro de promociones (5.10), la vidriera (parte E) y el borrado de los precios y promociones viejos.
 
 ## 16. Cómo quedó la parte D (EV-369)
 
@@ -326,3 +326,23 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **El sello del teléfono no dice de qué comercio es,** solo que alguien cambió uno.
 
 Queda para después: «Recibo encargos» (5.11) y «Atiendo con turno» (5.17); cargar un dato nuevo de habilitación, que hoy carga la moderación; y avisar en el teléfono que cambió el número (5.19).
+
+## 17. Cómo quedó la parte E (EV-370)
+
+Lo de esta sección manda sobre lo de arriba donde no coincidan.
+
+- **Dirección:** `#/mi/comercio/:id/vidriera`. Se llega desde el resumen y desde «Mis ofertas».
+- **Dónde se ve:** en la tarjeta del comercio de la guía. Cuando llegue la página propia del comercio (5.10), va ahí arriba.
+- **No mueve nada en las listas.** El orden sigue siendo el mismo con vidriera o sin ella.
+- **Las elegidas salen en el orden en que se marcan,** con el precio de hoy. Si una tiene promoción, lleva el tachado y la frase de la ley.
+- **Una que se retira, se frena o termina sale sola.** Si vuelve a verse y no se cambió la vidriera, vuelve a su lugar.
+- **La frase dura 7 días desde que se escribe.** Cambiar el toldo no le suma días.
+- **La frase no espera revisión.** Lo que en una oferta quedaría frenado, acá no se guarda, y un sorteo tampoco.
+- **Quien modera mira la descripción y la frase juntas,** y si las saca, son las dos. Un aviso por datos de una persona oculta solo lo que nadie miró todavía: si la descripción ya se dejó, una frase nueva se oculta sola, y que la frase se venza no cuenta como un cambio.
+- **El caso guarda la frase que se ocultó o se sacó,** aunque se venza mientras espera. Con eso el titular lee por qué se sacó y puede pedir otra revisión, y quien la contesta la ve. Se borra a los 45 días, como la descripción.
+- **Una frase sacada no se puede volver a poner.** Si después se decide que estaba bien, no vuelve sola, pero se puede escribir de nuevo.
+- **Con el comercio frenado no entra una frase ni una descripción nueva:** 409 `comercio_frenado`. Sacar la que está, sí. Vale también para la ficha de la parte D.
+- **El sello `comercio.vidriera` dice de qué comercio es,** y no qué escribió: el §8 lo pedía sin el comercio, y así el historial del §6 no lo podía contar.
+- **Al dejar de ser titular, o al pasar el comercio, la vidriera se borra.**
+
+Queda para después: ordenar las ofertas «como lo elige quien busca» dentro de la vidriera del lugar, que llega con el 5.10.

@@ -35,7 +35,7 @@ const TODOS_LOS_ESTADOS_FICHA = ['verified', 'community_validated', 'pending', '
 
 function comercio(parcial: Partial<ComercioItem> = {}): ComercioItem {
   return {
-    id: 'c1', titulo: 'Panadería La Esquina', descripcion: null, horario: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' }, nodo_key: 'capital', subnodo_key: null,
+    id: 'c1', titulo: 'Panadería La Esquina', descripcion: null, horario: null, vidriera: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' }, nodo_key: 'capital', subnodo_key: null,
     lat: null, lng: null, rubro: { id: 'food_drink', rama: null, label: 'Comida y bebida' },
     estado: 'aprobado', habilitacion_estado: 'verificada', titularidad_estado: 'sin_reclamo',
     estado_epistemico: 'verified', ...parcial,

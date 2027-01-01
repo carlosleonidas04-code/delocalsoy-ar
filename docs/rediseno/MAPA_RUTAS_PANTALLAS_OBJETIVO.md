@@ -17,6 +17,8 @@
 
 ## 2. Navegación
 
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: la barra pasa a ser Mi lugar · Mapa · Reportar · Mercado · Más y reemplaza las opciones A y B de abajo (`docs/pantallas/FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 **Opción A, hasta el go (D-AR-7):** se mantiene la barra actual (Inicio, Mapa, Preguntar, Más, Portal) y Reportar como acción primaria de la cabecera. Cambia el contenido: Inicio pasa a ser «Mi lugar» y Más se ordena por planos (Territorio, Señal, Decisión, Economía, Mi cuenta).
 
 **Opción B, a probar con personas después del go:**

@@ -16,7 +16,7 @@ function fixture(parcial: Partial<ComercioItem> = {}): ComercioItem {
     subnodo_key: null,
     lat: null,
     lng: null,
-    descripcion: null, horario: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
+    descripcion: null, horario: null, vidriera: null, atributos: { venta_directa: false, delivery: false, pagos: [], accesibilidad: 'unknown' },
     rubro: { id: 'retail', rama: 'productos', label: 'Retail' },
     estado: 'activo',
     habilitacion_estado: 'sin_dato',

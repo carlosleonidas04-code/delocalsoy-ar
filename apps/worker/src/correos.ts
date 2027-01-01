@@ -20,6 +20,10 @@ const CLASES = {
   cambiar: { dura: DIA, insistir: DIA, camino: 'correo/cambiar' },
   aviso_cambio: { dura: null, insistir: DIA, camino: null },
   aviso_contrasena: { dura: null, insistir: DIA, camino: null },
+  // Dura más que cualquier pedido abierto: a los 30 días, el que nadie terminó se borra.
+  no_fui_yo: { dura: 31 * DIA, insistir: DIA, camino: 'correo/no-fui-yo' },
+  aviso_sin_segundo_paso: { dura: null, insistir: DIA, camino: null },
+  aviso_no_comprobado: { dura: null, insistir: DIA, camino: null },
 } as const;
 type Clase = keyof typeof CLASES;
 
@@ -59,6 +63,12 @@ async function queDecir({ clase, usuario_id, para }: Fila, sitio: string): Promi
       return sin(cartas.avisoCambio(sitio));
     case 'aviso_contrasena':
       return sin(cartas.avisoContrasena(sitio));
+    case 'no_fui_yo':
+      return (await prisma.recuperaciones.count({ where: { usuario_id: cuenta.id, estado: 'avisada' } })) === 1 ? con(cartas.noFuiYo) : null;
+    case 'aviso_sin_segundo_paso':
+      return sin(cartas.sinSegundoPaso(sitio));
+    case 'aviso_no_comprobado':
+      return sin(cartas.noComprobado());
   }
 }
 
@@ -112,6 +122,10 @@ export async function mandarCorreos(ahora: () => Date = () => new Date(), correo
     if (secreto === null) await prisma.correos.deleteMany({ where: { id: fila.id } });
     else {
       await prisma.correos.updateMany({ where: { id: fila.id }, data: { mandado_en: ahora() } });
+      // Las 24 horas corren desde que el aviso salió, no desde que se pidió.
+      if (fila.clase === 'no_fui_yo') {
+        await prisma.recuperaciones.updateMany({ where: { usuario_id: decir.usuario, estado: 'avisada', aviso_salio_en: null }, data: { aviso_salio_en: ahora() } });
+      }
       // El último que llega es el que sirve.
       await prisma.correos.deleteMany({ where: { id: { not: fila.id }, clase: fila.clase, usuario_id: decir.usuario, mandado_en: { not: null } } });
     }
