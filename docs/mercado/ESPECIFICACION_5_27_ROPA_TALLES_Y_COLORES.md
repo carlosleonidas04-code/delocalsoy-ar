@@ -242,7 +242,7 @@ Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscur
 
 11. **Las tres pantallas:** faltaban la marca y los filtros por tipo de prenda y por talle. Los pidió la DH el 1-ene-2027.
 
-Del 1 al 9 y el 11 ya están corregidos en el lienzo (versión 1798819168-53f8) y en las fichas, salvo el enlace a la tabla de medidas del 7, que espera al abogado. El 10 se dibuja antes de la parte D.
+Del 1 al 9 y el 11 ya están corregidos en el lienzo (versión 1798819292-ef88) y en las fichas, salvo el enlace a la tabla de medidas del 7, que espera al abogado. El 10 se dibuja antes de la parte D.
 
 ## 12. Lo que decide la DH al firmar
 

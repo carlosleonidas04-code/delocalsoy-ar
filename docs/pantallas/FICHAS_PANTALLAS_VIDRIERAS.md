@@ -2,7 +2,7 @@
 
 Estado: APROBADAS por la DH en el hilo el 1-ene-2027 («Doy visto bueno y firmo en las propuestas»). Las diez reglas quedaron ratificadas por la DH el 1-ene-2027 a las 06:45 («Sí, las diez»). El 1-ene-2027 a las 12:51 la DH pidió sumar la marca, la búsqueda por barrio y paraje con coincidencias, y el acople del turismo con el territorio: está dibujado, y sus cuatro reglas (D-VI-11 a 14) esperan la firma. Paquetes 5.27, 5.28 y 5.29.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798819168-53f8). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798819292-ef88). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
 
 ## 1. De dónde sale
 
@@ -1612,4 +1612,4 @@ Elegí qué es.
 
 Las 10 pantallas nuevas y Mercado se revisaron a 390 píxeles de ancho, en su estado inicial y con cada atajo: nada se sale de costado, el texto tiene un contraste de 6,7 a 1 o más sobre fondo liso y los botones miden 44 píxeles o más. La casilla de «Colgar un aviso» es más chica, pero se toca todo su renglón. Ninguna se pisa en el lienzo (394 pantallas). El foco y el orden del teclado se comprueban al programar.
 
-El 1-ene-2027 a la tarde se volvieron a probar las once que cambiaron o se sumaron, a 390 píxeles y tocando cada botón: nada se sale de costado ni da error. También se probaron la búsqueda por nombre y la fecha de «Mi viaje». Son 396 pantallas en el lienzo (versión 1798819168-53f8) y ninguna se pisa.
+El 1-ene-2027 a la tarde se volvieron a probar las once que cambiaron o se sumaron, a 390 píxeles y tocando cada botón: nada se sale de costado ni da error. También se probaron la búsqueda por nombre y la fecha de «Mi viaje». Son 396 pantallas en el lienzo (versión 1798819292-ef88) y ninguna se pisa.
