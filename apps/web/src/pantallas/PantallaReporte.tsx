@@ -2,10 +2,12 @@
  * El detalle de un reporte (WP-3.5, F-4, `#/senal/:id`): qué pasó con él y por
  * qué. No dice nada de quien lo cargó ni de quien lo moderó: la API no lo manda.
  */
+import { useState } from 'react';
 import { EstadoReporteVoz } from '../components/artefactos/MisReportesVecino';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { Esperando } from '../components/Esperando';
 import { FallaEnPalabras } from '../components/FallaEnPalabras';
+import { SacarReporte } from '../components/gestion/SacarReporte';
 import { PasastePorAhi } from '../components/lugar/PasastePorAhi';
 import { CaminoDelLugar } from '../components/lugar/PiezasDeLugar';
 import { useLectura } from '../hooks/useLectura';
@@ -37,8 +39,35 @@ export function HistorialDelReporte({ reporte }: { reporte: ReporteDetalle }) {
   );
 }
 
+function LoQueDice({ reporte: datos }: { reporte: ReporteDetalle }) {
+  const { lugar, punto } = datos;
+  return (
+    <>
+      <p>
+        <EstadoReporteVoz estado={datos.estado} />
+      </p>
+      {datos.observado && <p>{OBSERVADO}</p>}
+      <p className="datos-nota">
+        {lugar.nombre} · {fecha(datos.creado_en)}
+      </p>
+      {datos.descripcion.trim() !== '' && <p className="reporte-descripcion">{datos.descripcion}</p>}
+      {punto !== null && <MapaDelReporte lat={punto.lat} lng={punto.lng} />}
+      <section className="datos-seccion" aria-labelledby="reporte-historial">
+        <h2 id="reporte-historial">Historial</h2>
+        <HistorialDelReporte reporte={datos} />
+        <p>
+          {corroboracionesEnPalabras(datos.corroboraciones)}. Corroborar suma peso a este reporte, pero no lo verifica.
+        </p>
+      </section>
+      <PasastePorAhi reporte={datos} />
+    </>
+  );
+}
+
 export default function PantallaReporte({ id }: { id: string }) {
   const { estado, datos, falla, reintentar } = useLectura(leer, id);
+  // El que se sacó recién: lo que decía deja de verse también acá.
+  const [sacado, setSacado] = useState<string | null>(null);
   if (estado === 'cargando') return <Esperando texto="Cargando el reporte…" onReintentar={reintentar} />;
   if (estado === 'falla') {
     return (
@@ -60,33 +89,21 @@ export default function PantallaReporte({ id }: { id: string }) {
       </div>
     );
   }
-  const { lugar, punto } = datos;
+  const { lugar } = datos;
+  const seVe = sacado !== id;
   return (
     <div className="card pantalla-datos pantalla-lugar">
       <TituloDePantalla key={id}>{datos.categoria ?? 'Sin categoría'}</TituloDePantalla>
       <CaminoDelLugar lugar={lugar} enSuFicha={false} />
-      <p>
-        <EstadoReporteVoz estado={datos.estado} />
-      </p>
-      {datos.observado && <p>{OBSERVADO}</p>}
-      <p className="datos-nota">
-        {lugar.nombre} · {fecha(datos.creado_en)}
-      </p>
-      {datos.descripcion.trim() !== '' && <p className="reporte-descripcion">{datos.descripcion}</p>}
-      {punto !== null && <MapaDelReporte lat={punto.lat} lng={punto.lng} />}
-      <section className="datos-seccion" aria-labelledby="reporte-historial">
-        <h2 id="reporte-historial">Historial</h2>
-        <HistorialDelReporte reporte={datos} />
+      {seVe && <LoQueDice reporte={datos} />}
+      <SacarReporte key={`sacar-${id}`} reporte={datos} alSacar={() => setSacado(id)} alActualizar={reintentar} />
+      {seVe && (
         <p>
-          {corroboracionesEnPalabras(datos.corroboraciones)}. Corroborar suma peso a este reporte, pero no lo verifica.
+          <a className="datos-enlace" href={hashDeExpediente(lugar.clave, 'pasa')}>
+            Ver los reportes de {lugar.nombre}
+          </a>
         </p>
-      </section>
-      <PasastePorAhi reporte={datos} />
-      <p>
-        <a className="datos-enlace" href={hashDeExpediente(lugar.clave, 'pasa')}>
-          Ver los reportes de {lugar.nombre}
-        </a>
-      </p>
+      )}
     </div>
   );
 }

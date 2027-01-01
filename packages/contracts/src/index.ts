@@ -1659,14 +1659,15 @@ export const ReporteEstadoPublicoFiltroSchema = z.enum([
 ]);
 
 // Matriz de transiciones (ADR-038): compartida por API y web para que el
-// ciclo acordado no derive entre extremos. resolved y descartado son
-// terminales en v1 (sin reapertura); la validez del salto la decide la ruta
+// ciclo acordado no derive entre extremos. Nada se reabre. Un resuelto solo
+// puede salir de la vista (EV-364): si alguien escribió ahí un dato de una
+// persona, tiene que poder sacarse. La validez del salto la decide la ruta
 // contra esta matriz — la moderación no inventa caminos.
 export const REPORTE_TRANSICIONES: Record<ReporteEstado, ReporteEstado[]> = {
   received: ["evaluating", "descartado"],
   evaluating: ["in_progress", "descartado"],
   in_progress: ["resolved", "descartado"],
-  resolved: [],
+  resolved: ["descartado"],
   descartado: [],
 };
 

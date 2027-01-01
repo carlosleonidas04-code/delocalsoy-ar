@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 //   sello reporte.estado_cambiado en events_raw con {estado_anterior,
 //   estado_nuevo, justificacion, moderador_hash} y rollback si falla
 // - matriz REPORTE_TRANSICIONES (ADR-038): 400 salto inválido,
-//   409 sin transición (mismo estado), resolved/descartado terminales
+//   409 sin transición (mismo estado), un resuelto solo sale de la vista
 // - 401 sin sesión, 403 ciudadano, 404 reporte inexistente, anti-PII sobre
 //   la justificación (sin eco del valor)
 // Requiere Postgres/PostGIS real (job test de CI); sin base el suite se
@@ -234,7 +234,7 @@ describe.skipIf(!dbUp)('moderación de reportes (CORE-005 R3 — transparencia d
     await res.arrayBuffer();
   });
 
-  it('cadena completa received → evaluating → in_progress → resolved: un sello por transición y resolved terminal', async () => {
+  it('cadena completa received → evaluating → in_progress → resolved: un sello por transición y sin reapertura', async () => {
     const email = 'c005r3-' + ts + '-g@example.test';
     await registrarYLoguear(email);
     const token = await tokenModerador(email);
@@ -262,10 +262,65 @@ describe.skipIf(!dbUp)('moderación de reportes (CORE-005 R3 — transparencia d
     expect(nuevos).toContain('in_progress');
     expect(nuevos).toContain('resolved');
 
-    // resolved es terminal en v1: sin reapertura (ADR-038).
-    const terminal = await transitar(token, id, 'descartado', 'intento de reabrir un reporte resuelto');
-    expect(terminal.status).toBe(400);
-    await terminal.arrayBuffer();
+    // Nada se reabre (ADR-038).
+    for (const vuelve of ['received', 'evaluating', 'in_progress']) {
+      const r = await transitar(token, id, vuelve, 'intento de reabrir un reporte resuelto');
+      expect(r.status).toBe(400);
+      await r.arrayBuffer();
+    }
+  });
+
+  it('EV-364: un reporte resuelto sale de la vista en todas las lecturas públicas, y no vuelve', async () => {
+    const vecina = 'c005r3-' + ts + '-i@example.test';
+    await registrarYLoguear(vecina);
+    const token = await tokenModerador(vecina);
+    const id = await crearReporte(token);
+    const { categoria, nodo_id } = await prisma.reportes.findUniqueOrThrow({ where: { id } });
+    const nodo = (await prisma.nodos.findUniqueOrThrow({ where: { id: nodo_id } })).key;
+    expect(categoria).not.toBe('');
+    for (const [estado, motivo] of [['evaluating', 'lo estamos mirando en el lugar'], ['in_progress', 'la cuadrilla ya está trabajando'], ['resolved', 'verificado en el lugar: arreglado']]) {
+      const r = await transitar(token, id, estado, motivo);
+      expect(r.status).toBe(200);
+      await r.arrayBuffer();
+    }
+    const leer = async (ruta: string, permiso?: string) => {
+      const r = await fetch(base + ruta, permiso === undefined ? {} : { headers: { Authorization: 'Bearer ' + permiso } });
+      return { status: r.status, texto: await r.text() };
+    };
+    const listas = [`/api/nodos/${nodo}/reportes`, `/api/territorio/${nodo}/reportes?estado=todos`, `/api/territorio/${nodo}/reportes?estado=resueltos`];
+    const deUno = [`/api/reportes/${id}`, `/api/reportes/${id}/historial`, `/api/sellos/historia?codigo=${id}`];
+    for (const ruta of deUno) expect((await leer(ruta)).status, ruta).toBe(200);
+    expect((await leer(listas[0])).texto).toContain(id);
+
+    const sacar = await transitar(token, id, 'descartado', 'tenía escrito un dato de una persona');
+    expect(sacar.status).toBe(200);
+    await sacar.arrayBuffer();
+
+    for (const ruta of deUno) expect((await leer(ruta)).status, ruta).toBe(404);
+    for (const ruta of listas) {
+      const r = await leer(ruta);
+      expect(r.status, ruta).toBe(200);
+      expect(r.texto, ruta).not.toContain(id);
+    }
+    // En el libro de sellos siguen los cambios, sin decir de qué reporte ni por qué.
+    const suyos = await prisma.events_raw.findMany({ where: { payload: { path: ['reporte_id'], equals: id } } });
+    const delLibro = (JSON.parse((await leer(`/api/sellos?nodo=${nodo}&limit=200`)).texto).data as any[]).filter((s) => suyos.some((m: any) => m.id === s.id));
+    expect(delLibro.length).toBe(suyos.length);
+    for (const s of delLibro) {
+      expect(s.hash).toBeNull();
+      expect(s.campos_ocultos).toContain('reporte_id');
+      expect(s.payload).not.toHaveProperty('reporte_id');
+      expect(s.payload).not.toHaveProperty('justificacion');
+      if (s.type === 'reporte.estado_cambiado') expect(s.campos_ocultos).toContain('justificacion');
+    }
+    // Quien lo contó lo sigue viendo, con el motivo.
+    const mios = await leer('/api/reportes/mios', token);
+    expect(mios.texto).toContain(id);
+    for (const vuelve of ['resolved', 'received']) {
+      const r = await transitar(token, id, vuelve, 'intento de volver a mostrarlo');
+      expect(r.status).toBe(400);
+      await r.arrayBuffer();
+    }
   });
 
   it('anti-PII: justificación con email → 400 antes de sellar y sin eco del valor', async () => {

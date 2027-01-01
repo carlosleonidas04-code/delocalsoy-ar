@@ -42,6 +42,7 @@
 // podía unir el barrio de una persona con su reporte, por el hash del sello
 // (selloPublico) y por la hora (TIPOS_SOLO_CONTEO).
 
+import { sinElReporte } from './reporteSacado.js';
 import { sinUbicacion } from './ubicacionReservada.js';
 
 const RE_CLAVE_HASH = /_hash$/;
@@ -135,6 +136,8 @@ export const TIPOS_SOLO_CONTEO = [
   'system.segundo_paso',
   // Que alguien borró su cuenta o cambió la contraseña, y cuándo.
   'system.cuenta',
+  // Que alguien entró al equipo o lo dejó, y cuándo.
+  'system.rol',
   // Que a un comercio le estén corrigiendo los datos le sirve a un estafador.
   'comercio.titular_datos',
   // Que un comercio esté cambiando de cuenta, también.
@@ -160,15 +163,21 @@ export const TIPOS_SOLO_CONTEO = [
  * Lo que el libro publica de un sello. Si se ocultó algo, el hash sale null: se
  * calcula con el seudónimo adentro, y quien lo tuviera podía recalcularlo y
  * confirmar de quién es. Lo mismo con dónde queda un lugar en reserva: son 19
- * departamentos, y se podría probar uno por uno.
+ * departamentos, y se podría probar uno por uno. Y con un reporte que se sacó de
+ * la vista: se tapan cuál es y los motivos de sus cambios.
  */
-export function selloPublico(sello: { payload: unknown; hash: string }, enReserva: ReadonlySet<string> = new Set()): {
+export function selloPublico(
+  sello: { payload: unknown; hash: string },
+  enReserva: ReadonlySet<string> = new Set(),
+  sacados: ReadonlySet<string> = new Set(),
+): {
   hash: string | null;
   payload: unknown;
   campos_ocultos: string[];
 } {
-  const { payload, tapados } = sinUbicacion(sello.payload, enReserva);
+  const donde = sinUbicacion(sello.payload, enReserva);
+  const { payload, tapados } = sinElReporte(donde.payload, sacados);
   const { limpio, omitidos: dePersona } = sinRastroDePersona(payload);
-  const omitidos = [...dePersona, ...tapados].sort();
+  const omitidos = [...dePersona, ...donde.tapados, ...tapados].sort();
   return { hash: omitidos.length > 0 ? null : sello.hash, payload: limpio, campos_ocultos: omitidos };
 }
