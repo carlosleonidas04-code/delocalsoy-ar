@@ -308,6 +308,19 @@ export async function avisarAlTitular(tx: Tx, reclamo: { id: string; activo_id: 
 }
 
 /**
+ * La oferta estaba cuando quien era titular dejó el comercio, y nadie ocupó su
+ * lugar: ninguna decisión la vuelve a mostrar. La que propone un vecino después,
+ * o en un comercio que nunca tuvo titular, sigue como siempre.
+ */
+export async function sinQuienResponda(tx: Tx, oferta: { activo_id: string; id: string }): Promise<boolean> {
+  const [fila] = (await tx.$queryRaw`
+    SELECT 1 FROM "productos" p JOIN "comercio_titulares" t ON t."activo_id" = p."activo_id" AND t."estado" = 'terminado' AND t."terminado_en" >= p."created_at"
+    WHERE p."id" = ${oferta.id} AND NOT EXISTS (SELECT 1 FROM "comercio_titulares" c WHERE c."activo_id" = p."activo_id" AND c."estado" = 'comprobado')
+    LIMIT 1`) as unknown[];
+  return fila !== undefined;
+}
+
+/**
  * Deja de ser titular y no viene nadie (5.8, §6): se borran el teléfono, la
  * cuenta para cobrar y el código para pasarlo, y se retiran las ofertas, porque
  * ya nadie responde por ellas. Las promociones las apaga la base. Se llama con
@@ -328,6 +341,10 @@ export async function dejarDeSerTitular(tx: Tx, fila: TitularFila): Promise<void
   // La que está mirando la moderación también: decida lo que decida, no vuelve a salir sin nadie que responda.
   await tx.productos.updateMany({ where: { ...suyas, estado: 'pausado' }, data: { estado: 'archivado', retirada_en: ahora } });
   await empezarDeCero(tx, fila.activo_id, ahora);
+  // Sin teléfono no hay envíos: quien venga después lo vuelve a contar.
+  const ficha = await tx.comercio_ficha.findUniqueOrThrow({ where: { activo_id: fila.activo_id }, select: { atributos: true } });
+  const atributos = ficha.atributos as { delivery?: boolean } | null;
+  if (atributos?.delivery === true) await tx.comercio_ficha.update({ where: { activo_id: fila.activo_id }, data: { atributos: { ...atributos, delivery: false } } });
   await reflejar(tx, fila.activo_id);
 }
 

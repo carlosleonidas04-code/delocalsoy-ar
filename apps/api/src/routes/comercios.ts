@@ -733,9 +733,10 @@ router.patch('/:id', requireJwt, async (req: Request, res: Response) => {
   const usuario = res.locals.usuario as { id: string };
   const pedido = leido(res, ComercioEdicionSchema, req.body);
   if (pedido === null) return;
-  const que = loQueNoSeGuarda([pedido.descripcion, pedido.horario]);
+  const enElHorario = loQueNoSeGuarda([pedido.horario]);
+  const que = enElHorario ?? loQueNoSeGuarda([pedido.descripcion]);
   if (que !== null) {
-    res.status(400).json({ success: false, codigo: 'texto', error: `no se guardó: el texto tiene ${que}. Sacalo y probá de nuevo` });
+    res.status(400).json({ success: false, codigo: enElHorario === null ? 'texto' : 'texto_horario', error: `no se guardó: el texto tiene ${que}. Sacalo y probá de nuevo` });
     return;
   }
   try {

@@ -46,7 +46,7 @@ async function pedir(metodo: string, ruta: string, token: string | null, cuerpo?
 }
 async function codigo(nombre = 'ana'): Promise<string> {
   await prisma.segundo_paso.update({ where: { usuario_id: cuenta(nombre) }, data: { ultimo_intervalo: 0 } });
-  for (const clave of ['segundo-paso:', 'contacto:', 'dejar-comercio:']) await redisCommand(['DEL', 'rl:auth:' + clave + cuenta(nombre)]).catch(() => null);
+  for (const clave of ['segundo-paso:', 'contacto:', 'dejar-comercio:', 'escrituras:']) await redisCommand(['DEL', 'rl:auth:' + clave + cuenta(nombre)]).catch(() => null);
   return codigoDe(CLAVE, intervaloDe(Date.now()));
 }
 async function comercio(cambios: object = {}): Promise<{ id: string; titular: string }> {
@@ -65,7 +65,7 @@ async function comercio(cambios: object = {}): Promise<{ id: string; titular: st
     include: { titulares: true },
   });
   comercios.push(fila.id);
-  return { id: fila.id, titular: fila.titulares[0].id };
+  return { id: fila.id, titular: fila.titulares[0]?.id };
 }
 const contacto = (id: string) => `/api/comercios/${id}/contacto`;
 const ficha = (id: string, cuerpo: object, quien = ANA) => pedir('PATCH', `/api/comercios/${id}`, quien, cuerpo);
@@ -92,7 +92,7 @@ describe.skipIf(!dbUp)('mi comercio', () => {
     server = createApp().listen(0, '127.0.0.1');
     await new Promise((listo) => server.once('listening', listo));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    for (const nombre of ['ana', 'beto', 'seva']) {
+    for (const nombre of ['ana', 'beto', 'seva', 'mira']) {
       await prisma.usuarios.create({ data: { id: cuenta(nombre), email: `${cuenta(nombre)}@example.test`, password_hash: 'x', rol: 'ciudadano' } });
       await prisma.segundo_paso.create({ data: { usuario_id: cuenta(nombre), clave_cifrada: cifrar(CLAVE, cuenta(nombre)), activo_en: new Date() } });
     }
@@ -187,10 +187,11 @@ describe.skipIf(!dbUp)('mi comercio', () => {
     ]) {
       for (const campo of que === 'mirar' ? ['descripcion'] : ['descripcion', 'horario']) {
         const no = await ficha(id, { [campo]: texto });
-        expect([no.status, no.body.codigo], campo + ' ' + texto).toEqual([400, 'texto']);
+        expect([no.status, no.body.codigo], campo + ' ' + texto).toEqual([400, campo === 'horario' ? 'texto_horario' : 'texto']);
         expect(no.texto).not.toContain(texto);
       }
     }
+    expect((await ficha(id, { descripcion: 'El que compra entra en el sorteo' })).body.codigo).toBe('sorteo');
     // Lo que cuenta el comercio nunca queda como comprobado.
     expect((await ficha(id, { atributos: { accesibilidad: 'verificada' } })).status).toBe(400);
     expect((await ficha(id, { descripcion: 'otra' }, BETO)).status).toBe(403);
@@ -254,6 +255,78 @@ describe.skipIf(!dbUp)('mi comercio', () => {
     expect((await pedir('GET', `/api/comercios/${id}/historial`, null)).body.data.at(-1).type).toBe('comercio.titular_dejado');
   });
 
+  it('lo que la moderación había sacado o rechazado no vuelve a verse sin titular, aunque otra persona cambie la decisión', async () => {
+    const MIRA = signToken({ id: cuenta('mira'), rol: 'moderador' });
+    const frenada = (estado: string) => ({ create: { causa: 'moderacion', estado, motivo: 'No se entiende qué es.', decidido_por: cuenta('beto'), decidido_en: new Date() } });
+    const cambia = async (id: string, antesDeContestar: () => Promise<unknown>) => {
+      const d = (await pedir('GET', '/api/me/decisiones', ANA)).body.data.find((x: any) => x.comercio_id === id);
+      const pedida = await pedir('POST', '/api/me/segundas-revisiones', ANA, { de: d.de, decision_id: d.decision_id, decidida_en: d.decidida_en, por_que: 'no_vieron', detalle: 'Se entiende por el nombre.' });
+      expect(pedida.status, pedida.texto).toBe(201);
+      await antesDeContestar();
+      const revision = await prisma.segundas_revisiones.findFirstOrThrow({ where: { activo_id: id } });
+      for (let pagina = 1; ; pagina++) {
+        const fila = (await pedir('GET', `/api/gestion/segundas-revisiones?pagina=${pagina}`, MIRA)).body.data.find((x: any) => x.id === revision.id);
+        if (fila === undefined) continue;
+        return pedir('POST', `/api/gestion/segundas-revisiones/${revision.id}/decision`, MIRA, { resultado: 'cambio', visto: fila.visto, motivo: 'Tenía razón: se entiende.', sin_relacion: true });
+      }
+    };
+    const dejar = async (id: string) => expect((await pedir('POST', `/api/comercios/${id}/dejar`, ANA, { codigo: await codigo() })).status).toBe(200);
+    for (const [estado, freno] of [['archivado', 'sacada'], ['rechazado', 'no_se_publica']]) {
+      const { id, titular } = await comercio();
+      const o = await oferta(id, titular, { estado, frenos: frenada(freno) });
+      const r = await cambia(id, () => dejar(id));
+      expect(r.status, r.texto).toBe(200);
+      expect((await prisma.productos.findUniqueOrThrow({ where: { id: o.id } })).estado).toBe(estado);
+      expect((await pedir('GET', `/api/productos/${o.id}`, null)).status).toBe(404);
+      // Con el titular en su lugar, la misma respuesta sí la muestra.
+      const otro = await comercio();
+      const suya = await oferta(otro.id, otro.titular, { estado, frenos: frenada(freno) });
+      expect((await cambia(otro.id, async () => null)).status).toBe(200);
+      expect((await pedir('GET', `/api/productos/${suya.id}`, null)).status).toBe(200);
+    }
+    // La que sacó un aviso de la gente.
+    const { id, titular } = await comercio();
+    const o = await oferta(id, titular, { estado: 'archivado', frenos: { create: { causa: 'avisada', estado: 'sacada', decidido_en: new Date() } } });
+    const caso = await prisma.casos_de_contenido.create({ data: { objeto_tipo: 'oferta', objeto_id: o.id, activo_id: id, estado: 'cerrado', accion: 'sacar', decidido_en: new Date() } });
+    await dejar(id);
+    await prisma.$transaction(async (tx: any) => decidirAviso(tx, caso as any, (await objetoDe(tx, 'oferta', o.id))!, 'dejar', 'Estaba bien', cuenta('mira')));
+    expect((await prisma.productos.findUniqueOrThrow({ where: { id: o.id } })).estado).toBe('archivado');
+  });
+
+  it('dejar el comercio a la vez que la moderación publica: no queda nada a la vista, y lo de un vecino sale como siempre', async () => {
+    const MIRA = signToken({ id: cuenta('mira'), rol: 'moderador' });
+    const publicar = async (ofertaId: string) => {
+      const { nombre } = await prisma.productos.findUniqueOrThrow({ where: { id: ofertaId } });
+      const { visto } = (await pedir('GET', `/api/gestion/ofertas-frenadas?ver=frenadas&q=${encodeURIComponent(nombre)}`, MIRA)).body.data.find((x: any) => x.id === ofertaId);
+      return () => pedir('POST', `/api/gestion/ofertas/${ofertaId}/decision`, MIRA, { accion: 'publicar', visto, sin_relacion: true });
+    };
+    const { dejarDeSerTitular, turnoDelComercio } = await import('./lib/titular.js');
+    const { turnoDeLosAvisos } = await import('./lib/avisosDeContenido.js');
+    const suyo = await comercio();
+    const esperaba = await oferta(suyo.id, suyo.titular, { nombre: `Manta ${marca}`, estado: 'propuesto', frenos: { create: { causa: 'otra_persona' } } });
+    const decide = await publicar(esperaba.id);
+    // Publicar llega con el otro pedido a medio guardar: tiene que esperarlo y enterarse de que cambió.
+    let publico: Promise<Respuesta> | undefined;
+    await prisma.$transaction(async (tx: any) => {
+      await turnoDelComercio(tx, suyo.id);
+      await turnoDeLosAvisos(tx, suyo.id);
+      await dejarDeSerTitular(tx, await tx.comercio_titulares.findUniqueOrThrow({ where: { id: suyo.titular } }));
+      publico = decide();
+      await new Promise((listo) => setTimeout(listo, 400));
+    });
+    expect((await publico!).status).toBe(409);
+    expect((await prisma.productos.findUniqueOrThrow({ where: { id: esperaba.id } })).estado).toBe('archivado');
+    // Después de que lo dejaron, y donde nunca hubo titular.
+    const { id } = await comercio();
+    expect((await pedir('POST', `/api/comercios/${id}/dejar`, ANA, { codigo: await codigo() })).status).toBe(200);
+    const nunca = await comercio({ titulares: undefined });
+    for (const activo of [id, nunca.id]) {
+      const o = await oferta(activo, null as never, { nombre: `Vecina ${marca} ${activo}`, estado: 'propuesto', a_cargo_de: null, frenos: { create: { causa: 'otra_persona' } } });
+      expect((await (await publicar(o.id))()).status).toBe(200);
+      expect((await pedir('GET', `/api/productos/${o.id}`, null)).status).toBe(200);
+    }
+  });
+
   it('borrar la cuenta también retira las ofertas y borra el teléfono', async () => {
     const { soltarComercios } = await import('./lib/titular.js');
     const { id, titular } = await comercio();
@@ -311,7 +384,8 @@ describe.skipIf(!dbUp)('mi comercio', () => {
     const { id, titular } = await comercio();
     const o = await oferta(id, titular, { estado: 'archivado', retirada_en: new Date() });
     const c = await codigo();
-    await Promise.all([pedir('POST', `/api/comercios/${id}/dejar`, ANA, { codigo: c }), pedir('POST', `/api/productos/${o.id}/volver`, ANA, {})]);
+    const [dejo] = await Promise.all([pedir('POST', `/api/comercios/${id}/dejar`, ANA, { codigo: c }), pedir('POST', `/api/productos/${o.id}/volver`, ANA, {})]);
+    expect(dejo.status, dejo.texto).toBe(200);
     expect((await prisma.productos.findUniqueOrThrow({ where: { id: o.id } })).estado).toBe('archivado');
     expect((await prisma.comercio_titulares.findUniqueOrThrow({ where: { id: titular } })).estado).toBe('terminado');
   });

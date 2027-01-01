@@ -142,7 +142,7 @@
           "description": "Lo que se mandó, más campos: los que cambiaron"
         },
         "400": {
-          "description": "Datos inválidos (contrato Zod)"
+          "description": "Datos inválidos, o algo que no se puede mostrar (codigo: texto en la descripción, texto_horario en el horario, sorteo)"
         },
         "401": {
           "description": "Bearer token ausente o inválido"

@@ -186,13 +186,17 @@ export function loQueCambio(antes: FichaGuardada, f: FichaEscrita): object | nul
 /** Cómo queda la ficha después de guardar ese cambio. */
 export const conElCambio = (antes: FichaGuardada, cambio: object): FichaGuardada => ({ ...antes, ...cambio });
 
-export const DONDE_MIRAR: Partial<Record<string, CampoDeLaFicha>> = { falta_telefono: 'delivery', en_revision: 'descripcion', la_saco_moderacion: 'descripcion', texto: 'descripcion' };
+export const DONDE_MIRAR: Partial<Record<string, CampoDeLaFicha>> = { falta_telefono: 'delivery', en_revision: 'descripcion', la_saco_moderacion: 'descripcion', texto: 'descripcion', sorteo: 'descripcion', texto_horario: 'horario' };
 
 /** Por qué no salió. Nunca repite lo que contestó el servidor. */
 export function porQueNoLaFicha(fallo: Fallo): string {
   switch (fallo.codigo) {
     case 'texto':
       return 'No se guardó. Parece que hay un teléfono, un correo, un enlace o una cuenta, o algo que no se puede ofrecer. Sacalo y probá de nuevo.';
+    case 'texto_horario':
+      return 'No se guardó. Parece que en el horario hay un teléfono, un correo, un enlace o una cuenta. Sacalo y probá de nuevo.';
+    case 'sorteo':
+      return 'No se puede atar un sorteo a una compra. Sacalo de lo que hace el comercio.';
     case 'falta_telefono':
       return 'Para hacer envíos o mostrar tu WhatsApp, cargá un teléfono.';
     case 'hace_envios':

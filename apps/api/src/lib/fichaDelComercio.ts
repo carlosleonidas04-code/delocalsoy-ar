@@ -1,4 +1,4 @@
-import { CAMPOS_DE_LA_FICHA, type CampoDeLaFicha, type ComercioAtributos, type ComercioEdicionSchema } from '@delocalsoy/contracts';
+import { CAMPOS_DE_LA_FICHA, ataUnSorteo, type CampoDeLaFicha, type ComercioAtributos, type ComercioEdicionSchema } from '@delocalsoy/contracts';
 import type { z } from 'zod';
 import { seudonimo, type Tx } from '../nucleo/index.js';
 import { casoAbierto, turnoDeLosAvisos } from './avisosDeContenido.js';
@@ -21,6 +21,7 @@ async function revisarLaDescripcion(tx: Tx, activoId: string, descripcion: strin
   if (porQueEspera({ nombre: descripcion, categoria: null }, false) !== null) {
     throw new NoSeGuarda(400, { codigo: 'texto', error: 'no se guardó: la descripción dice algo que tendría que mirar una persona. Sacalo y probá de nuevo' });
   }
+  if (ataUnSorteo(descripcion)) throw new NoSeGuarda(400, { codigo: 'sorteo', error: 'no se guardó: no se puede atar un sorteo a una compra' });
   const sacada = await tx.casos_de_contenido.findFirst({
     where: { objeto_tipo: 'comercio', objeto_id: activoId, estado: 'cerrado', accion: 'sacar', guardado: descripcion },
     select: { id: true },

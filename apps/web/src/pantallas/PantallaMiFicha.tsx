@@ -248,7 +248,7 @@ function Atiende({ id, guardada, escrita, alEscribir, alGuardar }: { id: string;
           alCambiar={(descripcion) => alEscribir({ descripcion })}
           largo={2000}
         />
-        <Campo id="mi-ficha-horario" titulo="Horario" ayuda="Ej.: lunes a sábado, 8 a 13 y 17 a 21." valor={escrita.horario} alCambiar={(horario) => alEscribir({ horario })} mal={false} largo={200} />
+        <Campo id="mi-ficha-horario" titulo="Horario" ayuda="Ej.: lunes a sábado, 8 a 13 y 17 a 21." valor={escrita.horario} alCambiar={(horario) => alEscribir({ horario })} mal={fallo?.campo === 'horario'} largo={200} />
         <Varias
           id="mi-ficha-delivery"
           titulo="Venta"

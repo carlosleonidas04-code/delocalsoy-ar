@@ -78,7 +78,7 @@ function LoQueCuenta({ c }: { c: ComercioItem }) {
       {c.descripcion !== null && <p>{c.descripcion}</p>}
       {c.horario !== null && <p>Horario: {c.horario}</p>}
       {como !== null && <p>{como}</p>}
-      <p className="vitrina-comercios__nota">{c.titularidad_estado === 'verificada' ? 'Lo cuenta el comercio. No está comprobado.' : 'Lo contó quien lo sumó. No está comprobado.'}</p>
+      <p className="vitrina-comercios__nota">{c.titularidad_estado === 'verificada' ? 'Lo cuenta el comercio. No está comprobado.' : 'Lo contaron quienes cargaron la ficha. No está comprobado.'}</p>
     </div>
   );
 }
