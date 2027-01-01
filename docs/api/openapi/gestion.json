@@ -47,6 +47,94 @@
       }
     }
   },
+  "/api/gestion/adopcion": {
+    "get": {
+      "operationId": "gestionAdopcion",
+      "summary": "Panel de adopción: las cinco medidas del piloto (9.4) — requireRole moderador|admin",
+      "description": "Solo lectura, para quien modera. Personas con cuenta, reportes hechos (los de ejemplo no cuentan), vecinos que corroboraron, reportes que avanzaron y reportes resueltos. Totales agregados, sin datos de personas (ADR-027) y sin ranking (R5/ADR-036). Antes del primer reporte real todo es «sin dato» (null); la serie arranca el primer día con un reporte real (DH, 1-ene-2027).",
+      "responses": {
+        "200": {
+          "description": "El inicio de la serie (o null), las semanas que pasaron y las cinco medidas con su valor de hoy, su total y su serie por semana",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "inicio",
+                      "semanas",
+                      "medidas"
+                    ],
+                    "properties": {
+                      "inicio": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date"
+                      },
+                      "semanas": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "medidas": {
+                        "type": "object",
+                        "required": [
+                          "cuentas",
+                          "reportes",
+                          "corroboradores",
+                          "avanzaron",
+                          "resueltos"
+                        ],
+                        "properties": {
+                          "cuentas": {
+                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                          },
+                          "reportes": {
+                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                          },
+                          "corroboradores": {
+                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                          },
+                          "avanzaron": {
+                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                          },
+                          "resueltos": {
+                            "$ref": "#/components/schemas/MedidaDeAdopcion"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
   "/api/gestion/reportes/{id}/confirmaciones": {
     "get": {
       "operationId": "gestionConfirmaciones",
