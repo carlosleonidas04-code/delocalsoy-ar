@@ -8,11 +8,14 @@ process.env.JWT_SECRET = 'test-jwt-secret-protecciones-con-mas-de-32-chars';
 process.env.TRUST_PROXY = '1';
 process.env.RATE_LIMIT_IP_MAX = '4';
 process.env.RATE_LIMIT_ESCRITURAS_MAX = '12';
+process.env.RATE_LIMIT_ESCRITURAS_IP_MAX = '70';
 
 const { createApp } = await import('./app.js');
 const prisma = (await import('./lib/prisma.js')).default;
 const { signToken } = await import('./lib/auth.js');
 const { seudonimo } = await import('./nucleo/hash.js');
+const { MODULOS } = await import('./modulos.js');
+const { desdeDonde } = await import('./lib/rate-limit.js');
 
 const dbUp = await prisma
   .$queryRaw`SELECT 1`
@@ -65,6 +68,67 @@ describe('cabeceras y pedidos ilegibles', () => {
     });
     expect(res.status).toBe(400);
     expect(await res.text()).not.toContain('secreto');
+  });
+});
+
+describe('todo lo que escribe tiene límite por IP', () => {
+  type Capa = { route?: { path: string; methods: Record<string, boolean> } };
+  const escrituras = MODULOS.flatMap((m) =>
+    (m.router as unknown as { stack: Capa[] }).stack.flatMap(({ route }) =>
+      route === undefined
+        ? []
+        : Object.keys(route.methods)
+            .filter((metodo) => metodo !== 'get')
+            .map((metodo) => [metodo.toUpperCase(), (m.prefijo + route.path).replace(/:\w+/g, 'x').replace(/\/$/, '')] as const),
+    ),
+  );
+  const ipNueva = (n: number) => `192.0.2.${n}-${marca}`;
+
+  it('pasado el tope, ninguna escritura de la API contesta, tenga o no cuenta o clave; leer sigue, y a otra IP no la toca', async () => {
+    const desde = { 'x-forwarded-for': ipNueva(1) };
+    for (let i = 0; i < 70; i++) expect((await pedir('POST', '/api/no-existe-esta-ruta', null, {}, desde).catch(() => ({ status: 404 }))).status).toBe(404);
+    expect(escrituras.length).toBeGreaterThan(100);
+    const pasaron: string[] = [];
+    for (const [metodo, ruta] of escrituras) {
+      const res = await fetch(base + ruta, { method: metodo, headers: desde });
+      await res.arrayBuffer();
+      if (res.status !== 429 || Number(res.headers.get('retry-after')) < 1) pasaron.push(`${metodo} ${ruta} → ${res.status}`);
+    }
+    expect(pasaron).toEqual([]);
+    expect((await pedir('GET', '/api/scoring-social/formula', null, undefined, desde)).status).toBe(200);
+    expect((await pedir('POST', '/api/events', null, {}, { 'x-forwarded-for': ipNueva(2) })).status).toBe(401);
+  }, 60_000);
+
+  it('el pedido frenado no llega a leerse', async () => {
+    const res = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ipNueva(1) }, body: '{roto' });
+    expect(res.status).toBe(429);
+  });
+
+  it.each([
+    ['/api/nodos/x/ask', 60, 3],
+    ['/api/contracts/validate-prisma-referential-integrity', 10, 4],
+  ])('%s: abierta y cara, %i por minuto', async (ruta, maximo, n) => {
+    const mandar = async () => (await pedir('POST', ruta, null, {}, { 'x-forwarded-for': ipNueva(n) })).status;
+    for (let i = 0; i < maximo; i++) expect(await mandar()).not.toBe(429);
+    expect(await mandar()).toBe(429);
+  }, 60_000);
+
+  it('en IPv6 cuenta la red y no la dirección; IPv4 queda igual', () => {
+    const de = (ip: string) => desdeDonde({ ip });
+    expect(de('2800:810:0:1::5')).toBe(de('2800:0810:0000:0001:abcd:1:2:3'));
+    expect(de('2800:810:0:1::5')).not.toBe(de('2800:810:0:2::5'));
+    expect(de('2800::1')).toBe('2800:0:0:0::/64');
+    expect(de('fe80::1%eth0')).toBe('fe80:0:0:0::/64');
+    expect(de('::ffff:203.0.113.9')).toBe('203.0.113.9');
+    expect(de('203.0.113.9')).toBe('203.0.113.9');
+    expect(de('::1')).toBe('::1');
+  });
+
+  it('un cuerpo enorme es 413; por HTTPS se pide no volver a probar sin cifrar', async () => {
+    expect((await pedir('POST', '/api/auth/login', null, { email: 'a'.repeat(110_000) })).status).toBe(413);
+    const conHttps = await pedir('GET', '/api/scoring-social/formula', null, undefined, { 'x-forwarded-proto': 'https' });
+    expect(conHttps.headers.get('strict-transport-security')).toContain('max-age=');
+    expect((await pedir('GET', '/api/scoring-social/formula', null)).headers.get('strict-transport-security')).toBeNull();
   });
 });
 

@@ -119,6 +119,9 @@
         "404": {
           "description": "Nodo no encontrado (honesto, R15)"
         },
+        "429": {
+          "description": "Más de 60 preguntas por minuto desde la misma conexión: reintentar según Retry-After"
+        },
         "500": {
           "description": "Error interno sanitizado (R5a, #100)"
         }
