@@ -2,7 +2,7 @@
 
 Estado: PROPUESTAS, dibujadas el 26-dic-2026 a pedido de la DH, con su visto bueno en el lienzo. Se ratifican con la firma de la DH en este PR. Paquetes 4.9, 5.24, 5.25 y 5.26.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798326999-46b0). Cada dibujo se abre con `#artboard-<nombre>`. Investigación de la tarifa: https://claude.ai/artifact/XHGqfCzNht2AEHYRq94Hhd
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798326999-46b0). Cada dibujo se abre con `#artboard-<nombre>`. Corrección del 1-ene-2027 (lienzo 1798789861-78ea): la 264 se había guardado con el nombre de la 193 («Revisá tu pedido», `ola5-revisar`) y la tapaba. Ahora la 264 es `ola5-revisarpaquete` y la 193 volvió a su lugar, sin cambios. Investigación de la tarifa: https://claude.ai/artifact/XHGqfCzNht2AEHYRq94Hhd
 
 ## 1. De dónde sale
 
@@ -683,7 +683,7 @@ Tu código 4827
 {{ enM }}
 {{ enO }}
 Primero la palabra, después mirás el paquete y recién ahí das el código.
-[ Revisar el paquete ] → ola5-revisar
+[ Revisar el paquete ] → ola5-revisarpaquete
 [ No llegó nadie ]
 [ No me siento seguro ]
 No llegó nadie
@@ -715,7 +715,7 @@ Si pagás al recibir, el efectivo tiene el mismo tope que en el reparto.
 
 #### 264 · Revisar el paquete
 
-[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-revisar) · `ola5-revisar`
+[Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-revisarpaquete) · `ola5-revisarpaquete`
 
 **Para qué:** mirar el paquete antes de dar el código.
 
