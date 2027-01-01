@@ -7,6 +7,8 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import type { Rol } from './auth.js';
+import type { Tx } from '../nucleo/index.js';
+import { anularRecuperacion, tomarCuenta } from './correos.js';
 import { consumirIntentos, olvidarIntentos } from './rate-limit.js';
 import prisma from './prisma.js';
 
@@ -143,6 +145,19 @@ export type Comprobacion = { bien: true; repuestosQuedan?: number } | { bien: fa
 const claveDeIntentos = (usuarioId: string): string => 'segundo-paso:' + usuarioId;
 
 /**
+ * Usó un código de su aplicación o uno de repuesto: no los perdió, así que el pedido
+ * de sacarle el segundo paso se anula (8.1). Puede ser la única señal de que lo pidió
+ * otra persona. Primero la fila de la cuenta, como todo lo que toca ese pedido.
+ */
+const siEntraNoLoPerdio = <T>(usuarioId: string, gastar: (tx: Tx) => Promise<T>): Promise<T> =>
+  prisma.$transaction(async (tx: Tx) => {
+    await tomarCuenta(tx, usuarioId);
+    const gastado = await gastar(tx);
+    if (gastado) await anularRecuperacion(tx, usuarioId);
+    return gastado;
+  });
+
+/**
  * Cada código sirve una vez: el intervalo aceptado solo puede avanzar y el
  * repuesto usado se borra, las dos cosas en una sola escritura condicionada,
  * así que dos pedidos a la vez con el mismo código no entran los dos.
@@ -160,20 +175,22 @@ export async function comprobarCodigo(
   if (/^\d{6}$/.test(limpio)) {
     const intervalo = intervaloQueCoincide(descifrar(fila.clave_cifrada, usuarioId), limpio);
     if (intervalo === null) return mal;
-    const { count } = await prisma.segundo_paso.updateMany({
-      where: { usuario_id: usuarioId, ultimo_intervalo: { lt: intervalo } },
-      data: { ultimo_intervalo: intervalo },
-    });
+    const count = await siEntraNoLoPerdio(usuarioId, async (tx) =>
+      (await tx.segundo_paso.updateMany({ where: { usuario_id: usuarioId, ultimo_intervalo: { lt: intervalo } }, data: { ultimo_intervalo: intervalo } })).count,
+    );
     if (count !== 1) return mal;
     await olvidarIntentos(claveDeIntentos(usuarioId));
     return { bien: true };
   }
 
   const hash = hashRepuesto(usuarioId, limpio);
-  const [usado]: { quedan: number }[] = await prisma.$queryRaw`
-    UPDATE "segundo_paso" SET "repuestos" = array_remove("repuestos", ${hash})
-    WHERE "usuario_id" = ${usuarioId} AND ${hash} = ANY("repuestos")
-    RETURNING cardinality("repuestos") AS quedan`;
+  const usado = await siEntraNoLoPerdio(usuarioId, async (tx) => {
+    const [fila] = (await tx.$queryRaw`
+      UPDATE "segundo_paso" SET "repuestos" = array_remove("repuestos", ${hash})
+      WHERE "usuario_id" = ${usuarioId} AND ${hash} = ANY("repuestos")
+      RETURNING cardinality("repuestos") AS quedan`) as { quedan: number }[];
+    return fila;
+  });
   if (!usado) return mal;
   await olvidarIntentos(claveDeIntentos(usuarioId));
   return { bien: true, repuestosQuedan: usado.quedan };

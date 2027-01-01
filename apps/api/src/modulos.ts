@@ -74,6 +74,7 @@ import ppsRouter from './routes/pps.js';
 import practicasRouter from './routes/practicas.js';
 import productosRouter from './routes/productos.js';
 import reciprocidadRouter from './routes/reciprocidad.js';
+import gestionCuentasRouter from './routes/gestionCuentas.js';
 import recuperarRouter from './routes/recuperar.js';
 import referenciasExternasRouter from './routes/referenciasExternas.js';
 import referentesRouter from './routes/referentes.js';
@@ -156,6 +157,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion',
     nota: 'WP-2.12: lo que espera una decisión, del más antiguo al más nuevo, y los comercios publicados. Solo lectura, para moderador y admin; cada decisión sigue en la ruta de lo que se decide.',
+  },
+  {
+    prefijo: '/api/gestion/cuentas',
+    router: gestionCuentasRouter,
+    plano: 'decision',
+    modulo: 'gestion-cuentas',
+    nota: '8.1: sacar el segundo paso a quien lo perdió. Solo administración, con aviso al correo, 24 horas de espera y, si la cuenta modera, otra persona. Ver el correo queda anotado en accesos_a_datos.',
   },
   {
     prefijo: '/api/gestion',

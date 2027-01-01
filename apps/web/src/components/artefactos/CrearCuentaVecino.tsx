@@ -50,6 +50,7 @@ import {
 import { ConfirmarCorreo, faltaConfirmar } from '../cuenta/ConfirmarCorreo';
 import { CampoClave } from '../ingreso/CampoClave';
 import { EntrarConCodigo, EntroConRepuesto } from '../ingreso/EntrarConCodigo';
+import { clientePorCorreo } from '../../lib/porCorreo';
 import { OlvideMiClave } from '../ingreso/OlvideMiClave';
 import { QueGuardamos } from '../ingreso/QueGuardamos';
 
@@ -257,6 +258,7 @@ export function CrearCuentaVecino({ modoInicial = 'alta', nodoInicial, onCuentaL
         valor={segundoPaso}
         onCambio={setSegundoPaso}
         onEntrar={() => void entrar()}
+        pedirAyuda={() => clientePorCorreo.sinSegundoPaso(correo, clave)}
         onVolver={() => {
           setSegundoPaso(null);
           setError(null);

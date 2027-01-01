@@ -216,6 +216,11 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
       select: { clase: true, para: true, creado_en: true, mandado_en: true, vence_en: true },
     });
+    const pedidos_sin_segundo_paso = await prisma.recuperaciones.findMany({
+      where: { usuario_id: session.id },
+      orderBy: { pedida_en: 'asc' },
+      select: { estado: true, pedida_en: true, aviso_salio_en: true, cerrada_en: true },
+    });
     const confirmaciones = await prisma.confirmaciones.findMany({
       where: { confirmante_hash: seudonimo(session.id) },
       orderBy: { creado_en: 'asc' },
@@ -251,6 +256,7 @@ router.get('/export', requireJwt, async (req: Request, res: Response) => {
         sellos,
         sesiones,
         correos,
+        pedidos_sin_segundo_paso,
         confirmaciones,
         lo_que_contaste,
       },

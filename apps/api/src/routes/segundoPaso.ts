@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { SegundoPasoActivarSchema, SegundoPasoClaveSchema, SegundoPasoDesactivarSchema } from '@delocalsoy/contracts';
 import { requireJwt, signToken, type Rol } from '../lib/auth.js';
 import { conContrasena, demasiados } from '../lib/contrasena.js';
+import { anularRecuperacion, tomarCuenta } from '../lib/correos.js';
 import prisma from '../lib/prisma.js';
 import {
   aBase32,
@@ -170,6 +171,8 @@ router.post(
     const repuestos = nuevosRepuestos();
     const activado = await registrar({
       escribir: async (tx) => {
+        await tomarCuenta(tx, id);
+        await anularRecuperacion(tx, id);
         // La misma clave que se comprobó: si se preparó otra en el medio, no se activa.
         const { count } = await tx.segundo_paso.updateMany({
           where: { usuario_id: id, activo_en: null, clave_cifrada: fila.clave_cifrada },
@@ -206,6 +209,7 @@ router.post(
     if (!(await pasos.comprobar())) return;
     const quitado = await registrar({
       escribir: async (tx) => {
+        await tomarCuenta(tx, usuario.id);
         await tx.segundo_paso.delete({ where: { usuario_id: usuario.id } });
         await tx.usuarios.update({ where: { id: usuario.id }, data: { session_epoch: { increment: 1 } } });
       },
@@ -273,6 +277,8 @@ router.post(
     const repuestos = nuevosRepuestos();
     const cambiado = await registrar({
       escribir: async (tx) => {
+        await tomarCuenta(tx, id);
+        await anularRecuperacion(tx, id);
         await tx.segundo_paso.update({
           where: { usuario_id: id, clave_nueva_cifrada: nueva },
           data: {

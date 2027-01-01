@@ -43,6 +43,7 @@ import {
 import { NODOS_NAV_ITEMS } from '../lib/departamentosNav';
 import { CampoClave } from './ingreso/CampoClave';
 import { EntrarConCodigo, EntroConRepuesto } from './ingreso/EntrarConCodigo';
+import { clientePorCorreo } from '../lib/porCorreo';
 import { OlvideMiClave } from './ingreso/OlvideMiClave';
 import { QueGuardamos } from './ingreso/QueGuardamos';
 
@@ -189,6 +190,7 @@ export function IngresarCuenta({ onListo, onCancelar, motivo, tomaElFoco = false
         valor={segundoPaso}
         onCambio={setSegundoPaso}
         onEntrar={() => void enviar()}
+        pedirAyuda={() => clientePorCorreo.sinSegundoPaso(correo, clave)}
         onVolver={() => cambiarModo('entrar')}
         cargando={cargando}
         error={error}

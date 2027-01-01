@@ -5,6 +5,8 @@ Canvas: 6 pantallas de 390×844, tokens "noche andina" (mismos que el lote P0).
 
 **Actualización, 23-dic-2026:** la DH aprobó las pantallas. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_CUIDADOS_Y_HORAS.md`; donde difieren, vale esa ficha. Este documento conserva las decisiones de origen y los contratos.
 
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: la barra pasa a ser Mi lugar · Mapa · Reportar · Mercado · Más; Portal y Preguntar van en «Más» (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 ## Navegación (vinculante, tras #950 y veredicto DH 11/12)
 - Las pantallas sociales **no tienen barra propia**. Se llega a ellas desde las entradas **Sociales (Cuidados, Horas, Fortalezas)** de la pantalla «Más».
 - La carcasa es la vigente: barra de 5 pares (Inicio · Mapa · Preguntar · Más · Portal) con Reportar como acción primaria de TopBarHeader. Dentro de las pantallas sociales el par activo es «Más».

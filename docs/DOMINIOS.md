@@ -37,7 +37,7 @@ No se guardan acá: se calculan con `docs/api/openapi/`, un archivo por dominio.
 
 1. La matriz es un índice, no un roadmap: registra estado, no promesas.
 2. Estados honestos de la casa: `null` ≠ 0; «casi vacío» se declara, no se maquilla.
-3. Un dominio nuevo entra a la navegación de 5 destinos solo con sus columnas cerradas; mientras tanto queda bajo `#lab` o fuera del producto.
+3. Un dominio nuevo entra a la navegación de 5 destinos solo con sus columnas cerradas; mientras tanto queda bajo `#lab` o fuera del producto. PROPUESTO el 1-ene-2027, vale con la firma de la DH: Mercado es la única excepción, hasta que cierre sus columnas (D-BN-5, `docs/pantallas/FICHA_BARRA_INFERIOR_Y_MAS.md`).
 4. Los totales de contrato se calculan con `docs/api/openapi/` (`scripts/listas.mjs`, workflow `dominios-regeneracion.yml`): no se escriben a mano.
 5. Este archivo reemplaza a las secciones de «estado» dispersas en README y `ARCHITECTURE_STATE`: esos dos pasan a ser portada de una página + changelog.
 

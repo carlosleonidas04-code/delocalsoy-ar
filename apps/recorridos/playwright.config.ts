@@ -5,7 +5,7 @@
  * La base tiene que estar migrada y con las semillas. Cómo correrlo: LEEME.md.
  */
 import { defineConfig, devices } from '@playwright/test';
-import { API, BUZON, JWT_SECRET, SITIO, WEB } from './pruebas/entorno';
+import { API, BUZON, JWT_SECRET, SEGUNDO_PASO_KEY, SITIO, WEB } from './pruebas/entorno';
 
 const enCI = process.env.CI !== undefined;
 const celular = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };
@@ -58,7 +58,7 @@ export default defineConfig({
       cwd: raiz,
       url: `${API}/api/health`,
       timeout: 180_000,
-      env: { PORT: new URL(API).port, JWT_SECRET, SEGUNDO_PASO_KEY: 'recorridos-segundo-paso-32-letras-o-mas', TITULARES_KEY: 'recorridos-titulares-32-letras-o-mas-ok', ...FOTOS, ...CORREO },
+      env: { PORT: new URL(API).port, JWT_SECRET, SEGUNDO_PASO_KEY, TITULARES_KEY: 'recorridos-titulares-32-letras-o-mas-ok', ...FOTOS, ...CORREO },
       reuseExistingServer: false,
     },
     {

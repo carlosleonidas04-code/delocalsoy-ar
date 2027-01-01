@@ -6,8 +6,8 @@ import { consumirIntentos } from './rate-limit.js';
  * Los correos de la cuenta (8.2 y 8.3). La API los deja anotados y el worker los
  * manda. Los enlaces sirven una vez: usarlos borra su fila.
  */
-export type ClaseConEnlace = 'contrasena' | 'confirmar' | 'cambiar';
-type Clase = ClaseConEnlace | 'aviso_cambio' | 'aviso_contrasena';
+export type ClaseConEnlace = 'contrasena' | 'confirmar' | 'cambiar' | 'no_fui_yo';
+type Clase = ClaseConEnlace | 'aviso_cambio' | 'aviso_contrasena' | 'aviso_sin_segundo_paso' | 'aviso_no_comprobado';
 
 /** Sin `usuario_id`, el worker mira si hay una cuenta con ese correo. */
 export const pedirCorreo = (base: Tx, clase: Clase, para: string, usuario_id: string | null = null) => base.correos.create({ data: { clase, para, usuario_id } });
@@ -42,7 +42,11 @@ export async function usarEnlace(tx: Tx, clase: ClaseConEnlace, enlace: string):
  */
 export async function anularEnlaces(tx: Tx, { id, email }: { id: string; email: string }): Promise<void> {
   await tx.correos.deleteMany({ where: { clase: { in: ['contrasena', 'cambiar'] }, OR: [{ usuario_id: id }, { para: email, clase: 'contrasena' }] } });
+  await anularRecuperacion(tx, id);
 }
+
+/** El pedido de sacar el segundo paso se hizo con la contraseña y el correo de antes (8.1). */
+export const anularRecuperacion = (tx: Tx, usuario_id: string) => tx.recuperaciones.deleteMany({ where: { usuario_id, cerrada_en: null } });
 
 const POR_HORA = 10;
 /**

@@ -70,6 +70,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   cargas: [['#/gestion/fuentes', 'admin']],
   titulares: [['#/gestion/titulares', 'moderador']],
   ofertas: [['#/gestion/ofertas', 'moderador']],
+  recuperarUnaCuenta: [['#/gestion/cuentas', 'admin']],
   frenarUnLugar: [['#/gestion/frenar-un-lugar', 'admin']],
   avisosDeContenido: [['#/gestion/avisos', 'moderador']],
   cuidarPatrimonio: [['#/gestion/patrimonio', 'admin']],

@@ -271,6 +271,7 @@ model usuarios {
   segundo_paso segundo_paso?
   sesiones     sesiones[]
   correos      correos[]
+  recuperaciones recuperaciones[]
 
   comercios_reclamados comercio_titulares[]
 
@@ -327,7 +328,7 @@ model sesiones {
 /// la fila; las vencidas las borra la limpieza de cada hora.
 model correos {
   id         String    @id @default(cuid())
-  clase      String    @map("clase") // contrasena | confirmar | cambiar | aviso_cambio | aviso_contrasena
+  clase      String    @map("clase") // contrasena | confirmar | cambiar | no_fui_yo | aviso_…
   usuario_id String?   @map("usuario_id") // null al pedir la contraseña: si hay una cuenta lo mira el worker
   para       String    @map("para")
   huella     String?   @unique @map("huella")
@@ -343,6 +344,27 @@ model correos {
   @@index([usuario_id])
   @@index([para])
   @@map("correos")
+}
+
+/// Quien perdió el segundo paso pide que se lo saquen (WP-8.1). Una sin cerrar por cuenta.
+model recuperaciones {
+  id             String    @id @default(cuid())
+  usuario_id     String    @map("usuario_id")
+  estado         String    @default("pedida") @map("estado") // pedida | avisada | sacada | no_fui_yo | cerrada
+  pedida_en      DateTime  @default(now()) @map("pedida_en")
+  ok_correo      Boolean   @default(false) @map("ok_correo") // contestó desde su correo
+  ok_persona     Boolean   @default(false) @map("ok_persona") // la vieron con su documento
+  comprobada_por String?   @map("comprobada_por")
+  aviso_salio_en DateTime? @map("aviso_salio_en") // lo pone el worker al mandarlo: desde ahí corren las 24 horas
+  confirmada_por String?   @map("confirmada_por") // la otra persona, si la cuenta modera o administra
+  cerrada_en     DateTime? @map("cerrada_en")
+  motivo         String?   @map("motivo") // qué no coincidió: lo lee solo el equipo
+
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id])
+  @@index([cerrada_en, pedida_en])
+  @@map("recuperaciones")
 }
 
 /// Segundo paso para entrar (TOTP, RFC 6238). Aparte de usuarios: ninguna

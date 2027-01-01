@@ -945,6 +945,8 @@ No hay sellos con estos filtros.
 
 ### Más, ordenado por planos
 
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: el orden y los textos de esta pantalla pasan a ser los de `FICHA_BARRA_INFERIOR_Y_MAS.md` §5. El dibujo ya es el nuevo.
+
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-mas)
 
 **Para qué:** encontrar todo lo que no está en la barra de abajo.
