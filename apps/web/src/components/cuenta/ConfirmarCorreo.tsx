@@ -28,7 +28,7 @@ export function ConfirmarCorreo({ reciente = false, nivel = 2 }: { /** La cuenta
   return (
     <section className="datos-seccion" aria-labelledby="confirmar-correo">
       <Titulo id="confirmar-correo">Falta un paso: confirmá tu correo</Titulo>
-      <p>{reciente ? 'Te mandamos un enlace.' : 'Te mandamos un enlace cuando lo pidas.'} Abrilo desde este teléfono o desde cualquier otro.</p>
+      <p>{reciente ? 'Te mandamos un enlace. Abrilo' : 'Pedí el enlace y abrilo'} desde este teléfono o desde cualquier otro.</p>
       <p>Mientras tanto podés usar tu cuenta. Sin confirmar el correo no vas a poder recuperar la contraseña.</p>
       <button type="button" className="crear-cuenta-vecino__boton" aria-disabled={ocupado} onClick={() => void mandar()}>
         {ocupado ? 'Un momento…' : reciente ? 'Mandarlo de nuevo' : 'Mandarme el enlace'}

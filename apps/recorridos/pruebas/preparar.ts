@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
-import { AVISO, COMERCIO, ENLACE_BUENO, idDe, LUGAR, MENSAJE, MURAL, RECLAMO, REPORTE, type Rol } from './entorno';
+import { AVISO, COMERCIO, COMERCIO_QUE_VENDE, ENLACE_BUENO, idDe, LUGAR, MENSAJE, MURAL, OFERTA, permisoDe, RECLAMO, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
@@ -17,11 +17,13 @@ export default async function preparar(): Promise<void> {
   if (!deEstaMaquina) throw new Error('DATABASE_URL tiene que apuntar a una base de prueba en esta máquina.');
   if ((await prisma.subnodos.count()) === 0) throw new Error('La base no tiene lugares: falta correr db:seed.');
 
-  for (const rol of ['ciudadano', 'moderador', 'admin'] as Rol[]) {
+  for (const rol of ['ciudadano', 'moderador', 'admin', 'vende'] as Rol[]) {
     const id = idDe(rol);
     // «x» no es un resumen de contraseña: con estas cuentas no se puede entrar por la pantalla.
-    await prisma.usuarios.upsert({ where: { id }, update: { rol }, create: { id, email: `${id}@example.org`, password_hash: 'x', rol } });
+    await prisma.usuarios.upsert({ where: { id }, update: { rol: permisoDe(rol) }, create: { id, email: `${id}@example.org`, password_hash: 'x', rol: permisoDe(rol) } });
   }
+  await siFalta(prisma.segundo_paso.findUnique({ where: { usuario_id: idDe('vende') } }), () =>
+    prisma.segundo_paso.create({ data: { usuario_id: idDe('vende'), clave_cifrada: 'x', activo_en: new Date() } }));
 
   const huella = createHash('sha256').update(ENLACE_BUENO).digest('hex');
   const vence_en = new Date(Date.now() + 86_400_000);
@@ -40,8 +42,30 @@ export default async function preparar(): Promise<void> {
         titulares: { create: { usuario_id: idDe('ciudadano'), estado: 'comprobado', metodo: 'cuit', nombre_legal: 'Comercio de prueba', cuit: '30000000007', comprobado_en: new Date() } },
       },
     }));
+  await siFalta(prisma.activos.findUnique({ where: { id: COMERCIO_QUE_VENDE } }), () =>
+    prisma.activos.create({
+      data: {
+        ...comun, id: COMERCIO_QUE_VENDE, tipo: 'local', titulo: 'Taller de prueba',
+        comercio_ficha: { create: { rubro_id: 'local_production.crafts', atributos: {}, habilitacion: { estado: 'sin_dato' }, titularidad: {} } },
+        titulares: {
+          create: {
+            usuario_id: idDe('vende'), estado: 'comprobado', metodo: 'cuit', nombre_legal: 'Taller de prueba', cuit: '30000000015', domicilio: 'Calle de prueba 100',
+            correo_atencion: 'taller@example.org', data_fiscal_url: 'https://qr.afip.gob.ar/?qr=prueba', ok_cuit: true, ok_comercio: true, ok_persona: true, persona_como: 'visita', comprobado_en: new Date(),
+          },
+        },
+      },
+    }));
   await siFalta(prisma.comercio_relay.findUnique({ where: { id: MENSAJE } }), () =>
     prisma.comercio_relay.create({ data: { id: MENSAJE, comercio_id: COMERCIO, mensaje: '¿Tienen pan sin sal?', creado_por_hash: 'recorridos-otra', hash: MENSAJE } }));
+  await siFalta(prisma.productos.findUnique({ where: { id: OFERTA } }), async () => {
+    const titular = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: COMERCIO } });
+    return prisma.productos.create({
+      data: {
+        id: OFERTA, activo_id: COMERCIO, slug: OFERTA, nombre: 'Panera de mimbre', categoria: 'retail', estado: 'aprobado', temporada_meses: [], created_by_hash: 'recorridos',
+        tipo: 'producto', formas: ['en_el_local'], arrepentimiento: 'tiene', condicion: 'nuevo', precio_centavos: 1_200_000, precio_sin_impuestos_centavos: 991_736, unidad: 'unidad', a_cargo_de: titular.id,
+      },
+    });
+  });
   await siFalta(prisma.activos.findUnique({ where: { id: LUGAR } }), () =>
     prisma.activos.create({
       data: {

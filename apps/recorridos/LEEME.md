@@ -9,6 +9,8 @@ celular, a 390 px. Corre sola en cada PR: `.github/workflows/recorridos.yml`.
   Caucete y Capital. Abrir, reportar con ubicación, crear la cuenta y ver «Recibido».
 - **`murales.spec.ts`**: un mural de punta a punta, con fotos: lo suma un vecino, lo aprueba la
   moderación, lo reclama quien lo pintó, lo confirman, le dan las gracias, le escriben y contesta.
+- **`ofertas.spec.ts`**: quien vende carga una oferta, la deja en borrador, la publica, la cambia y
+  la retira; y un cambio que pide revisión espera sin sacar la que se ve.
 - **`accesibilidad.spec.ts`**: todas las pantallas de `apps/web/src/rutas.ts`, en claro y en
   oscuro. Sin fallas de WCAG 2.2 A y AA que axe pueda ver, sin desborde de ancho, sin errores de
   la página, sin respuestas de error y sin quedar en «No encontramos…».
@@ -28,7 +30,7 @@ pnpm --filter @delocalsoy/recorridos recorrer
 
 Con `CON_SAFARI=1` suma WebKit. Compila, levanta y apaga solo la API (3301), el worker y la
 web (3300), como en producción. Carga tres
-cuentas y seis datos de prueba, por eso se niega a correr contra una base que no sea local.
+cuentas y los datos de prueba, por eso se niega a correr contra una base que no sea local.
 
 ## Al sumar una pantalla
 
@@ -37,8 +39,8 @@ cuenta se abre. Si necesita un dato, se carga en `preparar.ts`.
 
 ## Lo que no mira
 
-- Dos rutas que la web pide y la API no tiene: `/api/modelo-federado` (en todas las pantallas) y
-  `/api/merchant-products` (se retira con el 5.8). Están en `NO_EXISTEN`; al arreglarlas, se sacan.
+- Una ruta que la web pide en todas las pantallas y la API no tiene: `/api/modelo-federado`. Está
+  en `NO_EXISTEN`; al arreglarla, se saca.
 - La maqueta interna (`#lab`): se abre y no tiene que dar errores, pero no cumple la norma y en
   Safari se va 739 px de ancho. Está pendiente.
 - Estados que aparecen al tocar (un diálogo, un formulario con errores), salvo los de la alfa.

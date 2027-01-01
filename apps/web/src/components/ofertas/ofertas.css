@@ -1,0 +1,41 @@
+/* 5.8, parte B: «Mis ofertas» y «Cargar una oferta». Usan datos.css, gestion.css y titulares.css de base. */
+.ofertas-mias { margin: 0; padding: 0; list-style: none; }
+.datos-seccion .ofertas-mias > li { align-items: stretch; padding: 14px 0; }
+.pantalla-datos .ofertas-mias h3 { margin: 0; }
+.ofertas-mias fieldset { min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
+.ofertas-mias legend { padding: 0; font-weight: 600; }
+.ofertas-hoy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ofertas-hoy .datos-boton[aria-pressed='true'] {
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: var(--color-bg-surface);
+}
+.oferta-tipos { margin: 12px 0; padding: 0; list-style: none; }
+.oferta-tipos li + li { margin-top: 8px; }
+.oferta-tipos li > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 1rem/1.35 var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.oferta-tipos strong { font-weight: 600; }
+.oferta-tipos span { font-size: 0.875rem; color: var(--color-text-secondary); }
+.oferta-dos { display: flex; gap: 8px; max-width: 420px; }
+.oferta-dos > * { flex: 1 1 0; min-width: 0; }
+.oferta-meses { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.pantalla-datos .oferta-meses .gestion-opcion { min-width: 72px; }
+.oferta-vista { margin-top: 20px; padding: 12px 14px; border: 1.5px dashed var(--color-border-strong); border-radius: 12px; }
+.pantalla-datos .oferta-vista p { margin: 4px 0; }
+.oferta-mas { margin-top: 12px; }
+.oferta-mas > summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }

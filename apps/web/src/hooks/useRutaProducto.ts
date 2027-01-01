@@ -19,7 +19,10 @@ import { nombreDepartamento } from '../lib/departamentos';
 import type { QueAbre } from '../lib/porCorreo';
 import type { ParteDelPortal } from '../lib/portal';
 import type { VistaComprobar } from '../pantallas/PantallaComprobar';
-import { resolverRuta, type RutaResuelta } from '../rutas';
+import type { TipoDeOferta } from '../lib/cargarOferta';
+import { resolverRuta, type RutaId, type RutaResuelta } from '../rutas';
+
+const DE_UN_COMERCIO: readonly RutaId[] = ['esMio', 'quienVende', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'nuevaOferta', 'seguirOferta', 'editarOferta'];
 
 const hashActual = () => (typeof window === 'undefined' ? '' : window.location.hash);
 
@@ -90,7 +93,13 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     abrirComparacion: id === 'comparar',
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     /** De qué comercio es el titular o los datos que se piden (5.7, parte C). */
-    titularDe: id === 'esMio' || id === 'quienVende' || id === 'misDatos' || id === 'cuentaCobro' || id === 'pasar' ? ruta!.parametros.id : null,
+    titularDe: id !== undefined && DE_UN_COMERCIO.includes(id) ? ruta!.parametros.id : null,
+    /** Qué se carga: una nueva de ese tipo, un borrador o una que ya está (5.8, parte B). */
+    oferta: {
+      tipo: (id === 'nuevaOferta' ? (ruta!.parametros.tipo ?? null) : null) as TipoDeOferta | null,
+      borradorId: id === 'seguirOferta' ? ruta!.parametros.borrador : null,
+      ofertaId: id === 'editarOferta' ? ruta!.parametros.oferta : null,
+    },
     /** Qué pantalla del Portal es y qué nombra (WP-3.7): «#lugar/:id» es la ficha de Patrimonio. */
     portal: {
       parte: (id === 'portalParte' ? ruta!.parametros.parte : id === 'lugar' ? 'patrimonio' : 'avisos') as ParteDelPortal,

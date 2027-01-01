@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Package, RotateCcw, Search } from 'lucide-react';
 import { SYNTHETIC_MODE_WARNING_TEXT, type DataSource } from '../lib/dataSource';
 import { ComercioRelayForm } from './ComercioRelayForm';
-import { hashAvisar, hashBloquear, hashEsMio, hashQuienVende } from '../lib/titulares';
+import { MI_COMERCIO, hashAvisar, hashBloquear, hashEsMio, hashQuienVende } from '../lib/titulares';
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
@@ -332,7 +332,7 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
           {TITULO_VITRINA}
         </h3>
         <a
-          href="#productos-comercio"
+          href={MI_COMERCIO}
           className="vitrina-comercios__boton"
           style={{
             display: 'inline-flex',
@@ -342,7 +342,7 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
           }}
         >
           <Package size={15} aria-hidden="true" />
-          <span>{TEXTOS_MERCADO_PROXIMIDAD.botonProductosPanel}</span>
+          <span>{TEXTOS_MERCADO_PROXIMIDAD.botonMiComercio}</span>
         </a>
       </div>
       <p className="vitrina-comercios__intro">{INTRO_VITRINA}</p>

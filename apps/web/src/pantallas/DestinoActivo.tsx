@@ -13,6 +13,7 @@ import type { LugarElegido } from '../lib/lugarElegido';
 import {
   PantallaAyuda,
   PantallaBienvenida,
+  PantallaCargarOferta,
   PantallaCargas,
   PantallaComoSeVe,
   PantallaCorreo,
@@ -29,6 +30,7 @@ import {
   PantallaMapa,
   PantallaMas,
   PantallaMisDatos,
+  PantallaMisOfertas,
   PantallaPasar,
   PantallaPortal,
   PantallaPortalParte,
@@ -78,7 +80,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'misOfertas', 'cargarOferta', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
 
 export function DestinoActivo({
   ruta,
@@ -146,6 +148,10 @@ export function DestinoActivo({
       {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'cuentaCobro' && ruta.titularDe !== null && <PantallaCuentaCobro key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'pasar' && ruta.titularDe !== null && <PantallaPasar key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'misOfertas' && ruta.titularDe !== null && <PantallaMisOfertas key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'cargarOferta' && ruta.titularDe !== null && (
+        <PantallaCargarOferta key={[ruta.titularDe, ...Object.values(ruta.oferta)].join()} comercioId={ruta.titularDe} {...ruta.oferta} />
+      )}
       {destino === 'recibir' && <PantallaRecibir />}
       {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
       {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}

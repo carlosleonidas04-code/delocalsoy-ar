@@ -410,7 +410,7 @@
       ],
       "responses": {
         "200": {
-          "description": "Una página, con el total. freno: causa (no_se_vende | sin_comprobar | otra_persona), palabra y el cambio que espera. visto se manda al decidir"
+          "description": "Una página, con el total y cada oferta entera, como la va a leer el vecino. freno: causa (no_se_vende | sin_comprobar | otra_persona), palabra y el cambio que espera. visto se manda al decidir"
         },
         "400": {
           "description": "Consulta inválida"

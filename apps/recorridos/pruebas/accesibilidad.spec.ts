@@ -9,7 +9,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { resolverRuta, type RutaId } from '../../web/src/rutas';
-import { AVISO, COMERCIO, ENLACE_BUENO, entrar, erroresDe, LUGAR, MENSAJE, MURAL, PATRIMONIO, RECLAMO, REPORTE, sinInternet, type Rol } from './entorno';
+import { AVISO, BORRADOR, COMERCIO, conBorrador, ENLACE_BUENO, entrar, erroresDe, LUGAR, MENSAJE, MURAL, OFERTA, PATRIMONIO, RECLAMO, REPORTE, sinInternet, type Rol } from './entorno';
 
 /** Una dirección y con qué cuenta se abre; sin cuenta si no dice nada. */
 type Visita = readonly [hash: string, rol?: Rol];
@@ -36,6 +36,10 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   misDatos: [[`#/mi/comercio/${COMERCIO}/datos`, 'ciudadano']],
   cuentaCobro: [[`#/mi/comercio/${COMERCIO}/cobro`, 'ciudadano']],
   pasar: [[`#/mi/comercio/${COMERCIO}/pasar`, 'ciudadano']],
+  misOfertas: [[`#/mi/comercio/${COMERCIO}/ofertas`, 'ciudadano']],
+  nuevaOferta: ['', '/producto', '/comida', '/trabajo'].map((t) => [`#/mi/comercio/${COMERCIO}/ofertas/nueva${t}`, 'ciudadano'] as const),
+  seguirOferta: [[`#/mi/comercio/${COMERCIO}/ofertas/borrador/${BORRADOR}`, 'ciudadano']],
+  editarOferta: [[`#/mi/comercio/${COMERCIO}/ofertas/editar/${OFERTA}`, 'ciudadano']],
   recibir: [['#/mi/recibir-comercio', 'ciudadano']],
   lugar: [[`#lugar/${PATRIMONIO}`]],
   donde: [['#/territorio']],
@@ -89,8 +93,8 @@ const SIN_LA_NORMA: readonly string[] = ['lab'];
 /** Un código o un enlace que se busca a propósito sin que exista, y la maqueta interna, que pide rutas que nunca hubo. */
 const PUEDE_FALTAR: readonly string[] = ['comprobarCodigo', 'claveNueva', 'correo', 'lab'];
 
-/** Faltas conocidas: la web las pide y la API no las tiene. La primera, en todas las pantallas. */
-const NO_EXISTEN: readonly string[] = ['/api/modelo-federado', '/api/merchant-products'];
+/** Falta conocida: la web la pide en todas las pantallas y la API no la tiene. */
+const NO_EXISTEN: readonly string[] = ['/api/modelo-federado'];
 
 const NORMA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -100,6 +104,7 @@ for (const [id, visitas] of Object.entries(PANTALLAS)) {
       expect(resolverRuta(hash)?.ruta.id, 'la dirección es de otra fila de rutas.ts').toBe(id);
       await sinInternet(context);
       await entrar(context, rol ?? null);
+      if (id === 'seguirOferta') await conBorrador(context, 'ciudadano');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const errores = erroresDe(page);
       const caidas: string[] = [];

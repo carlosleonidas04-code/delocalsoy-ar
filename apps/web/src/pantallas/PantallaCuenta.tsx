@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { CrearCuentaVecino } from '../components/artefactos/CrearCuentaVecino';
 import { useSesion } from '../components/artefactos/SesionProvider';
 import { BorrarCuenta, CuentaBorrada } from '../components/cuenta/BorrarCuenta';
+import { CerrarSesion } from '../components/cuenta/CerrarSesion';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
 import { ConfirmarCorreo, faltaConfirmar } from '../components/cuenta/ConfirmarCorreo';
 import { CorregirMisDatos } from '../components/cuenta/CorregirMisDatos';
@@ -100,6 +101,7 @@ function LaCuenta({
         alVencerse={alVencerse}
       />
       <TusDatos
+        cuenta={usuario.id}
         esVisitante={esVisitante}
         alCerrarTodas={() => alSalir('Listo. Cerramos tu sesión en todos los dispositivos.')}
         alVencerse={alVencerse}
@@ -232,9 +234,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
       )}
       {(usuario !== null || revision === 'falla') && !enLaPuerta && (
         <>
-          <button type="button" className="datos-boton cuenta-salir" onClick={() => salir('Cerraste tu sesión.')}>
-            Cerrar sesión
-          </button>
+          <CerrarSesion key={usuario?.id} cuenta={usuario?.id ?? null} alCerrar={() => salir('Cerraste tu sesión.')} />
           {usuario !== null && (
             <details className="datos-audita">
               <summary>Detalle para quien audita</summary>
