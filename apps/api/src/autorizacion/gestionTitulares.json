@@ -1,0 +1,9 @@
+{
+  "nota": "5.7: comprobar titulares; ver los datos queda anotado en accesos_a_datos",
+  "operaciones": {
+    "GET /titulares": "admin, moderador",
+    "GET /titulares/:reclamoId/datos": "admin, moderador",
+    "POST /titulares/:reclamoId/comparar": "admin, moderador",
+    "POST /titulares/:reclamoId/decision": "admin, moderador"
+  }
+}

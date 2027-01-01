@@ -1,0 +1,344 @@
+{
+  "/api/nodos": {
+    "get": {
+      "summary": "Vocabulario CORE-003 (EV-029): listar nodos federados con población INDEC y centro",
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "500": {
+          "description": "Error interno"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}": {
+    "get": {
+      "summary": "Un nodo federado por key (capital | caucete | iglesia)",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/accesibilidad": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R5 (#157, épica #152): dashboard público de accesibilidad peatonal del nodo — conteos CON cobertura y fecha, NUNCA puntajes globales (R5/ADR-036): features del dominio movilidad (accessibility + sidewalks) por capa y por fuente con desglose por estado, reportes por categoría, tramos de vereda priorizados vs. relevados (los 18 declarados del anuncio de repavimentación microcentro 2026 — fuente repavimentacion_microcentro_2026 — son anuncio ≠ obra: estado por tramo exige verificación municipal, R15), observaciones de accesibilidad ingresadas/revisadas/corroboradas/disputadas (estado de revisión por registro) e hitos con ficha y fecha de última revisión",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}; data: {nodo_key, generado_en, regla, features_por_capa[], features_por_fuente[], reportes_por_categoria[], tramos_vereda {priorizados, con_relevamiento, cobertura, fecha_corte, cautela}, observaciones {ingresadas, revisadas, corroboradas, disputadas, ilustrativas, fecha_corte}, hitos[]}"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/ask": {
+    "post": {
+      "summary": "NODO-VIG VIG-006 (NVIG-R8 #188, épica #167): consulta territorial ética — recuperación full-text nativa PostgreSQL (español) sobre rag_index, SIN LLM: interpretación y sugerencia son PLANTILLAS AUTORIZADAS por dominio dominante (patrimonial|productivo_rural|turistico|territorial — nada generado); sin fragmentos → null honesto (R15); confidence derivado de la cobertura de fuentes; toda respuesta nace human_review 'pending' (revisión humana habilitada); filtros opcionales subnodo y n1 (capital N1 primaria de activos aprobados no restricted); restricted y sensible JAMÁS indexados ni recuperados (ADR-036, VIG-004)",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "pregunta"
+              ],
+              "properties": {
+                "pregunta": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                },
+                "subnodo": {
+                  "type": "string"
+                },
+                "n1": {
+                  "type": "string",
+                  "enum": [
+                    "productivo_rural",
+                    "turistico",
+                    "patrimonial",
+                    "civico_social"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}; data: {nodo_key, pregunta, dato (fragmentos autorizados con fuentes), dominio, interpretacion, sugerencia (plantillas o null), fuentes deduplicadas, confidence, recovered, human_review: 'pending'}"
+        },
+        "400": {
+          "description": "Pregunta inválida (3-300 caracteres; subnodo slug; n1 de la taxonomía)"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "429": {
+          "description": "Más de 60 preguntas por minuto desde la misma conexión: reintentar según Retry-After"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/capas": {
+    "get": {
+      "summary": "Catálogo de capas del nodo",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/categorias": {
+    "get": {
+      "summary": "Categorías de reporte del nodo (layer = capa.key)",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/features": {
+    "get": {
+      "summary": "Features del nodo (domain heredado de la capa, lat/lng, is_synthetic)",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/infraestructura-movilidad": {
+    "get": {
+      "summary": "NODO-VIG-3 VIG-013 (#382, épica #377): dashboard público «Infraestructura y movilidad» del nodo (patrón NCAP-R5 #157) — conteos CON cobertura y fecha, NUNCA puntajes globales (R5/ADR-036), lectura pública anónima SIN migración ni tabla nueva. Secciones: obras viales por estado del ciclo (declared/in_execution/completed — anuncio ≠ obra, R15) y por fuente con km_ejecucion null honesto (los km de los tramos no están estructurados en fuente verificada — null ≠ 0); puntos críticos del AMC VIG-011 por estado de revisión con lista id/titulo/estado/observado_at SIN lat/lng (ADR-036: el dashboard cuenta, no dibuja; community_validated ≠ verificado — la comunidad corrobora, NUNCA verifica); paradas de transporte (capa parada_transporte nace VACÍA, R15 — sin padrón verificado no se siembran paradas; fuente secundaria/provisional ADR-035); cobertura SOS (red verificada del Paso Agua Negra VIG-010 + 3 brechas por tramo DECLARADAS por el trabajo territorial — ADR-027, jamás padrón oficial); resumen del tablero de pedidos DPV VIG-012 («X de 15 presentados · Y respondidos (corte …)») y 6 KPIs VIG-013 leídos de kpi_snapshots (patrón VIG-003: materializados por el consumidor vig003-kpi — sin corrida → 0 snapshots honestos, R15).",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: {nodo_key, generado_en, regla, obras {total, por_estado, por_fuente[], km_ejecucion, km_nota, fecha_corte, cautela}, puntos_criticos {total, por_estado, criticos[], fecha_corte, cautela}, paradas_transporte {total, por_estado, cobertura, fuente, cautela}, cobertura_sos {red_por_estado, brechas_declaradas[], fecha_corte, cautela}, pedidos_dpv {esperados_documento, presentados, respondidos, cobertura, fecha_corte}, kpis {total, snapshots[], fecha_corte, nota}}}"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/kpis": {
+    "get": {
+      "summary": "NODO-VIG VIG-003 (NVIG-R3 #182, épica #167): KPIs materializados del nodo — set honesto v1 de 9 KPIs re-computado desde el dominio por el consumidor vig003-kpi del worker (upsert idempotente por nodo_key+kpi_key en kpi_snapshots); agregados sin PII (Ley 25.326), restricted excluida del cálculo (ADR-036), cobertura v1 null honesto (R15); count 0 = nodo sin snapshots aún",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; filas kpi_snapshots (kpi_key, valor, detalles, computed_at)"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/observatorio": {
+    "get": {
+      "summary": "LIC-DLUI LIC-R1 (LIC-01 #457, épica #448): panel público del observatorio de indicadores del nodo — los 5 KPIs del observatorio (set LIC-01: reportes_por_estado, fuentes_ingestadas_por_nodo, capas_con_metadatos, cobertura_reportes_distrito + set LIC-02: tramos_con_relevamiento — accesibilidad del anuncio LIC-R2 #453, conteo CON cobertura «0 de 18» honesto DL-5, jamás puntajes globales de accesibilidad ni de personas) leídos de kpi_snapshots (patrón VIG-003: los materializa el consumidor vig003-kpi — sin corrida del worker → 0 honesto, R15), la ficha metodológica de cada clave (DL-1: fórmula+fuente+cobertura, patrón IDERA v2.0) y las familias nuevas del temario (segregación socioespacial, género y cuidados, salud urbana, vivienda y hábitat) declaradas sin_fuente_ingestada con valor null (DL-1: null ≠ 0 — R15: sin fuente ingestado el indicador NO se computa, jamás se estima). Conteos CON cobertura y fecha, NUNCA puntajes globales (R5/ADR-036). Lectura pública anónima; 404 nodo inexistente (R15).",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data: {nodo_key, generado_en, regla, kpis: {total, snapshots: [{kpi_key, valor, detalles, computed_at}], fecha_corte, nota}, fichas_metodologicas: [{clave, nombre, formula, fuente, cobertura}], familias_sin_fuente_ingestada: [{familia, estado, valor, cautela}]}}"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/reportes": {
+    "get": {
+      "summary": "Reportes del nodo (flujo received → resolved). Sin quién reportó: ni seudónimo, ni alias, ni mediador, ni consentimiento (ADR-027).",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "404": {
+          "description": "Nodo no encontrado"
+        }
+      }
+    }
+  },
+  "/api/nodos/{key}/subnodos": {
+    "get": {
+      "summary": "NODO-VIG VIG-001 (#171, épica #167): jerarquía territorial del nodo — distritos, parajes, subparajes y localidades INDEC del primer lote ratificado (34 en iglesia); filtros ?type=district|paraje|subparaje|locality y ?parent=<key>|none (none = hijos directos del nodo)",
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "parent",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; lat/lng solo con punto público y su fuente en external_source (bahra | georef | wikipedia_es | geosanjuan); null = sin punto"
+        },
+        "400": {
+          "description": "Filtros inválidos (type/parent)"
+        },
+        "404": {
+          "description": "Nodo no encontrado (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno"
+        }
+      }
+    }
+  }
+}

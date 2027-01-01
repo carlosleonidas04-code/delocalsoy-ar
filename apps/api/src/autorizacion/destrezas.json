@@ -1,0 +1,9 @@
+{
+  "nota": "M5-S4 #501: destrezas_intercambio (Nazaret, ADR-046/055) — alta y estado con sesión (SOLO el titular decide), catálogo público sin PII (jamás titular_hash) y agregado k≥5 ADR-069 (agregado sobre personas, precedente capacidades M5-S1)",
+  "operaciones": {
+    "POST /": "sesion",
+    "GET /": "publica",
+    "PATCH /:id/estado": "sesion",
+    "GET /agregado": "publica"
+  }
+}

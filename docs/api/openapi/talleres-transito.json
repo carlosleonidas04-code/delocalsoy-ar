@@ -1,0 +1,191 @@
+{
+  "/api/talleres-transito/talleres": {
+    "post": {
+      "summary": "M5-S3: alta del taller de tránsito (ADR-060) — organización/institución/cooperativa JAMÁS persona (ADR-041); nace en_taller con plan null → sin_plan_transito VISIBLE (R15); federación C15: referencia externa ENLAZADA, jamás copiada (DL-7); anti-PII sin eco (ADR-027); idempotencia sha256 → 409; sello taller_transito.alta con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "actor_social_id",
+                "nodo_key",
+                "nombre"
+              ],
+              "properties": {
+                "actor_social_id": {
+                  "type": "string",
+                  "description": "actores_sociales.id — jamás persona (ADR-041)"
+                },
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "nombre": {
+                  "type": "string",
+                  "description": "texto anti-PII — compuerta server-side"
+                },
+                "descripcion": {
+                  "type": "string"
+                },
+                "referencia_externa_id": {
+                  "type": "string",
+                  "description": "referencias_externas.id — federación C15 (ENLAZAR jamás copiar)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Taller declarado (en_taller, sin_plan_transito visible)"
+        },
+        "400": {
+          "description": "400 — datos inválidos, actor de tipo persona (ADR-041) o payload con PII rechazado SIN eco"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "404": {
+          "description": "404 — actor social o referencia externa no encontrada"
+        },
+        "409": {
+          "description": "409 — idempotencia (actor|nodo|nombre|publicador)"
+        }
+      }
+    },
+    "get": {
+      "summary": "M5-S3: catálogo público de talleres sin PII (jamás created_by_hash) — orden cronológico anti-ranking (R5/ADR-036); plan_estado COMPUTADO en lectura: sin_plan_transito se ve, jamás se maquilla (R15).",
+      "responses": {
+        "200": {
+          "description": "Catálogo con estado del ciclo y plan_estado honesto"
+        }
+      }
+    }
+  },
+  "/api/talleres-transito/talleres/cobertura": {
+    "get": {
+      "summary": "M5-S3: cobertura «X de N» honesta por nodo (DL-5) — talleres con plan / total; sin_plan_transito SE DECLARA (R15); k≥5 no aplica: agregado sobre recursos institucionales, no personas (precedente sumideros M3-S4); insumo C13 del Índice de Acogida.",
+      "responses": {
+        "200": {
+          "description": "Cobertura: total, con_plan, sin_plan_transito, por_nodo"
+        }
+      }
+    }
+  },
+  "/api/talleres-transito/talleres/{id}/estado": {
+    "post": {
+      "summary": "M5-S3: transición por matriz CERRADA (Ley 26.816, Res. 213/2026): en_taller → en_transito → insercion_inclusiva — 409 honesto si no; SOLO quien publicó (403); sello taller_transito.estado con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "en_taller",
+                    "en_transito",
+                    "insercion_inclusiva"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Estado cambiado"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo quien publicó el taller"
+        },
+        "404": {
+          "description": "404 — taller no encontrado"
+        },
+        "409": {
+          "description": "409 — transición no permitida por la matriz cerrada (ADR-060)"
+        }
+      }
+    }
+  },
+  "/api/talleres-transito/talleres/{id}/plan": {
+    "patch": {
+      "summary": "M5-S3: declara o reemplaza el plan de tránsito — SOLO quien publicó el taller (403 si no); el plan null previo era sin_plan_transito VISIBLE y declararlo es un acto sellado (R15); sello taller_transito.plan_declarado con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "plan"
+              ],
+              "properties": {
+                "plan": {
+                  "type": "string",
+                  "description": "texto anti-PII (10..2000) — compuerta server-side"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Plan declarado (plan_estado: declarado)"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo quien publicó el taller"
+        },
+        "404": {
+          "description": "404 — taller no encontrado"
+        }
+      }
+    }
+  }
+}

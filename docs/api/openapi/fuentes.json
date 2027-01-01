@@ -1,0 +1,98 @@
+{
+  "/api/fuentes": {
+    "get": {
+      "summary": "NODO-CAU R2: catálogo público y anónimo de fuentes espaciales (ADR-035)",
+      "description": "Catálogo espacial (49 fuentes: 15 Caucete + 20 Valle de Iglesia + 1 SIIC web + 9 Capital + 4 Iglesia VIG-010) con organismo, URL, tipo de acceso, licencia, estado honesto de disponibilidad y cautela central. Registro de procedencia, no de datos. ADR-085 (DH 13/12/2026): el listado RAG de fuentes_autorizadas vive en /api/asistente/fuentes.",
+      "tags": [
+        "fuentes"
+      ],
+      "responses": {
+        "200": {
+          "description": "Catálogo completo (orden por organismo)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "count": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "organismo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tipo": {
+                          "type": "string"
+                        },
+                        "licencia": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "estado": {
+                          "type": "string"
+                        },
+                        "cautela": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06)"
+        }
+      }
+    }
+  },
+  "/api/fuentes/{clave}": {
+    "get": {
+      "summary": "NODO-CAU R2 (#138/#147): ficha pública de una fuente del catálogo (estado honesto + cautela)",
+      "parameters": [
+        {
+          "name": "clave",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}"
+        },
+        "404": {
+          "description": "Fuente no encontrada en el catálogo (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  }
+}

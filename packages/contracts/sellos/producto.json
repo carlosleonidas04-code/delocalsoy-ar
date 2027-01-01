@@ -1,0 +1,26 @@
+[
+  {
+    "sello": "producto.atributos_editados",
+    "dominio": "productos (MK-3b, PATCH de oferta)",
+    "origen": "#426 (EV-095)",
+    "frase": "Se editaron los datos de un producto."
+  },
+  {
+    "sello": "producto.estado_cambiado",
+    "dominio": "productos",
+    "origen": "#189",
+    "frase": "Cambió el estado de un producto."
+  },
+  {
+    "sello": "producto.frenado",
+    "dominio": "productos (5.13)",
+    "origen": "EV-337",
+    "frase": "Una oferta quedó esperando que la mire una persona, o se decidió sin cambiarla."
+  },
+  {
+    "sello": "producto.propuesto",
+    "dominio": "productos",
+    "origen": "#189",
+    "frase": "Se propuso un producto."
+  }
+]

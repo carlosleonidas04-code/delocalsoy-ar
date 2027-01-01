@@ -1,0 +1,58 @@
+{
+  "/api/atlas/{nodo}": {
+    "get": {
+      "operationId": "atlasNodo",
+      "summary": "Atlas Territorial por nodo (MVP-1 — RFC-021)",
+      "description": "Composición de SOLO-LECTURA de superficies públicas ya acreditadas (ADR-084): vocabulario CORE-002, KPIs del observatorio LIC-R1, capa de amenaza sísmica LIC-R4, convenios LIC-R9 y matriz curricular MVP-1 (ADR-082). Cada bloque declara su estado honesto: publicado | sin_fuente_ingestada | en_custodia (R15: null ≠ 0, lo vacío se declara, nada se fabrica). Sin nueva escritura territorial, sin geometrías de dominios sensibles (patrón Iglesia) y jamás ranking entre nodos (R5/ADR-036). Nodo fuera del vocabulario canónico → 400.",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          },
+          "description": "clave canónica del nodo (vocabulario CORE-002)"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Composición honesta por bloque — los 5 bloques acreditados con estado declarado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Nodo desconocido — vocabulario canónico: capital | caucete | iglesia"
+        },
+        "500": {
+          "description": "Fallo interno — el detalle queda server-side (AUD-06)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "operaciones": {
+    "GET /": "publica",
+    "GET /tipos": "publica",
+    "GET /comprobar": "publica",
+    "GET /historia": "publica",
+    "GET /control": "publica"
+  }
+}

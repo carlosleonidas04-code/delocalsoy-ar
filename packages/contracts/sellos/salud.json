@@ -1,0 +1,8 @@
+[
+  {
+    "sello": "salud.agregado_ingestado",
+    "dominio": "salud_agregados",
+    "origen": "LIC-DLUI LIC-R6 (#449, épica #448 — DL-11)",
+    "frase": "Se cargó un dato de salud del lugar, sin datos de personas."
+  }
+]

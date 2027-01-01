@@ -1,0 +1,86 @@
+[
+  {
+    "sello": "comercio.atributos_editados",
+    "dominio": "comercios",
+    "origen": "#248 → #300",
+    "frase": "Se editaron los datos de un comercio."
+  },
+  {
+    "sello": "comercio.cuenta_cobro",
+    "dominio": "comercios (5.7)",
+    "origen": "EV-330",
+    "frase": "Cambió la cuenta para cobrar de un comercio, o se comprobó."
+  },
+  {
+    "sello": "comercio.estado_cambiado",
+    "dominio": "comercios",
+    "origen": "#248 → #300",
+    "frase": "Cambió el estado de un comercio."
+  },
+  {
+    "sello": "comercio.freno",
+    "dominio": "comercios (5.13)",
+    "origen": "EV-345",
+    "frase": "Se frenó un comercio por un tiempo, o se sacó el freno."
+  },
+  {
+    "sello": "comercio.habilitacion_actualizada",
+    "dominio": "comercios (MK-2)",
+    "origen": "#254 → #302 (EV-073)",
+    "frase": "Se actualizó la habilitación de un comercio."
+  },
+  {
+    "sello": "comercio.ingestado",
+    "dominio": "comercios (MK-1)",
+    "origen": "#248 → #300 (EV-070)",
+    "frase": "Se cargó un comercio."
+  },
+  {
+    "sello": "comercio.pase",
+    "dominio": "comercios (5.7)",
+    "origen": "EV-335",
+    "frase": "Un titular creó o anuló un código para pasar su comercio."
+  },
+  {
+    "sello": "comercio.relay_recibido",
+    "dominio": "comercios (MK-4 relay)",
+    "origen": "#427 (EV-098)",
+    "frase": "Un comercio recibió un mensaje."
+  },
+  {
+    "sello": "comercio.titular_cambiado",
+    "dominio": "comercios (5.7)",
+    "origen": "EV-326",
+    "frase": "Un comercio cambió de titular."
+  },
+  {
+    "sello": "comercio.titular_datos",
+    "dominio": "comercios (5.7)",
+    "origen": "EV-326",
+    "frase": "Se revisaron los datos de quien es titular de un comercio."
+  },
+  {
+    "sello": "comercio.titularidad_desistida",
+    "dominio": "comercios (MK-2)",
+    "origen": "#254 → #302",
+    "frase": "Se retiró un pedido de titularidad de un comercio."
+  },
+  {
+    "sello": "comercio.titularidad_rechazada",
+    "dominio": "comercios (M-A)",
+    "origen": "#1037",
+    "frase": "Se rechazó un pedido de titularidad de un comercio."
+  },
+  {
+    "sello": "comercio.titularidad_reclamada",
+    "dominio": "comercios",
+    "origen": "#248 → #300",
+    "frase": "Alguien pidió figurar como titular de un comercio."
+  },
+  {
+    "sello": "comercio.titularidad_verificada",
+    "dominio": "comercios",
+    "origen": "#248 → #300",
+    "frase": "Se verificó quién es el titular de un comercio."
+  }
+]

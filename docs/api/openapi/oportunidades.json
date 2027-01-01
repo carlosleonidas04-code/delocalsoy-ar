@@ -1,0 +1,330 @@
+{
+  "/api/oportunidades": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R6 (#158): lectura pública y anónima de oportunidades de desarrollo local (Banco de Potencialidades, Bloque 9); filtros ?nodo= ?tipo= ?estado= (se publica desde validated: ni lo que nadie revisó, ni lo descartado, ni lo archivado) y ?subnodo=; sin recorte espacial — la oportunidad no tiene geometría propia (contexto territorial por nodo+subnodo); NCAP-R6-ext #165: paginación ?limit= (1-100, default 20) y ?offset= (>=0, default 0) con el total de la consulta en el header X-DELocalSoy-Total-Count",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "estado",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "validated",
+              "prioritized",
+              "in_development",
+              "active",
+              "implemented",
+              "paused"
+            ]
+          }
+        },
+        {
+          "name": "subnodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        {
+          "name": "orden",
+          "in": "query",
+          "description": "titulo: por orden alfabético. Sin él, lo más nuevo primero.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "titulo"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count, total}; total de la consulta en header X-DELocalSoy-Total-Count"
+        },
+        "400": {
+          "description": "nodo/tipo/estado/subnodo/orden inválidos o paginación inválida (limit 1-100, offset >= 0)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-CAPITAL NCAP-R6 (#158): registro ciudadano autenticado (requireJwt) — la oportunidad nace detected con evidencia obligatoria; autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); actores nombrados exigen consentimiento confirmado; anti-PII server-side antes de persistir (ADR-020); idempotencia por hash único (mismo ciudadano+tipo+título+descripción+territorio → 200 idempotente); sello oportunidad.propuesta en events_raw con rollback si falla",
+      "responses": {
+        "200": {
+          "description": "Oportunidad idéntica ya existente (idempotente: true)"
+        },
+        "201": {
+          "description": "Oportunidad creada (estado: detected) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod: evidencia requerida, consentimiento de actores nombrados) o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/stats/resumen": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R6-ext (#165): resumen público y anónimo del Banco de Potencialidades — totales por estado y por tipo sobre lo publicado (desde validated) y tasa de corroboración de evidencia (cobertura de registros corroborated|reviewed sobre el total publicado, NUNCA un «estado del territorio» — R5/ADR-035); sin PII",
+      "responses": {
+        "200": {
+          "description": "Resumen del dashboard (NCAP-R6-ext #165) EXTENDIDO en M1-S3 (#485 — ADR-048/049): total_publicado, por_estado, por_tipo, evidencia + por_subnodo (agregados k-anónimos gate ≥5, ADR-069 — lo que no alcanza el gate se consolida en insuficiente_datos, R15: null ≠ 0) + corredores_vinculados (solo cor_* status validated = ratificados, ADR-049; candidate/mapped jamás exponen traza, R15). Orden alfabético anti-ranking, jamás por conteo (R5/ADR-036). Solo lectura."
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/{id}": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R6 (#158): ficha pública de una oportunidad; 404 si no existe o no está publicada (honesto, R15)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data}"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada o no publicada"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/{id}/conexiones": {
+    "get": {
+      "summary": "NODO-CAPITAL NCAP-R6-ext (#165): lectura pública y anónima de los vínculos entre actores de una oportunidad publicada (las demás responden 404); data: filas de oportunidad_conexiones sin PII (actores con consentimiento confirmado, autor = pseudónimo sha256)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-CAPITAL NCAP-R6-ext (#165): registro ciudadano autenticado (requireJwt) de un vínculo oferta|demanda|colaboracion entre dos actores de una oportunidad con consentimiento explícito literal(true) — el refine del contrato hace imposible default(true) (ADR-027, Ley 25.326) —; anti-PII server-side sobre TODO el payload antes de persistir (ADR-020 cond. 1, sin eco del valor); idempotencia por hash único (mismo ciudadano+oportunidad+actores+tipo_vinculo → 200 idempotente: true); sello oportunidad.conexion_creada en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Vínculo idéntico ya existente (idempotente: true)"
+        },
+        "201": {
+          "description": "Conexión creada (consentimiento_confirmado: true) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod: consentimiento explícito obligatorio, tipo de vínculo) o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/{id}/estado": {
+    "patch": {
+      "summary": "NODO-CAPITAL NCAP-R6 (#158): moderación del ciclo de vida — requireRole moderador|admin; matriz de transiciones detected→under_review→validated→prioritized→in_development→active→implemented (+paused/discarded/archived; 400 salto inválido); sello oportunidad.estado_cambiado (estado_anterior, estado, motivo, moderador_hash) en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado + sello en events_raw"
+        },
+        "400": {
+          "description": "Transición inválida (matriz del ciclo de vida), contrato Zod o PII en el motivo — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada (honesto, R15)"
+        },
+        "409": {
+          "description": "La oportunidad ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/{id}/evidencia": {
+    "patch": {
+      "summary": "NODO-CAPITAL NCAP-R6-ext (#165): veredicto de moderación sobre la evidencia (requireRole moderador|admin): validationStatus corroborated|reviewed habilita el gate de evidencia del ciclo de vida (avanzar a validated/active/implemented exige evidencia corroborated|reviewed — sin veredicto, el avance es un salto epistémico); 'pending' es el default honesto del alta — el autor nunca auto-corrobora (R15); sello oportunidad.evidencia_validada (validation_status, motivo, moderador_hash) en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Evidencia actualizada (validationStatus corroborated|reviewed) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod: solo corroborated|reviewed) o PII en el motivo — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada (honesto, R15)"
+        },
+        "409": {
+          "description": "Con `desde` en el cuerpo (el estado que se miraba): codigo cambio_concurrente si otra persona decidió antes o ya revisó la prueba (WP-2.12)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/oportunidades/{id}/scoring": {
+    "patch": {
+      "summary": "NODO-CAPITAL NCAP-R6-ext (#165): scoring territorial declarado por moderación (requireRole moderador|admin): niveles cualitativos territorial_impact|feasibility|urgency baja|media|alta CON método obligatorio (min 10) y fuente opcional (ADR-035 — interpretación con método, nunca un puntaje «del territorio»); anti-PII sobre TODO el payload; sello oportunidad.scoring_declarado (niveles + moderador_hash) en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Scoring persistido (con método declarado) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod: método obligatorio, ADR-035) o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Oportunidad no encontrada (honesto, R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "nota": "M8-S4 #526: alertas_red (ADR-078) — señales de vacíos de la red con cierre CON ACTA; la IA NUNCA decide sobre personas",
+  "operaciones": {
+    "POST /alertas": "sesion",
+    "PATCH /alertas/:id/estado": "sesion",
+    "GET /alertas": "publica"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "nota": "5.13, parte D: cada cuenta ve y saca solo los que puso; los de un comercio, su titular comprobado (404 para los demás). Nunca dice a quién ni quién",
+  "operaciones": {
+    "GET /me/bloqueos": "sesion",
+    "POST /me/bloqueos": "sesion",
+    "DELETE /me/bloqueos/:id": "sesion",
+    "GET /comercios/:id/bloqueos": "sesion",
+    "POST /comercios/:id/bloqueos": "sesion",
+    "DELETE /comercios/:id/bloqueos/:bloqueoId": "sesion",
+    "PATCH /comercios/:id/recibe-mensajes": "sesion"
+  }
+}

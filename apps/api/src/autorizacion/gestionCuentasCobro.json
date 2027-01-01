@@ -1,0 +1,8 @@
+{
+  "nota": "5.7: comprobar la cuenta para cobrar; ver los datos queda anotado en accesos_a_datos",
+  "operaciones": {
+    "GET /cuentas-cobro": "admin, moderador",
+    "GET /cuentas-cobro/:cuentaId/datos": "admin, moderador",
+    "POST /cuentas-cobro/:cuentaId/decision": "admin, moderador"
+  }
+}

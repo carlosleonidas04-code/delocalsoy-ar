@@ -1,0 +1,177 @@
+{
+  "/api/apoyo-laboral": {
+    "post": {
+      "summary": "M5-S2: alta de la inserción laboral con apoyo (patrón Ayho/ONCE, ADR-059) — la PERSONA con sesión declara su propia inserción (autodeterminación); nace ofrecida (R15); el empleador opcional es organización JAMÁS persona (ADR-041); anti-PII sin eco (ADR-027); idempotencia sha256 titular|puesto|nodo → 409; sello apoyo_laboral.ofrecida con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "puesto"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "puesto": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120,
+                  "description": "texto anti-PII — compuerta server-side"
+                },
+                "actor_social_id": {
+                  "type": "string",
+                  "description": "actores_sociales.id — empleador organizacional opcional, JAMÁS persona (ADR-041)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Inserción declarada (ofrecida)"
+        },
+        "400": {
+          "description": "400 — datos inválidos, empleador de tipo persona (ADR-041) o payload con PII rechazado SIN eco"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "404": {
+          "description": "404 — actor social no encontrado"
+        },
+        "409": {
+          "description": "409 — inserción duplicada (idempotencia titular|puesto|nodo)"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    }
+  },
+  "/api/apoyo-laboral/cobertura": {
+    "get": {
+      "summary": "M5-S2: cobertura pública honesta por nodo (DL-5) con gate k≥5 (ADR-069 — agregado sobre PERSONAS, precedente capacidades M5-S1); nodos con <5 inserciones se declaran insuficientes (R15); revision_vencidas computado (espejo M4, ADR-038); insumo C13 del Índice de Acogida. NO hay lectura individual de inserciones (Ley 25.326/ECO-1).",
+      "responses": {
+        "200": {
+          "description": "Cobertura honesta: por_nodo (inserciones, por_estado solo con ≥5, revision_vencidas) e insuficiente_datos"
+        },
+        "500": {
+          "description": "500 — fallo al calcular la cobertura"
+        }
+      }
+    }
+  },
+  "/api/apoyo-laboral/{id}/estado": {
+    "patch": {
+      "summary": "M5-S2: transición por matriz CERRADA (ADR-059): ofrecida → en_prueba → acompañada → consolidada, con con_apoyos_permanentes como FINAL DIGNO desde acompañada (el apoyo se sostiene, no se retira — R15); SOLO la persona titular (403: el preparador acompaña, NUNCA decide); sello apoyo_laboral.estado con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "ofrecida",
+                    "en_prueba",
+                    "acompañada",
+                    "consolidada",
+                    "con_apoyos_permanentes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Estado actualizado"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo la persona titular decide su ciclo"
+        },
+        "404": {
+          "description": "404 — inserción no encontrada"
+        },
+        "409": {
+          "description": "409 — transición no permitida por la matriz cerrada"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    }
+  },
+  "/api/apoyo-laboral/{id}/preparador": {
+    "patch": {
+      "summary": "M5-S2: el preparador laboral (extensión referentes R9/D4) se autodeclara acompañante con sesión: acompaña y valida revisiones, NUNCA decide el estado; v0 sin padrón ratificado — queda SELLADO (nota honesta); sello apoyo_laboral.preparador con rollback.",
+      "responses": {
+        "200": {
+          "description": "Acompañamiento declarado"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo la persona titular o el preparador actual pueden cambiar el acompañamiento"
+        },
+        "404": {
+          "description": "404 — inserción no encontrada"
+        },
+        "409": {
+          "description": "409 — ese preparador ya acompaña esta inserción"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    }
+  },
+  "/api/apoyo-laboral/{id}/revision": {
+    "patch": {
+      "summary": "M5-S2: revisión periódica (cada 30 días, espejo M4) — titular O preparador; solo con apoyo activo (en_prueba, acompañada, con_apoyos_permanentes): 409 en ofrecida/consolidada; la vencida se COMPUTA en lectura y se expone (ADR-038); sello apoyo_laboral.revision con rollback.",
+      "responses": {
+        "200": {
+          "description": "Revisión registrada (revision_estado recomputado)"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — solo la persona titular o su preparador laboral"
+        },
+        "404": {
+          "description": "404 — inserción no encontrada"
+        },
+        "409": {
+          "description": "409 — la revisión corre solo con apoyo activo"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto R4/R15)"
+        }
+      }
+    }
+  }
+}

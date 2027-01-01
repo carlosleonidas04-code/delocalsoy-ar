@@ -2,6 +2,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MATRIZ_SELLOS_V0_2 } from '../lib/artefactoA4';
 import { FallaLectura } from '../lib/lectura';
 import type { Sello } from '../lib/libroSellos';
 import PantallaSellos from './PantallaSellos';
@@ -73,8 +74,9 @@ describe('Libro de sellos', () => {
     expect(html).not.toContain('nuevo.tipo');
   });
 
-  it('la cobertura suma las 150 filas', () => {
-    expect(dibujar()).toContain('Documentamos 150 tipos de sellos. 2 ya tienen movimientos y 148 todavía no.');
+  it('la cobertura suma todos los sellos documentados', () => {
+    const SELLOS = MATRIZ_SELLOS_V0_2.length;
+    expect(dibujar()).toContain(`Documentamos ${SELLOS} tipos de sellos. 2 ya tienen movimientos y ${SELLOS - 2} todavía no.`);
   });
 
   it('lo que solo se cuenta no se ofrece en el filtro, y se explica', () => {

@@ -2,8 +2,8 @@
 //
 // Tabla { prefijo, router, plano, modulo } de los 54 montajes que app.ts
 // hacía uno por uno, EN EL MISMO ORDEN. app.ts monta en bucle y
-// rutas-colision.test.ts lee esta tabla: la lista de rutas (método y
-// camino) queda idéntica antes y después, fijada en prueba.
+// rutas-colision.test.ts compara lo montado con esta tabla y con lo
+// documentado en docs/api/openapi/.
 //
 // `nota` conserva la historia condensada de cada montaje (issue, ADR,
 // decisión DH); el detalle completo vive en los mensajes de los PR
@@ -86,6 +86,7 @@ import territoriosRouter from './routes/territorios.js';
 import titularesRouter from './routes/titulares.js';
 import cuentaCobroRouter from './routes/cuentaCobro.js';
 import bloqueosRouter from './routes/bloqueos.js';
+import fotosRouter from './routes/fotos.js';
 import pasesRouter from './routes/pases.js';
 import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
@@ -280,6 +281,13 @@ export const MODULOS: Modulo[] = [
     plano: 'economia',
     modulo: 'bloqueos',
     nota: '5.13, parte D (ADR-095, D-MA-32): bloquear a un comercio o a quien le escribió, y apagar los mensajes. No avisa, y cada parte ve solo su lista. Declara /me/bloqueos, /comercios/:id/bloqueos y /comercios/:id/recibe-mensajes.',
+  },
+  {
+    prefijo: '/api',
+    router: fotosRouter,
+    plano: 'economia',
+    modulo: 'fotos',
+    nota: '5.9, parte A, y 7.10 (ADR-095, D-MA-33): guardar, mostrar y borrar fotos. La que llega se rearma sin datos adentro y queda suelta 24 horas; cada una sale por acá. Declara /comercios/:id/fotos y /fotos/:id.',
   },
   {
     prefijo: '/api/corredores',

@@ -13,7 +13,7 @@
  *   GET  /api/ingestas?nodo=      (público) SOLO estado='publicado' (#200)
  *   GET  /api/nodos/:key/kpis     (público) valor null != 0 (R15)
  *   GET  /api/sellos?nodo=&type=    (público) libro contable AR4 (#403): lo lee lib/libroSellos.ts (WP-2.11)
- *   GET  /api/sellos/tipos          (público) conteo por type (cobertura vs MATRIZ_SELLOS v0.2)
+ *   GET  /api/sellos/tipos          (público) conteo por type (cobertura vs los sellos documentados)
  *
  * Reglas vivas: R5 (errores tipados, jamás []) · R15 (sin simulación: el
  * auditor NO muta — ninguna escritura se cablea; lo no publicado no se
@@ -47,6 +47,7 @@
 
 import type { EstadoSesion, RolPlataforma, TransporteSesion } from './sesion';
 import { RATE_LIMIT_POR_ROL, RATE_LIMIT_VISITANTE } from './sesion';
+import { SELLOS_DOCUMENTADOS, type SelloDocumentado } from './sellosDocumentados';
 import type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
 // Re-export de tipos compartidos: los paneles A4 consumen UNA sola fuente web de contratos.
 export type { EstadoComponente, KpiSnapshot, ReportePublico, TransicionReporte } from './artefactoA1';
@@ -481,174 +482,9 @@ export interface SelloTipoCount {
   count: number;
 }
 
-/** Fila de docs/MATRIZ_SELLOS.md v0.2 — espejo EXACTO de la matriz (R15). */
-export interface FilaMatrizSello {
-  sello: string;
-  dominio: string;
-  origen: string;
-}
-
-// Matriz v0.2 (revisión M0 2026-11-06 + cluster.creado saldada por AR4 #403
-// + 4 filas de deuda saldadas por C5 #412 + producto.atributos_editados
-// MK-3b #426 + comercio.relay_recibido MK-4a #427 + practica.acreditada
-// LIC-R3 #452 + salud.agregado_ingestado LIC-R6 #449 + comunicacion.aviso_publicado
-// LIC-R8 #451 +
-// convenio.declarado LIC-R9 #456 + curricular.curso_declarado MVP-1 S1/S2
-// #532): 46 sellos documentados. Espejo de
-// docs/MATRIZ_SELLOS.md — si la matriz cambia en un PR, este espejo cambia en
-// el MISMO PR (regla 5).
-export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = [
-  { sello: 'subnodo.creado', dominio: 'subnodos', origen: 'VIG-001 (#175), Fase C (#198)' },
-  { sello: 'activo.propuesto', dominio: 'activos', origen: '#204 · EV-035' },
-  { sello: 'activo.ingestado', dominio: 'activos (seed VIG-002)', origen: '#179' },
-  { sello: 'activo.estado_cambiado', dominio: 'activos (PATCH moderación)', origen: '#111 · EV-034 — fila saldada por C5 #412' },
-  { sello: 'patrimonio.ingestado', dominio: 'patrimonio (seed VIG-004)', origen: '#186' },
-  { sello: 'patrimonio.custodiado', dominio: 'patrimonio (PATCH custodia)', origen: '#186' },
-  { sello: 'patrimonio.observado', dominio: 'patrimonio_observaciones', origen: 'VIG-009 (#253 → #301, EV-072)' },
-  { sello: 'patrimonio.testimonio_revisado', dominio: 'patrimonio_observaciones (3.7)', origen: 'EV-343' },
-  { sello: 'lugar.contado', dominio: 'lugar_aportes (3.8)', origen: 'EV-346' },
-  { sello: 'lugar.aporte_revisado', dominio: 'lugar_aportes (3.8)', origen: 'EV-346' },
-  { sello: 'operativa.ingestado', dominio: 'activos_operativa (seed VIG-005)', origen: '#189' },
-  { sello: 'producto.propuesto', dominio: 'productos', origen: '#189' },
-  { sello: 'producto.estado_cambiado', dominio: 'productos', origen: '#189' },
-  { sello: 'producto.atributos_editados', dominio: 'productos (MK-3b, PATCH de oferta)', origen: '#426 (EV-095)' },
-  { sello: 'oportunidad.propuesta', dominio: 'oportunidades (Bloque 9)', origen: '#160 (EV-039)' },
-  { sello: 'oportunidad.estado_cambiado', dominio: 'oportunidades', origen: '#160' },
-  { sello: 'oportunidad.conexion_creada', dominio: 'oportunidades (vínculos actores)', origen: 'NCAP-R6-ext (#165) — fila saldada por C5 #412' },
-  { sello: 'oportunidad.evidencia_validada', dominio: 'oportunidades (gate de evidencia)', origen: 'NCAP-R6-ext (#165, ADR-035) — fila saldada por C5 #412' },
-  { sello: 'oportunidad.scoring_declarado', dominio: 'oportunidades (niveles cualitativos)', origen: 'NCAP-R6-ext (#165, ADR-035) — fila saldada por C5 #412' },
-  { sello: 'ficha_valoracion.propuesta', dominio: 'fichas_valoracion', origen: '#196 (EV-038)' },
-  { sello: 'ficha_valoracion.estado_cambiado', dominio: 'fichas_valoracion', origen: '#196 (EV-038)' },
-  { sello: 'reporte.recibido', dominio: 'reportes', origen: '#209 · EV-052' },
-  { sello: 'reporte.corroborado', dominio: 'reportes', origen: '#219 · EV-055' },
-  { sello: 'reporte.confirmado', dominio: 'confirmaciones', origen: 'WP-3.4a' },
-  { sello: 'reporte.estado_cambiado', dominio: 'reportes', origen: '#211 · EV-053' },
-  { sello: 'fuente.registrada', dominio: 'fuentes (seed)', origen: '#200 (EV-049)' },
-  { sello: 'ingesta.creada', dominio: 'ingestas', origen: '#200' },
-  { sello: 'ingesta.estado_cambiado', dominio: 'ingestas', origen: '#200' },
-  { sello: 'comercio.ingestado', dominio: 'comercios (MK-1)', origen: '#248 → #300 (EV-070)' },
-  { sello: 'comercio.estado_cambiado', dominio: 'comercios', origen: '#248 → #300' },
-  { sello: 'comercio.titularidad_reclamada', dominio: 'comercios', origen: '#248 → #300' },
-  { sello: 'comercio.titularidad_verificada', dominio: 'comercios', origen: '#248 → #300' },
-  { sello: 'comercio.titularidad_rechazada', dominio: 'comercios (M-A)', origen: '#1037' },
-  { sello: 'comercio.atributos_editados', dominio: 'comercios', origen: '#248 → #300' },
-  { sello: 'comercio.habilitacion_actualizada', dominio: 'comercios (MK-2)', origen: '#254 → #302 (EV-073)' },
-  { sello: 'comercio.titularidad_desistida', dominio: 'comercios (MK-2)', origen: '#254 → #302' },
-  { sello: 'comercio.titular_cambiado', dominio: 'comercios (5.7)', origen: 'EV-326' },
-  { sello: 'comercio.titular_datos', dominio: 'comercios (5.7)', origen: 'EV-326' },
-  { sello: 'comercio.cuenta_cobro', dominio: 'comercios (5.7)', origen: 'EV-330' },
-  { sello: 'comercio.pase', dominio: 'comercios (5.7)', origen: 'EV-335' },
-  { sello: 'producto.frenado', dominio: 'productos (5.13)', origen: 'EV-337' },
-  { sello: 'system.cuenta', dominio: 'cuenta (8.4)', origen: 'EV-338' },
-  { sello: 'contenido.avisado', dominio: 'mercado (5.13)', origen: 'EV-339' },
-  { sello: 'contenido.segunda_revision', dominio: 'mercado (5.13)', origen: 'EV-342' },
-  { sello: 'comercio.freno', dominio: 'comercios (5.13)', origen: 'EV-345' },
-  { sello: 'mercado.freno_lugar', dominio: 'mercado (5.13)', origen: 'EV-347' },
-  { sello: 'mercado.bloqueo', dominio: 'mercado (5.13)', origen: 'EV-349' },
-  { sello: 'capa.registrada', dominio: 'capas (seed de vocabulario)', origen: 'NCAP-R1 #369 (EV-079) · VIG-010 #383 (EV-083)' },
-  { sello: 'corredor.creado', dominio: 'corredores', origen: 'NCAP-R4 #365 (EV-077)' },
-  { sello: 'mediador.registrado', dominio: 'mediadores (AMC)', origen: 'VIG-011 #385 (EV-084)' },
-  { sello: 'pedido.presentado', dominio: 'pedidos', origen: 'VIG-012 #387 (EV-085)' },
-  { sello: 'pedido.respondido', dominio: 'pedidos', origen: 'VIG-012 #387 (EV-085)' },
-  { sello: 'cluster.creado', dominio: 'features (clusters AMC)', origen: 'VIG-011 #378 (EV-084) — fila saldada por AR4 #403' },
-  { sello: 'residencia.declarada', dominio: 'usuarios (AR1)', origen: 'ARTEFACTOS-ROLES #400 (épica #399)' },
-  { sello: 'visitante.registrado', dominio: 'usuarios (AR1)', origen: 'ARTEFACTOS-ROLES #400 (épica #399)' },
-  { sello: 'comercio.relay_recibido', dominio: 'comercios (MK-4 relay)', origen: '#427 (EV-098)' },
-  { sello: 'practica.acreditada', dominio: 'usuarios (AR5 / LIC-03)', origen: 'LIC-DLUI LIC-R3 (#452, épica #448)' },
-  { sello: 'patrimonio.consentido', dominio: 'patrimonio_consentimientos', origen: 'LIC-DLUI LIC-R7 (#450, épica #448 — DL-12)' },
-  { sello: 'salud.agregado_ingestado', dominio: 'salud_agregados', origen: 'LIC-DLUI LIC-R6 (#449, épica #448 — DL-11)' },
-  { sello: 'comunicacion.aviso_publicado', dominio: 'avisos', origen: 'LIC-DLUI LIC-R8 (#451, épica #448 — DL-13)' },
-  { sello: 'convenio.declarado', dominio: 'convenios', origen: 'LIC-DLUI LIC-R9 (#456, épica #448 — DL-14)' },
-  { sello: 'curricular.curso_declarado', dominio: 'courses', origen: 'MVP-1 «Atlas Territorial» S1/S2 (#532, épica #531 — RFC-020/021, ADR-082)' },
-  { sello: 'portafolio.evidencia_declarada', dominio: 'portafolio_evidencias', origen: 'OBJE-CAMPUS RFC-002/007 (#573/#578, épica #531 — DL-7/ADR-069)' },
-  { sello: 'pps.proyecto_declarado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — lado estudiante sobre convenios LIC-R9)' },
-  { sello: 'pps.estado_cambiado', dominio: 'proyectos_pps', origen: 'OBJE-CAMPUS RFC-009 (#579, épica #531 — matriz de transiciones declarada)' },
-  { sello: 'convenio.referencia_enlazada', dominio: 'convenio_referencias', origen: 'OBJE-CAMPUS RFC-034 (#601, épica #531 — enlaces D3 enlazar-jamás-copiar)' },
-  { sello: 'social.actor_declarado', dominio: 'actores_sociales', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-041)' },
-  { sello: 'social.hogar_declarado', dominio: 'hogares', origen: 'M0-S1 (#482, épica #459 Plataforma Social León XIV — ADR-042)' },
-  { sello: 'referente.ratificado', dominio: 'referentes', origen: 'M0-S2 (#483, épica #459 Plataforma Social León XIV — ADR-044)' },
-  { sello: 'referente.no_ratificado', dominio: 'referentes (3.9)', origen: 'EV-348' },
-  { sello: 'referente.cuenta', dominio: 'referentes (3.9)', origen: 'EV-348' },
-  { sello: 'social.actor_confirmado', dominio: 'referente_respuestas (3.9)', origen: 'EV-348' },
-  { sello: 'social.referencia_enlazada', dominio: 'referencias_externas', origen: 'M0-S3 (#484, épica #459 Plataforma Social León XIV — ADR-043)' },
-  { sello: 'social.conexion_propuesta', dominio: 'conexiones', origen: 'M1-S1 (#487, épica #459 Plataforma Social León XIV — ADR-046)' },
-  { sello: 'social.conexion_aceptada', dominio: 'conexiones', origen: 'M1-S1 (#487, épica #459 Plataforma Social León XIV — ADR-046)' },
-  { sello: 'social.perfil_cuidados_declarado', dominio: 'cuidado_perfiles', origen: 'M4-S1 (#491, épica #459 Plataforma Social León XIV — ADR-050/051)' },
-  { sello: 'social.cuidado_oferta_publicada', dominio: 'cuidado_ofertas', origen: 'M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12)' },
-  { sello: 'social.cuidado_oferta_estado', dominio: 'cuidado_ofertas', origen: 'M4-S2 (#489, épica #459 Plataforma Social León XIV — ADR-052/D12)' },
-  { sello: 'social.cuidado_demanda_declarada', dominio: 'cuidado_demandas', origen: 'M4-S3 (#490, épica #459 Plataforma Social León XIV — ADR-051/CDPD art.12)' },
-  { sello: 'social.vinculo_propuesto', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
-  { sello: 'social.vinculo_aceptado', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
-  { sello: 'social.vinculo_evaluado', dominio: 'cuidado_vinculos', origen: 'M4-S4 (#488, épica #459 Plataforma Social León XIV — ADR-053)' },
-  { sello: 'reciprocidad.acreditacion_registrada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
-  { sello: 'reciprocidad.acreditacion_rechazada', dominio: 'tiempo_acreditaciones', origen: 'M3-S1 (#493, épica #459 Plataforma Social León XIV — ADR-054/055)' },
-  { sello: 'reciprocidad.gasto_propuesto', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
-  { sello: 'reciprocidad.gasto_aceptado', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
-  { sello: 'reciprocidad.gasto_rechazado', dominio: 'tiempo_gastos', origen: 'M3-S2 (#498, épica #459 Plataforma Social León XIV — ADR-056)' },
-  { sello: 'reciprocidad.sumidero_publicado', dominio: 'tiempo_sumideros', origen: 'M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13)' },
-  { sello: 'reciprocidad.sumidero_estado', dominio: 'tiempo_sumideros', origen: 'M3-S4 (#495, épica #459 Plataforma Social León XIV — ADR-054/C13)' },
-  { sello: 'comision.mandato_registrado', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
-  { sello: 'comision.mandato_ratificado', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
-  { sello: 'comision.resolucion_registrada', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
-  { sello: 'comision.resolucion_derogada', dominio: 'comision_emisoras', origen: 'M3-S5 (#494, épica #459 Plataforma Social León XIV — ADR-057)' },
-  { sello: 'capacidades.perfil_declarado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)' },
-  { sello: 'capacidades.perfil_actualizado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)' },
-  { sello: 'capacidades.cud_enlazado', dominio: 'capacidad_perfiles', origen: 'M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058/C15)' },
-  { sello: 'taller_transito.alta', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
-  { sello: 'taller_transito.plan_declarado', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
-  { sello: 'taller_transito.estado', dominio: 'taller_transitos', origen: 'M5-S3 (#500, épica #459 Plataforma Social León XIV — ADR-060)' },
-  { sello: 'destrezas.oferta_declarada', dominio: 'destrezas_intercambio', origen: 'M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055)' },
-  { sello: 'destrezas.oferta_estado', dominio: 'destrezas_intercambio', origen: 'M5-S4 (#501, épica #459 Plataforma Social León XIV — ADR-046/055)' },
-  { sello: 'apoyo_laboral.ofrecida', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
-  { sello: 'apoyo_laboral.estado', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
-  { sello: 'apoyo_laboral.preparador', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
-  { sello: 'apoyo_laboral.revision', dominio: 'apoyo_laborales', origen: 'M5-S2 (#496, épica #459 Plataforma Social León XIV — ADR-059)' },
-  { sello: 'mercado.ciclo_declarado', dominio: 'ciclos_pedidos', origen: 'M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)' },
-  { sello: 'mercado.ciclo_estado', dominio: 'ciclos_pedidos', origen: 'M2-S1 (#503, épica #459 Plataforma Social León XIV — ADR-062)' },
-  { sello: 'mercado.pedido_declarado', dominio: 'mercado_pedidos', origen: 'M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064)' },
-  { sello: 'mercado.pedido_estado', dominio: 'mercado_pedidos', origen: 'M2-S2 (#504, épica #459 Plataforma Social León XIV — ADR-062/064)' },
-  { sello: 'mercado.ancla_publicada', dominio: 'mercado_anclas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' }
-, { sello: 'mercado.ancla_respuesta', dominio: 'mercado_anclas_respuestas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' }
-, { sello: 'mercado.ancla_estado', dominio: 'mercado_anclas', origen: 'M2-S3 (#505, épica #459 Plataforma Social León XIV — ADR-063)' },
-  { sello: 'mercado.sello_ess_solicitado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
-  { sello: 'mercado.sello_ess_estado', dominio: 'sellos_ess', origen: 'M2-S5 (#507, épica #459 Plataforma Social León XIV — ADR-065)' },
-  { sello: 'voluntariado.convocatoria_publicada', dominio: 'voluntariado_convocatorias', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
-  { sello: 'voluntariado.postulacion_recibida', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
-  { sello: 'voluntariado.postulacion_estado', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
-  { sello: 'voluntariado.trabajo_acreditado', dominio: 'voluntariado_postulaciones', origen: 'M6-S1 (#513, épica #459 Plataforma Social León XIV — ADR-070/071)' },
-  { sello: 'voluntariado.abc_aceptado', dominio: 'voluntariado_aceptaciones_abc', origen: 'M6-S2 (#514, épica #459 Plataforma Social León XIV — ADR-071)' },
-  { sello: 'voluntariado.sosten_revision', dominio: 'voluntariado_revisiones_sosten', origen: 'M6-S3 (#515, épica #459 Plataforma Social León XIV — ADR-072)' },
-  { sello: 'voluntariado.participacion_activa', dominio: 'voluntariado_participaciones', origen: 'M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)' },
-  { sello: 'voluntariado.participacion_evaluada', dominio: 'voluntariado_participaciones', origen: 'M6-S4 (#516, épica #459 Plataforma Social León XIV — ADR-046/071)' },
-  { sello: 'voluntariado.fondo_donacion', dominio: 'voluntariado_fondo_movimientos', origen: 'M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)' },
-  { sello: 'voluntariado.fondo_asignacion', dominio: 'voluntariado_fondo_movimientos', origen: 'M6-S5 (#517, épica #459 Plataforma Social León XIV — ADR-073)' },
-  { sello: 'indice_acogida.version_registrada', dominio: 'indice_acogida_versiones', origen: 'M9-S1 (#508, épica #459 Plataforma Social León XIV — ADR-053/066)' },
-  { sello: 'visibilizacion.informe_publicado', dominio: 'informes_visibilizacion', origen: 'M9-S2 (#509, épica #459 Plataforma Social León XIV — ADR-067)' },
-  { sello: 'asamblea.sesion_abierta', dominio: 'asamblea_metrica_sesiones', origen: 'M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)' },
-  { sello: 'asamblea.sesion_estado', dominio: 'asamblea_metrica_sesiones', origen: 'M9-S3 (#510, épica #459 Plataforma Social León XIV — ADR-068)' },
-{ sello: 'participacion.proceso_abierto', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
-{ sello: 'participacion.afirmacion_agregada', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
-{ sello: 'participacion.voto_emitido', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
-{ sello: 'participacion.proceso_estado', dominio: 'procesos_participacion / participacion_afirmaciones / participacion_votos', origen: 'M7-S1 (#518, épica #459 Plataforma Social León XIV — ADR-074/076)' },
-{ sello: 'participacion.aporte_agregado', dominio: 'participacion_aportes', origen: 'M7-S2 (#519, épica #459 Plataforma Social León XIV — ADR-074)' },
-{ sello: 'participacion.mesa_abierta', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
-{ sello: 'participacion.mesa_postulacion', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
-{ sello: 'participacion.mesa_sorteada', dominio: 'mesas_redactoras / mesa_postulaciones', origen: 'M7-S3 (#520, épica #459 Plataforma Social León XIV — ADR-075)' },
-{ sello: 'participacion.decision_abierta', dominio: 'decisiones_ratif / decisiones_ratif_votos', origen: 'M7-S4 (#521, épica #459 Plataforma Social León XIV — ADR-076)' },
-{ sello: 'participacion.voto_urna', dominio: 'decisiones_ratif / decisiones_ratif_votos', origen: 'M7-S4 (#521, épica #459 Plataforma Social León XIV — ADR-076)' },
-{ sello: 'asistente.capacidad_registrada', dominio: 'capacidades_asistente', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
-{ sello: 'asistente.capacidad_estado', dominio: 'capacidades_asistente', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
-{ sello: 'asistente.evaluacion_registrada', dominio: 'evaluaciones_capacidad', origen: 'M8-S1 (#523, épica #459 Plataforma Social León XIV — ADR-081)' },
-{ sello: 'fuentes.registrada', dominio: 'fuentes_autorizadas / fuentes_versiones', origen: 'M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)' },
-{ sello: 'fuentes.versionada', dominio: 'fuentes_autorizadas / fuentes_versiones', origen: 'M8-S2 (#524, épica #459 Plataforma Social León XIV — ADR-080)' },
-{ sello: 'respuestas.consulta_registrada', dominio: 'consultas_asistente', origen: 'M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)' },
-{ sello: 'respuestas.respuesta_acreditada', dominio: 'respuestas_asistente', origen: 'M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)' },
-{ sello: 'respuestas.abstencion_declarada', dominio: 'respuestas_asistente', origen: 'M8-S3 (#525, épica #459 Plataforma Social León XIV — ADR-079)' },
-{ sello: 'alertas.registrada', dominio: 'alertas_red', origen: 'M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078)' },
-{ sello: 'alertas.estado', dominio: 'alertas_red', origen: 'M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078)' },
-{ sello: 'lectura_facil.adaptacion_publicada', dominio: 'adaptaciones_lectura_facil', origen: 'M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081)' },
-{ sello: 'lectura_facil.evaluacion_antiadversarial', dominio: 'evaluaciones_antiadversariales', origen: 'M8-S5 (#527, épica #459 Plataforma Social León XIV — ADR-078/081)' },
-];
+/** Un sello documentado: sale de packages/contracts/sellos/, igual que en la API. */
+export type FilaMatrizSello = SelloDocumentado;
+export const MATRIZ_SELLOS_V0_2: readonly FilaMatrizSello[] = SELLOS_DOCUMENTADOS;
 
 /**
  * Cobertura de la matriz v0.2 contra los types vistos en el libro contable

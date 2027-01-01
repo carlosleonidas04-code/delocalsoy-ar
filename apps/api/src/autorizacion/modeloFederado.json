@@ -1,0 +1,8 @@
+{
+  "operaciones": {
+    "POST /validate-prisma-referential-integrity": "publica"
+  },
+  "publicas_que_escriben": {
+    "POST /validate-prisma-referential-integrity": "Revisa el esquema de la base. Si está bien deja un sello, siempre el mismo: repetirla no suma otro."
+  }
+}

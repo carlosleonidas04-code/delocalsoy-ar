@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "contenido.avisado",
+    "dominio": "mercado (5.13)",
+    "origen": "EV-339",
+    "frase": "Alguien avisó que algo publicado está mal, o se decidió sobre un aviso."
+  },
+  {
+    "sello": "contenido.segunda_revision",
+    "dominio": "mercado (5.13)",
+    "origen": "EV-342",
+    "frase": "Se pidió que otra persona mire una decisión, o se contestó."
+  }
+]

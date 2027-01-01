@@ -1,0 +1,11 @@
+{
+  "nota": "M9-S2 #509 + M9-S3 #510 + M9-S5 #512: informes de visibilización SOLO en horas (ADR-067) — POST /informes con sesión (versionado, jamás sobrescribe; teoría del cambio EXIGIDA; validador ANTI-MONETIZACIÓN a nivel contrato: SROI/ratios/equivalentes → 400 incluso en informes internos; agregados de horas del ledger M3, 0 honesto DL-5), GET /informes público (sin hashes)",
+  "operaciones": {
+    "POST /informes": "admin, moderador",
+    "GET /informes": "publica",
+    "POST /asambleas": "sesion",
+    "PATCH /asambleas/:id/estado": "sesion",
+    "GET /asambleas": "publica",
+    "GET /tablero-contexto": "publica"
+  }
+}

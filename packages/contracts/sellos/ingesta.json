@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "ingesta.creada",
+    "dominio": "ingestas",
+    "origen": "#200",
+    "frase": "Se inició una carga de datos."
+  },
+  {
+    "sello": "ingesta.estado_cambiado",
+    "dominio": "ingestas",
+    "origen": "#200",
+    "frase": "Avanzó una carga de datos."
+  }
+]

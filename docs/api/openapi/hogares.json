@@ -1,0 +1,110 @@
+{
+  "/api/hogares": {
+    "post": {
+      "summary": "M0-S1: alta de hogar SIN geometría exacta (ADR-042/D2) — el contrato .strict() rechaza lat/lng por construcción (Ley 25.326/R15); solo ubicación textual del vocabulario de zonas. Idempotencia sha256 → 409; sello social.hogar_declarado sin PII (ADR-045) con rollback. El domicilio individual jamás se lista; lectura pública SOLO agregada k-anónima.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "ubicacion_referencia": {
+                  "type": "string",
+                  "description": "zona textual — SIN coordenadas jamás (ADR-042)"
+                },
+                "composicion": {
+                  "type": "object",
+                  "description": "composición agregada sin PII (rangos, no valores exactos)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Hogar declarado (sin geometría exacta, ADR-042)"
+        },
+        "400": {
+          "description": "400 — datos inválidos o payload con PII rechazado SIN eco del valor (Ley 25.326/ADR-027)"
+        },
+        "401": {
+          "description": "401 — la escritura requiere sesión (jamás anónima)"
+        },
+        "409": {
+          "description": "409 — idempotencia sha256: el alta ya fue registrada"
+        }
+      }
+    }
+  },
+  "/api/hogares/agregado": {
+    "get": {
+      "summary": "M0-S1: agregado público k-anónimo de hogares por subnodo (ADR-069: gate ≥5; debajo la fila NO se publica y se cuenta en insuficiente_datos — null ≠ 0, R15). Sin listado individual jamás.",
+      "responses": {
+        "200": {
+          "description": "Envelope con total, por_subnodo (solo filas ≥5) e insuficiente_datos (subnodos bajo el gate, R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "por_subnodo": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nodo_key": {
+                              "type": "string",
+                              "enum": [
+                                "capital",
+                                "caucete",
+                                "iglesia"
+                              ]
+                            },
+                            "subnodo_key": {
+                              "type": "string"
+                            },
+                            "hogares": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      "insuficiente_datos": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

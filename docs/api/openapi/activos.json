@@ -1,0 +1,201 @@
+{
+  "/api/activos": {
+    "get": {
+      "summary": "CORE-004 R5b (#87) + VIG-002 (#169): lectura pública y anónima de activos territoriales; ?bbox= recorte espacial PostGIS (SRID=4326, índice GiST); filtros ?estado= ?nodo= ?tipo= ?subnodo= ?n1= (capital N1 de la taxonomía VIG-000, vía clasificaciones) y ?producto= ?mes= (VIG-005, NVIG-R7 #174: slug de producto aprobado; mes 1-12 por temporada del activo — operativa o producto aprobado); visibilidad restricted excluida (ADR-036); el punto de un comercio va en null salvo que su titular comprobado haya dicho que tiene local a la calle, y ?bbox= lo ubica en el centro de su subnodo (ADR-027)",
+      "parameters": [
+        {
+          "name": "bbox",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "estado",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "nodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "tipo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "subnodo",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "n1",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "producto",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "mes",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}; con bbox incluye geometry GeoJSON"
+        },
+        "400": {
+          "description": "bbox/estado/nodo/tipo/subnodo/n1/producto/mes inválidos"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "CORE-004 R5b (#87) + VIG-002 (#169): propuesta ciudadana autenticada (requireJwt) — el activo nace 'propuesto', autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); anti-PII server-side antes de persistir (ADR-020); sello activo.propuesto en events_raw con rollback si falla; VIG-002: subnodo_key validado contra subnodos del nodo declarado, clasificaciones N1→N3 atómicas (exactamente una primaria, fuente obligatoria), procedencia ADR-035 y consentimiento granular opcionales",
+      "responses": {
+        "201": {
+          "description": "Activo creado (estado: propuesto) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/activos/{id}/estado": {
+    "patch": {
+      "summary": "CORE-004 R5b (#87) + VIG-002 (#169): moderación de activos — requireRole moderador|admin; transición propuesto → aprobado|rechazado|archivado (archivado retira del catálogo vivo sin borrar historia); sello activo.estado_cambiado en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado actualizado (aprobado | rechazado | archivado) + sello en events_raw"
+        },
+        "400": {
+          "description": "Datos inválidos o PII en el motivo — sin eco del valor"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Activo no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "El activo ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/activos/{id}/productos": {
+    "get": {
+      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174, épica #167): catálogo público anónimo de productos del activo (estados propuesto|aprobado); activo restricted → 404 sin eco (ADR-036)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK — envelope {success, data, count}. En un comercio, solo las aprobadas (5.13)"
+        },
+        "404": {
+          "description": "Activo no encontrado o restricted — 404 sin eco (honesto, ADR-036/R15)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "NODO-VIG VIG-005 (NVIG-R7 #174): alta ciudadana autenticada (requireJwt) — el producto nace 'propuesto' con slug único por activo; autor = pseudónimo sha256(usuario_id) sin PII (Ley 25.326); anti-PII server-side antes de persistir (ADR-020); sello producto.propuesto en events_raw con rollback si falla",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Producto creado (estado: propuesto) + sello en events_raw. En un comercio, freno dice por qué la tiene que mirar una persona (5.13)"
+        },
+        "400": {
+          "description": "Datos inválidos (contrato Zod) o PII detectada — sin eco del valor. También un enlace o una cuenta para cobrar, si es de un comercio (codigo: texto)"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Activo no encontrado o restricted — 404 sin eco (ADR-036/R15)"
+        },
+        "409": {
+          "description": "Slug ya existente para el activo (P2002 → 409). Codigo comercio_frenado: a su titular, si la moderación lo frenó (5.13)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  }
+}

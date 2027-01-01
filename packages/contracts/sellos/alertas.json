@@ -1,0 +1,14 @@
+[
+  {
+    "sello": "alertas.estado",
+    "dominio": "alertas_red",
+    "origen": "M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078)",
+    "frase": "Se atendió o se descartó un aviso de necesidad."
+  },
+  {
+    "sello": "alertas.registrada",
+    "dominio": "alertas_red",
+    "origen": "M8-S4 (#526, épica #459 Plataforma Social León XIV — ADR-078)",
+    "frase": "Se avisó de una necesidad sin cubrir."
+  }
+]

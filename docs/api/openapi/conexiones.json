@@ -1,0 +1,173 @@
+{
+  "/api/conexiones": {
+    "get": {
+      "summary": "M1-S1 (#487, épica #459 Plataforma Social León XIV): lectura PÚBLICA honesta de conexiones (ADR-046 — C12 Bloque 9 + C13 Índice de Acogida) con filtro ?estado= (propuesta | aceptada persistidos). estado_lectura COMPUTADO en lectura (propuesta | aceptada | expirada >30 días — ADR-038: el vencido se expone, jamás se borra). Orden DECLARADO anti-ranking (cronológico por alta, jamás score — R5/ADR-036).",
+      "parameters": [
+        {
+          "name": "estado",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "propuesta",
+              "aceptada"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Envelope con la lista pública de conexiones; la tabla nace VACÍA (R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "post": {
+      "summary": "M1-S1: PASO 1 — propuesta de conexión con sesión (cualquier rol autenticado — la escritura jamás es anónima). Nace estado=propuesta (R15). En v1 SOLO actores no-persona: el vínculo entre personas pasa por mediación bilateral (ADR-041). Anti-PII server-side ANTES de persistir y sin eco (ADR-027/Ley 25.326). Idempotencia par_hash → 409 (un vínculo por par). Sello social.conexion_propuesta con rollback (R4/R15).",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "actor_a_id",
+                "actor_b_id"
+              ],
+              "properties": {
+                "actor_a_id": {
+                  "type": "string",
+                  "description": "id del actor que propone (actores_sociales)"
+                },
+                "actor_b_id": {
+                  "type": "string",
+                  "description": "id de la contraparte (actores_sociales)"
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Conexión propuesta, estado propuesta (R15)"
+        },
+        "400": {
+          "description": "Payload inválido, anti-PII (sin eco), mismo actor o persona (v1 solo no-persona)"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Actor no encontrado"
+        },
+        "409": {
+          "description": "El par ya tiene una conexión (un vínculo por par)"
+        },
+        "500": {
+          "description": "Fallo al sellar (rollback R4/R15)"
+        }
+      }
+    }
+  },
+  "/api/conexiones/sugerencias": {
+    "get": {
+      "summary": "M1-S1: sugerencias de conexión por reglas VERSIONADAS y transparentes (reglas_version='v1', reglas declaradas en la respuesta — persona sobre algoritmo: reglas duras, jamás score — R5/ADR-036). R1 mismo nodo; R2 ningún actor persona (mediación bilateral ADR-041); R3 excluye pares ya conectados; R4 orden cronológico por antigüedad.",
+      "responses": {
+        "200": {
+          "description": "Reglas versionadas + pares sugeridos honestos; puede nacer VACÍO (R15)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/conexiones/{id}/aceptar": {
+    "post": {
+      "summary": "M1-S1: PASO 2 — aceptación de la conexión con sesión (cualquier rol autenticado). La aceptación es SIEMPRE humana y bilateral (ADR-046): el sistema registra el acto y sella el pseudónimo de quien acepta; la decisión vive en las personas, jamás en el matching. Sello social.conexion_aceptada con rollback (R4/R15).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Conexión aceptada, estado aceptada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Conexión no encontrada"
+        },
+        "409": {
+          "description": "La conexión ya fue aceptada (acto ya sellado)"
+        },
+        "500": {
+          "description": "Fallo al sellar (rollback R4/R15)"
+        }
+      }
+    }
+  }
+}

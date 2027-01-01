@@ -1,0 +1,8 @@
+{
+  "operaciones": {
+    "GET /mios": "sesion",
+    "POST /mios/evidencias": "admin, ciudadano, moderador",
+    "PATCH /mios": "admin, ciudadano, moderador",
+    "GET /:id": "publica"
+  }
+}

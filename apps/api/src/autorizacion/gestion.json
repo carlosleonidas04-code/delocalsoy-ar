@@ -1,0 +1,8 @@
+{
+  "nota": "WP-2.12: bandeja de gestión, solo lectura",
+  "operaciones": {
+    "GET /pendientes": "admin, moderador",
+    "GET /comercios": "admin, moderador",
+    "GET /reportes/:id/confirmaciones": "admin, moderador"
+  }
+}

@@ -1,9 +1,11 @@
 import { createHash, createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 import type { NextFunction, Request, Response } from 'express';
 import { redisCommand } from '@delocalsoy/redis';
 
 /**
- * Límites de uso: la entrada (registro y login) y las escrituras por cuenta.
+ * Límites de uso: todo lo que escribe, por IP; las escrituras con sesión, por
+ * cuenta; y la entrada (registro y login), por correo e IP.
  *
  * Rate limiting de identidad — CORE-004 R5a (AUD-05, #101).
  *
@@ -39,6 +41,9 @@ const VENTANA_SEG = enteroEnv('RATE_LIMIT_WINDOW_SEG', 300);
 const MAX_POR_IP = enteroEnv('RATE_LIMIT_IP_MAX', 60);
 // Escrituras por cuenta y por minuto: nadie carga a mano a ese ritmo.
 const MAX_ESCRITURAS = enteroEnv('RATE_LIMIT_ESCRITURAS_MAX', 60);
+// Todo lo que no es leer, por IP y por minuto, tenga cuenta o no. Es alto por lo
+// mismo que MAX_POR_IP: está para el que manda pedidos sin parar, no para la gente.
+const MAX_ESCRITURAS_POR_IP = enteroEnv('RATE_LIMIT_ESCRITURAS_IP_MAX', 300);
 const VENTANA_ESCRITURAS_SEG = 60;
 
 type Veredicto = { permitido: boolean; reintentoSeg: number; quedan: number };
@@ -100,6 +105,41 @@ export function responder429(res: Response, reintentoSeg: number): void {
 
 const esLocal = (ip: string): boolean => ip === '::1' || /^(::ffff:)?127\./.test(ip);
 
+/**
+ * Desde dónde viene, para contar. En IPv6 cada casa recibe millones de
+ * direcciones: se cuenta la red (los primeros 64 bits), o alcanzaría con ir
+ * cambiando de dirección para que ningún límite frene.
+ */
+export function desdeDonde(req: Pick<Request, 'ip'>): string {
+  const ip = (req.ip ?? 'sin-ip').replace(/^::ffff:(?=\d+\.)/i, '');
+  if (isIP(ip.split('%')[0]) !== 6 || ip === '::1') return ip;
+  const [antes, despues] = ip.split('%')[0].toLowerCase().split('::');
+  const grupos = antes ? antes.split(':') : [];
+  if (despues !== undefined) {
+    const cola = despues ? despues.split(':').flatMap((g) => (g.includes('.') ? [g, g] : [g])) : [];
+    while (grupos.length + cola.length < 8) grupos.push('0');
+    grupos.push(...cola);
+  }
+  return grupos.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+const SOLO_LECTURA = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * Todo lo que escribe, por IP. Va en app.ts antes de leer el cuerpo y antes de
+ * cualquier ruta: una ruta nueva ya nace con límite. No frena a la IP local (ver arriba).
+ */
+export async function frenarEscriturasPorIp(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (SOLO_LECTURA.has(req.method)) return next();
+  if (!(await pasoElLimitePorIp(req, res, 'escrituras-ip', MAX_ESCRITURAS_POR_IP, VENTANA_ESCRITURAS_SEG))) next();
+}
+
+/** Para una ruta abierta que le cuesta a la base más que las demás: tantas por IP y por minuto. */
+export const porMinuto = (clave: string, maximo: number) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    if (!(await pasoElLimitePorIp(req, res, clave, maximo, 60))) next();
+  };
+
 // Escrituras con sesión, por cuenta (lo llama requireJwt).
 export async function frenarEscrituras(usuarioId: string, res: Response, next: NextFunction): Promise<void> {
   const veredicto = await consumirIntentos('escrituras:' + usuarioId, MAX_ESCRITURAS, VENTANA_ESCRITURAS_SEG);
@@ -107,9 +147,9 @@ export async function frenarEscrituras(usuarioId: string, res: Response, next: N
   else responder429(res, veredicto.reintentoSeg);
 }
 
-/** Lecturas sin sesión, por IP: `true` si ya respondió 429. No frena a la IP local (ver arriba). */
+/** Por IP: `true` si ya respondió 429. No frena a la IP local (ver arriba). */
 export async function pasoElLimitePorIp(req: Request, res: Response, clave: string, maximo: number, ventanaSeg: number): Promise<boolean> {
-  const ip = req.ip ?? 'sin-ip';
+  const ip = desdeDonde(req);
   if (esLocal(ip)) return false;
   return pasoElLimite(res, clave + ':' + ip, maximo, ventanaSeg);
 }
@@ -119,7 +159,7 @@ export async function pasoElLimitePorIp(req: Request, res: Response, clave: stri
  * dónde se avisó de qué. `yaPaso` no junta a los de la IP local (ver arriba).
  */
 export function unaVezPorIp(req: Request, cosa: string, ventanaSeg: number) {
-  const ip = req.ip ?? 'sin-ip';
+  const ip = desdeDonde(req);
   const clave = 'una-vez:' + createHmac('sha256', process.env.JWT_SECRET ?? '').update(cosa + '|' + ip).digest('hex').slice(0, 32);
   return {
     yaPaso: async (): Promise<boolean> => !esLocal(ip) && !(await consumirIntentos(clave, 1, ventanaSeg)).permitido,
@@ -137,7 +177,7 @@ export async function pasoElLimite(res: Response, clave: string, maximo: number,
 
 // Middleware de las rutas de identidad (register/login — #101).
 export async function rateLimitAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const ip = req.ip ?? 'sin-ip';
+  const ip = desdeDonde(req);
   if (!esLocal(ip)) {
     const porIp = await consumirIntentos('ip:' + ip, MAX_POR_IP);
     if (!porIp.permitido) {

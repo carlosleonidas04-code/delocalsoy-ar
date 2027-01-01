@@ -1,0 +1,205 @@
+{
+  "/api/curricular": {
+    "get": {
+      "operationId": "matrizCurricular",
+      "summary": "Matriz de trazabilidad curricular (MVP-1 — RFC-020/021)",
+      "description": "Honesto (R15): lectura pública anónima de la matriz curricular como CATÁLOGO con procedencia por ingesta (ADR-082) — sin inscripción, sin notas, sin persona (Ley 25.326/ADR-027); única fuente autorizada v1: corpus DLUI-IT (ECO-5). Trazabilidad bidireccional curso↔competencia (ADR-083) con peso declarado textual (jamás puntaje — ADR-036) y cobertura «X de N» honesta que nace «0 de 0» (DL-5) — jamás ranking de cursos (R5/ADR-036).",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Respuesta honesta (R15): el catálogo nace VACÍO — declarar la estructura NO es simular datos",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Fallo interno — el detalle queda server-side (AUD-06)"
+        }
+      }
+    }
+  },
+  "/api/curricular/cursos": {
+    "post": {
+      "operationId": "declararCurso",
+      "summary": "Declarar curso del catálogo curricular (solo admin — MVP-1 S2, #532)",
+      "description": "Alta curada SOLO admin (ADR-031, R15 estricta patrón salud/convenios): la ingesta de procedencia debe existir (404) y su fuente_key coincidir con la declarada (400 — el curso no viaja suelto, NC-EV-09); el track debe existir en el catálogo (400 — sin track no hay curso, ADR-082); anti-PII sobre el texto libre ANTES de persistir y sin eco del valor (ADR-020 cond. 1, Ley 25.326); idempotencia por hash sha256(key|fuente|fecha_corte) → 409; sello curricular.curso_declarado en events_raw con rollback (R4/R15).",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "key",
+                "titulo",
+                "track_key",
+                "fuente",
+                "ingesta_id"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$",
+                  "minLength": 3,
+                  "maxLength": 96
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200
+                },
+                "descripcion": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 1000
+                },
+                "track_key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "declarado",
+                    "vigente",
+                    "retirado"
+                  ],
+                  "default": "declarado"
+                },
+                "fuente": {
+                  "type": "object",
+                  "required": [
+                    "fuente_key",
+                    "fecha_corte"
+                  ],
+                  "properties": {
+                    "fuente_key": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_-]+$"
+                    },
+                    "fuente_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "fecha_corte": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    }
+                  }
+                },
+                "ingesta_id": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 64
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Respuesta honesta (R15): el catálogo nace VACÍO — declarar la estructura NO es simular datos",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Datos o filtros inválidos (validación de contrato)"
+        },
+        "401": {
+          "description": "Sin JWT (requireJwt)"
+        },
+        "403": {
+          "description": "Rol insuficiente (solo admin — ADR-031)"
+        },
+        "404": {
+          "description": "Ingesta de procedencia inexistente (NC-EV-09)"
+        },
+        "409": {
+          "description": "Curso ya declarado (idempotencia por hash)"
+        },
+        "500": {
+          "description": "Fallo interno — el detalle queda server-side (AUD-06)"
+        }
+      }
+    }
+  },
+  "/api/curricular/rutas": {
+    "get": {
+      "operationId": "rutasCurriculares",
+      "summary": "Tracks, perfiles y rutas de aprendizaje declarados (MVP-1 — RFC-020/021)",
+      "description": "Vistas DECLARADAS sobre la matriz curricular (ADR-083): tracks (nucleo|optativa|taller_territorial), perfiles y learning_paths con pasos ordenados por su orden declarado y obligatoriedad del corpus — jamás cálculos ni puntajes de corte (el criterio de avance es texto con método, ADR-035; anti-ranking R5/ADR-036). Lectura pública anónima; nace vacío honesto (R15).",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Respuesta honesta (R15): el catálogo nace VACÍO — declarar la estructura NO es simular datos",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Fallo interno — el detalle queda server-side (AUD-06)"
+        }
+      }
+    }
+  }
+}

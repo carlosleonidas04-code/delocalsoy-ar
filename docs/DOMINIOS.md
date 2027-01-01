@@ -13,7 +13,7 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 | UI vecino | Pantalla montada en la navegación de 5 destinos, NO bajo `#lab` |
 | Dato real | Datos verificados en el piloto, no semillas ni fixtures. `null` ≠ 0 |
 
-## Matriz (v0.2, estado por PR + totales de contrato regenerados por CI)
+## Matriz (v0.2, estado por PR)
 
 | Dominio | Contrato + API | Test | UI vecino | Dato real |
 |---|---|---|---|---|
@@ -29,79 +29,16 @@ Una fila por dominio, cinco columnas verificables. La regla de gobierno: **ning�
 | Territorio: patrimonio, corredores, accesibilidad, pedidos formales | Sí | Sí | Parcial (fichas, corredores v0.1) | Anclas verificadas en Iglesia; geometría sensible |
 | Lentes metodológicas (SOST, CUEN, CUENCA, UCI, HQSL, DONUT, MORF, MV, PLAT, clima, zonda, andes, rn150, metro y áreas temáticas) | Doc rector + panel `#lab` | Variable | No debe ser producto | Lectura, no dominio |
 
-<!-- dominios:ci:inicio -->
-### Totales de contrato por dominio (regenerado por CI)
+### Totales de contrato por dominio
 
-Fuente: `docs/api/openapi.json` 7.104.0 — 288 paths / 345 operaciones. Dominio = primer segmento después de `/api/`. Orden alfabético, sin ranking (R5). Generado por `scripts/regenerar-dominios.mjs`; el workflow `dominios-regeneracion.yml` falla si esta tabla deriva distinto de la openapi real.
-
-| Dominio | Paths | Operaciones |
-|---|---|---|
-| `activos` | 3 | 5 |
-| `actores-sociales` | 2 | 3 |
-| `alertas` | 2 | 3 |
-| `amenazas` | 2 | 2 |
-| `apoyo-laboral` | 5 | 5 |
-| `asistente` | 7 | 10 |
-| `atlas` | 1 | 1 |
-| `auth` | 12 | 13 |
-| `avisos-de-contenido` | 1 | 1 |
-| `capacidades` | 4 | 5 |
-| `comercios` | 19 | 28 |
-| `comision` | 6 | 6 |
-| `comunicacion` | 2 | 3 |
-| `conexiones` | 3 | 4 |
-| `convenios` | 3 | 5 |
-| `corredores` | 2 | 2 |
-| `cuidados` | 12 | 13 |
-| `curricular` | 3 | 3 |
-| `destrezas` | 3 | 4 |
-| `events` | 1 | 1 |
-| `evidencias` | 1 | 1 |
-| `fichas-valoracion` | 2 | 3 |
-| `fuentes` | 2 | 2 |
-| `georeport` | 3 | 3 |
-| `gestion` | 20 | 23 |
-| `health` | 3 | 3 |
-| `hogares` | 2 | 2 |
-| `indice-acogida` | 3 | 3 |
-| `ingestas` | 3 | 4 |
-| `lectura-facil` | 3 | 3 |
-| `lugares` | 6 | 7 |
-| `me` | 20 | 22 |
-| `mediadores` | 1 | 2 |
-| `mercado` | 11 | 15 |
-| `nodos` | 12 | 12 |
-| `operativa` | 1 | 1 |
-| `oportunidades` | 7 | 9 |
-| `participacion` | 13 | 17 |
-| `patrimonio` | 6 | 9 |
-| `pedidos` | 3 | 4 |
-| `portafolios` | 3 | 4 |
-| `pps` | 2 | 3 |
-| `practicas` | 1 | 1 |
-| `productos` | 3 | 4 |
-| `reciprocidad` | 13 | 14 |
-| `referencias-externas` | 1 | 2 |
-| `referentes` | 8 | 10 |
-| `reportes` | 7 | 7 |
-| `salud` | 2 | 2 |
-| `scoring-social` | 1 | 1 |
-| `sellos` | 5 | 5 |
-| `showcase` | 1 | 1 |
-| `talleres-transito` | 4 | 5 |
-| `territorio` | 5 | 5 |
-| `territorios` | 1 | 1 |
-| `visibilizacion` | 4 | 5 |
-| `voluntariado` | 12 | 13 |
-| **TOTAL** | **288** | **345** |
-<!-- dominios:ci:fin -->
+No se guardan acá: se calculan con `docs/api/openapi/`, un archivo por dominio. Se ven con `node scripts/listas.mjs` y en el resumen del workflow `dominios-regeneracion` de cada PR.
 
 ## Reglas de la matriz
 
 1. La matriz es un índice, no un roadmap: registra estado, no promesas.
 2. Estados honestos de la casa: `null` ≠ 0; «casi vacío» se declara, no se maquilla.
 3. Un dominio nuevo entra a la navegación de 5 destinos solo con sus columnas cerradas; mientras tanto queda bajo `#lab` o fuera del producto.
-4. Los totales de contrato del bloque regenerado por CI derivan de `openapi.json` (script `scripts/regenerar-dominios.mjs`, workflow `dominios-regeneracion.yml`); editarlos a mano rompe CI — la fuente de verdad es la openapi.
+4. Los totales de contrato se calculan con `docs/api/openapi/` (`scripts/listas.mjs`, workflow `dominios-regeneracion.yml`): no se escriben a mano.
 5. Este archivo reemplaza a las secciones de «estado» dispersas en README y `ARCHITECTURE_STATE`: esos dos pasan a ser portada de una página + changelog.
 
 ## Procedencia

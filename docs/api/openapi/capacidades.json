@@ -1,0 +1,262 @@
+{
+  "/api/capacidades/agregado": {
+    "get": {
+      "summary": "M5-S1: agregado público k-anónimo por FORTALEZA (ADR-069: gate ≥5 — debajo, insuficiente_datos, null ≠ 0 R15) — el perfil individual jamás se lista; ajustes preferidos y CUD jamás entran al agregado; orden alfabético anti-ranking (R5/ADR-036); insumo C13 del Índice de Acogida (la fórmula v0 ADR-053 no se toca).",
+      "responses": {
+        "200": {
+          "description": "Agregado honesto: total, por_fortaleza (solo fortalezas con ≥5 perfiles) e insuficiente_datos"
+        }
+      }
+    }
+  },
+  "/api/capacidades/perfil": {
+    "post": {
+      "summary": "M5-S1: alta del perfil de fortalezas (ADR-058) — UN perfil por persona (re-post → 409); sin campo de limitaciones, sin diagnóstico, sin CUD por construcción (.strict(), Ley 25.326); ajustes preferidos con visibilidad controlada por la persona (NUNCA default público); anti-PII sin eco (ADR-027); sello capacidades.perfil_declarado sin PII con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "fortalezas"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string",
+                  "description": "contexto de distrito/paraje — SIN coordenadas jamás (patrón hogares, ADR-042)"
+                },
+                "fortalezas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "oficios_y_manuales",
+                      "cocina_y_alimentos",
+                      "cuidado_de_personas",
+                      "ensenanza_y_tutoria",
+                      "arte_y_cultura",
+                      "informatica_y_digital",
+                      "organizacion_y_gestion",
+                      "huerta_y_ambiente",
+                      "comunicacion_y_difusion",
+                      "deporte_y_recreacion"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "description": "fortalezas PRIMERO (patrón Ayho/ONCE) — enum cerrado"
+                },
+                "ajustes_preferidos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "movilidad_desplazamientos",
+                      "tareas_del_hogar",
+                      "compras_y_gestiones",
+                      "compania_y_participacion",
+                      "comunicacion_apoyada",
+                      "apoyo_educativo",
+                      "apoyo_laboral",
+                      "cuidado_de_ninos",
+                      "tramites_digitales",
+                      "transporte_acompanado"
+                    ]
+                  },
+                  "maxItems": 10,
+                  "description": "reusa el enum cerrado de categorías de apoyo de M4 — sin texto libre (anti-PII por construcción)"
+                },
+                "visibilidad_ajustes": {
+                  "type": "string",
+                  "enum": [
+                    "privado",
+                    "subnodo",
+                    "publico"
+                  ],
+                  "default": "privado",
+                  "description": "la persona decide — jamás default público (ADR-058)"
+                },
+                "descripcion": {
+                  "type": "string",
+                  "description": "texto anti-PII — compuerta server-side (Ley 25.326/ADR-027)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Perfil declarado (nace activo, R15)"
+        },
+        "400": {
+          "description": "400 — datos inválidos, campo ajeno (.strict(): limitaciones/diagnóstico/CUD se rechazan por construcción) o payload con PII rechazado SIN eco (Ley 25.326/ADR-027)"
+        },
+        "401": {
+          "description": "401 — la escritura requiere sesión (jamás anónima)"
+        },
+        "409": {
+          "description": "409 — ya existe un perfil para la persona (un perfil por persona, ADR-058)"
+        },
+        "500": {
+          "description": "500 — fallo al sellar (rollback honesto, R4/R15)"
+        }
+      }
+    },
+    "patch": {
+      "summary": "M5-S1: actualización del PROPIO perfil (fortalezas, ajustes preferidos, visibilidad, estado activo|pausado) — la visibilidad la controla la persona, jamás default público (ADR-058); el perfil pausado sale del agregado sin borrarse (R15); sello capacidades.perfil_actualizado con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "fortalezas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "oficios_y_manuales",
+                      "cocina_y_alimentos",
+                      "cuidado_de_personas",
+                      "ensenanza_y_tutoria",
+                      "arte_y_cultura",
+                      "informatica_y_digital",
+                      "organizacion_y_gestion",
+                      "huerta_y_ambiente",
+                      "comunicacion_y_difusion",
+                      "deporte_y_recreacion"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 10
+                },
+                "ajustes_preferidos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "movilidad_desplazamientos",
+                      "tareas_del_hogar",
+                      "compras_y_gestiones",
+                      "compania_y_participacion",
+                      "comunicacion_apoyada",
+                      "apoyo_educativo",
+                      "apoyo_laboral",
+                      "cuidado_de_ninos",
+                      "tramites_digitales",
+                      "transporte_acompanado"
+                    ]
+                  },
+                  "maxItems": 10,
+                  "nullable": true
+                },
+                "visibilidad_ajustes": {
+                  "type": "string",
+                  "enum": [
+                    "privado",
+                    "subnodo",
+                    "publico"
+                  ]
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "activo",
+                    "pausado"
+                  ]
+                },
+                "descripcion": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Perfil actualizado"
+        },
+        "400": {
+          "description": "400 — datos inválidos, PII o sin campos a actualizar"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "404": {
+          "description": "404 — todavía no hay perfil (honesto, R15)"
+        }
+      }
+    }
+  },
+  "/api/capacidades/perfil/cud-enlace": {
+    "post": {
+      "summary": "M5-S1: CUD como referencia externa OPT-IN (federación D3/C15) — enlaza una fila de referencias_externas declarada por la MISMA persona (403 si es ajena); el documento jamás viaja ni se copia (DL-7); el perfil funciona con o sin CUD; sello capacidades.cud_enlazado con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "referencia_externa_id"
+              ],
+              "properties": {
+                "referencia_externa_id": {
+                  "type": "string",
+                  "description": "id de una fila propia de /api/referencias-externas — jamás el documento"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Enlace registrado (cud_enlazado: true en la ficha propia)"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "403": {
+          "description": "403 — la referencia externa no fue declarada por la misma persona (federación D3/C15)"
+        },
+        "404": {
+          "description": "404 — sin perfil o referencia externa inexistente"
+        }
+      }
+    }
+  },
+  "/api/capacidades/perfil/mi": {
+    "get": {
+      "summary": "M5-S1: ficha del PROPIO perfil de capacidades (solo el titular, sesión) — el CUD aparece como booleano cud_enlazado, jamás el documento ni el id de la referencia.",
+      "responses": {
+        "200": {
+          "description": "Perfil propio"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        },
+        "404": {
+          "description": "404 — todavía no hay perfil (honesto, R15)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1070 @@
+{
+  "/api/gestion/pendientes": {
+    "get": {
+      "summary": "Lo que espera una decisión, del más antiguo al más nuevo (WP-2.12) — requireRole moderador|admin",
+      "description": "Junta reportes abiertos, comercios nuevos, ofertas, recursos propuestos, oportunidades, pedidos de sello de economía social, fichas en testimonio y lo que contaron de un lugar con patrimonio. Sin urgencias ni puntajes. Sin hashes ni alias de personas; lo restricted no entra (ADR-036) y nadie ve su propio pedido de sello ni su testimonio. Los reclamos de titularidad están aparte, en GET /api/gestion/titulares. Solo lectura: cada decisión va por la ruta de lo que se decide. Envelope {success, data: [{tipo, id, titulo, texto, estado, nodo_key, subnodo_key, lugar, entro, demostracion, comercio, evidencia_revisada, prueba, prueba_enlace, nombra, tambien}], total, pagina, por_pagina}.",
+      "parameters": [
+        {
+          "name": "tipo",
+          "in": "query",
+          "required": false,
+          "description": "Uno o varios separados por coma: reporte, oferta, comercio, recurso, oportunidad, sello, ficha, testimonio. Sin él, todos.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página de pendientes, con el total"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/reportes/{id}/confirmaciones": {
+    "get": {
+      "operationId": "gestionConfirmaciones",
+      "summary": "Lo que contaron los vecinos de un reporte, para quien modera (WP-3.4a)",
+      "description": "Con las cantidades exactas y las notas. Nunca dice quién respondió.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Las respuestas, de la más nueva a la más vieja",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "success",
+                  "data"
+                ],
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "observado_desde",
+                      "confirmaciones"
+                    ],
+                    "properties": {
+                      "observado_desde": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date-time"
+                      },
+                      "confirmaciones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "respuesta",
+                            "en",
+                            "estaba_cerca",
+                            "nota",
+                            "es_autor"
+                          ],
+                          "properties": {
+                            "respuesta": {
+                              "type": "string",
+                              "enum": [
+                                "se_arreglo",
+                                "sigue_igual",
+                                "cambio_parcial"
+                              ]
+                            },
+                            "en": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "estaba_cerca": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "nota": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "es_autor": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo para quienes moderan"
+        },
+        "500": {
+          "description": "Falla del servidor"
+        }
+      }
+    }
+  },
+  "/api/gestion/comercios": {
+    "get": {
+      "summary": "Comercios publicados, por orden alfabético y con búsqueda por nombre (WP-2.12) — requireRole moderador|admin",
+      "description": "Para poder retirar uno de la vista pública. Mismas columnas que /api/gestion/pendientes.",
+      "parameters": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "description": "Parte del nombre (1 a 80 caracteres).",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página de comercios, con el total"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/titulares": {
+    "get": {
+      "summary": "5.7: reclamos de titularidad por revisar, del más antiguo al más nuevo y sin datos personales — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total. que_es: primera_vez | dos_personas | cambio_de_titular | cambio_de_datos"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/titulares/{reclamoId}/datos": {
+    "get": {
+      "summary": "5.7: los datos de un reclamo. Queda anotado quién los abrió; si no se puede anotar, no se muestran — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "reclamoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Los cuatro datos, el método y cuándo entró"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Reclamo no encontrado o ya decidido"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/titulares/{reclamoId}/comparar": {
+    "post": {
+      "summary": "5.7: compara un número de expediente con la huella guardada — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "reclamoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "expediente"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{igual: true|false}"
+        },
+        "400": {
+          "description": "Falta el número"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Reclamo no encontrado o sin expediente"
+        },
+        "429": {
+          "description": "Demasiados intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET o sin TITULARES_KEY"
+        }
+      }
+    }
+  },
+  "/api/gestion/titulares/{reclamoId}/decision": {
+    "post": {
+      "summary": "5.7: comprobar, pedir una corrección o no comprobar — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "reclamoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DecisionTitularSchema: accion, entro, ok_cuit, ok_comercio, ok_persona, persona_como, motivo, y sin_relacion o propio"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Decidido"
+        },
+        "400": {
+          "description": "Datos inválidos, motivo con datos personales, o no se dijo que quien decide también reclamó el comercio"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Reclamo no encontrado"
+        },
+        "409": {
+          "description": "Falta algo para comprobar (codigo: falta, con la lista), o el reclamo cambió mientras se decidía"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/ofertas-frenadas": {
+    "get": {
+      "summary": "5.13: ofertas de comercios que frenó el control, de la más vieja a la más nueva, o las publicadas y en pausa — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "ver",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "frenadas",
+              "publicadas"
+            ],
+            "default": "frenadas"
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "description": "Parte del nombre, desde 2 letras.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total. freno: causa (no_se_vende | sin_comprobar | otra_persona), palabra y el cambio que espera. visto se manda al decidir"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/ofertas/{id}/decision": {
+    "post": {
+      "summary": "5.13: publicar, pedir un cambio, no publicar, pausar, sacar o volver a mostrar una oferta — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DecisionDeOfertaSchema: accion, visto, sin_relacion y motivo (10 letras, salvo publicar y volver_a_mostrar)"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Decidido"
+        },
+        "400": {
+          "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o quien decide es titular de ese comercio"
+        },
+        "404": {
+          "description": "Oferta no encontrada"
+        },
+        "409": {
+          "description": "La oferta cambió mientras se decidía (codigo: cambio_concurrente), o tiene un aviso de la gente sin contestar (codigo: tiene_aviso)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/avisos-de-contenido": {
+    "get": {
+      "summary": "5.13: lo que avisó la gente, una fila por publicación; primero lo que hay que mirar — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total. Nunca dice quién avisó. visto se manda al decidir"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/avisos-de-contenido/{id}/decision": {
+    "post": {
+      "summary": "5.13: sacar, pedir que se corrija o dejar como está algo que avisó la gente — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DecisionDeAvisoSchema: accion (sacar | corregir | dejar), visto, motivo (10 letras) y sin_relacion"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Decidido"
+        },
+        "400": {
+          "description": "Datos inválidos, un motivo con datos personales, un enlace o una cuenta, o algo que no se puede corregir"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o quien decide es titular de ese comercio"
+        },
+        "404": {
+          "description": "Aviso no encontrado"
+        },
+        "409": {
+          "description": "Cambió mientras se decidía (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/segundas-revisiones": {
+    "get": {
+      "summary": "5.13: las segundas revisiones sin contestar; primero la que vence antes — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total. No dice quién la pidió. visto se manda al contestar"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/segundas-revisiones/{id}/decision": {
+    "post": {
+      "summary": "5.13: cambiar la primera decisión o dejarla igual, con motivo — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "ContestarRevisionSchema: resultado (cambio | igual), visto, motivo (10 letras) y sin_relacion"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Contestada"
+        },
+        "400": {
+          "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, quien contesta es titular de ese comercio, o decidió primero y hay otra persona que modera"
+        },
+        "404": {
+          "description": "Pedido no encontrado"
+        },
+        "409": {
+          "description": "Cambió mientras se decidía (codigo: cambio_concurrente), o ya no hay nada para cambiar"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/comercios-frenados": {
+    "get": {
+      "summary": "5.13: los comercios frenados, del más viejo al más nuevo — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Qué comercio, por qué, desde cuándo y si pidió otra revisión. Sin quién lo frenó"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Requiere rol moderador o admin"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/comercios/{id}/freno": {
+    "post": {
+      "summary": "5.13: frenar un comercio — requireRole moderador|admin. No publica ni recibe pedidos nuevos; lo que ya se ve, sigue",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "FrenarComercioSchema: causa (engano | otro), motivo (10 letras) y sin_relacion"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Frenado"
+        },
+        "400": {
+          "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Requiere rol moderador o admin, o es titular de ese comercio"
+        },
+        "404": {
+          "description": "Comercio no encontrado"
+        },
+        "409": {
+          "description": "Ya estaba frenado (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "delete": {
+      "summary": "5.13: sacar el freno de un comercio — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "SacarFrenoSchema: freno_id (el que se miraba), motivo (10 letras) y sin_relacion"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Sacado. Si esperaba otra revisión, queda contestada"
+        },
+        "400": {
+          "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Requiere rol moderador o admin, o es titular de ese comercio"
+        },
+        "409": {
+          "description": "Ya se había sacado, o hay otro (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/frenos": {
+    "get": {
+      "summary": "5.13: los frenos de pedidos puestos en un lugar y los de los últimos 90 días — requireRole admin",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "required": true,
+          "description": "Clave de un departamento o de un lugar",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "donde (hasta dónde se puede frenar, con cuántos comercios venden), puestos y sacados. Sin quién los puso"
+        },
+        "400": {
+          "description": "Falta el lugar"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Requiere rol admin"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "post": {
+      "summary": "5.13: frenar los pedidos nuevos de un lugar, de un departamento o de todos — requireRole admin y código de la aplicación",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "FrenarLugarSchema: alcance, clave, causa (falla | emergencia | engano | otro), motivo (solo con otro), revisar y codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Frenado. Dice a cuántos comercios se avisó"
+        },
+        "400": {
+          "description": "Datos inválidos, o un motivo con datos personales, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Sin rol admin, sin segundo paso, o el código no es (codigo: codigo)"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "409": {
+          "description": "Ya estaba frenado (codigo: cambio_concurrente), o falta activar el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados códigos probados"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    }
+  },
+  "/api/gestion/frenos/{id}": {
+    "patch": {
+      "summary": "5.13: elegir cuándo se mira de nuevo el freno de un lugar — requireRole admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "MirarloDespuesSchema: revisar (una_hora | cuatro_horas | manana)"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "La hora nueva"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Requiere rol admin"
+        },
+        "404": {
+          "description": "Freno no encontrado"
+        },
+        "409": {
+          "description": "Ya se sacó (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    },
+    "delete": {
+      "summary": "5.13: sacar el freno de un lugar — requireRole admin y código de la aplicación. Nunca se saca solo",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "SacarFrenoDeLugarSchema: probado (true) y codigo"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Sacado. Dice desde cuándo, hasta cuándo y a cuántos comercios se avisó"
+        },
+        "400": {
+          "description": "Falta marcar que se probó"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Sin rol admin, sin segundo paso, o el código no es (codigo: codigo)"
+        },
+        "404": {
+          "description": "Freno no encontrado"
+        },
+        "409": {
+          "description": "Ya se sacó (codigo: cambio_concurrente), o falta activar el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados códigos probados"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        },
+        "503": {
+          "description": "Falta SEGUNDO_PASO_KEY"
+        }
+      }
+    }
+  },
+  "/api/gestion/cuentas-cobro": {
+    "get": {
+      "summary": "5.7: cuentas para cobrar por comprobar, de la más vieja a la más nueva y sin datos personales — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/cuentas-cobro/{cuentaId}/datos": {
+    "get": {
+      "summary": "5.7: el nombre y el CUIT comprobados y la cuenta, para comparar. Queda anotado quién los abrió; si no se puede anotar, no se muestran — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "cuentaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "nombre_legal, cuit, tipo, valor, enlace_pago y entro"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Cuenta no encontrada o ya decidida"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/cuentas-cobro/{cuentaId}/decision": {
+    "post": {
+      "summary": "5.7: la cuenta coincide o no con el titular — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "cuentaId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "DecisionCuentaSchema: accion (coincide|no_coincide), entro, motivo, y sin_relacion o propio"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Decidido"
+        },
+        "400": {
+          "description": "Datos inválidos, motivo con datos personales, o no se dijo que quien decide también reclamó el comercio"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Cuenta no encontrada"
+        },
+        "409": {
+          "description": "La cuenta cambió mientras se decidía"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  }
+}

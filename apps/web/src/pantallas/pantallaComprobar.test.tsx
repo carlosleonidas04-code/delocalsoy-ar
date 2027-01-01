@@ -10,6 +10,7 @@ import {
   pasoEnPalabras,
   type SelloComprobado,
 } from '../lib/comprobar';
+import { MATRIZ_SELLOS_V0_2 } from '../lib/artefactoA4';
 import PantallaComprobar, { type PropsPantallaComprobar } from './PantallaComprobar';
 
 const lecturas = vi.hoisted(() => ({ valores: {} as Record<string, unknown>, claves: [] as (string | null)[] }));
@@ -100,6 +101,7 @@ describe('con una huella', () => {
 });
 
 describe('todo el registro', () => {
+  const SELLOS = MATRIZ_SELLOS_V0_2.length;
   const con = (control: object) => {
     lecturas.valores = {
       control: listo({ guardados: 254, controlados: 254, no_coinciden: 0, controlado_en: '2026-12-19T06:00:00.000Z', ...control }),
@@ -109,7 +111,7 @@ describe('todo el registro', () => {
   };
   it('cuenta los sellos, los que no están como se guardaron y cuándo se controló', () => {
     const html = con({});
-    for (const t of ['254', '0 de 254', '19 dic 2026, 03:00', '1 de 150', '149 de 150', 'No alcanza']) expect(html).toContain(t);
+    for (const t of ['254', '0 de 254', '19 dic 2026, 03:00', `1 de ${SELLOS}`, `${SELLOS - 1} de ${SELLOS}`, 'No alcanza']) expect(html).toContain(t);
     expect(html).not.toContain('Anteriores al control');
   });
   it('los sellos de antes del control se cuentan aparte: no se dan por buenos', () => {

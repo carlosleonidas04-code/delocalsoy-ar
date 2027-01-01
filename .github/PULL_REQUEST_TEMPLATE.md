@@ -1,6 +1,6 @@
 ## Qué hace este PR
 
-## Evidencia asociada
+## Evidencia asociada (`docs/evidencia/EV-xxx.md`)
 
 - [ ] EV-xxx: `comando` → salida esperada
 

@@ -15,65 +15,9 @@
 
 import type { DestinoIA } from './lib/navegacionIA';
 
-/** Id de fila de la tabla (una fila por forma de hash reconocida). */
-export type RutaId =
-  | 'inicio'
-  | 'mapa'
-  | 'preguntar'
-  | 'mas'
-  | 'portal'
-  | 'portalParte'
-  | 'aviso'
-  | 'reportar'
-  | 'nodo'
-  | 'comparar'
-  | 'subnodo'
-  | 'comercio'
-  | 'esMio'
-  | 'quienVende'
-  | 'misDatos'
-  | 'cuentaCobro'
-  | 'pasar'
-  | 'recibir'
-  | 'lugar'
-  | 'donde'
-  | 'expediente'
-  | 'sumarLugar'
-  | 'lugarPublico'
-  | 'reporte'
-  | 'datos'
-  | 'sellos'
-  | 'comprobar'
-  | 'comprobarCodigo'
-  | 'gestion'
-  | 'cargas'
-  | 'titulares'
-  | 'ofertas'
-  | 'frenarUnLugar'
-  | 'avisosDeContenido'
-  | 'cuidarPatrimonio'
-  | 'cuidarUnPatrimonio'
-  | 'publicarAviso'
-  | 'referentes'
-  | 'confirmo'
-  | 'avisar'
-  | 'avisarDe'
-  | 'bloquear'
-  | 'bloqueados'
-  | 'bloquearPersona'
-  | 'bloqueadosDe'
-  | 'decisiones'
-  | 'cuenta'
-  | 'comoSeVe'
-  | 'ayuda'
-  | 'bienvenida'
-  | 'bloqueCuenta'
-  | 'seccionMas'
-  | 'lab'
-  | 'demo';
-
-export interface Ruta {
-  id: RutaId;
+interface Fila {
+  /** Una dirección que abre esta fila y ninguna anterior: rutas.test.ts la abre. */
+  ejemplo: string;
   /** Patrón estricto del hash (anclado a ambos extremos). */
   patron: RegExp;
   /** Destino de la barra al que abre la ruta; null: no abre el producto. */
@@ -93,77 +37,87 @@ export interface RutaResuelta {
    «#nodo/:clave» abre siempre el Mapa (IT-R5): la EXISTENCIA de la clave se
    valida contra el catálogo en App (R15), no el parseo. «#demo» no abre
    producto: fila con destino null, igual que hoy. */
-export const RUTAS: readonly Ruta[] = [
-  { id: 'inicio', patron: /^(?:#|#inicio)?$/, destino: 'inicio' },
-  { id: 'mapa', patron: /^#mapa$/, destino: 'mapa' },
-  { id: 'comparar', patron: /^#comparar$/, destino: 'mapa' },
-  { id: 'preguntar', patron: /^#preguntar$/, destino: 'preguntar' },
-  { id: 'mas', patron: /^#mas$/, destino: 'mas' },
-  { id: 'portal', patron: /^#portal$/, destino: 'portal' },
+const TABLA = {
+  inicio: { ejemplo: '#inicio', patron: /^(?:#|#inicio)?$/, destino: 'inicio' },
+  mapa: { ejemplo: '#mapa', patron: /^#mapa$/, destino: 'mapa' },
+  comparar: { ejemplo: '#comparar', patron: /^#comparar$/, destino: 'mapa' },
+  preguntar: { ejemplo: '#preguntar', patron: /^#preguntar$/, destino: 'preguntar' },
+  mas: { ejemplo: '#mas', patron: /^#mas$/, destino: 'mas' },
+  portal: { ejemplo: '#portal', patron: /^#portal$/, destino: 'portal' },
   // Las pantallas del Portal (WP-3.7).
-  {
-    id: 'portalParte',
+  portalParte: {
+    ejemplo: '#/portal/salud',
     patron: /^#\/portal\/(cubre|tableros|avisos|patrimonio|obras|pedidos|practicas|salud|sismos|transparencia)$/,
     destino: 'portalParte',
     parametros: ['parte'],
   },
-  { id: 'aviso', patron: /^#\/portal\/avisos\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
-  { id: 'reportar', patron: /^#reportar$/, destino: 'reportar' },
-  { id: 'nodo', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
-  { id: 'subnodo', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
-  { id: 'comercio', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
+  aviso: { ejemplo: '#/portal/avisos/a-1', patron: /^#\/portal\/avisos\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
+  reportar: { ejemplo: '#reportar', patron: /^#reportar$/, destino: 'reportar' },
+  nodo: { ejemplo: '#nodo/capital', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
+  subnodo: { ejemplo: '#nodo/capital/centro', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
+  comercio: { ejemplo: '#comercio/c-1', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
   // De quién es un comercio (5.7, parte C).
-  { id: 'esMio', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/es-mio$/, destino: 'esMio', parametros: ['id'] },
-  { id: 'quienVende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
-  { id: 'misDatos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
-  { id: 'cuentaCobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
-  { id: 'pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
-  { id: 'recibir', patron: /^#\/mi\/recibir-comercio$/, destino: 'recibir' },
-  { id: 'lugar', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
+  esMio: { ejemplo: '#/comercio/c-1/es-mio', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/es-mio$/, destino: 'esMio', parametros: ['id'] },
+  quienVende: { ejemplo: '#/comercio/c-1/quien-vende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
+  misDatos: { ejemplo: '#/mi/comercio/c-1/datos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
+  cuentaCobro: { ejemplo: '#/mi/comercio/c-1/cobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
+  pasar: { ejemplo: '#/mi/comercio/c-1/pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
+  recibir: { ejemplo: '#/mi/recibir-comercio', patron: /^#\/mi\/recibir-comercio$/, destino: 'recibir' },
+  lugar: { ejemplo: '#lugar/l-1', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.
-  { id: 'donde', patron: /^#\/territorio$/, destino: 'donde' },
-  { id: 'expediente', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
+  donde: { ejemplo: '#/territorio', patron: /^#\/territorio$/, destino: 'donde' },
+  expediente: { ejemplo: '#/territorio/capital/hay', patron: /^#\/territorio\/([a-z0-9_]{1,200})(?:\/(hay|pasa|cuida))?$/, destino: 'expediente', parametros: ['clave', 'vista'] },
   // Proponer un lugar que falta y la ficha de uno (WP-3.8).
-  { id: 'sumarLugar', patron: /^#\/territorio\/([a-z0-9_]{1,200})\/sumar$/, destino: 'sumarLugar', parametros: ['clave'] },
-  { id: 'lugarPublico', patron: /^#\/que-hay\/([A-Za-z0-9_-]{1,64})$/, destino: 'lugarPublico', parametros: ['id'] },
+  sumarLugar: { ejemplo: '#/territorio/capital/sumar', patron: /^#\/territorio\/([a-z0-9_]{1,200})\/sumar$/, destino: 'sumarLugar', parametros: ['clave'] },
+  lugarPublico: { ejemplo: '#/que-hay/l-1', patron: /^#\/que-hay\/([A-Za-z0-9_-]{1,64})$/, destino: 'lugarPublico', parametros: ['id'] },
   // El detalle de un reporte (WP-3.5): cualquiera puede compartir su dirección.
-  { id: 'reporte', patron: /^#\/senal\/([A-Za-z0-9_-]{1,64})$/, destino: 'reporte', parametros: ['id'] },
-  { id: 'datos', patron: /^#\/datos$/, destino: 'datos' },
-  { id: 'sellos', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
+  reporte: { ejemplo: '#/senal/r-1', patron: /^#\/senal\/([A-Za-z0-9_-]{1,64})$/, destino: 'reporte', parametros: ['id'] },
+  datos: { ejemplo: '#/datos', patron: /^#\/datos$/, destino: 'datos' },
+  sellos: { ejemplo: '#/datos/auditoria', patron: /^#\/datos\/auditoria$/, destino: 'sellos' },
   // «#/comprobar» sola abre «Con un código» (WP-2.18).
-  { id: 'comprobar', patron: /^#\/comprobar(?:\/(codigo|huella|registro))?$/, destino: 'comprobar', parametros: ['vista'] },
-  { id: 'comprobarCodigo', patron: /^#\/comprobar\/codigo\/([A-Za-z0-9_-]{1,64})$/, destino: 'comprobar', parametros: ['codigo'] },
-  { id: 'gestion', patron: /^#\/gestion$/, destino: 'gestion' },
-  { id: 'cargas', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
-  { id: 'titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
-  { id: 'ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
-  { id: 'frenarUnLugar', patron: /^#\/gestion\/frenar-un-lugar$/, destino: 'frenarUnLugar' },
-  { id: 'avisosDeContenido', patron: /^#\/gestion\/avisos$/, destino: 'avisosDeContenido' },
-  { id: 'cuidarPatrimonio', patron: /^#\/gestion\/patrimonio$/, destino: 'cuidarPatrimonio' },
-  { id: 'cuidarUnPatrimonio', patron: /^#\/gestion\/patrimonio\/([A-Za-z0-9_-]{1,64})$/, destino: 'cuidarPatrimonio', parametros: ['id'] },
-  { id: 'publicarAviso', patron: /^#\/gestion\/publicar-aviso$/, destino: 'publicarAviso' },
-  { id: 'referentes', patron: /^#\/gestion\/referentes$/, destino: 'referentes' },
-  { id: 'confirmo', patron: /^#\/mi\/confirmo$/, destino: 'confirmo' },
+  comprobar: { ejemplo: '#/comprobar/huella', patron: /^#\/comprobar(?:\/(codigo|huella|registro))?$/, destino: 'comprobar', parametros: ['vista'] },
+  comprobarCodigo: { ejemplo: '#/comprobar/codigo/x-1', patron: /^#\/comprobar\/codigo\/([A-Za-z0-9_-]{1,64})$/, destino: 'comprobar', parametros: ['codigo'] },
+  gestion: { ejemplo: '#/gestion', patron: /^#\/gestion$/, destino: 'gestion' },
+  cargas: { ejemplo: '#/gestion/fuentes', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
+  titulares: { ejemplo: '#/gestion/titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
+  ofertas: { ejemplo: '#/gestion/ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
+  frenarUnLugar: { ejemplo: '#/gestion/frenar-un-lugar', patron: /^#\/gestion\/frenar-un-lugar$/, destino: 'frenarUnLugar' },
+  avisosDeContenido: { ejemplo: '#/gestion/avisos', patron: /^#\/gestion\/avisos$/, destino: 'avisosDeContenido' },
+  cuidarPatrimonio: { ejemplo: '#/gestion/patrimonio', patron: /^#\/gestion\/patrimonio$/, destino: 'cuidarPatrimonio' },
+  cuidarUnPatrimonio: { ejemplo: '#/gestion/patrimonio/p-1', patron: /^#\/gestion\/patrimonio\/([A-Za-z0-9_-]{1,64})$/, destino: 'cuidarPatrimonio', parametros: ['id'] },
+  publicarAviso: { ejemplo: '#/gestion/publicar-aviso', patron: /^#\/gestion\/publicar-aviso$/, destino: 'publicarAviso' },
+  referentes: { ejemplo: '#/gestion/referentes', patron: /^#\/gestion\/referentes$/, destino: 'referentes' },
+  confirmo: { ejemplo: '#/mi/confirmo', patron: /^#\/mi\/confirmo$/, destino: 'confirmo' },
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
-  { id: 'avisar', patron: /^#\/avisar$/, destino: 'avisar' },
-  { id: 'avisarDe', patron: /^#\/avisar\/(oferta|comercio)\/([A-Za-z0-9_-]{1,64})$/, destino: 'avisar', parametros: ['tipo', 'id'] },
+  avisar: { ejemplo: '#/avisar', patron: /^#\/avisar$/, destino: 'avisar' },
+  avisarDe: { ejemplo: '#/avisar/oferta/o-1', patron: /^#\/avisar\/(oferta|comercio)\/([A-Za-z0-9_-]{1,64})$/, destino: 'avisar', parametros: ['tipo', 'id'] },
   // Bloquear (5.13, parte D): quien compra, a un comercio; y un comercio, a quien le escribió.
-  { id: 'bloquear', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear$/, destino: 'bloquear', parametros: ['id'] },
-  { id: 'bloqueados', patron: /^#\/mi\/bloqueados$/, destino: 'bloquear' },
-  { id: 'bloquearPersona', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear\/([A-Za-z0-9_-]{1,64})$/, destino: 'bloquear', parametros: ['id', 'mensaje'] },
-  { id: 'bloqueadosDe', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloqueados$/, destino: 'bloquear', parametros: ['id'] },
+  bloquear: { ejemplo: '#/comercio/c-1/bloquear', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear$/, destino: 'bloquear', parametros: ['id'] },
+  bloqueados: { ejemplo: '#/mi/bloqueados', patron: /^#\/mi\/bloqueados$/, destino: 'bloquear' },
+  bloquearPersona: { ejemplo: '#/mi/comercio/c-1/bloquear/m-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloquear\/([A-Za-z0-9_-]{1,64})$/, destino: 'bloquear', parametros: ['id', 'mensaje'] },
+  bloqueadosDe: { ejemplo: '#/mi/comercio/c-1/bloqueados', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/bloqueados$/, destino: 'bloquear', parametros: ['id'] },
   // Qué se decidió sobre lo de cada comercio, y pedir otra revisión (5.13, parte B).
-  { id: 'decisiones', patron: /^#\/mi\/decisiones$/, destino: 'decisiones' },
-  { id: 'cuenta', patron: /^#\/mi$/, destino: 'cuenta' },
-  { id: 'bloqueCuenta', patron: /^#\/mi\/(reportes|segundo-paso|corregir|borrar)$/, destino: 'cuenta', parametros: ['bloque'] },
+  decisiones: { ejemplo: '#/mi/decisiones', patron: /^#\/mi\/decisiones$/, destino: 'decisiones' },
+  cuenta: { ejemplo: '#/mi', patron: /^#\/mi$/, destino: 'cuenta' },
+  bloqueCuenta: { ejemplo: '#/mi/corregir', patron: /^#\/mi\/(reportes|segundo-paso|corregir|borrar)$/, destino: 'cuenta', parametros: ['bloque'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.
-  { id: 'comoSeVe', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
-  { id: 'ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },
-  { id: 'bienvenida', patron: /^#\/bienvenida$/, destino: 'bienvenida' },
-  { id: 'seccionMas', patron: /^#(mercado-proximidad|mi-comercio|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
-  { id: 'lab', patron: /^#lab$/, destino: 'lab' },
-  { id: 'demo', patron: /^#demo$/, destino: null },
-] as const;
+  comoSeVe: { ejemplo: '#/como-se-ve', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
+  ayuda: { ejemplo: '#/ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },
+  bienvenida: { ejemplo: '#/bienvenida', patron: /^#\/bienvenida$/, destino: 'bienvenida' },
+  seccionMas: { ejemplo: '#mi-comercio', patron: /^#(mercado-proximidad|mi-comercio|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
+  lab: { ejemplo: '#lab', patron: /^#lab$/, destino: 'lab' },
+  demo: { ejemplo: '#demo', patron: /^#demo$/, destino: null },
+} as const satisfies Record<string, Fila>;
+
+/** Id de fila de la tabla (una fila por forma de hash reconocida). */
+export type RutaId = keyof typeof TABLA;
+
+export interface Ruta extends Fila {
+  id: RutaId;
+}
+
+/** Las filas, en el orden de la tabla. */
+export const RUTAS: readonly Ruta[] = (Object.entries(TABLA) as Array<[RutaId, Fila]>).map(([id, fila]) => ({ id, ...fila }));
 
 /**
  * Resuelve el hash contra la tabla, en orden. null si ninguna fila matchea

@@ -1,0 +1,10 @@
+{
+  "operaciones": {
+    "GET /fuentes": "publica",
+    "GET /fuentes/:clave": "publica",
+    "POST /ingestas": "admin",
+    "GET /ingestas": "publica",
+    "GET /ingestas/:id": "publica",
+    "PATCH /ingestas/:id/estado": "admin"
+  }
+}

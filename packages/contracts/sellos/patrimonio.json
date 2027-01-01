@@ -1,0 +1,32 @@
+[
+  {
+    "sello": "patrimonio.consentido",
+    "dominio": "patrimonio_consentimientos",
+    "origen": "LIC-DLUI LIC-R7 (#450, épica #448 — DL-12)",
+    "frase": "Se dio o se retiró un permiso sobre un bien patrimonial."
+  },
+  {
+    "sello": "patrimonio.custodiado",
+    "dominio": "patrimonio (PATCH custodia)",
+    "origen": "#186",
+    "frase": "Se actualizó la ficha de un bien patrimonial."
+  },
+  {
+    "sello": "patrimonio.ingestado",
+    "dominio": "patrimonio (seed VIG-004)",
+    "origen": "#186",
+    "frase": "Se cargó un bien patrimonial."
+  },
+  {
+    "sello": "patrimonio.observado",
+    "dominio": "patrimonio_observaciones",
+    "origen": "VIG-009 (#253 → #301, EV-072)",
+    "frase": "Se anotó una observación sobre un bien patrimonial."
+  },
+  {
+    "sello": "patrimonio.testimonio_revisado",
+    "dominio": "patrimonio_observaciones (3.7)",
+    "origen": "EV-343",
+    "frase": "Se revisó lo que alguien contó de un bien patrimonial."
+  }
+]

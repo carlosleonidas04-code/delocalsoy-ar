@@ -1,0 +1,412 @@
+{
+  "/api/reciprocidad/acreditaciones": {
+    "post": {
+      "summary": "M3-S1: emisión en el ledger inmutable del banco de tiempo fase 1 (ADR-054/055) — dominio reciprocidad; emisión SOLO contra actividad verificada (enum cerrado ADR-055: cuidado_vinculo activo con revisión a 30 días vigente; los demás motivos quedan a la espera de sus dominios — fase 2 congelada tras mutual_credit=false, ADR-054). Evidencia obligatoria a nivel contrato; hash chain append-only (ECO-9); el rechazo NO se oculta: fila con estado rechazada y motivo visible. Anti-PII sin eco (Ley 25.326/ADR-027); idempotencia sha256 → 409; sellos reciprocidad.acreditacion_registrada / reciprocidad.acreditacion_rechazada sin PII con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "actividad",
+                "actividad_ref",
+                "horas",
+                "evidencia"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "actividad": {
+                  "type": "string",
+                  "enum": [
+                    "cuidado_vinculo",
+                    "trabajo_comunitario",
+                    "mercado_social",
+                    "ajuste_comision"
+                  ]
+                },
+                "actividad_ref": {
+                  "type": "string",
+                  "description": "referencia lógica a la actividad verificada (hoy cuidado_vinculos.id) — sin FK (ECO-1)"
+                },
+                "horas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24,
+                  "description": "una hora = una hora: sin interés ni prima de oficio"
+                },
+                "evidencia": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 2000,
+                  "description": "evidencia obligatoria a nivel contrato (ADR-055) — texto anti-PII, compuerta server-side"
+                },
+                "descripcion": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Acreditación registrada o rechazo visible en el ledger append-only (ambos estados responden 201 con estado y motivo_rechazo)"
+        },
+        "400": {
+          "description": "400 — datos inválidos, evidencia ausente o PII rechazada SIN eco"
+        },
+        "401": {
+          "description": "401 — la escritura requiere sesión (jamás anónima)"
+        },
+        "409": {
+          "description": "409 — idempotencia sha256: la acreditación ya fue registrada"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/acreditaciones/mias": {
+    "get": {
+      "summary": "M3-S1: acreditaciones propias del titular (pseudónimo sha32) con estado honesto y motivo de rechazo visible — jamás saldos de otras personas (k-anonimato ADR-069 llega con los saldos M3-S3).",
+      "responses": {
+        "200": {
+          "description": "Lista cronológica descendente de las filas propias"
+        },
+        "401": {
+          "description": "401 — requiere sesión"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/gastos": {
+    "post": {
+      "summary": "M3-S2: propuesta de gasto del banco de tiempo (doble aceptación, parte 1 — ADR-056). canje/intercambio/transferencia_familiar; la transferencia exige hogares reales y respeta el tope mensual por hogar (default propuesto 20 h, a ratificar con piloto) contando propuestas + aceptadas del mes. Contraparte ≠ emisor; anti-PII sin eco (Ley 25.326/ADR-027); idempotencia sha256 → 409; hash chain append-only (ECO-9); sello reciprocidad.gasto_propuesto sin PII con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "tipo",
+                "horas",
+                "contraparte_id",
+                "motivo"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "canje",
+                    "intercambio",
+                    "transferencia_familiar"
+                  ]
+                },
+                "horas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24,
+                  "description": "una hora = una hora: sin interés ni prima de oficio (ADR-054)"
+                },
+                "contraparte_id": {
+                  "type": "string",
+                  "description": "id de usuario de la contraparte — se guarda solo como pseudónimo sha32 (sin PII, ADR-027)"
+                },
+                "hogar_origen_id": {
+                  "type": "string",
+                  "description": "solo transferencia_familiar — referencia lógica sin FK (ECO-1)"
+                },
+                "hogar_destino_id": {
+                  "type": "string",
+                  "description": "solo transferencia_familiar — referencia lógica sin FK (ECO-1)"
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 2000,
+                  "description": "motivo del gasto — texto anti-PII, compuerta server-side"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Propuesta registrada con estado propuesta (doble aceptación, parte 1)"
+        },
+        "400": {
+          "description": "400 — datos inválidos, contraparte igual al emisor, hogares ausentes/inexistentes, tope mensual ADR-056 alcanzado o PII rechazada"
+        },
+        "401": {
+          "description": "401 — sin sesión: la escritura jamás es anónima"
+        },
+        "409": {
+          "description": "409 — idempotencia sha256: el gasto ya fue propuesto"
+        },
+        "500": {
+          "description": "500 — fallo al registrar o sellar la propuesta"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/gastos/mias": {
+    "get": {
+      "summary": "M3-S2: gastos propios del titular — solo filas donde es emisor o contraparte (pseudónimos sha32); jamás gastos de terceros (k-anonimato ADR-069). Sin hashes de personas en la respuesta (soy_emisor booleano).",
+      "responses": {
+        "200": {
+          "description": "Filas propias con estado honesto (propuesta/aceptada/rechazada) y motivo_rechazo visible"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "500": {
+          "description": "500 — fallo al leer"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/gastos/{id}/aceptar": {
+    "post": {
+      "summary": "M3-S2: aceptación del gasto (doble aceptación, parte 2 — ADR-056). SOLO la contraparte acepta (403 para el emisor y terceros); el tope mensual de transferencia familiar se re-verifica al aceptar; doble decisión → 409 (estado honesto). Sello reciprocidad.gasto_aceptado sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Gasto aceptado por la contraparte"
+        },
+        "400": {
+          "description": "400 — tope mensual ADR-056 alcanzado al aceptar"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "403": {
+          "description": "403 — solo la contraparte puede decidir (doble aceptación jamás unilateral)"
+        },
+        "404": {
+          "description": "404 — el gasto no existe"
+        },
+        "409": {
+          "description": "409 — el gasto ya fue decidido"
+        },
+        "500": {
+          "description": "500 — fallo al registrar o sellar la decisión"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/gastos/{id}/rechazar": {
+    "post": {
+      "summary": "M3-S2: rechazo del gasto por la contraparte (doble aceptación, parte 2 alternativa — ADR-056). Motivo visible obligatorio (R15: el rechazo se registra, jamás se oculta); anti-PII sin eco; sello reciprocidad.gasto_rechazado sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "motivo": {
+                  "type": "string",
+                  "minLength": 4,
+                  "maxLength": 2000,
+                  "description": "motivo visible del rechazo (R15) — texto anti-PII"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Gasto rechazado con motivo visible"
+        },
+        "400": {
+          "description": "400 — motivo ausente/corto o PII rechazada"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "403": {
+          "description": "403 — solo la contraparte puede decidir"
+        },
+        "404": {
+          "description": "404 — el gasto no existe"
+        },
+        "409": {
+          "description": "409 — el gasto ya fue decidido"
+        },
+        "500": {
+          "description": "500 — fallo al registrar o sellar la decisión"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/ledger/verificacion": {
+    "get": {
+      "summary": "M3-S1: verificación pública de la integridad del eslabonado (hash chain ECO-9) del ledger tiempo_acreditaciones — SIN filas de personas: solo conteos honestos, cadena_integra y último hash del eslabón.",
+      "responses": {
+        "200": {
+          "description": "total_filas, registradas, rechazadas, cadena_integra, ultimo_hash"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/ledger/verificacion/gastos": {
+    "get": {
+      "summary": "M3-S2: verificación pública del eslabonado del ledger de gastos (hash chain, ECO-9) SIN filas de personas: conteos honestos por estado, cadena_integra y último hash.",
+      "responses": {
+        "200": {
+          "description": "total_filas, propuestas, aceptadas, rechazadas, cadena_integra, ultimo_hash"
+        },
+        "500": {
+          "description": "500 — fallo al verificar"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/saldos/mi-saldo": {
+    "get": {
+      "summary": "M3-S3: saldo propio del titular — SIEMPRE derivado del ledger en lectura (nunca escritura directa, ADR-054): horas_acreditadas + horas_recibidas − horas_gastadas; tope_saldo_max (200 h) y excede_tope. Una hora = una hora; conversión horas→dinero prohibida. Solo el titular: jamás saldos de terceros.",
+      "responses": {
+        "200": {
+          "description": "horas_acreditadas, horas_recibidas, horas_gastadas, saldo, tope_saldo_max, excede_tope"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "500": {
+          "description": "500 — fallo al derivar"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/saldos/resumen": {
+    "get": {
+      "summary": "M3-S3: resumen público de saldos por nodo con compuerta k≥5 (ADR-069): nodos con menos de 5 personas con saldo ≠ 0 exponen insuficiente_datos=true con nulls (null ≠ 0 — R15); jamás filas de personas: solo conteos y sumas por nodo.",
+      "responses": {
+        "200": {
+          "description": "tope_saldo_max y por_nodo: [{nodo_key, insuficiente_datos, total_personas_saldo, horas_acreditadas_total, horas_gastadas_total, saldo_total}]"
+        },
+        "500": {
+          "description": "500 — fallo al derivar"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/sumideros": {
+    "post": {
+      "summary": "M3-S4: alta en el catálogo de canje desde el día uno (anti-rezago IJCCR, ADR-054/C13) — con sesión; anti-PII sin eco (ADR-027); idempotencia (nodo|subnodo|nombre|publicador) → 409.",
+      "responses": {
+        "201": {
+          "description": "sumidero creado en estado activo"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII (ADR-027)"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "409": {
+          "description": "409 — idempotencia ya registrada"
+        },
+        "500": {
+          "description": "500 — fallo al registrar"
+        }
+      }
+    },
+    "get": {
+      "summary": "M3-S4: catálogo público de sumideros de canje (filtro honesto por nodo_key; 400 si el nodo no existe). Sin PII: jamás expone publicado_por_hash. El catálogo no es agregado sobre personas: k≥5 (ADR-069) no aplica.",
+      "responses": {
+        "200": {
+          "description": "lista del catálogo con estado honesto (activo | agotado | retirado)"
+        },
+        "400": {
+          "description": "400 — nodo_key inválido"
+        },
+        "500": {
+          "description": "500 — fallo al leer"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/sumideros/cobertura": {
+    "get": {
+      "summary": "M3-S4: cobertura del catálogo por subnodo — regla de activación honesta (anti-rezago IJCCR, C13): subnodo sin ≥2 sumideros activos → cumple_minimo false (no se activa). Agregado sobre recursos, no sobre personas.",
+      "responses": {
+        "200": {
+          "description": "minimo_sumideros, regla y por_subnodo (sumideros_activos, cumple_minimo)"
+        },
+        "500": {
+          "description": "500 — fallo al derivar"
+        }
+      }
+    }
+  },
+  "/api/reciprocidad/sumideros/{id}/estado": {
+    "patch": {
+      "summary": "M3-S4: transición honesta activo | agotado | retirado con motivo visible (R15) — el agotamiento se declara, jamás se oculta ni se borra.",
+      "responses": {
+        "200": {
+          "description": "estado actualizado con motivo visible"
+        },
+        "400": {
+          "description": "400 — datos inválidos o PII (ADR-027)"
+        },
+        "401": {
+          "description": "401 — sin sesión"
+        },
+        "404": {
+          "description": "404 — sumidero no encontrado"
+        },
+        "500": {
+          "description": "500 — fallo al actualizar"
+        }
+      }
+    }
+  }
+}

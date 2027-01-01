@@ -1,0 +1,1445 @@
+{
+  "/api/mercado/frenos": {
+    "get": {
+      "summary": "5.13: si en un lugar están frenados los pedidos, por qué y cuándo se mira de nuevo — público",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "required": true,
+          "description": "Clave de un departamento o de un lugar",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Los frenos que alcanzan a ese lugar. Vacío: no hay. Sin quién los puso"
+        },
+        "400": {
+          "description": "Falta el lugar"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/mercado/ciclos": {
+    "post": {
+      "summary": "M2-S1: alta de un ciclo de pedido con sesión (ADR-062/D22, patrón OFN/Katuma) — el ciclo lo declara un actor organizacional (JAMÁS persona, ADR-041); nace borrador (R15). Anti-PII sin eco (Ley 25.326/ADR-027); idempotencia sha256 → 409; sello mercado.ciclo_declarado sin PII con rollback. Sin pagos en v1 (ADR-064).",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "nombre"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "nombre": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Ciclo declarado (estado borrador)"
+        },
+        "400": {
+          "description": "datos inválidos o PII rechazada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "idempotencia: el ciclo ya está declarado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "get": {
+      "summary": "M2-S1: catálogo público honesto de ciclos de pedido — filas sin hashes + resumen por nodo. Los ciclos son recursos agregados, no personas: el 0 es dato honesto (DL-5/R15); orden de aparición, jamás ranking (R5/ADR-036).",
+      "responses": {
+        "200": {
+          "description": "Catálogo con regla y cautela declaradas"
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/ciclos/{id}/estado": {
+    "patch": {
+      "summary": "M2-S1: transición de estado del ciclo (matriz CERRADA ADR-062: borrador → abierto → cerrado → entregado; cancelado con motivo EXIGIDO desde borrador/abierto — D23) — SOLO quien declaró el ciclo (403); sello mercado.ciclo_estado sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "borrador",
+                    "abierto",
+                    "cerrado",
+                    "entregado",
+                    "cancelado"
+                  ]
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada"
+        },
+        "400": {
+          "description": "datos inválidos o cancelado sin motivo",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "solo quien declaró",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "ciclo no encontrado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "transición no permitida",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/pedidos": {
+    "post": {
+      "summary": "M2-S2: alta de un pedido del ciclo con sesión (monetaria|mixta, ADR-062/064) — quien produce declara dentro de un ciclo ABIERTO (409 si no); el precio lo declara quien produce, JAMÁS sugerido ni comparado (R5/ADR-036); mixta liquida horas M3 (C14, sin conversión ADR-054); anti-PII sin eco (Ley 25.326/ADR-027); idempotencia sha256 → 409; sello mercado.pedido_declarado sin PII con rollback. Sin pagos en v1 (ADR-064).",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "ciclo_id",
+                "titulo",
+                "modo"
+              ],
+              "properties": {
+                "ciclo_id": {
+                  "type": "string"
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "modo": {
+                  "type": "string",
+                  "enum": [
+                    "monetaria",
+                    "mixta"
+                  ]
+                },
+                "precio_declarado": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "horas_comprometidas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Pedido declarado (estado declarado)"
+        },
+        "400": {
+          "description": "datos inválidos o PII rechazada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "ciclo no encontrado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "ciclo no abierto o idempotencia: el pedido ya está declarado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "get": {
+      "summary": "M2-S2: catálogo público honesto de pedidos del ciclo — filas sin hashes + resumen por ciclo. Recursos, no personas: el 0 es dato honesto (DL-5/R15); orden de aparición, JAMÁS orden por precio (R5/ADR-036). Sin pagos en v1 (ADR-064): sin comisión ni fees.",
+      "responses": {
+        "200": {
+          "description": "Catálogo con regla y cautela declaradas"
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/pedidos/{id}/estado": {
+    "patch": {
+      "summary": "M2-S2: transición de estado del pedido (matriz CERRADA ADR-062: declarado → confirmado → entregado; cancelado con motivo EXIGIDO — D23; entregado EXIGE evidencia de liquidación externa — ADR-064 sin pagos) — SOLO quien declaró el pedido (403); sello mercado.pedido_estado sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "declarado",
+                    "confirmado",
+                    "entregado",
+                    "cancelado"
+                  ]
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                },
+                "evidencia_liquidacion": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada"
+        },
+        "400": {
+          "description": "datos inválidos, cancelado sin motivo o entregado sin evidencia",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "solo quien declaró el pedido",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "pedido no encontrado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "transición no permitida desde el estado actual",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/anclas": {
+    "post": {
+      "summary": "M2-S3: la institución ancla publica demanda con plazo (ADR-063, patrón Preston/CLES) — actor organizacional con sesión (JAMÁS persona, ADR-041); nace publicada (R15); anti-PII sin eco (ADR-027); idempotencia sha256 → 409; sello mercado.ancla_publicada sin PII con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "titulo",
+                "plazo_fecha"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "plazo_fecha": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "referencia_externa": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Ancla publicada (con deuda sin_ofertas)"
+        },
+        "400": {
+          "description": "datos inválidos o PII rechazada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "idempotencia: la ancla ya está publicada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "get": {
+      "summary": "M2-S3: catálogo público honesto de anclas institucionales — filas sin hashes + deuda institucional COMPUTADA visible (sin_ofertas/sin_respuesta, R15/DL-5) + resumen por nodo con con_deuda. Recursos institucionales, no personas: el 0 es dato honesto; orden de aparición, jamás ranking (R5/ADR-036).",
+      "responses": {
+        "200": {
+          "description": "Catálogo con regla y cautela declaradas"
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/anclas/{id}/respuestas": {
+    "post": {
+      "summary": "M2-S3: el emprendimiento federado responde a una ancla publicada (con sesión; una respuesta por respondedor por ancla — idempotencia → 409); sello mercado.ancla_respuesta sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "propuesta"
+              ],
+              "properties": {
+                "propuesta": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 1000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Respuesta registrada"
+        },
+        "400": {
+          "description": "datos inválidos o PII rechazada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "ancla no encontrada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "ancla no publicada o respuesta duplicada (idempotencia)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/anclas/{id}/estado": {
+    "patch": {
+      "summary": "M2-S3: transición de estado de la ancla (matriz CERRADA ADR-063: publicada → adjudicada → cumplida; cancelada con motivo EXIGIDO — D23; adjudicada EXIGE respuesta_id de la propia ancla — adjudicación humana bilateral) — SOLO quien publicó (403); sello mercado.ancla_estado sin PII con rollback.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "publicada",
+                    "adjudicada",
+                    "cumplida",
+                    "cancelada"
+                  ]
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                },
+                "respuesta_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada"
+        },
+        "400": {
+          "description": "datos inválidos, cancelada sin motivo o adjudicada sin respuesta_id",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "solo quien publicó la ancla",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "ancla no encontrada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "transición no permitida o respuesta ajena a la ancla",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/consumo": {
+    "get": {
+      "summary": "M2-S4: datos de consumo del mercado como bien común (ADR-069) — agregados públicos por nodo con k-anonimato ≥5 sobre quien produce: con menos de 5 productores distintos, los agregados de pedidos quedan null (insuficiente_datos honesto, nunca 0 fabricado). JAMÁS filas por persona ni por emprendimiento individual. Ciclos y anclas: recursos institucionales con conteo honesto (DL-5/R15). Lectura pura (sin sellos). Insumo C13 Índice de Acogida y C1 KPIs. M9-S4 (#511): expone auditoria_privacidad — gate anti-reidentificación server-side de toda publicación agregada (bloqueada → insuficiente_datos).",
+      "responses": {
+        "200": {
+          "description": "Agregados por nodo con regla y cautela declaradas"
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/sellos-ess": {
+    "post": {
+      "summary": "M2-S5: la organización declara sus CUATRO principios para el sello ESS (ADR-065, patrón WFTO adaptado) — con sesión (ADR-041); refine exige los 4 principios; validador anti-ranking a nivel contrato; anti-PII sin eco (ADR-027); idempotencia sha256 → 409; sello mercado.sello_ess_solicitado sin PII con rollback.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "organizacion_nombre",
+                "principios"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "subnodo_key": {
+                  "type": "string"
+                },
+                "organizacion_nombre": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "principios": {
+                  "type": "object",
+                  "required": [
+                    "reciprocidad",
+                    "trabajo_digno",
+                    "precios_declarados",
+                    "sin_descarte"
+                  ],
+                  "properties": {
+                    "reciprocidad": {
+                      "type": "boolean"
+                    },
+                    "trabajo_digno": {
+                      "type": "boolean"
+                    },
+                    "precios_declarados": {
+                      "type": "boolean"
+                    },
+                    "sin_descarte": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Sello declarado (estado solicitado)"
+        },
+        "400": {
+          "description": "datos inválidos, principios incompletos, vocabulario de rúbrica o PII rechazada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "idempotencia: el sello ya está declarado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "get": {
+      "summary": "M2-S5: catálogo público honesto de sellos ESS — filas sin hashes + revalidacion_vencida computada + resumen por nodo. Distinción pública por diseño (distinguido ≠ habilitado, C12): sin gate k≥5 (precedente ciclos) y el 0 es dato honesto (DL-5/R15); orden de aparición, jamás ranking (R5/ADR-036).",
+      "responses": {
+        "200": {
+          "description": "Catálogo con regla y cautela declaradas"
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/mercado/sellos-ess/{id}/estado": {
+    "patch": {
+      "summary": "M2-S5: verificación humana del sello (matriz CERRADA ADR-065: solicitado → verificado/retirado; verificado → retirado o revalidación anual verificado → verificado) — JAMÁS auto (409 si el verificador es quien declaró); retirado EXIGE resolución citada; sello mercado.sello_ess_estado sin PII con rollback. — acepta motivo público (10 a 500) al dar el sello y `desde`, el estado que se miraba: si ya es otro, 409 y codigo cambio_concurrente (WP-2.12)",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "verificado",
+                    "retirado"
+                  ]
+                },
+                "resolucion": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada (verificación, revalidación o retiro)"
+        },
+        "400": {
+          "description": "datos inválidos o retiro sin resolución citada",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "sin sesión",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "sello no encontrado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "autoverificación prohibida o transición no permitida",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Error interno sanitizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

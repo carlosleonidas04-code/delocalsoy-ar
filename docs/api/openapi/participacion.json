@@ -1,0 +1,740 @@
+{
+  "/api/participacion/decisiones": {
+    "get": {
+      "summary": "M7-S4: decisiones de ratificación con urna auditable (ADR-076) — reglas y tiempos PÚBLICOS predefinidos e INMUTABLES en curso; resultados COMPUTADOS k≥5 (ADR-069); quórum HONESTO: sin_quorum visible, la decisión JAMÁS se aprueba en silencio (R15); orden cronológico anti-ranking; gate M9-S4 (auditoria_privacidad).",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Decisiones con estado computado, quórum y resultados; vacío honesto sin decisiones"
+        }
+      }
+    },
+    "post": {
+      "summary": "M7-S4: abrir decisión de ratificación con sesión — opciones únicas (2..6) y tiempos con cierre posterior a la apertura; reglas REGLAS-URNA-v1 públicas e inmutables en curso; idempotencia 409; sello participacion.decision_abierta.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "titulo",
+                "descripcion",
+                "opciones",
+                "quorum_minimo",
+                "apertura",
+                "cierre"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 2000
+                },
+                "opciones": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 80
+                  },
+                  "minItems": 2,
+                  "maxItems": 6
+                },
+                "quorum_minimo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "apertura": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "cierre": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Decisión abierta con reglas declaradas"
+        },
+        "400": {
+          "description": "Datos inválidos, opciones duplicadas, tiempos invertidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Decisión duplicada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/participacion/decisiones/{id}/votos": {
+    "post": {
+      "summary": "M7-S4: votar en urna auditable (ADR-076) — un voto = un miembro real avalado por referente SIN KYC invasivo (autodeclaración de aval, verificada por la comisión); SIN delegación transitiva en v1; opción inexistente → 400 (reglas inmutables); urna cerrada → 409; huella verificable por su emisor; sello participacion.voto_urna.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "opcion",
+                "aval_referente",
+                "referente_declarado"
+              ],
+              "properties": {
+                "opcion": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80
+                },
+                "aval_referente": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "referente_declarado": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 60
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Voto registrado con huella auditable"
+        },
+        "400": {
+          "description": "Opción inexistente, sin aval o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Decisión no encontrada"
+        },
+        "409": {
+          "description": "Ya votó o urna cerrada"
+        }
+      }
+    }
+  },
+  "/api/participacion/decisiones/{id}/mi-voto": {
+    "get": {
+      "summary": "M7-S4: huella PROPIA del voto con sesión (urna auditable sin doxxing) — la emisión es verificable por su emisor sin exponer identidades; sin voto → null (honesto).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Opción votada y huella propia"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Decisión no encontrada"
+        }
+      }
+    }
+  },
+  "/api/participacion/alcance": {
+    "get": {
+      "summary": "M7-S5: alcance v1 de la gobernanza interna (ADR-077) — catálogo público ALCANCE_GOBERNANZA_V1 (versiones del Índice M9, reglas del fondo M6, topes del nodo M3, prioridades de inversión M7) con cobertura honesta COMPUTADA (el 0 es dato honesto); comisión emisora EJECUTORA jamás legisladora paralela; federación con el Presupuesto Participativo de Capital San Juan DIFERIDA (segundo paso vía referencia externa C15); gate M9-S4 (auditoria_privacidad).",
+      "responses": {
+        "200": {
+          "description": "Instrumentos con acciones de gobernanza, cobertura y federación declarada"
+        }
+      }
+    }
+  },
+  "/api/participacion/mesas": {
+    "get": {
+      "summary": "M7-S3: mesas redactoras (ADR-075) — semilla PÚBLICA declarada desde el alta, algoritmo PÚBLICO versionado (SORTEO-v1: orden sha256(semilla|postulante|contador), replicable), sorteo ESTRATIFICADO con cupos por estrato declarados; cobertura honesta (el 0 es dato honesto); las sillas JAMÁS se exponen como identidad pública; gate M9-S4 (auditoria_privacidad).",
+      "responses": {
+        "200": {
+          "description": "Mesas con estado, cupos, postulados, semilla y algoritmo; vacío honesto sin mesas"
+        }
+      }
+    },
+    "post": {
+      "summary": "M7-S3: abrir mesa redactora con sesión — cupos por estrato que suman exactamente los cupos totales; semilla pública desde el alta (auditable); idempotencia 409; sello participacion.mesa_abierta.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "titulo",
+                "descripcion",
+                "cupos",
+                "cupos_por_estrato",
+                "semilla_publica"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 2000
+                },
+                "cupos": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12
+                },
+                "cupos_por_estrato": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "semilla_publica": {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 64
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Mesa abierta (convocatoria_abierta)"
+        },
+        "400": {
+          "description": "Datos inválidos, cupos incoherentes o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Mesa duplicada (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/participacion/mesas/{id}/postulaciones": {
+    "post": {
+      "summary": "M7-S3: postularse a la mesa con sesión — autodeclaración de estrato SIN KYC invasivo; una postulación por miembro (409); SIN métricas de actividad (el sorteo evita la captura por los más activos: las sillas se sortean, no se ganan); convocatoria cerrada tras el sorteo → 409; sello participacion.mesa_postulacion.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estrato"
+              ],
+              "properties": {
+                "estrato": {
+                  "type": "string",
+                  "enum": [
+                    "vecino",
+                    "trabajador_comunitario",
+                    "referente"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Postulación registrada"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Mesa no encontrada"
+        },
+        "409": {
+          "description": "Ya postulada o convocatoria cerrada"
+        }
+      }
+    }
+  },
+  "/api/participacion/mesas/{id}/sorteo": {
+    "post": {
+      "summary": "M7-S3: ejecutar el sorteo ESTRATIFICADO con SORTEO-v1 (algoritmo público, semilla pública) — SOLO quien abrió la mesa (403); una sola vez (409); las sillas jamás se exponen como identidad; cada postulante verifica su PROPIO estado; sello participacion.mesa_sorteada.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Mesa sorteada con sillas cubiertas y algoritmo declarado"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien abrió la mesa"
+        },
+        "404": {
+          "description": "Mesa no encontrada"
+        },
+        "409": {
+          "description": "Mesa ya sorteada"
+        }
+      }
+    }
+  },
+  "/api/participacion/mesas/{id}/mi-postulacion": {
+    "get": {
+      "summary": "M7-S3: estado PROPIO de la postulación con sesión (postulada, estrato, seleccionada) — jamás el estado de otros (Ley 25.326/ECO-1); sin postulación → postulada null (honesto).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Estado propio de la postulación"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Mesa no encontrada"
+        }
+      }
+    }
+  },
+  "/api/participacion/procesos": {
+    "get": {
+      "summary": "M7-S1: procesos participativos híbridos (ADR-074) — deliberación digital con mapeo de consensos tipo Pol.is (se votan afirmaciones, no personas) + asamblea presencial obligatoria; mapeo COMPUTADO con k≥5 (ADR-069), estado honesto baja_participacion, orden cronológico anti-ranking (R5/ADR-036) y auditoria_privacidad (gate M9-S4).",
+      "parameters": [
+        {
+          "name": "nodo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "capital",
+              "caucete",
+              "iglesia"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Procesos con mapeo de consensos; vacío honesto sin procesos"
+        }
+      }
+    },
+    "post": {
+      "summary": "M7-S1: alta de proceso participativo con sesión — nace deliberacion_digital; la asamblea presencial es OBLIGATORIA (la digital jamás reemplaza el cuerpo presente, ADR-074); idempotencia 409; sello participacion.proceso_abierto.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nodo_key",
+                "titulo",
+                "descripcion",
+                "asamblea_fecha"
+              ],
+              "properties": {
+                "nodo_key": {
+                  "type": "string",
+                  "enum": [
+                    "capital",
+                    "caucete",
+                    "iglesia"
+                  ]
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 2000
+                },
+                "asamblea_fecha": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Proceso abierto (deliberacion_digital)"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Proceso duplicado (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/participacion/procesos/{id}/afirmaciones": {
+    "post": {
+      "summary": "M7-S1: agregar afirmación a votar (Pol.is: se votan afirmaciones, no personas) — solo en deliberacion_digital; anti-PII; idempotencia 409; sello participacion.afirmacion_agregada.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "texto"
+              ],
+              "properties": {
+                "texto": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Afirmación agregada"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Proceso no encontrado"
+        },
+        "409": {
+          "description": "Fuera de etapa o duplicada"
+        }
+      }
+    }
+  },
+  "/api/participacion/procesos/{id}/votos": {
+    "post": {
+      "summary": "M7-S1: voto sobre afirmación (acuerdo | desacuerdo | pasa) — UN voto por miembro y afirmación (ADR-076, sin delegación transitiva en v1); solo en deliberacion_digital; sello participacion.voto_emitido.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "afirmacion_id",
+                "posicion"
+              ],
+              "properties": {
+                "afirmacion_id": {
+                  "type": "string"
+                },
+                "posicion": {
+                  "type": "string",
+                  "enum": [
+                    "acuerdo",
+                    "desacuerdo",
+                    "pasa"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Voto registrado"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Proceso o afirmación no encontrada"
+        },
+        "409": {
+          "description": "Ya votó, proceso fuera de etapa"
+        }
+      }
+    }
+  },
+  "/api/participacion/procesos/{id}/aportes": {
+    "get": {
+      "summary": "M7-S2: aportes de deliberación (ADR-074) — argumentos y preguntas SIN métricas de autor (jamás likes, contadores ni hashes); argumentos minoritarios NUNCA borrados (todos visibles); consensos transversales COMPUTADOS (acuerdo ≥ 60% con base k≥5, ADR-069); orden cronológico anti-ranking; gate M9-S4 (auditoria_privacidad).",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Aportes + consensos transversales con regla y cautela declaradas"
+        },
+        "404": {
+          "description": "Proceso no encontrado"
+        }
+      }
+    },
+    "post": {
+      "summary": "M7-S2: agregar aporte con sesión (argumento | pregunta, anclado opcional a una afirmación) — anti-PII; idempotencia 409; NO existe borrado: los argumentos minoritarios nunca se eliminan; sello participacion.aporte_agregado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "texto",
+                "tipo"
+              ],
+              "properties": {
+                "texto": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 800
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "argumento",
+                    "pregunta"
+                  ]
+                },
+                "afirmacion_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Aporte agregado"
+        },
+        "400": {
+          "description": "Datos inválidos o anti-PII"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "404": {
+          "description": "Proceso o afirmación no encontrada"
+        },
+        "409": {
+          "description": "Aporte duplicado (idempotencia)"
+        }
+      }
+    }
+  },
+  "/api/participacion/procesos/{id}/estado": {
+    "patch": {
+      "summary": "M7-S1: SOLO quien abrió gestiona el estado (403); matriz cerrada deliberacion_digital → en_asamblea → resuelto; resuelto EXIGE asamblea presencial ya realizada (la digital jamás reemplaza el cuerpo presente) + resolución; sello participacion.proceso_estado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "en_asamblea",
+                    "resuelto"
+                  ]
+                },
+                "resolucion": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Transición acreditada"
+        },
+        "400": {
+          "description": "Resuelto sin resolución"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien abrió el proceso"
+        },
+        "404": {
+          "description": "Proceso no encontrado"
+        },
+        "409": {
+          "description": "Transición no permitida o asamblea aún no realizada"
+        }
+      }
+    }
+  }
+}

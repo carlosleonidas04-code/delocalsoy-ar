@@ -1,0 +1,9 @@
+{
+  "nota": "M8-S1 #523: capacidades_asistente (ADR-081) — alta/estado/evaluaciones con sesión, catálogo público de lectura pura",
+  "operaciones": {
+    "POST /capacidades": "sesion",
+    "PATCH /capacidades/:id/estado": "sesion",
+    "POST /capacidades/:id/evaluaciones": "sesion",
+    "GET /capacidades": "publica"
+  }
+}

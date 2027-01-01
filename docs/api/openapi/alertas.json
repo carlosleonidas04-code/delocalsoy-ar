@@ -1,0 +1,64 @@
+{
+  "/api/alertas": {
+    "post": {
+      "summary": "M8-S4: registrar señal de vacío de la RED (jamás de personas, ADR-078)",
+      "responses": {
+        "201": {
+          "description": "Señal registrada (abierta)"
+        },
+        "400": {
+          "description": "PII detectada (rechazo sin eco) o datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "409": {
+          "description": "Idempotencia: señal ya registrada"
+        }
+      }
+    },
+    "get": {
+      "summary": "M8-S4: registro público de señales con acta visible y resumen de la RED (gate M9-S4)",
+      "responses": {
+        "200": {
+          "description": "Señales con actas; solo agregados de la red"
+        }
+      }
+    }
+  },
+  "/api/alertas/{id}/estado": {
+    "patch": {
+      "summary": "M8-S4: atender o descartar CON ACTA (resolución + resumen ≥20); SOLO quien registró; transición única",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Cierre acreditado con acta visible"
+        },
+        "400": {
+          "description": "Cierre sin acta o anti-PII en el acta"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "Solo quien registró la señal"
+        },
+        "404": {
+          "description": "Alerta no encontrada"
+        },
+        "409": {
+          "description": "La señal ya fue cerrada con acta"
+        }
+      }
+    }
+  }
+}

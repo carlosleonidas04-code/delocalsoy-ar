@@ -1,0 +1,10 @@
+{
+  "nota": "5.7: pasar un comercio. Crear, ver y anular el código, solo el titular comprobado (404 para los demás; crearlo pide además el código de la aplicación); recibirlo, la cuenta que tenga el código",
+  "operaciones": {
+    "GET /:id/pasar": "sesion",
+    "POST /:id/pasar": "sesion",
+    "DELETE /:id/pasar": "sesion",
+    "POST /reclamos/ver-codigo": "sesion",
+    "POST /reclamos/con-codigo": "sesion"
+  }
+}

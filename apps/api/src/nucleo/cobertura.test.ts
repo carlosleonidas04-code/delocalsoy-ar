@@ -21,42 +21,33 @@ describe('cobertura (WP-1.1 §2.5)', () => {
   });
 });
 
-describe('regla 1 del WP-1.1, actualizada por el WP-1.2 y el WP-1.3 (lotes 1 a 5): solo las rutas migradas importan nucleo/', () => {
-  // Regla original del WP-1.1: NINGUNA ruta importaba nucleo/ — el módulo se
-  // acreditaba solo con sus pruebas mientras la migración no llegaba. El
-  // WP-1.2 (piloto del núcleo, PR #1073) migró activos, comercios y alertas:
-  // esas tres rutas son el piloto del WP-1.2 y deben importar nucleo/. El
-  // WP-1.3 lote 1 · Territorio (PR #1090) migró convenios, curricular,
-  // fuentes, patrimonio y salud, y el lote 2 · Territorio y Red (PR #1091)
-  // migró actoresSociales, comunicacion, mediadores, referentes y
-  // referenciasExternas: esas diez se suman a MIGRADAS. El lote 3 · Red y
-  // Economía (PR #1099) migró conexiones, cuidados, destrezas, hogares y
-  // reciprocidad; el lote 4 · Economía (PR #1100) migró apoyoLaboral,
-  // capacidades, mercado, tallerTransito y voluntariado; y el lote 5 ·
-  // Economía y Decisión (PR #1103) migró comision, oportunidades,
-  // participacion, pedidos y productos: con esas quince, MIGRADAS llegó a
-  // 28 rutas. El lote 6 · Decisión y Señal migró fichasValoracion, portafolios,
-  // pps, practicas y visibilizacion: 33 rutas. El lote 7 · Conocimiento migró
-  // asistente, fuentesAutorizadas, indiceAcogida, lecturaFacil y respuestas:
-  // 38 rutas. segundoPaso, gestion, titulares y
-  // gestionTitulares nacieron con el núcleo. me.ts entra con el 8.4
-  // (cambiar la contraseña y borrar la cuenta dejan sello). El resto de routes/
-  // sigue sin poder: cada migración nueva (WP-1.3) es un PR declarado que
-  // suma su ruta a MIGRADAS. La guarda no se relaja: se vuelve más estricta
-  // para las migradas (deben referenciar) y queda igual para el resto
-  // (prohibido adoptar nucleo/ sin PR declarado).
-  const MIGRADAS = ['activos.ts', 'actoresSociales.ts', 'alertas.ts', 'apoyoLaboral.ts', 'asistente.ts', 'avisosDeContenido.ts', 'bloqueos.ts', 'capacidades.ts', 'comercios.ts', 'comision.ts', 'comunicacion.ts', 'conexiones.ts', 'convenios.ts', 'cuentaCobro.ts', 'cuidados.ts', 'curricular.ts', 'destrezas.ts', 'fichasValoracion.ts', 'fuentes.ts', 'fuentesAutorizadas.ts', 'gestion.ts', 'gestionCuentasCobro.ts', 'gestionFrenos.ts', 'gestionFrenosDeLugar.ts', 'gestionOfertas.ts', 'gestionTitulares.ts', 'hogares.ts', 'indiceAcogida.ts', 'lecturaFacil.ts', 'lugares.ts', 'me.ts', 'mediadores.ts', 'mercado.ts', 'oportunidades.ts', 'participacion.ts', 'pases.ts', 'patrimonio.ts', 'pedidos.ts', 'portafolios.ts', 'pps.ts', 'practicas.ts', 'productos.ts', 'reciprocidad.ts', 'referenciasExternas.ts', 'referentes.ts', 'reportes.ts', 'respuestas.ts', 'salud.ts', 'segundasRevisiones.ts', 'segundoPaso.ts', 'tallerTransito.ts', 'titulares.ts', 'visibilizacion.ts', 'voluntariado.ts'];
-  it('routes/ referencia nucleo/ solo en las rutas migradas del WP-1.2/WP-1.3', () => {
+describe('regla 1 del WP-1.1: las rutas pasan por nucleo/', () => {
+  // Terminada la migración (WP-1.2 y WP-1.3), se nombran las que NO lo usan: son
+  // de lectura o de antes del núcleo. Una nueva que tampoco lo use se suma acá.
+  const SIN_NUCLEO = [
+    'amenazas.ts',
+    'atlas.ts',
+    'auth.ts',
+    'avisosPropios.ts',
+    'corredores.ts',
+    'events.ts',
+    'evidencias.ts',
+    'georeport.ts',
+    'health.ts',
+    'healthDetailed.ts',
+    'mercadoFrenos.ts',
+    'modeloFederado.ts',
+    'nodos.ts',
+    'scoringSocial.ts',
+    'sellos.ts',
+    'showcase.ts',
+    'territorio.ts',
+    'territorios.ts',
+  ];
+  it('las únicas que no importan nucleo/ son las nombradas', () => {
     const routesDir = fileURLToPath(new URL('../routes/', import.meta.url));
     const archivos = readdirSync(routesDir).filter((f) => f.endsWith('.ts'));
-    expect(archivos.length).toBeGreaterThan(0);
-    for (const f of archivos) {
-      const contenido = readFileSync(routesDir + f, 'utf8');
-      if (MIGRADAS.includes(f)) {
-        expect(contenido.includes('nucleo/'), `${f} (migrada en el WP-1.2/WP-1.3) debería importar nucleo/`).toBe(true);
-      } else {
-        expect(contenido.includes('nucleo/'), `${f} referencia nucleo/`).toBe(false);
-      }
-    }
+    expect(archivos.length).toBeGreaterThan(50);
+    expect(archivos.filter((f) => !readFileSync(routesDir + f, 'utf8').includes('nucleo/')).sort()).toEqual(SIN_NUCLEO);
   });
 });

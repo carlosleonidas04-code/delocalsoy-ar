@@ -1,0 +1,20 @@
+[
+  {
+    "sello": "capacidades.cud_enlazado",
+    "dominio": "capacidad_perfiles",
+    "origen": "M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058/C15)",
+    "frase": "Alguien sumó un certificado a su perfil."
+  },
+  {
+    "sello": "capacidades.perfil_actualizado",
+    "dominio": "capacidad_perfiles",
+    "origen": "M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)",
+    "frase": "Alguien actualizó lo que sabe hacer."
+  },
+  {
+    "sello": "capacidades.perfil_declarado",
+    "dominio": "capacidad_perfiles",
+    "origen": "M5-S1 (#499, épica #459 Plataforma Social León XIV — ADR-058)",
+    "frase": "Alguien contó qué sabe hacer."
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "nota": "M0-S1 #482: alta con sesión, agregado k-anónimo público (ADR-042/069)",
+  "operaciones": {
+    "POST /": "sesion",
+    "GET /agregado": "publica"
+  }
+}
