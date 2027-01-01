@@ -199,7 +199,6 @@ model reportes {
   @@index([subnodo_key])
   @@index([cluster_key])
   @@index([nodo_id, created_at])
-
   @@map("reportes")
 }
 
@@ -270,6 +269,19 @@ model usuarios {
   sesiones     sesiones[]
 
   comercios_reclamados comercio_titulares[]
+
+  // Murales (WP-3.10)
+  fotos_de_murales              fotos[]
+  murales_sumados               murales[]        @relation("sumo_mural")
+  murales_decididos             murales[]        @relation("decidio_mural")
+  murales_reclamados            mural_reclamos[] @relation("reclamo_mural")
+  reclamos_de_murales_decididos mural_reclamos[] @relation("decidio_reclamo_mural")
+  gracias_a_murales             mural_gracias[]
+  mensajes_a_murales            mural_mensajes[]
+  murales_bloqueados            mural_bloqueos[] @relation("bloqueo_artista")
+  murales_que_lo_bloquearon     mural_bloqueos[] @relation("bloqueado_por_artista")
+  avisos_de_murales             mural_avisos[]   @relation("aviso_mural")
+  avisos_de_murales_decididos   mural_avisos[]   @relation("decidio_aviso_mural")
 
   avisos_propios      avisos_propios[]
   frenos_decididos    oferta_frenos[]
@@ -826,14 +838,182 @@ model fotos {
   estado      String // suelta | en_revision | puesta | oculta | borrada
   creada_en   DateTime  @default(now())
   borrar_en   DateTime?
+  // Las de un mural (3.10): de cuál es, de qué reclamo es prueba y quién la subió.
+  mural_id    String?
+  reclamo_id  String?
+  usuario_id  String?
 
   activo   activos?   @relation(fields: [activo_id], references: [id], onDelete: SetNull)
   producto productos? @relation(fields: [producto_id], references: [id], onDelete: SetNull)
+  mural    murales?        @relation(fields: [mural_id], references: [id], onDelete: SetNull)
+  reclamo  mural_reclamos? @relation(fields: [reclamo_id], references: [id], onDelete: SetNull)
+  usuario  usuarios?       @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
 
   @@index([activo_id, estado])
   @@index([producto_id])
+  @@index([mural_id])
+  @@index([reclamo_id])
+  @@index([usuario_id, estado])
   @@index([borrar_en])
   @@map("fotos")
+}
+
+/// Un mural del lugar (WP-3.10). Sin un artista comprobado se ve sin foto. Sacado
+/// por su artista, queda solo dónde estaba, para que nadie lo vuelva a sumar.
+model murales {
+  id              String    @id @default(cuid())
+  nodo_key        String
+  subnodo_key     String?
+  donde           String // la esquina o la cuadra, nunca el número de una casa
+  lat             Float?
+  lng             Float?
+  nombre          String?
+  artista_dicho   String? // lo que dijo quien lo sumó: lo lee solo la moderación
+  estado          String    @default("espera") // espera | otra_foto | publicado | no_publicado | sacado
+  dominio_publico Boolean   @default(false)
+  autor           String? // de una obra de dominio público
+  sin_foto        Boolean   @default(false) // uno de sus artistas se fue sin dejar su permiso
+  sumado_por      String?
+  motivo          String?
+  decidido_por    String?
+  decidido_en     DateTime?
+  movido_en       DateTime  @default(now()) // desde cuándo espera
+  creado_en       DateTime  @default(now())
+
+  sumo     usuarios?        @relation("sumo_mural", fields: [sumado_por], references: [id], onDelete: SetNull)
+  decidio  usuarios?        @relation("decidio_mural", fields: [decidido_por], references: [id], onDelete: SetNull)
+  reclamos mural_reclamos[]
+  gracias  mural_gracias[]
+  avisos   mural_avisos[]
+  fotos    fotos[]
+
+  @@index([nodo_key, estado])
+  @@index([estado, movido_en])
+  @@index([sumado_por])
+  @@index([decidido_por])
+  @@map("murales")
+}
+
+/// Quien dice que un mural es suyo; comprobado, es su artista. El nombre completo
+/// y el alias se guardan solo para comprobar la cuenta de los aportes.
+model mural_reclamos {
+  id                  String    @id @default(cuid())
+  mural_id            String
+  usuario_id          String
+  estado              String    @default("espera") // espera | pide_mas | comprobado | no_comprobado
+  nombre_artistico    String
+  otras_personas      String? // lo lee solo la moderación: cada una se muestra cuando reclama y acepta
+  palabras            String? // las lee la moderación antes de que se vean
+  sin_palabras        Boolean   @default(false) // la moderación las sacó
+  pruebas             String[]
+  aclaracion          String?
+  muestra_foto        Boolean   @default(false)
+  recibe_mensajes     Boolean   @default(false)
+  recibe_aportes      Boolean   @default(false)
+  nombre_completo     String?
+  alias               String?
+  alias_estado        String? // por_comprobar | comprobado | no_coincide
+  alias_cargado_en    DateTime?
+  alias_comprobado_en DateTime?
+  alias_visible_desde DateTime? // un cambio se muestra a las 24 horas
+  motivo              String?
+  otra_revision       String? // por qué no está de acuerdo; una sola vez
+  otra_revision_en    DateTime?
+  decidido_por        String?
+  decidido_en         DateTime?
+  comprobado_en       DateTime?
+  movido_en           DateTime  @default(now())
+  creado_en           DateTime  @default(now())
+
+  mural    murales          @relation(fields: [mural_id], references: [id], onDelete: Cascade)
+  usuario  usuarios         @relation("reclamo_mural", fields: [usuario_id], references: [id], onDelete: Cascade)
+  decidio  usuarios?        @relation("decidio_reclamo_mural", fields: [decidido_por], references: [id], onDelete: SetNull)
+  mensajes mural_mensajes[]
+  fotos    fotos[]
+
+  @@unique([mural_id, usuario_id])
+  @@index([usuario_id])
+  @@index([estado, movido_en])
+  @@index([alias_estado, alias_cargado_en])
+  @@index([decidido_por])
+  @@map("mural_reclamos")
+}
+
+/// Cuántas son lo ve solo el artista.
+model mural_gracias {
+  mural_id   String
+  usuario_id String
+  creado_en  DateTime @default(now())
+
+  mural   murales  @relation(fields: [mural_id], references: [id], onDelete: Cascade)
+  usuario usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([mural_id, usuario_id])
+  @@index([usuario_id])
+  @@map("mural_gracias")
+}
+
+/// De quien pasa, para un artista. Se contesta una vez y se va con cualquiera de las dos cuentas.
+model mural_mensajes {
+  id            String    @id @default(cuid())
+  reclamo_id    String
+  usuario_id    String // quien escribió: el artista no lo ve
+  firma         String // «alguien de Centro»
+  no_llega      Boolean   @default(false) // de alguien a quien el artista bloqueó: lo ve solo quien escribió
+  texto         String
+  respuesta     String?
+  respondido_en DateTime?
+  creado_en     DateTime  @default(now())
+
+  reclamo mural_reclamos @relation(fields: [reclamo_id], references: [id], onDelete: Cascade)
+  usuario usuarios       @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  avisos  mural_avisos[]
+
+  @@index([reclamo_id, creado_en])
+  @@index([usuario_id])
+  @@map("mural_mensajes")
+}
+
+/// A quién no quiere leer un artista, en ninguno de sus murales. No se le avisa.
+model mural_bloqueos {
+  artista_id String
+  usuario_id String
+  creado_en  DateTime @default(now())
+
+  artista usuarios @relation("bloqueo_artista", fields: [artista_id], references: [id], onDelete: Cascade)
+  usuario usuarios @relation("bloqueado_por_artista", fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([artista_id, usuario_id])
+  @@index([usuario_id])
+  @@map("mural_bloqueos")
+}
+
+/// Avisar que algo está mal de un mural, o de un mensaje que recibió su artista. Quién avisó no sale nunca.
+model mural_avisos {
+  id           String    @id @default(cuid())
+  mural_id     String
+  mensaje_id   String?
+  que_tiene    String
+  detalle      String?
+  usuario_id   String?
+  estado       String    @default("espera") // espera | decidido
+  accion       String? // dejar | sacar
+  motivo       String?
+  decidido_por String?
+  decidido_en  DateTime?
+  creado_en    DateTime  @default(now())
+
+  mural   murales         @relation(fields: [mural_id], references: [id], onDelete: Cascade)
+  mensaje mural_mensajes? @relation(fields: [mensaje_id], references: [id], onDelete: SetNull)
+  usuario usuarios?       @relation("aviso_mural", fields: [usuario_id], references: [id], onDelete: SetNull)
+  decidio usuarios?       @relation("decidio_aviso_mural", fields: [decidido_por], references: [id], onDelete: SetNull)
+
+  @@index([estado, creado_en])
+  @@index([mural_id])
+  @@index([mensaje_id])
+  @@index([usuario_id])
+  @@index([decidido_por])
+  @@map("mural_avisos")
 }
 
 model bloqueos {
@@ -1029,7 +1209,6 @@ model comercio_ficha {
   @@index([rubro_id])
   @@map("comercio_ficha")
 }
-
 
 /// Quién dice ser titular de un comercio: un reclamo por fila (5.7, ADR-095).
 /// Aparte de comercio_ficha a propósito: acá hay datos personales y ninguna
@@ -1529,8 +1708,6 @@ model convenios {
   created_by_hash String   @map("created_by_hash") // pseudónimo sha32 del admin — sin PII
   hash            String   @unique @map("hash") // idempotencia del alta (contraparte|nodo|objeto|fuente|fecha_corte)
   creado_en       DateTime @default(now()) @map("creado_en")
-
-  @@index([nodo_key, estado])
   // OBJE-CAMPUS RFC-009 (#579, épica #531): proyectos de práctica sobre
   // este convenio (FK SET NULL — archivar el convenio no borra historia).
   proyectos_pps proyectos_pps[]
@@ -1539,6 +1716,7 @@ model convenios {
   // este convenio (enlazar jamás copiar — FK Cascade).
   referencias convenio_referencias[]
 
+  @@index([nodo_key, estado])
   @@map("convenios")
 }
 
@@ -1953,7 +2131,6 @@ model conexiones {
   @@map("conexiones")
 }
 
-
 // Plataforma Social León XIV — M4-S1 (#491, épica #459): dominio `cuidados`
 // (ADR-050/D10) — dominio aparte, sin FKs duras cross-dominio (ECO-1), NO
 // toca el enum sellado de Bloque 9. Perfil funcional SIN diagnóstico
@@ -1977,7 +2154,6 @@ model cuidado_perfiles {
   @@index([estado])
   @@map("cuidado_perfiles")
 }
-
 
 // Plataforma Social León XIV — M4-S2 (#489, épica #459): cuidado_ofertas
 // federadas (ADR-052/D12): cooperativas ANSOL y organizaciones publican como
@@ -2009,7 +2185,6 @@ model cuidado_ofertas {
   @@map("cuidado_ofertas")
 }
 
-
 // Plataforma Social León XIV — M4-S3 (#490, épica #459): cuidado_demandas
 // (ADR-051/D11, CDPD art.12): la persona declara SU propia necesidad con
 // consentimiento literal true; visibilidad restringida — jamás listado ni
@@ -2032,7 +2207,6 @@ model cuidado_demandas {
   @@index([categoria])
   @@map("cuidado_demandas")
 }
-
 
 // Plataforma Social León XIV — M4-S4 (#488, épica #459): cuidado_vinculos
 // (ADR-053): nace 'propuesto'; SOLO se activa con doble aceptación bilateral
@@ -2062,7 +2236,6 @@ model cuidado_vinculos {
   @@index([demanda_id])
   @@map("cuidado_vinculos")
 }
-
 
 // Plataforma Social León XIV — M3-S1 (#493, épica #459): dominio
 // `reciprocidad` — banco de tiempo fase 1 (ADR-054/055). Ledger INMUTABLE
@@ -2164,7 +2337,6 @@ model comision_emisoras {
   @@map("comision_emisoras")
 }
 
-
 // Plataforma Social León XIV — M5-S1 (#499, épica #459): capacidad_perfiles
 // (ADR-058) — perfiles de FORTALEZAS primero: sin campo de limitaciones
 // (el contrato .strict() lo rechaza por construcción), ajustes preferidos
@@ -2191,7 +2363,6 @@ model capacidad_perfiles {
   @@index([estado])
   @@map("capacidad_perfiles")
 }
-
 
 // Plataforma Social León XIV — M5-S3 (#500, épica #459): taller_transitos
 // (ADR-060) — ciclo en_taller → en_transito → insercion_inclusiva (Ley
@@ -2221,7 +2392,6 @@ model taller_transitos {
   @@map("taller_transitos")
 }
 
-
 // Plataforma Social León XIV — M5-S4 (#501, épica #459): destrezas de
 // intercambio (Nazaret, ADR-046/055) — TODA persona puede ser oferente:
 // la oferta la declara la persona con sesión (titular pseudónimo sha32,
@@ -2249,7 +2419,6 @@ model destrezas_intercambio {
   @@index([estado])
   @@map("destrezas_intercambio")
 }
-
 
 // Plataforma Social León XIV — M5-S2 (#496, épica #459): apoyo_laboral —
 // empleo con apoyo (patrón Ayho/ONCE, ADR-059): el ciclo lo declara y mueve

@@ -49,7 +49,26 @@ describe.skipIf(!dbUp)('el borrado de datos vencidos', () => {
     expect(await estado(enPlazo)).toMatchObject({ estado: 'reclamada' });
     expect((await prisma.accesos_a_datos.findMany({ where: { usuario_id: marca } })).map((a: { objeto_id: string }) => a.objeto_id)).toEqual(['364']);
     expect((await prisma.comercio_pases.findMany({ where: { activo: { titulo: marca } } })).map((p: { activo_id: string }) => p.activo_id)).toEqual([enRevision]);
-    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0, revisiones: 0, frenos_de_comercios: 0 });
+    expect(await limpiarVencidos(ahora)).toEqual({ titulares: 0, accesos: 0, cuentas: 0, avisos: 0, pases: 0, frenos: 0, quienes_avisaron: 0, descripciones: 0, casos: 0, revisiones: 0, frenos_de_comercios: 0, reclamos_de_murales: 0, avisos_de_murales: 0, murales: 0 });
+  });
+
+  it('de los murales, a los 90 días: lo que no se comprobó, lo que no se publicó y los avisos decididos', async () => {
+    const ahora = new Date();
+    const hace = (dias: number) => new Date(ahora.getTime() - dias * DIA);
+    const usuario = await prisma.usuarios.create({ data: { email: `murales-${marca}@example.test`, password_hash: 'x' } });
+    const mural = (estado: string, dias: number) => prisma.murales.create({ data: { nodo_key: 'capital', donde: marca, estado, movido_en: hace(dias) } });
+    const filas = [];
+    for (const [estado, reclamo, dias] of [['publicado', 'no_comprobado', 91], ['publicado', 'pide_mas', 91], ['publicado', 'no_comprobado', 89], ['publicado', 'comprobado', 400], ['no_publicado', 'espera', 91], ['no_publicado', 'espera', 89], ['sacado', null, 400]] as const) {
+      const { id } = await mural(estado, dias);
+      if (reclamo !== null) await prisma.mural_reclamos.create({ data: { mural_id: id, usuario_id: usuario.id, nombre_artistico: 'x', estado: reclamo, movido_en: hace(dias) } });
+      await prisma.mural_avisos.create({ data: { mural_id: id, que_tiene: 'danado', estado: 'decidido', accion: 'dejar', decidido_en: hace(dias) } });
+      filas.push(id);
+    }
+    await limpiarVencidos(ahora);
+    const quedan = (id: string) => Promise.all([prisma.murales.count({ where: { id } }), prisma.mural_reclamos.count({ where: { mural_id: id } }), prisma.mural_avisos.count({ where: { mural_id: id } })]);
+    expect(await Promise.all(filas.map(quedan))).toEqual([[1, 0, 0], [1, 0, 0], [1, 1, 1], [1, 1, 0], [0, 0, 0], [1, 1, 1], [1, 0, 0]]);
+    await prisma.murales.deleteMany({ where: { donde: marca } });
+    await prisma.usuarios.delete({ where: { id: usuario.id } });
   });
 
   it('de un aviso contestado se borra quién avisó a los 90 días, la descripción a los 45 y el caso a los 3 años', async () => {

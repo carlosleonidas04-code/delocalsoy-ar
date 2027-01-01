@@ -1,0 +1,1032 @@
+{
+  "/api/murales": {
+    "get": {
+      "summary": "3.10: los murales a la vista de un lugar y de los de adentro — público, sin sesión",
+      "description": "La foto va solo con el sí de todos sus artistas comprobados, o si es de dominio público. Sin conteos de ningún tipo.",
+      "parameters": [
+        {
+          "name": "lugar",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{lugar, departamento, centro, murales: [{id, nombre, donde, lugar, punto, artistas, foto_id, dominio_publico, autor}]}"
+        },
+        "400": {
+          "description": "Falta el lugar"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    },
+    "post": {
+      "summary": "3.10: sumar un mural que se vio en el barrio — requireJwt",
+      "description": "La foto la ven solo la moderación y su artista, si aparece. Sello mural.sumado, sin el texto.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "lugar",
+                "donde",
+                "foto_id",
+                "se_ve_desde_la_calle"
+              ],
+              "properties": {
+                "lugar": {
+                  "type": "string"
+                },
+                "donde": {
+                  "type": "string"
+                },
+                "punto": {
+                  "type": "object",
+                  "nullable": true,
+                  "properties": {
+                    "lat": {
+                      "type": "number"
+                    },
+                    "lng": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "artista": {
+                  "type": "string"
+                },
+                "foto_id": {
+                  "type": "string"
+                },
+                "se_ve_desde_la_calle": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{id}. Espera a que lo mire una persona"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Lugar no encontrado"
+        },
+        "409": {
+          "description": "La foto ya no está, o su artista pidió sacar el que había ahí (codigo: sacado)"
+        },
+        "429": {
+          "description": "Más de 10 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/fotos": {
+    "post": {
+      "summary": "3.10: subir la foto de un mural o una prueba de que es de uno — requireJwt",
+      "description": "La foto va sola, como cuerpo del pedido: JPG, PNG o WebP de hasta 3 MB. Se rearma sin ubicación ni otros datos.",
+      "parameters": [
+        {
+          "name": "para",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "mural",
+              "prueba_mural"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "{id, ancho, alto}. Queda suelta 24 horas"
+        },
+        "400": {
+          "description": "No es una foto, o no dice para qué es"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "409": {
+          "description": "Hay 10 sin usar"
+        },
+        "413": {
+          "description": "Pesa más de 3 MB"
+        },
+        "415": {
+          "description": "Llegó comprimida"
+        },
+        "429": {
+          "description": "Más de 20 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/sumados": {
+    "get": {
+      "summary": "3.10: los que sumó esta cuenta y en qué quedó cada uno — requireJwt",
+      "responses": {
+        "200": {
+          "description": "[{id, nombre, donde, lugar, estado, motivo, sumado_en}]"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/reclamos": {
+    "post": {
+      "summary": "3.10: decir que un mural es propio — requireJwt",
+      "description": "De uno que ya está (mural_id) o de uno nuevo (nuevo). Con cuenta, pide el código del segundo paso. Sello mural.artista, sin decir de cuál. Si ya tuvo un alias comprobado en ese reclamo, el nuevo se muestra a las 24 horas.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "pruebas",
+                "fotos",
+                "nombre_artistico",
+                "muestra_foto",
+                "recibe_mensajes",
+                "lo_pinte_yo"
+              ],
+              "properties": {
+                "mural_id": {
+                  "type": "string"
+                },
+                "nuevo": {
+                  "type": "object"
+                },
+                "pruebas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "boceto",
+                      "proceso",
+                      "publicacion",
+                      "firma"
+                    ]
+                  }
+                },
+                "fotos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "nombre_artistico": {
+                  "type": "string"
+                },
+                "otras_personas": {
+                  "type": "string"
+                },
+                "palabras": {
+                  "type": "string"
+                },
+                "muestra_foto": {
+                  "type": "boolean"
+                },
+                "recibe_mensajes": {
+                  "type": "boolean"
+                },
+                "cuenta": {
+                  "type": "object",
+                  "properties": {
+                    "nombre_completo": {
+                      "type": "string"
+                    },
+                    "alias": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "lo_pinte_yo": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{id} del reclamo"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "El código no es (codigo: codigo)"
+        },
+        "404": {
+          "description": "Mural o lugar no encontrado"
+        },
+        "409": {
+          "description": "Ya es suyo, ya se está comprobando, una foto ya no está o falta el segundo paso (codigo: segundo_paso)"
+        },
+        "429": {
+          "description": "Más de 10 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios": {
+    "get": {
+      "summary": "3.10: los que reclamó esta cuenta — requireJwt",
+      "responses": {
+        "200": {
+          "description": "[{id, mural_id, estado, mural_estado, motivo, puede_pedir_otra_revision, muestra, sin_contestar, …}]"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}": {
+    "get": {
+      "summary": "3.10: uno propio, con lo que le dejaron — requireJwt, solo su artista",
+      "description": "Cuántas gracias y qué mensajes: no salen en ninguna otra respuesta.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Lo de la lista más gracias, mensajes, alias y segundo_paso"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    },
+    "delete": {
+      "summary": "3.10: sacarlo de la plataforma, o dejar de reclamarlo — requireJwt, solo su artista",
+      "description": "Borra la ficha, la foto, los mensajes y las gracias. Queda solo dónde estaba, para que nadie lo vuelva a sumar. Sello mural.sacado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{sacado}: false si lo pintó con otra persona que sigue"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}/muestra": {
+    "patch": {
+      "summary": "3.10: qué se muestra — requireJwt, solo su artista. Vale en el momento",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "foto": {
+                  "type": "boolean"
+                },
+                "mensajes": {
+                  "type": "boolean"
+                },
+                "aportes": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{foto, mensajes, aportes}"
+        },
+        "400": {
+          "description": "Nada que cambiar"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "409": {
+          "description": "Aportes sin alias cargado (codigo: falta_alias)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      },
+      "description": "Apagar los aportes con la cuenta por comprobar borra el nombre completo y el alias."
+    }
+  },
+  "/api/murales/mios/{id}/alias": {
+    "put": {
+      "summary": "3.10: cargar o cambiar el alias para aportes — requireJwt y código del segundo paso",
+      "description": "No se muestra ninguno hasta que se compruebe; si reemplaza a uno comprobado, además pasan 24 horas y llega un aviso.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "nombre_completo",
+                "alias",
+                "codigo"
+              ],
+              "properties": {
+                "nombre_completo": {
+                  "type": "string"
+                },
+                "alias": {
+                  "type": "string"
+                },
+                "codigo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{estado: por_comprobar, visible_desde}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "El código no es"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "409": {
+          "description": "Todavía no se comprobó que es suyo, o falta el segundo paso"
+        },
+        "429": {
+          "description": "Demasiados intentos"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}/pruebas": {
+    "post": {
+      "summary": "3.10: las pruebas que pidió la moderación — requireJwt, solo quien reclama",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "fotos"
+              ],
+              "properties": {
+                "fotos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "aclaracion": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{id, estado: espera}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "409": {
+          "description": "No se esperan más pruebas, o una foto ya no está"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}/otra-revision": {
+    "post": {
+      "summary": "3.10: pedir que lo mire otra persona, una sola vez y hasta 90 días — requireJwt",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "por_que"
+              ],
+              "properties": {
+                "por_que": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{id}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "409": {
+          "description": "Ya la pidió, o pasó el plazo"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}/mensajes/{mensajeId}/respuesta": {
+    "post": {
+      "summary": "3.10: contestar un mensaje, una sola vez — requireJwt, solo su artista",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "mensajeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "texto"
+              ],
+              "properties": {
+                "texto": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{respuesta}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "409": {
+          "description": "Ya contestado, o de una cuenta bloqueada"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/mios/{id}/mensajes/{mensajeId}/avisar": {
+    "post": {
+      "summary": "3.10: avisar de un mensaje: bloquea a quien lo mandó y lo mira la moderación — requireJwt, solo su artista",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "mensajeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "que_tiene"
+              ],
+              "properties": {
+                "que_tiene": {
+                  "type": "string"
+                },
+                "detalle": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{bloqueado: true}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No es de esta cuenta"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}": {
+    "get": {
+      "summary": "3.10: un mural a la vista — público, sin sesión",
+      "description": "El alias sale solo si se comprobó que es del artista y quiere recibir aportes.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Lo de la lista, con artistas: [{id, nombre, palabras, comprobado_en, recibe_mensajes, recibe_aportes, alias}]"
+        },
+        "404": {
+          "description": "No está o no se publicó"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}/foto": {
+    "post": {
+      "summary": "3.10: la otra foto que pidió la moderación — requireJwt, solo quien lo sumó",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "foto_id"
+              ],
+              "properties": {
+                "foto_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{id, estado: espera}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No lo sumó esta cuenta"
+        },
+        "409": {
+          "description": "No se espera otra foto, o ya no está"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}/conmigo": {
+    "get": {
+      "summary": "3.10: lo de esta cuenta con un mural — requireJwt",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{es_mio, ya_di_gracias, firma, mensajes}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No está o no se publicó"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}/gracias": {
+    "put": {
+      "summary": "3.10: darle las gracias a quien lo pintó — requireJwt. Una por cuenta; cuántas son lo ve solo su artista",
+      "description": "Sin sello: contarlos sería un contador público.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{ya_di_gracias: true}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No está o no se publicó"
+        },
+        "409": {
+          "description": "Espera a su artista, o es propio"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}/mensajes": {
+    "post": {
+      "summary": "3.10: dejarle un mensaje a uno de sus artistas — requireJwt",
+      "description": "De 10 a 500 letras, sin datos de contacto. Llega firmado «alguien de {lugar}». Sin sello. Si el artista bloqueó a quien escribe, responde lo mismo y el mensaje no le llega.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "artista_id",
+                "texto"
+              ],
+              "properties": {
+                "artista_id": {
+                  "type": "string"
+                },
+                "texto": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{mandado: true}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "No está o no se publicó"
+        },
+        "409": {
+          "description": "No recibe mensajes, espera a su artista o es propio"
+        },
+        "429": {
+          "description": "Más de 10 por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/murales/{id}/avisos": {
+    "post": {
+      "summary": "3.10: avisar que algo de un mural está mal — con o sin cuenta",
+      "description": "Juntar avisos no saca nada: decide una persona. Quién avisó no sale nunca.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "que_tiene"
+              ],
+              "properties": {
+                "que_tiene": {
+                  "type": "string"
+                },
+                "detalle": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "{recibido: true, ya_estaba}"
+        },
+        "400": {
+          "description": "Datos inválidos, o el texto trae un teléfono, un correo, un enlace o una cuenta"
+        },
+        "401": {
+          "description": "El token que mandó no vale"
+        },
+        "404": {
+          "description": "No está o no se publicó"
+        },
+        "429": {
+          "description": "Demasiados por día"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        }
+      }
+    }
+  }
+}

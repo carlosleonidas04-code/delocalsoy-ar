@@ -1,10 +1,11 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { prisma } from '@delocalsoy/db';
-import { HORAS_SUELTA, PESO_DE_FOTO, QueSeVeSchema, USOS_DE_FOTO, type EstadoDeFoto } from '@delocalsoy/contracts';
+import { PESO_DE_FOTO, QueSeVeSchema, USOS_DE_FOTO, type EstadoDeFoto } from '@delocalsoy/contracts';
 import { elDeposito, MEDIDAS, nombreDe, type Medida } from '@delocalsoy/fotos';
 import { esGestion, requireJwt, type UsuarioJWT } from '../lib/auth.js';
 import { loQueNoSeGuarda } from '../lib/controlOferta.js';
-import { esFoto, rearmar } from '../lib/fotos.js';
+import { guardarFoto } from '../lib/guardarFoto.js';
+import { puedeVerLaDeUnMural, seVeLaFoto, VISTA_DE_LA_FOTO, type MuralDeLaFoto } from '../lib/murales.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { esTitular, miTitularidad, turnoDelComercio } from '../lib/titular.js';
 import { Rechazo, type Tx } from '../nucleo/index.js';
@@ -16,7 +17,6 @@ import { Rechazo, type Tx } from '../nucleo/index.js';
  */
 const router: Router = Router();
 const OFERTA = USOS_DE_FOTO.oferta;
-const enHoras = (horas: number): Date => new Date(Date.now() + horas * 3_600_000);
 
 const ruta =
   (nombre: string, atender: (req: Request, res: Response) => Promise<void>) =>
@@ -41,9 +41,6 @@ const muchasSueltas = async (tx: Pick<Tx, 'fotos'>, activoId: string): Promise<v
     throw new Rechazo(409, 'hay demasiadas fotos sin poner en una oferta: usalas o sacalas');
 };
 
-/** De a una por copia de la API: rearmarla usa memoria y procesador. */
-let ocupado = false;
-
 // POST /api/comercios/:id/fotos — la foto va sola, como cuerpo del pedido.
 router.post(
   '/comercios/:id/fotos',
@@ -62,41 +59,20 @@ router.post(
   // Una foto ya viene comprimida: lo que llegue comprimido otra vez no se abre (415).
   express.raw({ type: () => true, limit: PESO_DE_FOTO, inflate: false }),
   ruta('subir', async (req, res) => {
-    const deposito = elDeposito();
-    if (deposito === null) throw new Rechazo(503, 'por ahora no se pueden subir fotos');
-    if (!Buffer.isBuffer(req.body) || !esFoto(req.body)) throw new Rechazo(400, 'no pudimos leer esa foto: tiene que ser JPG, PNG o WebP');
-    if (ocupado) {
-      res.set('Retry-After', '2');
-      throw new Rechazo(503, 'estamos con otra foto: probá de nuevo en un momento');
-    }
-    ocupado = true;
-    try {
-      const foto = await rearmar(req.body);
-      if (foto === null) throw new Rechazo(400, 'no pudimos leer esa foto: probá con otra');
-      const { ancho, alto } = foto;
-      const activo_id = req.params.id;
-      // Primero la fila, ya marcada para irse: si algo se corta, el worker encuentra los archivos.
-      const { id } = (await prisma.$transaction(async (tx: Tx) => {
-        await turnoDelComercio(tx, activo_id);
-        await miTitularidad(tx, activo_id, yo(res));
+    const activo_id = req.params.id;
+    const suTurno = async (tx: Tx): Promise<void> => {
+      await turnoDelComercio(tx, activo_id);
+      await miTitularidad(tx, activo_id, yo(res));
+    };
+    // Si mientras tanto dejó de ser titular, queda para borrar.
+    await guardarFoto(req, res, {
+      deQuien: { uso: 'oferta', activo_id },
+      antes: async (tx) => {
+        await suTurno(tx);
         await muchasSueltas(tx, activo_id);
-        return tx.fotos.create({ data: { uso: 'oferta', activo_id, ancho, alto, estado: 'borrada', borrar_en: enHoras(1) } });
-      })) as { id: string };
-      try {
-        for (const [medida, datos] of foto.archivos) await deposito.guardar(nombreDe(id, medida), datos);
-      } catch {
-        throw new Rechazo(503, 'no se pudo guardar la foto: probá de nuevo en un rato');
-      }
-      await prisma.$transaction(async (tx: Tx) => {
-        // Si mientras tanto dejó de ser titular, queda para borrar.
-        await turnoDelComercio(tx, activo_id);
-        await miTitularidad(tx, activo_id, yo(res));
-        await tx.fotos.update({ where: { id }, data: { estado: 'suelta', borrar_en: enHoras(HORAS_SUELTA) } });
-      });
-      res.status(201).json({ success: true, data: { id, ancho, alto } });
-    } finally {
-      ocupado = false;
-    }
+      },
+      despues: suTurno,
+    });
   }),
 );
 
@@ -155,10 +131,16 @@ type FotoAVer = {
   activo_id: string | null;
   activo: { estado: string; visibilidad: string } | null;
   producto: { estado: string } | null;
+  usuario_id: string | null;
+  reclamo_id: string | null;
+  mural: MuralDeLaFoto | null;
 };
-/** Con la oferta retirada o el comercio sacado, su foto tampoco se ve. */
-const laVeCualquiera = (f: FotoAVer): boolean =>
-  USOS_DE_FOTO[f.uso].publica && f.estado === 'puesta' && f.producto?.estado === 'aprobado' && f.activo?.estado === 'aprobado' && f.activo.visibilidad === 'public';
+/** Con la oferta retirada o el comercio sacado, su foto tampoco se ve. La de un mural, solo con el sí de su artista (3.10). */
+const laVeCualquiera = (f: FotoAVer): boolean => {
+  if (!USOS_DE_FOTO[f.uso].publica || f.estado !== 'puesta') return false;
+  if (f.uso === 'mural') return f.mural !== null && seVeLaFoto(f.mural);
+  return f.producto?.estado === 'aprobado' && f.activo?.estado === 'aprobado' && f.activo.visibilidad === 'public';
+};
 
 // GET /api/fotos/:id/:medida — sin cuenta. Con una, quien la subió ve la suya antes de ponerla.
 router.get(
@@ -174,7 +156,16 @@ router.get(
     if (!ID.test(req.params.id)) throw noEsta;
     const foto = (await prisma.fotos.findUnique({
       where: { id: req.params.id },
-      select: { uso: true, estado: true, activo_id: true, activo: { select: { estado: true, visibilidad: true } }, producto: { select: { estado: true } } },
+      select: {
+        uso: true,
+        estado: true,
+        activo_id: true,
+        activo: { select: { estado: true, visibilidad: true } },
+        producto: { select: { estado: true } },
+        usuario_id: true,
+        reclamo_id: true,
+        mural: { select: VISTA_DE_LA_FOTO },
+      },
     })) as FotoAVer | null;
     const deposito = elDeposito();
     if (medida === undefined || foto === null || deposito === null) throw noEsta;
@@ -183,7 +174,9 @@ router.get(
       const quien = res.locals.usuario as UsuarioJWT | undefined;
       const puede =
         quien !== undefined &&
-        ((foto.estado === 'en_revision' && esGestion(quien)) ||
+        (foto.uso === 'mural' || foto.uso === 'prueba_mural'
+          ? await puedeVerLaDeUnMural(quien, foto)
+          : (foto.estado === 'en_revision' && esGestion(quien)) ||
           (['suelta', 'en_revision', 'puesta'].includes(foto.estado) && foto.activo_id !== null && (await esTitular(quien.id, foto.activo_id))));
       if (!puede) throw noEsta;
     }
@@ -191,8 +184,10 @@ router.get(
       throw new Rechazo(503, 'por ahora no se puede ver la foto');
     });
     if (datos === null) throw noEsta;
+    // La de un mural se deja de ver en el momento en que su artista la saca: no se guarda en ningún lado.
+    const seGuarda = publica && foto.uso !== 'mural';
     // Una foto sacada puede tardar hasta una hora en irse de un teléfono que ya la vio.
-    res.set({ 'Cache-Control': publica ? 'public, max-age=3600' : 'private, no-store', 'Content-Type': 'image/webp', 'Content-Disposition': 'inline' });
+    res.set({ 'Cache-Control': seGuarda ? 'public, max-age=3600' : 'private, no-store', 'Content-Type': 'image/webp', 'Content-Disposition': 'inline' });
     res.end(datos);
   }),
 );

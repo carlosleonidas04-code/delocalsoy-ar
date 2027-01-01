@@ -1066,5 +1066,672 @@
         }
       }
     }
+  },
+  "/api/gestion/murales": {
+    "get": {
+      "summary": "3.10: lo que espera de los murales, del más viejo al más nuevo — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "[{tipo: sugerido|reclamo|disputa|cuenta|aviso, id, nombre, donde, lugar, entro, es_parte}], total, pagina, por_pagina"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/sugeridos/{id}": {
+    "get": {
+      "summary": "3.10: un mural sugerido — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{visto, foto_id, artista_dicho, lo_reclama, otra_revision, parecidos}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta"
+        },
+        "404": {
+          "description": "Ya no espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/sugeridos/{id}/decision": {
+    "post": {
+      "summary": "3.10: publicarlo, pedir otra foto o no publicarlo — requireRole moderador|admin",
+      "description": "Con foto, solo si su autor murió hace más de 70 años. Sello mural.revisado, sin el motivo ni quién decidió.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "accion",
+                "visto",
+                "foto_limpia",
+                "desde_la_calle",
+                "no_esta",
+                "sin_relacion"
+              ],
+              "properties": {
+                "accion": {
+                  "type": "string",
+                  "enum": [
+                    "publicar",
+                    "publicar_con_foto",
+                    "otra_foto",
+                    "no_publicar"
+                  ]
+                },
+                "foto_limpia": {
+                  "type": "boolean"
+                },
+                "desde_la_calle": {
+                  "type": "boolean"
+                },
+                "no_esta": {
+                  "type": "boolean"
+                },
+                "autor": {
+                  "type": "string"
+                },
+                "autor_murio": {
+                  "type": "integer"
+                },
+                "visto": {
+                  "type": "string"
+                },
+                "sin_relacion": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{id, estado}"
+        },
+        "400": {
+          "description": "Datos inválidos, falta el motivo o trae datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta, o pidieron que lo mire otra persona"
+        },
+        "404": {
+          "description": "Ya no espera una decisión"
+        },
+        "409": {
+          "description": "Cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/reclamos/{muralId}": {
+    "get": {
+      "summary": "3.10: quiénes dicen que un mural es suyo — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "muralId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{visto, foto_id, artista_dicho, reclamos}. Cada reclamo trae las palabras que se van a ver en la ficha"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta"
+        },
+        "404": {
+          "description": "Ya no espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/reclamos/{muralId}/pruebas/{reclamoId}": {
+    "get": {
+      "summary": "3.10: abrir las pruebas de un reclamo — requireRole moderador|admin",
+      "description": "Se anota en accesos_a_datos antes de responder; sin eso, GET /api/fotos/{id}/{medida} da 404.",
+      "parameters": [
+        {
+          "name": "muralId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "reclamoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{fotos}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta"
+        },
+        "404": {
+          "description": "Ya no espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/reclamos/{muralId}/decision": {
+    "post": {
+      "summary": "3.10: confirmar al artista, pedir más o decir que no — requireRole moderador|admin",
+      "description": "Solo si lo reclama una persona. Sello mural.artista.",
+      "parameters": [
+        {
+          "name": "muralId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "accion",
+                "visto",
+                "pruebas",
+                "firma",
+                "sin_relacion"
+              ],
+              "properties": {
+                "accion": {
+                  "type": "string",
+                  "enum": [
+                    "confirmar",
+                    "pedir_mas",
+                    "no_es"
+                  ]
+                },
+                "pruebas": {
+                  "type": "string",
+                  "enum": [
+                    "coincide",
+                    "no_coincide",
+                    "no_lo_vi"
+                  ]
+                },
+                "firma": {
+                  "type": "string",
+                  "enum": [
+                    "coincide",
+                    "no_coincide",
+                    "no_tiene"
+                  ]
+                },
+                "visto": {
+                  "type": "string"
+                },
+                "sin_relacion": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "motivo": {
+                  "type": "string"
+                },
+                "sin_palabras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Códigos de los reclamos cuyas palabras no se muestran"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{mural_id, estado}"
+        },
+        "400": {
+          "description": "Datos inválidos, falta el motivo o trae datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta, o pidieron que lo mire otra persona"
+        },
+        "404": {
+          "description": "Ya no espera una decisión"
+        },
+        "409": {
+          "description": "Cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/disputas/{muralId}/decision": {
+    "post": {
+      "summary": "3.10: de quién es, si lo reclaman dos o más — requireRole moderador|admin",
+      "description": "El motivo lo leen todas; a ninguna se le dice quién es la otra.",
+      "parameters": [
+        {
+          "name": "muralId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "de_quien",
+                "visto",
+                "motivo",
+                "sin_relacion"
+              ],
+              "properties": {
+                "de_quien": {
+                  "type": "string",
+                  "enum": [
+                    "una",
+                    "todas",
+                    "no_se_sabe"
+                  ]
+                },
+                "reclamo_id": {
+                  "type": "string"
+                },
+                "visto": {
+                  "type": "string"
+                },
+                "sin_relacion": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "motivo": {
+                  "type": "string"
+                },
+                "sin_palabras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Códigos de los reclamos cuyas palabras no se muestran"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{mural_id, de_quien}"
+        },
+        "400": {
+          "description": "Datos inválidos, falta el motivo o trae datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta, o pidieron que lo mire otra persona"
+        },
+        "404": {
+          "description": "Ya no espera una decisión"
+        },
+        "409": {
+          "description": "Cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/cuentas/{id}": {
+    "get": {
+      "summary": "3.10: el alias y el nombre para comparar — requireRole moderador|admin",
+      "description": "Se anota en accesos_a_datos antes de responder.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{visto, nombre_completo, alias}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta"
+        },
+        "404": {
+          "description": "Ya no espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/cuentas/{id}/decision": {
+    "post": {
+      "summary": "3.10: si el alias está a nombre del artista — requireRole moderador|admin",
+      "description": "Decidida, el nombre completo se borra. Sello mural.cuenta.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "accion",
+                "visto",
+                "sin_relacion"
+              ],
+              "properties": {
+                "accion": {
+                  "type": "string",
+                  "enum": [
+                    "coincide",
+                    "no_coincide"
+                  ]
+                },
+                "visto": {
+                  "type": "string"
+                },
+                "sin_relacion": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{id, accion}"
+        },
+        "400": {
+          "description": "Datos inválidos, falta el motivo o trae datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta, o pidieron que lo mire otra persona"
+        },
+        "404": {
+          "description": "Ya no espera una decisión"
+        },
+        "409": {
+          "description": "Cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/avisos/{id}": {
+    "get": {
+      "summary": "3.10: lo que avisaron de un mural o de un mensaje a su artista — requireRole moderador|admin",
+      "description": "Sin decir quién avisó.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "{visto, mural_id, mensaje, que_tiene, detalles}"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta"
+        },
+        "404": {
+          "description": "Ya no espera"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/gestion/murales/avisos/{id}/decision": {
+    "post": {
+      "summary": "3.10: dejarlo o sacarlo — requireRole moderador|admin",
+      "description": "Sello mural.revisado.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "accion",
+                "visto",
+                "motivo",
+                "sin_relacion"
+              ],
+              "properties": {
+                "accion": {
+                  "type": "string",
+                  "enum": [
+                    "dejar",
+                    "sacar"
+                  ]
+                },
+                "visto": {
+                  "type": "string"
+                },
+                "sin_relacion": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "{accion}"
+        },
+        "400": {
+          "description": "Datos inválidos, falta el motivo o trae datos personales"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente, o lo sumó o lo reclama la misma cuenta, o pidieron que lo mire otra persona"
+        },
+        "404": {
+          "description": "Ya no espera una decisión"
+        },
+        "409": {
+          "description": "Cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (R5a, #100)"
+        },
+        "503": {
+          "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
   }
 }

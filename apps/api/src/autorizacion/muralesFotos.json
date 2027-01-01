@@ -1,0 +1,6 @@
+{
+  "nota": "3.10: cualquiera con cuenta; la foto queda suelta hasta que se usa",
+  "operaciones": {
+    "POST /fotos": "sesion"
+  }
+}

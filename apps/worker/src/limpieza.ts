@@ -8,6 +8,8 @@ import { prisma } from '@delocalsoy/db';
  * lo que decidió la moderación sobre una oferta, un aviso, una segunda revisión o un freno de pedidos, a los 3 años (5.13).
  * Quién avisó que algo estaba mal se borra a los 90 días de la decisión, y la
  * descripción que se sacó, a los 45: hasta ahí se puede pedir otra revisión.
+ * De los murales (3.10), a los 90 días: quien dijo que era suyo y no se comprobó,
+ * lo que se avisó y ya se decidió, y el que no se publicó.
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
@@ -15,6 +17,7 @@ const AVISOS_MS = 90 * 86_400_000;
 const FRENOS_MS = 3 * UN_ANIO_MS;
 const QUIEN_AVISO_MS = 90 * 86_400_000;
 const DESCRIPCION_MS = 45 * 86_400_000;
+const MURALES_MS = 90 * 86_400_000;
 
 export interface Limpieza {
   titulares: number;
@@ -28,11 +31,14 @@ export interface Limpieza {
   casos: number;
   revisiones: number;
   frenos_de_comercios: number;
+  reclamos_de_murales: number;
+  avisos_de_murales: number;
+  murales: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
   const hace = (ms: number) => ({ lt: new Date(ahora.getTime() - ms) });
-  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones, deComercios] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones, deComercios, reclamosDeMurales, avisosDeMurales, murales] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -69,6 +75,9 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     prisma.casos_de_contenido.deleteMany({ where: { estado: 'cerrado', decidido_en: hace(FRENOS_MS) } }),
     prisma.segundas_revisiones.deleteMany({ where: { OR: [{ contestada_en: hace(FRENOS_MS) }, { estado: 'espera', contestar_hasta: hace(FRENOS_MS) }] } }),
     prisma.frenos_pedidos.deleteMany({ where: { sacado_en: hace(FRENOS_MS) } }),
+    prisma.mural_reclamos.deleteMany({ where: { estado: { in: ['no_comprobado', 'pide_mas'] }, movido_en: hace(MURALES_MS) } }),
+    prisma.mural_avisos.deleteMany({ where: { estado: 'decidido', decidido_en: hace(MURALES_MS) } }),
+    prisma.murales.deleteMany({ where: { estado: { in: ['no_publicado', 'otra_foto'] }, movido_en: hace(MURALES_MS) } }),
   ]);
   return {
     titulares: titulares.count,
@@ -82,5 +91,8 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     casos: casos.count,
     revisiones: revisiones.count,
     frenos_de_comercios: deComercios.count,
+    reclamos_de_murales: reclamosDeMurales.count,
+    avisos_de_murales: avisosDeMurales.count,
+    murales: murales.count,
   };
 }

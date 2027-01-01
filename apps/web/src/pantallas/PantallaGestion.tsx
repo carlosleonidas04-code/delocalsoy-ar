@@ -313,6 +313,11 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
           Cuidar el patrimonio
         </a>
       </p>
+      <p>
+        <a className="datos-enlace" href="#/gestion/murales">
+          Comprobar murales y artistas
+        </a>
+      </p>
       {puedeAdministrar && (
         <p>
           <a className="datos-enlace" href={FRENAR_UN_LUGAR}>

@@ -9,6 +9,7 @@ import {
   type Expediente,
 } from '../../lib/expediente';
 import { hashDeSumar } from '../../lib/lugares';
+import { hashDeMurales } from '../../lib/murales';
 import { TodosLosDeUnTipo } from './TodosLosDeUnTipo';
 
 export function QueHay({ expediente: { lugar, hay, hijos } }: { expediente: Expediente }) {
@@ -21,6 +22,9 @@ export function QueHay({ expediente: { lugar, hay, hijos } }: { expediente: Expe
         <div className="lugar-acciones">
           <a className="datos-boton" href={hashDeSumar(lugar.clave)}>
             Sumar un lugar público
+          </a>
+          <a className="datos-boton" href={hashDeMurales(lugar.clave)}>
+            Murales y arte
           </a>
           <a className="datos-boton" href="#reportar">
             Reportar algo de acá
@@ -72,6 +76,9 @@ export function QueHay({ expediente: { lugar, hay, hijos } }: { expediente: Expe
         </a>
         <a className="datos-boton" href={hashDeSumar(lugar.clave)}>
           Sumar un lugar que falta
+        </a>
+        <a className="datos-boton" href={hashDeMurales(lugar.clave)}>
+          Murales y arte
         </a>
         <a className="datos-boton" href="#/datos">
           De dónde salen los datos

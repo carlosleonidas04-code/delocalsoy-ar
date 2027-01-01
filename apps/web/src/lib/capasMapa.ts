@@ -1,12 +1,12 @@
 /**
- * DELocalSoy.AR — Las cuatro capas del Mapa (WP-2.5, ficha §8.1). Fuente única
+ * DELocalSoy.AR — Las capas del Mapa (WP-2.5, ficha §8.1). Fuente única
  * de sus nombres y de su orden: siempre el mismo, nunca por cantidad (ADR-036).
  * Los corredores son una hipótesis de trabajo hasta que los confirme el
  * territorio (IT-R3 #612): sin trazado cargado no se dibuja nada (R15).
  */
 import type { SpatialGeometryRecord } from '../data/federatedModel';
 
-export type MapGeometryLayerKey = 'assets' | 'problems' | 'public_space' | 'corredores';
+export type MapGeometryLayerKey = 'assets' | 'problems' | 'public_space' | 'murales' | 'corredores';
 
 export interface CapaMapa {
   key: MapGeometryLayerKey;
@@ -24,6 +24,7 @@ export const MAP_GEOMETRY_LAYER_GROUPS: readonly CapaMapa[] = [
     label: 'Espacio público y comunidad',
     vacia: 'Todavía no hay espacios públicos cargados para este lugar.',
   },
+  { key: 'murales', label: 'Murales', vacia: 'Todavía no hay murales marcados para este lugar.' },
   {
     key: 'corredores',
     label: 'Corredores (trazado provisional)',
