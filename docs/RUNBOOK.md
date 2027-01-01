@@ -30,7 +30,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 
 ### Prueba de carga
 
-Antes de abrir a más gente, en una máquina de prueba: base `carga` con las migraciones y la carga inicial, `psql -d carga -v ON_ERROR_STOP=1 -f scripts/carga/llenar.sql`, la API contra esa base y `node scripts/carga/cien.mjs 100 http://127.0.0.1:3000`. Falla si algo no contesta bien o si 1 de cada 20 pedidos tarda más de un segundo.
+Antes de abrir a más gente, en una máquina de prueba: base `carga` con las migraciones y la carga inicial, `psql -d carga -f scripts/carga/llenar.sql`, la API contra esa base y `node scripts/carga/cien.mjs 100 http://127.0.0.1:3000`. Falla si algo no contesta bien o si 1 de cada 20 pedidos tarda más de un segundo.
 
 ## 2. Instalación
 

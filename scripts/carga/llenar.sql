@@ -1,3 +1,4 @@
+\set ON_ERROR_STOP on
 -- Base de prueba con mucho cargado: 20.000 reportes y unas 60 veces los eventos.
 -- Solo en una base que se pueda tirar. Se niega si no se llama «carga».
 DO $$ BEGIN IF current_database() <> 'carga' THEN RAISE EXCEPTION 'esta base no se llama «carga»'; END IF; END $$;
