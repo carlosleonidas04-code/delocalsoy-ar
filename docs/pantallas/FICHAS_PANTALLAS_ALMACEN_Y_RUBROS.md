@@ -725,7 +725,7 @@ Tomate triturado está en promoción hasta el 10 de enero.
 
 **Cómo se comporta:**
 
-- Un dibujo por rubro y, debajo, ropa, inmuebles y turismo.
+- Un dibujo por rubro y, debajo, ropa, libros, inmuebles y turismo. Los libros tienen su vidriera aparte (312 a 315).
 - Un rubro cerrado no se muestra al programarla, o dice que espera, según decida la DH.
 
 **Aceptación:** adentro de cada rubro se ve primero lo del lugar. Nadie paga por estar antes.
@@ -748,6 +748,7 @@ Cada rubro se elige a su manera: por peso, por medida, por sabor o por persona.
 [ Almacén, de todo ] → ola5-almacen
 También
 [ Ropa, calzado y deporte Por talle, medida y color ] → ola5-ropa
+[ Libros Por título, autor, editorial o año ] → ola5-libros
 [ Cartelera de inmuebles Comprar, alquilar o por unos meses ] → ola5-inmuebles
 [ Turismo Dónde quedarse y circuitos ] → ola5-turismo
 [ Vinoteca Espera una decisión: el alcohol no se vende por acá ] → ola5-vid-vinoteca
@@ -1276,6 +1277,7 @@ $ 3.800
 [ Agregar a mi lista ]
 Para una lista larga conviene escribirla de una vez.
 [ Traer la lista de la escuela ] → ola5-almacenlista
+[ ¿Buscás un libro? Por título, autor, editorial o año ] → ola5-libros
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
 [ Datos de quien vende Nombre, CUIT, domicilio y correo ] → ola5-quienvende
 
@@ -1604,6 +1606,7 @@ Asado de tira
 $ 13.500 el kilo
 Hay
 [ Publicar ]
+[ ¿Vendés libros? Se cargan aparte, con el ISBN ] → ola5-cargarlibro
 
 (Panadería)
 Cargar en mi panadería
