@@ -1,4 +1,4 @@
-/** «Tu correo» (8.2 y 8.4): se llega desde el enlace, para confirmarlo (`#/correo/confirmar/…`) o para cambiarlo (`#/correo/cambiar/…`). */
+/** «Tu correo» (8.2 y 8.4): se llega desde el enlace, para confirmarlo (`#/correo/confirmar/…`), para cambiarlo (`#/correo/cambiar/…`) o para decir «No fui yo» (`#/correo/no-fui-yo/…`, 8.1). */
 import { useState } from 'react';
 import { clienteCuentaPropia } from '../components/cuenta/useGuardar';
 import '../components/datos/datos.css';
@@ -8,6 +8,11 @@ import { ErrorDeCuenta } from '../lib/cuentaPropia';
 import { clientePorCorreo, SIN_CONEXION, type QueAbre, type Resultado } from '../lib/porCorreo';
 import { puedeHaberSesion } from '../lib/renovarSesion';
 
+const PREGUNTA: Record<QueAbre, { titulo: string; texto: string; boton: string }> = {
+  confirmar: { titulo: 'Confirmá tu correo', texto: 'Con este correo se hizo una cuenta. ¿Es tuya?', boton: 'Confirmar mi correo' },
+  cambiar: { titulo: 'Tu correo nuevo', texto: 'Una cuenta pidió usar este correo. ¿Es la tuya?', boton: 'Usar este correo' },
+  'no-fui-yo': { titulo: 'Pidieron sacar tu segundo paso', texto: 'Alguien que sabe tu contraseña pidió entrar sin el código. Si no fuiste vos, cancelalo.', boton: 'No fui yo' },
+};
 const BOTON = 'crear-cuenta-vecino__boton';
 
 /** Otro enlace para confirmar lo pide la cuenta: hay que haber entrado. */
@@ -62,13 +67,39 @@ export default function PantallaCorreo({ que, enlace }: { que: QueAbre; enlace: 
   if (resultado === null) {
     return (
       <div className="card pantalla-datos por-correo" key="preguntar">
-        <TituloDePantalla>{que === 'confirmar' ? 'Confirmá tu correo' : 'Tu correo nuevo'}</TituloDePantalla>
-        <p>{que === 'confirmar' ? 'Con este correo se hizo una cuenta. ¿Es tuya?' : 'Una cuenta pidió usar este correo. ¿Es la tuya?'}</p>
+        <TituloDePantalla>{PREGUNTA[que].titulo}</TituloDePantalla>
+        <p>{PREGUNTA[que].texto}</p>
         <button type="button" className={`${BOTON} ${BOTON}--primario`} aria-disabled={ocupado} onClick={() => void aceptar()}>
-          {ocupado ? 'Un momento…' : que === 'confirmar' ? 'Confirmar mi correo' : 'Usar este correo'}
+          {ocupado ? 'Un momento…' : PREGUNTA[que].boton}
         </button>
-        <h2>¿No fuiste vos?</h2>
+        <h2>{que === 'no-fui-yo' ? '¿Fuiste vos?' : '¿No fuiste vos?'}</h2>
         <p>Cerrá esta página. Si nadie toca el botón, no cambia nada.</p>
+      </div>
+    );
+  }
+  if (que === 'no-fui-yo' && resultado !== 'sin_conexion') {
+    return (
+      <div className="card pantalla-datos por-correo" key={resultado}>
+        <TituloDePantalla>No fui yo</TituloDePantalla>
+        {resultado === 'listo' ? (
+          <>
+            <p>✓ Lo cancelamos. Tu segundo paso sigue activo y cerramos todas las sesiones.</p>
+            <p>Quien lo pidió sabe tu contraseña. Cambiala ahora.</p>
+          </>
+        ) : resultado === 'tarde' ? (
+          <>
+            <p role="alert">Ya habíamos sacado el segundo paso. Cerramos todas las sesiones.</p>
+            <p>Quien lo pidió sabe tu contraseña. Cambiala ahora y activá de nuevo el segundo paso.</p>
+          </>
+        ) : (
+          <>
+            <h2>Este enlace ya no sirve</h2>
+            <p>Ya se usó o el pedido se cerró. Si no lo pediste vos, cambiá tu contraseña.</p>
+          </>
+        )}
+        <a className={`${BOTON} ${BOTON}--primario`} href="#/recuperar">
+          Cambiar la contraseña
+        </a>
       </div>
     );
   }

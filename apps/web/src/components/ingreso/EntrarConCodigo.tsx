@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { validarCodigo, type ErrorDeIngreso } from '../../lib/ingresoCuenta';
+import { SIN_CONEXION, type Resultado } from '../../lib/porCorreo';
 import type { SegundoPasoIngreso } from '../../lib/sesion';
 import './ingreso.css';
 
@@ -13,6 +14,8 @@ export interface PropsEntrarConCodigo {
   valor: SegundoPasoIngreso;
   onCambio: (valor: SegundoPasoIngreso) => void;
   onEntrar: () => void;
+  /** Sin la aplicación ni los repuestos: que lo compruebe una persona del equipo. */
+  pedirAyuda: () => Promise<Resultado>;
   /** Vuelve al correo y la contraseña. */
   onVolver: () => void;
   cargando: boolean;
@@ -22,13 +25,49 @@ export interface PropsEntrarConCodigo {
 }
 
 type Con = 'aplicacion' | 'repuesto' | 'nada';
+const NO_SE_PIDIO: Partial<Record<Resultado, string>> = {
+  demasiados: 'Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.',
+  sin_correo: 'Todavía no podemos mandar correos desde la plataforma, y sin avisarte no lo sacamos. Probá más adelante.',
+  ocupado: 'Tu cuenta ya no tiene segundo paso. Volvé a la contraseña y entrá.',
+};
 const TITULO: Record<Con, string> = {
   aplicacion: 'Un paso más',
   repuesto: 'Código de repuesto',
   nada: 'Recuperar la cuenta',
 };
 
-export function EntrarConCodigo({ id, valor, onCambio, onEntrar, onVolver, cargando, error, nivel = 3 }: PropsEntrarConCodigo) {
+function PedirAyuda({ pedir }: { pedir: () => Promise<Resultado> }) {
+  const [ocupado, setOcupado] = useState(false);
+  const [quedo, setQuedo] = useState<Resultado | null>(null);
+  const mandar = async () => {
+    if (ocupado) return;
+    setQuedo(null);
+    setOcupado(true);
+    setQuedo(await pedir());
+    setOcupado(false);
+  };
+  if (quedo === 'listo') {
+    return (
+      <div role="status">
+        <p>✓ Recibimos tu pedido.</p>
+        <p>Te escribe una persona del equipo al correo de tu cuenta: contestale desde ahí. Nunca te va a pedir la contraseña ni un código.</p>
+        <p>Después te avisamos y esperamos 24 horas, por si no fuiste vos. Recién ahí entrás con tu contraseña y lo activás de nuevo.</p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p>Te avisamos al correo de tu cuenta y esperamos 24 horas, por si no fuiste vos. Después entrás y lo activás de nuevo.</p>
+      {quedo !== null && <p role="alert">{NO_SE_PIDIO[quedo] ?? SIN_CONEXION}</p>}
+      <button type="button" className="crear-cuenta-vecino__boton crear-cuenta-vecino__boton--primario" aria-disabled={ocupado} onClick={() => void mandar()}>
+        {ocupado ? 'Un momento…' : 'Pedir que me ayuden'}
+      </button>
+      <p className="crear-cuenta-vecino__nota">Mientras tanto podés mirar todo sin cuenta.</p>
+    </>
+  );
+}
+
+export function EntrarConCodigo({ id, valor, onCambio, onEntrar, pedirAyuda, onVolver, cargando, error, nivel = 3 }: PropsEntrarConCodigo) {
   const [con, setCon] = useState<Con>('aplicacion');
   const [falta, setFalta] = useState<string | null>(null);
   const campo = useRef<HTMLInputElement>(null);
@@ -76,8 +115,7 @@ export function EntrarConCodigo({ id, valor, onCambio, onEntrar, onVolver, carga
             Sin el teléfono y sin los códigos, no podemos abrir la cuenta desde acá. Lo tiene que comprobar una persona
             del equipo, con los datos que ya estaban en tu cuenta.
           </p>
-          <p>Todavía no tenemos un correo de ayuda para pedirlo: lo vas a ver acá cuando esté.</p>
-          <p className="crear-cuenta-vecino__nota">Mientras tanto podés mirar todo sin cuenta.</p>
+          <PedirAyuda pedir={pedirAyuda} />
           {boton('Encontré un código de repuesto', () => pasarA('repuesto'))}
         </>
       ) : (

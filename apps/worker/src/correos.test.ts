@@ -110,6 +110,35 @@ describe.skipIf(!dbUp)('mandar los correos', () => {
     expect(cartas[2].texto).not.toMatch(/http/);
   });
 
+  it('el aviso de que pidieron sacar el segundo paso: las 24 horas corren desde que sale', async () => {
+    const [c, sin] = [await cuenta('paso'), await cuenta('sin-pedido')];
+    await prisma.recuperaciones.create({ data: { usuario_id: c.id, estado: 'avisada' } });
+    await pedir('no_fui_yo', c.email, c.id, 1000);
+    await pedir('no_fui_yo', sin.email, sin.id);
+    const salio = async () => (await prisma.recuperaciones.findFirstOrThrow({ where: { usuario_id: c.id } })).aviso_salio_en;
+    falla = new Error('no anda');
+    await mandar();
+    expect(await salio()).toBeNull();
+    falla = null;
+    // Lo cancelaron antes de que saliera: no le llega nada.
+    expect(await mandar(2 * MINUTO)).toEqual({ mandados: 1, descartados: 1, pendientes: 0 });
+    expect(Math.abs((await salio())!.getTime() - Date.now() - 2 * MINUTO)).toBeLessThan(MINUTO);
+    const enlace = secretoDe(cartas[0], 'correo/no-fui-yo');
+    const [fila] = await prisma.correos.findMany({});
+    expect(fila.huella).toBe(huellaDe(enlace));
+    // Sirve más que lo que dura abierto un pedido.
+    expect(fila.vence_en!.getTime() - Date.now()).toBeGreaterThan(30 * 24 * 60 * MINUTO);
+  });
+
+  it('se sacó, o no se pudo comprobar: lo dice sin dar detalles y no deja nada', async () => {
+    const c = await cuenta('fin');
+    await pedir('aviso_sin_segundo_paso', c.email, c.id, 1000);
+    await pedir('aviso_no_comprobado', c.email, c.id);
+    expect((await mandar()).mandados).toBe(2);
+    expect(cartas.map((x) => x.asunto)).toEqual(['Ya podés entrar con tu contraseña', 'No pudimos comprobar que la cuenta es tuya']);
+    expect(await prisma.correos.count()).toBe(0);
+  });
+
   it('si se cancela mientras sale, el enlace que llega no sirve', async () => {
     const c = await cuenta('cancela');
     await pedir('contrasena', c.email);
@@ -147,6 +176,17 @@ describe.skipIf(!dbUp)('mandar los correos', () => {
     await pedir('contrasena', c.email);
     await Promise.all([mandar(), mandar()]);
     expect(cartas).toHaveLength(1);
+  });
+
+  it('la limpieza se lleva el pedido que nadie terminó en 30 días y el cerrado hace un año', async () => {
+    const c = await cuenta('pedidos');
+    const dias = (n: number) => new Date(Date.now() - n * 24 * 60 * MINUTO);
+    const crear = (mas: object) => prisma.recuperaciones.create({ data: { usuario_id: c.id, ...mas } });
+    await crear({ estado: 'cerrada', pedida_en: dias(400), cerrada_en: dias(366) });
+    const queda = await crear({ estado: 'sacada', pedida_en: dias(60), cerrada_en: dias(59) });
+    await crear({ pedida_en: dias(31) });
+    expect((await limpiarVencidos()).recuperaciones).toBe(2);
+    expect((await prisma.recuperaciones.findMany({ where: { usuario_id: c.id } })).map((r: { id: string }) => r.id)).toEqual([queda.id]);
   });
 
   it('la limpieza se lleva los vencidos y lo que en un día no salió', async () => {

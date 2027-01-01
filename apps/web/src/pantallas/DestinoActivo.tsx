@@ -45,6 +45,7 @@ import {
   PantallaReportar,
   PantallaSellos,
   PantallaOfertas,
+  PantallaRecuperarUnaCuenta,
   PantallaFrenarLugar,
   PantallaAvisosDeContenido,
   PantallaBloquear,
@@ -84,7 +85,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'recuperarUnaCuenta', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
 
 export function DestinoActivo({
   ruta,
@@ -138,6 +139,7 @@ export function DestinoActivo({
       {destino === 'cargas' && <PantallaCargas departamento={elegido?.departamento ?? null} />}
       {destino === 'titulares' && <PantallaTitulares />}
       {destino === 'ofertas' && <PantallaOfertas />}
+      {destino === 'recuperarUnaCuenta' && <PantallaRecuperarUnaCuenta />}
       {destino === 'frenarUnLugar' && <PantallaFrenarLugar elegido={elegido} onElegirLugar={onAbrirSelector} />}
       {destino === 'avisosDeContenido' && <PantallaAvisosDeContenido />}
       {destino === 'cuidarPatrimonio' && <PantallaCuidarPatrimonio lugarId={ruta.patrimonioACuidar} />}

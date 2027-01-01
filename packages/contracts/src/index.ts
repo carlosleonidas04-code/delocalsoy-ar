@@ -120,6 +120,38 @@ export const CuentaBorrarSchema = z.object({ password: z.string().min(1), entien
 export const RecuperarSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
 /** El secreto del enlace: 32 bytes al azar. */
 export const EnlaceSchema = z.object({ enlace: z.string().regex(/^[\w-]{43}$/) });
+/** Perdió el segundo paso: la contraseña prueba que al menos eso lo sabe (8.1). */
+export const PedirAyudaSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1).max(200) });
+export const AvisarRecuperacionSchema = z.object({ correo: z.boolean(), persona: z.boolean(), sin_relacion: z.literal(true) });
+export const ConfirmarRecuperacionSchema = z.object({ sin_relacion: z.literal(true) });
+export const SacarSegundoPasoSchema = z.object({ codigo: z.string().trim().min(6).max(20) });
+export const CerrarRecuperacionSchema = z.object({ motivo: z.string().trim().min(10).max(500) });
+
+export type TipoDeCuenta = 'modera' | 'vende' | 'vecino';
+/** Un pedido en la lista: sin el correo de nadie. */
+export interface RecuperacionEnLista {
+  id: string;
+  tipo: TipoDeCuenta;
+  nombre: string | null;
+  estado: 'pedida' | 'avisada' | 'no_fui_yo';
+  pedida_en: string;
+  /** Cuándo salió el aviso; null si todavía no salió. */
+  aviso_salio_en: string | null;
+  se_puede_desde: string | null;
+  /** Falta la otra persona del equipo. */
+  falta_otra: boolean;
+  /** Es la cuenta de quien mira. */
+  propia: boolean;
+}
+export interface RecuperacionAbierta extends RecuperacionEnLista {
+  correo: string;
+  ok_correo: boolean;
+  ok_persona: boolean;
+  /** La comprobó quien mira: no puede ser también la otra persona. */
+  la_comprobe: boolean;
+  cerrada: boolean;
+}
+
 export const ClaveNuevaSchema = EnlaceSchema.extend({ nueva: z.string().min(8) });
 
 // ─── ARTEFACTOS-ROLES AR1 (#400, épica #399): residencia y visitante ───

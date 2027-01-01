@@ -28,6 +28,11 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - El worker anota `correos` con `mandados`, `descartados` y `pendientes`, sin direcciones. Si falla, prueba de nuevo cada vez más espaciado, hasta que el enlace pierde sentido. `pendientes` que no baja quiere decir que el proveedor no contesta o rechaza la clave.
 - Recuperar la contraseña no saltea el segundo paso. Quien modera y además perdió el teléfono sigue necesitando a otra persona del equipo.
 
+### Recuperar una cuenta (8.1)
+
+- Quien perdió el teléfono y los códigos de repuesto lo pide desde Ingresar. Lo atiende quien administra, en `#/gestion/cuentas`, y necesita correo configurado: sin aviso no hay espera, y sin espera no se saca.
+- Si la cuenta modera o administra hacen falta dos personas que administren, y ninguna puede ser la dueña. Si hay una sola, se hace desde el servidor con `segundo-paso.js quitar <id>`, como dice «Equipo y segundo paso», más abajo.
+
 ### Seguridad al publicar
 
 - API detrás de un proxy: `TRUST_PROXY` con la cantidad de proxies propios (casi siempre `1`). Sin ella, los límites por IP no se aplican; con un número de más, cualquiera inventa su IP.

@@ -320,6 +320,13 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
       </p>
       {puedeAdministrar && (
         <p>
+          <a className="datos-enlace" href="#/gestion/cuentas">
+            Recuperar una cuenta
+          </a>
+        </p>
+      )}
+      {puedeAdministrar && (
+        <p>
           <a className="datos-enlace" href={FRENAR_UN_LUGAR}>
             Frenar los pedidos de un lugar
           </a>

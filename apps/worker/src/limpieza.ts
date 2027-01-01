@@ -11,6 +11,7 @@ import { prisma } from '@delocalsoy/db';
  * De los murales (3.10), a los 90 días: quien dijo que era suyo y no se comprobó,
  * lo que se avisó y ya se decidió, y el que no se publicó.
  * Los enlaces que se mandaron por correo, apenas vencen; y el correo que en un día no salió (8.2).
+ * Un pedido de sacar el segundo paso que nadie terminó, a los 30 días; cerrado, al año (8.1).
  * Se puede repetir sin efecto. Dice cuántos borró, nunca cuáles.
  */
 const UN_ANIO_MS = 365 * 86_400_000;
@@ -20,6 +21,7 @@ const QUIEN_AVISO_MS = 90 * 86_400_000;
 const DESCRIPCION_MS = 45 * 86_400_000;
 const MURALES_MS = 90 * 86_400_000;
 const CORREOS_MS = 86_400_000;
+const RECUPERACIONES_MS = 30 * 86_400_000;
 
 export interface Limpieza {
   titulares: number;
@@ -37,11 +39,12 @@ export interface Limpieza {
   avisos_de_murales: number;
   murales: number;
   correos: number;
+  recuperaciones: number;
 }
 
 export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
   const hace = (ms: number) => ({ lt: new Date(ahora.getTime() - ms) });
-  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones, deComercios, reclamosDeMurales, avisosDeMurales, murales, correos] = await prisma.$transaction([
+  const [titulares, , accesos, cuentas, avisos, pases, frenos, quienes, descripciones, casos, revisiones, deComercios, reclamosDeMurales, avisosDeMurales, murales, correos, recuperaciones] = await prisma.$transaction([
     prisma.comercio_titulares.deleteMany({ where: { borrar_en: { lte: ahora } } }),
     // Un reclamo que quedó sin corregir: el comercio vuelve a no tener ninguno.
     prisma.$executeRaw`
@@ -82,6 +85,7 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     prisma.mural_avisos.deleteMany({ where: { estado: 'decidido', decidido_en: hace(MURALES_MS) } }),
     prisma.murales.deleteMany({ where: { estado: { in: ['no_publicado', 'otra_foto'] }, movido_en: hace(MURALES_MS) } }),
     prisma.correos.deleteMany({ where: { OR: [{ vence_en: { lte: ahora } }, { mandado_en: null, creado_en: hace(CORREOS_MS) }] } }),
+    prisma.recuperaciones.deleteMany({ where: { OR: [{ cerrada_en: null, pedida_en: hace(RECUPERACIONES_MS) }, { cerrada_en: hace(UN_ANIO_MS) }] } }),
   ]);
   return {
     titulares: titulares.count,
@@ -99,5 +103,6 @@ export async function limpiarVencidos(ahora = new Date()): Promise<Limpieza> {
     avisos_de_murales: avisosDeMurales.count,
     murales: murales.count,
     correos: correos.count,
+    recuperaciones: recuperaciones.count,
   };
 }
