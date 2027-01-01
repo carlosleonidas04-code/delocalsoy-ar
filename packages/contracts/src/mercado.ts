@@ -1,11 +1,12 @@
 /** La portada, la lista de ofertas, la guía de comercios y los rubros (5.10, parte A). */
 import { z } from 'zod';
+import { LARGO_MAXIMO_CLAVE_DE_LUGAR } from './lugares.js';
 import { TIPOS_DE_OFERTA, type HOY, type UNIDADES_DE_OFERTA } from './ofertas.js';
 
 /** Cuántas palabras de una búsqueda se miran, desde cuántos comercios empieza un escalón y de a cuántos se muestran. */
 export const MERCADO = { palabras: 8, para_empezar: 5, ofertas: 20, comercios: 20, locales: 3, ofertas_por_local: 3 } as const;
 
-const clave = z.string().trim().regex(/^[a-z0-9_]+$/).max(60);
+const clave = z.string().trim().regex(/^[a-z0-9_]+$/).max(LARGO_MAXIMO_CLAVE_DE_LUGAR);
 const rubro = z.string().trim().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)?$/).max(60);
 const si = z.literal('si').transform(() => true).optional();
 /** La marca de la página siguiente: se devuelve como vino. */

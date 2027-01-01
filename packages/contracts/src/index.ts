@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { enlaceWeb } from "./enlace.js";
+import { LARGO_MAXIMO_CLAVE_DE_LUGAR } from "./lugares.js";
 import { CAMPOS_DEL_TITULAR, PRECIO_MAXIMO } from "./ofertas.js";
 
 // Contrato federado de DELocalSoy.AR — fuente única de validación (riesgo #52:
@@ -129,9 +130,6 @@ export const ClaveNuevaSchema = EnlaceSchema.extend({ nueva: z.string().min(8) }
 // la cuenta ciudadana, NO un rol. Solo la clave del subnodo real del
 // vocabulario (la ruta la valida contra la tabla subnodos): sin domicilio
 // jamás (Ley 25.326 / ADR-027), auto-declarada sin verificación (R15).
-// Hay barrios con claves de hasta 114 letras: con un tope de 60 nadie de esos
-// lugares podía decir dónde vive (WP-2.9).
-const LARGO_MAXIMO_CLAVE_DE_LUGAR = 160;
 export const ResidenciaAltaSchema = z.object({
   subnodo_key: z
     .string()
@@ -1389,7 +1387,7 @@ export const ProductoFiltroSchema = z.object({
     .string()
     .trim()
     .regex(/^[a-z0-9_]+$/, "subnodo: slug en minúsculas y guiones bajos")
-    .max(60)
+    .max(LARGO_MAXIMO_CLAVE_DE_LUGAR)
     .optional(),
   rubro: z
     .string()
@@ -1480,7 +1478,7 @@ export const AskPreguntaSchema = z.object({
     .string()
     .trim()
     .regex(/^[a-z0-9_]+$/, "subnodo: slug en minúsculas y guiones bajos")
-    .max(60)
+    .max(LARGO_MAXIMO_CLAVE_DE_LUGAR)
     .optional(),
   n1: ActivoCapitalN1Schema.optional(),
 });

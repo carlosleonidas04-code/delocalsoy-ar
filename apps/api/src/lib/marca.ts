@@ -12,8 +12,11 @@ export function leerMarca<T extends z.ZodType>(marca: string, forma: T): z.infer
   }
 }
 
+/** Un identificador: letras a la vista. El carácter nulo llegaba a la base y daba error. */
+export const idDeMarca = z.string().regex(/^[!-~]{1,60}$/);
+
 /** La de las listas que van de lo último a lo primero. */
-const ULTIMA = z.object({ en: z.iso.datetime(), id: z.string().min(1).max(60) }).strict();
+const ULTIMA = z.object({ en: z.iso.datetime(), id: idDeMarca }).strict();
 export const leerUltima = (marca: string): { en: Date; id: string } | null => {
   const leida = leerMarca(marca, ULTIMA);
   return leida === null ? null : { en: new Date(leida.en), id: leida.id };

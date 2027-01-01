@@ -10,6 +10,7 @@ import {
   ComercioHabilitacionCambioSchema,
   ComercioHabilitacionEstadoSchema,
   ComercioNodoKeySchema,
+  LARGO_MAXIMO_CLAVE_DE_LUGAR,
   RelayMensajeSchema,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
@@ -320,7 +321,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     let subnodo: string | undefined;
     if (subnodoCrudo !== undefined) {
-      if (!/^[a-z0-9_]+$/.test(subnodoCrudo) || subnodoCrudo.length > 60) {
+      if (!/^[a-z0-9_]+$/.test(subnodoCrudo) || subnodoCrudo.length > LARGO_MAXIMO_CLAVE_DE_LUGAR) {
         res.status(400).json({ success: false, error: 'subnodo inválido' });
         return;
       }

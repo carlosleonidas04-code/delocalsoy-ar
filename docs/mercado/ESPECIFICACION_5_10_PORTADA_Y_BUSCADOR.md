@@ -203,15 +203,16 @@ Además, accesibilidad AA de las siete pantallas a 390 y 360 px, en claro y oscu
 Lo de esta sección manda sobre lo de arriba donde no coincidan. Es solo el servidor: las pantallas son la parte B.
 
 - **Las rutas:** `GET /api/mercado/portada`, `/ofertas`, `/comercios` y `/rubros`, y `POST /api/mercado/cerca`. El lugar es la clave de un departamento o de algo de adentro. Sin lugar, es todo San Juan.
-- **Todas las cantidades salen de la misma lista,** ya ordenada para toda la provincia. Cada escalón cuenta también lo de los anteriores.
+- **Todas las cantidades salen de la misma lista,** ya ordenada para toda la provincia. Cada escalón cuenta también lo de los anteriores. Como cada lista se recuerda hasta un minuto, una oferta recién publicada puede contarse en una ruta antes que en otra.
 - **Dónde empieza** se cuenta siempre sin filtros y es igual en las cuatro. Si ahí no hay nada de lo que se busca, la respuesta trae el escalón siguiente y dice que se amplió.
 - **La portada** acepta los mismos filtros y órdenes que la lista, y sigue de a 3 locales. Un local va donde aparece su primera oferta.
 - **Los comercios de ejemplo** no salen ni se cuentan.
 - **El rubro de una oferta es el de su comercio,** no el que se marcó al cargarla.
 - **Dónde se hace:** «En San Juan» junta todo lo que no dice «fuera». «En el departamento» deja afuera lo que dice solo «San Juan».
-- **La página siguiente** usa el orden que se armó en la primera. Se guarda media hora en Redis y son solo identificadores de ofertas publicadas. Si Redis no está, se calcula de nuevo con el mismo día: ahí sí alguna se podría repetir.
+- **La página siguiente** usa el orden que se armó en la primera. Se guarda media hora en Redis, una sola vez aunque se arme de nuevo igual, y son solo identificadores de ofertas publicadas. Si Redis no está, se calcula de nuevo con el mismo día: ahí sí alguna se podría repetir.
 - **«Más cerca»** no guarda ese orden, porque diría dónde está quien mira. Tampoco pasa por la memoria. El servidor redondea otra vez la ubicación.
-- **«Más nuevo»** usa `publicada_en`, que pone la base la primera vez. De las ofertas que ya estaban se tomó el primer precio a la vista o, si no había, el día en que se cargaron.
+- **El límite de búsquedas:** 60 por minuto y por IP. Las páginas que siguen se cuentan aparte, hasta 180, porque la marca no va firmada.
+- **«Más nuevo»** usa `publicada_en`, que pone la base la primera vez. De las ofertas que ya estaban se tomó el primer precio a la vista o, si no había, el día en que se cargaron. Volver a publicar la misma no la sube. Cargar otra oferta cada día sí pone primero a ese comercio, con una sola por vuelta.
 - **Buscar:** cada palabra tiene que estar en la oferta, en el rubro o en el nombre del comercio. Las parecidas se prueban recién si no hubo nada en todo San Juan. Usa `pg_trgm`, que viene con PostgreSQL.
 - **`GET /api/productos` y `GET /api/comercios`** devuelven `siguiente`. El recorte por mapa sigue cortando en 100.
 - **Un comercio de un rubro en espera** no muestra ofertas por ninguna ruta, aunque las haya aprobado la moderación.
@@ -222,4 +223,4 @@ Reglas que faltaban y se deciden al firmar:
 1. **La vuelta se completa adentro de cada escalón.** Primero va todo lo del barrio, una oferta por comercio y vuelve a empezar; después, lo del distrito.
 2. **Por precio y por cercanía no hay vueltas:** lo más barato o lo más cercano va primero, aunque sea todo del mismo comercio.
 3. **«Más cerca» mira todo San Juan** si no se dice hasta dónde: lo de la vuelta puede ser de otro departamento.
-4. **Rubros que se abren, de los que nombra la D-MA-37:** carnicería, gastronomía regional, heladería, panadería, rotisería, verdulería, ferretería, bicicletería (que en la ficha va junto con arreglos de teléfonos), costura, albañilería y pintura, carpintería y herrería, jardinería, y limpieza. Siguen esperando kiosco, vinos, electricidad, gas y aire. Un comercio cargado con un rubro general, como «Comercio», espera hasta que se le ponga uno de adentro. «Alimentación y bebidas» no, porque ya estaba abierto.
+4. **Rubros que se abren, de los que nombra la D-MA-37:** carnicería, gastronomía regional, heladería, panadería, rotisería, verdulería, ferretería, bicicletería (que en la ficha va junto con arreglos de teléfonos), costura, albañilería y pintura, carpintería y herrería, jardinería, y limpieza. Vinos espera al abogado; electricidad, gas y aire piden matrícula. **Los seis que la DH sumó el 1-ene-2027** («Los seis», escrito en el #1228) se abren después: kiosco, peluquería y muebles a medida, con esa firma (al kiosco le falta además dejar afuera alcohol y tabaco); estética y mascotas, cuando se separen de masajes y de veterinaria, que comparten código; florería y los demás arreglos, cuando tengan código. Un comercio cargado con un rubro general, como «Comercio», espera hasta que se le ponga uno de adentro. «Alimentación y bebidas» no, porque ya estaba abierto.

@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import {
+  LARGO_MAXIMO_CLAVE_DE_LUGAR,
   MERCADO,
   PedidoDeCercaSchema,
   PedidoDeComerciosSchema,
@@ -28,7 +29,7 @@ import {
   type EnLista,
   type OfertaOrdenada,
 } from '../lib/listasDelMercado.js';
-import { escribirMarca, leerMarca } from '../lib/marca.js';
+import { escribirMarca, idDeMarca, leerMarca } from '../lib/marca.js';
 import { pasoElLimitePorIp } from '../lib/rate-limit.js';
 import { rubroDeArriba } from '../lib/rubros.js';
 import { tarjetasDeComercios, tarjetasDeOfertas } from '../lib/tarjetasDelMercado.js';
@@ -78,15 +79,18 @@ async function laEscalera(p: { lugar?: string; hasta?: string; se_hace?: string 
   if (p.se_hace === 'departamento' && escalera.departamento === null) throw new NoSePuede(400, 'para ver lo que se hace en el departamento, elegí un lugar');
   return escalera;
 }
-/** 60 por minuto y por IP (5.10, §5). La página siguiente de una búsqueda no es otra búsqueda. */
+/**
+ * 60 búsquedas por minuto y por IP (5.10, §5). Las páginas que siguen se cuentan aparte y
+ * con más margen: la marca no va firmada, y con una inventada se buscaba sin límite.
+ */
 const demasiadas = async (req: Request, res: Response, p: { q?: string; seguir?: string }): Promise<boolean> =>
-  p.q !== undefined && p.seguir === undefined && (await pasoElLimitePorIp(req, res, 'buscar-en-el-mercado', 60, 60));
+  p.q !== undefined && (p.seguir === undefined ? pasoElLimitePorIp(req, res, 'buscar-en-el-mercado', 60, 60) : pasoElLimitePorIp(req, res, 'seguir-buscando', 180, 60));
 
 // ── La página siguiente ──
 
-const clave = z.string().min(1).max(60);
-const MARCA = z.object({ v: clave, d: z.iso.date(), o: clave, e: clave, n: z.number().int().min(1).max(1_000_000), f: z.uuid().nullable() }).strict();
-const MARCA_DE_CERCA = z.object({ v: clave, d: z.iso.date(), e: clave, m: z.number(), s: clave, i: clave }).strict();
+const escalon = z.string().min(1).max(LARGO_MAXIMO_CLAVE_DE_LUGAR);
+const MARCA = z.object({ v: idDeMarca, d: z.iso.date(), o: idDeMarca, e: escalon, n: z.number().int().min(1).max(1_000_000), f: z.string().regex(/^[0-9a-f]{32}$/).nullable() }).strict();
+const MARCA_DE_CERCA = z.object({ v: idDeMarca, d: z.iso.date(), e: escalon, m: z.number(), s: idDeMarca, i: idDeMarca }).strict();
 
 function laMarca<T extends typeof MARCA | typeof MARCA_DE_CERCA>(forma: T, seguir: string | undefined, ver: string, e: Escalera): z.infer<T> | null {
   if (seguir === undefined) return null;

@@ -9,8 +9,16 @@ const LUGARES_ABIERTOS: ReadonlySet<string> = new Set<string>();
 /**
  * Rubros con los que se empieza (D-MA-37): comida de todos los días, librería,
  * ferretería, bicicletería, costura, artesanías y los oficios de la casa que no
- * piden matrícula. Los demás figuran en la guía, sin ofertas. Kiosco y vinos
- * esperan que la DH decida; electricidad, gas y aire piden matrícula.
+ * piden matrícula. Los demás figuran en la guía, sin ofertas.
+ *
+ * Los seis que la DH sumó el 1-ene-2027 todavía no se abren acá, cada uno por lo suyo:
+ * - Kiosco, peluquería y muebles a medida: la regla escrita está en el #1228, sin firmar,
+ *   y al kiosco le falta cómo dejar afuera el alcohol y el tabaco.
+ * - Estética y masajes, y veterinaria, forrajería y mascotas: cada código junta algo
+ *   permitido con algo que espera. Hay que separarlos antes.
+ * - Arreglos: la parte de teléfonos ya está abierta, con bicicletería. Lo demás no tiene código.
+ * - Florería: no tiene código.
+ * Vinos espera al abogado. Electricidad, gas y aire piden matrícula.
  */
 export const RUBROS_HABILITADOS: readonly string[] = [
   'food_drink',

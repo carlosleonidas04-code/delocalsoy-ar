@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import type { LugarRef } from './territorio.js';
 
+/** Hay barrios con claves de hasta 114 letras: con un tope de 60, a esos lugares no se llegaba. */
+export const LARGO_MAXIMO_CLAVE_DE_LUGAR = 160;
+
 // Un lugar público y sumar uno que falta (WP-3.8). Cualquiera con cuenta propone
 // un lugar o cuenta lo que sabe de uno; nada se ve hasta que otra persona lo revisa.
 

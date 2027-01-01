@@ -21,14 +21,15 @@ const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false
 const marca = 'zorz' + Date.now().toString(36).replace(/[0-9]/g, (d) => 'abcdefghij'[Number(d)]);
 const DEPTO = 'zonda';
 const DISTRITO = `mdl_${marca}_distrito`;
-const BARRIO = `mdl_${marca}_barrio`;
+/** Con el largo máximo: hay barrios de verdad con claves de 114 letras. */
+const BARRIO = `mdl_${marca}_barrio_`.padEnd(160, 'x');
 const OTRO = `mdl_${marca}_otro`;
 const CASA = { lat: -31.5512, lng: -68.7391 };
 let server: Server;
 let base = '';
 let ip = 0;
 const comercios: string[] = [];
-/** Los departamentos que no estaban: en GitHub la base arranca sin sembrar. */
+/** Los departamentos que no estaban: en GitHub la base arranca sin sembrar. Su centro queda lejos de los puntos de las pruebas, para no empatar en «Más cerca». */
 let sembrados: string[] = [];
 
 const pedir = async (ruta: string, cuerpo?: unknown, desde?: string) => {
@@ -86,7 +87,7 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const estaban = (await prisma.nodos.findMany({ select: { key: true } })).map((n: { key: string }) => n.key);
   sembrados = SAN_JUAN_NODE_SLUGS.filter((key) => !estaban.includes(key));
-  await prisma.nodos.createMany({ data: sembrados.map((key) => ({ key, nombre: key, subtitle: 'x', foco: 'x', centro_lat: -31.5, centro_lng: -68.5, poblacion: 0 })) });
+  await prisma.nodos.createMany({ data: sembrados.map((key) => ({ key, nombre: key, subtitle: 'x', foco: 'x', centro_lat: -31.7, centro_lng: -68.9, poblacion: 0 })) });
   const lugar = { nodo_key: DEPTO, assignment_status: 'asignado' };
   await prisma.subnodos.create({ data: { ...lugar, key: DISTRITO, label: 'Distrito de prueba', type: 'district', lat: -31.55, lng: -68.73 } });
   await prisma.subnodos.create({ data: { ...lugar, key: BARRIO, label: 'Barrio de prueba', type: 'barrio', parent_key: DISTRITO, lat: -31.551, lng: -68.735 } });
@@ -262,6 +263,34 @@ describe.skipIf(!dbUp)('las páginas', () => {
     for (const mal of [{ d: '2026-01-01' }, { v: 'comercios' }, { e: 'iglesia' }, { o: 'precio' }, { n: -1 }]) expect((await pedir(lista('&seguir=' + marcaDe(mal)))).status, JSON.stringify(mal)).toBe(400);
   });
 
+  it('el mismo orden se guarda una sola vez', async () => {
+    const foto = async () => JSON.parse(Buffer.from((await bien(lista())).siguiente, 'base64url').toString()).f;
+    const una = await foto();
+    expect(una).toMatch(/^[0-9a-f]{32}$/);
+    expect(await foto()).toBe(una);
+    const nueva = await oferta(c.grande, 'Otra más');
+    expect(await foto()).not.toBe(una);
+    await prisma.productos.delete({ where: { id: nueva.id } });
+  });
+
+  it('un barrio con la clave más larga se puede elegir en todas las rutas', async () => {
+    expect(BARRIO).toHaveLength(160);
+    for (const ruta of [`productos?subnodo=${BARRIO}`, `comercios?subnodo=${BARRIO}`, `mercado/rubros?lugar=${BARRIO}&hasta=${BARRIO}`]) expect((await bien('/api/' + ruta)).data.length, ruta).toBeGreaterThan(0);
+    for (const ruta of ['ofertas', 'portada']) {
+      const primera = await bien(`/api/mercado/${ruta}?lugar=${BARRIO}&hasta=${BARRIO}&orden=nuevo&q=${marca}`);
+      expect(primera.en, ruta).toBe(BARRIO);
+      if (ruta === 'ofertas') expect((await bien(`/api/mercado/ofertas?lugar=${BARRIO}&hasta=${BARRIO}&orden=nuevo&q=${marca}&seguir=${primera.siguiente}`)).data).toHaveLength(12);
+    }
+    const pedido = { ver: 'ofertas', q: marca, lugar: BARRIO, hasta: BARRIO, lat: -31.551, lng: -68.735 };
+    const primera = await bien('/api/mercado/cerca', pedido);
+    expect((await bien('/api/mercado/cerca', { ...pedido, seguir: primera.siguiente })).data).toHaveLength(12);
+  });
+
+  it('un carácter nulo en la marca da 400', async () => {
+    const mala = Buffer.from(JSON.stringify({ en: new Date().toISOString(), id: 'a\0b' })).toString('base64url');
+    for (const ruta of ['productos', 'comercios']) expect((await pedir(`/api/${ruta}?seguir=${mala}`)).status, ruta).toBe(400);
+  });
+
   it('lo que se retiró no sale aunque estuviera en la foto', async () => {
     const primera = await bien(lista());
     const sigue = ids(await todas(lista())).slice(20);
@@ -380,9 +409,9 @@ describe.skipIf(!dbUp)('buscar', () => {
     await prisma.productos.delete({ where: { id: o.id } });
   });
 
-  it('60 por minuto desde la misma conexión, sin contar las páginas que siguen', async () => {
+  it('60 por minuto desde la misma conexión, y las páginas que siguen aparte, hasta 180', async () => {
     const IP = '10.99.1.1';
-    await redisCommand(['DEL', 'rl:auth:buscar-en-el-mercado:' + IP]).catch(() => null);
+    for (const que of ['buscar-en-el-mercado', 'seguir-buscando']) await redisCommand(['DEL', `rl:auth:${que}:${IP}`]).catch(() => null);
     const primera = await pedir(lista(), undefined, IP);
     const r = await Promise.all(Array.from({ length: 59 }, () => pedir('/api/mercado/comercios?q=zz', undefined, IP)));
     expect(new Set(r.map((x) => x.status))).toEqual(new Set([200]));
@@ -390,6 +419,14 @@ describe.skipIf(!dbUp)('buscar', () => {
     expect((await pedir('/api/mercado/cerca', { ver: 'ofertas', q: 'zz', lat: -31.5, lng: -68.5 }, IP)).status).toBe(429);
     expect((await pedir(lista('&seguir=' + primera.body.siguiente), undefined, IP)).status).toBe(200);
     expect((await pedir('/api/mercado/portada', undefined, IP)).status).toBe(200);
+    // Con una marca inventada tampoco se busca sin límite.
+    const inventada = (m: object) => Buffer.from(JSON.stringify({ d: hoyEnSanJuan(), e: 'san_juan', ...m })).toString('base64url');
+    const deCerca = inventada({ v: 'cerca-ofertas', m: 1, s: 'a', i: 'a' });
+    const deLista = `/api/mercado/ofertas?q=zz&seguir=${inventada({ v: 'ofertas', o: 'lugar', n: 1, f: null })}`;
+    await redisCommand(['SET', 'rl:auth:seguir-buscando:' + IP, '179', 'EX', '60']);
+    expect((await pedir(deLista, undefined, IP)).status).toBe(200);
+    expect((await pedir(deLista, undefined, IP)).status).toBe(429);
+    expect((await pedir('/api/mercado/cerca', { ver: 'ofertas', q: 'zz', lat: -31.5, lng: -68.5, seguir: deCerca }, IP)).status).toBe(429);
   });
 
   it('escribir en la base no le sube la versión a una oferta que no cambió', async () => {

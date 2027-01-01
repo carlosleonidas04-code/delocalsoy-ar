@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { MERCADO, TODO_SAN_JUAN, type DondeEmpieza, type FiltrosDeComercios, type FiltrosDeOfertas } from '@delocalsoy/contracts';
 import { Prisma, prisma } from '@delocalsoy/db';
 import { redisCommand } from '@delocalsoy/redis';
@@ -243,11 +243,16 @@ const claveDeFoto = (ver: string, id: string) => `mercado:foto:${ver}:${id}`;
 
 /** Null: no se pudo guardar. La página siguiente se calcula de nuevo, con el mismo día. */
 async function sacarFoto(ver: string, ids: string[]): Promise<string | null> {
-  const id = randomUUID();
-  return redisCommand(['SET', claveDeFoto(ver, id), ids.join(' '), 'EX', String(FOTO_SEG)]).then(
-    () => id,
-    () => null,
-  );
+  const orden = ids.join(' ');
+  // El nombre sale de lo que dice: el mismo orden se guarda una sola vez, aunque se arme cada minuto.
+  const id = createHash('sha256').update(orden).digest('hex').slice(0, 32);
+  const clave = claveDeFoto(ver, id);
+  try {
+    if (Number(await redisCommand(['EXPIRE', clave, String(FOTO_SEG)])) !== 1) await redisCommand(['SET', clave, orden, 'EX', String(FOTO_SEG)]);
+    return id;
+  } catch {
+    return null;
+  }
 }
 export async function mirarFoto(ver: string, id: string): Promise<string[] | null> {
   const clave = claveDeFoto(ver, id);

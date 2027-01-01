@@ -1473,7 +1473,7 @@
         {
           "name": "q",
           "in": "query",
-          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP; las páginas que siguen, hasta 180",
           "schema": {
             "type": "string",
             "minLength": 2,
@@ -1620,7 +1620,7 @@
         {
           "name": "q",
           "in": "query",
-          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP; las páginas que siguen, hasta 180",
           "schema": {
             "type": "string",
             "minLength": 2,
@@ -1767,7 +1767,7 @@
         {
           "name": "q",
           "in": "query",
-          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP",
+          "description": "De 2 a 60 letras, sin importar acentos. Hasta 60 búsquedas por minuto y por IP; las páginas que siguen, hasta 180",
           "schema": {
             "type": "string",
             "minLength": 2,
