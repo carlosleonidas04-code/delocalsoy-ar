@@ -41,6 +41,34 @@ const AL_SACAR = (
   </>
 );
 
+async function cerrarPedido(p: RecuperacionAbierta, motivo: string, envio: ReturnType<typeof useEnvio>, alQuedar: (q: Quedo) => void): Promise<void> {
+  if (largoDelMotivo(motivo) < MINIMO_DEL_MOTIVO) return envio.falta(`El motivo necesita al menos ${MINIMO_DEL_MOTIVO} letras.`);
+  if ((await envio.enviar(() => accion(p, 'cerrar', { motivo: motivo.trim() }))) === null) return;
+  alQuedar({
+    titulo: 'Pedido cerrado',
+    que: (
+      <>
+        <p>✓ No se cambió nada.</p>
+        <p>Le contestamos que no pudimos comprobar que la cuenta es suya, sin decirle qué falló. Puede pedirlo de nuevo.</p>
+      </>
+    ),
+  });
+}
+
+/** Con el aviso ya mandado: algo no cerró, o la cuenta cambió y lo comprobado ya no alcanza. */
+function Cerrar({ p, alQuedar }: PropsPedido) {
+  const [motivo, setMotivo] = useState('');
+  const envio = useEnvio(R.porQueNoLaRecuperacion);
+  return (
+    <section>
+      <h3>Cerrar el pedido</h3>
+      <Formulario envio={envio} boton="Cerrar sin cambiar nada" alMandar={() => void cerrarPedido(p, motivo, envio, alQuedar)} pie={REGISTRADO}>
+        <Parrafo id="rec-cerrar" titulo="¿Qué no coincide?" ayuda="Lo lee solo el equipo. Sin datos de la persona." valor={motivo} alCambiar={setMotivo} />
+      </Formulario>
+    </section>
+  );
+}
+
 function Comprobar({ p, alQuedar }: PropsPedido) {
   const [correo, setCorreo] = useState<R.Marca | null>(null);
   const [persona, setPersona] = useState<R.Marca | null>(null);
@@ -62,21 +90,10 @@ function Comprobar({ p, alQuedar }: PropsPedido) {
       ),
     });
   };
-  const cerrar = async () => {
-    if (largoDelMotivo(motivo) < MINIMO_DEL_MOTIVO) return envio.falta(`El motivo necesita al menos ${MINIMO_DEL_MOTIVO} letras.`);
-    if ((await envio.enviar(() => accion(p, 'cerrar', { motivo: motivo.trim() }))) === null) return;
-    alQuedar({
-      titulo: 'Pedido cerrado',
-      que: (
-        <>
-          <p>✓ No se cambió nada.</p>
-          <p>Le contestamos que no pudimos comprobar que la cuenta es suya, sin decirle qué falló. Puede pedirlo de nuevo.</p>
-        </>
-      ),
-    });
-  };
+  const cerrar = () => cerrarPedido(p, motivo, envio, alQuedar);
   return (
     <>
+      {p.aviso_perdido && <p>El aviso no salió: puede que el correo de la cuenta ya no exista. Comprobá de nuevo quién lo pide y mandalo otra vez, o cerrá el pedido.</p>}
       <h3>Antes de empezar</h3>
       <ul className="titular-pasos">
         <li>No le pidas la contraseña ni un código. Si te los ofrece, no los leas.</li>
@@ -147,6 +164,7 @@ function Listo({ tipo, codigo }: { tipo: TipoDeCuenta; codigo: string | null }) 
           </p>
           <p>Se lo piden al activar el segundo paso. Dáselo en persona o por teléfono, no por correo.</p>
           <p>Sirve una vez y vence a los 3 días. No lo vas a volver a ver.</p>
+          <p>Que active el segundo paso antes de cambiar la contraseña: si la cambia primero, este código deja de servir.</p>
         </>
       )}
     </>
@@ -156,7 +174,7 @@ function Listo({ tipo, codigo }: { tipo: TipoDeCuenta; codigo: string | null }) 
 function Pedido({ p, alQuedar, alVolver }: PropsPedido & { alVolver: () => void }) {
   const etapa = R.etapaDe(p);
   if (p.propia) return <p>Es tu propia cuenta: la tiene que recuperar otra persona del equipo.</p>;
-  if (etapa === 'comprobar') return <Comprobar p={p} alQuedar={alQuedar} />;
+  if (etapa === 'comprobar' || p.aviso_perdido) return <Comprobar p={p} alQuedar={alQuedar} />;
   if (etapa === 'no_fue') {
     return (
       <>
@@ -167,6 +185,15 @@ function Pedido({ p, alQuedar, alVolver }: PropsPedido & { alVolver: () => void 
           <li>Le pedimos que cambie la contraseña.</li>
         </ul>
         <p>No le contestes más a quien lo pidió. Queda anotado.</p>
+      </>
+    );
+  }
+  if (R.yaNoAlcanza(p)) {
+    return (
+      <>
+        <h3>Lo que comprobaron ya no alcanza</h3>
+        <p>La cuenta empezó a vender o a moderar después del pedido, y ahora además hay que verse. Cerralo y que lo pida de nuevo.</p>
+        <Cerrar p={p} alQuedar={alQuedar} />
       </>
     );
   }
@@ -190,6 +217,7 @@ function Pedido({ p, alQuedar, alVolver }: PropsPedido & { alVolver: () => void 
         >
           {AL_SACAR}
         </PedirCodigo>
+        <Cerrar p={p} alQuedar={alQuedar} />
       </>
     );
   }
@@ -208,6 +236,7 @@ function Pedido({ p, alQuedar, alVolver }: PropsPedido & { alVolver: () => void 
       )}
       {etapa !== 'falta_otra' && <p>Si no lo pidió, toca «No fui yo» y se cancela solo. La cuenta sigue cerrada con su segundo paso.</p>}
       <LaOtraPersona p={p} alQuedar={alQuedar} />
+      <Cerrar p={p} alQuedar={alQuedar} />
     </>
   );
 }

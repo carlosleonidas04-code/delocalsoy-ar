@@ -115,3 +115,30 @@ test('no era quien decía: «No fui yo» lo cancela y quien administra lo ve', a
   expect(await prisma.segundo_paso.count({ where: { usuario_id: c.id } })).toBe(1);
   expect(errores.flat()).toEqual([]);
 });
+
+test('el aviso se perdió: se puede mandar de nuevo o cerrar el pedido', async ({ browser, browserName }) => {
+  test.setTimeout(120_000);
+  const errores: string[][] = [];
+  const nombre = `perdido-${browserName}-${Date.now()}`;
+  const c = await cuenta(nombre);
+  const persona = await telefono(browser, errores);
+  const equipo = await telefono(browser, errores, 'recupera');
+
+  await pedir(persona, c.email);
+  await comprobarYAvisar(equipo, nombre);
+  await enlaceDe(c.email, 'Pidieron sacar el segundo paso de tu cuenta');
+  // Como si el correo no hubiera salido en todo el día.
+  await prisma.correos.deleteMany({ where: { usuario_id: c.id } });
+  await prisma.recuperaciones.updateMany({ where: { usuario_id: c.id }, data: { aviso_salio_en: null } });
+  await abrir(equipo, nombre);
+  await expect(equipo.getByText('El aviso no salió')).toBeVisible();
+  await comprobarYAvisar(equipo, nombre);
+  await abrir(equipo, nombre);
+  await equipo.getByLabel('¿Qué no coincide?').fill('Dejó de contestar desde su correo');
+  await equipo.getByRole('button', { name: 'Cerrar sin cambiar nada' }).click();
+  await expect(titulo(equipo, 'Pedido cerrado')).toBeFocused();
+  await seLee(equipo);
+  await enlaceDe(c.email, 'No pudimos comprobar que la cuenta es tuya');
+  expect(await prisma.segundo_paso.count({ where: { usuario_id: c.id } })).toBe(1);
+  expect(errores.flat()).toEqual([]);
+});

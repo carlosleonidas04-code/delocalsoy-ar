@@ -41,6 +41,9 @@ export function enQueEsta(p: RecuperacionEnLista, ahora = Date.now()): string {
   }
 }
 
+/** Empezó a vender o a moderar con el pedido ya avisado: el servidor no lo va a dejar sacar. */
+export const yaNoAlcanza = (p: Pick<RecuperacionAbierta, 'estado' | 'tipo' | 'ok_persona'>): boolean => p.estado === 'avisada' && p.tipo !== 'vecino' && !p.ok_persona;
+
 export type Marca = 'si' | 'no' | 'todavia';
 /** Qué falta para avisar, o null. */
 export function queFalta(tipo: TipoDeCuenta, m: { correo: Marca | null; persona: Marca | null }, sinRelacion: boolean): string | null {

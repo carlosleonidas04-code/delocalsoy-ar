@@ -14,7 +14,7 @@ process.env.CORREO_CARPETA = '/tmp/delocalsoy-correos-de-prueba';
 const { createApp } = await import('./app.js');
 const { prisma } = await import('@delocalsoy/db');
 const { hashPassword, signToken } = await import('./lib/auth.js');
-const { cifrar, codigoDe, intervaloDe, permisoValido } = await import('./lib/segundoPaso.js');
+const { cifrar, codigoDe, hashRepuesto, intervaloDe, permisoValido } = await import('./lib/segundoPaso.js');
 const { redisCommand } = await import('@delocalsoy/redis');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -230,5 +230,57 @@ describe.skipIf(!dbUp)('sacar el segundo paso a quien lo perdió', () => {
       ).map((r) => r.status);
       expect(estados.filter((e) => e >= 500)).toEqual([]);
     }
+  });
+
+  it('usar su código o uno de repuesto prueba que no lo perdió: el pedido se anula', async () => {
+    const entrar = (c: Cuenta, codigo?: string) => pedir('POST', '/api/auth/login', null, { email: c.email, password: CLAVE, ...(codigo ? { codigo } : {}) });
+    const REPUESTO = 'ABCDE-23456';
+    for (const codigo of [codigoDe(SEMILLA, intervaloDe(Date.now())), REPUESTO]) {
+      const c = await cuenta('no-lo-perdio');
+      await prisma.segundo_paso.update({ where: { usuario_id: c.id }, data: { repuestos: [hashRepuesto(c.id, REPUESTO)] } });
+      const id = await pedido(c);
+      await avisar(id, ana, true, false);
+      await salio(c, 25 * HORA);
+      // Sin el código, o con uno malo, sigue.
+      expect((await entrar(c)).status).toBe(401);
+      expect((await entrar(c, '000000')).status).toBe(401);
+      expect(await abiertaDe(c)).not.toBeNull();
+      expect((await entrar(c, codigo)).status).toBe(200);
+      expect(await abiertaDe(c)).toBeNull();
+      expect((await sacar(id, ana)).status).toBe(404);
+      expect(await conPaso(c)).toBe(1);
+    }
+  });
+
+  it('pasarlo a otro teléfono también lo anula', async () => {
+    const c = await cuenta('otro-telefono');
+    const nueva = Buffer.alloc(20, 3);
+    await prisma.segundo_paso.update({ where: { usuario_id: c.id }, data: { clave_nueva_cifrada: cifrar(nueva, c.id) } });
+    await pedido(c);
+    expect((await pedir('POST', '/api/auth/segundo-paso/telefono/activar', c.token, { codigo: codigoDe(nueva, intervaloDe(Date.now())) })).status).toBe(200);
+    expect(await abiertaDe(c)).toBeNull();
+  });
+
+  it('si el aviso se descartó, lo dice y se manda de nuevo; y uno avisado se puede cerrar', async () => {
+    const c = await cuenta('aviso-perdido');
+    const id = await pedido(c);
+    await avisar(id, ana, true, false);
+    const ver = async () => (await pedir('GET', `/api/gestion/cuentas/${id}`, ana.token)).body.data.aviso_perdido;
+    expect(await ver()).toBe(false);
+    expect((await avisar(id, ana, true, false)).status).toBe(409);
+    await prisma.correos.deleteMany({ where: { usuario_id: c.id } });
+    expect(await ver()).toBe(true);
+    expect((await avisar(id, beto, true, false)).status).toBe(202);
+    await salio(c, HORA);
+    expect(await ver()).toBe(false);
+    expect((await en(id, 'cerrar', ana, { motivo: 'La cuenta empezó a vender' })).status).toBe(200);
+  });
+
+  it('un carácter que la base no admite no es un error del servidor', async () => {
+    const id = await pedido(await cuenta('caracteres'));
+    for (const malo of ['\0', '\ud83d']) expect((await en(id, 'cerrar', ana, { motivo: 'No contestó nunca ' + malo })).status).toBe(400);
+    expect((await en(id, 'cerrar', ana, { motivo: 'No contestó nunca 🙂' })).status).toBe(200);
+    expect((await pedir('GET', '/api/gestion/cuentas/a%00b', ana.token)).status).toBe(404);
+    expect((await en('a%00b', 'cerrar', ana, { motivo: 'No contestó nunca' })).status).toBe(404);
   });
 });

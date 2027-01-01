@@ -125,7 +125,7 @@ export const PedirAyudaSchema = z.object({ email: z.string().trim().toLowerCase(
 export const AvisarRecuperacionSchema = z.object({ correo: z.boolean(), persona: z.boolean(), sin_relacion: z.literal(true) });
 export const ConfirmarRecuperacionSchema = z.object({ sin_relacion: z.literal(true) });
 export const SacarSegundoPasoSchema = z.object({ codigo: z.string().trim().min(6).max(20) });
-export const CerrarRecuperacionSchema = z.object({ motivo: z.string().trim().min(10).max(500) });
+export const CerrarRecuperacionSchema = z.object({ motivo: z.string().trim().min(10).max(500).refine((t) => !/\0|[\uD800-\uDFFF]/u.test(t), 'carácter inválido') });
 
 export type TipoDeCuenta = 'modera' | 'vende' | 'vecino';
 /** Un pedido en la lista: sin el correo de nadie. */
@@ -149,6 +149,8 @@ export interface RecuperacionAbierta extends RecuperacionEnLista {
   ok_persona: boolean;
   /** La comprobó quien mira: no puede ser también la otra persona. */
   la_comprobe: boolean;
+  /** El aviso no salió en un día, o esa dirección no existe: hay que comprobarlo y avisar de nuevo. */
+  aviso_perdido: boolean;
   cerrada: boolean;
 }
 

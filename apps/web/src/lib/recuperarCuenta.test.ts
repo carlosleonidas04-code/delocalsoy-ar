@@ -1,6 +1,6 @@
 import type { RecuperacionEnLista } from '@delocalsoy/contracts';
 import { describe, expect, it } from 'vitest';
-import { enQueEsta, etapaDe, porQueNoLaRecuperacion, queFalta } from './recuperarCuenta';
+import { enQueEsta, etapaDe, porQueNoLaRecuperacion, queFalta, yaNoAlcanza } from './recuperarCuenta';
 
 const AHORA = Date.parse('2027-01-10T12:00:00Z');
 const pedido = (algo: Partial<RecuperacionEnLista> = {}): RecuperacionEnLista => ({
@@ -29,6 +29,11 @@ describe('recuperar una cuenta', () => {
     expect(queFalta('vende', soloCorreo, true)).toMatch(/no alcanza/);
     expect(queFalta('modera', { correo: 'si', persona: 'todavia' }, true)).toMatch(/no alcanza/);
     expect(queFalta('modera', { correo: 'si', persona: 'si' }, false)).toMatch(/cercano/);
+  });
+
+  it('si empezó a vender después del aviso, lo comprobado ya no alcanza', () => {
+    const p = (tipo: 'vecino' | 'vende', ok_persona: boolean, estado: 'pedida' | 'avisada' = 'avisada') => yaNoAlcanza({ tipo, ok_persona, estado });
+    expect([p('vecino', false), p('vende', true), p('vende', false, 'pedida'), p('vende', false)]).toEqual([false, false, false, true]);
   });
 
   it('cada falla dice qué hacer, sin repetir al servidor', () => {

@@ -47,7 +47,7 @@ const cambio = (): Rechazo => new Rechazo(409, 'el pedido cambió: volvé a abri
 
 /** Se mira cada vez: entre el pedido y el final la cuenta pudo empezar a moderar o a vender. */
 const tipoDe = ({ usuario: u }: Fila): TipoDeCuenta => (u.rol === 'moderador' || u.rol === 'admin' ? 'modera' : u._count.comercios_reclamados > 0 ? 'vende' : 'vecino');
-/** De un vecino hay solo el correo. Con lo demás, además hay que verse: la plataforma no guarda teléfonos. */
+/** De un vecino hay solo el correo. Con lo demás, además hay que verse: el teléfono de un comercio lo cambia quien entra a la cuenta, así que no prueba quién es. */
 const alcanza = (tipo: TipoDeCuenta, ok: { ok_correo: boolean; ok_persona: boolean }): boolean => ok.ok_correo && (tipo === 'vecino' || ok.ok_persona);
 const faltaOtra = (f: Fila): boolean => tipoDe(f) === 'modera' && f.confirmada_por === null;
 
@@ -67,6 +67,8 @@ const ruta =
   (nombre: string, atender: (req: Request, res: Response) => Promise<void>) =>
   async (req: Request, res: Response): Promise<void> => {
     try {
+      // La base no admite ese carácter.
+      if (String(req.params.id ?? '').includes('\0')) throw new Rechazo(404, 'pedido no encontrado');
       await atender(req, res);
     } catch (err) {
       if (err instanceof Rechazo) {
@@ -80,6 +82,10 @@ const ruta =
 const invalido = (res: Response): void => {
   res.status(400).json({ success: false, error: 'datos inválidos' });
 };
+
+/** Si el aviso no salió en un día, el worker lo descarta: se puede mandar de nuevo. */
+const avisoPerdido = async (base: Tx, f: Fila): Promise<boolean> =>
+  f.estado === 'avisada' && f.aviso_salio_en === null && (await base.correos.count({ where: { usuario_id: f.usuario_id, clase: 'no_fui_yo', mandado_en: null } })) === 0;
 
 /** Uno a la vez por cuenta, y nunca la propia. */
 async function abierta(tx: Tx, id: string, quien: string): Promise<Fila> {
@@ -123,6 +129,7 @@ router.get(
       ok_correo: f.ok_correo,
       ok_persona: f.ok_persona,
       la_comprobe: f.comprobada_por === yo(res),
+      aviso_perdido: await avisoPerdido(prisma, f),
       cerrada: f.cerrada_en !== null,
     };
     res.json({ success: true, data });
@@ -142,9 +149,7 @@ router.post(
     const ok = { ok_correo: pedido.data.correo, ok_persona: pedido.data.persona };
     await prisma.$transaction(async (tx: Tx) => {
       const f = await abierta(tx, req.params.id, yo(res));
-      // Si el aviso de antes no salió en un día, se puede mandar de nuevo.
-      const enCamino = await tx.correos.count({ where: { usuario_id: f.usuario_id, clase: 'no_fui_yo', mandado_en: null } });
-      if (f.estado !== 'pedida' && (f.aviso_salio_en !== null || enCamino > 0)) throw cambio();
+      if (f.estado !== 'pedida' && !(await avisoPerdido(tx, f))) throw cambio();
       if (!alcanza(tipoDe(f), ok)) throw new Rechazo(422, 'todavía no alcanza para comprobarlo');
       await tx.recuperaciones.update({ where: { id: f.id }, data: { ...ok, estado: 'avisada', comprobada_por: yo(res), confirmada_por: null } });
       await pedirCorreo(tx, 'no_fui_yo', f.usuario.email, f.usuario_id);

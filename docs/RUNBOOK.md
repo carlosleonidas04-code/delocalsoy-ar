@@ -32,6 +32,7 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 
 - Quien perdió el teléfono y los códigos de repuesto lo pide desde Ingresar. Lo atiende quien administra, en `#/gestion/cuentas`, y necesita correo configurado: sin aviso no hay espera, y sin espera no se saca.
 - Si la cuenta modera o administra hacen falta dos personas que administren, y ninguna puede ser la dueña. Si hay una sola, se hace desde el servidor con `segundo-paso.js quitar <id>`, como dice «Equipo y segundo paso», más abajo.
+- El código que se le da a quien modera deja de servir si cambia la contraseña antes de usarlo. Otro: `segundo-paso.js permiso <id>`.
 
 ### Seguridad al publicar
 

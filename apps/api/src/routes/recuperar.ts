@@ -155,8 +155,8 @@ router.post('/sin-segundo-paso', rateLimitAuth, async (req: Request, res: Respon
     if (!hayCorreo()) throw new Rechazo(503, 'todavía no se pueden mandar correos');
     await prisma.$transaction(async (tx: Tx) => {
       await tomarCuenta(tx, usuario.id);
-      // Si la contraseña cambió recién, la que se comprobó ya no vale.
-      if ((await tx.usuarios.count({ where: { id: usuario.id, password_hash: usuario.password_hash } })) === 0) throw new Rechazo(401, 'credenciales inválidas');
+      // Si la contraseña o el segundo paso cambiaron recién, lo que se comprobó ya no vale.
+      if ((await tx.usuarios.count({ where: { id: usuario.id, password_hash: usuario.password_hash, segundo_paso: { activo_en: { not: null } } } })) === 0) throw new Rechazo(401, 'credenciales inválidas');
       if ((await tx.recuperaciones.count({ where: { usuario_id: usuario.id, cerrada_en: null } })) === 0) await tx.recuperaciones.create({ data: { usuario_id: usuario.id } });
     });
     res.status(202).json({ success: true, data: { pedido: true } });
