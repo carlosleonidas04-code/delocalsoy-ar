@@ -6,6 +6,8 @@ Vigencia: aterrizado 2026-12-11 sobre main @ `7fa2abc` (#950; veredicto DH 11/12
 **Actualización, 23-dic-2026:** la DH aprobó las pantallas, que ahora son 12. Los textos exactos y el comportamiento están en `FICHAS_PANTALLAS_PORTAL.md`; donde difieren, vale esa ficha. Este documento conserva las decisiones de origen.
 
 ## Navegación vigente (tras #950, veredicto DH 11/12)
+> PROPUESTO el 1-ene-2027, vale con la firma de la DH: Portal pasa a «Más» (D-BN-3, `FICHA_BARRA_INFERIOR_Y_MAS.md`).
+
 **Portal es el 5.º par de la barra** (Inicio · Mapa · Preguntar · Más · Portal), con Reportar como ACCION_PRIMARIA de TopBarHeader. Portal NO va dentro de «Más». La portada del Portal es la pantalla a la que lleva ese par.
 
 ## Problema
