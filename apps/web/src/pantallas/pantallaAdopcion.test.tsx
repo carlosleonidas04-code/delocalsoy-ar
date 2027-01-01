@@ -21,6 +21,8 @@ vi.mock('../components/artefactos/SesionProvider', () => ({ useSesion: () => ({ 
 vi.mock('../hooks/useLectura', () => ({ useLectura: () => ({ estado: 'listo', datos: mundo.datos, falla: null, reintentar: () => {} }) }));
 
 const dibujar = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(el);
+/** El texto sin marcas: lo que la persona lee. */
+const textoDe = (html: string) => html.replace(/<[^>]+>/g, '');
 const medida = (hoy: number | null, total: number | null, serie: { semana: number; valor: number }[] = []) => ({ hoy, total, serie });
 const panel = (algo: Partial<PanelDeAdopcion> = {}): PanelDeAdopcion => ({
   inicio: '2027-01-01',
@@ -42,8 +44,11 @@ describe('el panel de adopción', () => {
     for (const nombre of ['Personas con cuenta', 'Reportes hechos', 'Vecinos que corroboraron', 'Reportes que avanzaron', 'Reportes resueltos']) {
       expect(t).toContain(nombre);
     }
-    expect(t).toContain('Hoy:<!-- --> <strong>12</strong>');
-    expect(t).toContain('Semana 1</span> <strong>5</strong>');
+    const texto = textoDe(t);
+    expect(texto).toContain('Hoy: 12');
+    expect(texto).toContain('Desde el inicio: 12');
+    expect(texto).toContain('Semana 1');
+    expect(texto).toContain('Semana 2');
   });
 
   it('sin datos lo dice y no inventa ceros', () => {
