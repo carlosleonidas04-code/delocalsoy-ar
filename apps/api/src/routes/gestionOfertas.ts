@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { prisma } from '@delocalsoy/db';
 import {
   DecisionDeOfertaSchema,
+  CAMPOS_DEL_TITULAR,
   FRENO_ABIERTO,
   FUERA_POR_MODERACION,
   OfertasParaModerarSchema,
@@ -32,7 +33,10 @@ const POR_PAGINA = 10;
 const VIGENTES = { estado: { in: [...FRENO_ABIERTO, ...FUERA_POR_MODERACION] } };
 const DEL_COMERCIO = { visibilidad: { not: 'restricted' }, comercio_ficha: { isNot: null } };
 
-interface OfertaFila {
+/** Lo que va a leer el vecino: se decide sobre la oferta entera. */
+const LO_QUE_SE_LEE = [...(Object.keys(CAMPOS_DEL_TITULAR) as Array<keyof typeof CAMPOS_DEL_TITULAR>), 'temporada_meses', 'vigencia_desde', 'vigencia_hasta'] as const;
+
+interface OfertaFila extends Record<(typeof LO_QUE_SE_LEE)[number], unknown> {
   id: string;
   activo_id: string;
   nombre: string;
@@ -97,7 +101,7 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
-          descripcion: p.descripcion,
+          ...Object.fromEntries(LO_QUE_SE_LEE.map((c) => [c, p[c]])),
           precio_centavos: p.precio_centavos,
           estado: p.estado,
           comercio: p.activo.titulo,

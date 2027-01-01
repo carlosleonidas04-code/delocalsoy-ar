@@ -15,12 +15,12 @@ import { IngresarCuenta } from '../components/IngresarCuenta';
 import { NoSeGuardo } from '../components/titulares/ConMiCuenta';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
+import { comoSeVeria } from '../lib/comoSeVeria';
 import { MINIMO_DEL_MOTIVO, largoDelMotivo } from '../lib/gestion';
 import {
   CAUSAS,
   caminoDeOfertas,
   comoQuedo,
-  comoSeVeria,
   desdeCuando,
   fallaAlDecidir,
   leerOfertas,

@@ -8,7 +8,10 @@ import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
 import type { Respuesta } from './titulares';
 
-export interface OfertaParaMirar {
+/** Lo que se lee de una oferta además del nombre y el precio. Una cargada por otra persona puede no decirlo. */
+type LoDemas = Partial<Omit<CamposDelTitular, 'tipo' | 'descripcion'>> & { tipo?: CamposDelTitular['tipo'] | null; temporada_meses?: unknown; vigencia_desde?: string | null; vigencia_hasta?: string | null };
+
+export type OfertaParaMirar = LoDemas & {
   id: string;
   nombre: string;
   categoria: string | null;
@@ -30,7 +33,7 @@ export interface OfertaParaMirar {
   /** En una en pausa: lo que el control encuentra en el texto de ahora. */
   alerta?: { causa: CausaDeFreno; palabra: string | null } | null;
   visto: string;
-}
+};
 
 export interface PaginaDeOfertas {
   data: OfertaParaMirar[];
@@ -83,26 +86,6 @@ export const precio = (centavos: number | null): string =>
   centavos === null
     ? 'a consultar'
     : (centavos / 100).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: centavos % 100 === 0 ? 0 : 2 });
-const nombreDelMes = (mes: number): string => new Date(2000, mes - 1, 1).toLocaleDateString('es-AR', { month: 'long' });
-const fechaDeVigencia = (f: string | null | undefined): string | null => (f ? f.split('-').reverse().join('/') : null);
-
-/** Cómo se vería si se publica: lo de ahora, con el cambio que espera encima. */
-export function comoSeVeria(o: OfertaParaMirar): Array<[string, string]> {
-  const cambio = o.freno?.cambio ?? {};
-  const categoria = cambio.categoria ?? o.categoria;
-  const descripcion = cambio.descripcion === undefined ? o.descripcion : cambio.descripcion;
-  const desde = fechaDeVigencia(cambio.vigencia_desde);
-  const hasta = fechaDeVigencia(cambio.vigencia_hasta);
-  return [
-    ['Nombre', cambio.nombre ?? o.nombre],
-    ...(descripcion ? ([['Descripción', descripcion]] as Array<[string, string]>) : []),
-    ['Precio', precio(cambio.precio_centavos === undefined ? o.precio_centavos : cambio.precio_centavos)],
-    ...(categoria ? ([['Categoría', categoria.replace(/_/g, ' ')]] as Array<[string, string]>) : []),
-    ...(cambio.temporada_meses ? ([['Meses', cambio.temporada_meses.map(nombreDelMes).join(', ') || 'sin dato']] as Array<[string, string]>) : []),
-    ...(desde ? ([['Desde', desde]] as Array<[string, string]>) : []),
-    ...(hasta ? ([['Hasta', hasta]] as Array<[string, string]>) : []),
-  ];
-}
 
 export const pideMotivo = (accion: Accion): boolean => accion !== 'publicar' && accion !== 'volver_a_mostrar';
 

@@ -8,7 +8,10 @@ export const JWT_SECRET = 'recorridos-secreto-solo-para-pruebas';
 
 /** Lo que deja cargado `preparar.ts`. El patrimonio viene en las semillas. */
 export const COMERCIO = 'recorridos-comercio';
+export const COMERCIO_QUE_VENDE = 'recorridos-vende-comercio';
 export const MENSAJE = 'recorridos-mensaje';
+export const OFERTA = 'recorridos-oferta';
+export const BORRADOR = 'recorridos-borrador';
 export const LUGAR = 'recorridos-lugar';
 export const REPORTE = 'recorridos-reporte';
 export const AVISO = 'recorridos-aviso';
@@ -16,14 +19,16 @@ export const MURAL = 'recorridos-mural';
 export const RECLAMO = 'recorridos-reclamo';
 export const PATRIMONIO = 'seed-activo-achango';
 
-export type Rol = 'ciudadano' | 'moderador' | 'admin';
+/** Con qué cuenta se entra. «vende» es una vecina con un comercio que ya puede publicar. */
+export type Rol = 'ciudadano' | 'moderador' | 'admin' | 'vende';
+export const permisoDe = (rol: Rol): string => (rol === 'vende' ? 'ciudadano' : rol);
 export const idDe = (rol: Rol): string => `recorridos-${rol}`;
 
 const b64 = (o: object): string => Buffer.from(JSON.stringify(o)).toString('base64url');
 /** El pase de una cuenta que ya existe. Quien modera entra con segundo paso: acá se saltea ese ingreso. */
 function pase(rol: Rol): string {
   const ahora = Math.floor(Date.now() / 1000);
-  const cuerpo = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: idDe(rol), rol, iat: ahora, exp: ahora + 3600 })}`;
+  const cuerpo = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: idDe(rol), rol: permisoDe(rol), iat: ahora, exp: ahora + 3600 })}`;
   return `${cuerpo}.${createHmac('sha256', JWT_SECRET).update(cuerpo).digest('base64url')}`;
 }
 
@@ -36,6 +41,12 @@ export async function entrar(contexto: BrowserContext, rol: Rol | null): Promise
     },
     [rol === null ? null : pase(rol)] as const,
   );
+}
+
+/** Una oferta a medio cargar: los borradores viven solo en el teléfono de quien vende. */
+export async function conBorrador(contexto: BrowserContext, rol: Rol): Promise<void> {
+  const borrador = { id: BORRADOR, guardado: '2026-12-30T15:00:00.000Z', oferta: { tipo: 'producto', nombre: 'Tabla de algarrobo' } };
+  await contexto.addInitScript(([clave, valor]) => localStorage.setItem(clave, valor), [`delocalsoy.ofertas.borradores.${idDe(rol)}.${COMERCIO}`, JSON.stringify([borrador])] as const);
 }
 
 const TESELA =

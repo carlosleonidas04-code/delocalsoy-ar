@@ -1,21 +1,27 @@
 /** «Tus datos» de Mi cuenta (WP-2.9): descargarlos, corregirlos, el segundo paso, cerrar todas las sesiones y borrar la cuenta. */
 import { useRef, useState } from 'react';
+import { borrarTodosLosBorradores, cuantosBorradores } from '../../lib/borradoresDeOfertas';
 import { causaDeCuenta } from '../../lib/cuentaEnPalabras';
 import { FallaEnPalabras, type CausaFalla } from '../FallaEnPalabras';
+import { BorrarBorradores } from './CerrarSesion';
 import { clienteCuenta } from './clienteCuenta';
 import { descargarCopia } from './descargarCopia';
 
 export interface PropsTusDatos {
+  /** De quién es: sus borradores están en este teléfono. */
+  cuenta: string;
   esVisitante: boolean;
   /** Las sesiones ya están cerradas: también esta. */
   alCerrarTodas: () => void;
   alVencerse: () => void;
 }
 
-export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDatos) {
+export function TusDatos({ cuenta, esVisitante, alCerrarTodas, alVencerse }: PropsTusDatos) {
   const [descarga, setDescarga] = useState<'nada' | 'bajando' | 'lista'>('nada');
   const [preguntando, setPreguntando] = useState(false);
   const [cerrando, setCerrando] = useState(false);
+  const [borrarBorradores, setBorrarBorradores] = useState(false);
+  const borradores = preguntando ? cuantosBorradores(cuenta) : 0;
   const [falla, setFalla] = useState<{ causa: CausaFalla; de: 'descarga' | 'cierre' } | null>(null);
   const botonDescarga = useRef<HTMLButtonElement>(null);
   const botonCerrar = useRef<HTMLButtonElement>(null);
@@ -38,6 +44,7 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
     setCerrando(true);
     try {
       await clienteCuenta.revocarSesiones();
+      if (borrarBorradores) borrarTodosLosBorradores(cuenta);
       alCerrarTodas();
     } catch (error) {
       setCerrando(false);
@@ -96,6 +103,7 @@ export function TusDatos({ esVisitante, alCerrarTodas, alVencerse }: PropsTusDat
           <p id="cuenta-pregunta" tabIndex={-1} ref={(p) => p?.focus()}>
             ¿Cerramos tu sesión en todos los dispositivos?
           </p>
+          <BorrarBorradores cuantos={borradores} valor={borrarBorradores} alCambiar={setBorrarBorradores} />
           <div className="datos-paginas">
             <button type="button" className="datos-boton" aria-disabled={cerrando} onClick={() => void cerrarTodas()}>
               {cerrando ? 'Cerrando…' : 'Sí, cerrar todas'}

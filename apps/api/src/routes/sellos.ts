@@ -9,6 +9,7 @@ import {
 } from '@delocalsoy/contracts';
 
 import { selloPublico, TIPOS_SOLO_CONTEO } from '../lib/rastroPersona.js';
+import { reportesSacados } from '../lib/reporteSacado.js';
 import { lugaresEnReserva, sellosEnReservaDe } from '../lib/ubicacionReservada.js';
 
 /**
@@ -89,7 +90,8 @@ router.get('/', async (req: Request, res: Response) => {
       prisma.events_raw.count({ where }),
     ]);
 
-    const enReserva = await lugaresEnReserva((rows as SelloRow[]).map((s) => s.payload));
+    const payloads = (rows as SelloRow[]).map((s) => s.payload);
+    const [enReserva, sacados] = await Promise.all([lugaresEnReserva(payloads), reportesSacados(payloads)]);
     const data = (rows as SelloRow[]).map((s: any) => {
       // Capa 1 (DH 23-dic-2026, auditoría del #1125): el libro público no
       // publica rastro de persona — el payload se sanea y la respuesta
@@ -98,7 +100,7 @@ router.get('/', async (req: Request, res: Response) => {
         id: s.id,
         type: s.type,
         occurred_at: s.occurred_at.toISOString(),
-        ...selloPublico(s, enReserva),
+        ...selloPublico(s, enReserva, sacados),
       };
     });
 
@@ -168,7 +170,7 @@ router.get('/comprobar', async (req: Request, res: Response) => {
     if (
       sello === undefined ||
       TIPOS_SOLO_CONTEO.includes(sello.type) ||
-      selloPublico(sello, await lugaresEnReserva([sello.payload])).hash === null
+      selloPublico(sello, await lugaresEnReserva([sello.payload]), await reportesSacados([sello.payload])).hash === null
     ) {
       res.status(404).json({ success: false, error: 'no hay un sello público con esa huella' });
       return;

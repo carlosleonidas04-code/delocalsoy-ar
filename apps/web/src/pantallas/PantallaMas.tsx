@@ -6,7 +6,6 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TituloDePantalla } from '../components/datos/TituloDePantalla';
-import { useLlegarA } from '../hooks/useLlegarA';
 import { useQuienEntra } from '../hooks/useQuienEntra';
 import { planosVisibles, seccionPedida, type SeccionMas } from '../lib/masIndice';
 import { defaultDataSource } from '../lib/territorioTypes';
@@ -34,9 +33,6 @@ const Ofertas = pantallaDiferida(() =>
 const MiComercio = pantallaDiferida(() =>
   import('../components/MiComercioPanel').then((m) => ({ default: m.MiComercioPanel })),
 );
-const Productos = pantallaDiferida(() =>
-  import('../components/ProductosOfrecidosPanel').then((m) => ({ default: m.ProductosOfrecidosPanel })),
-);
 const OfrecerProducto = pantallaDiferida(() =>
   import('../components/ProductoAltaPanel').then((m) => ({ default: m.ProductoAltaPanel })),
 );
@@ -49,17 +45,11 @@ const DATOS_REALES = defaultDataSource.mode !== 'synthetic';
 export interface PropsPantallaMas {
   nodoKey: string;
   comercioId: string | null;
-  /** La sección que nombra la dirección («#mercado-proximidad», «#productos-comercio»). */
+  /** La sección que nombra la dirección («#mercado-proximidad», «#mi-comercio»). */
   ancla: string | null;
 }
 
-/** Va al lado de un panel diferido: lleva la vista hasta él cuando ya está dibujado. */
-function LlevarA({ id }: { id: string }) {
-  useLlegarA(id);
-  return null;
-}
-
-function panelDe(seccion: SeccionMas, { nodoKey, comercioId, ancla }: PropsPantallaMas): ReactNode {
+function panelDe(seccion: SeccionMas, { nodoKey, comercioId }: PropsPantallaMas): ReactNode {
   switch (seccion) {
     case 'recorrido':
       return <Recorrido />;
@@ -74,20 +64,14 @@ function panelDe(seccion: SeccionMas, { nodoKey, comercioId, ancla }: PropsPanta
     case 'ofertas':
       return <Ofertas />;
     case 'mi-comercio':
-      return (
-        <>
-          {/* La bandeja lee la API: no se mezcla con los datos de ejemplo (R15). */}
-          {DATOS_REALES && <MiComercio />}
-          <Productos dataSource={defaultDataSource} />
-          {ancla === 'productos-comercio' && <LlevarA id="productos-comercio" />}
-        </>
-      );
+      // La bandeja lee la API: no se mezcla con los datos de ejemplo (R15).
+      return DATOS_REALES ? <MiComercio /> : <p>Esta es una versión de prueba, con datos de ejemplo: no hay comercios propios.</p>;
     case 'ofrecer-producto':
       return (
         <>
           <p>
             Con tu cuenta podés ofrecer lo que se hace en una huerta, un taller o un emprendimiento ya aprobado. Se
-            publica después de que lo revise una persona de moderación.
+            publica después de que lo revise una persona de moderación. Si es tu comercio, cargalo desde «Mi comercio».
           </p>
           <OfrecerProducto />
         </>

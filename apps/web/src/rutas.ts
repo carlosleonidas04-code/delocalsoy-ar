@@ -62,6 +62,11 @@ const TABLA = {
   misDatos: { ejemplo: '#/mi/comercio/c-1/datos', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/datos$/, destino: 'misDatos', parametros: ['id'] },
   cuentaCobro: { ejemplo: '#/mi/comercio/c-1/cobro', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/cobro$/, destino: 'cuentaCobro', parametros: ['id'] },
   pasar: { ejemplo: '#/mi/comercio/c-1/pasar', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/pasar$/, destino: 'pasar', parametros: ['id'] },
+  // Las ofertas de un comercio propio (5.8, parte B).
+  misOfertas: { ejemplo: '#/mi/comercio/c-1/ofertas', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas$/, destino: 'misOfertas', parametros: ['id'] },
+  nuevaOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/nueva/comida', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/nueva(?:\/(producto|comida|trabajo))?$/, destino: 'cargarOferta', parametros: ['id', 'tipo'] },
+  seguirOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/borrador/b-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/borrador\/([A-Za-z0-9_-]{1,64})$/, destino: 'cargarOferta', parametros: ['id', 'borrador'] },
+  editarOferta: { ejemplo: '#/mi/comercio/c-1/ofertas/editar/o-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas\/editar\/([A-Za-z0-9_-]{1,64})$/, destino: 'cargarOferta', parametros: ['id', 'oferta'] },
   recibir: { ejemplo: '#/mi/recibir-comercio', patron: /^#\/mi\/recibir-comercio$/, destino: 'recibir' },
   lugar: { ejemplo: '#lugar/l-1', patron: /^#lugar\/([A-Za-z0-9_-]{1,64})$/, destino: 'portalParte', parametros: ['id'] },
   // «Dónde está la plataforma» y la ficha de cada lugar (WP-3.2). La clave es la de la base.

@@ -105,7 +105,7 @@ describe('WP-2.2: la primera carga trae el armazón y ninguna pantalla', () => {
   // en Más eso dejaba sin formulario de cuenta (auditoría del #1130).
   it('WP-2.3a: ninguna pantalla depende del catálogo para abrir', () => {
     const pantallas = ['DestinoActivo', 'PantallaInicio', 'PantallaLugar', 'PantallaDondeEsta', 'PantallaMapa', 'PantallaMas', 'PantallaDatos', 'PantallaComprobar', 'PantallaGestion', 'PantallaCuenta', 'PantallaComoSeVe', 'PantallaAyuda', 'PantallaBienvenida', 'DetalleNodo'].map((p) => `pantallas/${p}.tsx`);
-    pantallas.push('components/artefactos/ReportarDestino.tsx', 'components/artefactos/PreguntarDestino.tsx', 'pantallas/PantallaPortal.tsx', 'pantallas/PantallaPortalParte.tsx', 'components/ProductosOfrecidosPanel.tsx');
+    pantallas.push('components/artefactos/ReportarDestino.tsx', 'components/artefactos/PreguntarDestino.tsx', 'pantallas/PantallaPortal.tsx', 'pantallas/PantallaPortalParte.tsx', 'pantallas/PantallaMisOfertas.tsx', 'pantallas/PantallaCargarOferta.tsx');
     for (const pantalla of pantallas) {
       expect([...cierreEstatico(pantalla)].filter((p) => p.includes('nodosSubnodosCatalog')), pantalla).toEqual([]);
     }

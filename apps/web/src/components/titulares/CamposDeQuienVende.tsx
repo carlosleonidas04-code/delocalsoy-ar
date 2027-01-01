@@ -12,7 +12,7 @@ export interface PropsCampo {
   tipo?: 'text' | 'email' | 'url';
   largo: number;
   completar?: string;
-  teclado?: 'numeric' | 'email' | 'url';
+  teclado?: 'numeric' | 'decimal' | 'email' | 'url';
   /** Un número que no se quiere ver sugerido de nuevo en este teléfono. */
   sinCorregir?: boolean;
 }
