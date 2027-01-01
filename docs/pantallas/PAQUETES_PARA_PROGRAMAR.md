@@ -7,6 +7,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 ## En corto
 
 - Las 384 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 114 en 19 paquetes nuevos (§7). El 4.8 quedó ratificado el 26-dic (ADR-098). El 4.9, el 5.24, el 5.25 y el 5.26, con las 27 pantallas de la tarde del 26-dic, esperan la firma de la DH.
+- El 1-ene-2027 la DH aprobó tres vidrieras (ropa, inmuebles y turismo, 10 pantallas): son los paquetes 5.27, 5.28 y 5.29. Con ellas son 394 pantallas, todas con paquete.
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 25-dic-2026**, por pedido de la DH («Continuemos programando las olas», «Si adelantado mercado para ahora»): la Ola 3, que ya tiene sus siete reglas, las cuentas de la Ola 8 que no esperan un gasto y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
@@ -603,6 +604,14 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «274 · Salidas para tomar» · Reparto · `ola5-salidasred`
 - «275 · Oferta y demanda del reparto» · Reparto · `ola5-ofertademanda`
 
+### 5.27 · Ropa, calzado y deporte (nuevo, 1-ene-2027)
+
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Va después del 5.8, del 5.9 parte B y del 5.10. Necesita variantes por color y talle, que el 5.8 no tiene (ADR-085): antes, su especificación. Propongo que vaya para abrir si entra en el tiempo; si no, primero después de abrir.
+
+- «276 · Ropa, calzado y deporte» · Vidrieras · `ola5-ropa`
+- «277 · Una prenda» · Vidrieras · `ola5-prenda`
+- «278 · Cargar una prenda» · Vidrieras · `ola5-cargarprenda`
+
 ### 5.3 · Vitrina por lugar
 
 **Estado:** Sigue. Va después del 3.2 y del 5.10: es la pestaña «Qué circula» del expediente.
@@ -741,6 +750,23 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
   - «Mi alojamiento» · Alojamiento · `ola5-alojagestion`
   - «Comprobar alojamientos» · Alojamiento · `rol-alojamientos`
 
+### 5.28 · Cartelera de inmuebles (nuevo, 1-ene-2027)
+
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. No se programa hasta que conteste el abogado: si la cartelera es corretaje para la ley 1108-A y si un dueño puede publicar directo (D-VI-10).
+
+- «279 · Cartelera de inmuebles» · Vidrieras · `ola5-inmuebles`
+- «280 · Un aviso» · Vidrieras · `ola5-inmueble`
+- «281 · Ponerse de acuerdo» · Vidrieras · `ola5-contactoinmueble`
+- «282 · Colgar un aviso» · Vidrieras · `ola5-publicarinmueble`
+
+### 5.29 · Turismo: circuitos y Mi viaje (nuevo, 1-ene-2027)
+
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. Los circuitos y «Mi viaje» pueden ir primero. Los alojamientos (con el 5.16), los guías y las salidas esperan la respuesta del abogado sobre la ley 2400-T (D-VI-10).
+
+- «283 · Turismo» · Vidrieras · `ola5-turismo`
+- «284 · Un circuito» · Vidrieras · `ola5-circuito`
+- «285 · Mi viaje» · Vidrieras · `ola5-miruta`
+
 ### 5.6 · Módulos sociales por lugar
 
 **Estado:** Después de abrir. Cada módulo arranca apagado y se prende con mandato. Lo parto en siete PR (propuesto).
@@ -826,6 +852,9 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.24 · Comercio y quien compra eligen | 7 | Para abrir (propuesto el 26-dic) |
 | 5.25 · La entrega de punta a punta | 6 | Para abrir (propuesto el 26-dic) |
 | 5.26 · Quien reparte: su día, su tarifa y la red | 10 | Parte A para abrir; parte B después (propuesto el 26-dic) |
+| 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
+| 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
+| 5.29 · Turismo: circuitos y Mi viaje | 3 | Después de abrir (1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -865,3 +894,5 @@ Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con l
 El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.
 
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
+
+El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789626-9b81, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas y 393 archivos en el lienzo: «Revisá tu pedido» (193) y «Revisar el paquete» (264) tienen el mismo nombre, `ola5-revisar`, y hoy ese archivo muestra solo la 264. El dibujo de la 193 hay que recuperarlo; mientras tanto vale su ficha.
