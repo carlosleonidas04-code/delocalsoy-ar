@@ -771,6 +771,40 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - **También toca:** «Un lugar público» (`lugar-publico`, del 3.8) y «Patrimonio» (`portal-patrimonio`).
 - **Los eventos** piden una tabla nueva, revisión y las reglas D-VI-13 y 14, que esperan la firma. Pueden ir primero, con los circuitos. Una salida con guía o de aventura no entra como evento: va por «Guías y salidas», que sí espera al abogado.
 
+### 5.33 · Libros (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. La librería ya es un rubro para empezar (D-MA-37). «Cargar un libro» puede ir apenas termine el 5.8; la vidriera y «Un libro», con el 5.10; «Busco un libro», después. Antes de programar, mirar si la ley 25.542 sigue vigente.
+
+- «312 · Libros» · Libros · `ola5-libros`
+- «313 · Un libro» · Libros · `ola5-libro`
+- «314 · Busco un libro» · Libros · `ola5-buscolibro`
+- «315 · Cargar un libro» · Libros · `ola5-cargarlibro`
+
+### 5.34 · Bicicletería, artesanías y oficios (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Los tres rubros ya están en la D-MA-37. Va con el 5.10; los pedidos de precio, con el 5.11.
+
+- «316 · Bicicletería» · Oficios y belleza · `ola5-vid-bici`
+- «317 · Artesanías y costura a medida» · Oficios y belleza · `ola5-vid-artesanias`
+- «318 · Oficios de la casa» · Oficios y belleza · `ola5-vid-oficios`
+- «325 · Cargar lo que hago o vendo» · Oficios y belleza · `ola5-cargarhago`
+
+### 5.35 · Belleza y bienestar, y trabajos hechos (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto. Espera que la DH sume el rubro a la D-MA-37 (D-OF-1). Piel, aparatos y masajes esperan además al abogado. Las fotos y el video necesitan el 5.9 y el lugar donde guardarlos.
+
+- «319 · Belleza y bienestar» · Oficios y belleza · `ola5-vid-belleza`
+- «320 · Un trabajo hecho» · Oficios y belleza · `ola5-trabajo`
+- «321 · Subir un trabajo» · Oficios y belleza · `ola5-subirtrabajo`
+
+### 5.36 · Arreglos, muebles a medida y mascotas (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto. Espera que la DH sume los tres rubros a la D-MA-37 (D-OF-1).
+
+- «322 · Arreglos y repuestos» · Oficios y belleza · `ola5-vid-arreglos`
+- «323 · Muebles a medida» · Oficios y belleza · `ola5-vid-muebles`
+- «324 · Mascotas» · Oficios y belleza · `ola5-vid-mascotas`
+
 ### 5.6 · Módulos sociales por lugar
 
 **Estado:** Después de abrir. Cada módulo arranca apagado y se prende con mandato. Lo parto en siete PR (propuesto).
@@ -859,6 +893,10 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
 | 5.29 · Turismo: circuitos, eventos y Mi viaje | 5 | Después de abrir (1-ene-2027) |
+| 5.33 · Libros | 4 | Propuesto (1-ene-2027) |
+| 5.34 · Bicicletería, artesanías y oficios | 4 | Propuesto (1-ene-2027) |
+| 5.35 · Belleza y bienestar, y trabajos hechos | 3 | Propuesto, espera el rubro (1-ene-2027) |
+| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Propuesto, espera el rubro (1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
@@ -900,3 +938,5 @@ El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, 
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
 
 El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789861-78ea, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas. El mismo día se recuperó el dibujo de «Revisá tu pedido» (193), que desde el 26-dic estaba tapado por «Revisar el paquete» (264) por usar el mismo nombre: la 264 pasó a `ola5-revisarpaquete` (#1217).
+
+El 1-ene-2027, a la noche, se sumaron a mano las 14 pantallas del 5.33 al 5.36 (312 a 325; lienzo 1798840342-82a9, fichas en `FICHAS_PANTALLAS_LIBROS.md` y `FICHAS_PANTALLAS_OFICIOS_Y_BELLEZA.md`). Las 288 a 311 están en el #1227.
