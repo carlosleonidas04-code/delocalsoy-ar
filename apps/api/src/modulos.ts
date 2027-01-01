@@ -58,6 +58,9 @@ import indiceAcogidaRouter from './routes/indiceAcogida.js';
 import lecturaFacilRouter from './routes/lecturaFacil.js';
 import mediadoresRouter from './routes/mediadores.js';
 import lugaresRouter from './routes/lugares.js';
+import muralesRouter from './routes/murales.js';
+import muralesFotosRouter from './routes/muralesFotos.js';
+import gestionMuralesRouter from './routes/gestionMurales.js';
 import mercadoRouter from './routes/mercado.js';
 import meRouter from './routes/me.js';
 import modeloFederadoRouter from './routes/modeloFederado.js';
@@ -631,5 +634,26 @@ export const MODULOS: Modulo[] = [
     plano: 'conocimiento',
     modulo: 'lectura-facil',
     nota: 'Contenido en lectura fácil: accesibilidad de la información.',
+  },
+  {
+    prefijo: '/api/murales',
+    router: muralesFotosRouter,
+    plano: 'territorio',
+    modulo: 'murales-fotos',
+    nota: '3.10: subir la foto de un mural o una prueba de que es de uno. Queda suelta hasta que se usa, y a las 24 horas se borra.',
+  },
+  {
+    prefijo: '/api/murales',
+    router: muralesRouter,
+    plano: 'territorio',
+    modulo: 'murales',
+    nota: '3.10: murales y arte del lugar. Sin un artista comprobado que diga que sí no hay foto, mensajes ni aportes; la plataforma no toca la plata, muestra un alias comprobado.',
+  },
+  {
+    prefijo: '/api/gestion',
+    router: gestionMuralesRouter,
+    plano: 'decision',
+    modulo: 'gestion-murales',
+    nota: '3.10: comprobar que un mural se puede mostrar, que es de quien dice y que su alias está a su nombre. Abrir las pruebas o la cuenta queda anotado en accesos_a_datos.',
   },
 ];

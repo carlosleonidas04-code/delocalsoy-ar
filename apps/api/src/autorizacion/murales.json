@@ -1,0 +1,27 @@
+{
+  "nota": "3.10: leer, sin cuenta; avisar, con o sin cuenta; lo de un artista, solo su cuenta (404 para las demás); el alias pide además el código de la aplicación",
+  "operaciones": {
+    "GET /": "publica",
+    "POST /": "sesion",
+    "GET /sumados": "sesion",
+    "POST /:id/foto": "sesion",
+    "POST /reclamos": "sesion",
+    "GET /mios": "sesion",
+    "GET /mios/:id": "sesion",
+    "PATCH /mios/:id/muestra": "sesion",
+    "PUT /mios/:id/alias": "sesion",
+    "POST /mios/:id/pruebas": "sesion",
+    "POST /mios/:id/otra-revision": "sesion",
+    "DELETE /mios/:id": "sesion",
+    "POST /mios/:id/mensajes/:mensajeId/respuesta": "sesion",
+    "POST /mios/:id/mensajes/:mensajeId/avisar": "sesion",
+    "GET /:id": "publica",
+    "GET /:id/conmigo": "sesion",
+    "PUT /:id/gracias": "sesion",
+    "POST /:id/mensajes": "sesion",
+    "POST /:id/avisos": "publica"
+  },
+  "publicas_que_escriben": {
+    "POST /:id/avisos": "Se puede avisar sin cuenta. Si viene un pase, tiene que servir."
+  }
+}

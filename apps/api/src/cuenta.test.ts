@@ -173,6 +173,10 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
       for (const p of [abierto, resuelto]) await prisma.participacion_votos.create({ data: { proceso_id: p.id, afirmacion_id: p.id, votante_hash: yo, posicion: 'acuerdo', hash: hash + p.id } });
       for (const d of [viva, cerrada]) await prisma.decisiones_ratif_votos.create({ data: { decision_id: d.id, votante_hash: yo, opcion: 'a', referente_declarado_hash: 'x', huella: `${marca}-${yo === c.yo ? 1 : 2}-${d.id}` } });
       await prisma.referentes.create({ data: { ...en, alias: `${marca}-${yo === c.yo ? 1 : 2}`, ambito: 'cultura', estado: 'ratificado', propuesto_por_hash: 'x', usuario_id: id, hash } });
+      const mural = await prisma.murales.create({ data: { ...en, donde: marca, estado: 'publicado', sumado_por: id } });
+      const suyo = await prisma.mural_reclamos.create({ data: { mural_id: mural.id, usuario_id: id, nombre_artistico: 'x' } });
+      await prisma.mural_gracias.create({ data: { mural_id: mural.id, usuario_id: id } });
+      await prisma.mural_mensajes.create({ data: { reclamo_id: suyo.id, usuario_id: id, firma: 'alguien', texto: 'me gusta' } });
       await prisma.confirmaciones.create({ data: { objeto_tipo: 'reporte', objeto_id: marca, respuesta: 'sigue_igual', confirmante_hash: yo, creado_en: new Date() } });
     }
     const cuantas = async (yo: { id: string }) => Object.fromEntries(Object.entries(await leerLoPropio(prisma, yo.id)).map(([k, v]) => [k, v.length]));
@@ -201,6 +205,8 @@ describe.skipIf(!dbUp)('la cuenta propia', () => {
     await prisma.decisiones_ratif_votos.deleteMany({ where: { huella: { startsWith: marca } } });
     await prisma.mesa_postulaciones.deleteMany({ where: { mesa_id: mesa.id } });
     await prisma.confirmaciones.deleteMany({ where: { objeto_id: marca } });
+    // Los murales que sumó siguen, sin su nombre.
+    expect(await prisma.murales.deleteMany({ where: { donde: marca } })).toEqual({ count: 2 });
   });
 
   it('su comercio queda publicado y sin titular; sus datos legales esperan los 3 años y la cuenta para cobrar se va', async () => {

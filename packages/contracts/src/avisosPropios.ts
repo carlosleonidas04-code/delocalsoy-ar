@@ -8,6 +8,7 @@ import { z } from 'zod';
 export const GRUPOS_DE_AVISO = {
   mercado: 'Mis pedidos y mi comercio',
   avisados: 'Lo que avisé que está mal',
+  murales: 'Murales',
 } as const;
 export type GrupoDeAviso = keyof typeof GRUPOS_DE_AVISO;
 
@@ -15,7 +16,7 @@ export interface DefinicionDeAviso {
   grupo: GrupoDeAviso;
   frase: string;
   /** A qué pantalla lleva. */
-  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio' | 'frenar-un-lugar';
+  pantalla: 'mi-comercio' | 'es-mi-comercio' | 'cuenta-para-cobrar' | 'lo-que-avise' | 'lo-que-se-decidio' | 'frenar-un-lugar' | 'mis-murales' | 'sumar-un-mural' | 'un-mural';
   /** Hay que hacer algo: «Te toca contestar». */
   te_toca: boolean;
   /** Se apaga con su grupo. Lo que hay que contestar no se apaga. */
@@ -23,6 +24,9 @@ export interface DefinicionDeAviso {
   /** Va también al teléfono (D-MA-38). Lo manda la parte C; sumar una pide `r9-ratificado`. */
   telefono: boolean;
 }
+
+/** De qué es cada aviso: de ahí sale de dónde se lee el nombre. */
+export type ObjetoDeUnAviso = 'comercio' | 'mural';
 
 const fijo = { grupo: 'mercado', te_toca: false, se_apaga: false, telefono: false } as const;
 
@@ -51,6 +55,19 @@ export const AVISOS = {
   cuenta_cambiada: { ...fijo, frase: 'Cambió tu cuenta para cobrar. Si no fuiste vos, entrá ahora', pantalla: 'cuenta-para-cobrar', telefono: true },
   cuenta_coincide: { ...fijo, frase: 'Comprobamos tu cuenta para cobrar', pantalla: 'cuenta-para-cobrar' },
   cuenta_no_coincide: { ...fijo, frase: 'Tu cuenta para cobrar no está a nombre del titular', pantalla: 'cuenta-para-cobrar', te_toca: true },
+  // Murales (3.10)
+  mural_se_ve: { ...fijo, grupo: 'murales', frase: 'El mural que sumaste ya está en la lista', pantalla: 'un-mural', se_apaga: true },
+  mural_otra_foto: { ...fijo, grupo: 'murales', frase: 'Hace falta otra foto del mural que sumaste', pantalla: 'sumar-un-mural', te_toca: true },
+  mural_no_se_publica: { ...fijo, grupo: 'murales', frase: 'El mural que sumaste no se publica', pantalla: 'sumar-un-mural' },
+  mural_es_tuyo: { ...fijo, grupo: 'murales', frase: 'Comprobamos que pintaste un mural', pantalla: 'mis-murales' },
+  mural_mas_pruebas: { ...fijo, grupo: 'murales', frase: 'Hacen falta más pruebas de que pintaste un mural', pantalla: 'mis-murales', te_toca: true },
+  mural_no_comprobado: { ...fijo, grupo: 'murales', frase: 'No comprobamos que hayas pintado un mural', pantalla: 'mis-murales' },
+  mural_fuera: { ...fijo, grupo: 'murales', frase: 'Un mural tuyo dejó de verse', pantalla: 'mis-murales' },
+  mural_cuenta_coincide: { ...fijo, grupo: 'murales', frase: 'Comprobamos tu alias para recibir aportes', pantalla: 'mis-murales' },
+  mural_cuenta_no_coincide: { ...fijo, grupo: 'murales', frase: 'El alias para tus aportes no está a tu nombre', pantalla: 'mis-murales', te_toca: true },
+  mural_cuenta_cambiada: { ...fijo, grupo: 'murales', frase: 'Cambió el alias de un mural tuyo. Si no fuiste vos, entrá ahora', pantalla: 'mis-murales' },
+  mural_mensaje: { ...fijo, grupo: 'murales', frase: 'Te dejaron un mensaje en un mural tuyo', pantalla: 'mis-murales', se_apaga: true },
+  mural_respuesta: { ...fijo, grupo: 'murales', frase: 'Te contestó quien pintó un mural', pantalla: 'un-mural', se_apaga: true },
 } as const satisfies Record<string, DefinicionDeAviso>;
 export type ClaseDeAviso = keyof typeof AVISOS;
 

@@ -3,7 +3,7 @@ import { elDeposito, fotoDe, MEDIDAS, nombreDe, type Deposito } from '@delocalso
 
 /**
  * Las fotos que se van (5.9, §5): las sueltas a las 24 horas, las que se sacaron
- * y las que se quedaron sin su oferta o su comercio. Primero se borran los
+ * y las que se quedaron sin su oferta, su comercio o su mural. Primero se borran los
  * archivos y recién después la fila: si el depósito no contesta, prueba de nuevo.
  */
 const POR_VEZ = 500;
@@ -16,7 +16,8 @@ export interface FotosBorradas {
 
 export async function borrarFotos(ahora = new Date(), deposito: Deposito | null = elDeposito()): Promise<FotosBorradas> {
   const seVan = {
-    OR: [{ borrar_en: { lte: ahora } }, { uso: 'oferta', activo_id: null }, { estado: { in: ['puesta', 'oculta'] }, uso: 'oferta', producto_id: null }],
+    OR: [{ borrar_en: { lte: ahora } }, { uso: 'oferta', activo_id: null }, { estado: { in: ['puesta', 'oculta'] }, uso: 'oferta', producto_id: null },
+      { estado: { not: 'suelta' }, uso: 'mural', mural_id: null }, { estado: { not: 'suelta' }, uso: 'prueba_mural', reclamo_id: null }],
   };
   const fotos = (await prisma.fotos.findMany({ where: seVan, select: { id: true }, orderBy: { borrar_en: 'asc' }, take: POR_VEZ })) as Array<{ id: string }>;
   if (fotos.length === 0) return { borradas: 0, pendientes: 0 };

@@ -1,4 +1,4 @@
-import { AVISOS, type ClaseDeAviso, type DefinicionDeAviso } from '@delocalsoy/contracts';
+import { AVISOS, type ClaseDeAviso, type DefinicionDeAviso, type ObjetoDeUnAviso } from '@delocalsoy/contracts';
 import type { Tx } from '../nucleo/index.js';
 
 /**
@@ -8,7 +8,7 @@ import type { Tx } from '../nucleo/index.js';
  */
 export async function avisar(
   tx: Tx,
-  a: { para: Array<string | null>; clase: ClaseDeAviso; objeto: { tipo: 'comercio'; id: string }; hecho: string },
+  a: { para: Array<string | null>; clase: ClaseDeAviso; objeto: { tipo: ObjetoDeUnAviso; id: string }; hecho: string },
 ): Promise<void> {
   const { grupo, se_apaga }: DefinicionDeAviso = AVISOS[a.clase];
   let para = [...new Set(a.para)].filter((id): id is string => id !== null);

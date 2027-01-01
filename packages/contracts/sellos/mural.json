@@ -1,0 +1,32 @@
+[
+  {
+    "sello": "mural.artista",
+    "dominio": "murales (3.10)",
+    "origen": "EV-360",
+    "frase": "Alguien dijo que pintó un mural, se comprobó, o cambió qué se muestra."
+  },
+  {
+    "sello": "mural.cuenta",
+    "dominio": "murales (3.10)",
+    "origen": "EV-360",
+    "frase": "Cambió el alias para aportes de quien pintó un mural, o se comprobó."
+  },
+  {
+    "sello": "mural.revisado",
+    "dominio": "murales (3.10)",
+    "origen": "EV-360",
+    "frase": "Una persona miró un mural, o algo que avisaron de uno."
+  },
+  {
+    "sello": "mural.sacado",
+    "dominio": "murales (3.10)",
+    "origen": "EV-360",
+    "frase": "Quien pintó un mural pidió sacarlo de la plataforma."
+  },
+  {
+    "sello": "mural.sumado",
+    "dominio": "murales (3.10)",
+    "origen": "EV-360",
+    "frase": "Se sumó un mural para que lo miren."
+  }
+]
