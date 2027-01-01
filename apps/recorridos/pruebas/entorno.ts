@@ -30,9 +30,12 @@ export const RECLAMO = 'recorridos-reclamo';
 export const ENLACE_BUENO = 'recorridos-enlace'.padEnd(43, 'x');
 export const PATRIMONIO = 'seed-activo-achango';
 
-/** Con qué cuenta se entra. «vende» es una vecina con un comercio que ya puede publicar. */
-export type Rol = 'ciudadano' | 'moderador' | 'admin' | 'vende';
-export const permisoDe = (rol: Rol): string => (rol === 'vende' ? 'ciudadano' : rol);
+/** Con qué cuenta se entra. «vende» es una vecina con un comercio que ya puede publicar y «recupera», quien administra y tiene su aplicación de códigos. */
+export type Rol = 'ciudadano' | 'moderador' | 'admin' | 'vende' | 'recupera';
+export const permisoDe = (rol: Rol): string => (rol === 'vende' ? 'ciudadano' : rol === 'recupera' ? 'admin' : rol);
+/** La clave con la que la API guarda el segundo paso, y la de la aplicación de quien lo usa en las pruebas. */
+export const SEGUNDO_PASO_KEY = 'recorridos-segundo-paso-32-letras-o-mas';
+export const SEMILLA = Buffer.alloc(20, 7);
 export const idDe = (rol: Rol): string => `recorridos-${rol}`;
 
 const b64 = (o: object): string => Buffer.from(JSON.stringify(o)).toString('base64url');

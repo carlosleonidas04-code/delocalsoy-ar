@@ -14,6 +14,7 @@ import type { Tx } from '../nucleo/index.js';
 import { turnoDeLosAvisos } from './avisosDeContenido.js';
 import { porQueEspera, type Freno } from './controlOferta.js';
 import { turnoDeLaOferta, type CambioDeOferta } from './frenosDeOfertas.js';
+import { frenoPuesto } from './frenosDePedidos.js';
 import { habilitado } from './mercadoApertura.js';
 import { faltaParaPublicar } from './titular.js';
 
@@ -150,3 +151,8 @@ export const controlDe = (o: { nombre: string; categoria: string | null; descrip
 
 /** Sin el nombre: lo que se escribe puede cambiar, y esto queda. */
 export const slugNuevo = (): string => 'oferta-' + randomBytes(6).toString('hex');
+
+/** Con el comercio frenado no entra un texto nuevo que se vea sin que nadie lo mire. Sacarlo sí se puede. */
+export async function sinFreno(tx: Pick<Tx, 'frenos_pedidos'>, activoId: string): Promise<void> {
+  if ((await frenoPuesto(tx, activoId)) !== null) throw new NoSeGuarda(409, { codigo: 'comercio_frenado', error: 'tu comercio está frenado: mientras tanto no se puede escribir un texto nuevo' });
+}

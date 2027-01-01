@@ -65,6 +65,7 @@ const TABLA = {
   // El resumen y la ficha de un comercio propio, y el historial de cualquiera (5.8, parte D).
   resumen: { ejemplo: '#/mi/comercio/c-1', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'resumen', parametros: ['id'] },
   miFicha: { ejemplo: '#/mi/comercio/c-1/ficha', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ficha$/, destino: 'miFicha', parametros: ['id'] },
+  miVidriera: { ejemplo: '#/mi/comercio/c-1/vidriera', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/vidriera$/, destino: 'miVidriera', parametros: ['id'] },
   historial: { ejemplo: '#/comercio/c-1/historial', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/historial$/, destino: 'historial', parametros: ['id'] },
   // Las ofertas de un comercio propio (5.8, parte B).
   misOfertas: { ejemplo: '#/mi/comercio/c-1/ofertas', patron: /^#\/mi\/comercio\/([A-Za-z0-9_-]{1,64})\/ofertas$/, destino: 'misOfertas', parametros: ['id'] },
@@ -102,6 +103,7 @@ const TABLA = {
   cargas: { ejemplo: '#/gestion/fuentes', patron: /^#\/gestion\/fuentes$/, destino: 'cargas' },
   titulares: { ejemplo: '#/gestion/titulares', patron: /^#\/gestion\/titulares$/, destino: 'titulares' },
   ofertas: { ejemplo: '#/gestion/ofertas', patron: /^#\/gestion\/ofertas$/, destino: 'ofertas' },
+  recuperarUnaCuenta: { ejemplo: '#/gestion/cuentas', patron: /^#\/gestion\/cuentas$/, destino: 'recuperarUnaCuenta' },
   frenarUnLugar: { ejemplo: '#/gestion/frenar-un-lugar', patron: /^#\/gestion\/frenar-un-lugar$/, destino: 'frenarUnLugar' },
   avisosDeContenido: { ejemplo: '#/gestion/avisos', patron: /^#\/gestion\/avisos$/, destino: 'avisosDeContenido' },
   cuidarPatrimonio: { ejemplo: '#/gestion/patrimonio', patron: /^#\/gestion\/patrimonio$/, destino: 'cuidarPatrimonio' },
@@ -124,7 +126,7 @@ const TABLA = {
   // Lo que se abre desde un correo (8.2 y 8.3). Lo que va después del «#» no llega a ningún servidor.
   recuperar: { ejemplo: '#/recuperar', patron: /^#\/recuperar$/, destino: 'recuperar' },
   claveNueva: { ejemplo: '#/clave-nueva/' + 'a'.repeat(43), patron: /^#\/clave-nueva\/([\w-]{1,64})$/, destino: 'recuperar', parametros: ['enlace'] },
-  correo: { ejemplo: '#/correo/confirmar/' + 'a'.repeat(43), patron: /^#\/correo\/(confirmar|cambiar)\/([\w-]{1,64})$/, destino: 'correo', parametros: ['que', 'enlace'] },
+  correo: { ejemplo: '#/correo/confirmar/' + 'a'.repeat(43), patron: /^#\/correo\/(confirmar|cambiar|no-fui-yo)\/([\w-]{1,64})$/, destino: 'correo', parametros: ['que', 'enlace'] },
   // «#/mi/apariencia» es la dirección de antes (WP-2.15): los enlaces guardados siguen andando.
   comoSeVe: { ejemplo: '#/como-se-ve', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
   ayuda: { ejemplo: '#/ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },

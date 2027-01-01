@@ -161,9 +161,10 @@ export function MirarloDeNuevo({ r, alVolver }: { r: RevisionParaMirar; alVolver
         <section>
           <h3>{r.cambio === null ? 'Lo que se publicó' : 'El cambio que pidió'}</h3>
           <p>
-            {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? 'La descripción ya no está guardada.' : `«${r.descripcion}»`) : `«${nombre}»${descripcion ? ` · «${descripcion}»` : ''}`}
+            {r.objeto_tipo === 'comercio' ? (r.descripcion === null ? (r.frase === null ? 'Lo que decía ya no está guardado.' : 'Se sacó solo la frase.') : `«${r.descripcion}»`) : `«${nombre}»${descripcion ? ` · «${descripcion}»` : ''}`}
             {r.objeto_tipo === 'oferta' && categoria !== null && ` · categoría «${categoria.replace(/_/g, ' ')}»`}
           </p>
+          {r.frase !== null && <p>La frase de su vidriera: «{r.frase}»</p>}
           {porQueSeFreno(r.alerta).map((t) => (
             <p key={t}>{t}</p>
           ))}

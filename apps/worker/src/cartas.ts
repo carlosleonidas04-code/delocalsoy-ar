@@ -43,6 +43,24 @@ export const cartas = {
       `${sitio}/#/recuperar`,
       'Hacelo enseguida. Cuando acepten el cambio desde el otro correo, con este ya no se puede recuperar la cuenta.',
     ),
+  noFuiYo: (enlace: string) =>
+    carta(
+      'Pidieron sacar el segundo paso de tu cuenta',
+      'Alguien que sabe tu contraseña dice que perdió el teléfono y los códigos de repuesto, y pidió entrar sin ellos. En 24 horas se lo podemos sacar.',
+      'Si no fuiste vos, abrí este enlace ahora y tocá «No fui yo». Se cancela:',
+      enlace,
+      'Si fuiste vos, no hace falta que hagas nada: te avisamos cuando puedas entrar.',
+    ),
+  sinSegundoPaso: (sitio: string) =>
+    carta(
+      'Ya podés entrar con tu contraseña',
+      'Sacamos el segundo paso de tu cuenta y cerramos todas las sesiones. Entrá con tu contraseña y activalo de nuevo desde «Mi cuenta»:',
+      `${sitio}/#/mi/segundo-paso`,
+      'Si no lo pediste vos, cambiá tu contraseña ahora:',
+      `${sitio}/#/recuperar`,
+    ),
+  noComprobado: () =>
+    carta('No pudimos comprobar que la cuenta es tuya', 'Pediste entrar sin el segundo paso. No pudimos comprobar que la cuenta es tuya, así que no cambiamos nada.', 'Podés pedirlo de nuevo desde Ingresar.'),
   avisoContrasena: (sitio: string) =>
     carta('Tu contraseña cambió', 'La contraseña de tu cuenta cambió recién. Si fuiste vos, no hace falta que hagas nada.', 'Si no fuiste vos, pedí una nueva ahora:', `${sitio}/#/recuperar`),
 };

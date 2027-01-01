@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { seudonimo, type Tx } from '../nucleo/index.js';
 import { casoAbierto, turnoDeLosAvisos } from './avisosDeContenido.js';
 import { porQueEspera } from './controlOferta.js';
-import { NoSeGuarda } from './ofertasDelTitular.js';
+import { NoSeGuarda, sinFreno } from './ofertasDelTitular.js';
 import { turnoDelComercio } from './titular.js';
 
 /** Lo que el titular cambia de la ficha de su comercio (5.8, parte D). */
@@ -48,8 +48,9 @@ export async function cambiarLaFicha(
   const descripcion = pedido.descripcion === undefined ? antes.descripcion : pedido.descripcion || null;
   if (descripcion !== antes.descripcion) {
     if ((await casoAbierto(tx, 'comercio', activoId))?.oculto === true) {
-      throw new NoSeGuarda(409, { codigo: 'en_revision', error: 'la moderación está mirando tu descripción: esperá a que conteste' });
+      throw new NoSeGuarda(409, { codigo: 'en_revision', error: 'la moderación está mirando lo que dice tu comercio: esperá a que conteste' });
     }
+    if (descripcion !== null) await sinFreno(tx, activoId);
     if (descripcion !== null) await revisarLaDescripcion(tx, activoId, descripcion);
     campos.push('descripcion');
     await tx.activos.update({ where: { id: activoId }, data: { descripcion } });

@@ -195,6 +195,7 @@ export const COMERCIO_SELLOS_HISTORIAL = [
   // 5.8, parte D
   'comercio.titular_dejado',
   'comercio.promocion',
+  'comercio.vidriera',
   'producto.publicado',
   'producto.estado_cambiado',
 ] as const;
@@ -249,6 +250,7 @@ export const ComercioHistorialEntradaSchema = z.discriminatedUnion('type', [
     occurred_at: z.string(),
   }).strict(),
   z.object({ type: z.literal('comercio.titular_dejado'), occurred_at: z.string() }).strict(),
+  z.object({ type: z.literal('comercio.vidriera'), occurred_at: z.string() }).strict(), // que la cambió, no qué dice
   // `oferta`: el nombre de hoy, si se ve. El sello no lo guarda, y de una que ya no se ve no se dice cuál era.
   z.object({
     type: z.literal('comercio.promocion'),

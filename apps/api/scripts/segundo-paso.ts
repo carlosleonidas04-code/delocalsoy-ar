@@ -9,6 +9,7 @@
 //     sello y, si la cuenta lo necesita, da otro código.
 //
 // Usa DATABASE_URL y el mismo JWT_SECRET que la API.
+import { anularRecuperacion, tomarCuenta } from '../src/lib/correos.js';
 import { prisma } from '@delocalsoy/db';
 import type { Rol } from '../src/lib/auth.js';
 import { permisoParaActivar, rolExigeSegundoPaso } from '../src/lib/segundoPaso.js';
@@ -26,6 +27,8 @@ async function correr(): Promise<string> {
     if (!cuenta.segundo_paso) return 'Esa cuenta no tiene segundo paso.';
     const hecho = await registrar({
       escribir: async (tx) => {
+        await tomarCuenta(tx, id);
+        await anularRecuperacion(tx, id);
         await tx.segundo_paso.delete({ where: { usuario_id: id } });
         return tx.usuarios.update({ where: { id }, data: { session_epoch: { increment: 1 } } });
       },

@@ -43,6 +43,7 @@ export async function historialDe(comercioId: string): Promise<ComercioHistorial
       case 'comercio.ingestado':
       case 'comercio.titular_cambiado':
       case 'comercio.titular_dejado':
+      case 'comercio.vidriera':
         return [comun];
       case 'comercio.estado_cambiado':
         return [{ ...comun, estado_anterior: p.estado_anterior, estado_nuevo: p.estado_nuevo, justificacion: p.justificacion }];

@@ -11,8 +11,10 @@ export type Resultado =
   | 'demasiados'
   /** La plataforma todavía no manda correos. */
   | 'sin_correo'
-  | 'sin_conexion';
-export type QueAbre = 'confirmar' | 'cambiar';
+  | 'sin_conexion'
+  /** «No fui yo», cuando ya se lo habían sacado. */
+  | 'tarde';
+export type QueAbre = 'confirmar' | 'cambiar' | 'no-fui-yo';
 
 const POR_STATUS: Record<number, Resultado> = { 400: 'datos', 409: 'ocupado', 410: 'no_sirve', 429: 'demasiados', 503: 'sin_correo' };
 
@@ -31,8 +33,10 @@ export function fallaAlPedir(r: Exclude<Resultado, 'listo'>): string {
 export function crearClientePorCorreo(transporte: TransporteMiCuenta) {
   const pedir = async (ruta: string, cuerpo: object): Promise<Resultado> => {
     try {
-      const { status } = await transporte('/api/auth' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
-      return status >= 200 && status < 300 ? 'listo' : (POR_STATUS[status] ?? 'sin_conexion');
+      const res = await transporte('/api/auth' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      if (!res.ok) return POR_STATUS[res.status] ?? 'sin_conexion';
+      const { data } = (await res.json().catch(() => ({}))) as { data?: { a_tiempo?: boolean } };
+      return data?.a_tiempo === false ? 'tarde' : 'listo';
     } catch {
       return 'sin_conexion';
     }
@@ -41,6 +45,8 @@ export function crearClientePorCorreo(transporte: TransporteMiCuenta) {
     pedirEnlace: (correo: string) => pedir('/recuperar', { email: correo.trim() }),
     comprobar: (enlace: string) => pedir('/recuperar/comprobar', { enlace }),
     ponerClave: (enlace: string, nueva: string) => pedir('/recuperar/cambiar', { enlace, nueva }),
+    /** Perdió el teléfono y los repuestos: pide que se lo saquen (8.1). */
+    sinSegundoPaso: (correo: string, clave: string) => pedir('/sin-segundo-paso', { email: correo.trim(), password: clave }),
     abrir: (que: QueAbre, enlace: string) => pedir('/correo/' + que, { enlace }),
   };
 }

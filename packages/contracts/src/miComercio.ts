@@ -91,3 +91,56 @@ export interface ResumenDeComercio {
   telefono: boolean;
   muestra_whatsapp: boolean;
 }
+
+// ── Mi vidriera (parte E) ──
+
+export const TOLDOS = ['amarillo', 'celeste', 'verde', 'ladrillo'] as const;
+export type Toldo = (typeof TOLDOS)[number];
+export const VIDRIERA = { destacadas: 3, frase_letras: 80, frase_dias: 7 } as const;
+
+/** Va entera: lo que no viene no se guarda a medias. */
+export const VidrieraSchema = z
+  .object({
+    destacadas: z
+      .array(z.string().min(1).max(64))
+      .max(VIDRIERA.destacadas)
+      .refine((ids) => new Set(ids).size === ids.length, { message: 'una oferta va una sola vez' }),
+    toldo: z.enum(TOLDOS),
+    frase: z
+      .string()
+      .trim()
+      .max(VIDRIERA.frase_letras)
+      // Un espacio invisible no es una frase.
+      .transform((f) => (/[^\p{C}\p{Z}]/u.test(f) ? f : null))
+      .nullable(),
+  })
+  .strict();
+
+/** La de la ficha pública: solo lo que se ve ahora. */
+export interface VidrieraPublica {
+  toldo: Toldo;
+  frase: string | null;
+  /** Con los mismos nombres que cualquier oferta pública: la promoción en curso va con su precio de antes. */
+  destacadas: Array<{
+    id: string;
+    nombre: string;
+    tipo: string | null;
+    precio_centavos: number | null;
+    unidad: string | null;
+    sin_cargo: boolean;
+    promocion: unknown;
+    precio_antes_centavos: number | null;
+  }>;
+}
+/** La propia, con lo que se puede elegir. */
+export interface MiVidriera {
+  destacadas: string[];
+  toldo: Toldo;
+  frase: string | null;
+  frase_hasta: string | null;
+  /** La moderación está mirando lo que dice el comercio: la frase no se cambia. */
+  en_revision: boolean;
+  /** Y además no se ve. */
+  frase_oculta: boolean;
+  para_elegir: Array<{ id: string; nombre: string }>;
+}

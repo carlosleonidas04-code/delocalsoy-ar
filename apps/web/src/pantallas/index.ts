@@ -18,6 +18,7 @@ export const PantallaComprobar = pantallaDiferida(() => import('./PantallaCompro
 export const PantallaGestion = pantallaDiferida(() => import('./PantallaGestion'));
 export const PantallaCargas = pantallaDiferida(() => import('./PantallaCargas'));
 export const PantallaOfertas = pantallaDiferida(() => import('./PantallaOfertas'));
+export const PantallaRecuperarUnaCuenta = pantallaDiferida(() => import('./PantallaRecuperarUnaCuenta'));
 export const PantallaFrenarLugar = pantallaDiferida(() => import('./PantallaFrenarLugar'));
 export const PantallaAvisosDeContenido = pantallaDiferida(() => import('./PantallaAvisosDeContenido'));
 export const PantallaLugarPublico = pantallaDiferida(() => import('./PantallaLugarPublico'));
@@ -44,6 +45,7 @@ export const PantallaCuentaCobro = pantallaDiferida(() => import('./PantallaCuen
 export const PantallaPasar = pantallaDiferida(() => import('./PantallaPasar'));
 export const PantallaResumen = pantallaDiferida(() => import('./PantallaResumen'));
 export const PantallaMiFicha = pantallaDiferida(() => import('./PantallaMiFicha'));
+export const PantallaMiVidriera = pantallaDiferida(() => import('./PantallaMiVidriera'));
 export const PantallaHistorial = pantallaDiferida(() => import('./PantallaHistorial'));
 export const PantallaMisOfertas = pantallaDiferida(() => import('./PantallaMisOfertas'));
 export const PantallaPromociones = pantallaDiferida(() => import('./PantallaPromociones'));
@@ -78,6 +80,7 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   cargas: PantallaCargas,
   titulares: PantallaTitulares,
   ofertas: PantallaOfertas,
+  recuperarUnaCuenta: PantallaRecuperarUnaCuenta,
   frenarUnLugar: PantallaFrenarLugar,
   avisosDeContenido: PantallaAvisosDeContenido,
   murales: PantallaMurales,
@@ -103,6 +106,7 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   pasar: PantallaPasar,
   resumen: PantallaResumen,
   miFicha: PantallaMiFicha,
+  miVidriera: PantallaMiVidriera,
   historial: PantallaHistorial,
   misOfertas: PantallaMisOfertas,
   cargarOferta: PantallaCargarOferta,

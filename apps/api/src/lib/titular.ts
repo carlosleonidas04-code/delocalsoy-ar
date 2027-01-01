@@ -222,10 +222,11 @@ export const tieneRelacion = async (base: Pick<Tx, 'comercio_titulares'>, usuari
 
 const DIA = 86_400_000;
 export const enDias = (dias: number): Date => new Date(Date.now() + dias * DIA);
-/** Quien venga después no lee los mensajes de antes, ni ve a quién había bloqueado el anterior, su teléfono ni las fotos que no llegó a poner. */
+/** Quien venga después no lee los mensajes de antes, ni ve a quién había bloqueado el anterior, su teléfono, su vidriera ni las fotos que no llegó a poner. */
 async function empezarDeCero(tx: Tx, activoId: string, ahora: Date): Promise<void> {
   await tx.comercio_ficha.update({ where: { activo_id: activoId }, data: { mensajes_desde: ahora, recibe_mensajes: true } });
   await tx.comercio_contacto.deleteMany({ where: { activo_id: activoId } });
+  await tx.comercio_vidrieras.deleteMany({ where: { activo_id: activoId } });
   await tx.bloqueos.deleteMany({ where: { activo_id: activoId, lo_puso: 'comercio' } });
   await tx.fotos.updateMany({ where: { activo_id: activoId, estado: 'suelta' }, data: { estado: 'borrada', borrar_en: ahora } });
 }

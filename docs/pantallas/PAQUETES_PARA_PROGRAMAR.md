@@ -128,7 +128,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). «Olvidé mi contraseña» ya lleva al 8.3. Queda «Recuperar una cuenta», en un PR aparte, y el aviso de un teléfono nuevo. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). «Olvidé mi contraseña» ya lleva al 8.3. «Recuperar una cuenta» también, `#/gestion/cuentas` (EV-371). Falta el aviso de un teléfono nuevo. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`

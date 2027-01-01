@@ -98,6 +98,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
     const casos = [
       ['#/gestion/titulares', 'titulares', 'Comprobar titulares', {}],
       ['#/gestion/ofertas', 'ofertas', 'Ofertas frenadas', {}],
+      ['#/gestion/cuentas', 'recuperarUnaCuenta', 'Recuperar una cuenta', {}],
       ['#/gestion/frenar-un-lugar', 'frenarUnLugar', 'Frenar los pedidos de un lugar', {}],
       ['#/gestion/avisos', 'avisosDeContenido', 'Avisos y segundas revisiones', {}],
       ['#/mi/decisiones', 'decisiones', 'Qué se decidió sobre lo tuyo', {}],
@@ -115,6 +116,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ['#/comercio/c-1/quien-vende', 'quienVende', 'Datos de quien vende', { id: 'c-1' }],
       ['#/mi/comercio/c-1', 'resumen', 'Mi comercio', { id: 'c-1' }],
       ['#/mi/comercio/c-1/ficha', 'miFicha', 'Mi ficha', { id: 'c-1' }],
+      ['#/mi/comercio/c-1/vidriera', 'miVidriera', 'Mi vidriera', { id: 'c-1' }],
       ['#/comercio/c-1/historial', 'historial', 'Historial de la ficha', { id: 'c-1' }],
       ['#/mi/comercio/c-1/ofertas', 'misOfertas', 'Mis ofertas', { id: 'c-1' }],
       ['#/mi/comercio/c-1/promociones', 'promociones', 'Promociones', { id: 'c-1' }],
@@ -229,7 +231,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(resolverRuta('#/recuperar')?.ruta.destino).toBe('recuperar');
     expect(resolverRuta('#/clave-nueva/' + e)?.parametros).toEqual({ enlace: e });
     expect(resolverRuta('#/correo/cambiar/' + e)?.parametros).toEqual({ que: 'cambiar', enlace: e });
-    for (const h of ['#/clave-nueva/', '#/clave-nueva/a.b', '#/correo/' + e, '#/correo/borrar/' + e]) expect(resolverRuta(h)).toBeNull();
+    for (const h of ['#/clave-nueva/', '#/clave-nueva/a.b', '#/correo/' + e, '#/correo/borrar/' + e, '#/correo/no-fui-yo']) expect(resolverRuta(h)).toBeNull();
   });
 
   it('equivalencia con la API pública de lib/navegacionIA.ts (delegación sin cambio)', () => {

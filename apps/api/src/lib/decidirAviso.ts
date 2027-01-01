@@ -48,21 +48,24 @@ export async function decidirAviso(tx: Tx, caso: CasoFila, o: Objeto, accion: Ac
   await avisar(tx, { para: quienesAvisaron.map((a) => a.usuario_id), clase: 'aviso_contestado', objeto: { tipo: 'comercio', id: o.activo_id }, hecho });
 
   if (o.tipo === 'comercio') {
-    if (accion === 'corregir') throw new Rechazo(400, 'la descripción de un comercio todavía no se puede editar');
-    const descripcion = caso.guardado ?? o.texto[0];
+    if (accion === 'corregir') throw new Rechazo(400, 'a un comercio no se le pide que corrija: se saca o se deja');
+    // Al mirarlo de nuevo se contesta por lo que se sacó, no por lo que haya escrito después.
+    const descripcion = caso.guardado ?? (seSaco ? null : o.texto[0]);
+    const frase = caso.frase ?? (seSaco ? null : o.texto[1]);
     if (accion === 'sacar') {
-      if (descripcion === null) throw new Rechazo(400, 'el comercio no tiene descripción');
+      if (descripcion === null && frase === null) throw new Rechazo(400, 'el comercio no tiene descripción ni frase');
+      if (frase !== null) await tx.comercio_vidrieras.updateMany({ where: { activo_id: o.id }, data: { frase: null, frase_hasta: null } });
       await tx.activos.update({ where: { id: o.id }, data: { descripcion: null } });
-      await cerrar({ guardado: descripcion });
+      await cerrar({ guardado: descripcion, frase });
       await avisarAlTitular(tx, o, 'descripcion_fuera', hecho);
       return { o, estado: null };
     }
     // Si después de sacarla el titular escribió otra, no se pisa.
-    if ((caso.oculto || seSaco) && o.texto[0] === null) {
-      await tx.activos.update({ where: { id: o.id }, data: { descripcion } });
-      await avisarAlTitular(tx, o, 'descripcion_se_ve', hecho);
-    }
-    await cerrar({ guardado: null, huella: huellaDe([descripcion]) });
+    const vuelve = caso.guardado !== null && o.texto[0] === null;
+    if (vuelve) await tx.activos.update({ where: { id: o.id }, data: { descripcion } });
+    // La frase que se había sacado no vuelve sola, porque dura días, pero se puede escribir de nuevo.
+    if (vuelve || (caso.oculto && caso.frase !== null && o.texto[1] !== null)) await avisarAlTitular(tx, o, 'descripcion_se_ve', hecho);
+    await cerrar({ guardado: null, frase: null, huella: descripcion && huellaDe([descripcion]), huella_frase: frase && huellaDe([frase]) });
     return { o, estado: null };
   }
 

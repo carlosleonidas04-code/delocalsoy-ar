@@ -14,6 +14,8 @@ export interface CasoFila {
   grave: boolean;
   oculto: boolean;
   guardado: string | null;
+  /** La frase de la vidriera que se ocultó o se sacó: se vence, y el caso la tiene que seguir mostrando. */
+  frase: string | null;
   accion: AccionDeAviso | null;
   motivo: string | null;
   huella: string | null;
@@ -27,7 +29,7 @@ export interface Objeto {
   id: string;
   activo_id: string;
   comercio: string;
-  /** Lo que se puede leer: de una oferta, nombre, categoría y descripción; de un comercio, la descripción. */
+  /** Lo que se puede leer: de una oferta, nombre, categoría y descripción; de un comercio, la descripción y la frase de la vidriera, si tiene. */
   texto: Array<string | null>;
   estado: string;
   /** De una oferta: producto, comida o trabajo, si lo dice. */
@@ -49,7 +51,7 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
   const activoId = producto?.activo_id ?? id;
   const activo = await base.activos.findFirst({
     where: { id: activoId, comercio_ficha: { isNot: null } },
-    select: { titulo: true, descripcion: true, estado: true, visibilidad: true },
+    select: { titulo: true, descripcion: true, estado: true, visibilidad: true, vidriera: { select: { frase: true, frase_hasta: true } } },
   });
   if (activo === null) return null;
   const seVeElComercio = activo.estado === 'aprobado' && activo.visibilidad === 'public';
@@ -58,7 +60,7 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
     id,
     activo_id: activoId,
     comercio: activo.titulo,
-    texto: producto === null ? [activo.descripcion] : [producto.nombre, producto.categoria, producto.descripcion],
+    texto: producto === null ? [activo.descripcion, fraseDeHoy(activo.vidriera)] : [producto.nombre, producto.categoria, producto.descripcion],
     estado: producto?.estado ?? activo.estado,
     que_es: producto?.tipo ?? null,
     seVe: seVeElComercio && (producto === null || producto.estado === 'aprobado'),
@@ -69,6 +71,11 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
 export const casoAbierto = async (base: Pick<Tx, 'casos_de_contenido'>, tipo: ObjetoDeAviso, id: string): Promise<CasoFila | null> =>
   (await base.casos_de_contenido.findFirst({ where: { objeto_tipo: tipo, objeto_id: id, estado: { not: 'cerrado' } } })) as CasoFila | null;
 
+/** La frase de la vidriera, si no pasaron sus 7 días. */
+export const fraseDeHoy = (v: { frase: string | null; frase_hasta: Date | null } | null | undefined, ahora = new Date()): string | null =>
+  v?.frase != null && v.frase_hasta !== null && v.frase_hasta > ahora ? v.frase : null;
+
+
 export const huellaDe = (texto: Objeto['texto']): string => hashContenido(JSON.stringify(texto));
 
 /**
@@ -78,16 +85,27 @@ export const huellaDe = (texto: Objeto['texto']): string => hashContenido(JSON.s
  */
 export const vistoDelCaso = (caso: CasoFila, o: Objeto, avisos: Array<{ que_tiene: string }>): string =>
   hashContenido(
-    JSON.stringify([caso.estado, caso.oculto, caso.guardado, o.estado, o.texto, [...new Set(avisos.map((a) => a.que_tiene))].sort()]),
+    JSON.stringify([caso.estado, caso.oculto, caso.guardado, caso.frase, o.estado, o.texto, [...new Set(avisos.map((a) => a.que_tiene))].sort()]),
   ).slice(0, 40);
+
+/** De lo que dice un comercio, lo que ninguna persona miró y dejó. Cada cosa por su lado: cambiar la frase no vuelve a ocultar la descripción. */
+export async function sinMirar(tx: Pick<Tx, 'casos_de_contenido'>, o: Objeto): Promise<{ descripcion: string | null; frase: string | null }> {
+  const falta = async (campo: 'huella' | 'huella_frase', texto: string | null | undefined): Promise<string | null> => {
+    if (!texto) return null;
+    const dejado = { objeto_tipo: 'comercio', objeto_id: o.id, estado: 'cerrado', accion: 'dejar', [campo]: huellaDe([texto]) };
+    return (await tx.casos_de_contenido.count({ where: dejado })) > 0 ? null : texto;
+  };
+  return { descripcion: await falta('huella', o.texto[0]), frase: await falta('huella_frase', o.texto[1]) };
+}
 
 /**
  * Si este aviso la saca de la vista (§8). Solo el que dice que muestra datos de
  * una persona, de alguien con cuenta, y con un tope por cuenta y por comercio.
  */
 export async function seOculta(tx: Tx, o: Objeto, usuarioId: string): Promise<boolean> {
-  if (!o.seVe || (o.tipo === 'comercio' && !o.texto[0])) return false;
-  const anterior = await tx.casos_de_contenido.findFirst({
+  if (!o.seVe) return false;
+  if (o.tipo === 'comercio' && !Object.values(await sinMirar(tx, o)).some(Boolean)) return false;
+  const anterior = o.tipo === 'comercio' ? null : await tx.casos_de_contenido.findFirst({
     where: { objeto_tipo: o.tipo, objeto_id: o.id, estado: 'cerrado' },
     orderBy: { decidido_en: 'desc' },
     select: { accion: true, huella: true },
