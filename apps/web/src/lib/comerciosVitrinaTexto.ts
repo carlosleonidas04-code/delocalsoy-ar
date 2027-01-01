@@ -13,7 +13,7 @@
  * ADR-036 / Ley 25.326 (ningún hash ni pseudónimo de personas llega a la
  * pantalla: la historia dice QUÉ pasó, no QUIÉN).
  */
-import type { ComercioHistorialEntrada, ComercioItem } from './comercios';
+import type { AtributosDeComercio, ComercioItem } from './comercios';
 
 export const TITULO_VITRINA = 'Mercado de Proximidad';
 
@@ -26,15 +26,6 @@ export const MENSAJE_ERROR_VITRINA = 'No pudimos cargar los comercios. Revisá t
 
 export const MENSAJE_VITRINA_VACIA =
   'Todavía no hay comercios publicados. Cuando un comercio se sume y la moderación lo apruebe, va a aparecer acá.';
-
-export const MENSAJE_CARGANDO_HISTORIAL = 'Cargando el historial del comercio…';
-
-export const MENSAJE_ERROR_HISTORIAL = 'No pudimos cargar el historial de este comercio. Probá de nuevo.';
-
-export const MENSAJE_HISTORIAL_VACIO = 'Todavía no hay cambios registrados en esta ficha.';
-
-export const EXPLICACION_HISTORIAL =
-  'Cada cambio queda registrado y no se puede borrar. Los cambios de habilitación llevan su motivo a la vista. No se muestran datos personales.';
 
 const ETIQUETAS_NODO: Record<string, string> = {
   capital: 'Nodo Capital',
@@ -104,52 +95,22 @@ export function textoCantidadComercios(cantidad: number): string {
   return cantidad === 1 ? '1 comercio publicado' : cantidad + ' comercios publicados';
 }
 
-const ESTADOS_MODERACION: Record<string, string> = {
-  propuesto: 'propuesta',
-  aprobado: 'aprobada',
-  rechazado: 'rechazada',
-  archivado: 'archivada',
-};
-
-function estadoFichaPlano(estado: string): string {
-  return ESTADOS_MODERACION[estado] ?? 'sin clasificar';
-}
-
 /** Fecha corta AAAA-MM-DD a partir de un instante ISO; null si no se puede leer. */
 export function fechaCortaVecino(iso: string): string | null {
   return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null;
 }
 
-/** Qué pasó en una entrada del historial, en una frase. Jamás nombra a una
- * persona ni muestra hashes (Ley 25.326, DH §7.2): dice qué, no quién. */
-export function descripcionHistorialVecino(e: ComercioHistorialEntrada): string {
-  switch (e.type) {
-    case 'comercio.ingestado':
-      return 'Se dio de alta el comercio en el registro.';
-    case 'comercio.estado_cambiado':
-      return (
-        'La moderación cambió la ficha de «' + estadoFichaPlano(e.estado_anterior) + '» a «' + estadoFichaPlano(e.estado_nuevo) + '».' +
-        (e.justificacion.trim() === '' ? '' : ' Motivo: «' + e.justificacion.trim() + '».')
-      );
-    case 'comercio.titularidad_reclamada':
-      return 'Alguien reclamó ser titular del comercio.';
-    case 'comercio.titularidad_verificada':
-      return 'La moderación verificó quién es titular del comercio.';
-    case 'comercio.titular_cambiado':
-      return 'El comercio cambió de titular. Lo comprobó la moderación.';
-    case 'comercio.titularidad_desistida':
-      return 'Se retiró el reclamo de titularidad.';
-    case 'comercio.titularidad_rechazada':
-      return (
-        'La moderación rechazó el reclamo de titularidad.' +
-        (e.motivo.trim() === '' ? '' : ' Motivo: «' + e.motivo.trim() + '».')
-      );
-    case 'comercio.habilitacion_actualizada':
-      return (
-        'La habilitación pasó de «' + etiquetaHabilitacionVecino(e.estado_anterior) + '» a «' + etiquetaHabilitacionVecino(e.estado_nuevo) + '».' +
-        (e.justificacion.trim() === '' ? '' : ' Motivo: «' + e.justificacion.trim() + '».')
-      );
-    case 'comercio.atributos_editados':
-      return 'El titular actualizó los datos de la ficha.';
-  }
+const PAGO: Record<string, string> = { transferencia: 'transferencia', efectivo: 'efectivo', qr: 'QR', debito: 'débito', credito: 'crédito' };
+
+/** Cómo atiende, en renglones cortos; null si no lo contó. */
+export function comoAtiende(a: AtributosDeComercio): string | null {
+  const pagos = a.pagos.flatMap((p) => PAGO[p] ?? []);
+  const partes = [
+    a.venta_directa && 'Vende en el local',
+    a.delivery && 'Hace envíos',
+    pagos.length > 0 && `Se paga con ${pagos.join(', ').replace(/, ([^,]*)$/, ' o $1')}`,
+    (a.accesibilidad === 'declarada' || a.accesibilidad === 'verificada') && 'Puede entrar una silla de ruedas',
+    a.accesibilidad === 'no_tiene' && 'No puede entrar una silla de ruedas',
+  ].filter((p): p is string => typeof p === 'string');
+  return partes.length === 0 ? null : `${partes.join('. ')}.`;
 }

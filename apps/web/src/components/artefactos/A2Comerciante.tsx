@@ -46,6 +46,7 @@
  * Montaje único en ART-R5 (ArtefactosRoot): este archivo NO toca App.tsx ni
  * main.tsx (regla M0).
  */
+import { enElHistorial, type ComercioHistorialEntrada } from '../../lib/historialDeFicha';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSesion } from './SesionProvider';
 import { CLAVE_TOKEN_SESION } from '../../lib/sesion';
@@ -85,14 +86,12 @@ import {
   etiquetaDualComercio,
   etiquetaHabilitacion,
   etiquetaRubro,
-  etiquetaSelloHistorial,
   etiquetaTitularidad,
   jsonLdComercio,
   facetasDesdeQuery,
   queryDesdeFacetas,
   notaComercios,
   type ComercioDetalle,
-  type ComercioHistorialEntrada,
   type ComercioItem,
   type FacetasDirectorio,
 } from '../../lib/comercios';
@@ -1172,7 +1171,7 @@ export function A2Comerciante() {
             <ul>
               {historial.map((h, i) => (
                 <li key={i}>
-                  {etiquetaSelloHistorial(h.type)} · {h.occurred_at}
+                  {enElHistorial(h).que} · {h.occurred_at}
                   {'justificacion' in h && h.justificacion !== '' ? ' — «' + h.justificacion + '»' : ''}
                 </li>
               ))}

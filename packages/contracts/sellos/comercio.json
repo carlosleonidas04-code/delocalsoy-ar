@@ -6,6 +6,12 @@
     "frase": "Se editaron los datos de un comercio."
   },
   {
+    "sello": "comercio.contacto",
+    "dominio": "comercios (5.8)",
+    "origen": "EV-369",
+    "frase": "Un comercio cambió su teléfono, o prendió o apagó su WhatsApp."
+  },
+  {
     "sello": "comercio.cuenta_cobro",
     "dominio": "comercios (5.7)",
     "origen": "EV-330",
@@ -42,6 +48,12 @@
     "frase": "Un titular creó o anuló un código para pasar su comercio."
   },
   {
+    "sello": "comercio.promocion",
+    "dominio": "comercios (5.8)",
+    "origen": "EV-366",
+    "frase": "Un comercio puso o apagó una promoción."
+  },
+  {
     "sello": "comercio.relay_recibido",
     "dominio": "comercios (MK-4 relay)",
     "origen": "#427 (EV-098)",
@@ -58,6 +70,12 @@
     "dominio": "comercios (5.7)",
     "origen": "EV-326",
     "frase": "Se revisaron los datos de quien es titular de un comercio."
+  },
+  {
+    "sello": "comercio.titular_dejado",
+    "dominio": "comercios (5.8)",
+    "origen": "EV-369",
+    "frase": "Quien era titular de un comercio dejó de serlo."
   },
   {
     "sello": "comercio.titularidad_desistida",

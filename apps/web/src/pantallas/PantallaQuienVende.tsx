@@ -9,6 +9,7 @@ import { TituloDePantalla } from '../components/datos/TituloDePantalla';
 import { DatosALaVista } from '../components/titulares/DatosALaVista';
 import '../components/titulares/titulares.css';
 import { useLectura } from '../hooks/useLectura';
+import { enlaceDeWhatsapp, telefonoALaVista } from '../lib/comercioPropio';
 import { fechaCorta } from '../lib/fechas';
 import { hashDeComercio } from '../lib/navegacionIA';
 import { cuitConGuiones, hashBloquear, leerFicha, leerQuienVende, type QuienVende } from '../lib/titulares';
@@ -54,6 +55,14 @@ function Vende({ d, comercio }: { d: Datos; comercio: string }) {
     <>
       <DatosALaVista datos={d} comercio={comercio} />
       {d.domicilio_es_para_reclamos && <p>No vende en ese domicilio: lo declaró para recibir reclamos.</p>}
+      {typeof d.whatsapp === 'string' && (
+        <p>
+          <a className="datos-enlace" href={enlaceDeWhatsapp(d.whatsapp)} target="_blank" rel="noopener noreferrer nofollow">
+            Escribirle por WhatsApp
+          </a>
+          <span className="datos-nota"> Al {telefonoALaVista(d.whatsapp)}. Se abre afuera de la plataforma: lo que arreglen ahí no lo vemos.</span>
+        </p>
+      )}
       <Copiar texto={paraCopiar(d, comercio)} />
       <h3>Qué comprobamos</h3>
       <dl className="titular-datos">

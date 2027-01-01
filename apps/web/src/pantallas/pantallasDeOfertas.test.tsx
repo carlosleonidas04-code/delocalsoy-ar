@@ -27,7 +27,7 @@ vi.mock('../lib/borradoresDeOfertas', async (original) => ({ ...(await original<
 const mio = (algo: object = {}) => ({ comercio_id: 'c1', titulo: 'Panadería de ejemplo', nodo_key: 'jachal', subnodo_key: null, estado: 'comprobado', falta_para_publicar: [], ...algo });
 const oferta = (algo: Partial<OfertaMia> = {}): OfertaMia => ({
   ...OFERTA_VACIA, id: 'o1', nombre: 'Pan casero', categoria: null, temporada_meses: [], vigencia_desde: null, vigencia_hasta: null, tipo: 'producto', estado: 'aprobado', version: 1,
-  se_lee: 'Publicada', motivo: null, retirada: false, hoy_confirmado: false, hoy_confirmado_en: null, estado_vigencia: 'sin_vigencia', falta: [], pedido: null, freno: null, ...algo,
+  se_lee: 'Publicada', motivo: null, retirada: false, hoy_confirmado: false, hoy_confirmado_en: null, estado_vigencia: 'sin_vigencia', falta: [], pedido: null, promocion: null, freno: null, ...algo,
 });
 const tengo = (ofertas: OfertaMia[] | null, comercio: object | null = mio()) => (mundo.datos = { mio: comercio, ofertas });
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');

@@ -7,7 +7,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 ## En corto
 
 - Las 384 pantallas tienen paquete: 15 ya están programadas, 255 van en paquetes del tablero (o en el 5.19, que suma el PR #1153) y 114 en 19 paquetes nuevos (§7). El 4.8 quedó ratificado el 26-dic (ADR-098). El 4.9, el 5.24, el 5.25 y el 5.26, con las 27 pantallas de la tarde del 26-dic, esperan la firma de la DH.
-- El 1-ene-2027 la DH aprobó tres vidrieras (ropa, inmuebles y turismo, 10 pantallas): son los paquetes 5.27, 5.28 y 5.29. Con ellas son 394 pantallas, todas con paquete.
+- El 1-ene-2027 la DH aprobó tres vidrieras (ropa, inmuebles y turismo, 10 pantallas): son los paquetes 5.27, 5.28 y 5.29. Ese mismo día pidió sumar la marca, la búsqueda de inmuebles por barrio y paraje, y el turismo unido a las fichas del lugar y a los eventos: son dos pantallas más, 286 y 287, en el 5.29. Con ellas son 396 pantallas, todas con paquete.
 - **Ahora**, en el orden ratificado: 2.13, 2.9 y 2.15. El 2.12 se fusionó hoy (#1150). No más de dos PR de pantalla abiertos a la vez.
 - **Desde el 25-dic-2026**, por pedido de la DH («Continuemos programando las olas», «Si adelantado mercado para ahora»): la Ola 3, que ya tiene sus siete reglas, las cuentas de la Ola 8 que no esperan un gasto y, en el mercado, 5.7, 5.13, 5.9 y 5.12, en ese orden (especificación del 5.7, en main).
 - **Del 22-mar al 16-may-2027**: el resto de la Ola 3, y se construyen la 4, la 5 y la 6.
@@ -127,7 +127,7 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.1 · Sesión que se renueva
 
-**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). Queda «Recuperar una cuenta», que espera el correo saliente (8.2) y la dirección de ayuda. «Olvidé mi contraseña» llega con el 8.3 y el aviso de un teléfono nuevo, con el 8.2. Lo programa Claude.
+**Estado:** Programados la sesión que se renueva (ADR-097, #1175) y «Ingresar», «Entrar con código» y «Activar el segundo paso», que es una pantalla propia, `#/mi/segundo-paso` (#1185). «Olvidé mi contraseña» ya lleva al 8.3. Queda «Recuperar una cuenta», en un PR aparte, y el aviso de un teléfono nuevo. Lo programa Claude.
 
 - «Ingresar» · Cuenta y gestión · `ola2-ingresar`
 - «Entrar con código» · Cuenta y gestión · `ola2-codigo`
@@ -136,14 +136,14 @@ El plan pone acá el resto de la Ola 2, las olas 7 y 8 y el comienzo de la 3. El
 
 ### 8.3 · Recuperar la contraseña
 
-**Estado:** Sigue. Espera el 8.2, el correo saliente. Lo programa Claude.
+**Estado:** Programadas las dos, `#/recuperar` y `#/clave-nueva/…`, con el correo saliente del 8.2 (EV-367). Los correos salen cuando se contrate un proveedor. Lo programa Claude.
 
 - «Recuperar la contraseña» · Cuenta y gestión · `ola2-clave`
 - «Elegir una contraseña nueva» · Cuenta y gestión · `ola2-clavenueva`
 
 ### 8.4 · Borrar y corregir la cuenta
 
-**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (#1188). Cambiar el correo espera el 8.2 y «No me acuerdo de la de ahora», el 8.3. Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
+**Estado:** Programadas las dos, `#/mi/corregir` y `#/mi/borrar` (#1188). Cambiar el correo y «No me acuerdo de la de ahora», también (EV-367). Falta la casilla «En algo que escribí puede haber datos míos»: necesita una lista donde moderación atienda el pedido. Lo programa Claude.
 
 - «Corregir mis datos» · Cuenta y gestión · `ola2-corregir`
 - «Borrar mi cuenta» · Cuenta y gestión · `ola2-borrar`
@@ -304,7 +304,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.10 · Murales y arte del lugar (nuevo)
 
-**Estado:** Programado (EV-360, #1215, espera la firma): `#/murales/:lugar`, desde «Qué hay», la capa «Murales» del mapa, `#/mi/murales` desde Más y `#/gestion/murales` desde Gestión. Faltan la fecha en que se pintó (la ficha no dice dónde se pregunta) y los enlaces a pantallas que no existen: «Avisos para mí», los oficios y reportar carteles.
+**Estado:** Programado (EV-360, #1215, en main desde el 1-ene-2027): `#/murales/:lugar`, desde «Qué hay», la capa «Murales» del mapa, `#/mi/murales` desde Más y `#/gestion/murales` desde Gestión. Faltan la fecha en que se pintó (la ficha no dice dónde se pregunta) y los enlaces a pantallas que no existen: «Avisos para mí», los oficios y reportar carteles.
 
 - «Murales y arte» · Murales · `mur-lista`
 - «Un mural» · Murales · `mur-ficha`
@@ -606,7 +606,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 5.27 · Ropa, calzado y deporte (nuevo, 1-ene-2027)
 
-**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Va después del 5.8, del 5.9 parte B y del 5.10. Necesita variantes por color y talle, que el 5.8 no tiene (ADR-085): antes, su especificación. Propongo que vaya para abrir si entra en el tiempo; si no, primero después de abrir.
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Va después del 5.8, del 5.9 parte B y del 5.10. Las reglas D-VI-1 a 10 quedaron ratificadas ese día. Su especificación, `../mercado/ESPECIFICACION_5_27_ROPA_TALLES_Y_COLORES.md`, espera la firma: suma las variantes por color y talle, y la marca, lo parte en cinco y pide sumar la ropa a los rubros para abrir. Propongo que vaya para abrir si entra en el tiempo; si no, primero después de abrir.
 
 - «276 · Ropa, calzado y deporte» · Vidrieras · `ola5-ropa`
 - «277 · Una prenda» · Vidrieras · `ola5-prenda`
@@ -752,7 +752,7 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 
 ### 5.28 · Cartelera de inmuebles (nuevo, 1-ene-2027)
 
-**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. No se programa hasta que conteste el abogado: si la cartelera es corretaje para la ley 1108-A y si un dueño puede publicar directo (D-VI-10).
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. No se programa hasta que conteste el abogado: si la cartelera es corretaje para la ley 1108-A y si un dueño puede publicar directo (D-VI-10). La comparación entre lo que se ofrece y lo que se busca (D-VI-12) espera además la pregunta 35. Usa los barrios y parajes que ya están en `subnodos`.
 
 - «279 · Cartelera de inmuebles» · Vidrieras · `ola5-inmuebles`
 - «280 · Un aviso» · Vidrieras · `ola5-inmueble`
@@ -766,6 +766,10 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - «283 · Turismo» · Vidrieras · `ola5-turismo`
 - «284 · Un circuito» · Vidrieras · `ola5-circuito`
 - «285 · Mi viaje» · Vidrieras · `ola5-miruta`
+- «286 · Qué pasa estos días» · Vidrieras · `ola5-eventos`
+- «287 · Sumar un evento» · Vidrieras · `ola5-sumarevento`
+- **También toca:** «Un lugar público» (`lugar-publico`, del 3.8) y «Patrimonio» (`portal-patrimonio`).
+- **Los eventos** piden una tabla nueva, revisión y las reglas D-VI-13 y 14, que esperan la firma. Pueden ir primero, con los circuitos. Una salida con guía o de aventura no entra como evento: va por «Guías y salidas», que sí espera al abogado.
 
 ### 5.6 · Módulos sociales por lugar
 
@@ -854,7 +858,7 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.26 · Quien reparte: su día, su tarifa y la red | 10 | Parte A para abrir; parte B después (propuesto el 26-dic) |
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
-| 5.29 · Turismo: circuitos y Mi viaje | 3 | Después de abrir (1-ene-2027) |
+| 5.29 · Turismo: circuitos, eventos y Mi viaje | 5 | Después de abrir (1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |

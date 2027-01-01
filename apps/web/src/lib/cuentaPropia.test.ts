@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { correoTapado, crearClienteCuentaPropia, revisarBorrado, revisarContrasena, revisarNombre, tieneRol, vaciarTelefono } from './cuentaPropia';
+import { correoTapado, crearClienteCuentaPropia, revisarBorrado, revisarContrasena, revisarCorreo, revisarNombre, tieneRol, vaciarTelefono } from './cuentaPropia';
 
 const cliente = (status: number, data?: unknown) => {
   const transporte = vi.fn(async (_ruta: string, _init?: object) => ({ ok: status < 300, status, json: async () => ({ success: status < 300, data, error: 'interno' }) }));
@@ -34,6 +34,17 @@ describe('corregir los datos y borrar la cuenta', () => {
     }
     expect(await falla(cliente(403).c.cambiarContrasena('a', 'b'))).toMatchObject({ corregir: 'actual' });
     expect(await falla(cliente(400).c.cambiarNombre('a'))).toMatchObject({ corregir: 'nombre' });
+  });
+
+  it('el correo nuevo se pide con la contraseña, y cada falla marca su campo', async () => {
+    expect(revisarCorreo('ana@casa', 'x')).toMatchObject({ corregir: 'correo' });
+    expect(revisarCorreo('ana@casa.ar', '')).toMatchObject({ corregir: 'correo-contrasena' });
+    expect(revisarCorreo('ana@casa.ar', 'x')).toBeNull();
+    for (const [status, corregir] of [[400, 'correo'], [403, 'correo-contrasena'], [409, 'correo'], [401, 'sesion'], [503, null]] as const) {
+      expect(await falla(cliente(status).c.cambiarCorreo('ana@casa.ar', 'x'))).toMatchObject({ corregir });
+    }
+    expect((await falla(cliente(503).c.pedirConfirmar()))?.message).toMatch(/Todavía no podemos mandar correos/);
+    expect(await cliente(200, { confirmado: true }).c.pedirConfirmar()).toBe(true);
   });
 
   it('dice cuándo no se sabe si llegó a hacerse', async () => {

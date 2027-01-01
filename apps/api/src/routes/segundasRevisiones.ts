@@ -28,7 +28,7 @@ import {
   type Decision,
   type RevisionFila,
 } from '../lib/segundasRevisiones.js';
-import { esTitular } from '../lib/titular.js';
+import { esTitular, sinQuienResponda } from '../lib/titular.js';
 import { Rechazo, registrar, seudonimo, type Sello, type Tx } from '../nucleo/index.js';
 
 /**
@@ -318,7 +318,7 @@ async function cambiar(tx: Tx, d: Decision, motivo: string, quien: string): Prom
   if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, o.id);
   // Sobre una edición, la oferta sigue como esté: a la vista o en pausa.
   const noSeVeia = !o.retirada && (['pausada', 'sacada'].includes(freno.estado) || ['propuesto', 'rechazado'].includes(o.estado));
-  const estado = noSeVeia ? 'aprobado' : o.estado;
+  const estado = noSeVeia && !(await sinQuienResponda(tx, o)) ? 'aprobado' : o.estado;
   // Una comida que ya se ve puede cambiar el texto.
   if (o.que_es !== 'comida' || estado !== o.estado) await exigirHabilitacion(tx, o.activo_id, cambio.tipo ?? o.que_es);
   await tx.productos.update({ where: { id: o.id }, data: { ...paraEscribir(cambio), estado } });

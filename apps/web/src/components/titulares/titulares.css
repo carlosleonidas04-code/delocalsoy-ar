@@ -23,3 +23,5 @@ a.vitrina-comercios__boton { display: inline-flex; align-items: center; text-dec
 .aviso-como { margin-top: 20px; }
 .aviso-como ul { margin: 8px 0; padding-left: 20px; line-height: 1.45; }
 .titular-codigo { margin: 12px 0; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.08em; user-select: all; }
+.historial-ficha { margin: 0; padding: 0; list-style: none; }
+.pantalla-datos .historial-ficha li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--color-border-default); }

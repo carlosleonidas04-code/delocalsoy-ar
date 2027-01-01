@@ -6,18 +6,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLectura } from '../../hooks/useLectura';
 import { cuando, paraQuienVende } from '../../lib/frenosDeLugar';
+import { hashResumen } from '../../lib/comercioPropio';
 import { hashDeComercio } from '../../lib/navegacionIA';
 import { hashMisOfertas } from '../../lib/misOfertas';
 import {
   comoEsta,
   FALTA_EN_PALABRAS,
-  hashCuentaCobro,
   hashEsMio,
   hashMisDatos,
-  hashPasar,
-  hashQuienVende,
   leerMisComercios,
-  LO_QUE_SE_DECIDIO,
   mandar,
   porQueNo,
   RECIBIR_UN_COMERCIO,
@@ -94,15 +91,10 @@ function LoQueFalta({ c }: { c: MiComercio }) {
 }
 
 function UnComercio({ c, segundoPaso, alDejar }: { c: MiComercio; segundoPaso: boolean; alDejar: () => void }) {
-  const enlaces: [string, string][] = c.estado === 'comprobado' ? [['Mis ofertas', hashMisOfertas(c.comercio_id)]] : [];
+  // Lo demás de un comercio comprobado está adentro de «Abrir mi comercio».
+  const enlaces: [string, string][] = c.estado === 'comprobado' ? [['Abrir mi comercio', hashResumen(c.comercio_id)], ['Mis ofertas', hashMisOfertas(c.comercio_id)]] : [];
   if (c.estado === 'no_comprobado') enlaces.push(['Reclamar de nuevo', hashEsMio(c.comercio_id)]);
   if (c.estado === 'a_corregir' || (c.estado === 'comprobado' && c.correccion_pedida)) enlaces.push(['Corregir lo que te pidieron', hashMisDatos(c.comercio_id)]);
-  else if (c.estado === 'comprobado') enlaces.push(['Mis datos de quien vende', hashMisDatos(c.comercio_id)]);
-  if (c.estado === 'comprobado') {
-    enlaces.push(['Mi cuenta para cobrar', hashCuentaCobro(c.comercio_id)], ['Qué se decidió, y por qué', LO_QUE_SE_DECIDIO]);
-  }
-  if (c.estado === 'comprobado') enlaces.push(['Ver cómo lo ve quien compra', hashQuienVende(c.comercio_id)]);
-  if (c.estado === 'comprobado') enlaces.push(['Pasarlo a otra persona', hashPasar(c.comercio_id)]);
   const ficha = hashDeComercio(c.comercio_id);
   if (ficha !== null) enlaces.push(['Ver la ficha', ficha]);
   return (

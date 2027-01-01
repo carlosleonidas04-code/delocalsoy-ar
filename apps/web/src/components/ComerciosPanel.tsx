@@ -6,20 +6,15 @@ import { MI_COMERCIO, hashAvisar, hashBloquear, hashEsMio, hashQuienVende } from
 import { TEXTO_COMERCIO_NO_ESTA } from '../lib/miComercio';
 import {
   esOrigenSintetico,
-  type ComercioHistorialEntrada,
   type ComercioItem,
 } from '../lib/comercios';
 import {
-  EXPLICACION_HISTORIAL,
   INTRO_VITRINA,
-  MENSAJE_CARGANDO_HISTORIAL,
   MENSAJE_CARGANDO_VITRINA,
-  MENSAJE_ERROR_HISTORIAL,
   MENSAJE_ERROR_VITRINA,
-  MENSAJE_HISTORIAL_VACIO,
   MENSAJE_VITRINA_VACIA,
   TITULO_VITRINA,
-  descripcionHistorialVecino,
+  comoAtiende,
   etiquetaEstadoFichaVecino,
   etiquetaHabilitacionVecino,
   etiquetaNodoVecino,
@@ -27,7 +22,6 @@ import {
   etiquetaRubroVecino,
   etiquetaTitularVecino,
   etiquetaZonaVecino,
-  fechaCortaVecino,
   textoCantidadComercios,
 } from '../lib/comerciosVitrinaTexto';
 import {
@@ -39,6 +33,7 @@ import {
   getSubnodosParaMercado,
   type MarketplaceCategoria,
 } from '../lib/marketplaceCatalog';
+import { hashHistorial } from '../lib/historialDeFicha';
 import { useCatalogoLugares } from '../lib/catalogoLugares';
 import { FallaLugares } from './FallaLugares';
 import './titulares/titulares.css';
@@ -65,17 +60,26 @@ type PanelState =
   | { status: 'ok'; comercios: ComercioItem[] }
   | { status: 'error' };
 
-type HistorialState =
-  | { status: 'loading' }
-  | { status: 'ok'; entradas: ComercioHistorialEntrada[] }
-  | { status: 'error' };
-
 /** Una etiqueta con texto siempre: el color nunca es la única señal (WCAG 1.4.1). */
 function Etiqueta({ texto, tipo }: { texto: string; tipo?: 'origen-demo' }) {
   return (
     <span className="vitrina-comercios__etiqueta" data-tipo={tipo}>
       {texto}
     </span>
+  );
+}
+
+/** Lo que escribió el comercio, o quien lo sumó. Nadie lo comprueba, y se dice. */
+function LoQueCuenta({ c }: { c: ComercioItem }) {
+  const como = comoAtiende(c.atributos);
+  if (c.descripcion === null && c.horario === null && como === null) return null;
+  return (
+    <div>
+      {c.descripcion !== null && <p>{c.descripcion}</p>}
+      {c.horario !== null && <p>Horario: {c.horario}</p>}
+      {como !== null && <p>{como}</p>}
+      <p className="vitrina-comercios__nota">{c.titularidad_estado === 'verificada' ? 'Lo cuenta el comercio. No está comprobado.' : 'Lo contaron quienes cargaron la ficha. No está comprobado.'}</p>
+    </div>
   );
 }
 
@@ -137,94 +141,6 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
     setSubnodoFilter('all');
   };
 
-  // Historial por comercio: carga perezosa por botón (nada se precarga),
-  // toggle para cerrar y reintento ante el error (R5). Cada entrada declara
-  // su origen (R15).
-  const [historiales, setHistoriales] = useState<Record<string, HistorialState>>({});
-
-  const cargarHistorial = async (id: string) => {
-    setHistoriales((prev) => ({ ...prev, [id]: { status: 'loading' } }));
-    try {
-      if (!dataSource.getComercioHistorial) throw new Error('getComercioHistorial no implementado');
-      const entradas = await dataSource.getComercioHistorial(id);
-      setHistoriales((prev) => ({ ...prev, [id]: { status: 'ok', entradas } }));
-    } catch {
-      setHistoriales((prev) => ({ ...prev, [id]: { status: 'error' } }));
-    }
-  };
-
-  const alternarHistorial = (id: string) => {
-    const actual = historiales[id];
-    if (actual === undefined || actual.status === 'error') {
-      void cargarHistorial(id);
-      return;
-    }
-    setHistoriales((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
-  };
-
-  const textoBotonHistorial = (id: string): string => {
-    const h = historiales[id];
-    if (h === undefined) return 'Ver historial del comercio';
-    if (h.status === 'error') return 'Reintentar historial';
-    return 'Ocultar historial';
-  };
-
-  const renderHistorial = (id: string) => {
-    const h = historiales[id];
-    if (h === undefined) return null;
-    if (h.status === 'loading') {
-      return (
-        <p role="status" aria-live="polite" className="vitrina-comercios__nota">
-          {MENSAJE_CARGANDO_HISTORIAL}
-        </p>
-      );
-    }
-    if (h.status === 'error') {
-      return (
-        <p role="alert" aria-live="polite" className="vitrina-comercios__nota">
-          {MENSAJE_ERROR_HISTORIAL}{' '}
-          <button
-            type="button"
-            className="vitrina-comercios__boton"
-            onClick={() => void cargarHistorial(id)}
-          >
-            Reintentar
-          </button>
-        </p>
-      );
-    }
-    return (
-      <div className="vitrina-comercios__historial">
-        <p className="vitrina-comercios__nota">{EXPLICACION_HISTORIAL}</p>
-        {h.entradas.length === 0 ? (
-          <p className="vitrina-comercios__nota">{MENSAJE_HISTORIAL_VACIO}</p>
-        ) : (
-          <ol className="vitrina-comercios__pasos">
-            {h.entradas.map((e, i) => {
-              const fecha = fechaCortaVecino(e.occurred_at);
-              return (
-                <li key={e.type + '-' + e.occurred_at + '-' + String(i)}>
-                  {fecha !== null && <strong>{fecha} · </strong>}
-                  {descripcionHistorialVecino(e)}
-                  {e.sintetico && (
-                    <>
-                      {' '}
-                      <Etiqueta texto={etiquetaOrigenVecino(true)} tipo="origen-demo" />
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-    );
-  };
-
   const renderFicha = (c: ComercioItem) => {
     const zona = etiquetaZonaVecino(c.subnodo_key);
     return (
@@ -242,15 +158,7 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
             <Etiqueta texto={etiquetaOrigenVecino(true)} tipo="origen-demo" />
           )}
         </p>
-        <button
-          type="button"
-          className="vitrina-comercios__boton"
-          aria-expanded={historiales[c.id] !== undefined && historiales[c.id].status !== 'error'}
-          onClick={() => alternarHistorial(c.id)}
-        >
-          {textoBotonHistorial(c.id)}
-        </button>
-        {renderHistorial(c.id)}
+        <LoQueCuenta c={c} />
         {!esOrigenSintetico(c) && (
           <ComercioRelayForm
             comercioId={c.id}
@@ -262,6 +170,9 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
           <p className="vitrina-comercios__etiquetas">
             <a className="vitrina-comercios__boton" href={hashQuienVende(c.id)}>
               Datos de quien vende<span className="sr-only">: {c.titulo}</span>
+            </a>
+            <a className="vitrina-comercios__boton" href={hashHistorial(c.id)}>
+              Historial<span className="sr-only"> de {c.titulo}</span>
             </a>
             <a className="vitrina-comercios__boton" href={hashEsMio(c.id)}>
               Es mi comercio<span className="sr-only">: {c.titulo}</span>

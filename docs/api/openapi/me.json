@@ -643,5 +643,87 @@
         }
       }
     }
+  },
+  "/api/me/correo": {
+    "post": {
+      "summary": "Pide cambiar el correo, con la contraseña: manda un enlace al nuevo y un aviso al de ahora. Contesta igual si el nuevo ya tiene una cuenta (WP-8.4).",
+      "responses": {
+        "202": {
+          "description": "Envelope {success, data: {pedido: true}}"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "La contraseña no es la de la cuenta"
+        },
+        "409": {
+          "description": "Es el correo que ya tiene"
+        },
+        "429": {
+          "description": "Demasiados pedidos (header Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        },
+        "503": {
+          "description": "Sin correo saliente configurado"
+        }
+      }
+    }
+  },
+  "/api/me/correo/confirmar": {
+    "post": {
+      "summary": "Manda de nuevo el enlace para confirmar el correo. También la cuenta de visitante (WP-8.2).",
+      "responses": {
+        "202": {
+          "description": "Envelope {success, data: {confirmado}}: true si ya lo estaba y no hizo falta"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "429": {
+          "description": "Demasiados pedidos (header Retry-After)"
+        },
+        "500": {
+          "description": "Error interno sanitizado (AUD-06, #100)"
+        },
+        "503": {
+          "description": "Sin correo saliente configurado"
+        }
+      }
+    }
+  },
+  "/api/me/comercios/{id}/resumen": {
+    "get": {
+      "summary": "5.8 (§6): cuántas cosas hay en cada pestaña de «Mi comercio», con las mismas consultas. Sin nombres de quien escribe o compra",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "ResumenDeComercio"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "404": {
+          "description": "Comercio no encontrado, o esta cuenta no es su titular: la respuesta es la misma"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
   }
 }

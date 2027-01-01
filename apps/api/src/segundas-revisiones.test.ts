@@ -269,7 +269,8 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
       ]);
       expect(borrada.status, JSON.stringify(borrada.body)).toBe(200);
       expect([200, 404, 409]).toContain(contestada.status);
-      expect(await estadoDe(o)).toBe(contestada.status === 200 ? 'aprobado' : 'archivado');
+      // Si se fue quien vendía, la oferta queda retirada, se haya contestado antes o no.
+      expect(await estadoDe(o)).toBe(contestada.status === 200 && seVa === avisa ? 'aprobado' : 'archivado');
     }
   });
 

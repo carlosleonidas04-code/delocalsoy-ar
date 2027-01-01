@@ -10,8 +10,11 @@ import type { EstadoDelPase } from '../lib/pases';
 import PantallaCuentaCobro from './PantallaCuentaCobro';
 import PantallaEsMio from './PantallaEsMio';
 import PantallaMisDatos from './PantallaMisDatos';
+import PantallaHistorial from './PantallaHistorial';
+import PantallaMiFicha from './PantallaMiFicha';
 import PantallaPasar from './PantallaPasar';
 import PantallaQuienVende from './PantallaQuienVende';
+import PantallaResumen from './PantallaResumen';
 import PantallaRecibir from './PantallaRecibir';
 import PantallaTitulares from './PantallaTitulares';
 
@@ -98,6 +101,14 @@ describe('Datos de quien vende', () => {
     const texto = textoDe(html());
     for (const t of ['Ana Pérez', '27-28123456-6', 'Los Tamarindos 123', 'comprobado el 12 dic 2026', 'los declara el comercio']) expect(texto).toContain(t);
     expect(texto).not.toContain('Data Fiscal');
+  });
+  it('el WhatsApp, solo si el comercio lo muestra', () => {
+    const con = (whatsapp: string | null) => {
+      mundo.lecturas.leerQuienVende = listo({ puede_vender: true, ...DATOS, comprobado_en: '2026-12-12T15:00:00.000Z', cobra_por_aca: false, whatsapp });
+      return html();
+    };
+    expect(con('2644567890')).toContain('href="https://wa.me/5492644567890"');
+    expect(con(null)).not.toContain('WhatsApp');
   });
   it('si no puede vender, lo dice y no muestra datos', () => {
     mundo.lecturas.leerQuienVende = listo({ puede_vender: false });
@@ -301,5 +312,49 @@ describe('Recibir un comercio', () => {
     mundo.rol = 'visitante';
     expect(texto()).toContain('esa cuenta solo puede mirar');
     expect(texto()).not.toContain('Empieza con PC');
+  });
+});
+
+describe('Mi comercio · resumen, ficha e historial (5.8, parte D)', () => {
+  const resumen = {
+    comercio_id: 'c1', titulo: 'Panadería de ejemplo', nodo_key: 'capital', subnodo_key: null, mensajes: { cuantos: 0, ultimo: null },
+    ofertas: { a_la_vista: 4, en_revision: 1, a_corregir: 0, terminadas: 0, no_se_ven: 0, retiradas: 0 }, sin_confirmar: 0, promociones: { cuantas: 0, termina_la_ultima: null },
+    cuenta_cobro: 'sin_cuenta', cuenta_comprobada_en: null, habilitacion: { estado: 'sin_dato', fecha: null }, telefono: false, muestra_whatsapp: false,
+  };
+  const ver = (pantalla: typeof PantallaResumen) => renderToStaticMarkup(createElement(pantalla, { comercioId: 'c1' }));
+  const ficha = (algo: object = {}) =>
+    (mundo.lecturas.leerMiFicha = listo({
+      mio: mio({ estado: 'comprobado' }), segundoPaso: true, contacto: { telefono: null, mostrar_whatsapp: false },
+      ficha: { descripcion: 'Pan', horario: null, atributos: {}, local_a_la_calle: false, habilitacion: { estado: 'sin_dato' } }, ...algo,
+    }));
+
+  it('el resumen lleva a cada pantalla, y sin comprobar no muestra cantidades', () => {
+    mundo.lecturas.leerResumen = listo({ mio: mio({ estado: 'comprobado', en_revision: false }), resumen });
+    const html = ver(PantallaResumen);
+    for (const h of ['ofertas', 'promociones', 'cobro', 'ficha', 'datos', 'pasar']) expect(html).toContain(`href="#/mi/comercio/c1/${h}"`);
+    expect(textoDe(html)).toContain('4 publicadas · 1 en revisión');
+    mundo.lecturas.leerResumen = listo({ mio: mio(), resumen: null });
+    expect(textoDe(ver(PantallaResumen))).toContain('Revisión de los datos · Ahora');
+    expect(ver(PantallaResumen)).not.toContain('publicadas');
+  });
+  it('la ficha no trae nada marcado que el comercio no haya contado', () => {
+    ficha();
+    const html = ver(PantallaMiFicha);
+    expect(html.match(/<input[^>]*checked=""/g)).toHaveLength(2); // «Prefiero no decirlo» y «No, vendo desde mi casa»
+    expect(textoDe(html)).toContain('No cargaste un teléfono.');
+    expect(html).not.toContain('Mostrar mi WhatsApp');
+  });
+  it('sin publicar no se edita, y sin comprobar no se ve el teléfono', () => {
+    ficha({ ficha: null, contacto: { telefono: '2644567890', mostrar_whatsapp: false } });
+    expect(textoDe(ver(PantallaMiFicha))).toContain('La ficha todavía no se ve');
+    expect(ver(PantallaMiFicha)).not.toContain('<form');
+    ficha({ ficha: null, contacto: null });
+    expect(textoDe(ver(PantallaMiFicha))).toContain('Primero hay que comprobar que sos titular.');
+  });
+  it('el historial dice qué pasó, del más nuevo al más viejo, y si no está lo dice', () => {
+    mundo.lecturas.leerHistorial = listo({ titulo: 'Panadería de ejemplo', recortado: false, entradas: [{ type: 'comercio.titular_dejado', occurred_at: '2026-12-13T15:00:00Z' }, { type: 'comercio.ingestado', occurred_at: '2026-11-15T15:00:00Z' }] });
+    expect(textoDe(ver(PantallaHistorial))).toMatch(/13 dic 2026 Quien era titular lo dejó .* 15 nov 2026 Alguien sumó el comercio/);
+    mundo.lecturas.leerHistorial = falla('404');
+    expect(textoDe(ver(PantallaHistorial))).toContain('No encontramos este comercio.');
   });
 });

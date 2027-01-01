@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { hashMisOfertas } from '../../lib/misOfertas';
+import { LaPromocion } from '../ofertas/LaPromocion';
 import {
   ETIQUETAS_ESTADO_VIGENCIA,
   derivarEstadoVigencia,
@@ -76,6 +77,7 @@ export function OfertaFicha({ producto }: { producto: ProductoLista }) {
               : '$ ' + (ficha.precio_centavos / 100).toFixed(2) + ' AR (' + ficha.precio_centavos + ' centavos)'}
             {ficha.categoria !== null && ' · categoría: ' + ficha.categoria}
           </p>
+          {ficha.promocion !== null && <LaPromocion p={ficha.promocion} comercio={ficha.comercio ?? { id: null, titulo: null }} base="/" />}
           <p>
             oferta de:{' '}
             {ficha.comercio === null
