@@ -2,7 +2,7 @@
 
 Estado: PROPUESTAS, dibujadas el 1-ene-2027 a pedido de la DH. Todavía no tienen su visto bueno. Se ratifican con la firma de la DH en este PR. Paquetes 5.30, 5.31 y 5.32.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798841006-3eeb). Cada dibujo se abre con `#artboard-<nombre>`. Los precios, comercios y productos de los dibujos son de ejemplo. El precio sin impuestos nacionales está calculado con IVA del 21 % para todos: al programarlo sale de lo que cargó cada comercio.
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798841201-61e3). Cada dibujo se abre con `#artboard-<nombre>`. Los precios, comercios y productos de los dibujos son de ejemplo. El precio sin impuestos nacionales está calculado con IVA del 21 % para todos: al programarlo sale de lo que cargó cada comercio.
 
 ## 1. De dónde sale
 
@@ -36,20 +36,20 @@ Se ratifican con este PR. Ninguna cambia una regla firmada. Si alguna se lee dis
 11. **D-AL-11.** Lo vencido no se vende ni se regala. Para dar va solo la comida cerrada en su envase y sin vencer, igual que en «Dar y reusar».
 12. **D-AL-12.** Donde se puede agregar a la lista, pedir o sacar turno, se ven el precio final y, debajo, el precio sin impuestos nacionales; y el precio por kilo, litro o metro cuando se vende por peso o medida o viene envasado (D-MA-16).
 
-## 3. Decisiones que le tocan a la DH y no están tomadas
+## 3. Qué rubros ya decidió la DH y cuál espera
 
-| Qué | Hoy | Recomendación |
+| Qué | Cómo está | Qué sigue |
 |---|---|---|
-| Florería | No está entre los rubros para empezar (D-MA-37) | Sumarla: no pide habilitación de alimentos. Se pregunta junto con otros cinco rubros y la respuesta se escribe en la D-MA-37, en el PR #1228 |
-| Kiosco | No está entre los rubros para empezar (D-MA-37) | Sumarlo sin alcohol ni tabaco (D-MA-31). Se pregunta y se escribe en el mismo lugar |
-| Vinoteca | El alcohol espera (D-MA-37) | Que siga esperando la respuesta del abogado. Mientras tanto, la vinoteca figura en la guía, sin precios ni pedidos, y puede vender lo que no tiene alcohol cuando el rubro se sume |
+| Florería | Entra. La DH contestó «Los seis» el 1-ene-2027 (D-MA-37, escrita en el PR #1228) | Su código en la taxonomía y en `mercadoApertura.ts` |
+| Kiosco | Entra, sin alcohol ni tabaco (la misma respuesta y D-MA-31) | Lo mismo. La comida que venda pide la habilitación comprobada, como en cualquier comercio |
+| Vinoteca | El alcohol espera (D-MA-37) | Que siga esperando la respuesta del abogado. Mientras tanto figura en la guía, sin precios ni pedidos |
 
-Los dibujos 304, 305 y 306 quedan como propuesta. **No se programan hasta que la DH decida.** Si dice que no, se sacan del lienzo y de «Las vidrieras».
+El dibujo 306 queda como propuesta. **No se programa hasta que conteste el abogado y la DH decida.** Sumar un rubro no da por aprobadas sus pantallas: se aprueban con este PR.
 
 ## 4. Lo que piden al servidor
 
 - **Almacén (5.30):** ofertas de un comercio agrupadas por sección, con tamaño y unidad para la cuenta por kilo o litro; historial público de precios por oferta, sin decir quién lo cambió; carga y cambio de precios en tanda, cada uno con el mismo control que una oferta suelta (5.13 y `lib/comidaHabilitada.ts`); una lista común de productos; el reemplazo elegido por renglón de pedido.
-- **Rubros (5.31):** preguntas propias de cada rubro dentro de `detalle`, con un esquema por rubro, como en la ropa (5.27). Cantidad mínima y salto («de a 100 gramos», «de a un cuarto»). Opciones que quien compra elige (corte, sabores, hora), que viajan con el renglón del pedido. Cada rubro sale solo si `mercadoApertura.ts` lo tiene abierto. **Falta antes:** ferretería está en la D-MA-37 pero no tiene código en la taxonomía (`packages/contracts/src/directoryTaxonomy.ts`) ni en `mercadoApertura.ts`. Panadería, carnicería, verdulería y heladería tampoco tienen código propio: hoy entran en «Almacén y despensa» o en comida en general.
+- **Rubros (5.31):** preguntas propias de cada rubro dentro de `detalle`, con un esquema por rubro, como en la ropa (5.27). Cantidad mínima y salto («de a 100 gramos», «de a un cuarto»). Opciones que quien compra elige (corte, sabores, hora), que viajan con el renglón del pedido. Cada rubro sale solo si `mercadoApertura.ts` lo tiene abierto. **Falta antes:** ferretería, florería y kiosco están en la D-MA-37 pero no tienen código en la taxonomía (`packages/contracts/src/directoryTaxonomy.ts`) ni en `mercadoApertura.ts`. Panadería, carnicería, verdulería y heladería tampoco tienen código propio: hoy entran en «Almacén y despensa» o en comida en general.
 - **Precio (5.30 y 5.31):** cada oferta que se puede pedir devuelve el precio final, el precio sin impuestos nacionales y, si corresponde, el precio por kilo, litro o metro. Si falta alguno, no se publica (D-MA-16).
 - **Lo escrito en una tarjeta (304):** viaja con el pedido, lo ve solo el comercio y se borra a los 15 días de la entrega, junto con la dirección (D-MA-12 y D-MA-23).
 - **Gestión (5.32):** peso real por renglón; entrada de mercadería con costo, aparte de lo público; fecha de vencimiento por entrada; ventas del mismo día en las últimas 4 semanas.
@@ -62,10 +62,10 @@ Acordado con el hilo que programa el mercado. No mueve nada de lo que está en c
 | Cuándo | Qué | Pantallas |
 |---|---|---|
 | Con el 5.8 terminado | Cargar según el rubro, cargar de a muchos, cambiar precios y mis góndolas | 293, 294, 295, 307 |
-| Con el 5.10 | El almacén, comparar, traer la lista, precios a la vista y las vidrieras por rubro | 288 a 290, 292, 296 a 303 |
+| Con el 5.10 | El almacén, comparar, traer la lista, precios a la vista y las vidrieras por rubro | 288 a 290, 292, 296 a 305 |
 | Con el 5.11 y el 5.17 | Si falta algo y preparar los pedidos | 291, 308 |
 | Con el 5.18 | Para mañana, entró mercadería y lo que se pasa | 309 a 311 |
-| Cuando la DH decida | Florería, kiosco y vinoteca | 304 a 306 |
+| Cuando conteste el abogado y la DH decida | Vinoteca | 306 |
 
 El 5.18 queda donde está, después de abrir. Hasta entonces «La pasada del día» mantiene al día lo que hay sin contar unidades. Si la DH quiere el stock antes, se adelanta sin rehacer nada de esto.
 
@@ -1438,7 +1438,7 @@ $ 6.281 sin impuestos nacionales
 [ Ver mi lista ] → ola5-lista
 ```
 
-#### 304 · Florería (espera decisión)
+#### 304 · Florería
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-vid-floreria) · `ola5-vid-floreria`
 
@@ -1452,7 +1452,7 @@ $ 6.281 sin impuestos nacionales
 - Lo escrito en la tarjeta lo lee el comercio y se borra 15 días después de la entrega (D-MA-12 y D-MA-23).
 - Aclara que la foto es de un ramo parecido.
 
-**Aceptación:** **espera la decisión de la DH** (§3).
+**Aceptación:** la tarjeta la ve solo el comercio. No se programa hasta que el rubro tenga su código (§4).
 
 **Textos, en orden:**
 
@@ -1531,7 +1531,7 @@ La lee el comercio para copiarla y se borra 15 días después de la entrega. No 
 [ Ver mi lista ] → ola5-lista
 ```
 
-#### 305 · Kiosco (espera decisión)
+#### 305 · Kiosco
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola5-vid-kiosco) · `ola5-vid-kiosco`
 
@@ -1545,7 +1545,7 @@ La lee el comercio para copiarla y se borra 15 días después de la entrega. No 
 - Lo envasado dice cuánto sale el kilo o el litro.
 - Dice que cigarrillos y alcohol no se venden por acá.
 
-**Aceptación:** **espera la decisión de la DH** (§3).
+**Aceptación:** nunca se publica alcohol ni tabaco. No se programa hasta que el rubro tenga su código (§4).
 
 **Textos, en orden:**
 

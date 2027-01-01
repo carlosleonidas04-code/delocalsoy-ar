@@ -14,7 +14,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 - **Después de abrir** (2-ago-2027): 5.6, 5.14, 5.15, 5.16, 5.18 y tres de los nuevos: Organizaciones, Dar y reusar, y Trabajo y estudio.
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
 - Las dos decisiones de la DH del 24-dic sobre el mercado, avisos al teléfono y preguntas a la vista, son los paquetes 5.19 y 5.20 del PR #1153: van para abrir. La parte de adentro de los avisos va con el 5.7.
-- El 1-ene-2027, a la tarde, la DH pidió el almacén digital, las vidrieras por rubro y más ayuda para la gestión del comercio: 24 pantallas, en los paquetes 5.30, 5.31 y 5.32 (nuevos, propuestos). Florería, kiosco y vinoteca esperan una decisión de la DH.
+- El 1-ene-2027, a la tarde, la DH pidió el almacén digital, las vidrieras por rubro y más ayuda para la gestión del comercio: 24 pantallas, en los paquetes 5.30, 5.31 y 5.32 (nuevos, propuestos). La DH sumó florería y kiosco ese mismo día (D-MA-37); la vinoteca espera.
 - Una cosa del orden que no estaba escrita: los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
 
 ## 1. Cómo se lee
@@ -630,7 +630,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 5.31 · Vidrieras por rubro (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. Florería, kiosco y vinoteca no se programan hasta que la DH decida (D-MA-31 y D-MA-37). **Falta antes:** un código para ferretería en la taxonomía y en ese archivo; panadería, carnicería, verdulería y heladería tampoco tienen código propio.
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. La DH sumó florería y kiosco el 1-ene-2027, el kiosco sin alcohol ni tabaco (D-MA-37). La vinoteca no se programa hasta que conteste el abogado y la DH decida. **Falta antes:** un código para ferretería, florería y kiosco en la taxonomía y en ese archivo; panadería, carnicería, verdulería y heladería tampoco tienen código propio.
 
 - «296 · Las vidrieras» · Almacén y rubros · `ola5-vidrieras`
 - «297 · Panadería» · Almacén y rubros · `ola5-vid-panaderia`
@@ -640,8 +640,8 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «301 · Cafetería» · Almacén y rubros · `ola5-vid-cafeteria`
 - «302 · Ferretería» · Almacén y rubros · `ola5-vid-ferreteria`
 - «303 · Librería» · Almacén y rubros · `ola5-vid-libreria`
-- «304 · Florería (espera decisión)» · Almacén y rubros · `ola5-vid-floreria`
-- «305 · Kiosco (espera decisión)» · Almacén y rubros · `ola5-vid-kiosco`
+- «304 · Florería» · Almacén y rubros · `ola5-vid-floreria`
+- «305 · Kiosco» · Almacén y rubros · `ola5-vid-kiosco`
 - «306 · Vinoteca (espera decisión)» · Almacén y rubros · `ola5-vid-vinoteca`
 - «307 · Cargar según mi rubro» · Almacén y rubros · `ola5-cargarubro`
 
@@ -909,7 +909,7 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.22 · Dar y reusar | 2 | Después de abrir |
 | 5.23 · Trabajo y estudio | 11 | Después de abrir |
 | 5.30 · El almacén digital | 8 | Para abrir (propuesto el 1-ene-2027) |
-| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo florería, kiosco y vinoteca (propuesto el 1-ene-2027) |
+| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo la vinoteca (propuesto el 1-ene-2027) |
 | 5.32 · Gestión del comercio | 4 | La 308 para abrir; el resto con el 5.18 (propuesto el 1-ene-2027) |
 
 Además propongo, dentro de paquetes del tablero: «Herramientas por rol» en el 2.15; el segundo paso y recuperar una cuenta en el 8.1; los incidentes en el 7.6; las clases en el 5.14; «Qué hay este mes», el sello y la compra entre comercios en el 5.15; Plaza por sector con los espacios verdes del 4.4, y el reparto de las pantallas dentro del 4.1 a 4.3, del 5.8, 5.10, 5.11 y 5.12, y en partes del 5.6 y el 5.16.
