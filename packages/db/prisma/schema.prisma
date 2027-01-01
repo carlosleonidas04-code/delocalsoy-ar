@@ -631,17 +631,59 @@ model productos {
   precio_centavos Int?      // MK-3b (#426): precio en centavos AR ENTEROS — jamás float (D2); null = sin_dato (R15)
   vigencia_desde  DateTime? // MK-3b (#426): ventana de vigencia declarada (RFC-027)
   vigencia_hasta  DateTime? // MK-3b (#426): ventana de vigencia declarada (RFC-027)
+  // 5.8: lo que declara el titular. Con `tipo` puesto, está completa (la base lo exige).
+  tipo                          String? // packages/contracts/src/ofertas.ts
+  descripcion                   String?
+  unidad                        String?
+  contenido_cantidad            Float?
+  contenido_medida              String?
+  sin_cargo                     Boolean   @default(false)
+  precio_sin_impuestos_centavos Int?
+  arrepentimiento               String?
+  sin_arrepentimiento_por       String?
+  condicion                     String?
+  cuotas                        Json?
+  formas                        String[]  @default([])
+  anticipacion_dias             Int?
+  grande                        Boolean   @default(false)
+  hoy                           String?
+  hoy_confirmado_en             DateTime?
+  se_hace_en                    String?
+  detalle                       Json?
+  version                       Int       @default(1) // la sube la base
+  clave_alta                    String?
+  a_cargo_de                    String? // qué titular la publicó o la revisó
+  retirada_en                   DateTime? // la retiró quien vende: puede volver
   created_by_hash String   @map("created_by_hash") // pseudónimo — sin PII
   created_at      DateTime @default(now()) @map("created_at")
   updated_at      DateTime @updatedAt @map("updated_at")
 
   activo activos @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares? @relation(fields: [a_cargo_de], references: [id])
+  precios oferta_precios[]
   frenos oferta_frenos[]
   fotos  fotos[]
 
   @@unique([activo_id, slug])
+  @@unique([activo_id, clave_alta])
   @@index([estado])
+  @@index([a_cargo_de])
   @@map("productos")
+}
+
+/// A cuánto estuvo a la vista una oferta, y cuándo (D-MA-2). La escribe la base con
+/// un disparador: ninguna ruta. La lectura pública es la vista `ofertas_publicas`.
+model oferta_precios {
+  id              BigInt    @id @default(autoincrement())
+  producto_id     String
+  precio_centavos Int
+  unidad          String?
+  desde           DateTime
+  hasta           DateTime?
+
+  producto productos @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+
+  @@index([producto_id, desde])
 }
 
 /// Por qué una oferta espera a una persona, y qué se decidió (5.13, parte A). No
@@ -1199,6 +1241,7 @@ model comercio_titulares {
   terminado_en               DateTime? @map("terminado_en")
   borrar_en                  DateTime? @map("borrar_en") // la tarea diaria del worker
 
+  ofertas productos[]
   activo  activos   @relation(fields: [activo_id], references: [id], onDelete: Cascade)
   usuario usuarios? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
   cuentas comercio_cuentas_cobro[]

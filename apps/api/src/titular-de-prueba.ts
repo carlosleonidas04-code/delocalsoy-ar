@@ -43,3 +43,22 @@ export async function comprobarDePrueba(base: string, comercioId: string, tokenM
   await prisma.segundo_paso.deleteMany({ where: { usuario_id: usuario_id as string, clave_cifrada: 'x' } });
   return r;
 }
+
+/** Lo que le falta a un comercio de prueba para publicar en el momento (5.8): los datos del titular, su segundo paso y la habilitación. */
+export async function listoParaPublicar(comercioId: string): Promise<void> {
+  const prisma = await laBase();
+  const { usuario_id } = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: comercioId, estado: 'comprobado' } });
+  await prisma.comercio_titulares.updateMany({
+    where: { activo_id: comercioId, estado: 'comprobado' },
+    data: { nombre_legal: 'Titular de prueba', cuit: CUIT_DE_PRUEBA, domicilio: 'Calle de prueba 123', correo_atencion: 'atencion@example.test', ok_cuit: true, ok_comercio: true, ok_persona: true },
+  });
+  const activo = { clave_cifrada: 'x', activo_en: new Date() };
+  await prisma.segundo_paso.upsert({ where: { usuario_id: usuario_id as string }, create: { usuario_id: usuario_id as string, ...activo }, update: activo });
+  await prisma.comercio_ficha.update({ where: { activo_id: comercioId }, data: { habilitacion: { estado: 'verificada' } } });
+}
+
+/** Lo que una oferta tiene que decir, sin precio. */
+export const COMPLETA = { tipo: 'producto', formas: ['en_el_local'], arrepentimiento: 'tiene', condicion: 'nuevo' };
+export const ofertaDePrueba = (nombre: string, mas: object = {}) => ({ clave_alta: crypto.randomUUID(), nombre, ...COMPLETA, ...mas });
+/** El precio, con lo que va siempre con él. */
+export const conPrecio = (precio_centavos: number) => ({ precio_centavos, precio_sin_impuestos_centavos: precio_centavos, unidad: 'unidad' });

@@ -1,7 +1,7 @@
 {
   "/api/productos": {
     "get": {
-      "summary": "MARKET-CAP MK-3b (#426, sub-épica #152): catálogo público de ofertas del Mercado de Proximidad — DOBLE compuerta (solo producto aprobado cuyo comercio padre está aprobado y público con ficha de mercado: propuesto, rechazado, archivado y restricted jamás salen; las ofertas de activos NO comerciales siguen en /api/activos/{id}/productos, VIG-005); filtros ?nodo ?subnodo ?rubro (por CÓDIGO, canon de 11 o legado cat-*) ?precio_max (centavos AR enteros) ?vigente=true (excluye SOLO la ventana vencida — RFC-027: caducidad declarada, no silenciosa) y ?q (LIKE simple por nombre, decisión DH 2026-11-07 — la búsqueda semántica vive en el RAG VIG-006); take 100 v1 (MK-0 §2.5); público anónimo, sin PII, estado_vigencia DERIVADO en lectura",
+      "summary": "MARKET-CAP MK-3b (#426, sub-épica #152): catálogo público de ofertas del Mercado de Proximidad — DOBLE compuerta (solo producto aprobado cuyo comercio padre está aprobado y público con ficha de mercado: propuesto, rechazado, archivado y restricted jamás salen; las ofertas de activos NO comerciales siguen en /api/activos/{id}/productos, VIG-005); filtros ?nodo ?subnodo ?rubro (por CÓDIGO, canon de 11 o legado cat-*) ?precio_max (centavos AR enteros) ?vigente (se acepta y no cambia nada: lo que terminó no sale nunca en la lista, 5.8) y ?q (LIKE simple por nombre, decisión DH 2026-11-07 — la búsqueda semántica vive en el RAG VIG-006); take 100 v1 (MK-0 §2.5); público anónimo, sin PII, estado_vigencia DERIVADO en lectura",
       "parameters": [
         {
           "name": "nodo",
@@ -57,7 +57,7 @@
       ],
       "responses": {
         "200": {
-          "description": "Ofertas públicas del Mercado (máx. 100, orden created_at desc) con precio_centavos, ventana de vigencia declarada y estado_vigencia derivado (sin_vigencia|programada|vigente|vencida)"
+          "description": "Ofertas a la vista (máx. 100, de la más nueva a la más vieja), con los mismos campos que GET /api/productos/{productoId}"
         },
         "400": {
           "description": "Filtros inválidos (ProductoFiltroSchema) — sin eco del valor"
@@ -83,7 +83,7 @@
       ],
       "responses": {
         "200": {
-          "description": "Ficha pública de la oferta (sin PII por construcción — relay MK-4, sin contacto en v1)"
+          "description": "La oferta, de la vista ofertas_publicas: precio por medida, hoy_confirmado, termina_en y se_puede_pedir. Una que terminó se lee acá, con estado_vigencia vencida"
         },
         "404": {
           "description": "Producto no encontrado (honesto, sin eco, ADR-036)"
@@ -94,7 +94,7 @@
       }
     },
     "patch": {
-      "summary": "MARKET-CAP MK-3b (#426): edición de la oferta — titular verificado del comercio padre o moderador|admin (403 real sin eco, Ley 25.326; para productos de activos SIN ficha de mercado no existe titular: solo moderación, frontera declarada R15); ProductoEdicionSchema: edición PARCIAL por campos presentes (nombre, categoria, temporada_meses, precio_centavos — centavos AR ENTEROS jamás float, MK-3 D2; vigencia_desde/vigencia_hasta YYYY-MM-DD o null limpia el campo), justificación pública >=10 (ADR-038) con anti-PII sin eco (ADR-020 cond. 1); PATCH vacío 400 (R15); sello producto.atributos_editados en events_raw con payload {producto_id, activo_id, slug, nodo_key, subnodo_key, campos_editados, justificacion, actualizado_por_hash} y rollback si falla (R4/R15)",
+      "summary": "Cambiar una oferta. Su titular, en el momento y sin explicar por qué (5.8, D-MA-1): tiene que quedar completa, y con version se evita que dos teléfonos se pisen. La moderación solo corrige lo que cargó otra persona en un comercio sin titular y lo que no es de un comercio, con justificacion pública de 10 letras o más (ADR-038)",
       "parameters": [
         {
           "name": "productoId",
@@ -107,19 +107,25 @@
       ],
       "responses": {
         "200": {
-          "description": "Oferta actualizada + campos_editados + sello en events_raw. Si el control frena el cambio, la oferta sigue como estaba y freno dice por qué (5.13)"
+          "description": "La oferta y campos_editados. Al titular, camino: publicada, espera (con freno) o guardada (con falta: lo que le falta al comercio). Si el control frena el cambio, la oferta sigue como estaba (5.13)"
         },
         "400": {
-          "description": "Datos inválidos, PATCH vacío, precio float, ventana de vigencia invertida o PII — sin eco del valor"
+          "description": "Datos inválidos, cambio vacío, un dato personal, un enlace o una cuenta (texto), o le falta algo (oferta_incompleta, con falta). Sin repetir el valor"
         },
         "401": {
           "description": "Bearer token ausente o inválido"
         },
         "403": {
-          "description": "Ni titular verificado del comercio padre ni moderación (403 real, sin eco)"
+          "description": "No es su titular. También para la moderación, si el comercio tiene titular"
         },
         "404": {
           "description": "Producto no encontrado (honesto, R15)"
+        },
+        "409": {
+          "description": "Cambió en otro teléfono (cambio_concurrente, con data), o volver a mostrarla es publicar y al comercio le falta algo (falta_para_publicar, comercio_frenado)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
         },
         "500": {
           "description": "Error interno sanitizado (R5a, #100) — sin sello no hay edición acreditada (rollback)"
@@ -160,13 +166,127 @@
           "description": "Producto no encontrado (honesto, R15)"
         },
         "409": {
-          "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
+          "description": "El producto ya está en ese estado (sin transición no hay evento). Una comida no se aprueba si el comercio no tiene la habilitación comprobada (codigo: sin_habilitacion). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
         },
         "500": {
           "description": "Error interno sanitizado (R5a, #100)"
         },
         "503": {
           "description": "Sin JWT_SECRET (identidad cerrada, fail-closed)"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/hoy": {
+    "put": {
+      "summary": "El titular dice cómo está hoy su oferta: disponible, a_pedido, no_hay o null (5.8). También la confirma por 15 días",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "La oferta, con camino"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular)"
+        },
+        "404": {
+          "description": "La oferta no existe"
+        },
+        "409": {
+          "description": "No está publicada (no_se_ve) o ya terminó (ya_termino)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/retirar": {
+    "post": {
+      "summary": "El titular retira su oferta: deja de verse en el momento, sin motivo, y puede volver (5.8)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "La oferta, archivada"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular)"
+        },
+        "404": {
+          "description": "La oferta no existe"
+        },
+        "409": {
+          "description": "Ya no estaba publicada (no_se_ve), o cambió en otro teléfono (cambio_concurrente, con data)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
+        }
+      }
+    }
+  },
+  "/api/productos/{productoId}/volver": {
+    "post": {
+      "summary": "El titular vuelve a publicar una que retiró. Pasa otra vez por el control (5.8)",
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "La oferta. camino: publicada o espera, con freno"
+        },
+        "400": {
+          "description": "Datos inválidos"
+        },
+        "401": {
+          "description": "Sin sesión"
+        },
+        "403": {
+          "description": "No es el titular del comercio (codigo no_es_titular) o la sacó la moderación (la_saco_moderacion)"
+        },
+        "404": {
+          "description": "La oferta no existe"
+        },
+        "409": {
+          "description": "Ya está publicada (ya_esta), ya terminó (ya_termino), al comercio le falta algo (falta_para_publicar, con falta), está frenado (comercio_frenado), tiene 200 a la vista (muchas_ofertas) o cambió en otro teléfono (cambio_concurrente)"
+        },
+        "429": {
+          "description": "Más de 200 cambios en el día para ese comercio"
         }
       }
     }

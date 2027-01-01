@@ -21,6 +21,7 @@ import {
 } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
+import { respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
 import { avisarAlTitular, decidirAviso, esperarCuentas, selloDelAviso } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
@@ -223,7 +224,7 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
       data: casos.flatMap((c, i) => {
         const o = objetos[i];
         if (o === null) return [];
-        const [primero, categoria = null] = o.texto;
+        const [primero, categoria = null, descripcion = null] = o.texto;
         const oferta = o.tipo === 'oferta';
         return [
           {
@@ -234,7 +235,7 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             nodo_key: c.activo.nodo_key,
             nombre: oferta ? primero : null,
             categoria: oferta ? categoria : null,
-            descripcion: oferta ? null : (c.guardado ?? primero),
+            descripcion: oferta ? descripcion : (c.guardado ?? primero),
             estado: c.estado,
             oculto: c.oculto,
             desde: c.creado_en,
@@ -243,7 +244,7 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             detalles: c.avisos.flatMap((a) => (a.detalle === null ? [] : [a.detalle])),
             /** Lo que se le pidió corregir la vez anterior. */
             pedido: c.accion === 'corregir' ? c.motivo : null,
-            alerta: oferta ? porQueEspera({ nombre: primero ?? '', categoria }, false) : null,
+            alerta: oferta ? porQueEspera({ nombre: primero ?? '', categoria, descripcion }, false) : null,
             // La descripción de un comercio todavía no se puede editar.
             se_puede_corregir: oferta && c.activo.titulares.length > 0,
             /** Lo avisó quien está mirando, y hay otra persona que puede decidir. */
@@ -302,7 +303,7 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
     res.json({ success: true, data: { id: req.params.id, accion } });
   } catch (err) {
     if (err instanceof Cambio) responderQueCambio(res);
-    else fallo(res, 'decidir', err);
+    else if (!respondioSinHabilitacion(res, err)) fallo(res, 'decidir', err);
   }
 });
 

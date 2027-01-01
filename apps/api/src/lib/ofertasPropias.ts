@@ -1,5 +1,7 @@
 import { detectaPII } from './anti-pii.js';
-import type { FrenoFila } from './frenosDeOfertas.js';
+import { faltaEnLaOferta, type FaltaEnLaOferta } from '@delocalsoy/contracts';
+import { loQueCambia, type FrenoFila } from './frenosDeOfertas.js';
+import { propia, type OfertaFila } from './ofertasDelTitular.js';
 
 /**
  * Lectura de las ofertas de un comercio para quien las escribió (H26).
@@ -8,32 +10,27 @@ import type { FrenoFila } from './frenosDeOfertas.js';
  * se descarta si trae un dato personal (Ley 25.326).
  */
 
-export type ProductoParaLectura = {
-  id: string;
-  nombre: string;
-  slug: string;
-  estado: string;
-  precio_centavos: number | null;
-  vigencia_desde: Date | null;
-  vigencia_hasta: Date | null;
-};
+/** Con las cuentas que hace la base: hasta cuándo se ofrece y si se puede pedir. */
+export type ProductoParaLectura = OfertaFila & { termina_en: Date | null; hoy_confirmado: boolean; se_puede_pedir: boolean };
 
 export type SelloEstadoProducto = {
   occurred_at: string;
   payload: Record<string, unknown>;
 };
 
-export type OfertaPropia = {
-  id: string;
-  nombre: string;
-  slug: string;
-  estado: string;
+export type OfertaPropia = ReturnType<typeof propia> & {
   se_lee: string;
   motivo: string | null;
-  precio_centavos: number | null;
+  termina_en: Date | null;
+  hoy_confirmado: boolean;
+  se_puede_pedir: boolean;
+  /** La retiró quien vende: puede volver a publicarla. */
+  retirada: boolean;
+  /** Lo que hay que completar: la cargó otra persona, o es de antes. */
+  falta: FaltaEnLaOferta[];
   estado_vigencia: 'sin_vigencia' | 'programada' | 'vigente' | 'vencida' | null;
   /** Por qué no sale, o por qué espera el cambio. */
-  freno: Pick<FrenoFila, 'causa' | 'palabra' | 'estado' | 'motivo' | 'cambio'> | null;
+  freno: (Pick<FrenoFila, 'causa' | 'palabra' | 'estado' | 'motivo'> & { cambio: ReturnType<typeof loQueCambia> }) | null;
 };
 
 /** Los que todavía explican algo: los ya resueltos no. */
@@ -41,12 +38,13 @@ const EXPLICA = ['espera', 'a_corregir', 'pausada', 'sacada', 'no_se_publica'];
 
 export function estadoVigenciaOferta(
   desde: Date | null,
-  hasta: Date | null,
+  termina: Date | null,
   ahora: number = Date.now(),
 ): 'sin_vigencia' | 'programada' | 'vigente' | 'vencida' {
-  if (desde === null && hasta === null) return 'sin_vigencia';
-  if (desde !== null && desde.getTime() > ahora) return 'programada';
-  if (hasta !== null && hasta.getTime() < ahora) return 'vencida';
+  if (desde === null && termina === null) return 'sin_vigencia';
+  if (termina !== null && termina.getTime() <= ahora) return 'vencida';
+  // El día empieza a la medianoche de San Juan.
+  if (desde !== null && desde.getTime() + 3 * 3_600_000 > ahora) return 'programada';
   return 'vigente';
 }
 
@@ -58,7 +56,7 @@ function fechaCorta(isoDia: string): string | null {
   return dia + '/' + mes;
 }
 
-function seLee(estado: string, vigencia: OfertaPropia['estado_vigencia'], desde: Date | null): string {
+function seLee({ estado, vigencia_desde: desde, termina_en: termina }: ProductoParaLectura, vigencia: OfertaPropia['estado_vigencia']): string {
   if (estado === 'propuesto') return 'En revisión · todavía no la ven los vecinos';
   if (estado === 'rechazado') return 'No aprobada';
   if (estado === 'archivado') return 'Retirada';
@@ -68,7 +66,10 @@ function seLee(estado: string, vigencia: OfertaPropia['estado_vigencia'], desde:
       const corta = fechaCorta(desde.toISOString().slice(0, 10));
       if (corta !== null) return 'Se verá desde el ' + corta;
     }
-    if (vigencia === 'vencida') return 'Vencida · sigue visible marcada como vencida';
+    if (vigencia === 'vencida' && termina !== null) {
+      // Un milisegundo antes: lo que vale hasta las 24 del 20 terminó el 20.
+      return 'Terminó el ' + fechaCorta(new Date(termina.getTime() - 3 * 3_600_000 - 1).toISOString().slice(0, 10)) + ' · no sale en las listas';
+    }
     return 'Visible para los vecinos';
   }
   return 'Sin dato';
@@ -106,24 +107,25 @@ export function armarOfertasPropias(
   }
 
   return productos.map((producto) => {
-    const vigencia = producto.estado === 'aprobado' ? estadoVigenciaOferta(producto.vigencia_desde, producto.vigencia_hasta, ahora) : null;
+    const vigencia = producto.estado === 'aprobado' ? estadoVigenciaOferta(producto.vigencia_desde, producto.termina_en, ahora) : null;
     const sello = ultimo.get(producto.id);
     const muestraMotivo = ['rechazado', 'archivado', 'pausado'].includes(producto.estado);
     const motivo = muestraMotivo && sello !== undefined && sello.estado === producto.estado ? sello.motivo : null;
     const freno = deCada.get(producto.id);
     return {
-      id: producto.id,
-      nombre: producto.nombre,
-      slug: producto.slug,
-      estado: producto.estado,
-      se_lee: seLee(producto.estado, vigencia, producto.vigencia_desde),
+      ...propia(producto),
+      se_lee: seLee(producto, vigencia),
       motivo: freno !== undefined && muestraMotivo ? (freno.motivo ?? motivo) : motivo,
-      precio_centavos: producto.precio_centavos,
+      termina_en: producto.termina_en,
+      hoy_confirmado: producto.hoy_confirmado,
+      se_puede_pedir: producto.se_puede_pedir,
+      retirada: producto.retirada_en !== null,
+      falta: faltaEnLaOferta(producto),
       estado_vigencia: vigencia,
       freno:
         freno === undefined || !EXPLICA.includes(freno.estado)
           ? null
-          : { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, motivo: freno.motivo, cambio: freno.cambio },
+          : { causa: freno.causa, palabra: freno.palabra, estado: freno.estado, motivo: freno.motivo, cambio: loQueCambia(freno.cambio) },
     };
   });
 }

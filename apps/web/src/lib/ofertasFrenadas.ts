@@ -2,7 +2,7 @@
  * Ofertas frenadas (5.13, parte A): por qué espera cada una, cómo se vería y qué
  * se puede decidir, en palabras. Quién puede lo controla el servidor.
  */
-import type { CausaDeFreno, DecisionDeOferta } from '@delocalsoy/contracts';
+import type { CamposDelTitular, CausaDeFreno, DecisionDeOferta } from '@delocalsoy/contracts';
 import { fechaYHora } from './fechas';
 import { conPermiso } from './gestion';
 import { leerCuerpo } from './lectura';
@@ -12,6 +12,7 @@ export interface OfertaParaMirar {
   id: string;
   nombre: string;
   categoria: string | null;
+  descripcion?: string | null;
   precio_centavos: number | null;
   estado: string;
   comercio: string;
@@ -24,7 +25,7 @@ export interface OfertaParaMirar {
     estado: string;
     desde: string;
     /** Lo que quiere cambiar quien vende. La versión de antes sigue a la vista. */
-    cambio: { nombre?: string; categoria?: string; temporada_meses?: number[]; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null } | null;
+    cambio: (Partial<CamposDelTitular> & { nombre?: string; categoria?: string; temporada_meses?: number[]; precio_centavos?: number | null; vigencia_desde?: string | null; vigencia_hasta?: string | null }) | null;
   } | null;
   /** En una en pausa: lo que el control encuentra en el texto de ahora. */
   alerta?: { causa: CausaDeFreno; palabra: string | null } | null;
@@ -89,10 +90,12 @@ const fechaDeVigencia = (f: string | null | undefined): string | null => (f ? f.
 export function comoSeVeria(o: OfertaParaMirar): Array<[string, string]> {
   const cambio = o.freno?.cambio ?? {};
   const categoria = cambio.categoria ?? o.categoria;
+  const descripcion = cambio.descripcion === undefined ? o.descripcion : cambio.descripcion;
   const desde = fechaDeVigencia(cambio.vigencia_desde);
   const hasta = fechaDeVigencia(cambio.vigencia_hasta);
   return [
     ['Nombre', cambio.nombre ?? o.nombre],
+    ...(descripcion ? ([['Descripción', descripcion]] as Array<[string, string]>) : []),
     ['Precio', precio(cambio.precio_centavos === undefined ? o.precio_centavos : cambio.precio_centavos)],
     ...(categoria ? ([['Categoría', categoria.replace(/_/g, ' ')]] as Array<[string, string]>) : []),
     ...(cambio.temporada_meses ? ([['Meses', cambio.temporada_meses.map(nombreDelMes).join(', ') || 'sin dato']] as Array<[string, string]>) : []),
@@ -139,6 +142,9 @@ export function comoQuedo(accion: Accion, o: OfertaParaMirar): string[] {
   }
 }
 
+/** Comida sin habilitación no se publica (5.8, §13). */
+export const SIN_HABILITACION = 'Es comida y el comercio no tiene la habilitación comprobada: así no se puede publicar. Comprobala primero en la ficha del comercio, o decidí otra cosa.';
+
 export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
   switch (r.estado) {
     case 0:
@@ -154,6 +160,7 @@ export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
     case 404:
     case 409:
       if (r.codigo === 'tiene_aviso') return 'Alguien avisó algo de esta oferta y falta contestarle. Se decide en Gestión, «Avisos y segundas revisiones».';
+      if (r.codigo === 'sin_habilitacion') return SIN_HABILITACION;
       return 'La oferta cambió, o alguien ya decidió, mientras la mirabas. Volvé a la lista y abrila de nuevo.';
     case 429:
       return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';

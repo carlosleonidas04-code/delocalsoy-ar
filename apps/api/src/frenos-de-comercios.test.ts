@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import { COMPLETA, conPrecio, listoParaPublicar, ofertaDePrueba } from './titular-de-prueba.js';
 
 // 5.13, parte C (D-MA-32): frenar un comercio y sacar el freno. El 15 es el
 // intento del §11 de la especificación.
@@ -98,7 +99,9 @@ describe.skipIf(!dbUp)('frenar un comercio', () => {
   it('frenado no publica ni recibe pedidos; lo que ya se ve, sigue; al sacarlo, vuelve', async () => {
     const c = await nuevoComercio();
     await prisma.productos.create({ data: { activo_id: c, slug: 'libro', nombre: 'Libro usado', estado: 'aprobado', temporada_meses: [], created_by_hash: 'x' } });
-    const cargar = (token: string, slug: string) => pedir('POST', `/api/activos/${c}/productos`, token, { slug, nombre: 'Cuaderno rayado' });
+    const cargar = (token: string, slug: string) =>
+      pedir('POST', `/api/activos/${c}/productos`, token, token === ANA ? ofertaDePrueba('Cuaderno rayado') : { slug, nombre: 'Cuaderno rayado' });
+    await listoParaPublicar(c);
     expect(await faltaParaPublicar(c)).not.toContain('comercio_frenado');
 
     const freno = await frenado(c);
@@ -224,12 +227,12 @@ describe.skipIf(!dbUp)('frenar un comercio', () => {
 
   it('con el freno, cambiarle el nombre a una oferta que se ve espera; el precio sale en el momento', async () => {
     const c = await nuevoComercio();
-    const { id } = await prisma.productos.create({ data: { activo_id: c, slug: 'pan', nombre: 'Pan casero', estado: 'aprobado', temporada_meses: [], created_by_hash: 'x' } });
+    const { id } = await prisma.productos.create({ data: { activo_id: c, slug: 'pan', nombre: 'Pan casero', estado: 'aprobado', temporada_meses: [], created_by_hash: 'x', ...COMPLETA } });
     const editar = (mas: object) => pedir('PATCH', `/api/productos/${id}`, ANA, { justificacion: 'Cambió lo que ofrezco.', ...mas });
     await frenado(c);
     expect((await editar({ nombre: 'Bicicleta usada' })).body.freno).toEqual({ causa: 'comercio_frenado', palabra: null });
     expect((await prisma.productos.findUniqueOrThrow({ where: { id } })).nombre).toBe('Pan casero');
-    expect((await editar({ precio_centavos: 90_000 })).body.freno).toBeUndefined();
+    expect((await editar(conPrecio(90_000))).body.freno).toBeUndefined();
     expect((await prisma.productos.findUniqueOrThrow({ where: { id } })).precio_centavos).toBe(90_000);
   });
 

@@ -19,7 +19,8 @@ import {
 import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
 import { enElRecuadro, puntoPublico, tieneLocalALaCalle } from '../lib/punto-publico.js';
-import { armarOfertasPropias } from '../lib/ofertasPropias.js';
+import { armarOfertasPropias, type ProductoParaLectura } from '../lib/ofertasPropias.js';
+import { ofertasDelComercio } from '../lib/ofertasPublicas.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { yaCambio } from '../lib/decision.js';
 import { aQuienesBloqueo, quienBloqueo } from '../lib/bloqueos.js';
@@ -450,7 +451,7 @@ router.get('/:id', async (req: Request, res: Response) => {
   try {
     const activo = await prisma.activos.findUnique({
       where: { id },
-      include: { comercio_ficha: true, operativa: true, productos: true },
+      include: { comercio_ficha: true, operativa: true },
     });
     if (
       !activo ||
@@ -461,9 +462,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, error: 'comercio no encontrado' });
       return;
     }
-    const productos = ((activo.productos ?? []) as Array<{ estado?: string }>)
-      .filter((p) => p.estado === 'aprobado')
-      .map(sinAutor);
+    const productos = await ofertasDelComercio(activo.id);
     const operativa = activo.operativa ?? null;
     const ficha = fichaPublica(activo as ActivoConFicha);
     res.json({
@@ -598,11 +597,12 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       return;
     }
 
-    const productos = await prisma.productos.findMany({
-      where: { activo_id: id },
-      orderBy: { created_at: 'desc' },
-    });
-    const ids = productos.map((producto: { id: string }) => producto.id);
+    const productos = (await prisma.$queryRaw`
+      SELECT p.*, "oferta_termina_en"(p."vigencia_hasta", p."detalle") AS "termina_en",
+             COALESCE(v."hoy_confirmado", false) AS "hoy_confirmado", COALESCE(v."se_puede_pedir", false) AS "se_puede_pedir"
+        FROM "productos" p LEFT JOIN "ofertas_publicas" v ON v."id" = p."id"
+       WHERE p."activo_id" = ${id} ORDER BY p."created_at" DESC, p."id"`) as ProductoParaLectura[];
+    const ids = productos.map((producto) => producto.id);
     const sellos = ids.length === 0
       ? []
       : ((await prisma.events_raw.findMany({
@@ -618,23 +618,7 @@ router.get('/:id/ofertas', requireJwt, async (req: Request, res: Response) => {
       orderBy: { creado_en: 'asc' },
     })) as FrenoFila[];
     const ofertas = armarOfertasPropias(
-      productos.map((producto: {
-        id: string;
-        nombre: string;
-        slug: string;
-        estado: string;
-        precio_centavos: number | null;
-        vigencia_desde: Date | null;
-        vigencia_hasta: Date | null;
-      }) => ({
-        id: producto.id,
-        nombre: producto.nombre,
-        slug: producto.slug,
-        estado: producto.estado,
-        precio_centavos: producto.precio_centavos ?? null,
-        vigencia_desde: producto.vigencia_desde ?? null,
-        vigencia_hasta: producto.vigencia_hasta ?? null,
-      })),
+      productos,
       sellos.map((sello) => ({
         occurred_at: sello.occurred_at.toISOString(),
         payload: sello.payload,
