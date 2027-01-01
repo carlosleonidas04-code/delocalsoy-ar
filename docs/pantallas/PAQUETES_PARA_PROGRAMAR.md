@@ -14,6 +14,7 @@ Fuentes: el tablero de paquetes del [plan integral](https://claude.ai/artifact/7
 - **Después de abrir** (2-ago-2027): 5.6, 5.14, 5.15, 5.16, 5.18 y tres de los nuevos: Organizaciones, Dar y reusar, y Trabajo y estudio.
 - Tres paquetes dicen «Espera una decisión» y la DH ya decidió el 24-dic: el 4.3 (presenta quien armó la propuesta), y el 5.1 y el 5.4 (D-MA-34 y 35, en main desde el #1151). El tablero lo cambia la DH.
 - Las dos decisiones de la DH del 24-dic sobre el mercado, avisos al teléfono y preguntas a la vista, son los paquetes 5.19 y 5.20 del PR #1153: van para abrir. La parte de adentro de los avisos va con el 5.7.
+- El 1-ene-2027, a la tarde, la DH pidió el almacén digital, las vidrieras por rubro y más ayuda para la gestión del comercio: 24 pantallas, en los paquetes 5.30, 5.31 y 5.32 (nuevos, propuestos). La DH sumó florería y kiosco ese mismo día (D-MA-37); la vinoteca espera.
 - Una cosa del orden que no estaba escrita: los referentes (3.9) van antes de Decidir juntos y de Organizaciones, que los necesitan.
 - **La barra de abajo no se toca al programar otra pantalla.** Desde el 1-ene-2027 el lienzo muestra en las 435 pantallas una barra nueva, PROPUESTA, con Reportar fuera de la cabecera. Cada paquete deja la barra y la cabecera que ya están en el código. La nueva va entera en su propio PR (`FICHA_BARRA_INFERIOR_Y_MAS.md`).
 
@@ -613,6 +614,38 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 - «277 · Una prenda» · Vidrieras · `ola5-prenda`
 - «278 · Cargar una prenda» · Vidrieras · `ola5-cargarprenda`
 
+### 5.30 · El almacén digital (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Va con el 5.10. La parte de quien vende (293 a 295) puede ir apenas termine el 5.8. «Si falta algo» va con el 5.11.
+
+- «288 · Un almacén» · Almacén y rubros · `ola5-almacen`
+- «289 · Comparar en una góndola» · Almacén y rubros · `ola5-gondola`
+- «290 · Traer mi lista» · Almacén y rubros · `ola5-almacenlista`
+- «291 · Si falta algo» · Almacén y rubros · `ola5-sifalta`
+- «292 · Precios a la vista» · Almacén y rubros · `ola5-preciosclaros`
+- «293 · Mis góndolas» · Almacén y rubros · `ola5-misgondolas`
+- «294 · Cargar de a muchos» · Almacén y rubros · `ola5-cargarmuchos`
+- «295 · Cambiar precios de a muchos» · Almacén y rubros · `ola5-cambiarprecios`
+
+- **También toca:** «Mercado · portada» (`ola5-mercado`, del 5.10), «Mi lista» (`ola5-lista`, del 5.11) y «Mis ofertas» (`ola5-misofertas`, del 5.8).
+
+### 5.31 · Vidrieras por rubro (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. La DH sumó florería y kiosco el 1-ene-2027, el kiosco sin alcohol ni tabaco (D-MA-37). La vinoteca no se programa hasta que conteste el abogado y la DH decida. **Falta antes:** un código para ferretería, florería y kiosco en la taxonomía y en ese archivo; panadería, carnicería, verdulería y heladería tampoco tienen código propio.
+
+- «296 · Las vidrieras» · Almacén y rubros · `ola5-vidrieras`
+- «297 · Panadería» · Almacén y rubros · `ola5-vid-panaderia`
+- «298 · Carnicería» · Almacén y rubros · `ola5-vid-carniceria`
+- «299 · Verdulería» · Almacén y rubros · `ola5-vid-verduleria`
+- «300 · Heladería» · Almacén y rubros · `ola5-vid-heladeria`
+- «301 · Cafetería» · Almacén y rubros · `ola5-vid-cafeteria`
+- «302 · Ferretería» · Almacén y rubros · `ola5-vid-ferreteria`
+- «303 · Librería» · Almacén y rubros · `ola5-vid-libreria`
+- «304 · Florería» · Almacén y rubros · `ola5-vid-floreria`
+- «305 · Kiosco» · Almacén y rubros · `ola5-vid-kiosco`
+- «306 · Vinoteca (espera decisión)» · Almacén y rubros · `ola5-vid-vinoteca`
+- «307 · Cargar según mi rubro» · Almacén y rubros · `ola5-cargarubro`
+
 ### 5.3 · Vitrina por lugar
 
 **Estado:** Sigue. Va después del 3.2 y del 5.10: es la pestaña «Qué circula» del expediente.
@@ -751,6 +784,17 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
   - «Mi alojamiento» · Alojamiento · `ola5-alojagestion`
   - «Comprobar alojamientos» · Alojamiento · `rol-alojamientos`
 
+### 5.32 · Gestión del comercio: pedidos, mañana, mercadería y lo que se pasa (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. «Preparar los pedidos» va con el 5.11 y el 5.17. El resto, con el 5.18, que tiene el stock y las ventas que necesita.
+
+- «308 · Preparar los pedidos» · Almacén y rubros · `ola5-prepararpedidos`
+- «309 · Qué preparo para mañana» · Almacén y rubros · `ola5-manana`
+- «310 · Entró mercadería» · Almacén y rubros · `ola5-entromercaderia`
+- «311 · Lo que se pasa» · Almacén y rubros · `ola5-loquesepasa`
+
+- **También toca:** «Mi negocio hoy» (`ola5-tablero`).
+
 ### 5.28 · Cartelera de inmuebles (nuevo, 1-ene-2027)
 
 **Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Después de abrir. No se programa hasta que conteste el abogado: si la cartelera es corretaje para la ley 1108-A y si un dueño puede publicar directo (D-VI-10). La comparación entre lo que se ofrece y lo que se busca (D-VI-12) espera además la pregunta 35. Usa los barrios y parajes que ya están en `subnodos`.
@@ -771,6 +815,42 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - «287 · Sumar un evento» · Vidrieras · `ola5-sumarevento`
 - **También toca:** «Un lugar público» (`lugar-publico`, del 3.8) y «Patrimonio» (`portal-patrimonio`).
 - **Los eventos** piden una tabla nueva, revisión y las reglas D-VI-13 y 14, que esperan la firma. Pueden ir primero, con los circuitos. Una salida con guía o de aventura no entra como evento: va por «Guías y salidas», que sí espera al abogado.
+
+### 5.33 · Libros (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. La librería ya es un rubro para empezar (D-MA-37). «Cargar un libro» puede ir apenas termine el 5.8; la vidriera y «Un libro», con el 5.10; «Busco un libro», después. Antes de programar, mirar si la ley 25.542 sigue vigente.
+
+- «312 · Libros» · Libros · `ola5-libros`
+- «313 · Un libro» · Libros · `ola5-libro`
+- «314 · Busco un libro» · Libros · `ola5-buscolibro`
+- «315 · Cargar un libro» · Libros · `ola5-cargarlibro`
+
+### 5.34 · Bicicletería, artesanías y oficios (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Los tres rubros ya están en la D-MA-37. Va con el 5.10; los pedidos de precio, con el 5.11.
+
+- «316 · Bicicletería» · Oficios y belleza · `ola5-vid-bici`
+- «317 · Artesanías y costura a medida» · Oficios y belleza · `ola5-vid-artesanias`
+- «318 · Oficios de la casa» · Oficios y belleza · `ola5-vid-oficios`
+- «325 · Cargar lo que hago o vendo» · Oficios y belleza · `ola5-cargarhago`
+- **Falta antes:** un código para cada rubro en la taxonomía y en `apps/api/src/lib/mercadoApertura.ts`. Electricidad espera al abogado (D-OF-15).
+
+### 5.35 · Belleza y bienestar, y trabajos hechos (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. El rubro ya está en la D-MA-37 (1-ene-2027) y le falta su código. Va después del 5.9 y de la agenda. Piel, depilación, aparatos y masajes esperan además al abogado (D-OF-2). El video espera una decisión de gasto (D-OF-5).
+
+- «319 · Belleza y bienestar» · Oficios y belleza · `ola5-vid-belleza`
+- «320 · Un trabajo hecho» · Oficios y belleza · `ola5-trabajo`
+- «321 · Subir un trabajo» · Oficios y belleza · `ola5-subirtrabajo`
+- «326 · Te piden permiso» · Oficios y belleza · `ola5-permisotrabajo`
+
+### 5.36 · Arreglos, muebles a medida y mascotas (nuevo, propuesto el 1-ene-2027)
+
+**Estado:** Propuesto, espera la firma de la DH. Los tres rubros ya están en la D-MA-37 (1-ene-2027) y les falta su código. Va después del 5.10.
+
+- «322 · Arreglos y repuestos» · Oficios y belleza · `ola5-vid-arreglos`
+- «323 · Muebles a medida» · Oficios y belleza · `ola5-vid-muebles`
+- «324 · Mascotas» · Oficios y belleza · `ola5-vid-mascotas`
 
 ### 5.6 · Módulos sociales por lugar
 
@@ -860,11 +940,18 @@ Ninguno cambia una pantalla aprobada. Juntan pantallas que el tablero no nombrab
 | 5.27 · Ropa, calzado y deporte | 3 | Para abrir si entra; si no, después (1-ene-2027) |
 | 5.28 · Cartelera de inmuebles | 4 | Después de abrir y del abogado (1-ene-2027) |
 | 5.29 · Turismo: circuitos, eventos y Mi viaje | 5 | Después de abrir (1-ene-2027) |
+| 5.33 · Libros | 4 | Con el 5.8 y el 5.10 (propuesto el 1-ene-2027) |
+| 5.34 · Bicicletería, artesanías y oficios | 4 | Con el 5.10 y el 5.11 (propuesto el 1-ene-2027) |
+| 5.35 · Belleza y bienestar, y trabajos hechos | 4 | Después del 5.9 y la agenda (propuesto el 1-ene-2027) |
+| 5.36 · Arreglos, muebles a medida y mascotas | 3 | Después del 5.10 (propuesto el 1-ene-2027) |
 | 2.20 · Buscar en toda la plataforma | 1 | 22-mar a 16-may |
 | 3.10 · Murales y arte del lugar | 6 | 22-mar a 16-may |
 | 5.21 · Organizaciones | 5 | Después de abrir |
 | 5.22 · Dar y reusar | 2 | Después de abrir |
 | 5.23 · Trabajo y estudio | 11 | Después de abrir |
+| 5.30 · El almacén digital | 8 | Para abrir (propuesto el 1-ene-2027) |
+| 5.31 · Vidrieras por rubro | 12 | Para abrir, salvo la vinoteca (propuesto el 1-ene-2027) |
+| 5.32 · Gestión del comercio | 4 | La 308 para abrir; el resto con el 5.18 (propuesto el 1-ene-2027) |
 
 Además propongo, dentro de paquetes del tablero: «Herramientas por rol» en el 2.15; el segundo paso y recuperar una cuenta en el 8.1; los incidentes en el 7.6; las clases en el 5.14; «Qué hay este mes», el sello y la compra entre comercios en el 5.15; Plaza por sector con los espacios verdes del 4.4, y el reparto de las pantallas dentro del 4.1 a 4.3, del 5.8, 5.10, 5.11 y 5.12, y en partes del 5.6 y el 5.16.
 
@@ -898,6 +985,10 @@ Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con l
 
 El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.
 
+El 1-ene-2027 a la tarde se sumaron a mano las 24 pantallas del 5.30, el 5.31 y el 5.32 (lienzo 1798822660-62c8, corregidas el mismo día en 1798841006-3eeb; fichas en `FICHAS_PANTALLAS_ALMACEN_Y_RUBROS.md`). El lienzo queda en 420 pantallas, contando las dos de eventos del 5.29 que suma el PR #1221.
+
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
 
 El 1-ene-2027 se sumaron a mano las 10 pantallas del 5.27, el 5.28 y el 5.29 (lienzo 1798789861-78ea, fichas en `FICHAS_PANTALLAS_VIDRIERAS.md`). Son 394 pantallas. El mismo día se recuperó el dibujo de «Revisá tu pedido» (193), que desde el 26-dic estaba tapado por «Revisar el paquete» (264) por usar el mismo nombre: la 264 pasó a `ola5-revisarpaquete` (#1217).
+
+El 1-ene-2027, a la noche, se sumaron a mano las 15 pantallas del 5.33 al 5.36 (312 a 326; lienzo 1798840886-919c, fichas en `FICHAS_PANTALLAS_LIBROS.md` y `FICHAS_PANTALLAS_OFICIOS_Y_BELLEZA.md`). Con las 24 del #1227 (288 a 311) son 435 pantallas.

@@ -265,7 +265,7 @@ Decisión de la DH del 24-dic-2026: «Sí, las cuatro», con un cambio pedido en
 | D-MA-34 | Se suman comercios de los 19 departamentos. En cada lugar se puede comprar recién cuando se cumplen las condiciones de la sección 7, que piden 5 comercios comprobados | D-AR-12 |
 | D-MA-35 | Junto a un reporte o una propuesta se ve qué comercios y oficios del mismo lugar podrían ayudar, por orden alfabético y sin recomendar a nadie. Si no hay ninguno, se ofrece anotarlo como oportunidad | D-AR-13 |
 | D-MA-36 | Quien visita el comercio mira el documento y la constancia de CUIT. Alguien de moderación lo confirma en la plataforma | Quién comprueba titulares |
-| D-MA-37 | Se empieza con comida de todos los días, oficios de la casa sin matrícula, costura y artesanías, ferretería, librería y bicicletería. Esperan farmacia, gas, alcohol y alojamiento | Con qué rubros |
+| D-MA-37 | Se empieza con comida de todos los días, oficios de la casa sin matrícula, costura y artesanías, ferretería, librería y bicicletería. Desde el 1-ene-2027 se suman florería, kiosco, belleza y bienestar, arreglos y repuestos, muebles a medida, y mascotas. Esperan farmacia, gas, alcohol y alojamiento | Con qué rubros |
 
 ### Precisiones
 
@@ -274,6 +274,10 @@ Decisión de la DH del 24-dic-2026: «Sí, las cuatro», con un cambio pedido en
 - **D-MA-34, lo que falta.** D-AR-12 también habla de los atributos de valor local declarados (paquete 5.2). Lo decidió la DH el 25-dic-2026: «Solo dónde se hace», una declaración por oferta y siempre como dicha por el comercio. El detalle por partes queda para después de abrir (`ESPECIFICACION_5_2_A_5_5_COMERCIO_EN_EL_LUGAR.md` §3).
 - **D-MA-36.** Quien visita mira y no se lleva nada: ni fotos ni copias del documento o de la constancia. No necesita ver los datos en la plataforma.
 - **D-MA-37.** Los rubros que esperan pueden aparecer en la guía de comercios, sin publicar ofertas ni recibir pedidos. La comida elaborada cumple además lo que pida cada municipio.
+- **D-MA-37, los seis rubros que se suman.** La DH contestó «Los seis» el 1-ene-2027 a la pregunta «¿Qué rubros nuevos sumo a los que pueden vender al abrir?». La respuesta decía además:
+  - En belleza y bienestar, el cuidado de la piel, la depilación y los masajes esperan al abogado.
+  - El kiosco va sin alcohol ni tabaco.
+  - Sumar el rubro no da por aprobadas sus pantallas ni sus reglas, que se firman aparte. Cada rubro se abre en el programa cuando tiene su código en la taxonomía y en `apps/api/src/lib/mercadoApertura.ts`.
 
 ## 15. Ajuste: enterarse a tiempo y contestar a la vista
 
