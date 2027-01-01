@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import prisma from '../lib/prisma.js';
+import { porMinuto } from '../lib/rate-limit.js';
 import { REPORTE_PUBLICO } from '../lib/fila-publica.js';
 import { Prisma } from '@delocalsoy/db';
 import {
@@ -590,7 +591,7 @@ router.get('/:key/observatorio', async (req: Request, res: Response) => {
 // respuesta nace human_review 'pending' (revisión humana habilitada). El
 // índice solo contiene prosa autorizada: restricted y sensible JAMÁS
 // llegan acá (ADR-036, VIG-004). El 500 es sanitizado (AUD-06).
-router.post('/:key/ask', async (req: Request, res: Response) => {
+router.post('/:key/ask', porMinuto('preguntas', 60), async (req: Request, res: Response) => {
   try {
     const nodo = await nodoPorKey(req.params.key);
     if (!nodo) {

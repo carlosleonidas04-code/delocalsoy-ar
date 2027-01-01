@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { prisma } from '@delocalsoy/db';
 import { xaddEventReference } from '@delocalsoy/redis';
+import { porMinuto } from '../lib/rate-limit.js';
 
 /**
  * Compuerta Pre-C5 — validación de integridad referencial del schema Prisma REAL.
@@ -130,7 +131,7 @@ function parseSchema(source: string): { models: string[]; edges: DeclaredEdge[] 
   return { models, edges };
 }
 
-router.post('/validate-prisma-referential-integrity', async (_req: Request, res: Response) => {
+router.post('/validate-prisma-referential-integrity', porMinuto('integridad', 10), async (_req: Request, res: Response) => {
   // 1) Leer el schema real — si no se puede leer, la compuerta queda bloqueada.
   let source: string;
   try {

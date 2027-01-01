@@ -2,6 +2,7 @@
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
 import { levelForStatus, logJson } from './logger.js';
+import { frenarEscriturasPorIp } from './lib/rate-limit.js';
 // WP-1.4 (Ola 1 · ADR-094): el registro de módulos (modulos.ts) es la única
 // fuente de montajes de la API. La historia de cada uno (issue, ADR,
 // decisión DH) vive condensada en su `nota`; rutas-colision.test.ts fija
@@ -19,7 +20,9 @@ export function createApp(): Express {
 
   // La API solo contesta datos: nada de lo que devuelve se abre como página,
   // se mete en un marco ni se interpreta como otra cosa.
-  app.use((_req: Request, res: Response, next: NextFunction) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    // Por HTTPS, que el navegador no vuelva a probar sin cifrar durante un año.
+    if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000');
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
@@ -50,8 +53,10 @@ export function createApp(): Express {
     });
     next();
   });
-  // Después del registro, para que un cuerpo ilegible también quede anotado.
-  app.use(express.json());
+  // Después del registro, para que un freno o un cuerpo ilegible también queden anotados.
+  app.use(frenarEscriturasPorIp);
+  // Nada de lo que se manda como texto se acerca a esto; las fotos tienen su tope aparte.
+  app.use(express.json({ limit: '100kb' }));
 
   // WP-1.4: mismo orden que los 54 app.use que estaban escritos uno por
   // uno (verificados por rutas-colision.test.ts: mismos prefijos, mismos
