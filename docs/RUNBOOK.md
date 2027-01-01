@@ -28,6 +28,12 @@ Estado: v0.1 (paquete M0). **Fuente de verdad:** si este runbook difiere del có
 - El servidor de la web tiene que mandar las cabeceras de `CABECERAS_WEB` (`apps/web/politicaContenido.ts`; en Vercel ya las manda `apps/web/vercel.json`) y, con HTTPS, `Strict-Transport-Security`. El resto de la política de contenido ya va en el HTML.
 - Base y Redis escuchan solo en la propia máquina (`docker-compose.yml`). En producción, sin puerto público, y la base con otra clave.
 
+### Cómo se presenta
+
+- Al compilar la web, `SITIO_WEB` con la dirección pública (`https://…`): suma la imagen al enlace compartido. Sin ella sale el texto solo.
+- Afiche con QR: `node scripts/presentacion/afiche.mjs <dirección> <archivo.pdf> [lugar]`. Probarlo con dos teléfonos antes de imprimir muchos.
+- Si cambia la marca o la frase, `node scripts/presentacion/imagenes.mjs` vuelve a dibujar la imagen y los íconos.
+
 ### Prueba de carga
 
 Antes de abrir a más gente, en una máquina de prueba: base `carga` con las migraciones y la carga inicial, `psql -d carga -f scripts/carga/llenar.sql`, la API contra esa base y `node scripts/carga/cien.mjs 100 http://127.0.0.1:3000`. Falla si algo no contesta bien o si 1 de cada 20 pedidos tarda más de un segundo.

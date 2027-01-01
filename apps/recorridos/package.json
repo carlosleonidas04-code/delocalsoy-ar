@@ -14,6 +14,7 @@
     "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^20.14.0",
+    "qrcode-generator": "2.0.4",
     "typescript": "^5.5.0"
   }
 }
