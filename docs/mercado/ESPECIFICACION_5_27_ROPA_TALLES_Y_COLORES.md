@@ -4,9 +4,9 @@
 |---|---|
 | Estado | PROPUESTO. Queda RATIFICADO cuando la DH pone `r9-ratificado` en el pedido de fusión que suma este documento |
 | Fecha | 1-ene-2027 |
-| Base | `main @ 06831b3`, con el 5.8 parte A adentro (EV-358) y el 5.8 parte B en el #1219 |
+| Base | `main @ 91fd36b`, con el 5.8 partes A y B adentro (EV-358 y EV-365) |
 | Autor | Claude (diseño). Se programa en un pedido de fusión por parte; la DH ratifica cada uno |
-| Reglas que aplica | D-VI-1, 2, 3 y 9; ADR-095: D-MA-1, 2, 14, 16, 18 y 37. Cambia el ADR-085 solo para lo que se usa puesto (§12) |
+| Reglas que aplica | D-VI-1, 2, 3, 9 y 11; ADR-095: D-MA-1, 2, 14, 16, 18 y 37. Cambia el ADR-085 solo para lo que se usa puesto (§12) |
 | Pantallas | 276 `ola5-ropa`, 277 `ola5-prenda` y 278 `ola5-cargarprenda` (`../pantallas/FICHAS_PANTALLAS_VIDRIERAS.md`) |
 | Ventana | Después del 5.8 parte C, para la A. El resto, en §9 |
 
@@ -40,6 +40,7 @@ No hay un tipo nuevo. Es `tipo: producto`, y `detalle` acepta `null` o este esqu
 | Campo | Qué guarda |
 |---|---|
 | `prenda` | `arriba`, `abajo`, `calzado` o `accesorio`. No cambia después de publicar |
+| `marca` | `con_marca`, `sin_marca` o `propia`. Obligatoria. Con marca, el nombre como figura en la etiqueta, hasta 40 letras (D-VI-11) |
 | `para_quien` | `adultos` o `ninez`. No se pregunta varón o mujer: el talle sale de los centímetros |
 | `para` | Hasta 3: `todos_los_dias`, `correr`, `futbol`, `cerro_y_bici`, `gimnasio_y_danza`, `escuela`, `trabajo` |
 | `colores` | De 1 a 8, en orden: negro, blanco, rojo, azul, verde, amarillo, violeta y natural |
@@ -56,7 +57,7 @@ No hay un tipo nuevo. Es `tipo: producto`, y `detalle` acepta `null` o este esqu
 
 - **Las listas de talles:** letras, del XS al 5XL; números pares, del 36 al 60; niñez, 2 al 16; calzado, 17 al 48; `unico`; y `a_medida`. La pantalla abre con los del dibujo y «Más talles» muestra el resto.
 - **Las medidas por prenda:** arriba, pecho, largo y manga; abajo, cintura, cadera y largo; calzado, plantilla, ancho y taco; accesorio, alto, ancho y fondo. Una medida que no corresponde da 400.
-- **El único texto libre es `composicion`.** Pasa el mismo control que el nombre y la descripción (5.13): hay que sumarlo a `loQueNoSeGuarda` y a `porQueEspera`. Las réplicas ya las frena ese control.
+- **Los únicos textos libres son la marca y `composicion`.** Pasan el mismo control que el nombre y la descripción (5.13): hay que sumarlos a `loQueNoSeGuarda` y a `porQueEspera`. Las réplicas ya las frena ese control.
 - **Lo que no se cargó no se muestra.** Nunca un cero ni «no informa» en lugar de un dato.
 
 ### Cuánto hay: tabla `oferta_variantes`
@@ -91,7 +92,7 @@ Con un precio por talle habría que guardar el precio anterior, el tachado, la p
 ## 5. Publicar, contar y vender
 
 - **Publicar.** Por la entrada de siempre, `POST /api/activos/:id/productos`, con `grilla` al lado de `detalle`. Una prenda con todo en cero se publica y dice «Hoy no hay».
-- **Qué hace falta.** Lo del 5.8, más `prenda`, `para_quien`, un color y un talle. Una prenda es nueva o usada, nunca `se_consume`, y se vende por unidad.
+- **Qué hace falta.** Lo del 5.8, más `prenda`, `marca`, `para_quien`, un color y un talle. Una prenda es nueva o usada, nunca `se_consume`, y se vende por unidad.
 - **Hecho a medida.** Talle `a_medida`, por encargo, sin contar y sin arrepentimiento por `a_medida`. El servidor lo completa. Las medidas de la persona se toman en persona: no hay campo para mandarlas (D-VI-1).
 - **Calcular las demás medidas.** Lo hace el teléfono desde la que se midió y quien vende las corrige. En «Una prenda» se dice: «Medida en el M. Las demás son calculadas».
 
@@ -151,8 +152,9 @@ La cuenta se hace en el teléfono. El servidor manda las medidas de cada prenda 
 
 **La vidriera** es la lista del 5.10 con `vidriera=ropa`. Mismo orden, misma vuelta por comercio y mismas páginas.
 
-- Filtros: para qué, color, para quién, precio, dónde se hizo, nuevo o usado y cómo se consigue. Van en la dirección, para volver atrás y compartir.
-- El color encuentra solo prendas que hoy tienen ese color. «Del S al XL» sale de los talles que quedan.
+- Filtros: qué es, talle, marca, para qué, color, para quién, precio, dónde se hizo, nuevo o usado y cómo se consigue. Van en la dirección, para volver atrás y compartir.
+- El talle y el color encuentran solo prendas que hoy los tienen. Con los dos elegidos, tiene que haber de ese talle en ese color. Elegir un talle en el filtro no es mandar una medida: no se guarda con la cuenta.
+- **La marca** se filtra sin mirar mayúsculas, acentos ni espacios de más, y se muestra como la escribió cada comercio. La lista sale de lo que hay publicado, en orden alfabético. Con más de diez se escribe para encontrarla. «Del S al XL» sale de los talles que quedan.
 - «Me lo pruebo en el local» es `en_el_local`. «Me lo llevan» aparece con el 5.17.
 
 **«Avisarme cuando haya».** Pide cuenta. Una tabla, `esperas_de_talle`: cuenta, casilla y fecha.
@@ -220,7 +222,8 @@ Quien no lo programó intenta cada uno de estos ataques y ninguno funciona. Cada
 | 17 | Agotar todos los talles | La oferta dice «Hoy no hay» en todas las rutas a la vez |
 | 18 | Cancelar un pedido aceptado, o que vuelva sin entregarse | La unidad está otra vez para vender, una sola vez |
 | 19 | Devolver una prenda ya entregada, y que el comercio conteste dos veces | No está a la venta hasta que contesta. Se suma una como mucho |
-| 20 | Subir en la lista con más talles, más colores o más fotos | La lista sale igual |
+| 20 | Escribir un teléfono o «réplica» en la marca, o publicar sin decir la marca | Lo mismo que en la descripción. Sin decirla, 400 |
+| 21 | Subir en la lista con más talles, más colores o más fotos | La lista sale igual |
 
 Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscuro. La grilla se usa con teclado y cada casilla dice su color y su talle. El color nunca es la única señal.
 
@@ -237,7 +240,9 @@ Además, accesibilidad AA de las tres pantallas a 390 y 360 px, en claro y oscur
 9. **«Qué querés ofrecer» y «Mis ofertas»:** falta la entrada a ropa y el toque para restar una.
 10. **«Mis ofertas»:** falta «Volvió una… ¿Se puede vender?», con «Sí» y «No».
 
-Del 1 al 9 ya están corregidos en el lienzo (versión 1798797860-caf7) y en las fichas, salvo el enlace a la tabla de medidas del 7, que espera al abogado. El 10 se dibuja antes de la parte D.
+11. **Las tres pantallas:** faltaban la marca y los filtros por tipo de prenda y por talle. Los pidió la DH el 1-ene-2027.
+
+Del 1 al 9 y el 11 ya están corregidos en el lienzo (versión 1798819168-53f8) y en las fichas, salvo el enlace a la tabla de medidas del 7, que espera al abogado. El 10 se dibuja antes de la parte D.
 
 ## 12. Lo que decide la DH al firmar
 
@@ -248,6 +253,7 @@ Del 1 al 9 ya están corregidos en el lienzo (versión 1798797860-caf7) y en las
 5. **Contar por talle se adelanta al 5.18,** y es opcional: quien no quiere contar marca «hay» o «no hay» (§3).
 6. **Nadie le dice al comercio cuántas personas esperan un talle** (§7).
 7. **Una prenda que vuelve después de entregada espera que el comercio la mire** antes de ponerse a la venta. La que no llegó a entregarse vuelve sola. Precisa la D-MA-14, solo para estas prendas (§5).
-8. **Los números para empezar:** 8 colores, 12 talles, «quedan pocos» desde 2, 20 avisos por cuenta y 60 días.
+8. **La marca la declara quien vende** (D-VI-11, en las fichas): con marca, sin marca o «La hago yo».
+9. **Los números para empezar:** 8 colores, 12 talles, «quedan pocos» desde 2, 20 avisos por cuenta y 60 días.
 
 **Para el abogado, sin frenar la parte A.** La [ley 27.521](https://www.argentina.gob.ar/normativa/nacional/ley-27521-333533/texto) y el [decreto 375/2021](https://www.argentina.gob.ar/normativa/nacional/norma-350787/texto) piden a quien vende ropa o calzado mostrar la tabla normalizada de medidas del cuerpo, también en la venta a distancia. Dejan afuera los accesorios, lo hecho a medida y el diseño de autor. Las medidas de la prenda que guarda este paquete son otra cosa y no la reemplazan. No encontré publicada esa tabla para el comercio: el decreto la ata a un estudio del INTI, cuyos [resultados se presentaron en noviembre de 2024](https://www.infobae.com/tendencias/2024/11/06/las-medidas-del-cuerpo-de-los-argentinos-que-revelo-el-estudio-antropometrico-clave-para-la-ley-de-talles/). Hay dos preguntas: si hoy ya se puede exigir, y si alcanza con que la plataforma la muestre una vez para todos los comercios. También falta comprobar que la ley no esté entre las que derogó el Senado el 18-dic-2026 («Hojarasca»): las notas que leí no la nombran, y el texto oficial todavía no estaba publicado.
