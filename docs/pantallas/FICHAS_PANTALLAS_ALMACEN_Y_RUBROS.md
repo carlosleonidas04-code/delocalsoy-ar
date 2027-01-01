@@ -2,7 +2,7 @@
 
 Estado: PROPUESTAS, dibujadas el 1-ene-2027 a pedido de la DH. Todavía no tienen su visto bueno. Se ratifican con la firma de la DH en este PR. Paquetes 5.30, 5.31 y 5.32.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798822660-62c8). Cada dibujo se abre con `#artboard-<nombre>`. Los precios, comercios y productos de los dibujos son de ejemplo.
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798841006-3eeb). Cada dibujo se abre con `#artboard-<nombre>`. Los precios, comercios y productos de los dibujos son de ejemplo. El precio sin impuestos nacionales está calculado con IVA del 21 % para todos: al programarlo sale de lo que cargó cada comercio.
 
 ## 1. De dónde sale
 
@@ -21,11 +21,11 @@ El [tablero del negocio y el stock](FICHAS_PANTALLAS_COMERCIO_ABIERTO.md) ya tie
 
 ## 2. Reglas propuestas por el diseño
 
-Se ratifican con este PR. Ninguna cambia una regla firmada.
+Se ratifican con este PR. Ninguna cambia una regla firmada. Si alguna se lee distinto que el ADR-095, manda el ADR-095.
 
 1. **D-AL-1.** El almacén es la misma ficha del comercio con otra forma, no otro negocio. Se usa cuando el comercio vende cosas de varios rubros. Las góndolas son sus secciones (hasta 8), ordenadas por él. Ese orden vale solo adentro de su almacén: en el mercado nadie aparece antes por pagar.
 2. **D-AL-2.** La lista escrita se lee en el teléfono de quien compra. El comercio no la ve ni se guarda lo que no se encontró, salvo que la persona toque «Avisar que hace falta».
-3. **D-AL-3.** Un cambio por falta se hace solo si quien compra eligió antes ese reemplazo, con el producto y el precio a la vista. Si no eligió, le preguntan. Lo que paga nunca sube respecto de lo que confirmó (D-MA-29): un reemplazo más caro va solo si el comercio cobra lo mismo.
+3. **D-AL-3.** Un cambio por falta se hace solo si quien compra eligió antes ese reemplazo, con el producto y el precio a la vista. Si no eligió, o eligió «Preguntarme», le preguntan y el pedido espera su respuesta: sin respuesta no se cambia ni se saca nada (D-MA-29). Lo que paga nunca sube respecto de lo que confirmó. Un reemplazo más caro va solo si el comercio cobra lo mismo; si no, le preguntan.
 4. **D-AL-4.** Lo que se vende por peso se pesa al preparar. Si da menos, se paga menos. Si da más, se cobra lo confirmado.
 5. **D-AL-5.** «Precios a la vista» muestra qué precio cambió, cuándo y cuánto, de los últimos 90 días. Se anota solo. No compara comercios ni dice si un precio es justo.
 6. **D-AL-6.** La plataforma hace la cuenta por kilo, litro, metro o unidad con lo que cargó el comercio. Puede decir que un tamaño sale menos por kilo. No dice cuál conviene ni recomienda un comercio.
@@ -33,14 +33,15 @@ Se ratifican con este PR. Ninguna cambia una regla firmada.
 8. **D-AL-8.** La lista común de productos trae nombre, tamaño y góndola. No trae precios ni marcas sugeridas. Del código de barras se lee el número y no se guarda ninguna imagen.
 9. **D-AL-9.** Lo que el comercio pagó y lo que gana lo ven solo el titular y quien él elija. El porcentaje de ganancia es suyo: la plataforma no lo sugiere.
 10. **D-AL-10.** «Por personas» y «por metros a pintar» son guías, se redondean para arriba y se pueden cambiar. Las cantidades por persona de cada rubro se acuerdan antes de programarlas: las del dibujo son de ejemplo.
-11. **D-AL-11.** Lo vencido no se vende ni se regala.
+11. **D-AL-11.** Lo vencido no se vende ni se regala. Para dar va solo la comida cerrada en su envase y sin vencer, igual que en «Dar y reusar».
+12. **D-AL-12.** Donde se puede agregar a la lista, pedir o sacar turno, se ven el precio final y, debajo, el precio sin impuestos nacionales; y el precio por kilo, litro o metro cuando se vende por peso o medida o viene envasado (D-MA-16).
 
 ## 3. Decisiones que le tocan a la DH y no están tomadas
 
 | Qué | Hoy | Recomendación |
 |---|---|---|
-| Florería | No está entre los rubros para empezar (D-MA-37) | Sumarla: no pide habilitación de alimentos |
-| Kiosco | No está entre los rubros para empezar (D-MA-37) | Sumarlo sin alcohol ni tabaco (D-MA-31) |
+| Florería | No está entre los rubros para empezar (D-MA-37) | Sumarla: no pide habilitación de alimentos. Se pregunta junto con otros cinco rubros y la respuesta se escribe en la D-MA-37, en el PR #1228 |
+| Kiosco | No está entre los rubros para empezar (D-MA-37) | Sumarlo sin alcohol ni tabaco (D-MA-31). Se pregunta y se escribe en el mismo lugar |
 | Vinoteca | El alcohol espera (D-MA-37) | Que siga esperando la respuesta del abogado. Mientras tanto, la vinoteca figura en la guía, sin precios ni pedidos, y puede vender lo que no tiene alcohol cuando el rubro se sume |
 
 Los dibujos 304, 305 y 306 quedan como propuesta. **No se programan hasta que la DH decida.** Si dice que no, se sacan del lienzo y de «Las vidrieras».
@@ -48,9 +49,11 @@ Los dibujos 304, 305 y 306 quedan como propuesta. **No se programan hasta que la
 ## 4. Lo que piden al servidor
 
 - **Almacén (5.30):** ofertas de un comercio agrupadas por sección, con tamaño y unidad para la cuenta por kilo o litro; historial público de precios por oferta, sin decir quién lo cambió; carga y cambio de precios en tanda, cada uno con el mismo control que una oferta suelta (5.13 y `lib/comidaHabilitada.ts`); una lista común de productos; el reemplazo elegido por renglón de pedido.
-- **Rubros (5.31):** preguntas propias de cada rubro dentro de `detalle`, con un esquema por rubro, como en la ropa (5.27). Cantidad mínima y salto («de a 100 gramos», «de a un cuarto»). Opciones que quien compra elige (corte, sabores, hora), que viajan con el renglón del pedido. Cada rubro sale solo si `mercadoApertura.ts` lo tiene abierto.
+- **Rubros (5.31):** preguntas propias de cada rubro dentro de `detalle`, con un esquema por rubro, como en la ropa (5.27). Cantidad mínima y salto («de a 100 gramos», «de a un cuarto»). Opciones que quien compra elige (corte, sabores, hora), que viajan con el renglón del pedido. Cada rubro sale solo si `mercadoApertura.ts` lo tiene abierto. **Falta antes:** ferretería está en la D-MA-37 pero no tiene código en la taxonomía (`packages/contracts/src/directoryTaxonomy.ts`) ni en `mercadoApertura.ts`. Panadería, carnicería, verdulería y heladería tampoco tienen código propio: hoy entran en «Almacén y despensa» o en comida en general.
+- **Precio (5.30 y 5.31):** cada oferta que se puede pedir devuelve el precio final, el precio sin impuestos nacionales y, si corresponde, el precio por kilo, litro o metro. Si falta alguno, no se publica (D-MA-16).
+- **Lo escrito en una tarjeta (304):** viaja con el pedido, lo ve solo el comercio y se borra a los 15 días de la entrega, junto con la dirección (D-MA-12 y D-MA-23).
 - **Gestión (5.32):** peso real por renglón; entrada de mercadería con costo, aparte de lo público; fecha de vencimiento por entrada; ventas del mismo día en las últimas 4 semanas.
-- **Nunca:** la lista escrita de quien compra, el costo o la ganancia de un comercio en una respuesta pública, ni cuántos quedan: quien compra lee «Hay», «Quedan pocos» u «Hoy no hay».
+- **Nunca:** la lista escrita de quien compra, el costo o la ganancia de un comercio en una respuesta pública, ni cuántos quedan: quien compra lee «Hay», «Quedan pocos», «A pedido» u «Hoy no hay» (D-MA-14).
 
 ## 5. En qué orden se programa
 
@@ -81,7 +84,7 @@ El 5.18 queda donde está, después de abrir. Hasta entonces «La pasada del dí
 **Cómo se comporta:**
 
 - Arriba, la vidriera del comercio: nombre, lugar, si está abierto y lo que cuenta.
-- Góndolas con el precio y, debajo, cuánto sale por kilo, litro o unidad. «Agregar» pasa a − y + sin salir de la góndola.
+- Góndolas con el precio y, debajo, cuánto sale por kilo, litro o unidad y el precio sin impuestos nacionales (D-AL-12). «Agregar» pasa a − y + sin salir de la góndola.
 - Buscar adentro: si no hay, ofrece buscarlo en otros comercios o «Avisar que hace falta». Si no se puede vender por acá, lo dice.
 - Cerrado: se puede armar la lista y dice cuándo la preparan.
 - La suma queda siempre a la vista, con «Si falta algo» y «Ver mi lista».
@@ -104,9 +107,9 @@ Las góndolas
 [ Almacén | Fresco | Limpieza | Ferretería | Librería | Costura ] (se elige)
 Almacén
 [ Comparar ] → ola5-gondola
-(producto) $ 2.900 · $ 5.800 el kilo · Yerba · 500 gramos · Hay · [ Agregar ]
-(producto) $ 5.400 · $ 5.400 el kilo · Yerba · 1 kilo · Hay · [ − ] · 1 · [ + ]
-(producto) $ 1.400 · $ 1.400 el kilo · Azúcar · 1 kilo · Hay · [ Agregar ]
+(producto) $ 2.900 · $ 5.800 el kilo · $ 2.397 sin impuestos nacionales · Yerba · 500 gramos · Hay · [ Agregar ]
+(producto) $ 5.400 · $ 5.400 el kilo · $ 4.463 sin impuestos nacionales · Yerba · 1 kilo · Hay · [ − ] · 1 · [ + ]
+(producto) $ 1.400 · $ 1.400 el kilo · $ 1.157 sin impuestos nacionales · Azúcar · 1 kilo · Hay · [ Agregar ]
 (siguen los demás productos, con el mismo formato)
 Fresco
 [ Comparar ] → ola5-gondola
@@ -156,6 +159,7 @@ Eso no se vende por la plataforma: ni alcohol, ni tabaco, ni medicamentos.
 **Cómo se comporta:**
 
 - Cada producto junta sus tamaños y dice la diferencia en pesos: «El de 1 kilo sale $ 400 menos por kilo».
+- Cada tamaño muestra los dos precios, porque desde acá se agrega a la lista (D-AL-12).
 - Filtros: hoy hay, en promoción, hecho en San Juan.
 - Sin resultados ofrece sacar los filtros.
 
@@ -174,13 +178,13 @@ Mostrar solo
 Yerba
 El de 1 kilo sale $ 400 menos por kilo.
 500 gramos
-(producto) $ 2.900 · $ 5.800 el kilo · Hay · [ Agregar ]
+(producto) $ 2.900 · $ 5.800 el kilo · Hay · $ 2.397 sin impuestos nacionales · [ Agregar ]
 1 kilo
-(producto) $ 5.400 · $ 5.400 el kilo · Hay · [ − ] · 1 · [ + ]
+(producto) $ 5.400 · $ 5.400 el kilo · Hay · $ 4.463 sin impuestos nacionales · [ − ] · 1 · [ + ]
 Azúcar
 Un solo tamaño.
 1 kilo
-(producto) $ 1.400 · $ 1.400 el kilo · Hay · [ Agregar ]
+(producto) $ 1.400 · $ 1.400 el kilo · Hay · $ 1.157 sin impuestos nacionales · [ Agregar ]
 Harina común
 Un solo tamaño.
 1 kilo
@@ -215,18 +219,22 @@ Detergente
 750 mililitros
 $ 2.100
 $ 2.800 el litro
+$ 1.736 sin impuestos nacionales
 Jabón blanco
 1 pan
 $ 900
 cada uno
+$ 744 sin impuestos nacionales
 Papel higiénico
 El de 12 rollos sale $ 75 menos por rollo.
 4 rollos
 $ 2.600
 $ 650 el rollo
+$ 2.149 sin impuestos nacionales
 12 rollos
 $ 6.900
 $ 575 el rollo
+$ 5.702 sin impuestos nacionales
 
 (Sin resultados)
 No hay nada con eso en esta góndola
@@ -245,6 +253,7 @@ No hay nada con eso en esta góndola
 
 - Una cosa por renglón. Entiende la cantidad adelante («2 leche», «1 docena de huevos»).
 - Si hay varios tamaños, se elige ahí mismo. Lo que no hay y lo que no se vende por acá queda separado, con su motivo.
+- La suma se ve también sin impuestos nacionales.
 - Nada se agrega hasta que la persona lo confirma.
 
 **Aceptación:** la lista no sale del teléfono (D-AL-2).
@@ -290,6 +299,7 @@ Hay
 $ 2.200
 Suma
 $ 15.500
+$ 12.810 sin impuestos nacionales
 Lo que acá no hay
 pan
 Hoy no hay.
@@ -305,6 +315,7 @@ No se vende por la plataforma.
 (Una lista que no entiende)
 De esto no hay nada acá
 $ 0
+$ 0 sin impuestos nacionales
 lo de siempre
 ```
 
@@ -320,16 +331,18 @@ lo de siempre
 
 - Tres opciones para todo el pedido o para cada cosa: uno parecido, sacarlo, preguntarme. Arranca en «Preguntarme».
 - «Uno parecido» pide marcar cuál se acepta, con su precio. Sin marcarlo no deja guardar.
+- «Preguntarme» quiere decir que el pedido espera la respuesta. Si no contesta, nadie cambia ni saca nada.
+- Si el parecido cuesta más y el comercio no cobra lo mismo, también se pregunta.
 - Muestra lo máximo que se va a pagar, sin el envío.
 
-**Aceptación:** el total nunca pasa de lo confirmado (D-AL-3 y D-MA-29).
+**Aceptación:** el total nunca pasa de lo confirmado, y sin respuesta el pedido queda como estaba (D-AL-3, D-MA-29 y «Falta algo al preparar» del 5.17).
 
 **Textos, en orden:**
 
 ```text
 [ ‹ Al almacén ] → ola5-almacen
 Si falta algo
-Puede terminarse antes de que preparen tu pedido. Decí ahora qué preferís y no te tienen que preguntar.
+Puede terminarse antes de que preparen tu pedido. Si decís ahora qué preferís, no te tienen que preguntar y el pedido no espera.
 Para todo mi pedido
 [ Uno parecido | Sacarlo | Preguntarme ] (se elige)
 Después podés cambiarlo en cada cosa.
@@ -337,21 +350,21 @@ Después podés cambiarlo en cada cosa.
 Hay
 $ 5.400
 [ Uno parecido | Sacarlo | Preguntarme ] (se elige)
-Te avisan y elegís. Si no contestás antes de que salga, lo sacan.
+Te avisan y elegís. Hasta que contestes, tu pedido espera.
 2 × Leche, 1 litro
 Hay
 $ 3.800
 [ Sacarlo | Preguntarme ] (se elige)
-No hay otro parecido en este almacén. Te avisan y elegís.
+No hay otro parecido en este almacén. Te avisan y elegís. Hasta que contestes, tu pedido espera.
 Lo máximo que vas a pagar
 $ 9.200
 Sin el envío, que elegís en el paso que sigue. Si falta algo, baja. Nunca sube.
 [ Guardar y ver mi lista ]
 Cómo funciona
 Un cambio se hace solo si lo elegiste acá, con el producto a la vista.
-Si el cambio cuesta menos, pagás menos. Si cuesta más, te lo cambian solo si el almacén te cobra lo mismo; si no, lo sacan.
+Si el cambio cuesta menos, pagás menos. Si cuesta más, te lo cambian solo si el almacén te cobra lo mismo; si no, te preguntan.
 Lo que se vende por peso se pesa al preparar. Nunca pagás más que lo que confirmaste.
-Si no elegiste nada, te preguntan antes de cambiar.
+Si no elegiste nada, te preguntan. El pedido espera tu respuesta y nadie lo cambia.
 
 (Con cosas)
 2 × Queso cremoso, un cuarto kilo
@@ -387,7 +400,7 @@ Lo sacan del pedido y pagás menos.
 **Cómo se comporta:**
 
 - Resumen: cuántos subieron y cuántos bajaron este mes. Se filtra y se busca.
-- Explica qué es el precio final, el precio sin impuestos nacionales y el tachado.
+- Explica qué es el precio final, el precio sin impuestos nacionales y el tachado. Acá no se agrega nada a la lista: los dos precios juntos están donde se agrega.
 
 **Aceptación:** un comercio sin cambios dice «igual», no queda vacío. No hay puntajes.
 
@@ -453,7 +466,7 @@ Igual desde hace más de 30 días
 $ 2.200
 igual
 Qué dice cada precio
-Es el final, en pesos, con impuestos. Al tocar un producto se ve también sin impuestos nacionales.
+Es el final, en pesos, con impuestos. Donde lo agregás a tu lista, abajo va el precio sin impuestos nacionales.
 Un precio tachado tiene que haber estado de verdad, y la promoción dice hasta cuándo.
 El que vale es el que ves cuando confirmás. Si cambia después, a vos no te cambia.
 [ Ver un producto ] → ola5-producto
@@ -559,6 +572,7 @@ Harina común, 1 kilo
 **Cómo se comporta:**
 
 - Tres maneras: elegir de la lista común, leer códigos de barras o pegar una lista de precios.
+- Una planilla de libros también entra: un renglón por libro con el ISBN, el precio y cuántos hay. El título se completa solo. Si un ISBN está mal escrito, ese renglón no entra y pide revisarlo. Cuántos hay lo ve solo el comercio.
 - Después se ponen los precios. Uno muy distinto al de otros comercios lo mira una persona antes de salir.
 - Al final dice cuáles salieron y cuáles no, con el motivo.
 
@@ -596,6 +610,9 @@ Pegá tu lista de precios: un producto por renglón, con el precio al final.
 Tu lista
 (campo: Yerba 1 kilo 5400 / Azúcar 1 kilo 1400 / Vino tinto 4200 / Foco LED 2200)
 Sirve copiada de una planilla o de un mensaje.
+Si son libros
+Un renglón por libro: el ISBN, el precio y cuántos tenés.
+El título y la editorial se completan solos. Cuántos tenés lo ves solo vos.
 [ Seguir con 3 productos ]
 
 (Poner precios)
@@ -630,6 +647,9 @@ Vino tinto 4200: no se vende por la plataforma.
 [ Ver en mis ofertas ] → ola5-misofertas
 [ Ir a mis góndolas ] → ola5-misgondolas
 [ Cargar más ]
+
+(Una planilla de libros)
+(campo: 9780000000002 18500 2 / 9780000000019 12900 1 / 9780000000011 9800 1)
 
 (al tocar un producto)
 [ Seguir con 1 producto ]
@@ -726,7 +746,7 @@ Tomate triturado está en promoción hasta el 10 de enero.
 **Cómo se comporta:**
 
 - Un dibujo por rubro y, debajo, dos listas: «Alguien que lo haga» y «También». Los libros, los oficios, la belleza y las demás que se sumaron después (desde la 312) tienen sus fichas en el PR #1228.
-- Un rubro cerrado no se muestra al programarla, o dice que espera, según decida la DH.
+- Un rubro que no está abierto no se muestra. El dibujo los tiene todos para poder revisarlos.
 
 **Aceptación:** adentro de cada rubro se ve primero lo del lugar. Nadie paga por estar antes.
 
@@ -779,6 +799,7 @@ Tu carga ya viene armada para tu rubro.
 - «Sale del horno a las 8 y a las 17» lo escribe el comercio.
 - Se elige entero, en rodajas o bien tostado.
 - Lo que se hornea a pedido dice con cuánto tiempo.
+- Lo que sobró de la mañana sale en promoción solo si el comercio la pone (D-MA-4).
 
 **Aceptación:** «Por plata» redondea para abajo: nunca se pasa de lo que la persona puso.
 
@@ -793,7 +814,7 @@ Sale del horno a las 8 y a las 17.
 ¿Qué querés?
 [ Todo | Pan | Dulce | Para encargar ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 2.800 el kilo Pan casero Horneado hoy a las 8 Hay | $ 4.600 el kilo Pan de miga Cortado en planchas Hay | $ 1.500 la docena Semitas Con chicharrón Hay | $ 4.200 la docena Medialunas De manteca Quedan pocos | $ 12.500 cada uno Torta de ricota Para 8 porciones Hay | $ 7.000 cada uno Pan dulce 500 gramos Hoy no hay ] (se elige)
+[ $ 2.800 el kilo $ 2.314 sin impuestos nacionales Pan casero Horneado hoy a las 8 Hay | $ 4.600 el kilo $ 3.802 sin impuestos nacionales Pan de miga Cortado en planchas Hay | $ 1.500 la docena $ 1.240 sin impuestos nacionales Semitas Con chicharrón Hay | $ 4.200 la docena $ 3.471 sin impuestos nacionales Medialunas De manteca Quedan pocos | $ 12.500 cada uno $ 10.331 sin impuestos nacionales Torta de ricota Para 8 porciones Hay | $ 7.000 cada uno · $ 14.000 el kilo $ 5.785 sin impuestos nacionales Pan dulce 500 gramos Hoy no hay ] (se elige)
 Pan casero
 $ 2.800 el kilo · Horneado hoy a las 8
 ¿Cómo lo pedís?
@@ -805,15 +826,16 @@ $ 2.800 el kilo · Horneado hoy a las 8
 [ Entero | En rodajas | Bien tostado ] (se elige)
 1 kilo
 $ 2.800
+$ 2.314 sin impuestos nacionales
 [ Agregar a mi lista ]
-Lo que se hornea se encarga con un día. Después de las 17, lo que sobró de la mañana puede salir en promoción.
+Lo que se hornea se encarga con un día. Después de las 17, el comercio puede poner en promoción lo que sobró de la mañana.
 [ ¿Lo querés con café? Cafeterías de Centro ] → ola5-vid-cafeteria
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
 [ Datos de quien vende Nombre, CUIT, domicilio y correo ] → ola5-quienvende
 
 (Hoy no hay)
 Pan dulce
-$ 7.000 cada uno · 500 gramos
+$ 7.000 cada uno ($ 14.000 el kilo) · 500 gramos
 Hoy no hay.
 [ Avisarme cuando haya ]
 [ Buscarlo en otros comercios ] → ola5-comercios
@@ -825,6 +847,7 @@ $ 1.500 la docena · Con chicharrón
 (campo: 10000)
 Te alcanza para 6 docenas
 $ 9.000
+$ 7.438 sin impuestos nacionales
 Te sobran $ 1.000. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -832,19 +855,32 @@ Te sobran $ 1.000. Podés cambiar la cantidad.
 4
 Calculamos tres cuartos de kilo
 $ 2.100
+$ 1.736 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Dulce»)
 Medialunas
 $ 4.200 la docena · De manteca
+$ 3.471 sin impuestos nacionales
 
 (al tocar «Para encargar»)
 Torta de ricota
 $ 12.500 cada uno · Para 8 porciones
+$ 10.331 sin impuestos nacionales
 
 (al tocar un producto)
 Pan de miga
 $ 4.600 el kilo · Cortado en planchas
+$ 3.802 sin impuestos nacionales
+
+(al tocar un producto)
+$ 1.240 sin impuestos nacionales
+
+(al tocar «Por plata»)
+$ 8.215 sin impuestos nacionales
+
+(al tocar «+»)
+$ 2.893 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -878,7 +914,7 @@ En heladera. Se corta cuando preparan tu pedido.
 ¿Para qué lo querés?
 [ Todo | Asado | Milanesas | Guiso | Horno ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 13.500 el kilo Asado de tira Con hueso Hay | $ 15.800 el kilo Nalga Sin hueso Hay | $ 9.800 el kilo Carne molida Común Hay | $ 4.900 el kilo Pollo entero Pesa cerca de 2 kilos y medio Quedan pocos | $ 9.200 el kilo Chorizo De cerdo Hay | $ 8.900 el kilo Osobuco Con hueso Hoy no hay ] (se elige)
+[ $ 13.500 el kilo $ 11.157 sin impuestos nacionales Asado de tira Con hueso Hay | $ 15.800 el kilo $ 13.058 sin impuestos nacionales Nalga Sin hueso Hay | $ 9.800 el kilo $ 8.099 sin impuestos nacionales Carne molida Común Hay | $ 4.900 el kilo $ 4.050 sin impuestos nacionales Pollo entero Pesa cerca de 2 kilos y medio Quedan pocos | $ 9.200 el kilo $ 7.603 sin impuestos nacionales Chorizo De cerdo Hay | $ 8.900 el kilo $ 7.355 sin impuestos nacionales Osobuco Con hueso Hoy no hay ] (se elige)
 Asado de tira
 $ 13.500 el kilo · Con hueso
 ¿Cómo lo pedís?
@@ -892,6 +928,7 @@ $ 13.500 el kilo · Con hueso
 [ Con grasa | Sin grasa ] (se elige)
 1 kilo
 $ 13.500
+$ 11.157 sin impuestos nacionales
 [ Agregar a mi lista ]
 Se pesa al preparar. Puede dar un poco menos y pagás menos. Nunca pagás más de lo que confirmaste.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -911,6 +948,7 @@ $ 9.800 el kilo · Común
 (campo: 10000)
 Te alcanza para 1 kilo
 $ 9.800
+$ 8.099 sin impuestos nacionales
 Te sobran $ 200. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -918,19 +956,32 @@ Te sobran $ 200. Podés cambiar la cantidad.
 4
 Calculamos 2 kilos
 $ 27.000
+$ 22.314 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Milanesas»)
 Nalga
 $ 15.800 el kilo · Sin hueso
+$ 13.058 sin impuestos nacionales
 
 (al tocar «Horno»)
 Pollo entero
 $ 4.900 el kilo · Pesa cerca de 2 kilos y medio
+$ 4.050 sin impuestos nacionales
 
 (al tocar un producto)
 Chorizo
 $ 9.200 el kilo · De cerdo
+$ 7.603 sin impuestos nacionales
+
+(al tocar «Por plata»)
+$ 7.810 sin impuestos nacionales
+
+(al tocar «−»)
+$ 8.368 sin impuestos nacionales
+
+(al tocar «+»)
+$ 13.946 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -964,7 +1015,7 @@ De estación esta semana: tomate, uva y zapallo.
 Mostrar
 [ Todo | Verdura | Fruta | De estación | De la finca ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 2.200 el kilo Tomate Redondo Hay | $ 1.100 el kilo Papa Blanca Hay | $ 1.300 el atado Acelga El atado Quedan pocos | $ 2.900 el kilo Uva Negra Hay | $ 2.400 el kilo Banana Hay | $ 900 el kilo Zapallo Entero, de 3 a 4 kilos Hay ] (se elige)
+[ $ 2.200 el kilo $ 1.818 sin impuestos nacionales Tomate Redondo Hay | $ 1.100 el kilo $ 909 sin impuestos nacionales Papa Blanca Hay | $ 1.300 el atado $ 1.074 sin impuestos nacionales Acelga El atado Quedan pocos | $ 2.900 el kilo $ 2.397 sin impuestos nacionales Uva Negra Hay | $ 2.400 el kilo $ 1.983 sin impuestos nacionales Banana Hay | $ 900 el kilo $ 744 sin impuestos nacionales Zapallo Entero, de 3 a 4 kilos Hay ] (se elige)
 Tomate
 $ 2.200 el kilo · Redondo
 ¿Cómo lo pedís?
@@ -976,6 +1027,7 @@ $ 2.200 el kilo · Redondo
 [ Para hoy | Para unos días | Me da igual ] (se elige)
 1 kilo
 $ 2.200
+$ 1.818 sin impuestos nacionales
 [ Agregar a mi lista ]
 Si algo viene golpeado, lo reclamás igual que en cualquier pedido.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -988,6 +1040,7 @@ $ 1.300 el atado · El atado
 (campo: 10000)
 Te alcanza para 7 atados
 $ 9.100
+$ 7.521 sin impuestos nacionales
 Te sobran $ 900. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -999,14 +1052,33 @@ Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 (al tocar «Fruta»)
 Uva
 $ 2.900 el kilo · Negra
+$ 2.397 sin impuestos nacionales
 
 (al tocar un producto)
 Papa
 $ 1.100 el kilo · Blanca
+$ 909 sin impuestos nacionales
+
+(al tocar un producto)
+$ 1.074 sin impuestos nacionales
+
+(al tocar un producto)
+Banana
+$ 1.983 sin impuestos nacionales
 
 (al tocar un producto)
 Zapallo
 $ 900 el kilo · Entero, de 3 a 4 kilos
+$ 744 sin impuestos nacionales
+
+(al tocar «Por plata»)
+$ 8.182 sin impuestos nacionales
+
+(al tocar «−»)
+$ 1.364 sin impuestos nacionales
+
+(al tocar «+»)
+$ 2.273 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1024,6 +1096,7 @@ $ 900 el kilo · Entero, de 3 a 4 kilos
 **Cómo se comporta:**
 
 - Cada tamaño tiene su tope de sabores. Al pasarse, avisa y no cambia lo elegido.
+- Cada pote dice también cuánto sale el kilo.
 - Un sabor que hoy no hay se ve y no se puede elegir.
 
 **Aceptación:** sin elegir al menos un sabor no se agrega.
@@ -1039,9 +1112,9 @@ Hoy hay 9 de 10 sabores.
 ¿Para llevar o para ahora?
 [ Todo | Para llevar | Para ahora ] (se elige)
 4 productos. Tocá uno para elegir cuánto.
-[ $ 4.500 el pote Un cuarto Hasta 3 sabores Hay | $ 8.400 el pote Medio kilo Hasta 4 sabores Hay | $ 15.500 el pote Un kilo Hasta 4 sabores Hay | $ 3.200 cada uno Cucurucho 2 sabores Hay ] (se elige)
+[ $ 4.500 el pote · $ 18.000 el kilo $ 3.719 sin impuestos nacionales Un cuarto Hasta 3 sabores Hay | $ 8.400 el pote · $ 16.800 el kilo $ 6.942 sin impuestos nacionales Medio kilo Hasta 4 sabores Hay | $ 15.500 el pote · $ 15.500 el kilo $ 12.810 sin impuestos nacionales Un kilo Hasta 4 sabores Hay | $ 3.200 cada uno $ 2.645 sin impuestos nacionales Cucurucho 2 sabores Hay ] (se elige)
 Un cuarto
-$ 4.500 el pote · Hasta 3 sabores
+$ 4.500 el pote ($ 18.000 el kilo) · Hasta 3 sabores
 ¿Cómo lo pedís?
 [ Por cantidad | Por personas ] (se elige)
 [ − ]
@@ -1051,6 +1124,7 @@ $ 4.500 el pote · Hasta 3 sabores
 [ Dulce de leche | Chocolate | Frutilla | Limón | Crema | Menta | Uva | Granizado | Sambayón · hoy no hay | Banana ] (se elige)
 1 pote
 $ 4.500
+$ 3.719 sin impuestos nacionales
 [ Agregar a mi lista ]
 Viaja en envase térmico. Conviene recibirlo dentro de los 30 minutos.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1061,21 +1135,28 @@ Viaja en envase térmico. Conviene recibirlo dentro de los 30 minutos.
 4
 Calculamos 3 potes
 $ 13.500
+$ 11.157 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Para ahora»)
 Cucurucho
 $ 3.200 cada uno · 2 sabores
 ¿Qué sabores? Elegí hasta 2
+$ 2.645 sin impuestos nacionales
 
 (al tocar un producto)
 Medio kilo
-$ 8.400 el pote · Hasta 4 sabores
+$ 8.400 el pote ($ 16.800 el kilo) · Hasta 4 sabores
 ¿Qué sabores? Elegí hasta 4
+$ 6.942 sin impuestos nacionales
 
 (al tocar un producto)
 Un kilo
-$ 15.500 el pote · Hasta 4 sabores
+$ 15.500 el pote ($ 15.500 el kilo) · Hasta 4 sabores
+$ 12.810 sin impuestos nacionales
+
+(al tocar «+»)
+$ 7.438 sin impuestos nacionales
 
 (al tocar «Dulce de leche»)
 ¿Qué sabores? Elegí hasta 3. Van 1
@@ -1113,7 +1194,7 @@ Listo en unos 10 minutos, según el comercio.
 Mostrar
 [ Todo | Para tomar | Para comer | Combos ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 2.900 cada uno Café con leche Taza grande Hay | $ 2.200 cada uno Cortado Pocillo Hay | $ 5.800 cada uno Tostado Jamón y queso Hay | $ 700 cada uno Medialuna De manteca Quedan pocos | $ 3.900 cada uno Desayuno Café con leche y 2 medialunas Hay | $ 4.300 cada uno Porción de torta La del día Hay ] (se elige)
+[ $ 2.900 cada uno $ 2.397 sin impuestos nacionales Café con leche Taza grande Hay | $ 2.200 cada uno $ 1.818 sin impuestos nacionales Cortado Pocillo Hay | $ 5.800 cada uno $ 4.793 sin impuestos nacionales Tostado Jamón y queso Hay | $ 700 cada uno $ 579 sin impuestos nacionales Medialuna De manteca Quedan pocos | $ 3.900 cada uno $ 3.223 sin impuestos nacionales Desayuno Café con leche y 2 medialunas Hay | $ 4.300 cada uno $ 3.554 sin impuestos nacionales Porción de torta La del día Hay ] (se elige)
 Café con leche
 $ 2.900 cada uno · Taza grande
 ¿Cómo lo pedís?
@@ -1127,6 +1208,7 @@ $ 2.900 cada uno · Taza grande
 [ Ya | En 20 minutos | A otra hora ] (se elige)
 1 unidad
 $ 2.900
+$ 2.397 sin impuestos nacionales
 [ Agregar a mi lista ]
 Si tenés una alergia, mirá qué tiene cada cosa antes de pedir. Si no lo cargaron, dice «Sin dato».
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1137,27 +1219,33 @@ Si tenés una alergia, mirá qué tiene cada cosa antes de pedir. Si no lo carga
 4
 Calculamos 4 unidades
 $ 11.600
+$ 9.587 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Para comer»)
 Tostado
 $ 5.800 cada uno · Jamón y queso
+$ 4.793 sin impuestos nacionales
 
 (al tocar «Combos»)
 Desayuno
 $ 3.900 cada uno · Café con leche y 2 medialunas
+$ 3.223 sin impuestos nacionales
 
 (al tocar un producto)
 Cortado
 $ 2.200 cada uno · Pocillo
+$ 1.818 sin impuestos nacionales
 
 (al tocar un producto)
 Medialuna
 $ 700 cada uno · De manteca
+$ 579 sin impuestos nacionales
 
 (al tocar un producto)
 Porción de torta
 $ 4.300 cada uno · La del día
+$ 3.554 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1176,8 +1264,10 @@ $ 4.300 cada uno · La del día
 
 - «Por metros a pintar» calcula los envases para dos manos con el rinde que dice el envase.
 - Cable y caño se venden por metro.
+- Cada producto pregunta lo suyo: color, tamaño, medida o luz.
+- Lo que viene en lata o botella dice cuánto sale el litro.
 
-**Aceptación:** el rinde lo carga el comercio desde el envase. Sin ese dato no se ofrece la cuenta.
+**Aceptación:** el rinde lo carga el comercio desde el envase. Sin ese dato no se ofrece la cuenta. No se programa hasta que el rubro tenga su código (§4).
 
 **Textos, en orden:**
 
@@ -1190,18 +1280,19 @@ Si no sabés la medida, llevá la pieza vieja o preguntá.
 ¿Qué vas a hacer?
 [ Todo | Pintar | Colgar o fijar | Luz | Agua ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 28.500 cada uno Látex interior 4 litros. Rinde 40 m² por mano Hay | $ 90 cada uno Tornillo Con su tarugo Hay | $ 14.200 cada uno Martillo Mango de madera Hay | $ 1.150 el metro Cable Se corta por metro Hay | $ 2.600 el metro Caño de agua Se corta por metro Quedan pocos | $ 2.200 cada uno Foco LED 9 watts Hay ] (se elige)
+[ $ 28.500 cada uno · $ 7.125 el litro $ 23.554 sin impuestos nacionales Látex interior 4 litros. Rinde 40 m² por mano Hay | $ 90 cada uno $ 74 sin impuestos nacionales Tornillo Con su tarugo Hay | $ 14.200 cada uno $ 11.736 sin impuestos nacionales Martillo Mango de madera Hay | $ 1.150 el metro $ 950 sin impuestos nacionales Cable Se corta por metro Hay | $ 2.600 el metro $ 2.149 sin impuestos nacionales Caño de agua Se corta por metro Quedan pocos | $ 2.200 cada uno $ 1.818 sin impuestos nacionales Foco LED 9 watts Hay ] (se elige)
 Látex interior
-$ 28.500 cada uno · 4 litros. Rinde 40 m² por mano
+$ 28.500 cada uno ($ 7.125 el litro) · 4 litros. Rinde 40 m² por mano
 ¿Cómo lo pedís?
 [ Por cantidad | Por plata | Por metros a pintar ] (se elige)
 [ − ]
 1 unidad
 [ + ]
-¿Qué medida?
+¿Qué color?
 [ Blanco | Marfil | Gris ] (se elige)
 1 unidad
 $ 28.500
+$ 23.554 sin impuestos nacionales
 [ Agregar a mi lista ]
 La cuenta de pintura es para dos manos y sale de lo que dice el envase. Una pared nueva o muy oscura puede llevar más.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1212,6 +1303,7 @@ Martillo
 $ 14.200 cada uno · Mango de madera
 ¿Cuánto querés gastar?
 (campo: 10000)
+¿Qué tamaño?
 [ Chico | Mediano ] (se elige)
 No alcanza
 $ 0
@@ -1221,23 +1313,33 @@ $ 0
 30 m²
 Calculamos 2 unidades
 $ 57.000
+$ 47.107 sin impuestos nacionales
 Para dos manos, redondeado para arriba.
 
 (al tocar «Colgar o fijar»)
 Tornillo
 $ 90 cada uno · Con su tarugo
+¿Qué medida?
+$ 74 sin impuestos nacionales
 
 (al tocar «Luz»)
 Cable
 $ 1.150 el metro · Se corta por metro
+$ 950 sin impuestos nacionales
 
 (al tocar «Agua»)
 Caño de agua
 $ 2.600 el metro · Se corta por metro
+$ 2.149 sin impuestos nacionales
+
+(al tocar un producto)
+$ 11.736 sin impuestos nacionales
 
 (al tocar un producto)
 Foco LED
 $ 2.200 cada uno · 9 watts
+¿Qué luz?
+$ 1.818 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1270,7 +1372,7 @@ En febrero y marzo se puede encargar la lista de la escuela.
 ¿Para qué?
 [ Todo | Escuela | Oficina | Dibujo ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 3.800 cada uno Cuaderno rayado Tapa dura, 84 hojas Hay | $ 1.800 cada uno Biromes Paquete de 3 Hay | $ 8.900 cada uno Resma A4 500 hojas Quedan pocos | $ 2.400 cada uno Tijera Punta redonda Hay | $ 1.400 cada uno Cola vinílica 250 gramos Hay | $ 5.200 cada uno Lápices de color Caja de 12 Hay ] (se elige)
+[ $ 3.800 cada uno $ 3.140 sin impuestos nacionales Cuaderno rayado Tapa dura, 84 hojas Hay | $ 1.800 cada uno $ 1.488 sin impuestos nacionales Biromes Paquete de 3 Hay | $ 8.900 cada uno $ 7.355 sin impuestos nacionales Resma A4 500 hojas Quedan pocos | $ 2.400 cada uno $ 1.983 sin impuestos nacionales Tijera Punta redonda Hay | $ 1.400 cada uno · $ 5.600 el kilo $ 1.157 sin impuestos nacionales Cola vinílica 250 gramos Hay | $ 5.200 cada uno $ 4.298 sin impuestos nacionales Lápices de color Caja de 12 Hay ] (se elige)
 Cuaderno rayado
 $ 3.800 cada uno · Tapa dura, 84 hojas
 ¿Cómo lo pedís?
@@ -1282,6 +1384,7 @@ $ 3.800 cada uno · Tapa dura, 84 hojas
 [ El que haya | Azul | Rojo | Verde ] (se elige)
 1 unidad
 $ 3.800
+$ 3.140 sin impuestos nacionales
 [ Agregar a mi lista ]
 Para una lista larga conviene escribirla de una vez.
 [ Traer la lista de la escuela ] → ola5-almacenlista
@@ -1296,6 +1399,7 @@ $ 8.900 cada uno · 500 hojas
 (campo: 10000)
 Te alcanza para 1 unidad
 $ 8.900
+$ 7.355 sin impuestos nacionales
 Te sobran $ 1.100. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -1303,23 +1407,31 @@ Te sobran $ 1.100. Podés cambiar la cantidad.
 4
 Calculamos 8 unidades
 $ 30.400
+$ 25.124 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Oficina»)
 Biromes
 $ 1.800 cada uno · Paquete de 3
+$ 1.488 sin impuestos nacionales
 
 (al tocar «Dibujo»)
 Tijera
 $ 2.400 cada uno · Punta redonda
+$ 1.983 sin impuestos nacionales
 
 (al tocar un producto)
 Cola vinílica
-$ 1.400 cada uno · 250 gramos
+$ 1.400 cada uno ($ 5.600 el kilo) · 250 gramos
+$ 1.157 sin impuestos nacionales
 
 (al tocar un producto)
 Lápices de color
 $ 5.200 cada uno · Caja de 12
+$ 4.298 sin impuestos nacionales
+
+(al tocar «Por plata»)
+$ 6.281 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1337,6 +1449,7 @@ $ 5.200 cada uno · Caja de 12
 **Cómo se comporta:**
 
 - Para hoy, mañana u otro día, con o sin tarjeta.
+- Lo escrito en la tarjeta lo lee el comercio y se borra 15 días después de la entrega (D-MA-12 y D-MA-23).
 - Aclara que la foto es de un ramo parecido.
 
 **Aceptación:** **espera la decisión de la DH** (§3).
@@ -1352,7 +1465,7 @@ Las flores entran los martes y los viernes.
 ¿Para qué es?
 [ Todo | Regalar | Mi casa | Una despedida ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 9.000 cada uno Ramo chico Flores de estación Hay | $ 18.500 cada uno Ramo grande Flores de estación Hay | $ 2.800 cada uno Rosa Por unidad Quedan pocos | $ 11.000 cada uno Planta en maceta Con flor, de interior Hay | $ 1.500 cada uno Plantín Para el jardín Hay | $ 45.000 cada uno Corona Se encarga con un día Hay ] (se elige)
+[ $ 9.000 cada uno $ 7.438 sin impuestos nacionales Ramo chico Flores de estación Hay | $ 18.500 cada uno $ 15.289 sin impuestos nacionales Ramo grande Flores de estación Hay | $ 2.800 cada uno $ 2.314 sin impuestos nacionales Rosa Por unidad Quedan pocos | $ 11.000 cada uno $ 9.091 sin impuestos nacionales Planta en maceta Con flor, de interior Hay | $ 1.500 cada uno $ 1.240 sin impuestos nacionales Plantín Para el jardín Hay | $ 45.000 cada uno $ 37.190 sin impuestos nacionales Corona Se encarga con un día Hay ] (se elige)
 Ramo chico
 $ 9.000 cada uno · Flores de estación
 ¿Cómo lo pedís?
@@ -1366,6 +1479,7 @@ $ 9.000 cada uno · Flores de estación
 [ Sin tarjeta | Con tarjeta ] (se elige)
 1 unidad
 $ 9.000
+$ 7.438 sin impuestos nacionales
 [ Agregar a mi lista ]
 La foto es de un ramo parecido. Las flores cambian según lo que entra, y el comercio te avisa antes si algo cambia mucho.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1378,28 +1492,39 @@ $ 2.800 cada uno · Por unidad
 (campo: 10000)
 Te alcanza para 3 unidades
 $ 8.400
+$ 6.942 sin impuestos nacionales
 Te sobran $ 1.600. Podés cambiar la cantidad.
 
 (al tocar «Una despedida»)
 Ramo grande
 $ 18.500 cada uno · Flores de estación
+$ 15.289 sin impuestos nacionales
+
+(al tocar un producto)
+$ 2.314 sin impuestos nacionales
 
 (al tocar un producto)
 Planta en maceta
 $ 11.000 cada uno · Con flor, de interior
+$ 9.091 sin impuestos nacionales
 
 (al tocar un producto)
 Plantín
 $ 1.500 cada uno · Para el jardín
+$ 1.240 sin impuestos nacionales
 
 (al tocar un producto)
 Corona
 $ 45.000 cada uno · Se encarga con un día
+$ 37.190 sin impuestos nacionales
+
+(al tocar «+»)
+$ 14.876 sin impuestos nacionales
 
 (al tocar «Con tarjeta»)
 ¿Qué dice la tarjeta?
 (campo: Hasta 80 letras)
-La lee el comercio para copiarla. No pongas teléfonos.
+La lee el comercio para copiarla y se borra 15 días después de la entrega. No pongas teléfonos.
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1417,6 +1542,7 @@ La lee el comercio para copiarla. No pongas teléfonos.
 **Cómo se comporta:**
 
 - Por cantidad, por plata o por personas.
+- Lo envasado dice cuánto sale el kilo o el litro.
 - Dice que cigarrillos y alcohol no se venden por acá.
 
 **Aceptación:** **espera la decisión de la DH** (§3).
@@ -1432,7 +1558,7 @@ De 23 a 7 atiende por la ventana.
 Mostrar
 [ Todo | Dulce | Salado | Bebidas | Para salir del paso ] (se elige)
 6 productos. Tocá uno para elegir cuánto.
-[ $ 1.400 cada uno Alfajor Triple Hay | $ 2.600 cada uno Papas fritas 90 gramos Hay | $ 1.300 cada uno Agua 500 mililitros Hay | $ 3.400 cada uno Gaseosa 1,5 litros Quedan pocos | $ 2.900 cada uno Pilas AA 2 unidades Hay | $ 4.100 cada uno Chocolate 100 gramos Hay ] (se elige)
+[ $ 1.400 cada uno $ 1.157 sin impuestos nacionales Alfajor Triple Hay | $ 2.600 cada uno · $ 28.889 el kilo $ 2.149 sin impuestos nacionales Papas fritas 90 gramos Hay | $ 1.300 cada uno · $ 2.600 el litro $ 1.074 sin impuestos nacionales Agua 500 mililitros Hay | $ 3.400 cada uno · $ 2.267 el litro $ 2.810 sin impuestos nacionales Gaseosa 1,5 litros Quedan pocos | $ 2.900 cada uno $ 2.397 sin impuestos nacionales Pilas AA 2 unidades Hay | $ 4.100 cada uno · $ 41.000 el kilo $ 3.388 sin impuestos nacionales Chocolate 100 gramos Hay ] (se elige)
 Alfajor
 $ 1.400 cada uno · Triple
 ¿Cómo lo pedís?
@@ -1442,6 +1568,7 @@ $ 1.400 cada uno · Triple
 [ + ]
 1 unidad
 $ 1.400
+$ 1.157 sin impuestos nacionales
 [ Agregar a mi lista ]
 Cigarrillos y bebidas con alcohol no se venden por acá, aunque estén en el local.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1449,11 +1576,12 @@ Cigarrillos y bebidas con alcohol no se venden por acá, aunque estén en el loc
 
 (Por plata)
 Agua
-$ 1.300 cada uno · 500 mililitros
+$ 1.300 cada uno ($ 2.600 el litro) · 500 mililitros
 ¿Cuánto querés gastar?
 (campo: 10000)
 Te alcanza para 7 unidades
 $ 9.100
+$ 7.521 sin impuestos nacionales
 Te sobran $ 900. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -1461,23 +1589,37 @@ Te sobran $ 900. Podés cambiar la cantidad.
 4
 Calculamos 4 unidades
 $ 5.600
+$ 4.628 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (al tocar «Salado»)
 Papas fritas
-$ 2.600 cada uno · 90 gramos
+$ 2.600 cada uno ($ 28.889 el kilo) · 90 gramos
+$ 2.149 sin impuestos nacionales
+
+(al tocar «Bebidas»)
+$ 1.074 sin impuestos nacionales
 
 (al tocar «Para salir del paso»)
 Pilas AA
 $ 2.900 cada uno · 2 unidades
+$ 2.397 sin impuestos nacionales
 
 (al tocar un producto)
 Gaseosa
-$ 3.400 cada uno · 1,5 litros
+$ 3.400 cada uno ($ 2.267 el litro) · 1,5 litros
+$ 2.810 sin impuestos nacionales
 
 (al tocar un producto)
 Chocolate
-$ 4.100 cada uno · 100 gramos
+$ 4.100 cada uno ($ 41.000 el kilo) · 100 gramos
+$ 3.388 sin impuestos nacionales
+
+(al tocar «Por plata»)
+$ 8.099 sin impuestos nacionales
+
+(al tocar «+»)
+$ 2.314 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1511,9 +1653,9 @@ Dice de qué valle es cada vino.
 ¿De qué valle?
 [ Todo | Pedernal | Tulum | Zonda ] (se elige)
 4 productos. Tocá uno para elegir cuánto.
-[ $ 12.800 cada uno Syrah Pedernal, 750 ml Hay | $ 10.500 cada uno Malbec Tulum, 750 ml Hay | $ 8.900 cada uno Torrontés Zonda, 750 ml Hay | $ 5.200 cada uno Jugo de uva Sin alcohol, 1 litro Hay ] (se elige)
+[ $ 12.800 cada uno · $ 17.067 el litro $ 10.579 sin impuestos nacionales Syrah Pedernal, 750 ml Hay | $ 10.500 cada uno · $ 14.000 el litro $ 8.678 sin impuestos nacionales Malbec Tulum, 750 ml Hay | $ 8.900 cada uno · $ 11.867 el litro $ 7.355 sin impuestos nacionales Torrontés Zonda, 750 ml Hay | $ 5.200 cada uno · $ 5.200 el litro $ 4.298 sin impuestos nacionales Jugo de uva Sin alcohol, 1 litro Hay ] (se elige)
 Syrah
-$ 12.800 cada uno · Pedernal, 750 ml
+$ 12.800 cada uno ($ 17.067 el litro) · Pedernal, 750 ml
 ¿Cómo lo pedís?
 [ Por cantidad | Por plata | Por personas ] (se elige)
 [ − ]
@@ -1521,6 +1663,7 @@ $ 12.800 cada uno · Pedernal, 750 ml
 [ + ]
 1 unidad
 $ 12.800
+$ 10.579 sin impuestos nacionales
 [ Agregar a mi lista ]
 Hoy la regla es que el alcohol espera. Mientras tanto, la vinoteca aparece en la guía, sin precios ni pedidos.
 [ Cómo atiende y quién vende Horarios, envío, preguntas y cómo salió ] → ola5-comercio
@@ -1528,11 +1671,12 @@ Hoy la regla es que el alcohol espera. Mientras tanto, la vinoteca aparece en la
 
 (Por plata)
 Torrontés
-$ 8.900 cada uno · Zonda, 750 ml
+$ 8.900 cada uno ($ 11.867 el litro) · Zonda, 750 ml
 ¿Cuánto querés gastar?
 (campo: 10000)
 Te alcanza para 1 unidad
 $ 8.900
+$ 7.355 sin impuestos nacionales
 Te sobran $ 1.100. Podés cambiar la cantidad.
 
 (Para cuántos)
@@ -1540,6 +1684,7 @@ Te sobran $ 1.100. Podés cambiar la cantidad.
 4
 Calculamos 2 unidades
 $ 25.600
+$ 21.157 sin impuestos nacionales
 Es una guía, redondeada para arriba. Podés cambiar la cantidad.
 
 (Hasta que se habilite)
@@ -1549,11 +1694,13 @@ Para vender por acá hace falta una decisión sobre bebidas con alcohol.
 
 (al tocar «Tulum»)
 Malbec
-$ 10.500 cada uno · Tulum, 750 ml
+$ 10.500 cada uno ($ 14.000 el litro) · Tulum, 750 ml
+$ 8.678 sin impuestos nacionales
 
 (al tocar un producto)
 Jugo de uva
-$ 5.200 cada uno · Sin alcohol, 1 litro
+$ 5.200 cada uno ($ 5.200 el litro) · Sin alcohol, 1 litro
+$ 4.298 sin impuestos nacionales
 
 (al tocar «Agregar a mi lista»)
 ✓ Agregado. Todavía no pediste nada.
@@ -1573,6 +1720,7 @@ $ 5.200 cada uno · Sin alcohol, 1 litro
 - Es una sola carga que cambia de preguntas según el rubro del comercio. No son diez formularios.
 - El comercio pone el precio por kilo y ve cuánto sale un cuarto y medio. Elige de a cuánto le pueden pedir.
 - «¿Querés que llevemos la cuenta?» viene en «No, lo marco yo».
+- No pone promociones: se hacen en su pantalla y las confirma el comercio (D-MA-4).
 - Antes de publicar se ve como lo van a ver.
 
 **Aceptación:** la comida no se publica sin la habilitación comprobada. Si dice que tiene alcohol, no publica y explica por qué.
@@ -1624,8 +1772,8 @@ $ 1.400
 $ 2.800
 ¿Cuándo sale del horno?
 [ A la mañana | A la tarde | Por encargo ] (se elige)
-Si sobra al cerrar
-[ Nada | Promoción desde las 17 ] (se elige)
+¿Qué tiene?
+[ Trigo | Leche | Huevo | Frutos secos | No estoy seguro ] (se elige)
 Pan casero
 $ 2.800 el kilo
 
@@ -1661,8 +1809,6 @@ Cargar en mi cafetería
 [ Café con leche | Cortado | Tostado | Medialuna | Desayuno | Porción de torta | El combo ] (se elige)
 ¿Cuánto tarda?
 [ 5 minutos | 10 minutos | 20 minutos ] (se elige)
-¿Qué tiene?
-[ Trigo | Leche | Huevo | Frutos secos | No estoy seguro ] (se elige)
 Café con leche
 $ 2.900 cada uno
 
@@ -1674,7 +1820,7 @@ Cargar en mi ferretería
 ¿Se puede cambiar?
 [ Sí, sin usar | No, se corta a medida ] (se elige)
 Látex interior
-$ 90 cada uno
+$ 28.500 cada uno
 
 (Librería)
 Cargar en mi librería
@@ -1743,7 +1889,7 @@ Lo ves solo vos. Cada venta que anotes lo descuenta.
 **Cómo se comporta:**
 
 - Por góndola, para juntar. Por pedido, para armar cada bolsa.
-- Lo que se pesa pide los gramos y recalcula. Lo que falta muestra qué eligió quien compró.
+- Lo que se pesa pide los gramos y recalcula. Lo que falta muestra qué eligió quien compró. Si eligió «Preguntarme», ese pedido espera hasta que conteste.
 - No deja terminar si queda algo sin marcar, y dice cuánto falta.
 
 **Aceptación:** no se ve quién compró: cada bolsa lleva el número del pedido.
@@ -1778,7 +1924,7 @@ Ferretería
 1 renglón
 [ Foco LED 2 × 9 watts · pedido 122 ] (se elige)
 [ Ya están listos ]
-No se ve quién compró. Cada bolsa lleva el número del pedido.
+Si alguien eligió «Preguntarme», su pedido espera hasta que conteste. No se ve quién compró: cada bolsa lleva el número del pedido.
 
 (Por pedido)
 3 de 9 listos
@@ -2006,6 +2152,7 @@ Te avisamos unos días antes, en «Lo que se pasa».
 **Cómo se comporta:**
 
 - Ponerlo en promoción, darlo, anotar que se perdió o dejarlo.
+- «Darlo» aparece solo en lo que está cerrado en su envase y sin vencer (D-AL-11).
 - Lo vencido solo se puede sacar y anotar.
 - Muestra lo perdido y lo recuperado del mes.
 
@@ -2024,7 +2171,6 @@ Pan casero
 De esta mañana
 ¿Qué hacés?
 [ Ponerlo en promoción ]
-[ Darlo ]
 [ Se perdió ]
 [ Dejarlo ]
 Medialunas
@@ -2032,7 +2178,6 @@ Medialunas
 De esta mañana
 ¿Qué hacés?
 [ Ponerlo en promoción ]
-[ Darlo ]
 [ Se perdió ]
 [ Dejarlo ]
 Pan dulce
@@ -2052,7 +2197,7 @@ Lo diste
 $ 9.800
 Lo ves solo vos. Sirve para pedir u hornear la cantidad justa.
 [ Ver qué preparo para mañana ] → ola5-manana
-Lo vencido no se vende ni se regala: se saca de la vidriera y se anota.
+Lo vencido no se vende ni se regala: se saca de la vidriera y se anota. Para dar va solo lo que está cerrado en su envase y sin vencer.
 
 (Carnicería)
 $ 56.050
@@ -2093,12 +2238,12 @@ Vence en 12 días
 ✓ Elegiste ponerlo en promoción.
 [ Poner la promoción ] → ola5-promocion
 
+(al tocar «Se perdió»)
+✓ Anotado. Ya no se ve en tu vidriera.
+
 (al tocar «Darlo»)
 ✓ Elegiste darlo.
 [ Ofrecerlo en «Dar y reusar» ] → ola5-dar
-
-(al tocar «Se perdió»)
-✓ Anotado. Ya no se ve en tu vidriera.
 ```
 
 ## 7. Cambios en pantallas que ya existían
@@ -2111,3 +2256,5 @@ Vence en 12 días
 ## 8. Comprobación
 
 Las 24 pantallas se probaron en un navegador a 390 px de ancho, tocando cada botón desde cada estado: sin errores, sin texto que se salga y con todos los botones de 44 px o más. Contraste mínimo medido: 6,28 a 1. Se probó además el recorrido entero: traer una lista, elegir qué hacer si falta algo, sumar de tres vidrieras y ver todo en Mi lista. Son pruebas del dibujo, no del programa.
+
+Una auditoría de este PR, el 1-ene-2027, encontró tres diferencias con reglas firmadas (D-MA-4, D-MA-16 y D-MA-29) y otras menores. Se corrigieron 19 dibujos y estas fichas. Después se volvieron a medir en esos 19 el ancho y el contraste, y se repitió el recorrido entero.

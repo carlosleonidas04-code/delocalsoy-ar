@@ -630,7 +630,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 5.31 · Vidrieras por rubro (nuevo, propuesto el 1-ene-2027)
 
-**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. Florería, kiosco y vinoteca no se programan hasta que la DH decida (D-MA-31 y D-MA-37).
+**Estado:** Propuesto, espera la firma de la DH. Va después del 5.10; «Cargar según mi rubro» puede ir apenas termine el 5.8. Es una sola vidriera y una sola carga que cambian según el rubro. Un rubro sale solo si está abierto en `apps/api/src/lib/mercadoApertura.ts`. Florería, kiosco y vinoteca no se programan hasta que la DH decida (D-MA-31 y D-MA-37). **Falta antes:** un código para ferretería en la taxonomía y en ese archivo; panadería, carnicería, verdulería y heladería tampoco tienen código propio.
 
 - «296 · Las vidrieras» · Almacén y rubros · `ola5-vidrieras`
 - «297 · Panadería» · Almacén y rubros · `ola5-vid-panaderia`
@@ -944,7 +944,7 @@ Un programa cruzó las 353 pantallas del lienzo (versión 1798204628-fe71) con l
 
 El 26-dic se sumaron a mano las 4 pantallas del 4.8 (`dim-lugar`, `dim-contar`, `dim-una`, `dim-tecnico`; lienzo 1798314139-aeae, fichas en `FICHAS_PANTALLAS_DIMENSIONES.md`): quedan 357 pantallas, 87 en paquetes propuestos.
 
-El 1-ene-2027 a la tarde se sumaron a mano las 24 pantallas del 5.30, el 5.31 y el 5.32 (lienzo 1798822660-62c8, fichas en `FICHAS_PANTALLAS_ALMACEN_Y_RUBROS.md`). El lienzo queda en 420 pantallas, contando las dos de eventos del 5.29 que suma el PR #1221.
+El 1-ene-2027 a la tarde se sumaron a mano las 24 pantallas del 5.30, el 5.31 y el 5.32 (lienzo 1798822660-62c8, corregidas el mismo día en 1798841006-3eeb; fichas en `FICHAS_PANTALLAS_ALMACEN_Y_RUBROS.md`). El lienzo queda en 420 pantallas, contando las dos de eventos del 5.29 que suma el PR #1221.
 
 El 26-dic a la tarde se sumaron a mano 27 pantallas en el 4.9, el 5.24, el 5.25 y el 5.26 (lienzo 1798326999-46b0, fichas en `FICHAS_PANTALLAS_PERSONALIZAR_Y_ENTREGA.md`): quedan 384 pantallas, 114 en paquetes propuestos.
 
