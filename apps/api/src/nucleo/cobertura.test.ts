@@ -33,6 +33,7 @@ describe('regla 1 del WP-1.1: las rutas pasan por nucleo/', () => {
     'events.ts',
     'evidencias.ts',
     'georeport.ts',
+    'gestionAdopcion.ts',
     'health.ts',
     'healthDetailed.ts',
     'mercadoFrenos.ts',
