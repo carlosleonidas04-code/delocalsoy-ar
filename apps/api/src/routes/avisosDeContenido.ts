@@ -60,6 +60,7 @@ const fallo = (res: Response, donde: string, err: unknown): void => {
 /** La saca de la vista hasta que la mire una persona. Devuelve lo que hay que guardar para poder devolverla. */
 async function ocultar(tx: Tx, o: Objeto): Promise<string | null> {
   if (o.tipo === 'comercio') {
+    // La frase de la vidriera no se toca: deja de verse mientras el caso está oculto (lib/vidriera.ts).
     await tx.activos.update({ where: { id: o.id }, data: { descripcion: null } });
     return o.texto[0];
   }
@@ -122,7 +123,8 @@ router.post('/avisos-de-contenido', conCuentaSiHay, async (req: Request, res: Re
           throw new YaEstaba(antes.oculto);
         }
         if (o === null || !o.seVe) throw new Rechazo(404, 'eso ya no está a la vista');
-        const oculto = que_tiene === 'datos_de_persona' && quien !== null && (await seOculta(tx, o, quien));
+        // Ya oculta no se oculta otra vez: se perdería lo guardado para devolverla.
+        const oculto = que_tiene === 'datos_de_persona' && quien !== null && antes?.oculto !== true && (await seOculta(tx, o, quien));
         const guardado = oculto ? await ocultar(tx, o) : null;
         const caso =
           antes ??
@@ -236,6 +238,8 @@ router.get('/gestion/avisos-de-contenido', requireJwt, requireRole('moderador', 
             nombre: oferta ? primero : null,
             categoria: oferta ? categoria : null,
             descripcion: oferta ? descripcion : (c.guardado ?? primero),
+            /** La de la vidriera del comercio, aunque esté oculta. */
+            frase: oferta ? null : categoria,
             estado: c.estado,
             oculto: c.oculto,
             desde: c.creado_en,

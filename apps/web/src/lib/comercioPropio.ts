@@ -86,6 +86,7 @@ export function loQueHay(r: ResumenDeComercio): FilaDelResumen[] {
       dato: [cuantas(a_la_vista, 'publicada', 'publicadas'), en_revision > 0 && `${en_revision} en revisión`, a_corregir > 0 && `${a_corregir} para corregir`].filter(Boolean).join(' · '),
     },
     { hash: hashPromociones(id), titulo: 'Promociones', dato: promos === 0 ? 'Ninguna en marcha' : `${promos} sin terminar, hasta el ${fecha(termina_la_ultima!)}` },
+    { hash: `${hashResumen(id)}/vidriera`, titulo: 'Mi vidriera', dato: 'Elegí qué se ve y la frase de la semana' },
     { hash: hashCuentaCobro(id), titulo: 'Mi cuenta para cobrar', dato: COBRO[r.cuenta_cobro] + el(r.cuenta_comprobada_en) },
     {
       hash: hashMiFicha(id),

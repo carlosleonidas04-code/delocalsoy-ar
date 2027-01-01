@@ -12,6 +12,7 @@ import PantallaEsMio from './PantallaEsMio';
 import PantallaMisDatos from './PantallaMisDatos';
 import PantallaHistorial from './PantallaHistorial';
 import PantallaMiFicha from './PantallaMiFicha';
+import PantallaMiVidriera from './PantallaMiVidriera';
 import PantallaPasar from './PantallaPasar';
 import PantallaQuienVende from './PantallaQuienVende';
 import PantallaResumen from './PantallaResumen';
@@ -331,7 +332,7 @@ describe('Mi comercio · resumen, ficha e historial (5.8, parte D)', () => {
   it('el resumen lleva a cada pantalla, y sin comprobar no muestra cantidades', () => {
     mundo.lecturas.leerResumen = listo({ mio: mio({ estado: 'comprobado', en_revision: false }), resumen });
     const html = ver(PantallaResumen);
-    for (const h of ['ofertas', 'promociones', 'cobro', 'ficha', 'datos', 'pasar']) expect(html).toContain(`href="#/mi/comercio/c1/${h}"`);
+    for (const h of ['ofertas', 'promociones', 'cobro', 'ficha', 'vidriera', 'datos', 'pasar']) expect(html).toContain(`href="#/mi/comercio/c1/${h}"`);
     expect(textoDe(html)).toContain('4 publicadas · 1 en revisión');
     mundo.lecturas.leerResumen = listo({ mio: mio(), resumen: null });
     expect(textoDe(ver(PantallaResumen))).toContain('Revisión de los datos · Ahora');
@@ -350,6 +351,21 @@ describe('Mi comercio · resumen, ficha e historial (5.8, parte D)', () => {
     expect(ver(PantallaMiFicha)).not.toContain('<form');
     ficha({ ficha: null, contacto: null });
     expect(textoDe(ver(PantallaMiFicha))).toContain('Primero hay que comprobar que sos titular.');
+  });
+  it('la vidriera muestra cómo queda, y solo deja elegir lo que ya se ve', () => {
+    const vidriera = { destacadas: ['o2'], toldo: 'ladrillo', frase: 'Hay facturas', frase_hasta: '2027-01-08T15:00:00Z', en_revision: false, para_elegir: [{ id: 'o1', nombre: 'Pan' }, { id: 'o2', nombre: 'Semitas' }] };
+    const con = (algo: object = {}) => (mundo.lecturas.leerMiVidriera = listo({ mio: mio({ estado: 'comprobado' }), vidriera: { ...vidriera, ...algo } }));
+    con();
+    expect(ver(PantallaMiVidriera)).toContain('data-toldo="ladrillo"');
+    expect(textoDe(ver(PantallaMiVidriera))).toContain('Dice el comercio: «Hay facturas»');
+    expect(textoDe(ver(PantallaMiVidriera))).toContain('12 de 80 letras');
+    expect(ver(PantallaMiVidriera).match(/<input[^>]*type="checkbox"/g)).toHaveLength(2);
+    con({ en_revision: true });
+    expect(ver(PantallaMiVidriera)).not.toContain('id="mi-vidriera-frase"');
+    con({ para_elegir: [], destacadas: [] });
+    expect(ver(PantallaMiVidriera)).toContain('href="#/mi/comercio/c1/ofertas/nueva"');
+    mundo.lecturas.leerMiVidriera = listo({ mio: mio(), vidriera: null });
+    expect(textoDe(ver(PantallaMiVidriera))).toContain('Primero hay que comprobar que sos titular.');
   });
   it('el historial dice qué pasó, del más nuevo al más viejo, y si no está lo dice', () => {
     mundo.lecturas.leerHistorial = listo({ titulo: 'Panadería de ejemplo', recortado: false, entradas: [{ type: 'comercio.titular_dejado', occurred_at: '2026-12-13T15:00:00Z' }, { type: 'comercio.ingestado', occurred_at: '2026-11-15T15:00:00Z' }] });

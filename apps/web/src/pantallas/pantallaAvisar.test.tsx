@@ -29,7 +29,7 @@ vi.mock('../hooks/useLectura', () => ({
 }));
 
 const caso = (algo: Partial<CasoParaMirar> = {}): CasoParaMirar => ({
-  id: 'k1', objeto_tipo: 'oferta', objeto_id: 'o1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', nombre: 'Remedios sueltos', categoria: null, descripcion: null,
+  id: 'k1', objeto_tipo: 'oferta', objeto_id: 'o1', comercio: 'Kiosco de ejemplo', nodo_key: 'capital', nombre: 'Remedios sueltos', categoria: null, descripcion: null, frase: null,
   estado: 'espera', oculto: false, desde: '2026-12-20T15:00:00.000Z', avisos: 2, que_tiene: ['no_se_vende'], detalles: [], pedido: null, alerta: null, se_puede_corregir: true, le_toca_a_otra: false, visto: 'v', ...algo,
 });
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.:,])/g, '$1');

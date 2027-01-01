@@ -407,6 +407,7 @@ model activos {
   cuentas_cobro comercio_cuentas_cobro[]
   pase comercio_pases?
   contacto comercio_contacto?
+  vidriera comercio_vidrieras?
   comercio_relay  comercio_relay[]
 
   /// Geometría puntal WGS84: columna + trigger + índice GiST en la migración
@@ -1273,6 +1274,7 @@ model comercio_titulares {
   cuentas comercio_cuentas_cobro[]
   pases   comercio_pases[]
   contactos comercio_contacto[]
+  vidrieras comercio_vidrieras[]
 
   @@index([activo_id])
   @@index([usuario_id])
@@ -1318,6 +1320,23 @@ model comercio_contacto {
 
   @@index([titular_id])
   @@map("comercio_contacto")
+}
+
+/// Mi vidriera (5.8, parte E): hasta 3 ofertas, el toldo y una frase que dura 7 días. Se borra al dejar de ser titular.
+model comercio_vidrieras {
+  activo_id    String    @id
+  titular_id   String
+  destacadas   String[]  @default([]) // ids de productos: al leer quedan solo las que se ven
+  toldo        String
+  frase        String?
+  frase_hasta  DateTime?
+  frase_sacada String? // la que sacó la moderación: no se vuelve a poner
+
+  activo  activos            @relation(fields: [activo_id], references: [id], onDelete: Cascade)
+  titular comercio_titulares @relation(fields: [titular_id], references: [id], onDelete: Cascade)
+
+  @@index([titular_id])
+  @@map("comercio_vidrieras")
 }
 
 /// El código para pasar un comercio (5.7, parte E). Uno por comercio; se borra al usarlo, al anularlo o al vencer.

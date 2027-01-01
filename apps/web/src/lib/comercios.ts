@@ -12,6 +12,8 @@
 // v1 sin pagos (MK-5 = fase 2, ADR propio Ley 24.240) y sin PII de contacto
 // (decisión DH: relay por plataforma, MK-4).
 
+import { vidrieraDe, type VidrieraPublica } from './vidrieraPublica';
+
 export type ComercioEstadoEpistemico =
   | 'verified'
   | 'community_validated'
@@ -55,6 +57,8 @@ export interface ComercioItem {
   /** Cuándo atiende, como lo escribió el comercio. */
   horario: string | null;
   atributos: AtributosDeComercio;
+  /** Lo que el comercio eligió mostrar primero. Null si no armó su vidriera. */
+  vidriera: VidrieraPublica | null;
   nodo_key: string;
   subnodo_key: string | null;
   lat: number | null;
@@ -209,6 +213,7 @@ export function normalizarComercios(payload: unknown): ComercioItem[] {
         descripcion: comoTextoNulo(r.descripcion),
         horario: comoTextoNulo(r.horario),
         atributos: atributosDe(r.atributos),
+        vidriera: vidrieraDe(r.vidriera),
         nodo_key: comoTexto(r.nodo_key),
         subnodo_key: comoTextoNulo(r.subnodo_key),
         lat: comoNumeroNulo(r.lat),

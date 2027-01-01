@@ -27,7 +27,7 @@ export interface Objeto {
   id: string;
   activo_id: string;
   comercio: string;
-  /** Lo que se puede leer: de una oferta, nombre, categoría y descripción; de un comercio, la descripción. */
+  /** Lo que se puede leer: de una oferta, nombre, categoría y descripción; de un comercio, la descripción y la frase de la vidriera, si tiene. */
   texto: Array<string | null>;
   estado: string;
   /** De una oferta: producto, comida o trabajo, si lo dice. */
@@ -49,7 +49,7 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
   const activoId = producto?.activo_id ?? id;
   const activo = await base.activos.findFirst({
     where: { id: activoId, comercio_ficha: { isNot: null } },
-    select: { titulo: true, descripcion: true, estado: true, visibilidad: true },
+    select: { titulo: true, descripcion: true, estado: true, visibilidad: true, vidriera: { select: { frase: true, frase_hasta: true } } },
   });
   if (activo === null) return null;
   const seVeElComercio = activo.estado === 'aprobado' && activo.visibilidad === 'public';
@@ -58,7 +58,7 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
     id,
     activo_id: activoId,
     comercio: activo.titulo,
-    texto: producto === null ? [activo.descripcion] : [producto.nombre, producto.categoria, producto.descripcion],
+    texto: producto === null ? loQueDice(activo.descripcion, fraseDeHoy(activo.vidriera)) : [producto.nombre, producto.categoria, producto.descripcion],
     estado: producto?.estado ?? activo.estado,
     que_es: producto?.tipo ?? null,
     seVe: seVeElComercio && (producto === null || producto.estado === 'aprobado'),
@@ -68,6 +68,13 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
 
 export const casoAbierto = async (base: Pick<Tx, 'casos_de_contenido'>, tipo: ObjetoDeAviso, id: string): Promise<CasoFila | null> =>
   (await base.casos_de_contenido.findFirst({ where: { objeto_tipo: tipo, objeto_id: id, estado: { not: 'cerrado' } } })) as CasoFila | null;
+
+/** La frase de la vidriera, si no pasaron sus 7 días. */
+export const fraseDeHoy = (v: { frase: string | null; frase_hasta: Date | null } | null | undefined, ahora = new Date()): string | null =>
+  v?.frase != null && v.frase_hasta !== null && v.frase_hasta > ahora ? v.frase : null;
+
+/** Sin frase queda como siempre: así sirven las huellas de antes. */
+export const loQueDice = (descripcion: string | null, frase: string | null): Array<string | null> => (frase === null ? [descripcion] : [descripcion, frase]);
 
 export const huellaDe = (texto: Objeto['texto']): string => hashContenido(JSON.stringify(texto));
 
@@ -86,7 +93,7 @@ export const vistoDelCaso = (caso: CasoFila, o: Objeto, avisos: Array<{ que_tien
  * una persona, de alguien con cuenta, y con un tope por cuenta y por comercio.
  */
 export async function seOculta(tx: Tx, o: Objeto, usuarioId: string): Promise<boolean> {
-  if (!o.seVe || (o.tipo === 'comercio' && !o.texto[0])) return false;
+  if (!o.seVe || (o.tipo === 'comercio' && !o.texto.some(Boolean))) return false;
   const anterior = await tx.casos_de_contenido.findFirst({
     where: { objeto_tipo: o.tipo, objeto_id: o.id, estado: 'cerrado' },
     orderBy: { decidido_en: 'desc' },

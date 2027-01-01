@@ -117,6 +117,8 @@ export interface CasoParaMirar {
   nombre: string | null;
   categoria: string | null;
   descripcion: string | null;
+  /** La de la vidriera de un comercio. */
+  frase: string | null;
   estado: 'espera' | 'a_corregir';
   oculto: boolean;
   desde: string;
@@ -154,6 +156,7 @@ export const comoEsta = (c: CasoParaMirar): string =>
 
 export function opcionesDelCaso(c: CasoParaMirar): Array<[AccionDeAviso, string]> {
   if (c.objeto_tipo === 'comercio') {
+    if (c.frase) return [['sacar', c.descripcion ? 'Sacar la descripción y la frase' : 'Sacar la frase'], ['dejar', c.oculto ? 'Volver a mostrar lo que dice' : 'Dejarlo como está']];
     return c.descripcion ? [['sacar', 'Sacar la descripción'], ['dejar', c.oculto ? 'Volver a mostrarla' : 'Dejarla como está']] : [['dejar', 'Cerrar el aviso: no hay descripción que sacar']];
   }
   return [
@@ -164,7 +167,7 @@ export function opcionesDelCaso(c: CasoParaMirar): Array<[AccionDeAviso, string]
 }
 
 export function comoQuedoElCaso(accion: AccionDeAviso, c: CasoParaMirar): string[] {
-  const que = c.objeto_tipo === 'oferta' ? 'La oferta' : 'La descripción';
+  const que = c.objeto_tipo === 'oferta' ? 'La oferta' : c.frase ? 'Lo que dice el comercio' : 'La descripción';
   const avisamos = 'Les llega a quien lo publicó y a quienes avisaron con su cuenta.';
   switch (accion) {
     case 'sacar':
@@ -172,7 +175,7 @@ export function comoQuedoElCaso(accion: AccionDeAviso, c: CasoParaMirar): string
     case 'corregir':
       return [c.oculto ? '✓ Le pedimos que la corrija. Sigue oculta.' : '✓ Le pedimos que la corrija. Mientras tanto se sigue viendo.', 'Cuando cambie el texto, vuelve a esta lista.', avisamos];
     case 'dejar':
-      if (c.objeto_tipo === 'comercio' && !c.descripcion) return ['✓ El aviso quedó cerrado.', avisamos];
+      if (c.objeto_tipo === 'comercio' && !c.descripcion && !c.frase) return ['✓ El aviso quedó cerrado.', avisamos];
       return [c.oculto ? `✓ ${que} se ve de nuevo.` : `✓ ${que} queda como está.`, 'Hasta que cambie el texto, otro aviso no la oculta.', avisamos];
   }
 }

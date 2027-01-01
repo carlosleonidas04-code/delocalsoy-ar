@@ -33,6 +33,7 @@ import {
   PantallaPasar,
   PantallaResumen,
   PantallaMiFicha,
+  PantallaMiVidriera,
   PantallaHistorial,
   PantallaPortal,
   PantallaPortalParte,
@@ -82,7 +83,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'miVidriera', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales'];
 
 export function DestinoActivo({
   ruta,
@@ -152,6 +153,7 @@ export function DestinoActivo({
       {destino === 'pasar' && ruta.titularDe !== null && <PantallaPasar key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'resumen' && ruta.titularDe !== null && <PantallaResumen key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'miFicha' && ruta.titularDe !== null && <PantallaMiFicha key={ruta.titularDe} comercioId={ruta.titularDe} />}
+      {destino === 'miVidriera' && ruta.titularDe !== null && <PantallaMiVidriera key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'historial' && ruta.titularDe !== null && <PantallaHistorial key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'misOfertas' && ruta.titularDe !== null && <PantallaMisOfertas key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'promociones' && ruta.titularDe !== null && (

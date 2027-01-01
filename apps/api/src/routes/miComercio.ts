@@ -1,4 +1,4 @@
-import { ContactoSchema, DejarComercioSchema } from '@delocalsoy/contracts';
+import { ContactoSchema, DejarComercioSchema, VidrieraSchema } from '@delocalsoy/contracts';
 import { prisma } from '@delocalsoy/db';
 import { Router, type Request, type Response } from 'express';
 import { requireJwt } from '../lib/auth.js';
@@ -7,10 +7,12 @@ import { turnoDeLosAvisos } from '../lib/avisosDeContenido.js';
 import { conCodigo } from '../lib/conCodigo.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { dejarDeSerTitular, hechoDe, miTitularidad, sinDatos, turnoDelComercio } from '../lib/titular.js';
+import { NoSeGuarda } from '../lib/ofertasDelTitular.js';
+import { cambiarLaVidriera, miVidriera } from '../lib/vidriera.js';
 import { Rechazo, registrar } from '../nucleo/index.js';
 
 /**
- * El teléfono del comercio y dejar de ser titular (5.8, parte D). Con una sesión
+ * El teléfono del comercio, dejar de ser titular (5.8, parte D) y la vidriera (parte E). Con una sesión
  * robada no se puede poner otro teléfono: pide el código de la aplicación.
  * Apagar el WhatsApp no lo pide. El número no va al aviso, al sello ni al
  * registro del servidor.
@@ -33,6 +35,10 @@ const ruta =
     try {
       await atender(req, res);
     } catch (err) {
+      if (err instanceof NoSeGuarda) {
+        res.status(err.status).json({ success: false, ...err.cuerpo });
+        return;
+      }
       if (err instanceof Rechazo) {
         res.status(err.status).json({ success: false, error: err.message, ...(err instanceof ConClave ? { codigo: err.codigo } : {}) });
         return;
@@ -160,6 +166,51 @@ router.post(
     });
     if (r.estado === 'duplicado') throw new Error('única violada');
     res.json({ success: true, data: { comercio_id: id, titular: false } });
+  }),
+);
+
+// GET /api/comercios/:id/vidriera — la propia, con las ofertas que se pueden elegir.
+router.get(
+  '/:id/vidriera',
+  requireJwt,
+  ruta('ver la vidriera', async (req, res) => {
+    await miTitularidad(prisma, req.params.id, yo(res));
+    res.json({ success: true, data: await miVidriera(prisma, req.params.id) });
+  }),
+);
+
+class SinCambios extends Error {}
+
+// PUT /api/comercios/:id/vidriera — se ve al guardarla, sin revisión.
+router.put(
+  '/:id/vidriera',
+  requireJwt,
+  ruta('guardar la vidriera', async (req, res) => {
+    const { id } = req.params;
+    const usuario = yo(res);
+    const pedido = VidrieraSchema.safeParse(req.body);
+    if (!pedido.success) {
+      invalido(res, pedido.error.issues);
+      return;
+    }
+    await miTitularidad(prisma, id, usuario);
+    if (await pasoElLimite(res, 'vidriera:' + usuario, 60, 86_400)) return;
+    try {
+      const r = await registrar({
+        escribir: async (tx) => {
+          const queda = await cambiarLaVidriera(tx, id, usuario, pedido.data);
+          if (queda === null) throw new SinCambios();
+          return queda;
+        },
+        // Que la cambió, no qué dice: la frase se borra y el sello no.
+        sello: () => ({ tipo: 'comercio.vidriera', payload: { comercio_id: id } }),
+      });
+      if (r.estado === 'duplicado') throw new Error('única violada');
+      res.json({ success: true, data: r.fila });
+    } catch (err) {
+      if (!(err instanceof SinCambios)) throw err;
+      res.json({ success: true, data: await miVidriera(prisma, id) });
+    }
   }),
 );
 

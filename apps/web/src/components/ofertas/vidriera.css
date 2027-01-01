@@ -1,0 +1,11 @@
+/* 5.8, parte E. Los cuatro toldos son claros en los dos temas: el texto encima va siempre oscuro. */
+.vidriera-toldo { margin-bottom: 8px; padding: 10px 12px 14px; color: #0e1b2a; border-radius: 8px 8px 0 0; -webkit-mask: radial-gradient(8px at 8px calc(100% - 8px), #000 98%, #0000) 0 0 / 16px 100% round no-repeat, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat; mask: radial-gradient(8px at 8px calc(100% - 8px), #000 98%, #0000) 0 0 / 16px 100% round no-repeat, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat; }
+.vidriera-toldo > * { color: inherit; }
+.vidriera-toldo[data-toldo='amarillo'] { background: #ffd45e; }
+.vidriera-toldo[data-toldo='celeste'] { background: #a9d0f2; }
+.vidriera-toldo[data-toldo='verde'] { background: #a5dcae; }
+.vidriera-toldo[data-toldo='ladrillo'] { background: #efb29c; }
+.vidriera-destacadas { margin: 8px 0; padding: 0; list-style: none; }
+.vidriera-destacadas li { padding: 8px 0; border-bottom: 1px solid var(--color-border-default); }
+.vidriera-muestra { margin: 12px 0; padding: 12px; border: 1px solid var(--color-border-default); border-radius: 8px; }
+.vidriera-muestra p { margin: 8px 0; overflow-wrap: anywhere; }

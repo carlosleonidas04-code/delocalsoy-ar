@@ -35,6 +35,7 @@ import {
 } from '../lib/marketplaceCatalog';
 import { hashHistorial } from '../lib/historialDeFicha';
 import { useCatalogoLugares } from '../lib/catalogoLugares';
+import { ElToldo, LaFrase, LasDestacadas } from './ofertas/Vidriera';
 import { FallaLugares } from './FallaLugares';
 import './titulares/titulares.css';
 
@@ -145,7 +146,13 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
     const zona = etiquetaZonaVecino(c.subnodo_key);
     return (
       <li key={c.id} id={'comercio-' + c.id} tabIndex={-1} className="vitrina-comercios__ficha">
-        <h5 className="vitrina-comercios__nombre">{c.titulo}</h5>
+        {c.vidriera === null ? (
+          <h5 className="vitrina-comercios__nombre">{c.titulo}</h5>
+        ) : (
+          <ElToldo color={c.vidriera.toldo}>
+            <h5 className="vitrina-comercios__nombre">{c.titulo}</h5>
+          </ElToldo>
+        )}
         <p className="vitrina-comercios__meta">
           {etiquetaRubroVecino(c)}
           {zona !== null ? ' · ' + zona : ''}
@@ -158,6 +165,12 @@ export function ComerciosPanel({ dataSource, comercioId }: { dataSource: DataSou
             <Etiqueta texto={etiquetaOrigenVecino(true)} tipo="origen-demo" />
           )}
         </p>
+        {c.vidriera !== null && (
+          <>
+            {c.vidriera.frase !== null && <LaFrase frase={c.vidriera.frase} />}
+            <LasDestacadas destacadas={c.vidriera.destacadas} comercio={c} />
+          </>
+        )}
         <LoQueCuenta c={c} />
         {!esOrigenSintetico(c) && (
           <ComercioRelayForm
