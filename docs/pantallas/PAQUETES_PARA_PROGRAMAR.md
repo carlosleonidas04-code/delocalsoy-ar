@@ -769,7 +769,7 @@ Van después de la apertura del 2-ago-2027, como dice el ADR-095 §6. Organizaci
 - «286 · Qué pasa estos días» · Vidrieras · `ola5-eventos`
 - «287 · Sumar un evento» · Vidrieras · `ola5-sumarevento`
 - **También toca:** «Un lugar público» (`lugar-publico`, del 3.8) y «Patrimonio» (`portal-patrimonio`).
-- **Los eventos** piden una tabla nueva, revisión y las reglas D-VI-13 y 14, que esperan la firma. No dependen del abogado: pueden ir primero, con los circuitos.
+- **Los eventos** piden una tabla nueva, revisión y las reglas D-VI-13 y 14, que esperan la firma. Pueden ir primero, con los circuitos. Una salida con guía o de aventura no entra como evento: va por «Guías y salidas», que sí espera al abogado.
 
 ### 5.6 · Módulos sociales por lugar
 

@@ -2,7 +2,7 @@
 
 Estado: APROBADAS por la DH en el hilo el 1-ene-2027 («Doy visto bueno y firmo en las propuestas»). Las diez reglas quedaron ratificadas por la DH el 1-ene-2027 a las 06:45 («Sí, las diez»). El 1-ene-2027 a las 12:51 la DH pidió sumar la marca, la búsqueda por barrio y paraje con coincidencias, y el acople del turismo con el territorio: está dibujado, y sus cuatro reglas (D-VI-11 a 14) esperan la firma. Paquetes 5.27, 5.28 y 5.29.
 
-Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798819292-ef88). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
+Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798819668-8342). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
 
 ## 1. De dónde sale
 
@@ -29,9 +29,9 @@ Ratificadas el 1-ene-2027. La D-VI-3 amplía la D-MA-7 solo en estas vidrieras.
 **Propuestas el 1-ene-2027, esperan la firma.** Salen de lo que la DH pidió a las 12:51.
 
 11. **D-VI-11.** La marca la declara quien vende y así se dice. Se elige entre «Tiene marca», «Sin marca» y «La hago yo». Las marcas van en orden alfabético, sin logos, y ninguna paga para aparecer antes. Las réplicas siguen sin publicarse.
-12. **D-VI-12.** La cartelera de inmuebles compara lo que se ofrece con lo que se busca y dice en qué coincide y en qué no. No pone puntaje, no ordena por eso y no le avisa a la otra parte: cada persona decide si escribe. Una búsqueda guardada la ve solo quien la guardó. No se programa hasta que el abogado diga si comparar avisos nos vuelve intermediarios (pregunta 35).
-13. **D-VI-13.** Un evento lo carga quien lo organiza, con fecha, hora, lugar con ficha y el nombre del grupo, la institución o el comercio. Lo revisa una persona antes de mostrarlo. Marcarlo como suspendido sale al instante. El que ya pasó sale solo de la lista. Nunca es en una casa.
-14. **D-VI-14.** La fecha del viaje queda en el teléfono, como el resto de «Mi viaje» (D-VI-1). El teléfono baja lo que pasa en todo el departamento y hace la cuenta ahí: el servidor no sabe quién viaja ni cuándo.
+12. **D-VI-12.** La cartelera de inmuebles compara lo que se ofrece con lo que se busca y dice en qué coincide y en qué no. No pone puntaje, no destaca avisos por eso y no le avisa a la otra parte: cada persona decide si escribe. «Casi cumplen» va aparte y por fecha. Una búsqueda guardada la ve solo quien la guardó, dura 60 días y se borra antes si la saca o si cierra la cuenta. No se programa hasta que el abogado diga si comparar avisos nos vuelve intermediarios (pregunta 35).
+13. **D-VI-13.** Un evento lo carga quien lo organiza o alguien que es parte del grupo, con fecha, hora, lugar con ficha y el nombre del grupo, la institución o el comercio. Lo revisa una persona antes de mostrarlo. Lo suspende solo quien lo cargó o quien modera, y sale al instante. El que ya pasó sale solo de la lista. Nunca es en una casa. **Una salida con guía o de aventura no es un evento,** aunque sea gratis o de un solo día: va por «Guías y salidas», con inscripción y seguro comprobados (D-VI-8) y después de la respuesta del abogado (D-VI-10). El formulario lo pregunta y quien revisa la rechaza.
+14. **D-VI-14.** La fecha del viaje queda en el teléfono, como el resto de «Mi viaje» (D-VI-1). El teléfono baja lo que pasa en todo el departamento y hace la cuenta ahí: el servidor no sabe quién viaja ni cuándo. El enlace de «Pasárselo a alguien» lleva solo los lugares y su orden: sin eventos y sin fecha, porque un evento diría qué día se viaja.
 
 ## 3. Lo que piden al servidor
 
@@ -542,9 +542,9 @@ Escribí el nombre.
 - Cada aviso es un papel con su croquis, el precio, la zona y quién publica. Cada tira que falta es alguien que ya escribió.
 - Diez tipos: casa, departamento, terreno, local, finca, dúplex, pieza, oficina, galpón y cochera. Los filtros cambian con el tipo: una finca pregunta por el derecho de agua; un local, por la vidriera.
 - Filtros: dormitorios, baños, metros, servicios, garantía, quién publica, qué tiene que tener y hasta cuánto. Se ordena por fecha, por precio o por tamaño.
-- «Casi cumplen» muestra los avisos del mismo lugar y tipo a los que les falta una sola cosa, y dice cuál.
+- «Casi cumplen» muestra los avisos del mismo lugar y tipo a los que les falta una sola cosa, y dice cuál. Van aparte, por fecha y sin destacar.
 - Si en un barrio no hay nada, ofrece buscar en todo el distrito, y después en todo el departamento.
-- «Guardar esta búsqueda y avisarme» avisa cuando se cuelga algo así. En «Buscan» también se elige el lugar.
+- «Guardar esta búsqueda y avisarme» avisa cuando se cuelga algo así. Dura 60 días y se borra con la cuenta. En «Buscan» también se elige el lugar.
 - El recuadro «Esto es una cartelera» está siempre a la vista.
 
 **Aceptación:** se ordena por fecha, nadie paga para aparecer antes y cada aviso se descuelga a los 30 días si no lo renuevan.
@@ -632,7 +632,7 @@ Qué garantía tengo
 Hasta cuánto por mes
 (campo: Ej.: 450000)
 Casi cumplen
-Tienen todo lo que pediste menos una cosa.
+Tienen todo lo que pediste menos una cosa. Van aparte y por fecha.
 [ Casa con patio $ 510.000 · Villa Las Rosas, Rawson (Villa Krause) Se pasa por $ 60.000. ] → ola5-inmueble
 [ Casa de un dormitorio $ 360.000 · Villa Las Rosas, Rawson (Villa Krause) Tiene un dormitorio. ] → ola5-inmueble
 Alquilar · casa · 2 dormitorios o más · acepta mascotas · Todo San Juan · hasta $ 450.000
@@ -671,7 +671,7 @@ Alquilar · cualquier tipo · Pocito
 Alquilar · cualquier tipo · Rawson
 
 (al tocar «Guardar esta búsqueda y avisarme»)
-✓ Guardada. Te avisamos cuando cuelguen algo así. La sacás cuando quieras.
+✓ Guardada por 60 días. Te avisamos cuando cuelguen algo así. La ves solo vos y la sacás cuando quieras.
 ```
 
 #### 280 · Un aviso
@@ -964,6 +964,7 @@ Elegí al menos un día.
 - «Por unos meses» pregunta si es para turismo y lleva a «Sumar mi alojamiento».
 - Las fotos van por ambiente, hasta 12.
 - Lo que se pregunta cambia con el tipo. El barrio o paraje se escribe y se elige de la lista; uno que no está se escribe igual y se revisa.
+- «¿Hasta dónde se ve en el aviso?»: barrio o paraje, o solo el distrito. En un paraje de pocas casas, el nombre y las hectáreas casi dan la dirección (D-VI-6). Con «Solo el distrito», el aviso no aparece al buscar por ese barrio o paraje: si apareciera, lo diría igual.
 - Al colgarlo se ven los avisos de «Buscan» que coinciden, en qué coinciden y qué falta. No se les avisa.
 
 **Aceptación:** es gratis, dura 30 días y se avisa antes de que venza. Quien publica declara que es suyo o que tiene el encargo por escrito.
@@ -991,7 +992,9 @@ Distrito o localidad
 Barrio o paraje
 (campo: Empezá a escribir y elegilo)
 Si no está en la lista, escribilo igual y lo revisamos. Con esto te encuentran mejor.
-En el aviso se ve la zona, nunca la calle y el número.
+¿Hasta dónde se ve en el aviso?
+[ Barrio o paraje | Solo el distrito ] (se elige)
+Se ve la zona, nunca la calle y el número. Si en tu paraje hay pocas casas, mostrá solo el distrito.
 Cómo es
 Metros cubiertos
 (campo: 68)
@@ -1097,7 +1100,7 @@ Ferias, fiestas, visitas y salidas de cada lugar. Lo que elegís queda en este t
 ¿Cuándo vas?
 [ Este fin de semana | La semana que viene | En enero | En febrero ] (se elige)
 [ Feria de productores de ejemplo Plaza de Rodeo, Iglesia · de 18 a 23 Confirmado ] → ola5-eventos
-[ Noche de telescopios, de ejemplo Mirador de ejemplo, Calingasta · de 21 a 24 Suspendido ] → ola5-eventos
+[ Charla sobre el cielo, de ejemplo Biblioteca de ejemplo, Calingasta · de 19 a 21 Suspendido ] → ola5-eventos
 [ Fiesta del telar, de ejemplo Las Flores, Iglesia · de 11 a 19 Falta confirmar ] → ola5-eventos
 [ Ver todo lo que pasa ] → ola5-eventos
 Circuitos
@@ -1305,7 +1308,7 @@ Casa histórica de ejemplo
 Patrimonio · protección nacional
 Museo
 Se entra con visita. La sala de abajo no tiene escalones.
-Domingo 3, a las 10: visita guiada, con cupo.
+Domingo 3, a las 10: visita a la casa histórica, con cupo.
 [ Ver su ficha de patrimonio ] → portal-patrimonio
 La plaza, a la mañana.
 El frente del templo.
@@ -1349,7 +1352,7 @@ entrada a la casa histórica
 
 - De 1 a 10 días. Las paradas se mueven con las flechas, también de un día a otro.
 - Un día que no es el último y no tiene dónde dormir ofrece «Buscar dónde dormir».
-- «Pasárselo a alguien» copia un enlace que muestra las paradas, sin decir quién es ni cuándo viaja.
+- «Pasárselo a alguien» copia un enlace que lleva solo los lugares y su orden. No lleva los eventos sumados ni la fecha de salida, ni dice quién es (D-VI-14).
 - Con la fecha de salida, cada día dice qué pasa en sus paradas, con «Sumarlo a este día», y avisa si algo está cerrado. Sin fecha anda igual que antes.
 - Al abrirlo con señal se vuelve a mirar: si un evento se suspendió, se dice.
 
@@ -1444,7 +1447,7 @@ Museo de ejemplo
 Taller de telar de ejemplo
 
 (al tocar «Pasárselo a alguien»)
-✓ Copiamos el enlace. Muestra las paradas, no quién sos ni cuándo viajás.
+✓ Copiamos el enlace. Lleva solo los lugares: sin eventos, sin fecha y sin decir quién sos.
 ```
 
 #### 286 · Qué pasa estos días
@@ -1480,7 +1483,7 @@ Ferias, fiestas, visitas y salidas, con fecha y con quién las organiza.
 [ Teatro en la plaza, de ejemplo Plaza de ejemplo, Capital · de 20 a 22 Confirmado ]
 [ Visita a la casa histórica, de ejemplo Casa histórica de ejemplo, Capital · de 10 a 12 Confirmado ]
 [ Feria de productores de ejemplo Plaza de Rodeo, Iglesia · de 18 a 23 Confirmado ]
-[ Noche de telescopios, de ejemplo Mirador de ejemplo, Calingasta · de 21 a 24 Suspendido ]
+[ Charla sobre el cielo, de ejemplo Biblioteca de ejemplo, Calingasta · de 19 a 21 Suspendido ]
 [ Fiesta del telar, de ejemplo Las Flores, Iglesia · de 11 a 19 Falta confirmar ]
 Van por fecha. Lo que ya pasó sale solo de la lista. Nadie paga para aparecer antes.
 También pasa
@@ -1509,11 +1512,10 @@ el 30 de diciembre
 [ Avisar que cambió o no existe ] → ola2-denunciar
 
 (con uno suspendido)
-sábado 9 de enero, de 21 a 24
-Mirador de ejemplo, Calingasta
-$ 8.000 por persona
+sábado 9 de enero, de 19 a 21
+Biblioteca de ejemplo, Calingasta
 no lo dice
-Guía de ejemplo
+Institución de ejemplo
 hoy: lo suspendieron
 
 (cuando no hay nada)
@@ -1533,9 +1535,10 @@ No quiere decir que no pase nada: nadie lo cargó todavía.
 
 **Cómo se comporta:**
 
+- Pregunta si es una salida con guía o de aventura. Con «Sí» no sigue: lleva a «Guías y salidas» (D-VI-13).
 - El lugar se elige de los que ya tienen ficha: así el evento aparece en los circuitos que pasan por ahí. Si no está, se puede sumar.
 - Se pone el nombre del grupo, la institución o el comercio, nunca el de una persona.
-- Después de publicado, «Se suspendió» sale en el momento.
+- Después de publicado, «Se suspendió» sale en el momento. Lo marca solo quien lo cargó o quien modera.
 
 **Aceptación:** pasa por revisión antes de verse (D-VI-13). Un evento no puede ser en una casa ni tener una fecha pasada.
 
@@ -1547,6 +1550,8 @@ Sumar un evento
 Para que lo vean quienes viven acá y quienes vienen
 ¿Qué es?
 [ Feria | Música o teatro | Visita o patrimonio | Deporte | Cielo y naturaleza | Fiesta del pueblo ] (se elige)
+¿Es una salida con guía o de aventura?
+[ No | Sí ] (se elige)
 Nombre
 (campo: Ej.: feria de productores de la plaza)
 ¿Quién lo organiza?
@@ -1572,7 +1577,7 @@ Elegilo de los que ya tienen ficha. Así aparece en los circuitos que pasan por 
 ¿Está confirmado?
 [ Sí | Todavía no ] (se elige)
 ( ) (casilla)
-Lo organizo, o me pidieron que lo cargue
+Lo organizo, o soy parte de quienes lo organizan
 [ Mandar a revisar ]
 Lo revisa una persona antes de mostrarlo. Es gratis.
 
@@ -1593,6 +1598,11 @@ Si cambia o se suspende
 Avisalo acá apenas lo sepas. Sale al instante, sin esperar la revisión, y quien lo sumó a su viaje lo ve al abrirlo.
 [ Se suspendió ]
 
+(si es una salida con guía o de aventura)
+Va por «Guías y salidas»
+Una salida con guía o de aventura pide inscripción y seguro comprobados. Por eso no se carga como evento.
+[ Publicar una salida ] → ola5-ofertatipo
+
 (al tocar «Con entrada»)
 Precio por persona, en pesos
 (campo: Ej.: 5000)
@@ -1612,4 +1622,4 @@ Elegí qué es.
 
 Las 10 pantallas nuevas y Mercado se revisaron a 390 píxeles de ancho, en su estado inicial y con cada atajo: nada se sale de costado, el texto tiene un contraste de 6,7 a 1 o más sobre fondo liso y los botones miden 44 píxeles o más. La casilla de «Colgar un aviso» es más chica, pero se toca todo su renglón. Ninguna se pisa en el lienzo (394 pantallas). El foco y el orden del teclado se comprueban al programar.
 
-El 1-ene-2027 a la tarde se volvieron a probar las once que cambiaron o se sumaron, a 390 píxeles y tocando cada botón: nada se sale de costado ni da error. También se probaron la búsqueda por nombre y la fecha de «Mi viaje». Son 396 pantallas en el lienzo (versión 1798819292-ef88) y ninguna se pisa.
+El 1-ene-2027 a la tarde se volvieron a probar las once que cambiaron o se sumaron, a 390 píxeles y tocando cada botón: nada se sale de costado ni da error. También se probaron la búsqueda por nombre y la fecha de «Mi viaje». Son 396 pantallas en el lienzo (versión 1798819668-8342) y ninguna se pisa.
