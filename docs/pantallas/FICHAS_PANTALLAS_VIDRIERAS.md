@@ -1,6 +1,6 @@
 # Fichas de pantallas: tres vidrieras especiales (ropa, inmuebles y turismo)
 
-Estado: APROBADAS por la DH en el hilo el 1-ene-2027 («Doy visto bueno y firmo en las propuestas»). Quedan ratificadas en el repositorio con la firma de la DH en este PR. Paquetes 5.27, 5.28 y 5.29.
+Estado: APROBADAS por la DH en el hilo el 1-ene-2027 («Doy visto bueno y firmo en las propuestas»). Las diez reglas quedaron ratificadas por la DH el 1-ene-2027 a las 06:45 («Sí, las diez»). Paquetes 5.27, 5.28 y 5.29.
 
 Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798789861-78ea). Cada dibujo se abre con `#artboard-<nombre>`. Propuesta, con la norma y sus fuentes: https://claude.ai/artifact/1Ny2VdwhXMuZcmWv5K9NCj
 
@@ -12,7 +12,7 @@ Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798789861-7
 
 ## 2. Reglas
 
-Se ratifican con este PR. La D-VI-3 amplía la D-MA-7 solo en estas vidrieras.
+Ratificadas el 1-ene-2027. La D-VI-3 amplía la D-MA-7 solo en estas vidrieras.
 
 1. **D-VI-1.** «Mis medidas», la lista para la visita y «Mi viaje» quedan solo en el teléfono. Ni el comercio ni la plataforma los reciben. El enlace de «Pasárselo a alguien» lleva las paradas adentro y se arma solo cuando la persona lo pide.
 2. **D-VI-2.** «Tu talle acá» sale de los centímetros de esa prenda. Si no los tiene, se publica igual y no se sugiere ningún talle. Cómo rinde, «nuevo» y «hecho en San Juan» los declara quien vende, y se dice.
@@ -27,7 +27,7 @@ Se ratifican con este PR. La D-VI-3 amplía la D-MA-7 solo en estas vidrieras.
 
 ## 3. Lo que piden al servidor
 
-- **Ropa (5.27):** variantes de una oferta por color y talle, con cuántas quedan de cada una; medidas por talle; atributos según el tipo; aviso de «cuando haya». El 5.8 no tiene variantes (ADR-085), así que pide una decisión de diseño y una migración.
+- **Ropa (5.27):** variantes de una oferta por color y talle, con cuántas quedan de cada una; medidas por talle; atributos según el tipo; aviso de «cuando haya». El 5.8 no tiene variantes (ADR-085), así que pide una decisión de diseño y una migración: están en `../mercado/ESPECIFICACION_5_27_ROPA_TALLES_Y_COLORES.md`, que en su §11 corrige estas pantallas.
 - **Inmuebles (5.28):** el aviso de ofrecer y de buscar con su vencimiento; la comprobación de la matrícula; el contacto entre dos personas con el doble sí; cuántos escribieron, sin decir quiénes; la búsqueda por barrio y por corredor.
 - **Turismo (5.29):** circuitos con sus paradas, quién los armó y fecha de revisión; salidas con cupo; la comprobación de la inscripción y del seguro. Los alojamientos usan lo del 5.16.
 - **Las tres:** el límite de fotos por tipo, sobre el guardado del 7.10 y la parte B del 5.9.

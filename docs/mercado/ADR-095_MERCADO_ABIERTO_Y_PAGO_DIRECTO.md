@@ -51,7 +51,7 @@ La libertad se apoya en saber quién vende. Cuanto más comprobado está un come
 - La plataforma no recibe plata ajena, no la reparte, no tiene billetera y no da crédito.
 - La plataforma no hace envíos. Quien entrega es el comercio.
 - Un problema se contesta en 5 días hábiles y no se publica.
-- Siguen fuera de alcance las variantes y el envío por producto (ADR-085). El inventario numérico también, hasta que se firme la D-MA-14 (sección 10). El límite de stock de una promoción es un texto del comercio, no un inventario.
+- Siguen fuera de alcance las variantes y el envío por producto (ADR-085). Para ropa, calzado y accesorios, `ESPECIFICACION_5_27_ROPA_TALLES_Y_COLORES.md` §12 propone sumarlas. El inventario numérico también, hasta que se firme la D-MA-14 (sección 10). El límite de stock de una promoción es un texto del comercio, no un inventario.
 
 ## 4. Pago integrado: después, con otra decisión
 

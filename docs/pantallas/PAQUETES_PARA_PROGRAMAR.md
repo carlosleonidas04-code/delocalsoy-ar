@@ -304,7 +304,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 3.10 · Murales y arte del lugar (nuevo)
 
-**Estado:** Programado (EV-360, #1215, espera la firma): `#/murales/:lugar`, desde «Qué hay», la capa «Murales» del mapa, `#/mi/murales` desde Más y `#/gestion/murales` desde Gestión. Faltan la fecha en que se pintó (la ficha no dice dónde se pregunta) y los enlaces a pantallas que no existen: «Avisos para mí», los oficios y reportar carteles.
+**Estado:** Programado (EV-360, #1215, en main desde el 1-ene-2027): `#/murales/:lugar`, desde «Qué hay», la capa «Murales» del mapa, `#/mi/murales` desde Más y `#/gestion/murales` desde Gestión. Faltan la fecha en que se pintó (la ficha no dice dónde se pregunta) y los enlaces a pantallas que no existen: «Avisos para mí», los oficios y reportar carteles.
 
 - «Murales y arte» · Murales · `mur-lista`
 - «Un mural» · Murales · `mur-ficha`
@@ -606,7 +606,7 @@ Durante la primera beta se termina la Ola 3 y se construyen la 4, la 5 y la 6 (l
 
 ### 5.27 · Ropa, calzado y deporte (nuevo, 1-ene-2027)
 
-**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Va después del 5.8, del 5.9 parte B y del 5.10. Necesita variantes por color y talle, que el 5.8 no tiene (ADR-085): antes, su especificación. Propongo que vaya para abrir si entra en el tiempo; si no, primero después de abrir.
+**Estado:** Nuevo, aprobado por la DH el 1-ene-2027. Va después del 5.8, del 5.9 parte B y del 5.10. Las reglas D-VI-1 a 10 quedaron ratificadas ese día. Su especificación, `../mercado/ESPECIFICACION_5_27_ROPA_TALLES_Y_COLORES.md`, espera la firma: suma las variantes por color y talle, lo parte en cinco y pide sumar la ropa a los rubros para abrir. Propongo que vaya para abrir si entra en el tiempo; si no, primero después de abrir.
 
 - «276 · Ropa, calzado y deporte» · Vidrieras · `ola5-ropa`
 - «277 · Una prenda» · Vidrieras · `ola5-prenda`
