@@ -180,5 +180,6 @@ export function comoQuedoElCaso(accion: AccionDeAviso, c: CasoParaMirar): string
 export const LO_AVISASTE = 'Lo avisaste con tu cuenta: lo tiene que mirar otra persona del equipo.';
 export function fallaDelCaso(r: Fallo): string {
   if (r.estado === 403 && r.error.includes('lo avisaste')) return LO_AVISASTE;
+  if (r.codigo === 'sin_habilitacion') return fallaAlDecidir(r);
   return r.estado === 404 || r.estado === 409 ? 'Cambió, o alguien ya decidió, mientras lo mirabas. Volvé a la lista y abrilo de nuevo.' : fallaAlDecidir(r);
 }

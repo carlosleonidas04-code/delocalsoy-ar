@@ -118,6 +118,8 @@ describe.skipIf(!dbUp)('publicar al instante', () => {
     const o = await nueva({ vigencia_desde: dia(5) });
     expect((await cambiar(o.id, { vigencia_hasta: dia(4) })).status).toBe(400);
     expect((await cambiar(o.id, { nombre: 'Pan\u0000casero' })).status).toBe(400);
+    expect((await cambiar(o.id, { nombre: 'Pan \ud83c casero' })).status).toBe(400);
+    expect((await cambiar(o.id, { nombre: 'Pan \ud83c\udf5e casero \\u0000' })).status).toBe(200);
   });
 
   it('quien modera: los toques de «hoy» no le voltean la decisión, y no publica comida sin habilitación', async () => {
@@ -136,6 +138,24 @@ describe.skipIf(!dbUp)('publicar al instante', () => {
     await pedir('PUT', `/api/productos/${o.id}/hoy`, ANA, { hoy: 'no_hay' });
     expect((await decidir()).status).toBe(200);
     expect(await leer(o.id)).toMatchObject({ tipo: 'comida', hoy: 'no_hay' });
+  });
+
+  it('volver a mostrar una en pausa, o aprobar por la ruta de antes, tampoco publica comida sin habilitación', async () => {
+    const otro = await nuevoComercio();
+    const o = await nueva({ tipo: 'comida', detalle: { para_el: null, pedir_hasta: '12:30', contiene: [] } }, otro);
+    const decidir = async (accion: string) => {
+      const { visto } = (await pedir('GET', `/api/gestion/ofertas-frenadas?ver=publicadas&q=${encodeURIComponent(o.nombre)}`, MOD)).body.data.find((f: any) => f.id === o.id);
+      return pedir('POST', `/api/gestion/ofertas/${o.id}/decision`, MOD, { accion, visto, motivo: 'Lo estoy averiguando.', sin_relacion: true });
+    };
+    const estado = async () => (await prisma.productos.findUniqueOrThrow({ where: { id: o.id } })).estado;
+    expect((await decidir('pausar')).status).toBe(200);
+    await prisma.comercio_ficha.update({ where: { activo_id: otro }, data: { habilitacion: { estado: 'sin_dato' } } });
+    expect(await decidir('volver_a_mostrar')).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
+    expect(await estado()).toBe('pausado');
+    await prisma.oferta_frenos.deleteMany({ where: { producto_id: o.id } });
+    await prisma.productos.update({ where: { id: o.id }, data: { estado: 'propuesto' } });
+    expect(await pedir('PATCH', `/api/productos/${o.id}/estado`, MOD, { estado: 'aprobado' })).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
+    expect(await estado()).toBe('propuesto');
   });
 
   it('1: en el comercio de otra persona, 403 sin decir de quién es', async () => {

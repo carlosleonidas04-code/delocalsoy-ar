@@ -142,6 +142,9 @@ export function comoQuedo(accion: Accion, o: OfertaParaMirar): string[] {
   }
 }
 
+/** Comida sin habilitación no se publica (5.8, §13). */
+export const SIN_HABILITACION = 'Es comida y el comercio no tiene la habilitación comprobada: así no se puede publicar. Comprobala primero en la ficha del comercio, o decidí otra cosa.';
+
 export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
   switch (r.estado) {
     case 0:
@@ -157,7 +160,7 @@ export function fallaAlDecidir(r: Extract<Respuesta, { ok: false }>): string {
     case 404:
     case 409:
       if (r.codigo === 'tiene_aviso') return 'Alguien avisó algo de esta oferta y falta contestarle. Se decide en Gestión, «Avisos y segundas revisiones».';
-      if (r.codigo === 'sin_habilitacion') return 'Es comida y el comercio no tiene la habilitación comprobada. Comprobala primero en la ficha del comercio, y después publicala.';
+      if (r.codigo === 'sin_habilitacion') return SIN_HABILITACION;
       return 'La oferta cambió, o alguien ya decidió, mientras la mirabas. Volvé a la lista y abrila de nuevo.';
     case 429:
       return 'Hiciste muchos pedidos seguidos. Esperá unos minutos y probá de nuevo.';

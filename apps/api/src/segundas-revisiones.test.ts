@@ -139,6 +139,30 @@ describe.skipIf(!dbUp)('pedir otra revisión', () => {
     await prisma.usuarios.deleteMany({ where: { id: { startsWith: marca } } });
   });
 
+  it('5.8: la segunda revisión tampoco publica comida sin habilitación', async () => {
+    const c = await nuevoComercio();
+    const o = await oferta(c);
+    await prisma.productos.update({ where: { id: o }, data: { tipo: 'comida', detalle: { para_el: null, pedir_hasta: '12:30', contiene: [] } } });
+    await moderar(o, 'sacar');
+    const { id } = (await pedirla(c)).body.data;
+    expect(await contestar(id, 'cambio')).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
+    expect(await estadoDe(o)).toBe('archivado');
+    expect((await enLista(id))?.id).toBe(id);
+    await prisma.comercio_ficha.update({ where: { activo_id: c }, data: { habilitacion: { estado: 'verificada' } } });
+    expect((await contestar(id, 'cambio')).status).toBe(200);
+    expect(await estadoDe(o)).toBe('aprobado');
+  });
+
+  it('5.8: ni al contestar de nuevo lo que alguien avisó', async () => {
+    const c = await nuevoComercio();
+    const o = await oferta(c);
+    await prisma.productos.update({ where: { id: o }, data: { tipo: 'comida' } });
+    await conAviso('oferta', o, 'sacar');
+    const { id } = (await pedirla(c)).body.data;
+    expect(await contestar(id, 'cambio')).toMatchObject({ status: 409, body: { codigo: 'sin_habilitacion' } });
+    expect(await estadoDe(o)).toBe('archivado');
+  });
+
   it('una oferta que se sacó: se lee el motivo, se pide una vez, y al cambiarla vuelve a verse', async () => {
     const c = await nuevoComercio();
     const o = await oferta(c);

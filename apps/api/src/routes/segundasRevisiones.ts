@@ -8,6 +8,7 @@ import {
   type ObjetoDeAviso,
 } from '@delocalsoy/contracts';
 import { avisar } from '../lib/avisar.js';
+import { exigirHabilitacion, respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
 import { objetoDe, casoAbierto, seCorrigio, turnoDeLosAvisos, type CasoFila } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
@@ -49,6 +50,7 @@ const fallo = (res: Response, donde: string, err: unknown): void => {
     responderQueCambio(res);
     return;
   }
+  if (respondioSinHabilitacion(res, err)) return;
   if (err instanceof Rechazo) {
     res.status(err.status).json({ success: false, error: err.message });
     return;
@@ -317,6 +319,8 @@ async function cambiar(tx: Tx, d: Decision, motivo: string, quien: string): Prom
   // Sobre una edición, la oferta sigue como esté: a la vista o en pausa.
   const noSeVeia = !o.retirada && (['pausada', 'sacada'].includes(freno.estado) || ['propuesto', 'rechazado'].includes(o.estado));
   const estado = noSeVeia ? 'aprobado' : o.estado;
+  // Una comida que ya se ve puede cambiar el texto.
+  if (o.que_es !== 'comida' || estado !== o.estado) await exigirHabilitacion(tx, o.activo_id, cambio.tipo ?? o.que_es);
   await tx.productos.update({ where: { id: o.id }, data: { ...paraEscribir(cambio), estado } });
   if (estado === 'aprobado') await avisarAlTitular(tx, o, 'oferta_se_ve', d.id + ':' + ahora.toISOString());
   return estado === o.estado ? null : estado;

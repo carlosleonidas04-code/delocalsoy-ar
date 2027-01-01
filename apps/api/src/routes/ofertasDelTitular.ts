@@ -58,9 +58,10 @@ type ElActivo = Lugar & { id: string };
 const yo = (res: Response): string => (res.locals.usuario as { id: string }).id;
 
 function leido<T extends z.ZodType>(res: Response, esquema: T, cuerpo: unknown): z.infer<T> | null {
-  // La base no guarda el carácter nulo: sin esto sería un 500.
-  const nulo = JSON.stringify(cuerpo ?? null).includes('\\u0000');
-  const r = esquema.safeParse(nulo ? null : cuerpo);
+  // La base no guarda el carácter nulo ni medio emoji: sin esto sería un 500.
+  let roto = false;
+  JSON.stringify(cuerpo, (_clave, v) => ((roto ||= typeof v === 'string' && /\0|[\uD800-\uDFFF]/u.test(v)), v));
+  const r = esquema.safeParse(roto ? null : cuerpo);
   if (r.success) return r.data;
   res.status(400).json({
     success: false,

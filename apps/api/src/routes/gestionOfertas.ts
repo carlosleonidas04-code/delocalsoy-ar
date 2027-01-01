@@ -14,7 +14,7 @@ import { casoAbierto, seCorrigio } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { habilitado } from '../lib/mercadoApertura.js';
+import { exigirHabilitacion, respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
 import { fueraPorModeracion, loQueCambia, paraEscribir, soloLosTextos, turnoDeLaOferta, vistoDe, type FrenoFila } from '../lib/frenosDeOfertas.js';
 import { PUESTO } from '../lib/frenosDePedidos.js';
 import { esTitular } from '../lib/titular.js';
@@ -123,8 +123,6 @@ router.get('/ofertas-frenadas', requireJwt, requireRole('moderador', 'admin'), a
 class Cambio extends Error {}
 /** Hay un aviso de la gente sin contestar: se decide allá, y le llega la respuesta a quien avisó. */
 class TieneAviso extends Error {}
-/** Es comida y el comercio no tiene la habilitación comprobada (5.8, §13). */
-class SinHabilitacion extends Error {}
 
 type Accion = DecisionDeOferta['accion'];
 interface Decidido {
@@ -165,11 +163,8 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
     }
     const cambio = abierto.cambio ?? {};
     const estado = p.estado === 'propuesto' ? 'aprobado' : p.estado;
-    // La pudo perder mientras esto esperaba. Una comida que ya se ve puede cambiar el texto.
-    if ((cambio.tipo ?? p.tipo) === 'comida' && (p.tipo !== 'comida' || p.estado !== estado)) {
-      const ficha = await tx.comercio_ficha.findUnique({ where: { activo_id: p.activo_id }, select: { habilitacion: true } });
-      if (!habilitado(ficha?.habilitacion)) throw new SinHabilitacion();
-    }
+    // Una comida que ya se ve puede cambiar el texto.
+    if (p.tipo !== 'comida' || p.estado !== estado) await exigirHabilitacion(tx, p.activo_id, cambio.tipo ?? p.tipo);
     await cerrar(abierto.id, 'aprobada');
     if (Object.keys(soloLosTextos(cambio)).length > 0) await seCorrigio(tx, p.id);
     await tx.productos.update({ where: { id: p.id }, data: { ...paraEscribir(cambio), estado } });
@@ -181,6 +176,7 @@ async function decidir(tx: Tx, p: OfertaFila, accion: Accion, motivo: string | n
   const fuera = await fueraPorModeracion(tx, p.id);
   if (accion === 'volver_a_mostrar') {
     if (p.estado !== 'pausado' || fuera === null) throw new Cambio();
+    await exigirHabilitacion(tx, p.activo_id, p.tipo);
     await cerrar(fuera.id, 'aprobada');
     await pasarA('aprobado');
     await avisarle('oferta_se_ve');
@@ -262,9 +258,7 @@ router.post('/ofertas/:id/decision', requireJwt, requireRole('moderador', 'admin
     else if (err instanceof TieneAviso) {
       res.status(409).json({ success: false, codigo: 'tiene_aviso', error: 'alguien avisó algo de esta oferta: se decide en «Avisos y segundas revisiones»' });
     }
-    else if (err instanceof SinHabilitacion) {
-      res.status(409).json({ success: false, codigo: 'sin_habilitacion', error: 'es comida y el comercio no tiene la habilitación comprobada: no se puede publicar' });
-    }
+    else if (respondioSinHabilitacion(res, err)) return;
     else if (err instanceof Rechazo) res.status(err.status).json({ success: false, error: err.message });
     else {
       console.error('[gestion] decidir una oferta:', err instanceof Error ? err.message : String(err));

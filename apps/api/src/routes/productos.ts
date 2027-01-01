@@ -5,6 +5,7 @@ import { CAMPOS_DEL_TITULAR, ProductoAltaSchema, ProductoEdicionSchema, Producto
 import { detectaPII } from '../lib/anti-pii.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeGuarda, loQueNoSeManda, porQueEspera, type Freno } from '../lib/controlOferta.js';
+import { exigirHabilitacion, respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
 import { perdioLaCarrera, responderQueCambio, yaCambio } from '../lib/decision.js';
 // WP-1.3 (Ola 1 — migración del núcleo, lote 5 · Economía y Decisión,
 // ADR-094 D-AR-3): la función local de sello, la de seudónimo y los
@@ -277,6 +278,7 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
       escribir: async (tx) => {
         await turnoDeLaOferta(tx, productoId);
         if (esComercio && (await frenoAbierto(tx, productoId)) !== null) throw new Rechazo(409, 'la oferta cambió mientras se decidía');
+        if (esComercio && parsed.estado === 'aprobado') await exigirHabilitacion(tx, producto.activo_id, producto.tipo);
         const actualizado = await tx.productos.update({
           where: { id: productoId, estado: producto.estado },
           data: { estado: parsed.estado },
@@ -316,6 +318,7 @@ router.patch('/productos/:productoId/estado', requireJwt, requireRole('moderador
 
     res.json({ success: true, data: actualizado });
   } catch (err) {
+    if (respondioSinHabilitacion(res, err)) return;
     if (err instanceof Rechazo) {
       responderQueCambio(res);
       return;

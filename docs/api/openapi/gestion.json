@@ -552,7 +552,7 @@
           "description": "Aviso no encontrado"
         },
         "409": {
-          "description": "Cambió mientras se decidía (codigo: cambio_concurrente)"
+          "description": "Cambió mientras se decidía (codigo: cambio_concurrente), o es comida y el comercio no tiene la habilitación comprobada (codigo: sin_habilitacion)"
         },
         "500": {
           "description": "Error interno sanitizado"
@@ -636,7 +636,7 @@
           "description": "Pedido no encontrado"
         },
         "409": {
-          "description": "Cambió mientras se decidía (codigo: cambio_concurrente), o ya no hay nada para cambiar"
+          "description": "Cambió mientras se decidía (codigo: cambio_concurrente), ya no hay nada para cambiar, o es comida y el comercio no tiene la habilitación comprobada (codigo: sin_habilitacion)"
         },
         "500": {
           "description": "Error interno sanitizado"

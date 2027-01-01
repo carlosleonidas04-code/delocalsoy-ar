@@ -167,5 +167,6 @@ export function fallaDeLaRevision(r: Fallo): string {
   if (r.estado === 403 && r.error.includes('fue tuya')) return 'La primera decisión fue tuya: la tiene que mirar otra persona del equipo.';
   if (r.estado === 409 && r.error.includes('avisó')) return 'Alguien avisó algo de esta oferta y falta contestarle. Decidilo primero en «Avisos».';
   if (r.estado === 403 && r.error.includes('lo avisaste')) return 'Lo avisaste con tu cuenta: la tiene que mirar otra persona del equipo.';
+  if (r.codigo === 'sin_habilitacion') return fallaAlDecidir(r);
   return r.estado === 404 || r.estado === 409 ? 'Cambió, la retiraron o alguien ya contestó mientras la mirabas. Volvé a la lista.' : fallaAlDecidir(r);
 }

@@ -166,7 +166,7 @@
           "description": "Producto no encontrado (honesto, R15)"
         },
         "409": {
-          "description": "El producto ya está en ese estado (sin transición no hay evento). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
+          "description": "El producto ya está en ese estado (sin transición no hay evento). Una comida no se aprueba si el comercio no tiene la habilitación comprobada (codigo: sin_habilitacion). Con `desde` en el cuerpo (el estado que se miraba), también 409 y codigo cambio_concurrente si otra persona decidió antes (WP-2.12). Codigo ofertas_frenadas: la de un comercio que frenó el control o que ya se decidió va por POST /api/gestion/ofertas/{id}/decision"
         },
         "500": {
           "description": "Error interno sanitizado (R5a, #100)"

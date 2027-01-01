@@ -264,7 +264,7 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan.
 - **El nombre que la identifica en una dirección** (`slug`) no sale del nombre de la oferta: quedaría a la vista aunque después se corrija.
 
 - **`se_hace_en`** acepta solo los valores del §3 de la especificación del 5.2: el lugar del comercio, su departamento, `san_juan` o `fuera`. Con texto libre entraba un teléfono.
-- **Quien modera** tampoco publica una comida si el comercio perdió la habilitación mientras esperaba.
+- **Quien modera** tampoco publica una comida si el comercio perdió la habilitación mientras no se veía: al aprobarla, al volver a mostrarla, al descartar un aviso o en una segunda revisión.
 
 Reglas que faltaban y se deciden al firmar:
 

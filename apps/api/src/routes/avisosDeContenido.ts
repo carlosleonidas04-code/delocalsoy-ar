@@ -21,6 +21,7 @@ import {
 } from '../lib/avisosDeContenido.js';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { loQueNoSeManda, porQueEspera } from '../lib/controlOferta.js';
+import { respondioSinHabilitacion } from '../lib/comidaHabilitada.js';
 import { avisarAlTitular, decidirAviso, esperarCuentas, selloDelAviso } from '../lib/decidirAviso.js';
 import { responderQueCambio } from '../lib/decision.js';
 import { turnoDeLaOferta } from '../lib/frenosDeOfertas.js';
@@ -302,7 +303,7 @@ router.post('/gestion/avisos-de-contenido/:id/decision', requireJwt, requireRole
     res.json({ success: true, data: { id: req.params.id, accion } });
   } catch (err) {
     if (err instanceof Cambio) responderQueCambio(res);
-    else fallo(res, 'decidir', err);
+    else if (!respondioSinHabilitacion(res, err)) fallo(res, 'decidir', err);
   }
 });
 

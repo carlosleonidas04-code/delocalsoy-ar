@@ -30,6 +30,8 @@ export interface Objeto {
   /** Lo que se puede leer: de una oferta, nombre, categoría y descripción; de un comercio, la descripción. */
   texto: Array<string | null>;
   estado: string;
+  /** De una oferta: producto, comida o trabajo, si lo dice. */
+  que_es: string | null;
   /** Cualquiera lo puede ver ahora. */
   seVe: boolean;
   /** La retiró quien vende: lo que se decida no la vuelve a publicar. */
@@ -58,6 +60,7 @@ export async function objetoDe(base: Lector, tipo: ObjetoDeAviso, id: string): P
     comercio: activo.titulo,
     texto: producto === null ? [activo.descripcion] : [producto.nombre, producto.categoria, producto.descripcion],
     estado: producto?.estado ?? activo.estado,
+    que_es: producto?.tipo ?? null,
     seVe: seVeElComercio && (producto === null || producto.estado === 'aprobado'),
     retirada: producto !== null && producto.retirada_en !== null,
   };
