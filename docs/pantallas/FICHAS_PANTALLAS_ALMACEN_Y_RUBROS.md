@@ -1,6 +1,6 @@
 # Fichas de pantallas: el almacén digital, las vidrieras por rubro y la gestión del comercio
 
-Estado: PROPUESTAS, dibujadas el 1-ene-2027 a pedido de la DH. Todavía no tienen su visto bueno. Se ratifican con la firma de la DH en este PR. Paquetes 5.30, 5.31 y 5.32.
+Estado: RATIFICADAS por la DH el 1-ene-2027 (PR #1230). Dibujadas ese mismo día a su pedido, con su visto bueno a las 19:32. Nada de esto está programado. Paquetes 5.30, 5.31 y 5.32.
 
 Lienzo: https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP (versión 1798841201-61e3). Cada dibujo se abre con `#artboard-<nombre>`. Los precios, comercios y productos de los dibujos son de ejemplo. El precio sin impuestos nacionales está calculado con IVA del 21 % para todos: al programarlo sale de lo que cargó cada comercio.
 
