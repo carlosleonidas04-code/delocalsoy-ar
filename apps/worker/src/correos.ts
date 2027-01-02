@@ -45,6 +45,9 @@ export interface Mandados {
   falla?: string;
 }
 
+/** Si salen. Entre un intento y el siguiente no hay nada para mandar, y eso no prueba que anden: null. */
+export const andan = ({ mandados, pendientes }: Mandados): boolean | null => (pendientes > 0 ? false : mandados > 0 ? true : null);
+
 /** Qué decirle y, si lleva enlace, de qué cuenta. null: no hay nada que mandar. */
 async function queDecir({ clase, usuario_id, para }: Fila, sitio: string): Promise<{ usuario: string; carta: (enlace: string) => Omit<Carta, 'para'>; conEnlace: boolean } | null> {
   const cuenta = await prisma.usuarios.findUnique({ where: usuario_id === null ? { email: para } : { id: usuario_id } });
