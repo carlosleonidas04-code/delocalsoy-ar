@@ -37,6 +37,14 @@
           "schema": {
             "type": "string"
           }
+        },
+        {
+          "name": "seguir",
+          "in": "query",
+          "description": "La marca «siguiente» de la página anterior, como vino",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "responses": {

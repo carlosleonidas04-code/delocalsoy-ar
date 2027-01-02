@@ -28,11 +28,27 @@ export const NO_SE_VENDE: readonly LoQueNoSeVende[] = [
     palabras: ['cachorro', 'gatito', 'pollito', 'animal vivo'],
     salvo: ['para cachorros', 'para gatitos', 'alimento', 'de peluche'],
   },
-  { nombre: 'Tabaco y vapeadores', palabras: ['tabaco', 'cigarrillo', 'vapeador', 'vaper'] },
+  {
+    nombre: 'Tabaco y vapeadores',
+    // Las marcas que son también otra cosa («camel» es un color) van con lo que las acompaña.
+    palabras: [
+      'tabaco', 'cigarrillo', 'vapeador', 'vaper', 'vape', 'cigarro', 'habano', 'pucho', 'atado de 10', 'atado de 12', 'atado de 20', 'atado x 10', 'atado x 20', 'box de 20', 'box x 20',
+      'marlboro', 'philip morris', 'lucky strike', 'pall mall', 'rothmans', 'viceroy', 'red point', 'camel box', 'camel 20', 'chesterfield box', 'chesterfield 20', 'parliament box', 'parliament 20',
+    ],
+    salvo: ['color', 'cuero'],
+  },
   {
     nombre: 'Bebidas con alcohol',
-    palabras: ['vino', 'cerveza', 'fernet', 'whisky', 'vodka', 'gin', 'licor', 'sidra', 'espumante'],
-    salvo: ['vinagre de', 'copa de', 'copas de', 'levadura de'],
+    palabras: [
+      'vino', 'cerveza', 'fernet', 'whisky', 'vodka', 'gin', 'licor', 'sidra', 'espumante',
+      'champagne', 'champaña', 'champán', 'ron', 'tequila', 'vermut', 'vermú', 'vermouth', 'birra', 'aguardiente', 'pisco', 'cachaza', 'mezcal', 'brandy', 'coñac', 'cognac', 'whiskey', 'bebida alcohólica',
+      'malbec', 'cabernet', 'syrah', 'bonarda', 'torrontés', 'merlot', 'chardonnay', 'tannat', 'sauvignon', 'moscato',
+      'quilmes', 'brahma', 'heineken', 'stella artois', 'budweiser', 'amstel', 'corona extra', 'andes origen',
+      'gancia', 'campari', 'cinzano', 'martini', 'aperol', 'smirnoff', 'absolut', 'baileys', 'branca', 'jack daniels', 'johnnie walker', 'dr lemon',
+    ],
+    salvo: [
+      'vinagre de', 'copa de', 'copas de', 'levadura de', 'helado de', 'helado al', 'bombones de', 'bombones al', 'con pasas', 'sabor', 'sabor a', 'color', 'uva', 'vaso', 'vaso de', 'copa', 'remera', 'remera de', 'camiseta', 'camiseta de',
+    ],
   },
   { nombre: 'Réplicas de marcas', palabras: ['réplica', 'imitación', 'símil', 'triple A'], salvo: ['símil cuero', 'símil madera'] },
   // No va por palabras: lo resuelve la habilitación del comercio.
