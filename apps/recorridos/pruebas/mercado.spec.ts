@@ -104,3 +104,46 @@ test('buscar algo que no está lo dice, y una sola letra no se busca', async ({ 
   await page.getByRole('link', { name: 'Empezar de nuevo' }).click();
   await expect(page.locator('.mercado-local').first()).toBeVisible();
 });
+
+test('lo que se toca mientras busca la ubicación anula el pedido, y el foco no se pierde', async ({ page, context }) => {
+  await sinInternet(context);
+  await entrar(context, null);
+  await enAngaco(context);
+  // El teléfono contesta recién cuando la prueba lo dice.
+  await context.addInitScript(() => {
+    const w = window as unknown as { contestar: () => void };
+    navigator.geolocation.getCurrentPosition = (bien) => {
+      w.contestar = () => bien({ coords: { latitude: -31.5, longitude: -68.5 } } as GeolocationPosition);
+    };
+  });
+  const contestar = () => page.evaluate(() => (window as unknown as { contestar: () => void }).contestar());
+  let cerca = 0;
+  page.on('request', (r) => r.url().includes('/api/mercado/cerca') && cerca++);
+  await page.goto('/#/mercado/ofertas');
+  const masCerca = page.getByRole('button', { name: 'Más cerca' });
+  const usar = page.getByRole('button', { name: 'Usar mi ubicación' });
+
+  await masCerca.click();
+  await usar.click();
+  await page.getByRole('button', { name: 'No, gracias' }).click();
+  await expect(masCerca).toBeFocused();
+  await contestar();
+  await expect(page.getByText('Buscando dónde estás…')).toHaveCount(0);
+  await expect(masCerca).toHaveAttribute('aria-pressed', 'false');
+
+  await masCerca.click();
+  await usar.click();
+  await page.getByRole('button', { name: 'Precio' }).click();
+  await contestar();
+  await expect(page.getByRole('button', { name: 'Precio' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Por kilo', { exact: true })).toBeVisible();
+  await expect(masCerca).toHaveAttribute('aria-pressed', 'false');
+  expect(cerca).toBe(0);
+
+  await masCerca.click();
+  await usar.click();
+  await contestar();
+  await expect(masCerca).toHaveAttribute('aria-pressed', 'true');
+  await expect(masCerca).toBeFocused();
+  await expect.poll(() => cerca).toBe(1);
+});

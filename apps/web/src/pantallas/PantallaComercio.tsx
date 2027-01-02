@@ -17,13 +17,13 @@ import { DataSourceHttpError } from '../lib/dataSource';
 import { nombreDepartamento } from '../lib/departamentos';
 import { hashHistorial } from '../lib/historialDeFicha';
 import { FallaLectura, leerCuerpo } from '../lib/lectura';
-import { cuantos } from '../lib/mercado';
+import { cuantos, siSeConsigue } from '../lib/mercado';
 import { promocionDe } from '../lib/promociones';
 import { hashAvisar, hashBloquear, hashEsMio, hashQuienVende } from '../lib/titulares';
 import { defaultDataSource } from '../lib/territorioTypes';
 import '../components/titulares/titulares.css';
 
-type Oferta = ConPrecio & { id: string; nombre: string } & Record<string, unknown>;
+type Oferta = ConPrecio & Parameters<typeof siSeConsigue>[0] & { id: string; nombre: string } & Record<string, unknown>;
 interface Leido {
   /** Null: no está publicado, o no está aprobado. */
   ficha: ComercioItem | null;
@@ -72,6 +72,7 @@ function LoQueOfrece({ c, ofertas }: { c: ComercioItem; ofertas: Oferta[] }) {
               <h3>{o.nombre}</h3>
               <span className="mercado-precio">{precioEnPalabras(o)}</span>
               {p !== null && <LaPromocion p={p} comercio={c} />}
+              <span>{siSeConsigue(o)}</span>
               <a className="datos-enlace" href={hashAvisar('oferta', o.id)}>
                 Avisar que algo está mal<span className="sr-only">: {o.nombre}</span>
               </a>

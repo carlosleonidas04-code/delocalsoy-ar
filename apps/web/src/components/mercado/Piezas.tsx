@@ -18,9 +18,9 @@ export const AL_MERCADO = { a: M.MERCADO, texto: 'Mercado' };
 export const SUMAR_COMERCIO = '#sumar-comercio';
 
 /** Un botón que queda puesto: lleva tilde, y el lector de pantalla lo dice. */
-export function Opcion({ puesta, alTocar, children }: { puesta: boolean; alTocar: () => void; children: ReactNode }) {
+export function Opcion({ id, puesta, alTocar, children }: { id?: string; puesta: boolean; alTocar: () => void; children: ReactNode }) {
   return (
-    <button type="button" className="datos-boton mercado-opcion" aria-pressed={puesta} onClick={alTocar}>
+    <button type="button" id={id} className="datos-boton mercado-opcion" aria-pressed={puesta} onClick={alTocar}>
       {puesta && <span aria-hidden="true">✓</span>}
       <span>{children}</span>
     </button>
@@ -84,14 +84,30 @@ const ORDENES: Record<M.OrdenALaVista, string> = { lugar: 'Mi lugar primero', ce
 export function Ordenar({ ordenes, orden, que, conLugar, alElegir, alUbicar }: { ordenes: readonly M.OrdenALaVista[]; orden: M.OrdenALaVista; que: M.QueSeVe; conLugar: boolean; alElegir: (o: M.Orden) => void; alUbicar?: (yo: Punto) => void }) {
   const [pregunta, setPregunta] = useState(false);
   const [dicho, setDicho] = useState('');
+  const panel = useRef<HTMLDivElement>(null);
+  // Cada toque sube la cuenta: una ubicación que llega después de otro toque, o de cerrar, no se usa.
+  const turno = useRef(0);
+  useEffect(
+    () => () => {
+      turno.current++;
+    },
+    [],
+  );
+  /** El foco vuelve a «Más cerca» si estaba en lo que se cierra. */
+  const cerrarPregunta = () => {
+    if (panel.current?.contains(document.activeElement)) document.getElementById('mercado-mas-cerca')?.focus();
+    setPregunta(false);
+  };
   return (
     <>
       <Grupo titulo="Ordenar por">
         {ordenes.map((o) => (
           <Opcion
             key={o}
+            id={o === 'cerca' ? 'mercado-mas-cerca' : undefined}
             puesta={orden === o}
             alTocar={() => {
+              turno.current++;
               setDicho('');
               setPregunta(o === 'cerca' && orden !== 'cerca');
               if (o !== 'cerca') alElegir(o);
@@ -102,23 +118,33 @@ export function Ordenar({ ordenes, orden, que, conLugar, alElegir, alUbicar }: {
         ))}
       </Grupo>
       {pregunta && (
-        <div className="mercado-aviso">
+        <div className="mercado-aviso" ref={panel}>
           <p>Para saber qué queda cerca, usamos tu ubicación una sola vez. No la guardamos.</p>
           <div className="gestion-botones">
             <button
               type="button"
               className="datos-boton"
               onClick={async () => {
+                const este = ++turno.current;
                 setDicho('Buscando dónde estás…');
                 const yo = await dondeEstoy();
-                setPregunta(false);
+                if (turno.current !== este) return;
+                cerrarPregunta();
                 setDicho(yo === null ? 'No pudimos saber dónde estás. Mientras tanto, queda el orden de antes.' : '');
                 if (yo !== null) alUbicar?.(yo);
               }}
             >
               Usar mi ubicación
             </button>
-            <button type="button" className="datos-boton" onClick={() => setPregunta(false)}>
+            <button
+              type="button"
+              className="datos-boton"
+              onClick={() => {
+                turno.current++;
+                setDicho('');
+                cerrarPregunta();
+              }}
+            >
               No, gracias
             </button>
           </div>

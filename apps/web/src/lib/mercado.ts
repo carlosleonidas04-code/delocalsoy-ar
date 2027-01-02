@@ -21,6 +21,7 @@ import { nombreDepartamento } from './departamentos';
 import { leerCuerpo, type Transporte } from './lectura';
 import { claveDe, type LugarElegido } from './lugarElegido';
 import type { Punto } from './murales';
+import { fecha } from './promociones';
 
 export type { ComercioEnLista, LocalEnPortada, OfertaEnLista, PaginaDeComercios, PaginaDeOfertas, Portada, RubrosDelMercado };
 
@@ -176,6 +177,12 @@ export function comoEstaHoy(o: Pick<OfertaEnLista, 'hoy' | 'hoy_confirmado' | 'f
   if (o.falta_para_empezar) return 'Todavía no empezó';
   if (o.hoy === null) return o.tipo === 'trabajo' ? null : 'Sin dato de si hay';
   return o.hoy_confirmado ? HOY_EN_PALABRAS[o.hoy] : `${HOY_EN_PALABRAS[o.hoy]}, sin confirmar hace 15 días`;
+}
+/** En la ficha: si se consigue, y desde o hasta cuándo. */
+export function siSeConsigue(o: Pick<OfertaEnLista, 'hoy' | 'hoy_confirmado' | 'tipo'> & { estado_vigencia: string; vigencia_desde: string | null; vigencia_hasta: string | null }): string {
+  const falta = o.estado_vigencia === 'programada';
+  const hoy = falta ? (o.vigencia_desde === null ? 'Todavía no empezó' : `Empieza el ${fecha(o.vigencia_desde)}`) : comoEstaHoy({ ...o, falta_para_empezar: false });
+  return [hoy, o.vigencia_hasta === null ? null : `Hasta el ${fecha(o.vigencia_hasta)}`].filter((x) => x !== null).join(' · ');
 }
 export const HABILITACION: Record<string, string> = {
   verificada: 'Habilitación comprobada',
