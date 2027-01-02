@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'recuperarUnaCuenta' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'recuperar' | 'correo' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'adopcion' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'recuperarUnaCuenta' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'recuperar' | 'correo' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'adopcion' | 'mercado' | 'vidriera' | 'rubros' | 'oficios' | 'comercio' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -64,6 +64,11 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   avisar: 'Avisar que algo está mal',
   bloquear: 'Bloquear',
   decisiones: 'Qué se decidió sobre lo tuyo',
+  mercado: 'Mercado',
+  vidriera: 'La vidriera',
+  rubros: 'Los rubros',
+  oficios: 'Oficios y servicios',
+  comercio: 'Un comercio',
   esMio: 'Es mi comercio',
   quienVende: 'Datos de quien vende',
   misDatos: 'Mis datos de quien vende',
@@ -127,6 +132,8 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  *   '#/comercio/:id/quien-vende' → 'quienVende', '#/mi/comercio/:id/datos' → 'misDatos',
  *   '#/mi/comercio/:id/cobro' → 'cuentaCobro', '#/mi/comercio/:id/pasar' → 'pasar'
  *   y '#/mi/recibir-comercio' → 'recibir' (5.7, partes C a E; en la barra se marca Más).
+ * - '#/mercado' → 'mercado', con '/ofertas' o '/comercios' → 'vidriera', '/rubros' → 'rubros' y '/oficios' → 'oficios';
+ *   '#comercio/:id' → 'comercio' (5.10, parte B; en la barra se marca Más).
  * - '#/mi/comercio/:id' → 'resumen', '#/mi/comercio/:id/ficha' → 'miFicha', '…/vidriera' → 'miVidriera' y
  *   '#/comercio/:id/historial' → 'historial' (5.8, parte D; en la barra se marca Más).
  * - '#/mi/comercio/:id/ofertas' → 'misOfertas', y con '/nueva', '/borrador/:id' o '/editar/:id' →

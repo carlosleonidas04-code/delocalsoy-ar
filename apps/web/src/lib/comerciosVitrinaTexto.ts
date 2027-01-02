@@ -15,18 +15,6 @@
  */
 import type { AtributosDeComercio, ComercioItem } from './comercios';
 
-export const TITULO_VITRINA = 'Mercado de Proximidad';
-
-export const INTRO_VITRINA =
-  'Comercios de los nodos de la red. Cada ficha dice qué está verificado y qué todavía no. Por ahora no hay pagos ni datos de contacto: si querés comunicarte con un comercio, lo hacés con un mensaje a través de la plataforma.';
-
-export const MENSAJE_CARGANDO_VITRINA = 'Cargando los comercios…';
-
-export const MENSAJE_ERROR_VITRINA = 'No pudimos cargar los comercios. Revisá tu conexión y probá de nuevo.';
-
-export const MENSAJE_VITRINA_VACIA =
-  'Todavía no hay comercios publicados. Cuando un comercio se sume y la moderación lo apruebe, va a aparecer acá.';
-
 const ETIQUETAS_NODO: Record<string, string> = {
   capital: 'Nodo Capital',
   caucete: 'Nodo Caucete',
@@ -87,12 +75,6 @@ export function etiquetaTitularVecino(estado: string): string {
 
 export function etiquetaOrigenVecino(sintetico: boolean): string {
   return sintetico ? 'Ejemplo de demostración' : 'Registro real';
-}
-
-/** Cuántos comercios hay, sin disfrazar el vacío de cero (R15). */
-export function textoCantidadComercios(cantidad: number): string {
-  if (cantidad <= 0) return 'Todavía no hay comercios publicados';
-  return cantidad === 1 ? '1 comercio publicado' : cantidad + ' comercios publicados';
 }
 
 /** Fecha corta AAAA-MM-DD a partir de un instante ISO; null si no se puede leer. */

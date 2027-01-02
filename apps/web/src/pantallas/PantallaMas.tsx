@@ -24,12 +24,6 @@ const Relevamiento = pantallaDiferida(() =>
 const Herramientas = pantallaDiferida(() =>
   import('../components/artefactos/ArtefactosRoot').then((m) => ({ default: m.ArtefactosRoot })),
 );
-const Comercios = pantallaDiferida(() =>
-  import('../components/ComerciosPanel').then((m) => ({ default: m.ComerciosPanel })),
-);
-const Ofertas = pantallaDiferida(() =>
-  import('../components/OfertasPanel').then((m) => ({ default: m.OfertasPanel })),
-);
 const MiComercio = pantallaDiferida(() =>
   import('../components/MiComercioPanel').then((m) => ({ default: m.MiComercioPanel })),
 );
@@ -44,12 +38,11 @@ const DATOS_REALES = defaultDataSource.mode !== 'synthetic';
 
 export interface PropsPantallaMas {
   nodoKey: string;
-  comercioId: string | null;
-  /** La sección que nombra la dirección («#mercado-proximidad», «#mi-comercio»). */
+  /** La sección que nombra la dirección («#mi-comercio», «#sumar-comercio»). */
   ancla: string | null;
 }
 
-function panelDe(seccion: SeccionMas, { nodoKey, comercioId }: PropsPantallaMas): ReactNode {
+function panelDe(seccion: SeccionMas, { nodoKey }: PropsPantallaMas): ReactNode {
   switch (seccion) {
     case 'recorrido':
       return <Recorrido />;
@@ -59,10 +52,6 @@ function panelDe(seccion: SeccionMas, { nodoKey, comercioId }: PropsPantallaMas)
       return <Relevamiento nodoKey={nodoKey} />;
     case 'herramientas':
       return <Herramientas />;
-    case 'comercios':
-      return <Comercios dataSource={defaultDataSource} comercioId={comercioId} />;
-    case 'ofertas':
-      return <Ofertas />;
     case 'mi-comercio':
       // La bandeja lee la API: no se mezcla con los datos de ejemplo (R15).
       return DATOS_REALES ? <MiComercio /> : <p>Esta es una versión de prueba, con datos de ejemplo: no hay comercios propios.</p>;
@@ -82,8 +71,7 @@ function panelDe(seccion: SeccionMas, { nodoKey, comercioId }: PropsPantallaMas)
 }
 
 export default function PantallaMas(props: PropsPantallaMas) {
-  const { comercioId, ancla } = props;
-  const pedida = seccionPedida(comercioId, ancla);
+  const pedida = seccionPedida(props.ancla);
   const [abierta, setAbierta] = useState<SeccionMas | null>(pedida);
   const lista = useRef<HTMLDivElement>(null);
   // Retoma la sesión guardada al recargar. La lista no espera: «Gestión» se suma al contestar.
@@ -98,7 +86,7 @@ export default function PantallaMas(props: PropsPantallaMas) {
     setAbierta(pedida);
     // El enlace que la pidió puede haber quedado en el panel que se cierra.
     filaDe(pedida)?.focus({ preventScroll: true });
-  }, [pedida, comercioId]);
+  }, [pedida]);
 
   // Al cerrarse el panel de arriba la fila tocada se corre: se la trae a la vista.
   useEffect(() => {

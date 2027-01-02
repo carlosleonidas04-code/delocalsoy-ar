@@ -1572,7 +1572,7 @@
       ],
       "responses": {
         "200": {
-          "description": "Con las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
+          "description": "Con el lugar, si ahí ya se puede comprar, las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
         },
         "400": {
           "description": "Pedido inválido, sin repetir lo que se mandó"
@@ -1719,7 +1719,7 @@
       ],
       "responses": {
         "200": {
-          "description": "Con las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
+          "description": "Con el lugar, si ahí ya se puede comprar, las cantidades de cada escalón, dónde empieza y por qué, si tuvo que seguir en otro escalón y si son palabras parecidas"
         },
         "400": {
           "description": "Pedido inválido, sin repetir lo que se mandó"

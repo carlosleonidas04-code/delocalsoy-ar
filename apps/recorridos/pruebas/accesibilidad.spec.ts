@@ -27,6 +27,10 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   nodo: [['#nodo/capital'], ['#nodo/iglesia']],
   subnodo: [['#nodo/iglesia/rodeo']],
   comercio: [[`#comercio/${COMERCIO}`]],
+  mercado: [['#/mercado'], ['#mercado-proximidad'], ['#/mercado?rubro=food_drink&orden=precio'], ['#/mercado?q=zzzz']],
+  vidriera: [['#/mercado/ofertas'], ['#/mercado/ofertas?orden=precio&hoy_hay=si'], ['#/mercado/comercios'], ['#/mercado/ofertas?q=zzzz']],
+  rubros: [['#/mercado/rubros']],
+  oficios: [['#/mercado/oficios']],
   esMio: [[`#/comercio/${COMERCIO}/es-mio`, 'moderador']],
   quienVende: [[`#/comercio/${COMERCIO}/quien-vende`]],
   bloquear: [[`#/comercio/${COMERCIO}/bloquear`, 'moderador']],
@@ -90,7 +94,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   comoSeVe: [['#/como-se-ve']],
   ayuda: [['#/ayuda']],
   bienvenida: [['#/bienvenida']],
-  seccionMas: [['#mercado-proximidad'], ['#mi-comercio', 'ciudadano'], ['#productos-comercio', 'ciudadano']],
+  seccionMas: [['#mi-comercio', 'ciudadano'], ['#sumar-comercio', 'ciudadano'], ['#productos-comercio', 'ciudadano']],
   lab: [['#lab']],
   demo: [], // no abre ninguna pantalla
 };

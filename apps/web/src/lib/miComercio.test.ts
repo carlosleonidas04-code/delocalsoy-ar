@@ -7,7 +7,6 @@ import {
   INTRO_MI_COMERCIO,
   mensajeErrorMiComercio,
   normalizarBandejas,
-  TEXTO_COMERCIO_NO_ESTA,
   TEXTO_CANAL_UNA_VIA,
   TEXTO_RECORTE,
   TEXTO_SIN_MENSAJES,
@@ -136,7 +135,7 @@ describe('textos visibles', () => {
   it('los textos fijos no usan jerga', () => {
     for (const t of [
       INTRO_MI_COMERCIO, TEXTO_CANAL_UNA_VIA, TEXTO_SIN_SESION_BANDEJA, TEXTO_SIN_MENSAJES,
-      TEXTO_RECORTE, TEXTO_COMERCIO_NO_ESTA,
+      TEXTO_RECORTE,
     ]) {
       expect(t).not.toMatch(JERGA);
     }

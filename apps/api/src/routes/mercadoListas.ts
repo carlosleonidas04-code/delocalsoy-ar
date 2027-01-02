@@ -29,6 +29,7 @@ import {
   type EnLista,
   type OfertaOrdenada,
 } from '../lib/listasDelMercado.js';
+import { comprasAbiertas } from '../lib/mercadoApertura.js';
 import { escribirMarca, idDeMarca, leerMarca } from '../lib/marca.js';
 import { pasoElLimitePorIp } from '../lib/rate-limit.js';
 import { rubroDeArriba } from '../lib/rubros.js';
@@ -154,6 +155,8 @@ function cantidadesDeOfertas(e: Escalera, filas: OfertaOrdenada[]) {
 }
 const cantidadesDeComercios = (e: Escalera, filas: ComercioOrdenado[]) => e.escalones.map((x, n) => ({ ...x, comercios: filas.filter((f) => f.n <= n).length }));
 const elLugar = (e: Escalera) => (e.lugar === null ? null : e.escalones[0]);
+/** De qué se habla y si ahí ya se compra (D-BN-5). */
+const deQuienSeHabla = (e: Escalera) => ({ lugar: elLugar(e), compras_abiertas: comprasAbiertas(e.departamento) });
 
 // ── Las rutas ──
 
@@ -175,7 +178,7 @@ router.get('/ofertas', atender('ofertas', async (req, res) => {
   const [lista, guia] = await Promise.all([armar(dia), losComercios(e, {}, 'lugar', dia)]);
   const empieza = dondeEmpieza(e, guia.filas);
   const { en, n, se_amplio } = hastaDonde(e, p.hasta ?? empieza.en, lista.filas);
-  return { ...(await primeraPagina(como, lista, n, en, dia)), lugar: elLugar(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones: cantidadesDeOfertas(e, lista.filas) };
+  return { ...(await primeraPagina(como, lista, n, en, dia)), ...deQuienSeHabla(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones: cantidadesDeOfertas(e, lista.filas) };
 }));
 
 // GET /api/mercado/comercios — la guía: también los que no tienen ofertas. De a 20.
@@ -191,7 +194,7 @@ router.get('/comercios', atender('comercios', async (req, res) => {
   const [lista, guia] = await Promise.all([armar(dia), losComercios(e, {}, 'lugar', dia)]);
   const empieza = dondeEmpieza(e, guia.filas);
   const { en, n, se_amplio } = hastaDonde(e, p.hasta ?? empieza.en, lista.filas);
-  return { ...(await primeraPagina(como, lista, n, en, dia)), lugar: elLugar(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones: cantidadesDeComercios(e, lista.filas) };
+  return { ...(await primeraPagina(como, lista, n, en, dia)), ...deQuienSeHabla(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones: cantidadesDeComercios(e, lista.filas) };
 }));
 
 /** Cada comercio, en el orden en que aparece en la lista de ofertas, con cuántas tiene y sus primeras 3. */
@@ -200,7 +203,13 @@ function porLocal(filas: OfertaOrdenada[]): string[] {
   for (const f of filas) locales.get(f.comercio)?.push(f.id) ?? locales.set(f.comercio, [f.id]);
   return [...locales].map(([comercio, suyas]) => `${comercio}:${suyas.length}:${suyas.slice(0, MERCADO.ofertas_por_local).join(',')}`);
 }
-async function losLocales(claves: string[]): Promise<Array<{ de: string; tarjeta: LocalEnPortada }>> {
+/** En qué escalón está: para decir «En Centro» o «En el resto de Capital». */
+const escalonDelComercio = (e: Escalera, c: { nodo_key: string; subnodo_key: string | null }): string => {
+  const i = c.subnodo_key === null ? -1 : e.lugares.indexOf(c.subnodo_key);
+  const ultimo = e.escalones.length - 1;
+  return e.escalones[i !== -1 ? e.en[i] : c.nodo_key === e.departamento ? ultimo - 1 : ultimo].clave;
+};
+async function losLocales(claves: string[], e: Escalera): Promise<Array<{ de: string; tarjeta: LocalEnPortada }>> {
   const partes = claves.map((de) => {
     const [comercio, cuantas, suyas] = de.split(':');
     return { de, comercio, encontradas: Number(cuantas), suyas: suyas.split(',') };
@@ -209,7 +218,7 @@ async function losLocales(claves: string[]): Promise<Array<{ de: string; tarjeta
   return partes.flatMap(({ de, comercio, encontradas, suyas }) => {
     const c = comercios.find((x) => x.id === comercio);
     const primeras = ofertas.filter((o) => suyas.includes(o.id));
-    return c === undefined || primeras.length === 0 ? [] : [{ de, tarjeta: { ...c, encontradas, primeras } }];
+    return c === undefined || primeras.length === 0 ? [] : [{ de, tarjeta: { ...c, escalon: escalonDelComercio(e, c), encontradas, primeras } }];
   });
 }
 
@@ -218,7 +227,7 @@ router.get('/portada', atender('portada', async (req, res) => {
   const p = leer(PedidoDeOfertasSchema, req.query);
   if (await demasiadas(req, res, p)) return null;
   const e = await laEscalera(p);
-  const como = { ver: 'portada', cuantos: MERCADO.locales, orden: p.orden, ids: porLocal, traer: losLocales };
+  const como = { ver: 'portada', cuantos: MERCADO.locales, orden: p.orden, ids: porLocal, traer: (claves: string[]) => losLocales(claves, e) };
   const armar = (dia: string) => lasOfertas(e, soloFiltros(p), p.orden, dia);
   const marca = laMarca(MARCA, p.seguir, como.ver, e);
   if (marca !== null) return otraPagina(como, marca, e, armar);
@@ -229,7 +238,7 @@ router.get('/portada', atender('portada', async (req, res) => {
   // En un lugar sin nada se cuenta cuántos hay en su departamento, también sin ofertas.
   const enLaGuia = cantidadesDeComercios(e, guia.filas);
   const escalones = cantidadesDeOfertas(e, lista.filas).map((x, i) => ({ ...x, en_la_guia: enLaGuia[i].comercios }));
-  return { ...(await primeraPagina(como, lista, n, en, dia)), lugar: elLugar(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones };
+  return { ...(await primeraPagina(como, lista, n, en, dia)), ...deQuienSeHabla(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones };
 }));
 
 // POST /api/mercado/cerca — lo mismo, por cercanía. La ubicación va en el cuerpo, se usa y se descarta.
@@ -255,7 +264,7 @@ router.post('/cerca', atender('cerca', async (req, res) => {
   const siguiente = ultima === null ? null : escribirMarca({ v: ver, d: dia, e: en, m: ultima.metros, s: ultima.sorteo, i: ultima.id });
   if (marca !== null) return { data, en, siguiente };
   const escalones = p.ver === 'ofertas' ? cantidadesDeOfertas(e, filas as OfertaOrdenada[]) : cantidadesDeComercios(e, filas as ComercioOrdenado[]);
-  return { data, siguiente, lugar: elLugar(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones };
+  return { data, siguiente, ...deQuienSeHabla(e), empieza, en, se_amplio, parecidas: lista.parecidas, escalones };
 }));
 
 // GET /api/mercado/rubros — los 11, con los de adentro y cuántos hay en cada uno. En orden alfabético.
@@ -276,7 +285,7 @@ router.get('/rubros', atender('rubros', async (req) => {
     ...contar(r.code, r.name, (f) => rubroDeArriba(f.rubro_id) === r.code),
     adentro: r.subcategories.map((s) => contar(s.code, s.name, (f) => f.rubro_id === s.code)).sort(porNombre),
   })).sort(porNombre);
-  return { data, lugar: elLugar(e), empieza, en, escalones: cantidadesDeComercios(e, filas) };
+  return { data, ...deQuienSeHabla(e), empieza, en, escalones: cantidadesDeComercios(e, filas) };
 }));
 
 export default router;
