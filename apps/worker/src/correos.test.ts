@@ -35,7 +35,7 @@ async function cuenta(nombre: string, confirmado = true) {
   return { id, email };
 }
 const pedir = (clase: string, para: string, usuario_id: string | null = null, hace = 0) =>
-  prisma.correos.create({ data: { clase, para, usuario_id, creado_en: new Date(Date.now() - hace) } });
+  prisma.correos.create({ data: { clase, para, usuario_id, creado_en: new Date(Date.now() - hace), probar_en: new Date(Date.now() - 1000) } });
 const secretoDe = (c: Carta, camino: string) => new RegExp(`${SITIO}/#/${camino}/([\\w-]{43})\\n`).exec(c.texto)?.[1] ?? '';
 const limpiar = () => prisma.correos.deleteMany({ where: { para: { startsWith: marca } } });
 
