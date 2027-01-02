@@ -5,9 +5,10 @@ import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
 import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
-import { mandarCorreos } from './correos.js';
+import { andan, mandarCorreos } from './correos.js';
 import { borrarFotos, compararFotos } from './fotos.js';
 import { recordarFrenos } from './frenos.js';
+import { crearLatido } from './latido.js';
 import { limpiarVencidos } from './limpieza.js';
 import { logJson } from './logger.js';
 
@@ -49,6 +50,9 @@ const LIMITE_APAGADO_MS = 8_000;
 const FOTOS_INTERVAL_MS = 600_000;
 const COMPARAR_FOTOS_INTERVAL_MS = 7 * 86_400_000;
 
+// 7.6: qué tareas vienen fallando, para que alguien se entere.
+const latido = crearLatido();
+
 let running = true;
 let despertar = (): void => {};
 const esperar = (ms: number): Promise<void> =>
@@ -75,8 +79,10 @@ process.on('SIGTERM', apagar);
 async function repararSenales(pass: string | number): Promise<void> {
   try {
     const { escritas, borradas } = await proyectarSenales();
+    latido.anotar('comparar_senales', true);
     if (escritas > 0 || borradas > 0) logJson('info', 'senales_reparadas', { pass, escritas, borradas });
   } catch (err) {
+    latido.anotar('comparar_senales', false);
     logJson('error', 'senales_fallo', { pass, error: err instanceof Error ? err.message : String(err) });
   }
 }
@@ -121,53 +127,65 @@ async function main(): Promise<void> {
   while (running) {
     try {
       const result = await consumeOnce();
+      latido.anotar('eventos', true);
       passes += 1;
       const total = result.processed + result.repeated + result.discarded;
       if (total > 0 || result.errors > 0) {
         logJson('info', 'pasada', { pass: passes, group: 'core004-worker', ...result });
       }
     } catch (err) {
+        latido.anotar('eventos', false);
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'core004-worker', error: err instanceof Error ? err.message : String(err) });
     }
     try {
       const kpis = await consumeKpisOnce();
+      latido.anotar('cifras', true);
       const kpiTotal = kpis.processed + kpis.discarded;
       if (kpiTotal > 0 || kpis.errors > 0) {
         logJson('info', 'pasada', { pass: passes, group: 'vig003-kpi', ...kpis });
       }
     } catch (err) {
+        latido.anotar('cifras', false);
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'vig003-kpi', error: err instanceof Error ? err.message : String(err) });
     }
     try {
       const rag = await consumeRagOnce();
+      latido.anotar('buscador', true);
       const ragTotal = rag.processed + rag.discarded;
       if (ragTotal > 0 || rag.errors > 0) {
         logJson('info', 'pasada', { pass: passes, group: 'vig006-rag-index', ...rag });
       }
     } catch (err) {
+        latido.anotar('buscador', false);
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'vig006-rag-index', error: err instanceof Error ? err.message : String(err) });
     }
     try {
       const senales = await consumeSenalesOnce();
+      latido.anotar('senales', true);
       if (senales.processed > 0) logJson('info', 'pasada', { pass: passes, group: 'ola3-senales', ...senales });
     } catch (err) {
+        latido.anotar('senales', false);
         logJson('error', 'pasada_fallo', { pass: passes + 1, group: 'ola3-senales', error: err instanceof Error ? err.message : String(err) });
     }
     // 8.2: en cada pasada, que alguien está esperando el enlace.
     try {
       const correos = await mandarCorreos();
+      latido.anotar('correos', andan(correos));
       if (correos.mandados + correos.descartados + correos.pendientes > 0) logJson(correos.pendientes > 0 ? 'error' : 'info', 'correos', { ...correos });
     } catch (err) {
+      latido.anotar('correos', false);
       logJson('error', 'correos_fallo', { error: err instanceof Error ? err.name : 'error' });
     }
     if (Date.now() - lastReconcileAt >= RECONCILE_INTERVAL_MS) {
       lastReconcileAt = Date.now();
       try {
         const reconciliado = await reconcileOnce(RECONCILE_WINDOW_MS);
+        latido.anotar('reenvio', reconciliado.errors === 0);
         if (reconciliado.republished > 0 || reconciliado.errors > 0) {
           logJson('info', 'reconciliada', { pass: passes, ...reconciliado });
         }
       } catch (err) {
+        latido.anotar('reenvio', false);
         logJson('error', 'reconciliada_fallo', { pass: passes, error: err instanceof Error ? err.message : String(err) });
       }
       await repararSenales(passes);
@@ -176,8 +194,10 @@ async function main(): Promise<void> {
       lastFrenosAt = Date.now();
       try {
         const frenos = await recordarFrenos();
+        latido.anotar('frenos', true);
         if (frenos > 0) logJson('info', 'frenos_por_mirar', { frenos });
       } catch (err) {
+        latido.anotar('frenos', false);
         logJson('error', 'frenos_por_mirar_fallo', { error: err instanceof Error ? err.name : 'error' });
       }
     }
@@ -185,8 +205,10 @@ async function main(): Promise<void> {
       lastFotosAt = Date.now();
       try {
         const fotos = await borrarFotos();
+        latido.anotar('fotos', fotos.pendientes === 0);
         if (fotos.borradas > 0 || fotos.pendientes > 0) logJson(fotos.pendientes > 0 ? 'error' : 'info', 'fotos_borradas', { ...fotos });
       } catch (err) {
+        latido.anotar('fotos', false);
         logJson('error', 'fotos_borradas_fallo', { error: err instanceof Error ? err.name : 'error' });
       }
     }
@@ -203,9 +225,16 @@ async function main(): Promise<void> {
       lastLimpiezaAt = Date.now();
       try {
         logJson('info', 'limpieza', { ...(await limpiarVencidos()) });
+        latido.anotar('limpieza', true);
       } catch (err) {
+        latido.anotar('limpieza', false);
         logJson('error', 'limpieza_fallo', { error: err instanceof Error ? err.name : 'error' });
       }
+    }
+    try {
+      await latido.latir();
+    } catch (err) {
+      logJson('error', 'latido_fallo', { error: err instanceof Error ? err.message : String(err) });
     }
     if (STOP_AFTER_PASSES > 0 && passes >= STOP_AFTER_PASSES) break;
     if (running) await esperar(INTERVAL_MS);

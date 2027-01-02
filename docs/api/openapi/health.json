@@ -43,5 +43,18 @@
         }
       }
     }
+  },
+  "/api/health/vigilancia": {
+    "get": {
+      "summary": "Qué está fallando, para el programa que avisa (7.6). Pública y sin detalles: solo nombres. La respuesta se guarda 10 segundos",
+      "responses": {
+        "200": {
+          "description": "Todo anda: {ok: true, fallas: []}"
+        },
+        "503": {
+          "description": "Algo falla: {ok: false, fallas}, con base | redis | procesador | atraso | errores | tarea_<nombre>"
+        }
+      }
+    }
   }
 }
