@@ -110,6 +110,8 @@ const TABLA = {
   cuidarUnPatrimonio: { ejemplo: '#/gestion/patrimonio/p-1', patron: /^#\/gestion\/patrimonio\/([A-Za-z0-9_-]{1,64})$/, destino: 'cuidarPatrimonio', parametros: ['id'] },
   publicarAviso: { ejemplo: '#/gestion/publicar-aviso', patron: /^#\/gestion\/publicar-aviso$/, destino: 'publicarAviso' },
   referentes: { ejemplo: '#/gestion/referentes', patron: /^#\/gestion\/referentes$/, destino: 'referentes' },
+  // Panel de adopción (9.4, Ola 9): las cinco medidas del piloto, solo moderación.
+  adopcion: { ejemplo: '#/gestion/adopcion', patron: /^#\/gestion\/adopcion$/, destino: 'adopcion' },
   confirmo: { ejemplo: '#/mi/confirmo', patron: /^#\/mi\/confirmo$/, destino: 'confirmo' },
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
   avisar: { ejemplo: '#/avisar', patron: /^#\/avisar$/, destino: 'avisar' },
