@@ -85,7 +85,13 @@ export async function cambiarLaFicha(
   if (local_a_la_calle_por !== marcaba) campos.push('local_a_la_calle');
   await tx.comercio_ficha.update({
     where: { activo_id: activoId },
-    data: { ...(pedido.atributos === undefined ? {} : { atributos: pedido.atributos }), local_a_la_calle_por },
+    data: {
+      ...(pedido.atributos === undefined ? {} : { atributos: pedido.atributos }),
+      local_a_la_calle_por,
+      // De quién es cada texto, para poder revisarlo si borra su cuenta (lib/textosPropios.ts).
+      ...(campos.includes('descripcion') ? { descripcion_por: seudonimo(usuarioId) } : {}),
+      ...(campos.includes('horario') ? { horario_por: seudonimo(usuarioId) } : {}),
+    },
   });
   return { campos, local_a_la_calle_por };
 }

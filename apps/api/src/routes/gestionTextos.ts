@@ -3,7 +3,7 @@ import { prisma } from '@delocalsoy/db';
 import { RevisarTextoSchema, sacarDelTexto } from '@delocalsoy/contracts';
 import { requireJwt, requireRole } from '../lib/auth.js';
 import { responderQueCambio } from '../lib/decision.js';
-import { cambiarTexto, hoyEnSanJuan, textoDe, vistoDelTexto, type PedidoFila } from '../lib/textosPropios.js';
+import { cambiarTexto, hoyEnSanJuan, rehacerElIndice, textoDe, vistoDelTexto, type PedidoFila } from '../lib/textosPropios.js';
 import { Rechazo, registrar, turno } from '../nucleo/index.js';
 
 /**
@@ -92,11 +92,13 @@ router.post('/textos/:id/revision', ...modera, async (req: Request, res: Respons
           if (!(await cambiarTexto(tx, p, texto, sin?.texto ?? null))) throw new Cambio();
         }
         await tx.textos_a_revisar.delete({ where: { id: p.id } });
+        return p;
       },
       // Ni de qué era ni quién lo miró: con la fecha alcanzaría para encontrarlo.
       sello: () => ({ tipo: 'contenido.texto_propio_revisado', payload: { accion: que } }),
     });
     if (r.estado === 'duplicado') throw new Error('sello duplicado');
+    if (que !== 'nada') await rehacerElIndice(prisma, r.fila).catch((err: unknown) => console.error('[gestion-textos] índice:', err instanceof Error ? err.name : 'error'));
     res.json({ success: true, data: { id: req.params.id, que } });
   } catch (err) {
     if (err instanceof Cambio) responderQueCambio(res);

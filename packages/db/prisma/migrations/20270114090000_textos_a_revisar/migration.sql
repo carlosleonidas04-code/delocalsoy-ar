@@ -11,3 +11,7 @@ CREATE TABLE "textos_a_revisar" (
 );
 CREATE UNIQUE INDEX "textos_a_revisar_tabla_fila_id_campo_key" ON "textos_a_revisar"("tabla", "fila_id", "campo");
 CREATE INDEX "textos_a_revisar_vence_el_id_idx" ON "textos_a_revisar"("vence_el", "id");
+
+-- De quién son la descripción y el horario de un comercio cuando los escribió su titular, que
+-- puede no ser quien lo sumó. De lo escrito antes no hay registro: cuenta como de quien lo sumó.
+ALTER TABLE "comercio_ficha" ADD COLUMN "descripcion_por" TEXT, ADD COLUMN "horario_por" TEXT;

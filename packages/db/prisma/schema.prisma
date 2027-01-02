@@ -1278,6 +1278,8 @@ model comercio_ficha {
   habilitacion Json     @map("habilitacion") // ComercioHabilitacionSchema (estados epistémicos)
   titularidad  Json     @map("titularidad") // ComercioTitularidadSchema (reclamo/verificación — sin PII)
   local_a_la_calle_por String? @map("local_a_la_calle_por") // seudónimo del titular que lo dijo; sin esto el punto no se publica (lib/punto-publico.ts)
+  descripcion_por String? // seudónimo del titular que escribió la descripción; null: quien sumó el comercio
+  horario_por String? // y el del horario. Ninguno de los dos sale en una lectura (8.4)
   mensajes_desde DateTime? // cuando cambió el titular: los de antes no los lee el nuevo
   recibe_mensajes Boolean  @default(true) // lo apaga el titular; afuera no se dice (5.13, parte D)
   created_at   DateTime @default(now()) @map("created_at")

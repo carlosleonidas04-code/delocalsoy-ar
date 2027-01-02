@@ -27,6 +27,7 @@ import {
   hayOtraPersona,
   LA_FOTO,
   leerPedido,
+  leyendaDelMural,
   lugarDe,
   mismaEsquina,
   RechazoConCodigo,
@@ -175,7 +176,7 @@ router.post(
             dominio_publico: d.accion === 'publicar_con_foto', autor: d.accion === 'publicar_con_foto' ? d.autor! : null,
           },
         });
-        if (estado === 'publicado') await tx.fotos.updateMany({ where: { mural_id: id, estado: 'en_revision' }, data: { estado: 'puesta', que_se_ve: 'Mural en ' + m.donde, borrar_en: null } });
+        if (estado === 'publicado') await tx.fotos.updateMany({ where: { mural_id: id, estado: 'en_revision' }, data: { estado: 'puesta', que_se_ve: leyendaDelMural(m.donde), borrar_en: null } });
         // La que tiene gente o patentes no se guarda.
         else if (estado === 'otra_foto') await borrarFotosDe(tx, { mural_id: id });
         else await tx.fotos.updateMany({ where: { mural_id: id, estado: 'en_revision' }, data: { borrar_en: enDias(DIAS_PARA_REVISAR) } });

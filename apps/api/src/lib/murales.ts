@@ -212,6 +212,9 @@ export async function sacarArtista(tx: Tx, r: { id: string; mural_id: string; es
   return { solo };
 }
 
+/** Lo que dice la foto de un mural para quien no la ve. Repite dónde está. */
+export const leyendaDelMural = (donde: string): string => 'Mural en ' + donde;
+
 /** Adentro de la transacción que borra la cuenta (8.4). Lo que sumó queda sin su nombre, como lo demás que es de todos. */
 export async function soltarMurales(tx: Tx, usuarioId: string): Promise<void> {
   const mios = (await tx.mural_reclamos.findMany({

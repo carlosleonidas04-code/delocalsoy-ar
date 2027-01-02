@@ -12,7 +12,9 @@ export const DONDE_LO_ESCRIBIO = {
   aporte_a_lugar: 'Algo que contó de un lugar',
   observacion_patrimonio: 'Cómo está un lugar del patrimonio',
   lugar: 'Un lugar o un comercio que sumó',
+  horario: 'El horario de un comercio',
   oferta: 'Una oferta de un comercio',
+  foto: 'Lo que dice la foto de una oferta',
   mural: 'Un mural que sumó',
   aviso_de_contenido: 'Un aviso de que algo estaba mal',
   aviso_de_mural: 'Un aviso sobre un mural',
@@ -52,15 +54,12 @@ export type RevisarTexto = z.infer<typeof RevisarTextoSchema>;
  * palabras enteras, sin mirar mayúsculas: sacar «Ana» no toca «mañana».
  */
 export function sacarDelTexto(texto: string, partes: readonly string[]): { texto: string; noEstan: string[] } {
-  const noEstan: string[] = [];
-  let queda = texto;
-  for (const parte of [...partes].sort((a, b) => b.length - a.length)) {
-    const literal = parte.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-    // Sin mirar hacia atrás (?<…): los teléfonos viejos no lo entienden.
-    const busca = new RegExp(`(^|[^\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, 'giu');
-    const sin = queda.replace(busca, (_todo, antes: string) => antes + PARTE_SACADA);
-    if (sin === queda) noEstan.push(parte);
-    queda = sin;
-  }
-  return { texto: queda, noEstan };
+  // Todas de una vez y la más larga primero: si no, una podría cortar a otra, o a lo que se puso en su lugar.
+  const literal = (p: string) => p.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const literales = [...partes].sort((a, b) => b.length - a.length).map(literal);
+  // Sin mirar hacia atrás (?<…): los teléfonos viejos no lo entienden.
+  const busca = (que: string) => new RegExp(`(^|[^\\p{L}\\p{N}])(?:${que})(?![\\p{L}\\p{N}])`, 'giu');
+  const noEstan = partes.filter((p) => !busca(literal(p)).test(texto));
+  if (literales.length === 0) return { texto, noEstan };
+  return { texto: texto.replace(busca(literales.join('|')), (_todo, antes: string) => antes + PARTE_SACADA), noEstan };
 }

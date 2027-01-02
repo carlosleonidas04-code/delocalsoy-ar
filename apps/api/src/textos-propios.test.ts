@@ -12,10 +12,11 @@ process.env.SEGUNDO_PASO_KEY = Buffer.alloc(32, 7).toString('base64');
 process.env.TRUST_PROXY = '1';
 
 const { createApp } = await import('./app.js');
-const { prisma } = await import('@delocalsoy/db');
+const { prisma, recomputeRagIndexForNode } = await import('@delocalsoy/db');
 const { hashPassword, signToken } = await import('./lib/auth.js');
-const { hoyEnSanJuan, TEXTOS_QUE_QUEDAN } = await import('./lib/textosPropios.js');
+const { hoyEnSanJuan, loDe, TEXTOS_QUE_QUEDAN } = await import('./lib/textosPropios.js');
 const { enDiasHabiles } = await import('./lib/segundasRevisiones.js');
+const { leyendaDelMural } = await import('./lib/murales.js');
 const { seudonimo } = await import('./nucleo/index.js');
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
@@ -54,11 +55,20 @@ describe('sacarDelTexto', () => {
     expect(sacarDelTexto('Calle San Martín\n 123 (al fondo)', ['San Martín 123', '(al fondo)']).texto).toBe(`Calle ${PARTE_SACADA} ${PARTE_SACADA}`);
     expect(sacarDelTexto('hola', ['chau'])).toEqual({ texto: 'hola', noEstan: ['chau'] });
     // La más larga primero: si no, quedaría el apellido.
-    expect(sacarDelTexto('Ana Pérez', ['Ana', 'Ana Pérez']).texto).toBe(PARTE_SACADA);
+    expect(sacarDelTexto('Ana Pérez', ['Ana', 'Ana Pérez'])).toEqual({ texto: PARTE_SACADA, noEstan: [] });
+    // Lo que se puso en su lugar no se vuelve a tocar.
+    expect(sacarDelTexto('Ana Pérez dejó un dato', ['Ana Pérez', 'dato']).texto).toBe(`${PARTE_SACADA} dejó un ${PARTE_SACADA}`);
   });
 });
 
 describe('lo que se escribe y queda', () => {
+  const ESQUEMA = readFileSync(new URL('../../../packages/db/prisma/schema.prisma', import.meta.url), 'utf8');
+  const CON_AUTOR = /^\s+(\w+_hash|usuario_id|sumado_por)\s+String/m;
+  const columnasDeTexto = (cuerpo: string): string[] =>
+    [...cuerpo.matchAll(/^\s+(\w+)\s+String\??\s/gm)]
+      .map((m) => m[1])
+      .filter((c) => /descrip|nota|texto|cuerpo|detalle|motivo|titulo|nombre|resumen|justif|mensaje|pregunta|propuesta|respuesta|contenido|palabras|donde|alias|reportado|artista|acta|evidencia|resoluc|comentario|plan_|horario|se_ve|guardado|frase/.test(c))
+      .filter((c) => c === 'reportado_por' || !/_(hash|id|key|por|at|en|frase)$/.test(c));
   // Con autor y con texto, pero no se revisan acá.
   const FUERA: Record<string, string> = {
     tiempo_acreditaciones: 'libro encadenado: cambiar una fila rompe las que siguen',
@@ -71,7 +81,7 @@ describe('lo que se escribe y queda', () => {
     mural_mensajes: 'se va con la cuenta',
     portafolios: 'se va con la cuenta',
     portafolio_evidencias: 'se va con la cuenta',
-    referentes: 'se va con la cuenta',
+    referentes: 'lo escribe la administración; el alias público no es un nombre y queda con la propuesta',
     pedidos: 'lo escribe quien contesta',
     tracks: 'catálogo de estudios',
     competencies: 'catálogo de estudios',
@@ -89,22 +99,44 @@ describe('lo que se escribe y queda', () => {
   const COLUMNAS_FUERA = ['productos.contenido_medida', 'murales.motivo', 'mural_avisos.motivo', 'sellos_ess.resolucion', 'asamblea_metrica_sesiones.resolucion_numero', 'capacidades_asistente.mandato_resolucion', 'alertas_red.acta_resolucion', 'adaptaciones_lectura_facil.contenido_ref', 'confirmaciones.respuesta', 'avisos.fuente_nombre'];
 
   it('todo modelo con autor y texto está en la lista, se borra con la cuenta o dice por qué no', () => {
-    const esquema = readFileSync(new URL('../../../packages/db/prisma/schema.prisma', import.meta.url), 'utf8');
     const seBorran = new Set([...readFileSync(new URL('./lib/borrarCuenta.ts', import.meta.url), 'utf8').matchAll(/tx\.(\w+)\.deleteMany/g)].map((m) => m[1]));
     // La postulación que alguien ya contestó queda.
     seBorran.delete('voluntariado_postulaciones');
     const lista = new Set(TEXTOS_QUE_QUEDAN.flatMap((f) => f.campos.map((c) => `${f.tabla}.${c}`)));
     const faltan: string[] = [];
-    for (const [, tabla, cuerpo] of esquema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
-      if (!/^\s+(\w+_hash|usuario_id|sumado_por)\s+String/m.test(cuerpo) || seBorran.has(tabla) || tabla in FUERA) continue;
-      for (const [, campo] of cuerpo.matchAll(/^\s+(\w+)\s+String\??\s/gm)) {
-        if (!/descrip|nota|texto|cuerpo|detalle|motivo|titulo|nombre|resumen|justif|mensaje|pregunta|propuesta|respuesta|contenido|palabras|donde|alias|reportado|artista|acta|evidencia|resoluc/.test(campo)) continue;
-        if (/_(hash|id|key|por)$/.test(campo) && campo !== 'reportado_por') continue;
+    for (const [, tabla, cuerpo] of ESQUEMA.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
+      if (!CON_AUTOR.test(cuerpo) || seBorran.has(tabla) || tabla in FUERA) continue;
+      for (const campo of columnasDeTexto(cuerpo)) {
         if (!lista.has(`${tabla}.${campo}`) && !COLUMNAS_FUERA.includes(`${tabla}.${campo}`)) faltan.push(`${tabla}.${campo}`);
       }
     }
     // `motivo_resolucion` lo escribe quien contesta la postulación.
     expect(faltan).toEqual(['voluntariado_postulaciones.motivo_resolucion']);
+  });
+
+  it('una tabla sin autor que cuelga de una de la lista también está, o dice por qué no', () => {
+    const SIN_AUTOR: Record<string, string> = {
+      'activos_patrimonio.sensible_nota': 'la escribe quien administra',
+      'oferta_frenos.motivo': 'lo escribe la moderación',
+      'casos_de_contenido.guardado': 'copia de la descripción: se cambia con ella',
+      'casos_de_contenido.frase': 'dura 7 días y no vuelve: la vidriera se borra con el titular',
+      'casos_de_contenido.motivo': 'lo escribe la moderación',
+      'frenos_pedidos.motivo': 'lo escribe la moderación',
+      'frenos_pedidos.motivo_al_sacarlo': 'lo escribe la moderación',
+      'comercio_vidrieras.frase': 'se borra al dejar de ser titular',
+      'lugares_publicos.motivo': 'lo escribe la moderación',
+      'patrimonio_cambios.motivo': 'lo escribe quien administra',
+      'referente_respuestas.respuesta': 'lista cerrada',
+      'oferta_precios.contenido_medida': 'una medida',
+    };
+    const lista = new Set(TEXTOS_QUE_QUEDAN.flatMap((f) => f.campos.map((c) => `${f.tabla}.${c}`)));
+    const tablas = new Set<string>(TEXTOS_QUE_QUEDAN.map((f) => f.tabla));
+    const faltan: string[] = [];
+    for (const [, tabla, cuerpo] of ESQUEMA.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
+      if (CON_AUTOR.test(cuerpo) || ![...cuerpo.matchAll(/^\s+\w+\s+(\w+)\??\s+@relation\(.*fields:/gm)].some((m) => tablas.has(m[1]))) continue;
+      for (const campo of columnasDeTexto(cuerpo)) if (!lista.has(`${tabla}.${campo}`) && !(`${tabla}.${campo}` in SIN_AUTOR)) faltan.push(`${tabla}.${campo}`);
+    }
+    expect(faltan).toEqual([]);
   });
 });
 
@@ -137,8 +169,9 @@ describe.skipIf(!dbUp)('pedirlo al borrar la cuenta y revisarlo', () => {
   const revisar = (id: string, cuerpo: object, token: string | null = mod.token) => pedir('POST', `/api/gestion/textos/${id}/revision`, token, cuerpo);
 
   it('todas las columnas de la lista existen en la base', async () => {
-    for (const { tabla, autor, campos, ademas } of TEXTOS_QUE_QUEDAN) {
-      await (prisma as any)[tabla].findMany({ where: { [autor]: 'nadie', ...ademas }, select: { id: true, ...Object.fromEntries(campos.map((c) => [c, true])) } });
+    for (const f of TEXTOS_QUE_QUEDAN) {
+      const { tabla, campos, clave = 'id' } = f;
+      await (prisma as any)[tabla].findMany({ where: loDe(f, 'nadie'), select: { [clave]: true, ...Object.fromEntries(campos.map((c) => [c, true])) } });
     }
     expect(Object.keys(DONDE_LO_ESCRIBIO).sort()).toEqual([...new Set(TEXTOS_QUE_QUEDAN.map((f) => f.donde))].sort());
   });
@@ -234,5 +267,91 @@ describe.skipIf(!dbUp)('pedirlo al borrar la cuenta y revisarlo', () => {
     expect((await prisma.reportes.findUniqueOrThrow({ where: { id: r.id } })).reportado_por).toBeNull();
     await prisma.reportes.delete({ where: { id: r.id } });
     await prisma.nodos.delete({ where: { id: nodo.id } });
+  });
+
+  // Lo que pidió la auditoría del #1237: cada uno, hasta que el texto deja de leerse.
+  describe('las copias y lo que no dice de quién es', () => {
+    const sacarTodo = async (tabla: string, fila_id: string, que: object = { que: 'todo' }) => {
+      const p = await prisma.textos_a_revisar.findFirstOrThrow({ where: { tabla, fila_id } });
+      expect((await revisar(p.id, { visto: (await abrir(p.id)).body.data.visto, ...que })).status).toBe(200);
+    };
+    const anotados = async (fila_id: string) => (await prisma.textos_a_revisar.findMany({ where: { fila_id } })).map((f: any) => `${f.tabla}.${f.campo}`).sort();
+
+    it('el asistente deja de contestarlo', async () => {
+      const c = await cuenta('indice');
+      const suyo = await local({ titulo: `Almacén ${marca}`, descripcion: 'La atiende Rosalía Paz', created_by_hash: c.yo });
+      await recomputeRagIndexForNode('jachal');
+      const indice = async () => JSON.stringify(await prisma.rag_index.findMany({ where: { source_id: suyo } }));
+      expect(await indice()).toContain('Rosalía Paz');
+      await borrar(c.token);
+      for (const p of await prisma.textos_a_revisar.findMany({ where: { fila_id: suyo } })) await revisar(p.id, { visto: (await abrir(p.id)).body.data.visto, que: 'todo' });
+      expect(await indice()).not.toContain('Rosalía');
+      expect(await indice()).toContain(TODO_SACADO);
+    });
+
+    it('la descripción y el horario son de quien los escribió, no de quien sumó el comercio', async () => {
+      const [sumo, titular] = [await cuenta('sumo'), await cuenta('titular')];
+      const id = await local({ created_by_hash: sumo.yo, descripcion: 'de quien lo sumó', titulares: { create: [{ usuario_id: titular.id, estado: 'comprobado', ...DATOS }] } });
+      expect((await pedir('PATCH', `/api/comercios/${id}`, titular.token, { descripcion: 'La atiende Rosalía', horario: 'Preguntar por Rosalía' })).status).toBe(200);
+      await borrar(titular.token);
+      expect(await anotados(id)).toEqual(['activos.descripcion', 'activos_operativa.horario']);
+      await sacarTodo('activos', id);
+      await sacarTodo('activos_operativa', id);
+      expect(JSON.stringify((await pedir('GET', `/api/comercios/${id}`, null)).body)).not.toContain('Rosalía');
+      // Quien lo sumó se va después: suyo es el título, nada más.
+      await borrar(sumo.token);
+      expect(await anotados(id)).toEqual(['activos.titulo']);
+    });
+
+    it('dónde queda un lugar propuesto', async () => {
+      const c = await cuenta('lugar');
+      const id = await local({ created_by_hash: c.yo, tipo: 'espacio_publico', comercio_ficha: undefined, lugar_publico: { create: { que_es: 'plaza', donde: 'Al lado de lo de Rosalía', hash: `${marca}-l` } } });
+      await borrar(c.token);
+      await sacarTodo('lugares_publicos', id, { que: 'parte', partes: ['Rosalía'] });
+      expect((await prisma.lugares_publicos.findUniqueOrThrow({ where: { activo_id: id } })).donde).toBe(`Al lado de lo de ${PARTE_SACADA}`);
+    });
+
+    it('los dos comentarios de un voluntariado, cada uno de quien lo escribió', async () => {
+      const [persona, organizacion] = [await cuenta('persona'), await cuenta('organizacion')];
+      const { id } = await prisma.voluntariado_participaciones.create({
+        data: { convocatoria_id: marca, postulacion_id: marca, nodo_key: 'jachal', persona_hash: persona.yo, organizacion_hash: organizacion.yo, comentario_persona: 'me recibió Ana', comentario_organizacion: 'vino Beto', hash: `${marca}-v` },
+      });
+      await borrar(persona.token);
+      expect(await anotados(id)).toEqual(['voluntariado_participaciones.comentario_persona']);
+      await sacarTodo('voluntariado_participaciones', id);
+      await borrar(organizacion.token);
+      expect(await anotados(id)).toEqual(['voluntariado_participaciones.comentario_organizacion']);
+      await prisma.voluntariado_participaciones.delete({ where: { id } });
+    });
+
+    it('la descripción que un aviso ocultó, antes o después de pedirlo: si vuelve, vuelve sin el dato', async () => {
+      for (const cuando of ['antes', 'despues']) {
+        const c = await cuenta('oculta-' + cuando);
+        const id = await local({ created_by_hash: c.yo, descripcion: 'La atiende Rosalía' });
+        const ocultar = async () => {
+          await prisma.activos.update({ where: { id }, data: { descripcion: null } });
+          await prisma.casos_de_contenido.create({ data: { objeto_tipo: 'comercio', objeto_id: id, activo_id: id, oculto: true, guardado: 'La atiende Rosalía' } });
+        };
+        if (cuando === 'antes') await ocultar();
+        await borrar(c.token);
+        if (cuando === 'despues') await ocultar();
+        const p = await prisma.textos_a_revisar.findFirstOrThrow({ where: { fila_id: id, campo: 'descripcion' } });
+        expect((await revisar(p.id, { visto: (await abrir(p.id)).body.data.visto, que: 'parte', partes: ['Rosalía'] })).status).toBe(200);
+        expect((await prisma.casos_de_contenido.findFirstOrThrow({ where: { objeto_id: id } })).guardado).toBe(`La atiende ${PARTE_SACADA}`);
+        expect((await prisma.activos.findUniqueOrThrow({ where: { id } })).descripcion).toBeNull();
+      }
+    });
+
+    it('la foto de un mural repite dónde está: cambian los dos', async () => {
+      const c = await cuenta('mural');
+      const m = await prisma.murales.create({ data: { nodo_key: 'jachal', donde: 'la casa de Rosalía', estado: 'publicado', sumado_por: c.id } });
+      const f = await prisma.fotos.create({ data: { uso: 'mural', mural_id: m.id, que_se_ve: leyendaDelMural(m.donde), ancho: 1, alto: 1, estado: 'puesta' } });
+      await borrar(c.token);
+      await sacarTodo('murales', m.id, { que: 'parte', partes: ['Rosalía'] });
+      expect((await prisma.murales.findUniqueOrThrow({ where: { id: m.id } })).donde).toBe(`la casa de ${PARTE_SACADA}`);
+      expect((await prisma.fotos.findUniqueOrThrow({ where: { id: f.id } })).que_se_ve).toBe(`Mural en la casa de ${PARTE_SACADA}`);
+      await prisma.fotos.delete({ where: { id: f.id } });
+      await prisma.murales.delete({ where: { id: m.id } });
+    });
   });
 });
