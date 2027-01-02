@@ -16,7 +16,7 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 
 - **Quien vive en el lugar** ve en una sola lista la asamblea, la feria, el taller y la jornada de su barrio, con día, hora y lugar.
 - **Quien abre la ficha de una plaza** encuentra lo que se reportó, lo que se propuso, lo que viene y lo que ya se hizo ahí.
-- **Quien reportó** puede seguir qué pasó después: la propuesta, la asamblea, el pedido y la vuelta al lugar.
+- **Quien reportó** puede seguir qué pasó después: la propuesta, la asamblea, la presentación al organismo y la vuelta al lugar.
 - **Quien organiza** carga las cosas una vez y se ven en todos lados.
 
 ## 2. Cómo está hoy
@@ -29,7 +29,7 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 | Un reporte tiene un punto y un barrio | No se sabe que es «en la plaza» |
 | Un mural tiene una esquina, y un tema, solo el departamento | Lo mismo |
 | La señal de cada reporte ya guarda cuándo cambió (`senales.cambio_en`) | Ninguna pantalla dice hace cuánto está igual |
-| Los pedidos a organismos muestran «Sin respuesta» solos | No se unen con el reporte ni con la propuesta de donde salieron |
+| Una propuesta tendrá hitos con fecha: presentada, recibida, ejecutada (D-PL-22) | No se unen con el reporte de donde salió |
 
 ## 3. El encuentro
 
@@ -60,34 +60,47 @@ Esa respuesta aprueba el rumbo de las tres piezas. Las reglas de abajo son nueva
 | `lugar_activo_id` o `lugar_feature_id` | El lugar con ficha (§4). Uno de los dos |
 | `invita_tipo`, `invita_nombre`, `organizacion_id` | El grupo, la institución, el municipio o el comercio. Nunca una persona |
 | `estado` | `espera`, `a_corregir`, `publicado`, `no_publicado` |
-| `sin_escalones`, `entrada` | `si`, `no` o `sin_dato`; gratis, a la gorra o con entrada |
+| `sin_escalones`, `como_se_entra`, `entrada` | `si`, `no` o `sin_dato`; un detalle corto («por el costado»); gratis, a la gorra o con entrada |
 | `cargado_por` | La cuenta. No sale en ninguna respuesta |
+| `ofrece` | En una asamblea: cuidado de chicos, intérprete, traslado o letra grande, y hasta qué día se pide cada uno |
 | `que_paso`, `cuantos_fueron` | Lo que se cuenta después |
 
 **`encuentro_fechas`**: el encuentro, desde, hasta, si está confirmada, si se suspendió y por qué. Una fila por día. Así entran un taller de cuatro martes y los tres encuentros de una mesa por sorteo.
 
 - Las horas se guardan con su zona y se muestran en hora de San Juan.
-- `procesos_participacion` y `voluntariado_convocatorias` suman `encuentro_id`. `asamblea_fecha` queda, se escribe en la misma transacción y se retira después, para no romper lo que ya funciona.
+- `procesos_participacion`, `voluntariado_convocatorias` y `asamblea_metrica_sesiones` (la revisión anual del ADR-068) suman `encuentro_id`, que puede quedar vacío.
+- `asamblea_fecha` y `sesion_fecha` quedan, para no romper lo que ya funciona. Las calcula el servidor en la misma transacción, desde las fechas del encuentro. Nadie las manda aparte. La espera de 30 días del ADR-068 sigue igual.
+- **Cuándo se puede resolver un tema:** cuando pasó el `hasta` de su última fecha confirmada y no suspendida. Sin ninguna, no se resuelve. Hoy se mira solo el día y se corta a las 23:59 UTC, las 20:59 de San Juan: una asamblea de 20 a 22 se podría cerrar antes de terminar.
+- **Los temas que ya existen** quedan sin encuentro. La pantalla muestra el día y dice «Todavía no dijeron la hora ni el lugar». Quien abrió el tema los puede sumar.
 - «Terminó» no se guarda: sale de la fecha, como «Sin respuesta» en los pedidos.
 
 ### Reglas
 
 1. **D-EN-1. Una sola pieza.** Todo lo que junta gente en un lugar y un día usa `encuentros`. Ningún paquete crea otra tabla para eso.
-2. **D-EN-2. Invita un grupo.** Se ve el nombre del grupo, nunca el de una persona.
-3. **D-EN-3. En un lugar con ficha, nunca en una casa.** Si el lugar no está, se propone en el mismo paso y se revisan los dos juntos. Una asamblea en un lugar que espera revisión se ve igual, con «Lugar a confirmar».
+2. **D-EN-2. Invita un grupo.** Se ve el nombre del grupo, nunca el de una persona. Dice «Organización confirmada» solo si lo es y la cuenta forma parte. Si no, dice «Lo escribió quien abrió el tema, sin comprobar».
+3. **D-EN-3. En un lugar con ficha, nunca en una casa.** Si el lugar no está, se propone en el mismo paso y se revisan los dos juntos. Una asamblea en un lugar que espera revisión se ve igual, y en vez del lugar dice «Lugar a confirmar»: ni el nombre ni la dirección salen hasta que se apruebe. Si no, por ahí entraría la dirección de una casa.
 4. **D-EN-4. Cada clase conserva su control**, el de la tabla de arriba.
-5. **D-EN-5. Tres palabras: confirmado, falta confirmar y suspendido.** Suspender o cambiar la fecha pide un motivo y sale al instante. Lo hace quien lo cargó o quien modera. La D-VI-13 lo permite al instante solo para suspender: acá se amplía al cambio de fecha. En una feria o un evento ya publicado, cambiar el nombre, el detalle o el lugar vuelve a revisión, y mientras tanto se ve lo anterior. En una jornada o una feria con puestos, también la organización que la hace. El suspendido se ve hasta su fecha.
+5. **D-EN-5. Tres palabras: confirmado, falta confirmar y suspendido.** Suspender o cambiar la fecha pide un motivo y sale al instante. Lo hace quien lo cargó o quien modera; en una jornada o una feria con puestos, también la organización que la hace. La D-VI-13 lo permite al instante solo para suspender: acá se amplía al cambio de fecha. En una feria o un evento ya publicado, cambiar el nombre, el detalle o el lugar vuelve a revisión, y mientras tanto se ve lo anterior. El suspendido se ve hasta su fecha.
 6. **D-EN-6. No se guarda quién va.** «Pienso ir» suma uno sin anotar la cuenta. Lo que alguien necesita para participar (traslado, intérprete, cuidado de chicos, letra grande) tampoco la lleva. Hay dos excepciones, porque ahí la persona se anota: la jornada, que pide un acuerdo por la ley 25.855, y la mesa por sorteo. Siguen con sus reglas.
-7. **D-EN-7. «Avisame si cambia» es aparte y voluntario.** Guarda la cuenta solo para avisar, y se borra al día siguiente del encuentro. No lo ve quien organiza. En los eventos no aparece: diría qué día viaja esa cuenta, y la D-VI-14 no lo permite. Ahí el cambio se ve al abrir «Mi viaje».
+7. **D-EN-7. «Avisame si cambia» es aparte y voluntario, y nunca junta una cuenta con una asamblea.** En una asamblea y en un evento no guarda nada en el servidor: el teléfono recuerda cuáles seguís y muestra el cambio al abrir. En una feria y en una jornada sí usa la cuenta para avisar. Al día siguiente se borran las dos cosas, el pedido y los avisos que se mandaron. No lo ve quien organiza.
 8. **D-EN-8. Después se cuenta qué pasó.** Una asamblea y una jornada lo piden. Si a los 7 días nadie lo contó, dice «Todavía no contaron qué pasó». La cantidad de personas se muestra desde 5.
 9. **D-EN-9. Van por fecha.** Sin «me gusta», sin comentarios, sin chat y sin decir cuál junta más gente.
 10. **D-EN-10. No entra un acto de un partido ni de una campaña.** Lo decidió la DH el 1-ene-2027 («No entran»). Una sesión del concejo, una fiesta patronal o una reunión de la unión vecinal sí. Quien revisa rechaza lo otro con ese motivo. La asamblea no pasa por revisión previa: si se usa para eso, se avisa y la moderación la saca.
 
 **Por qué no se guarda quién va.** Ir a una asamblea puede mostrar una opinión política, y pedir un intérprete, un dato de salud. La [ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion) llama sensibles a los dos (artículo 2) y prohíbe armar archivos que los revelen, aunque sea de manera indirecta (artículo 7). Un seudónimo no alcanza, porque es siempre el mismo.
 
-**Cómo se hace.** El teléfono crea una clave al azar y con ella se puede sacar el «Pienso ir». La sesión se pide para frenar a quien quiera inflar el número, y el límite de intentos se cuenta en memoria. Alguien podría sumar dos veces desde dos teléfonos: para calcular las sillas no importa.
+**Cómo se hace.** El teléfono crea una clave al azar y con ella se puede sacar el «Pienso ir». La sesión se pide solo para frenar a quien quiera inflar el número. Seis cuidados:
 
-**Y el viaje.** «Sumar a mi viaje» sigue solo en el teléfono (D-VI-14). En los eventos no aparecen «Pienso ir» ni «Avisame si cambia». Las pantallas de turismo piden los encuentros de todo el departamento, sin mandar las fechas que eligió la persona; la cuenta la hace el teléfono.
+- La fila guarda el encuentro y la huella de la clave. No lleva hora, y su código es al azar: un `cuid` tiene la hora adentro.
+- El límite de intentos usa la cuenta, pero su clave en Redis no nombra el encuentro.
+- La clave viaja en el cuerpo del pedido. En la ruta quedaría en el registro del servidor.
+- Cada necesidad es una fila suelta, con su propia clave para sacarla. No se junta con las otras ni con el «Pienso ir» de la misma persona.
+- Si son menos de 5, la pantalla no muestra el número.
+- Lo borrado sigue hasta 35 días en las copias de respaldo (D-MA-23), y la pantalla de privacidad lo dice.
+
+Alguien podría sumar dos veces desde dos teléfonos: para calcular las sillas no importa.
+
+**Y el viaje.** «Sumar a mi viaje» sigue solo en el teléfono (D-VI-14). En los eventos no aparece «Pienso ir», y lo que la persona sigue queda en el teléfono. Las pantallas de turismo piden los encuentros de todo el departamento, sin mandar las fechas que eligió la persona; la cuenta la hace el teléfono.
 
 ## 4. El lugar exacto
 
@@ -129,18 +142,20 @@ El hilo une lo que nace de un mismo problema.
 | De | A | Cuándo se crea |
 |---|---|---|
 | Reporte | Propuesta | Al armar la propuesta con ese reporte |
-| Propuesta | Asamblea | Al ponerla en el temario |
-| Propuesta o asamblea | Pedido a un organismo | Al registrar el pedido |
-| Pedido o jornada | Reporte | Cuando se cuenta que se hizo, para volver a mirar |
+| Propuesta | Asamblea | Cuando quien convoca la suma |
+| Asamblea | Propuesta | Al armar una propuesta con lo que se resolvió |
+| Propuesta o jornada | Reporte | Cuando la propuesta llega al hito «ejecutada» o la jornada cuenta que se hizo, para volver a mirar |
 
 El servidor los crea junto con el paso que los causa. Nadie arma un hilo a mano.
+
+**La tabla `pedidos` no se toca.** Sus cinco bloques son los de la nota a Vialidad y la carga quien administra. Presentar una propuesta es un hito de la propuesta, con su comprobante, y lo registra quien la armó, como ya está decidido. El hilo lo lee de ahí. La D-PL-23 queda como está.
 
 ### Reglas
 
 1. **D-HI-1. No todo pasa por los cinco pasos.** Una luz quemada va del reporte a la comprobación. La pantalla muestra solo los pasos que hubo.
 2. **D-HI-2. Cada reporte abierto dice hace cuánto está igual:** «Hace 18 días que está en evaluación». Aparece desde los 7 días. Es un dato neutro, como en las propuestas (D-PL-25): sin rojo, sin «retraso» y sin comparar organismos (D-PL-26). El plazo de silencio de 30 días de las propuestas no cambia: los 7 días son solo desde cuándo se muestra la cuenta en un reporte.
 3. **D-HI-3. La cuenta vuelve a cero solo si cambia el estado.** Si un vecino pasa y dice «sigue igual», los días siguen corriendo. Si no, los vecinos taparían la demora al participar.
-4. **D-HI-4. Toda propuesta que juntó su respaldo entra en el temario de la próxima asamblea de su lugar** y se escribe qué se dijo de ella. Si no hay asamblea con fecha, no espera. Tampoco frena presentarla al organismo.
+4. **D-HI-4. Una propuesta que juntó su respaldo se ofrece a quien convoca la próxima asamblea de su barrio**, o de su departamento si el barrio no tiene una con fecha. Quien convoca la suma o escribe por qué no, y las dos respuestas se ven en la propuesta. Si la suma, se trata junto al tema y se escribe qué se dijo de ella, sin cambiar lo que se resolvió sobre el tema. Nadie le mete un punto a la asamblea de otro. Que falte una asamblea no frena presentarla al organismo.
 5. **D-HI-5. Que se haya hecho lo confirma alguien en el lugar.** Siguen valiendo «¿Pasaste por ahí?» para un reporte y las tres personas de la D-PL-24 para una propuesta.
 
 ## 6. Cuánto se guarda
@@ -150,9 +165,9 @@ Se suma a la tabla de la D-MA-23. Lo borra el worker.
 | Dato | Hasta cuándo |
 |---|---|
 | La clave de cada «Pienso ir» | El día siguiente. Queda la cantidad, si son 5 o más |
-| Lo que alguien necesita para participar | El día siguiente |
-| «Avisame si cambia» | El día siguiente, o antes si la persona lo saca o borra su cuenta |
-| Qué cuenta cargó el encuentro | Un año después de la última fecha, o antes si borra su cuenta |
+| Lo que alguien necesita para participar, con su clave | El día siguiente |
+| «Avisame si cambia» en una feria o una jornada, y los avisos que mandó | El día siguiente, o antes si la persona lo saca o borra su cuenta. Es menos que los 90 días de los demás avisos |
+| Qué cuenta cargó el encuentro, y el seudónimo de quien abrió el tema (`abierto_por_hash`) | Un año después de la última fecha, o antes si borra su cuenta |
 | El encuentro y qué pasó | Queda como historia del lugar |
 
 ## 7. Rutas
@@ -164,13 +179,13 @@ Se suma a la tabla de la D-MA-23. Lo borra el worker.
 | `POST /api/encuentros` | Con sesión. Solo feria y evento: la asamblea y la jornada se crean desde su propia ruta |
 | `PATCH /api/encuentros/:id` y `PATCH /api/encuentros/:id/fechas/:fechaId` | Quien lo cargó o quien modera; la organización, en la jornada y en la feria con puestos |
 | `PATCH /api/encuentros/:id/estado` | Moderación, y no si lo cargó la misma persona |
-| `POST` y `DELETE /api/encuentros/:id/pienso-ir`, `POST /api/encuentros/:id/necesito` | Con sesión, sin guardar la cuenta |
-| `PUT` y `DELETE /api/encuentros/:id/avisame` | Con sesión |
+| `POST /api/encuentros/:id/pienso-ir` y `/necesito`, y `POST …/sacar` en cada una | Con sesión, sin guardar la cuenta. La clave va en el cuerpo |
+| `PUT` y `DELETE /api/encuentros/:id/avisame` | Con sesión. Solo feria y jornada |
 | `GET /api/encuentros/:id/necesidades` | Quien organiza. Cantidades, sin cuentas |
 | `PATCH /api/reportes/:id/lugar` | Quien reportó o quien modera |
 | `GET /api/lugares/:id/historia` | Cualquiera |
 
-- **Sellos:** `encuentro.propuesto`, `encuentro.decidido`, `encuentro.cambiado`, `encuentro.suspendido`, `encuentro.contado`, `reporte.lugar_dicho` y `vinculo.creado`. «Pienso ir», lo que alguien necesita y «Avisame» **no llevan sello**: el registro es público y no se puede borrar.
+- **Sellos:** `encuentro.propuesto`, `encuentro.decidido`, `encuentro.cambiado`, `encuentro.suspendido`, `encuentro.contado`, `reporte.lugar_dicho` y `vinculo.creado`. «Pienso ir», lo que alguien necesita y «Avisame» **no llevan sello**: el registro es público y no se puede borrar. Por lo mismo, ningún sello de estos nombra el lugar: dicen qué encuentro, reporte o vínculo cambió y nada más. Si el lugar pasa después a protegido, el registro no lo delata.
 - **Avisos del 5.19:** «Cambió la fecha de algo que seguís», «Se suspendió algo que seguís», «Se publicó lo que cargaste» y «Hay que corregir lo que cargaste». Van adentro de la plataforma. Mandarlos al teléfono pide otra firma.
 
 ## 8. Pantallas
@@ -195,7 +210,7 @@ No hace falta ninguna nueva para empezar. Después de la firma se retocan en el 
 |---|---|---|
 | A | Los días que un reporte está igual. Solo lee `senales.cambio_en`: sin tabla ni migración | Después del go/no-go del 31-ene y antes de la beta, si entra |
 | B | El lugar exacto en reportes y murales, y la ficha del lugar | Al empezar la ola 4, antes del 4.2 |
-| C | `vinculos`, con las propuestas y los pedidos | Junto con el 4.2 y el 4.3 |
+| C | `vinculos`, con las propuestas y sus hitos | Junto con el 4.2 y el 4.3 |
 | D | `encuentros` y la asamblea | Junto con el 4.7 |
 | E | La jornada, la feria y el evento | Cada una con su paquete: 5.6, 5.15 y 5.29. Ya no crean tabla |
 
@@ -205,9 +220,12 @@ Si los eventos o las ferias se adelantan, la parte D va antes que ellos.
 
 - Una asamblea, una jornada, una feria y un evento del mismo barrio salen en una sola lectura, por fecha.
 - Después de tocar «Pienso ir» no queda en la base, en los sellos ni en los registros del servidor nada que diga qué cuenta fue.
-- Al día siguiente de un encuentro, sus claves, necesidades y avisos ya no están.
+- Al día siguiente de un encuentro, sus claves, necesidades y avisos ya no están en la base. En las copias de respaldo duran hasta 35 días.
 - Un lugar protegido no aparece al buscar, y un reporte enlazado a uno que pasó a protegido no lo nombra.
 - Un «sigue igual» no cambia los días de un reporte.
+- Un tema con su asamblea suspendida no se puede resolver, ni uno con la asamblea todavía en curso.
+- Un lugar que espera revisión no muestra su nombre ni su dirección.
+- Una propuesta con respaldo no entra en una asamblea sin que quien convoca la sume.
 - Un encuentro suspendido lo dice en la lista, en la ficha del lugar y en el tema.
 - Ninguna pantalla de turismo manda al servidor las fechas del viaje.
 - Un encuentro sin lugar con ficha no se puede guardar.
@@ -220,9 +238,8 @@ Si los eventos o las ferias se adelantan, la parte D va antes que ellos.
 3. Las cinco del hilo (D-HI-1 a 5).
 4. Que un cambio de fecha salga al instante, que amplía la D-VI-13.
 5. Los plazos del §6 y las partes del §9.
-6. Que una propuesta y un pedido a un organismo se puedan unir. La D-PL-23 dejó ese vínculo para decidirlo aparte. Unirlos no convierte la propuesta en un reclamo formal.
 
-Una conviene mirarla con cuidado, porque es de criterio y no técnica: **D-HI-4**, que lleva cada propuesta con respaldo a la próxima asamblea.
+Una conviene mirarla con cuidado, porque es de criterio y no técnica: **D-HI-4**, que ofrece cada propuesta con respaldo a la próxima asamblea y pide una respuesta a la vista.
 
 ## 12. Qué no sé
 
