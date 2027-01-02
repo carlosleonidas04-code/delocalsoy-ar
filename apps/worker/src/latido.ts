@@ -15,7 +15,9 @@ export function crearLatido(ahora: () => number = Date.now) {
   const conFalla = (): string[] =>
     [...fallando].filter(([, f]) => f.veces >= 2 && ahora() - f.desde >= INSISTE_MS).map(([tarea]) => tarea).sort();
   return {
-    anotar(tarea: string, anduvo: boolean): void {
+    /** null: no hubo nada que hacer, así que no se sabe. Lo anotado antes sigue. */
+    anotar(tarea: string, anduvo: boolean | null): void {
+      if (anduvo === null) return;
       if (anduvo) fallando.delete(tarea);
       else {
         const antes = fallando.get(tarea);

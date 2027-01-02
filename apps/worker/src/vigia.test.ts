@@ -45,7 +45,7 @@ describe('cuándo avisa', () => {
   it('un reinicio de una lectura no avisa, aunque se repita', async () => {
     const { pasan } = probar();
     await pasan(1);
-    for (let n = 0; n < 10; n += 1) expect([...(await pasan(1, 'api')), ...(await pasan(1))]).toEqual([]);
+    for (let n = 0; n < 10; n += 1) expect([...(await pasan(1, 'api')), ...(await pasan(9))]).toEqual([]);
   });
 
   it('si va y viene, no llena el teléfono', async () => {
@@ -64,6 +64,71 @@ describe('cuándo avisa', () => {
     expect(avisos.at(-1)!.texto).toMatch(/worker\) está parado.*\nLa página no abre\.\n/);
     expect(await pasan(179, 'procesador')).toEqual([]);
     expect(await pasan(1, 'procesador')).toEqual(['DELocalSoy sigue con fallas']);
+  });
+
+  it('una falla vieja no tapa a otra que se fue y volvió; en menos de tres horas, sin sonar', async () => {
+    const { avisos, pasan } = probar();
+    await pasan(1);
+    await pasan(2, 'tarea_fotos');
+    await pasan(5, 'tarea_fotos', 'base');
+    await pasan(10, 'tarea_fotos');
+    expect(await pasan(2, 'tarea_fotos', 'base')).toEqual(['DELocalSoy sigue con fallas']);
+    expect(avisos.at(-1)).toMatchObject({ texto: expect.stringContaining('La base de datos no contesta.'), apura: false });
+    await pasan(5, 'tarea_fotos');
+    await pasan(180, 'tarea_fotos');
+    await pasan(2, 'tarea_fotos', 'base');
+    expect(avisos.at(-1)!.apura).toBe(true);
+  });
+
+  it('los errores que provoca un extraño no suenan nunca, y otra falla suena a lo sumo cada tres horas', async () => {
+    for (const [falla, sonidos] of [['errores', 0], ['api', 3]] as const) {
+      const { avisos, pasan } = probar();
+      await pasan(1);
+      for (let n = 0; n < 24; n += 1) {
+        await pasan(10, falla);
+        await pasan(10);
+      }
+      expect(avisos.length, falla).toBeGreaterThan(20);
+      expect(avisos.filter((a) => a.apura).length, falla).toBe(sonidos);
+    }
+  });
+
+  it('una lectura mala y una buena: avisa que falla de a ratos, y no dice que todo anda', async () => {
+    const { avisos, pasan } = probar();
+    await pasan(1);
+    const titulos: string[] = [];
+    for (let n = 0; n < 5; n += 1) titulos.push(...(await pasan(1, 'base')), ...(await pasan(1)));
+    expect(titulos).toEqual(['DELocalSoy tiene una falla']);
+    expect(avisos.at(-1)!.texto).toContain('Hay algo que falla de a ratos: La base de datos no contesta.');
+    for (let n = 0; n < 1500; n += 1) titulos.push(...(await pasan(1, 'base')), ...(await pasan(1)));
+    expect(new Set(titulos.slice(1))).toEqual(new Set(['DELocalSoy sigue con fallas']));
+    expect(titulos.length).toBeLessThan(20);
+    expect(await pasan(40)).toEqual(['DELocalSoy volvió a andar']);
+  });
+
+  it('si la falla cambia de nombre en cada lectura, avisa igual y no repite', async () => {
+    const { pasan } = probar();
+    await pasan(1);
+    const titulos: string[] = [];
+    for (let n = 0; n < 60; n += 1) titulos.push(...(await pasan(1, 'base')), ...(await pasan(1, 'api')));
+    expect(titulos[0]).toBe('DELocalSoy tiene una falla');
+    expect(titulos.length).toBeLessThanOrEqual(3);
+  });
+
+  it('un reinicio con otra falla en curso no avisa', async () => {
+    const { pasan } = probar();
+    await pasan(1);
+    await pasan(3, 'tarea_fotos');
+    expect([...(await pasan(1, 'tarea_fotos', 'web')), ...(await pasan(5, 'tarea_fotos'))]).toEqual([]);
+  });
+
+  it('el día que tuvo lecturas malas sueltas no dice que todo anda', async () => {
+    const { avisos, pasan } = probar();
+    await pasan(100);
+    await pasan(1, 'api');
+    expect(await pasan(1400)).toEqual(['DELocalSoy: ahora anda']);
+    expect(avisos.at(-1)!.texto).toContain('hubo una lectura mala suelta');
+    expect(await pasan(1440)).toEqual(['DELocalSoy: todo anda']);
   });
 
   it('sin novedades, una señal de vida por día', async () => {

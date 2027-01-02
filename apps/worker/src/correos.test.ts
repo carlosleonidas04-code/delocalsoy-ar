@@ -10,7 +10,8 @@ import { elCorreo, elSitio, hayCorreo, NoExiste, smtp, type Carta } from '@deloc
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 const { prisma } = await import('@delocalsoy/db');
-const { mandarCorreos } = await import('./correos.js');
+const { andan, mandarCorreos } = await import('./correos.js');
+const { crearLatido } = await import('./latido.js');
 const { limpiarVencidos } = await import('./limpieza.js');
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
 const marca = `correos-${Date.now()}`;
@@ -43,6 +44,22 @@ describe.skipIf(!dbUp)('mandar los correos', () => {
     await prisma.correos.deleteMany({});
     cartas = [];
     falla = null;
+  });
+  it('con el servicio caído, el latido lo dice aunque haya un solo correo esperando (7.6)', async () => {
+    let minuto = 0;
+    const latido = crearLatido(() => minuto * MINUTO);
+    const { email } = await cuenta('caido');
+    await pedir('contrasena', email);
+    falla = new Error('el correo no salió: ECONNREFUSED');
+    const avisa: number[] = [];
+    for (; minuto <= 30; minuto += 0.25) {
+      latido.anotar('correos', andan(await mandar(minuto * MINUTO)));
+      if (latido.conFalla().includes('correos')) avisa.push(minuto);
+    }
+    expect([avisa[0], avisa.at(-1)]).toEqual([10, 30]);
+    falla = null;
+    latido.anotar('correos', andan(await mandar(40 * MINUTO)));
+    expect(latido.conFalla()).toEqual([]);
   });
   afterAll(async () => {
     await limpiar();

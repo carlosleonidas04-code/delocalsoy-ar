@@ -92,7 +92,11 @@ Antes de abrir a más gente, en una máquina de prueba: base `carga` con las mig
 - El vigía es un programa aparte que la mira cada minuto y avisa. Después de compilar, `node apps/worker/dist/vigilar.js`. Ese archivo solo alcanza: no usa la base, Redis ni otros paquetes, y se puede copiar a otra máquina con Node 20 o más.
 - Variables: `VIGIA_API` (la dirección de la API), `VIGIA_AVISOS` (el tema de ntfy, `https://ntfy.sh/<tema>` o uno propio), `SITIO_WEB` si además tiene que mirar que abra la página, y `VIGIA_AVISOS_CLAVE` si el tema pide clave. Si falta alguna de las dos primeras, no arranca.
 - En el teléfono: la aplicación ntfy, suscripta al mismo tema. Al arrancar el vigía tiene que llegar «Empecé a mirar». **Quien sabe el nombre del tema lee los avisos y puede mandar falsos**: que sea largo y al azar (`openssl rand -hex 16`), y no subirlo al repositorio, que es público.
-- Avisa a la segunda lectura mala seguida, cuando se suma otra falla, cada 3 horas mientras siga y cuando lleva 5 lecturas buenas. Si no pasa nada, una vez por día: **si un día no llega, el que se cayó es el vigía.** Los avisos no llevan datos de personas.
+- Avisa a la segunda lectura mala seguida; con 5 lecturas malas sueltas en media hora («falla de a ratos»); cuando se suma otra falla o vuelve una que se había ido; cada 3 horas mientras siga; y cuando lleva 5 lecturas buenas.
+- Una misma falla suena a lo sumo cada 3 horas: en el medio, el aviso llega callado. `errores` nunca suena, porque la puede provocar un extraño con pedidos raros.
+- Si no pasa nada avisa una vez por día: **si un día no llega, el que se cayó es el vigía.** Si hubo lecturas malas sueltas, lo dice en lugar de «todo anda». Los avisos no llevan datos de personas.
+- «Volvió a andar» después de un `atraso` puede querer decir que pasaron 24 horas: lo que quedó sin tomar desde antes ya no se cuenta. Mirarlo con la sección de arriba.
+- La comparación semanal de fotos no avisa: queda en los registros, en `fotos_comparadas`.
 - Ponerlo en otra máquina que la plataforma: si se apagan las dos, no avisa nadie.
 - Falta, para cuando haya servidor: dónde corre el vigía, y sumar el respaldo diario (7.5), el disco y la memoria.
 

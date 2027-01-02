@@ -9,8 +9,15 @@ const ESPERA_MS = 15_000;
 // Una lectura mala puede ser un reinicio; con cinco buenas seguidas ya volvió.
 const MALAS = 2;
 const BUENAS = 5;
+// Lo que falla de a ratos: lecturas malas que no llegaron a ser una falla firme.
+const SUELTAS = 5;
+const VENTANA_MS = 30 * MINUTO;
+/** Cada cuánto repite, y cuánto espera una misma falla para volver a sonar. */
 const REPETIR_MS = 3 * HORA;
 const SENAL_DE_VIDA_MS = 24 * HORA;
+const DE_A_RATOS = 'de_a_ratos';
+// Cualquiera puede provocar errores con pedidos raros: avisa, pero nunca suena.
+const SIN_SONAR = new Set(['errores']);
 
 /** La respuesta de la API y de la web, en palabras. */
 const EN_PALABRAS: Record<string, string> = {
@@ -21,7 +28,7 @@ const EN_PALABRAS: Record<string, string> = {
   procesador: 'El procesador (worker) está parado. No salen correos y lo nuevo tarda en verse.',
   atraso: 'El procesador (worker) viene atrasado más de diez minutos.',
   errores: 'La plataforma dio varios errores en los últimos diez minutos.',
-  tarea_correos: 'Hay correos que no salen.',
+  tarea_correos: 'Los correos no están saliendo: fallaron los últimos intentos.',
   tarea_fotos: 'Hay fotos sacadas que no se pueden borrar del depósito.',
   tarea_limpieza: 'No se están borrando los datos vencidos.',
 };
@@ -70,52 +77,93 @@ function duracion(ms: number): string {
 }
 
 /**
- * Cuándo avisar: al empezar; a la segunda lectura mala seguida, y de nuevo si se
- * suma otra falla; cada tres horas mientras siga; cuando volvió; y una vez por día
- * si no hubo nada que decir, para que el silencio no se confunda con que todo anda.
+ * Cuándo avisar: al empezar; a la segunda lectura mala seguida; con cinco sueltas en
+ * media hora; si se suma otra falla o vuelve una que se había ido; cada tres horas
+ * mientras siga; cuando volvió; y una vez por día si no hubo nada que decir, para
+ * que el silencio no se confunda con que todo anda. Una misma falla suena a lo sumo
+ * cada tres horas: en el medio avisa callada.
  * Si un aviso no sale, no se da por hecho y se prueba en la lectura siguiente.
  */
 export function crearVigia(mandar: (aviso: Aviso) => Promise<boolean>) {
   const seguidas = new Map<string, number>();
-  let desde: number | null = null;
-  let avisadas: Set<string> | null = null;
-  let ultimo: number | null = null;
+  /** Las fallas ya avisadas, con cuántas lecturas hace que no están. */
+  const avisadas = new Map<string, number>();
+  const sono = new Map<string, number>();
+  let sueltas: Array<{ en: number; fallas: string[] }> = [];
+  let malas = 0;
   let buenas = 0;
   let volvio = 0;
+  let desde: number | null = null;
+  let ultimo: number | null = null;
+  let avisando = false;
+  let malasSinContar = 0;
 
   return async (fallas: string[], ahora = Date.now()): Promise<Aviso | null> => {
     for (const falla of seguidas.keys()) if (!fallas.includes(falla)) seguidas.delete(falla);
     for (const falla of fallas) seguidas.set(falla, (seguidas.get(falla) ?? 0) + 1);
     if (fallas.length > 0) {
+      malas += 1;
+      malasSinContar += 1;
       buenas = 0;
       desde ??= ahora;
     } else {
       if (buenas === 0) volvio = ahora;
+      malas = 0;
       buenas += 1;
-      if (avisadas === null) desde = null;
+      if (!avisando) desde = null;
     }
-    const firmes = fallas.filter((falla) => seguidas.get(falla)! >= MALAS);
+
+    let firmes = fallas.filter((falla) => seguidas.get(falla)! >= MALAS);
+    // Si cambia de nombre en cada lectura, igual no anda.
+    if (firmes.length === 0 && malas >= MALAS) firmes = [...fallas];
+    const nuevas = fallas.filter((falla) => !firmes.includes(falla) && !avisadas.has(falla));
+    if (nuevas.length > 0) sueltas.push({ en: ahora, fallas: nuevas });
+    sueltas = sueltas.filter(({ en }) => en > ahora - VENTANA_MS);
+    if (sueltas.length >= SUELTAS) firmes.push(DE_A_RATOS);
+
+    for (const [falla, ausente] of avisadas) {
+      if (firmes.includes(falla)) avisadas.set(falla, 0);
+      else if (ausente + 1 >= BUENAS) avisadas.delete(falla);
+      else avisadas.set(falla, ausente + 1);
+    }
+
     const sale = async (aviso: Aviso, hecho: () => void = () => {}): Promise<Aviso | null> => {
       if (!(await mandar(aviso))) return null;
       ultimo = ahora;
+      malasSinContar = 0;
       hecho();
       return aviso;
     };
+    const decir = (falla: string): string =>
+      falla !== DE_A_RATOS ? enPalabras(falla) : ['Hay algo que falla de a ratos:', ...new Set(sueltas.flatMap((s) => s.fallas).map(enPalabras))].join(' ');
 
-    if (firmes.some((falla) => !avisadas?.has(falla)) || (avisadas !== null && firmes.length > 0 && ahora - ultimo! >= REPETIR_MS)) {
-      const sigue = avisadas !== null;
-      return sale({ titulo: sigue ? 'DELocalSoy sigue con fallas' : 'DELocalSoy tiene una falla', texto: [...firmes.map(enPalabras), `Desde las ${hora(desde!)}.`].join('\n'), apura: true }, () => {
-        avisadas = new Set([...(avisadas ?? []), ...firmes]);
+    if (firmes.some((falla) => !avisadas.has(falla)) || (avisando && firmes.length > 0 && ahora - ultimo! >= REPETIR_MS)) {
+      const suenan = firmes.filter((falla) => !SIN_SONAR.has(falla) && ahora - (sono.get(falla) ?? -Infinity) >= REPETIR_MS);
+      const empezo = desde ?? sueltas[0].en;
+      const aviso = { titulo: avisando ? 'DELocalSoy sigue con fallas' : 'DELocalSoy tiene una falla', texto: [...firmes.map(decir), `Desde las ${hora(empezo)}.`].join('\n'), apura: suenan.length > 0 };
+      return sale(aviso, () => {
+        avisando = true;
+        desde = empezo;
+        for (const falla of firmes) avisadas.set(falla, 0);
+        if (suenan.length > 0) for (const falla of firmes) sono.set(falla, ahora);
       });
     }
-    if (avisadas !== null && buenas >= BUENAS) {
+    if (avisando && buenas >= BUENAS && firmes.length === 0) {
       return sale({ titulo: 'DELocalSoy volvió a andar', texto: `Estuvo con fallas ${duracion(volvio - desde!)}, desde las ${hora(desde!)}.`, apura: false }, () => {
-        avisadas = null;
+        avisando = false;
+        avisadas.clear();
         desde = null;
       });
     }
-    if (ultimo === null && fallas.length === 0) return sale({ titulo: 'Empecé a mirar DELocalSoy', texto: 'Todo anda. Te aviso si algo falla y, si no pasa nada, una vez por día.', apura: false });
-    if (ultimo !== null && avisadas === null && fallas.length === 0 && ahora - ultimo >= SENAL_DE_VIDA_MS) return sale({ titulo: 'DELocalSoy: todo anda', texto: 'Sigo mirando. Si un día no te llega este aviso, revisá el vigía.', apura: false });
+    if (ultimo === null && fallas.length === 0) return sale({ titulo: 'Empecé a mirar DELocalSoy', texto: 'Ahora anda. Te aviso si algo falla y, si no pasa nada, una vez por día.', apura: false });
+    if (ultimo !== null && !avisando && fallas.length === 0 && ahora - ultimo >= SENAL_DE_VIDA_MS) {
+      const pie = 'Si un día no te llega este aviso, revisá el vigía.';
+      return sale(
+        malasSinContar === 0
+          ? { titulo: 'DELocalSoy: todo anda', texto: `Sigo mirando. ${pie}`, apura: false }
+          : { titulo: 'DELocalSoy: ahora anda', texto: `Desde el aviso anterior ${malasSinContar === 1 ? 'hubo una lectura mala suelta' : `hubo ${malasSinContar} lecturas malas sueltas`}. ${pie}`, apura: false },
+      );
+    }
     return null;
   };
 }

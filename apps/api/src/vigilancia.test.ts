@@ -76,6 +76,13 @@ describe.skipIf(!dbUp)('GET /api/health/vigilancia', () => {
     expect(await mirar()).not.toContain('errores');
   });
 
+  it('un carácter que la base no admite no es un error del servidor', async () => {
+    const raiz = url.replace('/api/health/vigilancia', '');
+    for (const [camino, status] of [['/api/productos?q=a%00b', 400], ['/api/productos/a%00b', 404], ['/api/comercios?q=a%00b', 400], ['/api/activos/a%00b', 404]] as const) {
+      expect((await fetch(raiz + camino)).status, camino).toBe(status);
+    }
+  });
+
   it('con Redis caído o que no contesta dice solo eso, y olvida los errores de mientras', async () => {
     const mudo = createServer().listen(0, '127.0.0.1');
     await new Promise((listo) => mudo.once('listening', listo));

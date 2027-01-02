@@ -5,7 +5,7 @@ import { consumeKpisOnce, ensureKpiGroup } from './kpi.js';
 import { consumeRagOnce, ensureRagGroup } from './rag.js';
 import { reconcileOnce, ensureReconcileBootstrap } from './reconcile.js';
 import { consumeSenalesOnce, ensureSenalesGroup } from './senales.js';
-import { mandarCorreos } from './correos.js';
+import { andan, mandarCorreos } from './correos.js';
 import { borrarFotos, compararFotos } from './fotos.js';
 import { recordarFrenos } from './frenos.js';
 import { crearLatido } from './latido.js';
@@ -170,7 +170,7 @@ async function main(): Promise<void> {
     // 8.2: en cada pasada, que alguien está esperando el enlace.
     try {
       const correos = await mandarCorreos();
-      latido.anotar('correos', correos.pendientes === 0);
+      latido.anotar('correos', andan(correos));
       if (correos.mandados + correos.descartados + correos.pendientes > 0) logJson(correos.pendientes > 0 ? 'error' : 'info', 'correos', { ...correos });
     } catch (err) {
       latido.anotar('correos', false);

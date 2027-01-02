@@ -55,6 +55,15 @@ export function createApp(): Express {
     });
     next();
   });
+  // La base no admite ese carácter y contestaría con un error: nada de lo guardado lo tiene.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const [camino, consulta = ''] = req.originalUrl.split('?', 2);
+    // Estos dos lo contestan ellos, con su propio formato.
+    if (/^\/api\/(territorio|georeport)\//i.test(camino)) next();
+    else if (camino.includes('%00')) res.status(404).json({ success: false, error: 'no encontrado' });
+    else if (consulta.includes('%00')) res.status(400).json({ success: false, error: 'hay un carácter que no se admite' });
+    else next();
+  });
   // Después del registro, para que un freno o un cuerpo ilegible también queden anotados.
   app.use(frenarEscriturasPorIp);
   // Nada de lo que se manda como texto se acerca a esto; las fotos tienen su tope aparte.
