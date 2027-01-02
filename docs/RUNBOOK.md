@@ -86,6 +86,16 @@ Antes de abrir a más gente, en una máquina de prueba: base `carga` con las mig
 - Un evento no proyectado: verificar `event_projections` y los logs del worker.
 - Deuda declarada: sin reconciliador de eventos previos al consumer group o con Redis caído (AUD-08, #103) y sin health detallado con `projection_lag` (mejora A1, hoja M1).
 
+### Que avise al teléfono cuando algo falla (7.6)
+
+- `GET /api/health/vigilancia` contesta 200 si todo anda y 503 si algo falla, con los nombres: `base`, `redis`, `procesador` (el worker no da señales hace 5 minutos), `atraso` (algo guardado hace más de 10 minutos que el worker no tomó), `errores` (5 errores 500 en 10 minutos) o `tarea_…` (una tarea del worker que falla hace 10 minutos o más). No usarla para que el servidor decida reiniciar la API: para eso, `/api/health`.
+- El vigía es un programa aparte que la mira cada minuto y avisa. Después de compilar, `node apps/worker/dist/vigilar.js`. Ese archivo solo alcanza: no usa la base, Redis ni otros paquetes, y se puede copiar a otra máquina con Node 20 o más.
+- Variables: `VIGIA_API` (la dirección de la API), `VIGIA_AVISOS` (el tema de ntfy, `https://ntfy.sh/<tema>` o uno propio), `SITIO_WEB` si además tiene que mirar que abra la página, y `VIGIA_AVISOS_CLAVE` si el tema pide clave. Si falta alguna de las dos primeras, no arranca.
+- En el teléfono: la aplicación ntfy, suscripta al mismo tema. Al arrancar el vigía tiene que llegar «Empecé a mirar». **Quien sabe el nombre del tema lee los avisos y puede mandar falsos**: que sea largo y al azar (`openssl rand -hex 16`), y no subirlo al repositorio, que es público.
+- Avisa a la segunda lectura mala seguida, cuando se suma otra falla, cada 3 horas mientras siga y cuando lleva 5 lecturas buenas. Si no pasa nada, una vez por día: **si un día no llega, el que se cayó es el vigía.** Los avisos no llevan datos de personas.
+- Ponerlo en otra máquina que la plataforma: si se apagan las dos, no avisa nadie.
+- Falta, para cuando haya servidor: dónde corre el vigía, y sumar el respaldo diario (7.5), el disco y la memoria.
+
 ## 7. Backups
 
 NO IMPLEMENTADO (v0.1). Política objetivo (mejora D3): backup diario de Postgres + simulacro de restauración documentado. `events_raw` es la única fuente de verdad — el backup de Postgres ES el backup de la plataforma.

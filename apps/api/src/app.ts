@@ -3,6 +3,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import { randomUUID } from 'node:crypto';
 import { levelForStatus, logJson } from './logger.js';
 import { frenarEscriturasPorIp } from './lib/rate-limit.js';
+import { anotarError } from './lib/vigilancia.js';
 // WP-1.4 (Ola 1 · ADR-094): el registro de módulos (modulos.ts) es la única
 // fuente de montajes de la API. La historia de cada uno (issue, ADR,
 // decisión DH) vive condensada en su `nota`; rutas-colision.test.ts fija
@@ -43,6 +44,7 @@ export function createApp(): Express {
     res.setHeader('X-Request-Id', requestId);
     const start = process.hrtime.bigint();
     res.on('finish', () => {
+      if (res.statusCode === 500) anotarError();
       logJson(levelForStatus(res.statusCode), 'http_request', {
         request_id: requestId,
         method: req.method,

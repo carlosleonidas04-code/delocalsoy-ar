@@ -1,6 +1,7 @@
 {
   "operaciones": {
     "GET /": "publica",
+    "GET /vigilancia": "publica",
     "PATCH /mode": "clave"
   }
 }
