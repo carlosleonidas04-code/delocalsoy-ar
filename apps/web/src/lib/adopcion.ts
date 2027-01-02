@@ -5,13 +5,16 @@ import { leerCuerpo } from './lectura';
  * El panel de adopción (9.4): las cinco medidas del piloto, sin datos de
  * personas. `docs/pantallas/ESPECIFICACION_PANTALLAS_PANEL_ADOPCION.md`.
  */
+/** De 1 a 4 personas, el servidor no dice cuántas (ADR-069). */
+export type Cuenta = number | 'menos_de_5';
+
 export interface MedidaDeAdopcion {
   /** Lo de hoy (null: «sin dato», R15). */
-  hoy: number | null;
+  hoy: Cuenta | null;
   /** El total. */
-  total: number | null;
+  total: Cuenta | null;
   /** La serie por semana: solo las semanas que pasaron. */
-  serie: { semana: number; valor: number }[];
+  serie: { semana: number; valor: Cuenta }[];
 }
 
 export interface PanelDeAdopcion {

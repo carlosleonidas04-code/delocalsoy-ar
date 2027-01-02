@@ -1,4 +1,5 @@
 import { Prisma } from '@delocalsoy/db';
+import { K_ANON_MINIMO } from './kanon.js';
 import { ZONA } from './territorio.js';
 
 /**
@@ -6,10 +7,11 @@ import { ZONA } from './territorio.js';
  * nada por persona, por lugar ni comparado. Los días y las semanas son los de
  * San Juan: a las 21 ya sería mañana con la hora del servidor.
  */
+export type Cuenta = number | 'menos_de_5';
 export interface Medida {
-  hoy: number | null;
-  total: number | null;
-  serie: { semana: number; valor: number }[];
+  hoy: Cuenta | null;
+  total: Cuenta | null;
+  serie: { semana: number; valor: Cuenta }[];
 }
 export interface PanelDeAdopcion {
   inicio: string | null;
@@ -27,6 +29,17 @@ const llegaronA = (...estados: string[]): Prisma.Sql => Prisma.sql`
     FROM events_raw e JOIN reportes r ON r.id = e.payload->>'reporte_id'
    WHERE e.type = 'reporte.estado_cambiado' AND e.payload->>'estado_nuevo' IN (${Prisma.join(estados)}) AND NOT r.is_synthetic
    GROUP BY r.id`;
+
+/**
+ * Las respuestas a un reporte se ven con su fecha: un «1» diría que todas son de
+ * la misma persona. De 1 a 4 personas no sale el número (ADR-069).
+ */
+const sinIdentificar = (n: Cuenta | null): Cuenta | null => (typeof n === 'number' && n > 0 && n < K_ANON_MINIMO ? 'menos_de_5' : n);
+const sinIdentificarA = (m: Medida): Medida => ({
+  hoy: sinIdentificar(m.hoy),
+  total: sinIdentificar(m.total),
+  serie: m.serie.map((s) => ({ semana: s.semana, valor: sinIdentificar(s.valor) as Cuenta })),
+});
 
 export async function medirAdopcion(base: Base, ahora = new Date()): Promise<PanelDeAdopcion> {
   const hoy = ahora.toLocaleDateString('en-CA', { timeZone: ZONA });
@@ -62,5 +75,5 @@ export async function medirAdopcion(base: Base, ahora = new Date()): Promise<Pan
     medir(llegaronA('evaluating', 'in_progress', 'resolved')),
     medir(llegaronA('resolved')),
   ]);
-  return { inicio, semanas, medidas: { cuentas, reportes, corroboradores, avanzaron, resueltos } };
+  return { inicio, semanas, medidas: { cuentas, reportes, corroboradores: sinIdentificarA(corroboradores), avanzaron, resueltos } };
 }

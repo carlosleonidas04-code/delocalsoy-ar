@@ -40,7 +40,7 @@ async function medir(ahora: string, mundo: Mundo): Promise<Panel> {
     });
   return panel!;
 }
-const serie = (m: { serie: { valor: number }[] }): number[] => m.serie.map((s) => s.valor);
+const serie = (m: { serie: { valor: unknown }[] }): unknown[] => m.serie.map((s) => s.valor);
 
 describe.skipIf(!dbUp)('el panel de adopción', () => {
   let server: Server;
@@ -93,9 +93,19 @@ describe.skipIf(!dbUp)('el panel de adopción', () => {
     const { cuentas, reportes, corroboradores, avanzaron, resueltos } = p.medidas;
     expect([cuentas.hoy, cuentas.total, serie(cuentas)]).toEqual([1, 3, [2, 3]]);
     expect([reportes.hoy, reportes.total, serie(reportes)]).toEqual([1, 3, [1, 2]]);
-    expect([corroboradores.hoy, corroboradores.total, serie(corroboradores)]).toEqual([1, 2, [1, 2]]);
+    expect([corroboradores.hoy, corroboradores.total, serie(corroboradores)]).toEqual(['menos_de_5', 'menos_de_5', ['menos_de_5', 'menos_de_5']]);
     expect([avanzaron.hoy, avanzaron.total, serie(avanzaron)]).toEqual([0, 1, [1, 0]]);
     expect([resueltos.hoy, resueltos.total, serie(resueltos)]).toEqual([1, 1, [0, 1]]);
+  });
+
+  it('con menos de cinco vecinos no dice cuántos, aunque hayan respondido mucho', async () => {
+    const reportes: Mundo['reportes'] = [['a', '2027-03-01 15:00']];
+    const dia1 = '2027-03-01 15:00';
+    const cinco = ['a', 'b', 'c', 'd', 'e'].map((q): [string, string] => [q, '2027-03-09 15:00']);
+    const una = await medir('2027-03-09T18:00:00Z', { reportes, respuestas: Array(6).fill(['ana', dia1]) });
+    expect(una.medidas.corroboradores).toEqual({ hoy: 0, total: 'menos_de_5', serie: [{ semana: 1, valor: 'menos_de_5' }, { semana: 2, valor: 0 }] });
+    const varias = await medir('2027-03-09T18:00:00Z', { reportes, respuestas: [['a', dia1], ...cinco] });
+    expect(varias.medidas.corroboradores).toEqual({ hoy: 5, total: 5, serie: [{ semana: 1, valor: 'menos_de_5' }, { semana: 2, valor: 5 }] });
   });
 
   it('el día es el de San Juan: a las 22 sigue siendo hoy', async () => {

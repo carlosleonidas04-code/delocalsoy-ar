@@ -51,7 +51,7 @@
     "get": {
       "operationId": "gestionAdopcion",
       "summary": "Panel de adopción: las cinco medidas del piloto (9.4) — requireRole moderador|admin",
-      "description": "Solo lectura, para quien modera. Personas con cuenta, reportes hechos (los de ejemplo no cuentan), vecinos que corroboraron, reportes que avanzaron y reportes resueltos. Totales agregados, sin datos de personas (ADR-027) y sin ranking (R5/ADR-036). Antes del primer reporte real todo es «sin dato» (null); la serie arranca el primer día con un reporte real (DH, 1-ene-2027). Los días y las semanas son los de San Juan. «hoy» en las cuentas son las nuevas de hoy.",
+      "description": "Solo lectura, para quien modera. Personas con cuenta, reportes hechos (los de ejemplo no cuentan), vecinos que corroboraron, reportes que avanzaron y reportes resueltos. Totales agregados, sin datos de personas (ADR-027) y sin ranking (R5/ADR-036). Antes del primer reporte real todo es «sin dato» (null); la serie arranca el primer día con un reporte real (DH, 1-ene-2027). Los días y las semanas son los de San Juan. «hoy» en las cuentas son las nuevas de hoy. De 1 a 4 vecinos que corroboraron, el número no sale: «menos_de_5» (ADR-069).",
       "responses": {
         "200": {
           "description": "El inicio de la serie (o null), las semanas que pasaron y las cinco medidas con su valor de hoy, su total y su serie por semana",
@@ -187,15 +187,35 @@
                             ],
                             "properties": {
                               "hoy": {
-                                "type": [
-                                  "integer",
-                                  "null"
+                                "oneOf": [
+                                  {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "menos_de_5"
+                                    ]
+                                  }
                                 ]
                               },
                               "total": {
-                                "type": [
-                                  "integer",
-                                  "null"
+                                "oneOf": [
+                                  {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "menos_de_5"
+                                    ]
+                                  }
                                 ]
                               },
                               "serie": {
@@ -212,7 +232,17 @@
                                       "minimum": 1
                                     },
                                     "valor": {
-                                      "type": "integer"
+                                      "oneOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "enum": [
+                                            "menos_de_5"
+                                          ]
+                                        }
+                                      ]
                                     }
                                   }
                                 }

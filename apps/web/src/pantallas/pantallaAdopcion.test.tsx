@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import PantallaAdopcion from './PantallaAdopcion';
-import type { PanelDeAdopcion } from '../lib/adopcion';
+import type { Cuenta, PanelDeAdopcion } from '../lib/adopcion';
 
 const mundo = vi.hoisted(() => ({ puedeModerar: true, datos: null as PanelDeAdopcion | null }));
 vi.mock('../hooks/useQuienEntra', () => ({
@@ -23,14 +23,14 @@ vi.mock('../hooks/useLectura', () => ({ useLectura: () => ({ estado: 'listo', da
 const dibujar = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(el);
 /** El texto sin marcas: lo que la persona lee. */
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, '');
-const medida = (hoy: number | null, total: number | null, serie: { semana: number; valor: number }[] = []) => ({ hoy, total, serie });
+const medida = (hoy: Cuenta | null, total: Cuenta | null, serie: { semana: number; valor: Cuenta }[] = []) => ({ hoy, total, serie });
 const panel = (algo: Partial<PanelDeAdopcion> = {}): PanelDeAdopcion => ({
   inicio: '2027-01-01',
   semanas: 2,
   medidas: {
     cuentas: medida(4, 12, [{ semana: 1, valor: 5 }, { semana: 2, valor: 12 }]),
     reportes: medida(3, 20, [{ semana: 1, valor: 17 }, { semana: 2, valor: 3 }]),
-    corroboradores: medida(1, 4, [{ semana: 1, valor: 3 }, { semana: 2, valor: 1 }]),
+    corroboradores: medida('menos_de_5', 6, [{ semana: 1, valor: 6 }, { semana: 2, valor: 'menos_de_5' }]),
     avanzaron: medida(2, 9, [{ semana: 1, valor: 7 }, { semana: 2, valor: 2 }]),
     resueltos: medida(0, 5, [{ semana: 1, valor: 4 }, { semana: 2, valor: 1 }]),
   },
@@ -47,6 +47,7 @@ describe('el panel de adopción', () => {
     const texto = textoDe(t);
     expect(texto).toContain('Desde el 1 de enero de 2027, 2 semanas contando esta');
     expect(texto).toContain('Nuevas hoy: 4 · En total: 12Semana 1: 5Semana 2, sin terminar: 12');
+    expect(texto).toContain('Hoy: menos de 5 · En total: 6Semana 1: 6Semana 2, sin terminar: menos de 5');
     expect(texto).toContain('Hoy: 3 · En total: 20Semana 1: 17Semana 2, sin terminar: 3');
   });
 

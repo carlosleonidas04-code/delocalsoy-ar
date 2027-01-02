@@ -7,19 +7,19 @@ import { SoloQuienModera } from '../components/gestion/SoloQuienModera';
 import { SeccionDeLectura } from '../components/datos/SeccionDeLectura';
 import { useLectura } from '../hooks/useLectura';
 import { fechaDelDato } from '../lib/fechas';
-import { leerAdopcion, type PanelDeAdopcion } from '../lib/adopcion';
+import { leerAdopcion, type Cuenta, type PanelDeAdopcion } from '../lib/adopcion';
 
 /** Las cinco medidas, en el orden de la especificación, y qué dice cada número. */
 const MEDIDAS: readonly { clave: keyof PanelDeAdopcion['medidas']; nombre: string; hoy: string; nota: string }[] = [
-  { clave: 'cuentas', nombre: 'Personas con cuenta', hoy: 'Nuevas hoy', nota: 'Cada semana dice cuántas había al terminar.' },
+  { clave: 'cuentas', nombre: 'Personas con cuenta', hoy: 'Nuevas hoy', nota: 'Cada semana dice cuántas había al terminar. Incluye a quienes moderan y a los visitantes.' },
   { clave: 'reportes', nombre: 'Reportes hechos', hoy: 'Hoy', nota: 'Cuenta también los que después se descartaron.' },
-  { clave: 'corroboradores', nombre: 'Vecinos que corroboraron', hoy: 'Hoy', nota: 'Quien respondió en dos semanas cuenta en las dos, y una sola vez en el total.' },
+  { clave: 'corroboradores', nombre: 'Vecinos que corroboraron', hoy: 'Hoy', nota: 'Quien respondió en dos semanas cuenta en las dos, y una sola vez en el total. Si son menos de 5 no se dice cuántos, para que no se sepa quién fue.' },
   { clave: 'avanzaron', nombre: 'Reportes que avanzaron', hoy: 'Hoy', nota: 'Cada uno cuenta en la semana en que alguien lo empezó a mirar.' },
   { clave: 'resueltos', nombre: 'Reportes resueltos', hoy: 'Hoy', nota: 'Cada uno cuenta en la semana en que se resolvió por primera vez.' },
 ];
 
 /** R15: sin dato no es cero. */
-const enPalabras = (n: number | null): string => (n === null ? 'sin dato' : String(n));
+const enPalabras = (n: Cuenta | null): string => (n === null ? 'sin dato' : n === 'menos_de_5' ? 'menos de 5' : String(n));
 
 function ElPanel() {
   const lectura = useLectura(leerAdopcion, 'adopcion');
