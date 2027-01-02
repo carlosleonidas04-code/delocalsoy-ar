@@ -100,6 +100,8 @@ import avisosPropiosRouter from './routes/avisosPropios.js';
 import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
 import gestionFrenosRouter from './routes/gestionFrenos.js';
 import gestionFrenosDeLugarRouter from './routes/gestionFrenosDeLugar.js';
+import gestionAdopcionRouter from './routes/gestionAdopcion.js';
+import mercadoListasRouter from './routes/mercadoListas.js';
 import mercadoFrenosRouter from './routes/mercadoFrenos.js';
 import segundasRevisionesRouter from './routes/segundasRevisiones.js';
 import visibilizacionRouter from './routes/visibilizacion.js';
@@ -205,6 +207,13 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion-frenos-de-lugar',
     nota: '5.13, parte C (ADR-095, D-MA-32): frenar los pedidos de un lugar. Solo administración, con el código de la aplicación. No se saca solo.',
+  },
+  {
+    prefijo: '/api/mercado',
+    router: mercadoListasRouter,
+    plano: 'economia',
+    modulo: 'mercado-listas',
+    nota: '5.10, parte A (ADR-095, D-MA-5 y D-MA-9): la portada, las ofertas, la guía de comercios, los rubros y «Más cerca», en orden de cercanía al lugar elegido. Solo lectura, sin cuenta. No se anota qué se buscó ni desde dónde.',
   },
   {
     prefijo: '/api/mercado/frenos',
@@ -696,4 +705,11 @@ export const MODULOS: Modulo[] = [
     modulo: 'gestion-murales',
     nota: '3.10: comprobar que un mural se puede mostrar, que es de quien dice y que su alias está a su nombre. Abrir las pruebas o la cuenta queda anotado en accesos_a_datos.',
   },
+  {
+    prefijo: '/api/gestion',
+    router: gestionAdopcionRouter,
+    plano: 'decision',
+    modulo: 'gestion-adopcion',
+    nota: '9.4 (Ola 9, épica #1117): el panel de adopción. Declara /gestion/adopcion: las cinco medidas del piloto, solo lectura, solo moderación, sin sello y sin datos de personas.',
+  }
 ];

@@ -100,18 +100,7 @@ VALUES
   (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'wildlife_corridor', 'Corredor de fauna o ataque de animales', (SELECT id FROM capas WHERE key = 'rural_services' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')))
 ON CONFLICT (nodo_id, code) DO NOTHING;
 
--- ─── Features seed (5): 4 obras viales + 1 red SOS. Coordenadas
--- ilustrativas (is_synthetic=true — jamás coordenada oficial); estado
--- honesto del ciclo de obra (R15: anuncio ≠ obra). La capa
--- parada_transporte NACE VACÍA (sin padrón verificado). ───
-INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
-VALUES
-  ('seed-f-vig010-rn150-las-flores-colola', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Obra RN 150 — repavimentación anunciada: Las Flores–Colola (22 km), primera etapa', 'asset', 'declared', 'Ilustrativa · anuncio de repavimentación RN 150 (prensa provincial 2–5/11/2026)', '2026-11-06T12:00:00Z', -30.30, -69.21, true),
-  ('seed-f-vig010-rn150-colola-jachal', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Obra RN 150 — segunda etapa anunciada: Colola–Jáchal (60 km), ejecutor sin dato', 'asset', 'declared', 'Ilustrativa · anuncio de repavimentación RN 150 (prensa provincial 2–5/11/2026)', '2026-11-06T12:00:00Z', -30.10, -69.06, true),
-  ('seed-f-vig010-derivador-ejecucion', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Derivadores RN 150 — obra declarada en ejecución (agregado, prensa provincial 2–3/11/2026)', 'asset', 'in_execution', 'Ilustrativa · derivadores declarados en ejecución (prensa provincial 2–3/11/2026)', '2026-11-06T12:00:00Z', -30.25, -69.15, true),
-  ('seed-f-vig010-derivador-anunciados', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Derivadores RN 150 — 3 derivadores anunciados (agregado, prensa provincial 5/11/2026)', 'asset', 'declared', 'Ilustrativa · 3 derivadores anunciados (prensa provincial 5/11/2026)', '2026-11-06T12:00:00Z', -30.24, -69.16, true),
-  ('seed-f-vig010-sos-agua-negra', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'cobertura_sos' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Red SOS y conectividad de emergencia — Paso Agua Negra (portal oficial, enero 2026)', 'asset', 'verified', 'Ilustrativa · portal oficial Paso Agua Negra (enero 2026)', '2026-01-15T12:00:00Z', -30.196, -69.822, true)
-ON CONFLICT (id) DO NOTHING;
+-- Los ejemplos (is_synthetic) de este bloque están en seed-ejemplos.sql (7.9).
 
 -- ─── 4 fuentes al catálogo global ADR-035 (estado honesto verificado
 -- 2026-11-06; url NULL: sin URL estable verificada no se inventa) ───

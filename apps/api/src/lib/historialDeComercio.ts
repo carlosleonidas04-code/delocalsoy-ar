@@ -1,5 +1,6 @@
 import { COMERCIO_SELLOS_HISTORIAL, ComercioHistorialSchema, type ComercioHistorial } from '@delocalsoy/contracts';
 import { prisma } from '@delocalsoy/db';
+import { EN_RUBRO_ABIERTO } from './ofertasPublicas.js';
 import { motivoVisible } from './ofertasPropias.js';
 
 /**
@@ -31,7 +32,7 @@ export async function historialDe(comercioId: string): Promise<ComercioHistorial
       orderBy: [{ occurred_at: 'desc' }, { id: 'desc' }],
       take: CUANTOS,
     }) as Promise<SelloFila[]>,
-    prisma.$queryRaw`SELECT "id", "nombre" FROM "ofertas_publicas" WHERE "activo_id" = ${comercioId}` as Promise<Array<{ id: string; nombre: string }>>,
+    prisma.$queryRaw`SELECT "id", "nombre" FROM "ofertas_publicas" WHERE ${EN_RUBRO_ABIERTO} AND "activo_id" = ${comercioId}` as Promise<Array<{ id: string; nombre: string }>>,
   ]);
   const nombres = new Map(aLaVista.map((o) => [o.id, o.nombre]));
 

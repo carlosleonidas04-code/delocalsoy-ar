@@ -134,11 +134,18 @@ export function armarOfertasPropias(
 
 /** Todas las de un comercio, en cualquier estado: las leen «Mis ofertas» y el resumen. */
 export async function ofertasDeUnComercio(activoId: string) {
-  const productos = (await prisma.$queryRaw`
-    SELECT p.*, "oferta_termina_en"(p."vigencia_hasta", p."detalle") AS "termina_en",
-           COALESCE(v."hoy_confirmado", false) AS "hoy_confirmado", COALESCE(v."se_puede_pedir", false) AS "se_puede_pedir"
-      FROM "productos" p LEFT JOIN "ofertas_publicas" v ON v."id" = p."id"
-     WHERE p."activo_id" = ${activoId} ORDER BY p."created_at" DESC, p."id"`) as ProductoParaLectura[];
+  // Las cuentas las hace la base. No se pide todo con «*»: la columna de buscar no la sabe leer Prisma.
+  const [filas, cuentas] = (await Promise.all([
+    prisma.productos.findMany({ where: { activo_id: activoId }, orderBy: [{ created_at: 'desc' }, { id: 'asc' }] }),
+    prisma.$queryRaw`
+      SELECT p."id", "oferta_termina_en"(p."vigencia_hasta", p."detalle") AS "termina_en",
+             COALESCE(v."hoy_confirmado", false) AS "hoy_confirmado", COALESCE(v."se_puede_pedir", false) AS "se_puede_pedir"
+        FROM "productos" p LEFT JOIN "ofertas_publicas" v ON v."id" = p."id"
+       WHERE p."activo_id" = ${activoId}`,
+  ])) as [OfertaFila[], Array<Omit<ProductoParaLectura, keyof OfertaFila> & { id: string }>];
+  const cuentasDe = new Map(cuentas.map((c) => [c.id, c]));
+  // Una que se cargó entre las dos lecturas todavía no tiene cuentas: sale en la próxima.
+  const productos = filas.flatMap((f): ProductoParaLectura[] => (cuentasDe.has(f.id) ? [{ ...f, ...cuentasDe.get(f.id)! }] : []));
   const ids = productos.map((producto) => producto.id);
   const sellos = ids.length === 0
     ? []

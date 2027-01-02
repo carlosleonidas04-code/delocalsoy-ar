@@ -80,13 +80,33 @@ const SEED_FILES = [
   'seed-subnodos-centros.sql',
   'seed-vocabulario-base.sql',
   'seed-puntos-referencia-t1.sql',
+  // Último: usa las capas que crean los anteriores.
+  'seed-ejemplos.sql',
 ];
+
+// 7.9 carga inicial limpia (EV-368): todos los datos de ejemplo
+// (is_synthetic) están en seed-ejemplos.sql. `node scripts/seed.mjs limpia`
+// lo salta y, antes de confirmar, comprueba que en la base no quede ninguno.
+const EJEMPLOS = new Set(['seed-ejemplos.sql']);
+const MODO_LIMPIA = process.argv.includes('limpia');
+const ARCHIVOS = MODO_LIMPIA ? SEED_FILES.filter((f) => !EJEMPLOS.has(f)) : SEED_FILES;
+if (MODO_LIMPIA) console.log('db:seed: modo limpia (7.9): sin features ni reportes de ejemplo');
 
 // Clave de lock de aplicación: constante arbitraria y estable (sin
 // colisiones — `pg_advisory` no aparece en ningún otro lugar del
 // monorepo, verificado 2026-11-07). NO cambiar sin coordinar: versiones
 // mixtas del script con claves distintas no se serializarían entre sí.
 const ADVISORY_LOCK_KEY = '74920115';
+
+// En modo limpia el lote no se confirma si la base tiene un dato de ejemplo,
+// venga de estos archivos o de una siembra anterior.
+const SIN_EJEMPLOS = `DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM features WHERE is_synthetic)
+  OR EXISTS (SELECT 1 FROM reportes WHERE is_synthetic)
+  OR EXISTS (SELECT 1 FROM activos WHERE is_synthetic) THEN
+    RAISE EXCEPTION 'db:seed:limpia: esta base tiene datos de ejemplo. No se guardó nada; hace falta una base vacía.';
+  END IF;
+END $$;`;
 
 function composeBatch(files) {
   const parts = ['BEGIN;', 'SELECT pg_advisory_xact_lock(' + ADVISORY_LOCK_KEY + ');'];
@@ -95,6 +115,7 @@ function composeBatch(files) {
     parts.push('-- ===== db:seed: ' + f + ' =====');
     parts.push(sql.endsWith('\n') ? sql : sql + '\n');
   }
+  if (MODO_LIMPIA) parts.push(SIN_EJEMPLOS);
   parts.push('COMMIT;');
   return parts.join('\n') + '\n';
 }
@@ -121,21 +142,27 @@ function runPrismaExecute(batch) {
 }
 
 // Lote único: serializado + atómico.
-const batch = composeBatch(SEED_FILES);
+const batch = composeBatch(ARCHIVOS);
 const result = runPrismaExecute(batch);
 if (result.status === 0) {
   process.exit(0);
 }
 
+// En limpia no se reintenta por partes: dejaría una base de producción a medias.
+if (MODO_LIMPIA) {
+  console.error('db:seed:limpia: no se cargó nada. El motivo está arriba.');
+  process.exit(result.status ?? 1);
+}
+
 // Diagnóstico: reintento secuencial archivo por archivo (cada uno en su
 // propia transacción con el lock) para atribuir el fallo exacto.
 console.error('db:seed: el lote unico fallo (transaccion abortada, sin estado parcial); reintentando archivo por archivo para atribuir el fallo...');
-for (const f of SEED_FILES) {
+for (const f of ARCHIVOS) {
   const res = runPrismaExecute(composeBatch([f]));
   if (res.status !== 0) {
     console.error('db:seed: el archivo que falla SOLO es: prisma/' + f);
     process.exit(res.status ?? 1);
   }
 }
-console.error('db:seed: el lote fallo pero los 18 archivos pasan secuencialmente — la siembra quedo completa (idempotente). Causa probable: carrera resuelta por el lock.');
+console.error(`db:seed: el lote fallo pero los ${ARCHIVOS.length} archivos pasan secuencialmente — la siembra quedo completa (idempotente). Causa probable: carrera resuelta por el lock.`);
 process.exit(0);

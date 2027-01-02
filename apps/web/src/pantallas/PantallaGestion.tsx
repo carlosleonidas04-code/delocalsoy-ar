@@ -318,6 +318,11 @@ function Bandeja({ puedeAdministrar, alIngresar }: { puedeAdministrar: boolean; 
           Comprobar murales y artistas
         </a>
       </p>
+      <p>
+        <a className="datos-enlace" href="#/gestion/adopcion">
+          Panel de adopción
+        </a>
+      </p>
       {puedeAdministrar && (
         <p>
           <a className="datos-enlace" href="#/gestion/cuentas">
