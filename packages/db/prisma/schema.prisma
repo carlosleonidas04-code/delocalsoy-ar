@@ -1278,6 +1278,8 @@ model comercio_ficha {
   habilitacion Json     @map("habilitacion") // ComercioHabilitacionSchema (estados epistémicos)
   titularidad  Json     @map("titularidad") // ComercioTitularidadSchema (reclamo/verificación — sin PII)
   local_a_la_calle_por String? @map("local_a_la_calle_por") // seudónimo del titular que lo dijo; sin esto el punto no se publica (lib/punto-publico.ts)
+  descripcion_por String? // seudónimo del titular que escribió la descripción; null: quien sumó el comercio
+  horario_por String? // y el del horario. Ninguno de los dos sale en una lectura (8.4)
   mensajes_desde DateTime? // cuando cambió el titular: los de antes no los lee el nuevo
   recibe_mensajes Boolean  @default(true) // lo apaga el titular; afuera no se dice (5.13, parte D)
   created_at   DateTime @default(now()) @map("created_at")
@@ -1436,6 +1438,21 @@ model avisos_preferencias {
 
   @@id([usuario_id, grupo])
   @@map("avisos_preferencias")
+}
+
+/// Textos que quedaron al borrar una cuenta y que esa persona pidió revisar (8.4). No dice de
+/// quién son ni que dos son de la misma persona. La fila se borra al revisarla.
+model textos_a_revisar {
+  id       String @id @default(uuid()) // al azar: el orden no dice cuáles entraron juntos
+  donde    String // DONDE_LO_ESCRIBIO, packages/contracts/src/textosPropios.ts
+  tabla    String
+  fila_id  String
+  campo    String
+  vence_el String // YYYY-MM-DD en San Juan; sin la hora en que se borró la cuenta
+
+  @@unique([tabla, fila_id, campo])
+  @@index([vence_el, id])
+  @@map("textos_a_revisar")
 }
 
 /// Quién miró un dato personal (D-MA-19 y D-MA-23). Solo se agrega; se borra al

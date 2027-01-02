@@ -164,7 +164,7 @@ export function EstadoDeMisComercios({ alVencerse, alCambiar }: { alVencerse: ()
         <>
           <p>Todavía no tenés un comercio acá.</p>
           <p>
-            Si ya está cargado, <a href="#mercado-proximidad">buscalo en Comercios</a> y tocá «Es mi comercio».
+            Si ya está cargado, <a href="#/mercado/comercios">buscalo en el Mercado</a> y tocá «Es mi comercio».
           </p>
         </>
       )}

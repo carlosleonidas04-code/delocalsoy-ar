@@ -91,6 +91,8 @@ export function useRutaProducto(selectedNodeKey: string, modoLab: boolean) {
     reintentarLugares: pideLugar && lugares.estado === 'falla' ? lugares.reintentar : null,
     /** «#comparar»: el Mapa, en la comparación (WP-0.6·7). */
     abrirComparacion: id === 'comparar',
+    /** Qué se ve del mercado y qué se eligió (5.10). */
+    mercado: { que: id === 'vidriera' && ruta!.parametros.que === 'comercios' ? ('comercios' as const) : ('ofertas' as const), busqueda: (['mercado', 'vidriera', 'oficios'] as const).some((x) => x === id) ? (ruta!.parametros.busqueda ?? '') : '' },
     comercioId: id === 'comercio' ? ruta!.parametros.id : null,
     /** De qué comercio es el titular o los datos que se piden (5.7, parte C). */
     titularDe: id !== undefined && DE_UN_COMERCIO.includes(id) ? ruta!.parametros.id : null,

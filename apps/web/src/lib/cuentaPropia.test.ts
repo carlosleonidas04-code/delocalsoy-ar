@@ -56,9 +56,9 @@ describe('corregir los datos y borrar la cuenta', () => {
   });
 
   it('manda lo justo, con la sesión', async () => {
-    const { transporte, c } = cliente(200, { borrada: true });
-    await c.borrar('mi-clave');
-    expect(transporte).toHaveBeenCalledWith('/api/me/borrar', expect.objectContaining({ method: 'POST', body: '{"password":"mi-clave","entiendo":true}', headers: expect.objectContaining({ Authorization: 'Bearer pase' }) }));
+    const { transporte, c } = cliente(200, { borrada: true, textos_a_revisar: 3 });
+    expect(await c.borrar('mi-clave', true)).toBe(3);
+    expect(transporte).toHaveBeenCalledWith('/api/me/borrar', expect.objectContaining({ method: 'POST', body: '{"password":"mi-clave","entiendo":true,"revisar_textos":true}', headers: expect.objectContaining({ Authorization: 'Bearer pase' }) }));
   });
 
   it('el correo se muestra tapado', () => {

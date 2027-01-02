@@ -4,6 +4,7 @@ import { prisma } from '@delocalsoy/db';
 import { RuntimeHealthModeSchema } from '@delocalsoy/contracts';
 import { pingRedis, xaddEventReference } from '@delocalsoy/redis';
 import { exigirClave } from '../lib/claveDeOperacion.js';
+import { mirarFallas } from '../lib/vigilancia.js';
 
 /**
  * Salud honesta del sistema — Aterrizaje PR 1 (issue #20).
@@ -113,6 +114,14 @@ router.get('/', async (_req: Request, res: Response) => {
     evidencias: evidenciasCount,
     timestamp: new Date().toISOString(),
   });
+});
+
+// GET /api/health/vigilancia — para el programa que avisa (7.6): 200 si todo anda y
+// 503 si algo falla. No sirve para que el servidor decida reiniciar la API: también
+// da 503 cuando lo que falla es otra cosa.
+router.get('/vigilancia', async (_req: Request, res: Response) => {
+  const fallas = await mirarFallas();
+  res.set('Cache-Control', 'no-store').status(fallas.length === 0 ? 200 : 503).json({ ok: fallas.length === 0, fallas });
 });
 
 // PATCH /api/health/mode — transición de modo sellada en events_raw (R8: guarda de autenticación)

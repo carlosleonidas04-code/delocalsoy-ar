@@ -55,7 +55,12 @@ const TABLA = {
   reportar: { ejemplo: '#reportar', patron: /^#reportar$/, destino: 'reportar' },
   nodo: { ejemplo: '#nodo/capital', patron: /^#nodo\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo'] },
   subnodo: { ejemplo: '#nodo/capital/centro', patron: /^#nodo\/([a-z0-9_-]+)\/([a-z0-9_-]+)$/, destino: 'mapa', parametros: ['nodo', 'sub'] },
-  comercio: { ejemplo: '#comercio/c-1', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'mas', parametros: ['id'] },
+  comercio: { ejemplo: '#comercio/c-1', patron: /^#comercio\/([A-Za-z0-9_-]{1,64})$/, destino: 'comercio', parametros: ['id'] },
+  // El mercado (5.10). Lo que se eligió va después del «?»; la ubicación, nunca. «#mercado-proximidad» es la dirección de antes.
+  mercado: { ejemplo: '#/mercado?rubro=food_drink', patron: /^(?:#mercado-proximidad|#\/mercado(?:\?([\w=&%+.~*-]{0,900}))?)$/, destino: 'mercado', parametros: ['busqueda'] },
+  vidriera: { ejemplo: '#/mercado/ofertas?q=pan', patron: /^#\/mercado\/(ofertas|comercios)(?:\?([\w=&%+.~*-]{0,900}))?$/, destino: 'vidriera', parametros: ['que', 'busqueda'] },
+  rubros: { ejemplo: '#/mercado/rubros', patron: /^#\/mercado\/rubros$/, destino: 'rubros' },
+  oficios: { ejemplo: '#/mercado/oficios', patron: /^#\/mercado\/oficios(?:\?([\w=&%+.~*-]{0,900}))?$/, destino: 'oficios', parametros: ['busqueda'] },
   // De quién es un comercio (5.7, parte C).
   esMio: { ejemplo: '#/comercio/c-1/es-mio', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/es-mio$/, destino: 'esMio', parametros: ['id'] },
   quienVende: { ejemplo: '#/comercio/c-1/quien-vende', patron: /^#\/comercio\/([A-Za-z0-9_-]{1,64})\/quien-vende$/, destino: 'quienVende', parametros: ['id'] },
@@ -111,6 +116,7 @@ const TABLA = {
   publicarAviso: { ejemplo: '#/gestion/publicar-aviso', patron: /^#\/gestion\/publicar-aviso$/, destino: 'publicarAviso' },
   referentes: { ejemplo: '#/gestion/referentes', patron: /^#\/gestion\/referentes$/, destino: 'referentes' },
   // Panel de adopción (9.4, Ola 9): las cinco medidas del piloto, solo moderación.
+  textosPropios: { ejemplo: '#/gestion/textos', patron: /^#\/gestion\/textos$/, destino: 'textosPropios' },
   adopcion: { ejemplo: '#/gestion/adopcion', patron: /^#\/gestion\/adopcion$/, destino: 'adopcion' },
   confirmo: { ejemplo: '#/mi/confirmo', patron: /^#\/mi\/confirmo$/, destino: 'confirmo' },
   // Avisar que algo está mal (5.13, parte B). Sola, lo que avisó la cuenta.
@@ -133,7 +139,7 @@ const TABLA = {
   comoSeVe: { ejemplo: '#/como-se-ve', patron: /^#\/(?:como-se-ve|mi\/apariencia)$/, destino: 'comoSeVe' },
   ayuda: { ejemplo: '#/ayuda', patron: /^#\/ayuda$/, destino: 'ayuda' },
   bienvenida: { ejemplo: '#/bienvenida', patron: /^#\/bienvenida$/, destino: 'bienvenida' },
-  seccionMas: { ejemplo: '#mi-comercio', patron: /^#(mercado-proximidad|mi-comercio|productos-comercio)$/, destino: 'mas', parametros: ['ancla'] },
+  seccionMas: { ejemplo: '#mi-comercio', patron: /^#(mi-comercio|productos-comercio|sumar-comercio)$/, destino: 'mas', parametros: ['ancla'] },
   lab: { ejemplo: '#lab', patron: /^#lab$/, destino: 'lab' },
   demo: { ejemplo: '#demo', patron: /^#demo$/, destino: null },
 } as const satisfies Record<string, Fila>;

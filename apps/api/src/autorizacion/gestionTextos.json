@@ -1,0 +1,8 @@
+{
+  "nota": "8.4: los textos que pidió revisar quien borró su cuenta. No sale de quién son; abrir uno queda anotado en accesos_a_datos",
+  "operaciones": {
+    "GET /textos": "admin, moderador",
+    "GET /textos/:id": "admin, moderador",
+    "POST /textos/:id/revision": "admin, moderador"
+  }
+}

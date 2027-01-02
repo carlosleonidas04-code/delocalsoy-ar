@@ -216,7 +216,7 @@ Lo de esta sección manda sobre lo de arriba donde no coincidan. Es solo el serv
 - **Buscar:** cada palabra tiene que estar en la oferta, en el rubro o en el nombre del comercio. Las parecidas se prueban recién si no hubo nada en todo San Juan. Usa `pg_trgm`, que viene con PostgreSQL.
 - **`GET /api/productos` y `GET /api/comercios`** devuelven `siguiente`. El recorte por mapa sigue cortando en 100.
 - **Un comercio de un rubro en espera** no muestra ofertas por ninguna ruta, aunque las haya aprobado la moderación.
-- **La lista de 15 rubros de la web** se va con la parte B, junto con la pantalla que la usa.
+- **La lista de 15 rubros de la web** se fue con la parte B (§14).
 
 Reglas que faltaban y se deciden al firmar:
 
@@ -224,3 +224,18 @@ Reglas que faltaban y se deciden al firmar:
 2. **Por precio y por cercanía no hay vueltas:** lo más barato o lo más cercano va primero, aunque sea todo del mismo comercio.
 3. **«Más cerca» mira todo San Juan** si no se dice hasta dónde: lo de la vuelta puede ser de otro departamento.
 4. **Rubros que se abren, de los que nombra la D-MA-37:** carnicería, gastronomía regional, heladería, panadería, rotisería, verdulería, ferretería, bicicletería (que en la ficha va junto con arreglos de teléfonos), costura, albañilería y pintura, carpintería y herrería, jardinería, y limpieza. De los que la DH sumó el 1-ene-2027: kiosco (sin alcohol ni tabaco), peluquería y muebles a medida. Repuestos espera: su ficha incluye autopartes, y vender repuestos usados de automotores pide inscripción en el RUDAC y cada pieza identificada (ley 25.761, Disposición 730/2025); se abre cuando esté escrito cómo, y va en la consulta con el abogado. Para el kiosco se sumaron a la lista de «no se vende» las marcas y los nombres comunes de bebidas y cigarrillos: no rechazan nada, hacen que una persona mire. También faltan estética y mascotas, porque su código las junta con masajes y depilación y con veterinaria, y florería y los demás arreglos, que no tienen código. Vinos espera al abogado; electricidad, gas y aire piden matrícula. Un comercio cargado con un rubro general, como «Comercio», espera hasta que se le ponga uno de adentro. «Alimentación y bebidas» no, porque ya estaba abierto.
+
+## 14. Cómo quedó la parte B (EV-374)
+
+Las pantallas. Lo de esta sección manda sobre las fichas donde no coincidan.
+
+- **Las direcciones:** `#/mercado` (y `#mercado-proximidad`, la de antes), `#/mercado/ofertas`, `#/mercado/comercios`, `#/mercado/rubros` y `#/mercado/oficios`. Lo elegido va después del «?»: «atrás» lo deshace, y el enlace se puede compartir. Un «hasta dónde» de otro lugar no se usa.
+- **La ubicación no va en la dirección ni se guarda.** «Más cerca» pregunta antes, el teléfono la redondea a unos 100 metros y se olvida al cerrar la pantalla. Está en la vidriera y en los oficios, no en la portada.
+- **En Más, «Comercios» y «Ofertas» pasan a ser una sola fila, «Mercado».** La barra de abajo y la cabecera no cambian.
+- **La portada** muestra de a 3 locales. Los que siguen ocupan el lugar de los anteriores.
+- **Se busca al tocar «Buscar»,** no con cada letra: cada búsqueda cuenta para el límite.
+- **Donde las compras no abrieron** se mira todo, y arriba dice «Las compras en {lugar} todavía no abrieron». El servidor contesta `compras_abiertas`.
+- **Cada comercio tiene su ficha** en `#comercio/:id`, con lo que ofrece. Antes estaba en una lista con todos. La página completa es la parte D. Una oferta lleva a su comercio hasta que tenga su pantalla (parte C).
+- **Sumar un comercio** sigue en «Herramientas por rol»: `#sumar-comercio` lo abre.
+- **No se nombran,** porque todavía no existen: «Abierto ahora», «Me lo llevan», «Mi lista», los turnos, las clases y los alquileres.
+- **Se retiró** la lista de 15 rubros de la web, los dos paneles viejos y la vitrina de la maqueta.

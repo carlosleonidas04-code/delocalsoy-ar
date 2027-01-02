@@ -34,10 +34,16 @@ export const PantallaCuidarPatrimonio = pantallaDiferida(() => import('./Pantall
 export const PantallaPublicarAviso = pantallaDiferida(() => import('./PantallaPublicarAviso'));
 export const PantallaReferentes = pantallaDiferida(() => import('./PantallaReferentes'));
 export const PantallaAdopcion = pantallaDiferida(() => import('./PantallaAdopcion'));
+export const PantallaTextosPropios = pantallaDiferida(() => import('./PantallaTextosPropios'));
 export const PantallaLoQueConfirmo = pantallaDiferida(() => import('./PantallaLoQueConfirmo'));
 export const PantallaDecisiones = pantallaDiferida(() => import('./PantallaDecisiones'));
 export const PantallaBloquear = pantallaDiferida(() => import('./PantallaBloquear'));
 export const PantallaAvisar = pantallaDiferida(() => import('./PantallaAvisar'));
+export const PantallaMercado = pantallaDiferida(() => import('./PantallaMercado'));
+export const PantallaVidriera = pantallaDiferida(() => import('./PantallaVidriera'));
+export const PantallaRubros = pantallaDiferida(() => import('./PantallaRubros'));
+export const PantallaOficios = pantallaDiferida(() => import('./PantallaOficios'));
+export const PantallaComercio = pantallaDiferida(() => import('./PantallaComercio'));
 export const PantallaTitulares = pantallaDiferida(() => import('./PantallaTitulares'));
 export const PantallaEsMio = pantallaDiferida(() => import('./PantallaEsMio'));
 export const PantallaQuienVende = pantallaDiferida(() => import('./PantallaQuienVende'));
@@ -100,6 +106,11 @@ const POR_DESTINO: Partial<Record<DestinoIA, { precargar: () => void }>> = {
   avisar: PantallaAvisar,
   bloquear: PantallaBloquear,
   decisiones: PantallaDecisiones,
+  mercado: PantallaMercado,
+  vidriera: PantallaVidriera,
+  rubros: PantallaRubros,
+  oficios: PantallaOficios,
+  comercio: PantallaComercio,
   esMio: PantallaEsMio,
   quienVende: PantallaQuienVende,
   misDatos: PantallaMisDatos,

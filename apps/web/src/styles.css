@@ -2654,76 +2654,10 @@ code {
    debajo del mínimo de 0.875 rem de REF-R4). Solo tokens existentes; touch
    44 px; una columna a 390 px y dos desde 700 px; las etiquetas llevan texto
    (el color nunca es la única señal, WCAG 1.4.1). */
-.vitrina-comercios__intro,
-.vitrina-comercios__nota,
-.vitrina-comercios__meta,
-.vitrina-comercios__pasos {
+.vitrina-comercios__nota {
   font-size: 0.875rem;
-}
-
-.vitrina-comercios__nota,
-.vitrina-comercios__meta {
   color: var(--color-text-secondary);
   margin: 0.25rem 0;
-}
-
-.vitrina-comercios__resumen {
-  font-size: 0.875rem;
-  font-weight: 700;
-  margin: 0.75rem 0;
-}
-
-.vitrina-comercios__nodo h4 {
-  margin: 1rem 0 0.5rem;
-}
-
-.vitrina-comercios__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 700px) {
-  .vitrina-comercios__lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.vitrina-comercios__ficha {
-  border: 1px solid var(--color-border-default);
-  border-radius: 0.5rem;
-  background: var(--color-bg-surface);
-  padding: 0.75rem 1rem;
-  min-width: 0;
-}
-
-.vitrina-comercios__nombre {
-  font-size: 1rem;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.vitrina-comercios__etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0.5rem 0;
-}
-
-.vitrina-comercios__etiqueta {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.875rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
-}
-
-.vitrina-comercios__etiqueta[data-tipo='origen-demo'] {
-  border-style: dashed;
-  font-weight: 700;
 }
 
 .vitrina-comercios__boton {
@@ -2736,20 +2670,6 @@ code {
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   cursor: pointer;
-}
-
-.vitrina-comercios__historial {
-  margin-top: 0.5rem;
-}
-
-.vitrina-comercios__pasos {
-  margin: 0.25rem 0;
-  padding-left: 1.25rem;
-}
-
-.vitrina-comercios__pasos li {
-  margin: 0.375rem 0;
-  overflow-wrap: anywhere;
 }
 
 /* Rediseño del territorio, slice 2b: mensaje al comercio dentro de la ficha.
@@ -2881,130 +2801,6 @@ code {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* Rediseño del territorio, slice 4: ofertas de los comercios (lectura pública).
-   Solo tokens existentes; texto mínimo 0.875 rem; controles de 44 px; la
-   vigencia se distingue por palabra y por borde, nunca solo por color. */
-.ofertas {
-  margin-top: 1.5rem;
-}
-
-.ofertas__texto {
-  font-size: 0.875rem;
-  margin: 0.25rem 0;
-}
-
-.ofertas__filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-}
-
-.ofertas__campo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-}
-
-.ofertas__campo input,
-.ofertas__campo select {
-  min-height: var(--touch-target-min);
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  font-size: 1rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-  background: var(--color-bg-inset);
-  color: var(--color-text-primary);
-}
-
-.ofertas__casilla {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--touch-target-min);
-  font-size: 0.875rem;
-}
-
-.ofertas__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.ofertas__boton {
-  min-height: var(--touch-target-min);
-  min-width: var(--touch-target-min);
-  padding: 0.25rem 1rem;
-  font-size: 0.875rem;
-  border-radius: 6px;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-
-.ofertas__lista {
-  list-style: none;
-  margin: 0.5rem 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 40rem) {
-  .ofertas__lista {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.ofertas__tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-  overflow-wrap: anywhere;
-}
-
-.ofertas__nombre {
-  font-size: 1rem;
-}
-
-.ofertas__precio {
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.oferta-promocion a {
-  color: inherit;
-}
-
-.oferta-promocion p {
-  margin: 0.25rem 0;
-  font-size: 0.875rem;
-}
-
-.ofertas__etiqueta {
-  align-self: flex-start;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.875rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-}
-
-.ofertas__etiqueta[data-vigencia='vigente'] {
-  font-weight: 700;
-}
-
-.ofertas__etiqueta[data-vigencia='vencida'] {
-  border-style: dashed;
 }
 
 /* Rediseño del territorio, slice 5: pedidos a Vialidad y seguimiento.

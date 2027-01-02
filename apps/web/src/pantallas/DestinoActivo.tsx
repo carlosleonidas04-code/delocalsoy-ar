@@ -63,10 +63,16 @@ import {
   PantallaPublicarAviso,
   PantallaReferentes,
   PantallaAdopcion,
+  PantallaTextosPropios,
   PantallaLoQueConfirmo,
   PantallaAvisar,
   PantallaDecisiones,
   PantallaTitulares,
+  PantallaMercado,
+  PantallaVidriera,
+  PantallaRubros,
+  PantallaOficios,
+  PantallaComercio,
 } from '.';
 import { LimitePantalla } from './diferida';
 
@@ -87,7 +93,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'recuperarUnaCuenta', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'miVidriera', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales', 'adopcion'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'recuperarUnaCuenta', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'miVidriera', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales', 'adopcion', 'textosPropios'];
 
 export function DestinoActivo({
   ruta,
@@ -148,10 +154,16 @@ export function DestinoActivo({
       {destino === 'publicarAviso' && <PantallaPublicarAviso />}
       {destino === 'referentes' && <PantallaReferentes />}
       {destino === 'adopcion' && <PantallaAdopcion />}
+      {destino === 'textosPropios' && <PantallaTextosPropios />}
       {destino === 'confirmo' && <PantallaLoQueConfirmo />}
       {destino === 'avisar' && <PantallaAvisar sobre={ruta.avisarDe} />}
       {destino === 'bloquear' && <PantallaBloquear {...ruta.bloquear} />}
       {destino === 'decisiones' && <PantallaDecisiones />}
+      {destino === 'mercado' && <PantallaMercado elegido={elegido} busqueda={ruta.mercado.busqueda} onElegirLugar={onAbrirSelector} />}
+      {destino === 'vidriera' && <PantallaVidriera elegido={elegido} {...ruta.mercado} />}
+      {destino === 'rubros' && <PantallaRubros elegido={elegido} />}
+      {destino === 'oficios' && <PantallaOficios elegido={elegido} busqueda={ruta.mercado.busqueda} />}
+      {destino === 'comercio' && ruta.comercioId !== null && <PantallaComercio key={ruta.comercioId} id={ruta.comercioId} />}
       {destino === 'esMio' && ruta.titularDe !== null && <PantallaEsMio key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'quienVende' && ruta.titularDe !== null && <PantallaQuienVende key={ruta.titularDe} comercioId={ruta.titularDe} />}
       {destino === 'misDatos' && ruta.titularDe !== null && <PantallaMisDatos key={ruta.titularDe} comercioId={ruta.titularDe} />}
@@ -169,7 +181,7 @@ export function DestinoActivo({
         <PantallaCargarOferta key={[ruta.titularDe, ...Object.values(ruta.oferta)].join()} comercioId={ruta.titularDe} {...ruta.oferta} />
       )}
       {destino === 'recibir' && <PantallaRecibir />}
-      {destino === 'mas' && <PantallaMas nodoKey={nodoKey} comercioId={ruta.comercioId} ancla={ruta.anclaMas} />}
+      {destino === 'mas' && <PantallaMas nodoKey={nodoKey} ancla={ruta.anclaMas} />}
       {destino === 'cuenta' && <PantallaCuenta bloque={ruta.bloqueCuenta} />}
       {destino === 'recuperar' && <PantallaRecuperar enlace={ruta.claveNueva} />}
       {destino === 'correo' && ruta.correo !== null && <PantallaCorreo key={ruta.correo.enlace} {...ruta.correo} />}

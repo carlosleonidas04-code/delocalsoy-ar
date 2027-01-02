@@ -10,5 +10,11 @@
     "dominio": "mercado (5.13)",
     "origen": "EV-342",
     "frase": "Se pidió que otra persona mire una decisión, o se contestó."
+  },
+  {
+    "sello": "contenido.texto_propio_revisado",
+    "dominio": "cuenta (8.4)",
+    "origen": "EV-376",
+    "frase": "Se revisó un texto de alguien que borró su cuenta y lo pidió."
   }
 ]

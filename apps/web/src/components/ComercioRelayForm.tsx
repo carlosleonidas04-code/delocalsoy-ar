@@ -26,8 +26,7 @@ import {
  * MK-4a #427). Vive DENTRO de cada ficha de la vitrina: no hay chat ni datos
  * de contacto, y el envío no promete lectura (202 asíncrono honesto).
  *
- * Sesión: ComerciosPanel se monta en App.tsx FUERA de SesionProvider (regla
- * M0: App.tsx no se toca), así que acá NO se usa useSesion(): se lee el token
+ * Sesión: la ficha del comercio se abre FUERA de SesionProvider, así que acá NO se usa useSesion(): se lee el token
  * del navegador igual que ReportarDestino, y la compuerta real es el servidor
  * (401 → «tu sesión venció»). Sin token se dice, jamás se finge un envío (R15).
  *

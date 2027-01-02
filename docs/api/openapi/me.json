@@ -315,10 +315,10 @@
   },
   "/api/me/borrar": {
     "post": {
-      "summary": "Derecho de supresión (Ley 25.326, WP-8.4): borra la cuenta en el momento, con la contraseña y entiendo: true. Lo publicado queda sin nombre, los comercios quedan sin titular y se sella system.cuenta.",
+      "summary": "Derecho de supresión (Ley 25.326, WP-8.4): borra la cuenta en el momento, con la contraseña y entiendo: true. Lo publicado queda sin nombre, los comercios quedan sin titular y se sella system.cuenta. Con revisar_textos: true, lo que quedó escrito va a una lista para que una persona le saque los datos.",
       "responses": {
         "200": {
-          "description": "Envelope {success, data: {borrada: true}}"
+          "description": "Envelope {success, data: {borrada: true, textos_a_revisar: cuántos}}"
         },
         "400": {
           "description": "Datos inválidos"
