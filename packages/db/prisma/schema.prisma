@@ -1438,6 +1438,21 @@ model avisos_preferencias {
   @@map("avisos_preferencias")
 }
 
+/// Textos que quedaron al borrar una cuenta y que esa persona pidió revisar (8.4). No dice de
+/// quién son ni que dos son de la misma persona. La fila se borra al revisarla.
+model textos_a_revisar {
+  id       String @id @default(uuid()) // al azar: el orden no dice cuáles entraron juntos
+  donde    String // DONDE_LO_ESCRIBIO, packages/contracts/src/textosPropios.ts
+  tabla    String
+  fila_id  String
+  campo    String
+  vence_el String // YYYY-MM-DD en San Juan; sin la hora en que se borró la cuenta
+
+  @@unique([tabla, fila_id, campo])
+  @@index([vence_el, id])
+  @@map("textos_a_revisar")
+}
+
 /// Quién miró un dato personal (D-MA-19 y D-MA-23). Solo se agrega; se borra al
 /// año. Si la fila no se puede escribir, el dato no se muestra.
 model accesos_a_datos {

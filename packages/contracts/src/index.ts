@@ -74,6 +74,7 @@ export * from './mercado.js';
 export * from './frenosDeOfertas.js';
 export * from './avisosDeContenido.js';
 export * from './segundasRevisiones.js';
+export * from './textosPropios.js';
 export * from './frenosDePedidos.js';
 export * from './bloqueos.js';
 export * from './fotos.js';
@@ -115,7 +116,7 @@ export const SegundoPasoDesactivarSchema = z.object({
 export const CuentaNombreSchema = z.object({ display_name: z.string().trim().min(3).max(80) });
 export const CuentaContrasenaSchema = z.object({ password: z.string().min(1), nueva: z.string().min(8) });
 export const CuentaCorreoSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1) });
-export const CuentaBorrarSchema = z.object({ password: z.string().min(1), entiendo: z.literal(true) });
+export const CuentaBorrarSchema = z.object({ password: z.string().min(1), entiendo: z.literal(true), revisar_textos: z.boolean().default(false) });
 
 // ─── Lo que se hace desde un correo (8.2 y 8.3) ───
 

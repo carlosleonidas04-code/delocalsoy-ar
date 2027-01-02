@@ -13,7 +13,7 @@
 
 import { resolverRuta } from '../rutas';
 
-export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'recuperarUnaCuenta' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'recuperar' | 'correo' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'adopcion' | 'lab';
+export type DestinoIA = 'inicio' | 'mapa' | 'reportar' | 'preguntar' | 'mas' | 'portal' | 'portalParte' | 'datos' | 'sellos' | 'comprobar' | 'gestion' | 'cargas' | 'titulares' | 'ofertas' | 'recuperarUnaCuenta' | 'frenarUnLugar' | 'avisosDeContenido' | 'cuidarPatrimonio' | 'publicarAviso' | 'referentes' | 'confirmo' | 'avisar' | 'bloquear' | 'decisiones' | 'esMio' | 'quienVende' | 'misDatos' | 'cuentaCobro' | 'pasar' | 'resumen' | 'miFicha' | 'miVidriera' | 'historial' | 'misOfertas' | 'cargarOferta' | 'promociones' | 'recibir' | 'cuenta' | 'recuperar' | 'correo' | 'comoSeVe' | 'ayuda' | 'bienvenida' | 'expediente' | 'sumarLugar' | 'lugarPublico' | 'reporte' | 'donde' | 'murales' | 'mural' | 'sumarMural' | 'esMiMural' | 'avisarMural' | 'misMurales' | 'comprobarMurales' | 'adopcion' | 'textosPropios' | 'lab';
 
 export interface DestinoIAInfo {
   id: DestinoIA;
@@ -60,6 +60,7 @@ const DENTRO_DE_MAS: Partial<Record<DestinoIA, string>> = {
   publicarAviso: 'Publicar un aviso',
   referentes: 'Referentes',
   adopcion: 'Panel de adopción',
+  textosPropios: 'Textos para revisar',
   confirmo: 'Lo que confirmo',
   avisar: 'Avisar que algo está mal',
   bloquear: 'Bloquear',
@@ -136,6 +137,7 @@ export function destinoEnBarra(d: DestinoIA): DestinoIA {
  * - '#/gestion/ofertas' → 'ofertas' (5.13, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/patrimonio' (y '/:id') → 'cuidarPatrimonio'; '#/gestion/publicar-aviso' → 'publicarAviso' (WP-3.7).
  * - '#/gestion/referentes' → 'referentes'; '#/mi/confirmo' → 'confirmo' (WP-3.9).
+ * - '#/gestion/textos' → 'textosPropios' (8.4, se abre desde Gestión; en la barra se marca Más).
  * - '#/gestion/avisos' → 'avisosDeContenido', y '#/avisar' o '#/avisar/oferta|comercio/:id' →
  *   'avisar', y '#/mi/decisiones' → 'decisiones' (5.13, parte B; en la barra se marca Más).
  * - '#/comercio/:id/bloquear', '#/mi/bloqueados', '#/mi/comercio/:id/bloquear/:mensaje' y

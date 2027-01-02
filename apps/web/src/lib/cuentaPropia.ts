@@ -86,11 +86,12 @@ export function crearClienteCuentaPropia(o: { transporte: TransporteMiCuenta; to
     },
     /** `true` si ya estaba confirmado y no hizo falta mandar nada. */
     pedirConfirmar: async () => (await pedir<{ confirmado: boolean }>('POST', '/correo/confirmar', {}, {})).confirmado,
-    borrar: (password: string) =>
-      pedir<{ borrada: true }>('POST', '/borrar', { password, entiendo: true }, {
+    /** Devuelve cuántos textos quedaron para que los mire una persona: 0 si no se pidió. */
+    borrar: async (password: string, revisar_textos = false) =>
+      (await pedir<{ borrada: true; textos_a_revisar?: number }>('POST', '/borrar', { password, entiendo: true, revisar_textos }, {
         403: noEs('contrasena'),
         409: new ErrorDeCuenta('Tu cuenta o tus comercios cambiaron recién. Volvé a abrir «Mi cuenta» y probá de nuevo.'),
-      }),
+      })).textos_a_revisar ?? 0,
   };
 }
 

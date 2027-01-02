@@ -101,6 +101,7 @@ import avisosDeContenidoRouter from './routes/avisosDeContenido.js';
 import gestionFrenosRouter from './routes/gestionFrenos.js';
 import gestionFrenosDeLugarRouter from './routes/gestionFrenosDeLugar.js';
 import gestionAdopcionRouter from './routes/gestionAdopcion.js';
+import gestionTextosRouter from './routes/gestionTextos.js';
 import mercadoListasRouter from './routes/mercadoListas.js';
 import mercadoFrenosRouter from './routes/mercadoFrenos.js';
 import segundasRevisionesRouter from './routes/segundasRevisiones.js';
@@ -711,5 +712,12 @@ export const MODULOS: Modulo[] = [
     plano: 'decision',
     modulo: 'gestion-adopcion',
     nota: '9.4 (Ola 9, épica #1117): el panel de adopción. Declara /gestion/adopcion: las cinco medidas del piloto, solo lectura, solo moderación, sin sello y sin datos de personas.',
+  },
+  {
+    prefijo: '/api/gestion',
+    router: gestionTextosRouter,
+    plano: 'decision',
+    modulo: 'gestion-textos',
+    nota: '8.4: los textos que pidió revisar quien borró su cuenta. Declara /gestion/textos. No dice de quién son; abrir uno queda anotado en accesos_a_datos.',
   }
 ];

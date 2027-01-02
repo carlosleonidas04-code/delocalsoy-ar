@@ -78,6 +78,7 @@ const PANTALLAS: Record<RutaId, readonly Visita[]> = {
   publicarAviso: [['#/gestion/publicar-aviso', 'admin']],
   referentes: [['#/gestion/referentes', 'admin']],
   adopcion: [['#/gestion/adopcion', 'moderador']],
+  textosPropios: [['#/gestion/textos', 'moderador']],
   confirmo: [['#/mi/confirmo', 'ciudadano']],
   avisar: [['#/avisar', 'ciudadano']],
   avisarDe: [[`#/avisar/comercio/${COMERCIO}`, 'ciudadano']],

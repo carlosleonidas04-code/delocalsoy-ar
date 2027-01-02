@@ -1,4 +1,5 @@
 /** «Borrar mi cuenta» (8.4, `ola2-borrar`): qué se va, qué queda y la confirmación en la misma página. */
+import { DIAS_PARA_REVISAR_TEXTOS } from '@delocalsoy/contracts';
 import { useRef, useState } from 'react';
 import { ErrorDeCuenta, revisarBorrado, tieneRol } from '../../lib/cuentaPropia';
 import { useLectura } from '../../hooks/useLectura';
@@ -11,10 +12,16 @@ import { CampoClave } from '../ingreso/CampoClave';
 import { descargarCopia } from './descargarCopia';
 import { clienteCuentaPropia, idDe, useGuardar } from './useGuardar';
 
+/** Si pidió que revisen sus textos y cuántos quedaron. */
+export interface LoPedido {
+  pidio: boolean;
+  textos: number;
+}
+
 export interface PropsBorrarCuenta {
   usuario: UsuarioSesion;
   /** `seguro` es false si la respuesta se perdió y la sesión ya no vale: puede no existir más. */
-  alBorrar: (seguro: boolean) => void;
+  alBorrar: (seguro: boolean, pedido: LoPedido) => void;
   alIngresar: () => void;
 }
 
@@ -65,6 +72,7 @@ function SiTenesUnComercio({ cuenta }: { cuenta: string }) {
 export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuenta) {
   const [contrasena, setContrasena] = useState('');
   const [entiendo, setEntiendo] = useState(false);
+  const [revisar, setRevisar] = useState(false);
   const { ocupado, enviar, mensajes } = useGuardar(alIngresar);
   const conRol = tieneRol(usuario);
   const sinRespuesta = useRef(false);
@@ -72,15 +80,15 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
     () => revisarBorrado(contrasena, entiendo),
     async () => {
       try {
-        await clienteCuentaPropia.borrar(contrasena);
-        alBorrar(true);
+        const textos = await clienteCuentaPropia.borrar(contrasena, revisar);
+        alBorrar(true, { pidio: revisar, textos });
       } catch (error) {
         if (!(error instanceof ErrorDeCuenta)) throw error;
         if (error.corregir !== 'sesion' || !sinRespuesta.current) {
           sinRespuesta.current ||= error.sinRespuesta;
           throw error;
         }
-        alBorrar(false);
+        alBorrar(false, { pidio: revisar, textos: 0 });
       }
       return '';
     },
@@ -112,6 +120,7 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
         <li>La zona que declaraste.</li>
         <li>Lo que contaste de vos: apoyos que recibís o pediste, tu hogar, lo que sabés hacer y tus postulaciones sin contestar.</li>
         <li>Tus avisos y tus portafolios.</li>
+        <li>Lo que escribiste al pedir otra revisión.</li>
         <li>Los borradores y el lugar elegido en este teléfono.</li>
         <li>Tu voto en lo que sigue abierto: dejás de contar.</li>
       </ul>
@@ -119,7 +128,7 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
       <ul>
         <li>Tus reportes y lo que publicaste.</li>
         <li>Lo que contaste sobre cómo está un lugar.</li>
-        <li>Lo que avisaste que estaba mal en una oferta o un comercio, y lo que escribiste al pedir otra revisión.</li>
+        <li>Lo que avisaste que estaba mal en una oferta o un comercio.</li>
         <li>Los mensajes que les mandaste a comercios y lo que le preguntaste al asistente.</li>
         <li>Tus votos en lo que ya cerró, y las horas y tareas que anotaste con otras personas.</li>
         <li>El registro de que eso pasó y cuándo, en el libro de sellos.</li>
@@ -133,6 +142,10 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
           <p className="crear-cuenta-vecino__nota">
             Una copia de los datos de tu cuenta y de los registros de lo que hiciste. Después de borrar, ya no se puede pedir.
           </p>
+          <label className="crear-cuenta-vecino__consentimiento" htmlFor={idDe('revisar')}>
+            <input id={idDe('revisar')} type="checkbox" checked={revisar} onChange={(e) => setRevisar(e.target.checked)} />
+            <span>En algo que escribí puede haber datos míos. Pido que una persona lo revise y los saque.</span>
+          </label>
           <form onSubmit={(e) => void borrar(e)} noValidate aria-labelledby="borrar-confirmar">
             <h2 id="borrar-confirmar">Confirmá que sos vos</h2>
             <CampoClave id={idDe('contrasena')} etiqueta="Tu contraseña" valor={contrasena} onCambio={setContrasena} />
@@ -156,13 +169,14 @@ export function BorrarCuenta({ usuario, alBorrar, alIngresar }: PropsBorrarCuent
   );
 }
 
-export function CuentaBorrada({ seguro }: { seguro: boolean }) {
+export function CuentaBorrada({ seguro, pedido }: { seguro: boolean; pedido: LoPedido }) {
   if (!seguro) {
     return (
       <div className="card pantalla-datos segundo-paso">
         <TituloDePantalla>Puede que tu cuenta ya se haya borrado</TituloDePantalla>
         <p>Mandamos el pedido, pero no nos llegó la respuesta, y tu sesión ya no vale.</p>
         <p>Para saberlo, probá ingresar. Si no te deja con tu correo y tu contraseña de siempre, se borró. Si entrás, borrala de nuevo.</p>
+        {pedido.pidio && <p>Si se borró, también quedó pedido que una persona revise tus textos.</p>}
         <p>En este teléfono ya no queda nada de tu cuenta.</p>
         <p>
           <a className="datos-enlace" href="#/mi">
@@ -177,6 +191,13 @@ export function CuentaBorrada({ seguro }: { seguro: boolean }) {
       <TituloDePantalla>Tu cuenta se borró</TituloDePantalla>
       <p>✓ Ya no guardamos tu correo ni tu contraseña.</p>
       <p>Cerramos tu sesión en todos los dispositivos.</p>
+      {pedido.pidio && (
+        <p>
+          {pedido.textos > 0
+            ? `Una persona revisora va a mirar tus textos y sacar lo que te identifique, en ${DIAS_PARA_REVISAR_TEXTOS} días hábiles como máximo.`
+            : 'No quedó ningún texto tuyo para revisar.'}
+        </p>
+      )}
       <p>Podés seguir mirando la plataforma sin cuenta, y crear otra cuando quieras.</p>
       <p>
         <a className="datos-enlace" href="#inicio">

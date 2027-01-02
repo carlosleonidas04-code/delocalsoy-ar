@@ -6,6 +6,7 @@ import { prisma } from '@delocalsoy/db';
 import { CuentaBorrarSchema, CuentaContrasenaSchema, CuentaCorreoSchema, CuentaNombreSchema, ResidenciaAltaSchema } from '@delocalsoy/contracts';
 import { esGestion, hashPassword, requireJwt, requireRole, signToken, type Rol } from '../lib/auth.js';
 import { borrarLoPropio, leerLoPropio } from '../lib/borrarCuenta.js';
+import { pedirQueRevisenLosTextos } from '../lib/textosPropios.js';
 import { conContrasena } from '../lib/contrasena.js';
 import { anularEnlaces, esperaPara, pedirCorreo, tomarCuenta } from '../lib/correos.js';
 import { leerSeguidos } from '../lib/confirmaciones.js';
@@ -533,7 +534,8 @@ router.post('/correo/confirmar', requireJwt, async (_req: Request, res: Response
 // POST /api/me/borrar — derecho de supresión (Ley 25.326): en el momento y sin
 // vuelta. Lo publicado queda sin nombre ni correo; el seudónimo sigue en cada cosa y
 // en los sellos de ingreso, así que se puede ver que es de una misma persona. El
-// sello de esta ruta dice que se borró una cuenta, no cuál.
+// sello de esta ruta dice que se borró una cuenta, no cuál. Con revisar_textos, lo que
+// quedó escrito va a la lista de quien modera, sin decir de quién es.
 router.post('/borrar', requireJwt, async (req: Request, res: Response) => {
   const cuerpo = CuentaBorrarSchema.safeParse(req.body ?? {});
   if (!cuerpo.success) return datosInvalidos(res);
@@ -546,15 +548,17 @@ router.post('/borrar', requireJwt, async (req: Request, res: Response) => {
       escribir: async (tx) => {
         await soltarComercios(tx, usuario.id);
         await borrarLoPropio(tx, usuario.id);
+        const textos = cuerpo.data.revisar_textos ? await pedirQueRevisenLosTextos(tx, usuario.id) : 0;
         // Con el rol que se miró: si se lo dieron en el medio, no se borra.
         const { count } = await tx.usuarios.deleteMany({ where: { id: usuario.id, rol: usuario.rol } });
         if (count !== 1) throw conRol();
+        return textos;
       },
       sello: () => ({ tipo: 'system.cuenta', payload: { accion: 'borrada', rol: usuario.rol } }),
     });
     if (borrada.estado === 'duplicado') throw new Error('sello duplicado');
     await cerrarTodas(res, usuario.id).catch(() => undefined);
-    res.json({ success: true, data: { borrada: true } });
+    res.json({ success: true, data: { borrada: true, textos_a_revisar: borrada.fila } });
   } catch (err) {
     if (err instanceof Rechazo) {
       res.status(err.status).json({ success: false, error: err.message });

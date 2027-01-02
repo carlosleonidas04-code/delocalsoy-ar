@@ -2262,5 +2262,121 @@
         }
       ]
     }
+  },
+  "/api/gestion/textos": {
+    "get": {
+      "summary": "8.4: los textos que pidió revisar quien borró su cuenta; primero lo que vence antes — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "pagina",
+          "in": "query",
+          "required": false,
+          "description": "Página de 10, desde 1.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Una página, con el total: id, donde, vence_el y vencido. Sin el texto ni de quién es"
+        },
+        "400": {
+          "description": "Consulta inválida"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/textos/{id}": {
+    "get": {
+      "summary": "8.4: abrir un texto para revisarlo; queda anotado en accesos_a_datos — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "donde, texto y visto, que se manda al decidir"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Ese texto ya no espera una revisión"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
+  },
+  "/api/gestion/textos/{id}/revision": {
+    "post": {
+      "summary": "8.4: dejar un texto como está, sacarle una parte o sacarlo entero; no se puede deshacer — requireRole moderador|admin",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "RevisarTextoSchema: visto, que (nada | parte | todo) y partes (hasta 10, solo con parte)"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Revisado. Se sella contenido.texto_propio_revisado"
+        },
+        "400": {
+          "description": "Datos inválidos, o una parte que no está escrita así en el texto"
+        },
+        "401": {
+          "description": "Bearer token ausente o inválido"
+        },
+        "403": {
+          "description": "Rol insuficiente (requiere moderador|admin)"
+        },
+        "404": {
+          "description": "Ese texto ya no espera una revisión"
+        },
+        "409": {
+          "description": "El texto cambió mientras se miraba (codigo: cambio_concurrente)"
+        },
+        "500": {
+          "description": "Error interno sanitizado"
+        }
+      }
+    }
   }
 }

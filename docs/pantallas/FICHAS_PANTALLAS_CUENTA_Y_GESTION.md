@@ -412,6 +412,16 @@ Podés seguir mirando la plataforma sin cuenta, y crear otra cuando quieras.
 [ Ir al inicio ] → Mi lugar
 ```
 
+### Programado (EV-376): «Textos para revisar» (`#/gestion/textos`)
+
+La casilla necesita dónde contestarla. Es una pantalla de Gestión, solo para quien modera.
+
+- La lista dice dónde está escrito cada texto y hasta qué día hay que mirarlo. Primero, lo que vence antes. No dice de quién es ni cuáles son de la misma persona.
+- El texto se ve al abrirlo, y queda anotado quién lo abrió.
+- Quien revisa elige: dejarlo como está, sacar una parte o sacar todo el texto. Solo se saca: nadie reescribe lo que dijo otra persona. En su lugar queda «[dato sacado]» o «[Texto sacado porque tenía datos de una persona]».
+- No se puede deshacer. Al terminar, el pedido se borra.
+- Si marcó la casilla y no quedó ningún texto, al final dice «No quedó ningún texto tuyo para revisar.»
+
 ### Mi cuenta
 
 [Dibujo](https://claude.ai/artifact/HZvjQojiVXp2ZPsVEJVtZP#artboard-ola2-micuenta)

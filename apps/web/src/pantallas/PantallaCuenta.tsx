@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { CrearCuentaVecino } from '../components/artefactos/CrearCuentaVecino';
 import { useSesion } from '../components/artefactos/SesionProvider';
-import { BorrarCuenta, CuentaBorrada } from '../components/cuenta/BorrarCuenta';
+import { BorrarCuenta, CuentaBorrada, type LoPedido } from '../components/cuenta/BorrarCuenta';
 import { CerrarSesion } from '../components/cuenta/CerrarSesion';
 import { CodigoDeCuenta } from '../components/cuenta/CodigoDeCuenta';
 import { ConfirmarCorreo, faltaConfirmar } from '../components/cuenta/ConfirmarCorreo';
@@ -126,6 +126,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
   const [enLaPuerta, setEnLaPuerta] = useState(false);
   const [aviso, setAviso] = useState('');
   const [borrada, setBorrada] = useState<'no' | 'si' | 'quiza'>('no');
+  const [pedido, setPedido] = useState<LoPedido>({ pidio: false, textos: 0 });
   const sinSesion = revision === 'lista' && estado.tipo === 'sin_sesion';
   useEffect(() => {
     if (sinSesion) setEnLaPuerta(true);
@@ -156,7 +157,7 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
     revisar();
   };
 
-  if (borrada !== 'no' && usuario === null && bloque === 'borrar') return <CuentaBorrada seguro={borrada === 'si'} />;
+  if (borrada !== 'no' && usuario === null && bloque === 'borrar') return <CuentaBorrada seguro={borrada === 'si'} pedido={pedido} />;
   const abierta = aUnaPropia && revision === 'lista' && !enLaPuerta;
   const alIngresar = () => salir('Tu sesión venció. Ingresá de nuevo para seguir donde estabas.');
   if (abierta && bloque === 'corregir') {
@@ -168,7 +169,8 @@ export default function PantallaCuenta({ bloque }: PropsPantallaCuenta) {
         key={usuario.id}
         usuario={usuario}
         alIngresar={alIngresar}
-        alBorrar={(seguro) => {
+        alBorrar={(seguro, loPedido) => {
+          setPedido(loPedido);
           setBorrada(seguro ? 'si' : 'quiza');
           cerrar();
           vaciarTelefono();

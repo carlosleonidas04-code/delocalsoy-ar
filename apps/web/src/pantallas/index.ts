@@ -34,6 +34,7 @@ export const PantallaCuidarPatrimonio = pantallaDiferida(() => import('./Pantall
 export const PantallaPublicarAviso = pantallaDiferida(() => import('./PantallaPublicarAviso'));
 export const PantallaReferentes = pantallaDiferida(() => import('./PantallaReferentes'));
 export const PantallaAdopcion = pantallaDiferida(() => import('./PantallaAdopcion'));
+export const PantallaTextosPropios = pantallaDiferida(() => import('./PantallaTextosPropios'));
 export const PantallaLoQueConfirmo = pantallaDiferida(() => import('./PantallaLoQueConfirmo'));
 export const PantallaDecisiones = pantallaDiferida(() => import('./PantallaDecisiones'));
 export const PantallaBloquear = pantallaDiferida(() => import('./PantallaBloquear'));

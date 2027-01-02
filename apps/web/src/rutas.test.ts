@@ -101,6 +101,7 @@ describe('WP-2.1 — la tabla de rutas', () => {
       ['#/gestion/cuentas', 'recuperarUnaCuenta', 'Recuperar una cuenta', {}],
       ['#/gestion/frenar-un-lugar', 'frenarUnLugar', 'Frenar los pedidos de un lugar', {}],
       ['#/gestion/avisos', 'avisosDeContenido', 'Avisos y segundas revisiones', {}],
+      ['#/gestion/textos', 'textosPropios', 'Textos para revisar', {}],
       ['#/mi/decisiones', 'decisiones', 'Qué se decidió sobre lo tuyo', {}],
       ['#/gestion/patrimonio', 'cuidarPatrimonio', 'Cuidar el patrimonio', {}],
       ['#/gestion/publicar-aviso', 'publicarAviso', 'Publicar un aviso', {}],

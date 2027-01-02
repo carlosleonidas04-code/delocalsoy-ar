@@ -63,6 +63,7 @@ import {
   PantallaPublicarAviso,
   PantallaReferentes,
   PantallaAdopcion,
+  PantallaTextosPropios,
   PantallaLoQueConfirmo,
   PantallaAvisar,
   PantallaDecisiones,
@@ -87,7 +88,7 @@ export interface PropsDestinoActivo {
 }
 
 /** Las pantallas que miran quién entró. */
-export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'recuperarUnaCuenta', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'miVidriera', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales', 'adopcion'];
+export const CON_CUENTA: readonly DestinoIA[] = ['inicio', 'reportar', 'preguntar', 'mas', 'gestion', 'cargas', 'titulares', 'ofertas', 'recuperarUnaCuenta', 'frenarUnLugar', 'avisosDeContenido', 'cuidarPatrimonio', 'publicarAviso', 'referentes', 'confirmo', 'avisar', 'bloquear', 'decisiones', 'esMio', 'misDatos', 'cuentaCobro', 'pasar', 'resumen', 'miFicha', 'miVidriera', 'misOfertas', 'cargarOferta', 'promociones', 'recibir', 'cuenta', 'reporte', 'lugarPublico', 'sumarLugar', 'mural', 'sumarMural', 'esMiMural', 'avisarMural', 'misMurales', 'comprobarMurales', 'adopcion', 'textosPropios'];
 
 export function DestinoActivo({
   ruta,
@@ -148,6 +149,7 @@ export function DestinoActivo({
       {destino === 'publicarAviso' && <PantallaPublicarAviso />}
       {destino === 'referentes' && <PantallaReferentes />}
       {destino === 'adopcion' && <PantallaAdopcion />}
+      {destino === 'textosPropios' && <PantallaTextosPropios />}
       {destino === 'confirmo' && <PantallaLoQueConfirmo />}
       {destino === 'avisar' && <PantallaAvisar sobre={ruta.avisarDe} />}
       {destino === 'bloquear' && <PantallaBloquear {...ruta.bloquear} />}
