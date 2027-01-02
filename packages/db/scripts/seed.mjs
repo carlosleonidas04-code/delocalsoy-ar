@@ -45,7 +45,6 @@ const schema = path.join(prismaDir, 'schema.prisma');
 // Orden canónico: cadena histórica de db:seed + anexos por lote (34 archivos).
 const SEED_FILES = [
   'seed.sql',
-  'seed-ejemplos.sql',
   'seed-subnodos.sql',
   'seed-activos-vig002.sql',
   'seed-patrimonio-vig004.sql',
@@ -81,12 +80,13 @@ const SEED_FILES = [
   'seed-subnodos-centros.sql',
   'seed-vocabulario-base.sql',
   'seed-puntos-referencia-t1.sql',
+  // Último: usa las capas que crean los anteriores.
+  'seed-ejemplos.sql',
 ];
 
-// 7.9 carga inicial limpia (EV-368): los datos de ejemplo (features y
-// reportes is_synthetic de seed-ejemplos.sql) se siembran con db:seed
-// (pruebas y demo). `node scripts/seed.mjs limpia` los salta: producción
-// arranca con lugares y fuentes, sin reportes de ejemplo.
+// 7.9 carga inicial limpia (EV-368): todos los datos de ejemplo
+// (is_synthetic) están en seed-ejemplos.sql. `node scripts/seed.mjs limpia`
+// lo salta y, antes de confirmar, comprueba que en la base no quede ninguno.
 const EJEMPLOS = new Set(['seed-ejemplos.sql']);
 const MODO_LIMPIA = process.argv.includes('limpia');
 const ARCHIVOS = MODO_LIMPIA ? SEED_FILES.filter((f) => !EJEMPLOS.has(f)) : SEED_FILES;
@@ -98,6 +98,16 @@ if (MODO_LIMPIA) console.log('db:seed: modo limpia (7.9): sin features ni report
 // mixtas del script con claves distintas no se serializarían entre sí.
 const ADVISORY_LOCK_KEY = '74920115';
 
+// En modo limpia el lote no se confirma si la base tiene un dato de ejemplo,
+// venga de estos archivos o de una siembra anterior.
+const SIN_EJEMPLOS = `DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM features WHERE is_synthetic)
+  OR EXISTS (SELECT 1 FROM reportes WHERE is_synthetic)
+  OR EXISTS (SELECT 1 FROM activos WHERE is_synthetic) THEN
+    RAISE EXCEPTION 'db:seed:limpia: esta base tiene datos de ejemplo. No se guardó nada; hace falta una base vacía.';
+  END IF;
+END $$;`;
+
 function composeBatch(files) {
   const parts = ['BEGIN;', 'SELECT pg_advisory_xact_lock(' + ADVISORY_LOCK_KEY + ');'];
   for (const f of files) {
@@ -105,6 +115,7 @@ function composeBatch(files) {
     parts.push('-- ===== db:seed: ' + f + ' =====');
     parts.push(sql.endsWith('\n') ? sql : sql + '\n');
   }
+  if (MODO_LIMPIA) parts.push(SIN_EJEMPLOS);
   parts.push('COMMIT;');
   return parts.join('\n') + '\n';
 }
@@ -135,6 +146,12 @@ const batch = composeBatch(ARCHIVOS);
 const result = runPrismaExecute(batch);
 if (result.status === 0) {
   process.exit(0);
+}
+
+// En limpia no se reintenta por partes: dejaría una base de producción a medias.
+if (MODO_LIMPIA) {
+  console.error('db:seed:limpia: no se cargó nada. El motivo está arriba.');
+  process.exit(result.status ?? 1);
 }
 
 // Diagnóstico: reintento secuencial archivo por archivo (cada uno en su

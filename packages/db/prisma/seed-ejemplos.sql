@@ -1,12 +1,14 @@
--- Features y reportes de diseño (demo): is_synthetic = true y fuente
--- «Ilustrativa · …» (regla de la demo: ninguna fuente nombra una
--- organización real). 1:1 con el vocabulario sintético v5.1 de
--- apps/web/src/demo/syntheticData.js. Idempotencia: features por id
--- fija 'seed-f-*'; reportes por hash fijo 'seed-reporte-*'.
+-- Todos los datos de ejemplo de la plataforma, y solo ellos: features y
+-- reportes con is_synthetic = true y fuente «Ilustrativa · …» (ninguna
+-- fuente nombra una organización real). Los de CORE-003 van 1:1 con
+-- apps/web/src/demo/syntheticData.js.
 --
--- 7.9 carga inicial limpia (EV-368): este archivo se siembra con db:seed
--- (pruebas y demo) y se salta con db:seed:limpia, para que producción
--- arranque con lugares y fuentes, sin reportes de ejemplo.
+-- 7.9 carga inicial limpia (EV-368): se siembra con db:seed (pruebas y demo)
+-- y se salta con db:seed:limpia. Va último en la lista porque usa las capas
+-- que crean los otros archivos. Un ejemplo nuevo va acá: si queda en otro
+-- archivo, db:seed:limpia se niega a terminar y falla carga-limpia.test.ts.
+-- Idempotencia: features por id fija 'seed-f-*'; reportes y sellos por hash.
+
 -- ─── Features de diseño (lat/lng reales de San Juan; id fija = idempotencia) ───
 
 INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
@@ -47,3 +49,85 @@ VALUES
   (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'damaged_road', 'Camino de acceso a finca dañado', 'received', -31.204, -68.864, true, 'seed-reporte-iglesia-1', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z'),
   (gen_random_uuid()::text, (SELECT id FROM nodos WHERE key = 'iglesia'), 'pest_outbreak', 'Plaga detectada en cultivo de vid', 'in_progress', -31.209, -68.858, true, 'seed-reporte-iglesia-2', '2026-10-01T12:00:00Z', '2026-10-01T12:00:00Z')
 ON CONFLICT (hash) DO NOTHING;
+
+-- ═══ De NCAP-R1 (#153), nodo Capital: hitos y accesibilidad ═══
+-- ─── Features seed (13): 9 hitos (landmarks) + 4 accesibilidad ───
+-- id fija = idempotencia. Los hitos llevan su key en el id (seed-f-<hito_key>).
+INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
+VALUES
+  ('seed-f-hit_plaza_25_de_mayo', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Plaza 25 de Mayo — núcleo fundacional', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.538, -68.5365, true),
+  ('seed-f-hit_catedral', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Catedral de San Juan — eje fundacional', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.5383, -68.5352, true),
+  ('seed-f-hit_casa_natal_sarmiento', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Casa Natal de Domingo F. Sarmiento', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.533, -68.534, true),
+  ('seed-f-hit_centro_civico', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Centro Cívico provincial', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.541, -68.538, true),
+  ('seed-f-hit_teatro_plaza_bicentenario', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Teatro del Bicentenario', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.542, -68.535, true),
+  ('seed-f-hit_parque_de_mayo', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Parque de Mayo', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.544, -68.539, true),
+  ('seed-f-hit_facultad_ingenieria', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Facultad de Ingeniería (UNSJ)', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.529, -68.548, true),
+  ('seed-f-hit_plaza_desamparados', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Plaza Salvador María del Carril (Desamparados)', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.529, -68.554, true),
+  ('seed-f-hit_basilica_desamparados', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'landmarks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Basílica de Desamparados', 'asset', 'synthetic_demo', 'Ilustrativa · catálogo de hitos v0.1', '2026-11-05T12:00:00Z', -31.5294, -68.5562, true),
+  ('seed-f-acc-201', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Cruce peatonal con rampa y rebaje — eje cívico', 'asset', 'synthetic_demo', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.539, -68.533, true),
+  ('seed-f-acc-202', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Falta rampa — esquina sin rebaje (corredor peatonal)', 'problem', 'synthetic_demo', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.535, -68.521, true),
+  ('seed-f-acc-203', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Vereda obstruida — postes en la senda peatonal', 'problem', 'synthetic_demo', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.531, -68.526, true),
+  ('seed-f-acc-204', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Cruce peatonal sin semáforo — acceso al Parque de Mayo', 'problem', 'synthetic_demo', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.532, -68.544, true)
+ON CONFLICT (id) DO NOTHING;
+
+-- ═══ De NCAP-R5 (#157), nodo Capital: tramos y observaciones, con sus dos sellos ═══
+-- ─── 18 tramos declarados del anuncio (14 N-S + 4 perimetrales) ───
+INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
+VALUES
+  ('seed-f-tramo-01', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 01 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5348, true),
+  ('seed-f-tramo-02', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 02 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5339, true),
+  ('seed-f-tramo-03', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 03 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.533, true),
+  ('seed-f-tramo-04', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 04 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5321, true),
+  ('seed-f-tramo-05', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 05 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5312, true),
+  ('seed-f-tramo-06', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 06 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5303, true),
+  ('seed-f-tramo-07', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 07 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5352, -68.5294, true),
+  ('seed-f-tramo-08', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 08 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5348, true),
+  ('seed-f-tramo-09', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 09 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5339, true),
+  ('seed-f-tramo-10', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 10 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.533, true),
+  ('seed-f-tramo-11', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 11 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5321, true),
+  ('seed-f-tramo-12', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 12 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5312, true),
+  ('seed-f-tramo-13', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 13 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5303, true),
+  ('seed-f-tramo-14', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado N-S 14 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5363, -68.5294, true),
+  ('seed-f-tramo-p01', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado perimetral 01 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5335, -68.5362, true),
+  ('seed-f-tramo-p02', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado perimetral 02 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5335, -68.529, true),
+  ('seed-f-tramo-p03', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado perimetral 03 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5378, -68.5362, true),
+  ('seed-f-tramo-p04', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'sidewalks' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Tramo de vereda priorizado perimetral 04 — repavimentación anunciada (microcentro)', 'problem', 'declared', 'Ilustrativa · anuncio de repavimentación microcentro 2026', '2026-11-05T12:00:00Z', -31.5378, -68.529, true)
+ON CONFLICT (id) DO NOTHING;
+
+-- ─── 6 observaciones de accesibilidad (workflow de revisión) ───
+INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
+VALUES
+  ('seed-f-acc-301', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Falta rampa — esquina sin rebaje (acceso Centro Cívico)', 'problem', 'pending', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5397, -68.5371, true),
+  ('seed-f-acc-302', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Cruce peatonal sin semáforo — eje comercial Av. San Martín', 'problem', 'pending', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5341, -68.5218, true),
+  ('seed-f-acc-303', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Vereda obstruida — postes en la senda peatonal', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5312, -68.5263, true),
+  ('seed-f-acc-304', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Rampa con rebaje deteriorado — paso peatonal', 'problem', 'community_validated', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5362, -68.5329, true),
+  ('seed-f-acc-305', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Cruce peatonal con rampa y rebaje conforme — eje cívico', 'asset', 'verified', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5389, -68.5333, true),
+  ('seed-f-acc-306', (SELECT id FROM nodos WHERE key = 'capital'), (SELECT id FROM capas WHERE key = 'accessibility' AND nodo_id = (SELECT id FROM nodos WHERE key = 'capital')), 'Obstáculo en disputa — veredón sin senda peatonal demarcada', 'problem', 'disputed', 'Ilustrativa · relevamiento comunitario', '2026-11-05T12:00:00Z', -31.5356, -68.5241, true)
+ON CONFLICT (id) DO NOTHING;
+
+-- ─── Sellos (events_raw única fuente de verdad, sin PII) ───
+INSERT INTO events_raw (id, type, payload, hash, occurred_at, ingested_at)
+SELECT gen_random_uuid()::text, 'accesibilidad.tramos_priorizados',
+       jsonb_build_object('nodo_key', 'capital', 'total', 18, 'fuente_key', 'repavimentacion_microcentro_2026', 'cautela', 'anuncio != obra: estado por tramo exige verificacion municipal', 'source', 'seed-ncap-r5'),
+       'seed-tramos-capital', '2026-11-05T12:00:00Z', '2026-11-05T12:00:00Z'
+ON CONFLICT (hash) DO NOTHING;
+
+INSERT INTO events_raw (id, type, payload, hash, occurred_at, ingested_at)
+SELECT gen_random_uuid()::text, 'accesibilidad.observaciones_seed',
+       jsonb_build_object('nodo_key', 'capital', 'total', 6, 'estados', jsonb_build_array('pending','pending','community_validated','community_validated','verified','disputed'), 'source', 'seed-ncap-r5'),
+       'seed-acc-observaciones-capital', '2026-11-05T12:00:00Z', '2026-11-05T12:00:00Z'
+ON CONFLICT (hash) DO NOTHING;
+
+-- ═══ De VIG-010 (#381), nodo Iglesia: obras anunciadas y red SOS ═══
+-- ─── Features seed (5): 4 obras viales + 1 red SOS. Coordenadas
+-- ilustrativas (is_synthetic=true — jamás coordenada oficial); estado
+-- honesto del ciclo de obra (R15: anuncio ≠ obra). La capa
+-- parada_transporte NACE VACÍA (sin padrón verificado). ───
+INSERT INTO features (id, nodo_id, capa_id, titulo, tipo, estado, fuente_label, observado_at, lat, lng, is_synthetic)
+VALUES
+  ('seed-f-vig010-rn150-las-flores-colola', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Obra RN 150 — repavimentación anunciada: Las Flores–Colola (22 km), primera etapa', 'asset', 'declared', 'Ilustrativa · anuncio de repavimentación RN 150 (prensa provincial 2–5/11/2026)', '2026-11-06T12:00:00Z', -30.30, -69.21, true),
+  ('seed-f-vig010-rn150-colola-jachal', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Obra RN 150 — segunda etapa anunciada: Colola–Jáchal (60 km), ejecutor sin dato', 'asset', 'declared', 'Ilustrativa · anuncio de repavimentación RN 150 (prensa provincial 2–5/11/2026)', '2026-11-06T12:00:00Z', -30.10, -69.06, true),
+  ('seed-f-vig010-derivador-ejecucion', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Derivadores RN 150 — obra declarada en ejecución (agregado, prensa provincial 2–3/11/2026)', 'asset', 'in_execution', 'Ilustrativa · derivadores declarados en ejecución (prensa provincial 2–3/11/2026)', '2026-11-06T12:00:00Z', -30.25, -69.15, true),
+  ('seed-f-vig010-derivador-anunciados', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'obra_vial' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Derivadores RN 150 — 3 derivadores anunciados (agregado, prensa provincial 5/11/2026)', 'asset', 'declared', 'Ilustrativa · 3 derivadores anunciados (prensa provincial 5/11/2026)', '2026-11-06T12:00:00Z', -30.24, -69.16, true),
+  ('seed-f-vig010-sos-agua-negra', (SELECT id FROM nodos WHERE key = 'iglesia'), (SELECT id FROM capas WHERE key = 'cobertura_sos' AND nodo_id = (SELECT id FROM nodos WHERE key = 'iglesia')), 'Red SOS y conectividad de emergencia — Paso Agua Negra (portal oficial, enero 2026)', 'asset', 'verified', 'Ilustrativa · portal oficial Paso Agua Negra (enero 2026)', '2026-01-15T12:00:00Z', -30.196, -69.822, true)
+ON CONFLICT (id) DO NOTHING;

@@ -1,125 +1,108 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// 9.4: el panel de adopción, sus cinco medidas y quién lo puede ver.
+// 9.4: las cinco medidas del panel de adopción y quién las puede ver.
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://delocalsoy:delocalsoy@localhost:5432/delocalsoy?schema=public';
 process.env.JWT_SECRET = 'test-jwt-secret-adopcion-mas-de-32-caracteres';
 
 const { createApp } = await import('./app.js');
-const { prisma } = await import('@delocalsoy/db');
+const { prisma, Prisma } = await import('@delocalsoy/db');
 const { signToken } = await import('./lib/auth.js');
+const { medirAdopcion } = await import('./lib/adopcion.js');
+type Panel = Awaited<ReturnType<typeof medirAdopcion>>;
 
 const dbUp = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
-const marca = `adopcion-${Date.now()}`;
-const mod = signToken({ id: marca + '-mod', rol: 'moderador' });
-const vecino = signToken({ id: marca + '-vecino', rol: 'ciudadano' });
 
-let server: Server;
-let base = '';
-let reporteId = '';
+interface Mundo {
+  usuarios?: string[];
+  reportes?: [id: string, cuando: string, ejemplo?: boolean][];
+  respuestas?: [quien: string, cuando: string][];
+  cambios?: [reporte: string, estado: string, cuando: string][];
+}
 
-async function pedir(ruta: string, token: string | null): Promise<{ status: number; body: any }> {
-  const res = await fetch(base + ruta, { headers: token === null ? {} : { Authorization: 'Bearer ' + token } });
-  return { status: res.status, body: await res.json().catch(() => null) };
+/** Mide sobre tablas temporales vacías, para que no cuenten lo de otras pruebas. */
+async function medir(ahora: string, mundo: Mundo): Promise<Panel> {
+  let panel: Panel | undefined;
+  await prisma
+    .$transaction(async (tx: any) => {
+      for (const t of ['usuarios', 'reportes', 'confirmaciones', 'events_raw']) {
+        const columnas = { usuarios: 'id, created_at', reportes: 'id, created_at, is_synthetic', confirmaciones: 'objeto_tipo, confirmante_hash, creado_en', events_raw: 'type, payload, occurred_at' }[t];
+        await tx.$executeRawUnsafe(`CREATE TEMP TABLE ${t} ON COMMIT DROP AS SELECT ${columnas} FROM public.${t} WITH NO DATA`);
+      }
+      for (const [i, c] of (mundo.usuarios ?? []).entries()) await tx.$executeRaw`INSERT INTO usuarios VALUES (${'u' + i}, ${c}::text::timestamp)`;
+      for (const [id, c, ejemplo] of mundo.reportes ?? []) await tx.$executeRaw`INSERT INTO reportes VALUES (${id}, ${c}::text::timestamp, ${ejemplo ?? false})`;
+      for (const [q, c] of mundo.respuestas ?? []) await tx.$executeRaw`INSERT INTO confirmaciones VALUES ('reporte', ${q}, ${c}::text::timestamp)`;
+      for (const [r, estado_nuevo, c] of mundo.cambios ?? [])
+        await tx.$executeRaw`INSERT INTO events_raw VALUES ('reporte.estado_cambiado', ${JSON.stringify({ reporte_id: r, estado_nuevo })}::text::jsonb, ${c}::text::timestamp)`;
+      panel = await medirAdopcion(tx, new Date(ahora));
+    });
+  return panel!;
 }
-async function medidas(token: string | null = mod): Promise<any> {
-  const r = await pedir('/api/gestion/adopcion', token);
-  return r.body?.data?.medidas ?? null;
-}
+const serie = (m: { serie: { valor: number }[] }): number[] => m.serie.map((s) => s.valor);
 
 describe.skipIf(!dbUp)('el panel de adopción', () => {
-  beforeAll(async () => {
+  let server: Server;
+  let base = '';
+  beforeAll(() => {
     server = createApp().listen(0);
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const nodo = await prisma.nodos.upsert({
-      where: { key: 'capital' },
-      update: {},
-      create: { key: 'capital', nombre: 'Capital', subtitle: 'Centro', foco: 'Prueba', centro_lat: -31.5, centro_lng: -68.5, poblacion: 0 },
-    });
-    // Un reporte real de hoy: con él la serie arranca (R15 pasa a tener dato).
-    reporteId = (
-      await prisma.reportes.create({
-        data: {
-          nodo_id: nodo.id,
-          categoria: 'no-existe',
-          descripcion: marca,
-          estado: 'received',
-          lat: -31.5,
-          lng: -68.5,
-          is_synthetic: false,
-          hash: marca + '-reporte',
-          created_at: new Date(),
-          created_by_hash: 'autor-secreto',
-        },
-      })
-    ).id;
-    await prisma.confirmaciones.create({
-      data: {
-        objeto_tipo: 'reporte',
-        objeto_id: reporteId,
-        respuesta: 'sigue_igual',
-        confirmante_hash: marca + '-vecina',
-        es_autor: false,
-        creado_en: new Date(),
-      },
-    });
-    for (const [n, estado] of [
-      ['evaluando', 'evaluating'],
-      ['resuelto', 'resolved'],
-    ] as const) {
-      await prisma.events_raw.create({
-        data: {
-          type: 'reporte.estado_cambiado',
-          payload: { reporte_id: reporteId, estado_anterior: 'received', estado_nuevo: estado, justificacion: 'Prueba del panel de adopción.', moderador_hash: 'moderador-secreto' },
-          hash: marca + '-' + n,
-          occurred_at: new Date(),
-        },
-      });
-    }
   });
-
-  it('sin token no entra, y un vecino tampoco', async () => {
-    expect((await pedir('/api/gestion/adopcion', null)).status).toBe(401);
-    expect((await pedir('/api/gestion/adopcion', vecino)).status).toBe(403);
-  });
-
-  it('las cinco medidas, con su total y su serie por semana', async () => {
-    const r = await pedir('/api/gestion/adopcion', mod);
-    expect(r.status).toBe(200);
-    expect(r.body.success).toBe(true);
-    const data = r.body.data;
-    expect(data.inicio).toEqual(expect.any(String));
-    expect(data.semanas).toBeGreaterThanOrEqual(1);
-    for (const clave of ['cuentas', 'reportes', 'corroboradores', 'avanzaron', 'resueltos']) {
-      const m = data.medidas[clave];
-      expect(m, clave).toEqual(expect.any(Object));
-      expect(m.total).toEqual(expect.any(Number));
-      expect(m.hoy === null || typeof m.hoy === 'number').toBe(true);
-      expect(m.serie).toHaveLength(data.semanas);
-      for (const [i, s] of m.serie.entries()) {
-        expect(s.semana).toBe(i + 1);
-        expect(s.valor).toEqual(expect.any(Number));
-        expect(s.valor).toBeGreaterThanOrEqual(0);
-      }
-    }
-  });
-
-  it('un reporte real que avanza mueve las medidas que tienen que moverse', async () => {
-    const m = await medidas();
-    // El que creó esta prueba: cuenta en las cinco (menos cuentas, que son personas).
-    expect(m.reportes.total).toBeGreaterThanOrEqual(1);
-    expect(m.corroboradores.total).toBeGreaterThanOrEqual(1);
-    expect(m.avanzaron.total).toBeGreaterThanOrEqual(1);
-    expect(m.resueltos.total).toBeGreaterThanOrEqual(1);
-  });
-
   afterAll(async () => {
-    await prisma.events_raw.deleteMany({ where: { hash: { startsWith: marca } } });
-    await prisma.confirmaciones.deleteMany({ where: { confirmante_hash: marca + '-vecina' } });
-    if (reporteId !== '') await prisma.reportes.deleteMany({ where: { hash: marca + '-reporte' } });
-    await prisma.$disconnect();
     server.close();
+    await prisma.$disconnect();
+  });
+
+  it('sin entrar no se ve, un vecino tampoco, y quien modera sí', async () => {
+    const pedir = (rol?: 'ciudadano' | 'moderador') =>
+      fetch(base + '/api/gestion/adopcion', { headers: rol ? { Authorization: 'Bearer ' + signToken({ id: 'adopcion-' + rol, rol }) } : {} });
+    expect((await pedir()).status).toBe(401);
+    expect((await pedir('ciudadano')).status).toBe(403);
+    const r = await pedir('moderador');
+    expect(r.status).toBe(200);
+    const { data } = (await r.json()) as { data: Panel };
+    // Números y nada más: ni identificadores ni lugares.
+    expect(Object.keys(data).sort()).toEqual(['inicio', 'medidas', 'semanas']);
+    for (const m of Object.values(data.medidas)) {
+      expect(Object.keys(m).sort()).toEqual(['hoy', 'serie', 'total']);
+      expect(m.serie).toHaveLength(data.semanas);
+    }
+  });
+
+  it('sin un reporte real no hay dato, aunque haya cuentas y ejemplos', async () => {
+    const p = await medir('2027-03-10T12:00:00Z', { usuarios: ['2027-03-01 12:00'], reportes: [['ej', '2027-03-01 12:00', true]] });
+    expect([p.inicio, p.semanas]).toEqual([null, 0]);
+    for (const m of Object.values(p.medidas)) expect(m).toEqual({ hoy: null, total: null, serie: [] });
+  });
+
+  it('cuenta cada medida en su semana y no repite', async () => {
+    const p = await medir('2027-03-10T15:00:00Z', {
+      usuarios: ['2027-02-01 12:00', '2027-03-02 12:00', '2027-03-10 12:00'],
+      reportes: [['a', '2027-03-01 15:00'], ['b', '2027-03-08 15:00'], ['c', '2027-03-10 14:00'], ['ej', '2027-02-01 12:00', true]],
+      respuestas: [['ana', '2027-03-02 12:00'], ['ana', '2027-03-09 12:00'], ['beto', '2027-03-10 12:00']],
+      cambios: [
+        ['a', 'evaluating', '2027-03-02 12:00'],
+        ['a', 'in_progress', '2027-03-09 12:00'],
+        ['a', 'resolved', '2027-03-10 12:00'],
+        ['b', 'descartado', '2027-03-09 12:00'],
+        ['ej', 'resolved', '2027-03-02 12:00'],
+      ],
+    });
+    expect([p.inicio, p.semanas]).toEqual(['2027-03-01', 2]);
+    const { cuentas, reportes, corroboradores, avanzaron, resueltos } = p.medidas;
+    expect([cuentas.hoy, cuentas.total, serie(cuentas)]).toEqual([1, 3, [2, 3]]);
+    expect([reportes.hoy, reportes.total, serie(reportes)]).toEqual([1, 3, [1, 2]]);
+    expect([corroboradores.hoy, corroboradores.total, serie(corroboradores)]).toEqual([1, 2, [1, 2]]);
+    expect([avanzaron.hoy, avanzaron.total, serie(avanzaron)]).toEqual([0, 1, [1, 0]]);
+    expect([resueltos.hoy, resueltos.total, serie(resueltos)]).toEqual([1, 1, [0, 1]]);
+  });
+
+  it('el día es el de San Juan: a las 22 sigue siendo hoy', async () => {
+    // 2-mar 01:00 UTC es 1-mar a las 22 en San Juan; la semana 2 empieza el 8 a las 0.
+    const mundo: Mundo = { reportes: [['a', '2027-03-02 01:00']] };
+    expect(await medir('2027-03-02T02:00:00Z', mundo)).toMatchObject({ inicio: '2027-03-01', semanas: 1, medidas: { reportes: { hoy: 1 } } });
+    expect((await medir('2027-03-08T02:59:00Z', mundo)).semanas).toBe(1);
+    expect((await medir('2027-03-08T03:00:00Z', mundo)).semanas).toBe(2);
   });
 });

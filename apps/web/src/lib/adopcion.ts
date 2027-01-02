@@ -8,7 +8,7 @@ import { leerCuerpo } from './lectura';
 export interface MedidaDeAdopcion {
   /** Lo de hoy (null: «sin dato», R15). */
   hoy: number | null;
-  /** El total desde el inicio. */
+  /** El total. */
   total: number | null;
   /** La serie por semana: solo las semanas que pasaron. */
   serie: { semana: number; valor: number }[];
@@ -17,7 +17,7 @@ export interface MedidaDeAdopcion {
 export interface PanelDeAdopcion {
   /** El primer día con un reporte real, o null si todavía no hay datos. */
   inicio: string | null;
-  /** Cuántas semanas pasaron desde el inicio. */
+  /** Cuántas semanas van desde el inicio, con la que está corriendo. */
   semanas: number;
   medidas: {
     cuentas: MedidaDeAdopcion;

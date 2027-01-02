@@ -60,6 +60,7 @@ Antes de abrir a más gente, en una máquina de prueba: base `carga` con las mig
 
 - **Migraciones**: las migraciones de `packages/db/prisma/` se aplican con el runner documentado en `packages/db/package.json`; en CI corren desde cero contra PostGIS real en cada corrida.
 - **Seed**: `db:seed` — cadena idempotente de SQL (`ON CONFLICT DO NOTHING`). Re-ejecutar es seguro (acreditado por tests de idempotencia). Timeout: la cadena tarda — los tests usan ≥30 s.
+- **Producción**: `db:seed:limpia`, nunca `db:seed` (trae datos de ejemplo). Ver `docs/OPERACION/CARGA-INICIAL-LIMPIA.md`.
 - **Entorno limpio**: migrar desde cero + `db:seed` (es exactamente lo que hace CI).
 
 ## 4. Levantar servicios

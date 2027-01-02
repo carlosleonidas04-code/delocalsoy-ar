@@ -1,25 +1,30 @@
 # Carga inicial limpia (7.9, EV-368)
 
-> **Qué es:** el modo de sembrar la base para que producción **arranque con lugares y fuentes, sin reportes de ejemplo** (7.9 · Puesta en producción, épica #1115).
+Cómo se carga la base de producción: con los lugares y las fuentes, y sin ningún dato de ejemplo.
 
-## Cómo se siembra una base limpia
+## Pasos
 
 1. Migraciones: `pnpm --filter @delocalsoy/db db:deploy`.
-2. Semilla limpia: `pnpm --filter @delocalsoy/db db:seed:limpia` (`node scripts/seed.mjs limpia`).
-   - Corre el mismo lote serializado y atómico que `db:seed` (advisory lock 74920115), salvo `seed-ejemplos.sql`.
-   - Siembra los lugares (territorios, nodos, capas, categorías, subnodos, barrios, centros, corredores, puntos de referencia, vocabulario) y las fuentes, cada una con su procedencia, más el resto de los datos de dominio.
-   - **No** siembra las features ni los reportes de diseño (`is_synthetic = true`, fuente «Ilustrativa · …»).
+2. Carga limpia: `pnpm --filter @delocalsoy/db db:seed:limpia`.
 3. Calles, si toca: `pnpm --filter @delocalsoy/db db:calles`.
 
-## Qué no cambia
+La base tiene que estar vacía. Si ya tiene un dato de ejemplo, la carga se niega, no guarda nada y no borra nada.
 
-- `db:seed` (pruebas y demo) siembra exactamente lo mismo que antes: `seed-ejemplos.sql` entra al lote en el mismo lugar del orden canónico, inmediatamente después de `seed.sql`.
-- Una base ya sembrada no se toca: la separación es de siembra, no borra nada.
-- `scripts/carga/llenar.sql` (base «carga») y `scripts/carga/cien.mjs` siguen siendo solo de prueba.
+## Qué entra y qué no
+
+- **Entra:** departamentos, distritos, barrios, capas, categorías, corredores, puntos de referencia y fuentes, cada uno con su procedencia; y lo que se cargó de Iglesia con fuente citada (seis lugares y organizaciones, y diez oportunidades que no se ven hasta que alguien las valide).
+- **No entra:** los 7 reportes y los 64 puntos de ejemplo del mapa (`is_synthetic`, fuente «Ilustrativa · …»). Ahí están también los 18 tramos de vereda y las obras de la RN 150: el anuncio es real, pero sus puntos en el mapa son inventados. Los hitos de la Capital quedan en su catálogo, sin punto, hasta que alguien los verifique.
+
+`db:seed` (pruebas y demostración) carga lo mismo que antes, con los ejemplos.
 
 ## Cómo se comprueba
 
-- `db:seed:limpia` termina verde y, en la base recién cargada:
-  - `SELECT count(*) FROM reportes WHERE is_synthetic` → 0
-  - `SELECT count(*) FROM features WHERE is_synthetic` → 0
-- Los reportes reales que entren después se ven igual: nada del código distingue una base limpia de una con demo (`is_synthetic = false` en ambos casos).
+La misma carga lo comprueba antes de guardar. A mano, las tres dan 0:
+
+```sql
+SELECT count(*) FROM features WHERE is_synthetic;
+SELECT count(*) FROM reportes WHERE is_synthetic;
+SELECT count(*) FROM activos WHERE is_synthetic;
+```
+
+Un dato de ejemplo nuevo va en `packages/db/prisma/seed-ejemplos.sql` y en ningún otro archivo.

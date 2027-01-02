@@ -28,7 +28,7 @@ const panel = (algo: Partial<PanelDeAdopcion> = {}): PanelDeAdopcion => ({
   inicio: '2027-01-01',
   semanas: 2,
   medidas: {
-    cuentas: medida(12, 12, [{ semana: 1, valor: 5 }, { semana: 2, valor: 12 }]),
+    cuentas: medida(4, 12, [{ semana: 1, valor: 5 }, { semana: 2, valor: 12 }]),
     reportes: medida(3, 20, [{ semana: 1, valor: 17 }, { semana: 2, valor: 3 }]),
     corroboradores: medida(1, 4, [{ semana: 1, valor: 3 }, { semana: 2, valor: 1 }]),
     avanzaron: medida(2, 9, [{ semana: 1, valor: 7 }, { semana: 2, valor: 2 }]),
@@ -45,10 +45,9 @@ describe('el panel de adopción', () => {
       expect(t).toContain(nombre);
     }
     const texto = textoDe(t);
-    expect(texto).toContain('Hoy: 12');
-    expect(texto).toContain('Desde el inicio: 12');
-    expect(texto).toContain('Semana 1');
-    expect(texto).toContain('Semana 2');
+    expect(texto).toContain('Desde el 1 de enero de 2027, 2 semanas contando esta');
+    expect(texto).toContain('Nuevas hoy: 4 · En total: 12Semana 1: 5Semana 2, sin terminar: 12');
+    expect(texto).toContain('Hoy: 3 · En total: 20Semana 1: 17Semana 2, sin terminar: 3');
   });
 
   it('sin datos lo dice y no inventa ceros', () => {

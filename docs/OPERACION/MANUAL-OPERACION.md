@@ -5,7 +5,7 @@
 ## 1. Arranque local (verificado por MONTAR-2, runs #7/#8/#9)
 
 1. Infra: Postgres 16 + PostGIS + Redis 7 (docker compose del repo); healthy antes de continuar.
-2. Seed: `db:seed` corre los 18 SQL en UN lote con advisory lock (74920115) — patrón EV-094: serializado y atómico, jamás seeds concurrentes. **7.9 carga limpia:** para producción, `db:seed:limpia` corre el mismo lote salvo `seed-ejemplos.sql` (features y reportes de ejemplo, `is_synthetic`): la base arranca con lugares y fuentes, sin reportes de ejemplo — ver `docs/OPERACION/CARGA-INICIAL-LIMPIA.md` (causa raíz del P2002 histórico).
+2. Seed: `db:seed` corre los 18 SQL en UN lote con advisory lock (74920115) — patrón EV-094: serializado y atómico, jamás seeds concurrentes (causa raíz del P2002 histórico). En producción va `db:seed:limpia`, sin datos de ejemplo: ver `docs/OPERACION/CARGA-INICIAL-LIMPIA.md`.
 3. API en :3001 (`/api/health` → `mode:real`, `dataSource:postgres`), worker con Redis Streams, web Vite con `HOST=127.0.0.1` (lección MONTAR-2: vite bindea ::1 si no se fuerza — el chequeo va contra 127.0.0.1).
 
 ## 2. CI: los 8 checks y qué hace cada uno
