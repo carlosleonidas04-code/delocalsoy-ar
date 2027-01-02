@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('GET /api/health/vigilancia', () => {
 
   it('un carácter que la base no admite no es un error del servidor', async () => {
     const raiz = url.replace('/api/health/vigilancia', '');
-    for (const [camino, status] of [['/api/productos?q=a%00b', 400], ['/api/productos/a%00b', 404], ['/api/comercios?q=a%00b', 400], ['/api/activos/a%00b', 404]] as const) {
+    for (const [camino, status] of [['/api/productos?q=a%00b', 400], ['/api/productos?x=1?&q=a%00b', 400], ['/api/productos?q=a?b%00c', 400], ['/api/productos/a%00b', 404], ['/api/comercios?q=a%00b', 400], ['/api/activos/a%00b', 404]] as const) {
       expect((await fetch(raiz + camino)).status, camino).toBe(status);
     }
   });

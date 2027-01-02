@@ -116,7 +116,7 @@ export function crearVigia(mandar: (aviso: Aviso) => Promise<boolean>) {
     let firmes = fallas.filter((falla) => seguidas.get(falla)! >= MALAS);
     // Si cambia de nombre en cada lectura, igual no anda.
     if (firmes.length === 0 && malas >= MALAS) firmes = [...fallas];
-    const nuevas = fallas.filter((falla) => !firmes.includes(falla) && !avisadas.has(falla));
+    const nuevas = fallas.filter((falla) => !firmes.includes(falla) && !avisadas.has(falla) && !SIN_SONAR.has(falla));
     if (nuevas.length > 0) sueltas.push({ en: ahora, fallas: nuevas });
     sueltas = sueltas.filter(({ en }) => en > ahora - VENTANA_MS);
     if (sueltas.length >= SUELTAS) firmes.push(DE_A_RATOS);

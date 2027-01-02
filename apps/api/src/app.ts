@@ -57,7 +57,9 @@ export function createApp(): Express {
   });
   // La base no admite ese carácter y contestaría con un error: nada de lo guardado lo tiene.
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const [camino, consulta = ''] = req.originalUrl.split('?', 2);
+    // La consulta es todo lo que sigue al primer «?», aunque haya otro.
+    const [camino, ...resto] = req.originalUrl.split('?');
+    const consulta = resto.join('?');
     // Estos dos lo contestan ellos, con su propio formato.
     if (/^\/api\/(territorio|georeport)\//i.test(camino)) next();
     else if (camino.includes('%00')) res.status(404).json({ success: false, error: 'no encontrado' });

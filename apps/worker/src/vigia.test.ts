@@ -93,6 +93,16 @@ describe('cuándo avisa', () => {
     }
   });
 
+  it('errores sueltos cada dos o tres minutos tampoco suenan, ni como algo que falla de a ratos', async () => {
+    const { avisos, pasan } = probar();
+    await pasan(1);
+    for (let n = 0; n < 160; n += 1) {
+      await pasan(1, 'errores');
+      await pasan(2);
+    }
+    expect(avisos.map((a) => a.titulo)).toEqual(['Empecé a mirar DELocalSoy']);
+  });
+
   it('una lectura mala y una buena: avisa que falla de a ratos, y no dice que todo anda', async () => {
     const { avisos, pasan } = probar();
     await pasan(1);
