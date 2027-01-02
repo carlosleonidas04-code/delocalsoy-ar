@@ -10,9 +10,8 @@ import {
   ComercioHabilitacionCambioSchema,
   ComercioHabilitacionEstadoSchema,
   ComercioNodoKeySchema,
+  LARGO_MAXIMO_CLAVE_DE_LUGAR,
   RelayMensajeSchema,
-  TAXONOMIA_CANONICA_DELOCALSOY,
-  TAXONOMIA_DIRECTORIO_CANONICA,
 } from '@delocalsoy/contracts';
 import { detectaPII } from '../lib/anti-pii.js';
 import { sinAutor } from '../lib/fila-publica.js';
@@ -27,6 +26,8 @@ import { cambiarLaFicha, elTitularDe } from '../lib/fichaDelComercio.js';
 import { historialDe } from '../lib/historialDeComercio.js';
 import { habilitado } from '../lib/mercadoApertura.js';
 import { mensajesDe } from '../lib/mensajesDeComercio.js';
+import { cortar, leerUltima } from '../lib/marca.js';
+import { resolverRubro } from '../lib/rubros.js';
 import { pasoElLimite } from '../lib/rate-limit.js';
 import { ABIERTOS, estadoDeSiempre, esTitular } from '../lib/titular.js';
 import { vidrierasDe } from '../lib/vidriera.js';
@@ -101,18 +102,6 @@ interface ActivoConFicha {
   operativa?: { horario: string | null } | null;
   comercio_ficha: ComercioFichaRow | null;
 }
-// Resolución de rubro por CÓDIGO, nunca por nombre (ADR-035): primero el canon
-// de 11 rubros ratificado por la DH (fixture lote 3A, traza #243), luego los
-// códigos legados cat-* de la taxonomía agent.google. Código desconocido =>
-// label null honesto (R15): la API nunca inventa una etiqueta de rubro.
-function resolverRubro(rubroId: string): { id: string; rama: string | null; label: string | null } {
-  const canon = TAXONOMIA_DIRECTORIO_CANONICA.find((c) => c.code === rubroId);
-  if (canon) return { id: rubroId, rama: null, label: canon.name };
-  const legada = TAXONOMIA_CANONICA_DELOCALSOY.find((c) => c.idCategoria === rubroId);
-  if (legada) return { id: rubroId, rama: legada.rama, label: legada.nombre };
-  return { id: rubroId, rama: null, label: null };
-}
-
 const SOLO_MODERACION_HABILITA = 'la habilitación la comprueba la moderación: cargá el número y ponela en trámite';
 
 // Mapa a los 4 estados honestos de UI (ComercioFichaPublicaSchema): la
@@ -310,8 +299,8 @@ router.post('/', requireJwt, async (req: Request, res: Response) => {
 // sesión): SOLO comercios aprobados y públicos (moderación primero; ADR-036:
 // restricted nunca sale). Facetas ?rubro= (canon o legado cat-*) ?subnodo=
 // ?habilitacion= (estado epistémico) ?nodo= ?bbox= (ST_Intersects sobre el
-// índice GiST — rama cruda, patrón activos.ts). take 100: paginación v1 =
-// recorte honesto declarado en MK-0 §2.5.
+// índice GiST — rama cruda, patrón activos.ts; corta en 100). Sin bbox, de a
+// 100 y con `siguiente` para pedir los que siguen (5.10).
 router.get('/', async (req: Request, res: Response) => {
   try {
     const rubroCrudo = typeof req.query.rubro === 'string' ? req.query.rubro : undefined;
@@ -332,7 +321,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     let subnodo: string | undefined;
     if (subnodoCrudo !== undefined) {
-      if (!/^[a-z0-9_]+$/.test(subnodoCrudo) || subnodoCrudo.length > 60) {
+      if (!/^[a-z0-9_]+$/.test(subnodoCrudo) || subnodoCrudo.length > LARGO_MAXIMO_CLAVE_DE_LUGAR) {
         res.status(400).json({ success: false, error: 'subnodo inválido' });
         return;
       }
@@ -418,13 +407,20 @@ router.get('/', async (req: Request, res: Response) => {
       return;
     }
 
+    const desde = typeof req.query.seguir === 'string' ? leerUltima(req.query.seguir) : undefined;
+    if (desde === null) {
+      res.status(400).json({ success: false, error: 'esa página no existe: empezá de nuevo' });
+      return;
+    }
+
     // Sin bbox: findMany con include (la ficha 1:1 viaja en la relación).
-    const activos = await prisma.activos.findMany({
+    const leidos = await prisma.activos.findMany({
       where: {
         estado: 'aprobado', // solo lo aprobado se publica (moderación primero)
         visibilidad: 'public', // ADR-036: restricted nunca sale por lectura pública
         ...(nodo !== undefined ? { nodo_key: nodo } : {}),
         ...(subnodo !== undefined ? { subnodo_key: subnodo } : {}),
+        ...(desde !== undefined ? { OR: [{ created_at: { lt: desde.en } }, { created_at: desde.en, id: { gt: desde.id } }] } : {}),
         // Sin ficha no es un comercio: una capilla o una biblioteca son activos y no van acá.
         comercio_ficha: {
           isNot: null,
@@ -437,12 +433,13 @@ router.get('/', async (req: Request, res: Response) => {
         },
       },
       include: { comercio_ficha: true, operativa: { select: { horario: true } } },
-      orderBy: { created_at: 'desc' },
-      take: 100,
+      orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+      take: 101,
     });
-    const vidrieras = await vidrierasDe((activos as ActivoConFicha[]).map((a) => a.id));
-    const data = (activos as ActivoConFicha[]).map((a) => ({ ...fichaPublica(a), vidriera: vidrieras.get(a.id) ?? null }));
-    res.json({ success: true, data, count: data.length });
+    const { filas: activos, siguiente } = cortar(leidos as ActivoConFicha[], 100, (a) => ({ en: new Date(a.created_at), id: a.id }));
+    const vidrieras = await vidrierasDe(activos.map((a) => a.id));
+    const data = activos.map((a) => ({ ...fichaPublica(a), vidriera: vidrieras.get(a.id) ?? null }));
+    res.json({ success: true, data, count: data.length, siguiente });
   } catch (err) {
     // AUD-06 (#100): el detalle queda en stdout del servidor, nunca en la respuesta.
     console.error('[comercios] listar:', err instanceof Error ? err.message : String(err));

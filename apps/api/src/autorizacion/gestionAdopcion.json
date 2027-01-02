@@ -1,0 +1,6 @@
+{
+  "nota": "9.4 (Ola 9, épica #1117): el panel de adopción, solo lectura, para quien modera. Sin sello, sin datos de personas.",
+  "operaciones": {
+    "GET /adopcion": "admin, moderador"
+  }
+}

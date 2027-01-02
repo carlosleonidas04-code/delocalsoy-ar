@@ -1,0 +1,13 @@
+{
+  "nota": "5.10, parte A: la portada, la lista, la guía, los rubros y «Más cerca». Las lee cualquiera; «cerca» va por POST para que la ubicación no quede en una dirección, y no escribe nada",
+  "operaciones": {
+    "GET /comercios": "publica",
+    "GET /ofertas": "publica",
+    "GET /portada": "publica",
+    "GET /rubros": "publica",
+    "POST /cerca": "publica"
+  },
+  "publicas_que_escriben": {
+    "POST /cerca": "No escribe: va por POST para que la ubicación de quien mira no quede en una dirección ni en los registros"
+  }
+}

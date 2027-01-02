@@ -101,7 +101,22 @@ export const DirectoryCategorySchema = z.object({
 }).strict();
 export type DirectoryCategory = z.infer<typeof DirectoryCategorySchema>;
 
-/** CANON RATIFICADO DH: 11 categorias (verbatim del fixture lote 3A). */
+const adentro = (code: string, name: string, synonyms: string, requiredAttributes = ['service_mode'], optionalAttributes: string[] = []): DirectorySubcategory => ({
+  code,
+  name,
+  description: name,
+  isActive: true,
+  requiredAttributes,
+  optionalAttributes,
+  synonyms: synonyms.split(', '),
+});
+
+/**
+ * Los 11 rubros y los de adentro, con los nombres de la ficha aprobada «Los rubros»
+ * (docs/pantallas/FICHAS_PANTALLAS_MERCADO.md; 5.10, parte A). Un código que ya se usó
+ * no se cambia ni se borra. Los sinónimos son otras formas de nombrar el rubro: los usa
+ * el buscador. No van productos, porque «pan» traería todo lo de cada panadería.
+ */
 export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
   {
     code: 'food_drink',
@@ -109,18 +124,34 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Comercios de proximidad, panaderías, cafeterías, viandas y gastronomía local.',
     isActive: true,
     subcategories: [
-      { code: 'food_drink.grocery', name: 'Almacén y despensa', description: 'Alimentos y artículos cotidianos', isActive: true, requiredAttributes: ['service_mode', 'coverage_area'], optionalAttributes: ['payment_methods'], synonyms: ['despensa', 'almacén', 'minimercado'] },
-      { code: 'food_drink.cafe', name: 'Cafetería', description: 'Café de especialidad, infusiones y desayunos', isActive: true, requiredAttributes: ['service_mode', 'schedule'], optionalAttributes: ['accessibility', 'payment_methods'], synonyms: ['café', 'coffee shop'] },
-      { code: 'food_drink.restaurant', name: 'Restaurante y bistró', description: 'Gastronomía para consumo en el local o retiro', isActive: true, requiredAttributes: ['service_mode', 'schedule'], optionalAttributes: ['accessibility'], synonyms: ['restaurante', 'comedor'] },
+      adentro('food_drink.grocery', 'Almacén y alimentos', 'despensa, almacén, minimercado, autoservicio, dietética', ['service_mode', 'coverage_area'], ['payment_methods']),
+      adentro('food_drink.cafe', 'Cafetería', 'café, coffee shop, confitería', ['service_mode', 'schedule'], ['accessibility', 'payment_methods']),
+      adentro('food_drink.butcher', 'Carnicería, fiambrería y granja', 'carnicero, pollería, pescadería, huevería'),
+      adentro('food_drink.regional', 'Gastronomía regional', 'comida regional, comida típica, empanadas'),
+      adentro('food_drink.ice_cream', 'Heladería', 'helados, heladero'),
+      adentro('food_drink.kiosk', 'Kiosco y despensa', 'quiosco, maxikiosco, golosinas'),
+      adentro('food_drink.bakery', 'Panadería y elaborados', 'panadero, panificadora, panificación, pastelería, repostería'),
+      adentro('food_drink.restaurant', 'Restaurante', 'restorán, comedor, bistró, parrilla, pizzería', ['service_mode', 'schedule'], ['accessibility']),
+      adentro('food_drink.takeaway', 'Rotisería y viandas', 'comida para llevar, casa de comidas, sandwichería'),
+      adentro('food_drink.greengrocer', 'Verdulería y agroecología', 'verdulero, frutería, huerta'),
+      adentro('food_drink.wine', 'Vinos y otras bebidas', 'vinoteca, bodega, cervecería'),
     ],
   },
   {
     code: 'retail',
-    name: 'Comercio y retail',
+    name: 'Comercio',
     description: 'Librerías, indumentaria, ferreterías y artículos para el hogar.',
     isActive: true,
     subcategories: [
-      { code: 'retail.books', name: 'Librería y papelería', description: 'Libros, apuntes universitarios y material de estudio', isActive: true, requiredAttributes: ['service_mode'], optionalAttributes: ['payment_methods'], synonyms: ['librería', 'fotocopias'] },
+      adentro('retail.hardware', 'Ferretería, electricidad y bazar', 'ferretero, herramientas, bulonería, casa de electricidad'),
+      adentro('retail.clothing', 'Indumentaria, calzado y arreglos', 'ropa, tienda, zapatería, zapatillas, mercería'),
+      adentro('retail.toys_gifts', 'Juguetería y regalos', 'juguetes, regalería, cotillón'),
+      adentro('retail.books', 'Librería y papelería', 'librería, fotocopias, útiles', ['service_mode'], ['payment_methods']),
+      adentro('retail.cleaning', 'Limpieza suelta e higiene', 'artículos de limpieza, perfumería'),
+      adentro('retail.building_materials', 'Materiales de construcción', 'corralón, pinturería, sanitarios'),
+      adentro('retail.home_goods', 'Muebles y artículos del hogar', 'mueblería, electrodomésticos, colchonería'),
+      adentro('retail.spare_parts', 'Repuestos', 'casa de repuestos, autopartes, baterías'),
+      adentro('retail.pets_feed', 'Veterinaria, forrajería y mascotas', 'veterinario, forraje, alimento balanceado'),
     ],
   },
   {
@@ -129,7 +160,13 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Estudios de arquitectura, ingeniería, diseño, abogacía y contabilidad.',
     isActive: true,
     subcategories: [
-      { code: 'professional_services.engineering', name: 'Ingeniería y cálculo estructural', description: 'Proyectos de ingeniería civil, eléctrica y química', isActive: true, requiredAttributes: ['service_mode'], optionalAttributes: ['audience'], synonyms: ['estudio técnico', 'ingenieros'] },
+      adentro('professional_services.legal', 'Abogacía', 'abogado, abogada, estudio jurídico'),
+      adentro('professional_services.architecture', 'Arquitectura y planos', 'arquitecto, arquitecta, maestro mayor de obras'),
+      adentro('professional_services.computing', 'Computación y páginas web', 'informática, programación, técnico en computación'),
+      adentro('professional_services.accounting', 'Contaduría y trámites', 'contador, contadora, gestoría, gestor'),
+      adentro('professional_services.photography', 'Fotografía', 'fotógrafo, fotógrafa, fotos'),
+      adentro('professional_services.printing_design', 'Imprenta y diseño', 'gráfica, diseñador, cartelería'),
+      adentro('professional_services.engineering', 'Ingeniería y cálculo', 'estudio técnico, ingenieros', ['service_mode'], ['audience']),
     ],
   },
   {
@@ -138,7 +175,16 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Electricistas, plomeros, refrigeración, mantenimiento y carpintería.',
     isActive: true,
     subcategories: [
-      { code: 'home_technical.electrician', name: 'Electricidad residencial e industrial', description: 'Instalaciones, tableros y mantenimiento eléctrico', isActive: true, requiredAttributes: ['service_mode', 'coverage_area'], optionalAttributes: ['schedule'], synonyms: ['electricista', 'técnico matriculado'] },
+      adentro('home_technical.hvac', 'Aire y calefacción', 'aire acondicionado, refrigeración, calefactor'),
+      adentro('home_technical.masonry_painting', 'Albañilería y pintura', 'albañil, pintor, durlock, revoque'),
+      adentro('home_technical.bike_phone_repair', 'Bicicletería, telefonía y reparaciones', 'bicicletero, arreglo de celulares, service'),
+      adentro('home_technical.carpentry_metalwork', 'Carpintería y herrería', 'carpintero, herrero, soldador'),
+      adentro('home_technical.electrician', 'Electricidad', 'electricista, técnico matriculado', ['service_mode', 'coverage_area'], ['schedule']),
+      adentro('home_technical.moving', 'Fletes y mudanzas', 'fletero, flete, transporte'),
+      adentro('home_technical.gas_plumbing', 'Gas y plomería', 'gasista, plomero'),
+      adentro('home_technical.gardening', 'Jardinería y riego', 'jardinero, poda, parquero'),
+      adentro('home_technical.house_cleaning', 'Limpieza', 'limpieza de casas, limpieza de oficinas'),
+      adentro('home_technical.mechanics', 'Mecánica y gomería', 'mecánico, taller mecánico, gomero, chapista'),
     ],
   },
   {
@@ -147,7 +193,11 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Kinesiología, nutrición, psicología, ópticas y actividad física.',
     isActive: true,
     subcategories: [
-      { code: 'health_wellness.physio', name: 'Kinesiología y rehabilitación', description: 'Rehabilitación postural y deportiva', isActive: true, requiredAttributes: ['service_mode', 'schedule'], optionalAttributes: ['accessibility'], synonyms: ['kinesiólogo', 'fisioterapia'] },
+      adentro('health_wellness.beauty', 'Estética y masajes', 'manicura, masajista, depilación'),
+      adentro('health_wellness.pharmacy', 'Farmacia y salud', 'farmacéutico, remedios, herboristería'),
+      adentro('health_wellness.physio', 'Kinesiología y rehabilitación', 'kinesiólogo, fisioterapia', ['service_mode', 'schedule'], ['accessibility']),
+      adentro('health_wellness.optics_orthopedics', 'Óptica y ortopedia', 'anteojos, lentes'),
+      adentro('health_wellness.hairdresser', 'Peluquería y barbería', 'peluquero, peluquera, barbero, corte de pelo'),
     ],
   },
   {
@@ -156,7 +206,10 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Academias de idiomas, tutorías, talleres artísticos y centros universitarios.',
     isActive: true,
     subcategories: [
-      { code: 'education_training.university', name: 'Centros universitarios e institutos', description: 'Facultades, secretarías y centros de investigación', isActive: true, requiredAttributes: ['service_mode'], optionalAttributes: ['audience', 'accessibility'], synonyms: ['universidad', 'facultad'] },
+      adentro('education_training.tutoring', 'Apoyo escolar', 'maestra particular, profesor particular, clases particulares'),
+      adentro('education_training.university', 'Centros universitarios e institutos', 'universidad, facultad, instituto', ['service_mode'], ['audience', 'accessibility']),
+      adentro('education_training.courses', 'Cursos y talleres', 'curso, capacitación, academia'),
+      adentro('education_training.languages', 'Idiomas', 'inglés, portugués, italiano'),
     ],
   },
   {
@@ -165,7 +218,11 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Teatros, museos, salas de ensayo, galerías y centros comunitarios.',
     isActive: true,
     subcategories: [
-      { code: 'culture_leisure.theater', name: 'Teatros y auditorios', description: 'Espacios de artes escénicas y acústicas', isActive: true, requiredAttributes: ['service_mode', 'schedule'], optionalAttributes: ['accessibility'], synonyms: ['teatro', 'auditorio'] },
+      adentro('culture_leisure.tours', 'Excursiones y guías de turismo', 'guía, paseo, excursión, turismo'),
+      adentro('culture_leisure.events', 'Fiestas y eventos', 'animación, catering, sonido'),
+      adentro('culture_leisure.sports', 'Gimnasio y deporte', 'gimnasio, yoga, entrenador'),
+      adentro('culture_leisure.music_dance', 'Música y baile', 'músico, danza, folklore, guitarra'),
+      adentro('culture_leisure.theater', 'Teatros y auditorios', 'teatro, auditorio', ['service_mode', 'schedule'], ['accessibility']),
     ],
   },
   {
@@ -174,7 +231,12 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Artesanías, cerámica, elaboración de conservas, software y manufactura.',
     isActive: true,
     subcategories: [
-      { code: 'local_production.crafts', name: 'Artesanías y cerámica cuyana', description: 'Piezas artesanales hechas en San Juan', isActive: true, requiredAttributes: ['local_origin', 'service_mode'], optionalAttributes: ['trust_level'], synonyms: ['artesanía', 'cerámica'] },
+      adentro('local_production.crafts', 'Artesanías y cerámica cuyana', 'artesanía, artesano, cerámica', ['local_origin', 'service_mode'], ['trust_level']),
+      adentro('local_production.sewing', 'Costura y tejido', 'costurera, modista, tejedora, ruedos'),
+      adentro('local_production.preserves', 'Dulces, conservas y aceites', 'dulce casero, conserva, aceite de oliva, miel'),
+      adentro('local_production.farm_produce', 'Fruta y verdura de la finca', 'finca, chacra, productor'),
+      adentro('local_production.custom_furniture', 'Muebles a medida', 'mueblero, ebanista'),
+      adentro('local_production.nursery', 'Semillas y vivero', 'vivero, plantas, plantines'),
     ],
   },
   {
@@ -183,7 +245,10 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Cooperativas de trabajo, ferias populares, mutuales y reciclaje.',
     isActive: true,
     subcategories: [
-      { code: 'social_economy.coop', name: 'Cooperativas de trabajo y servicios', description: 'Organizaciones democráticas de producción y servicios', isActive: true, requiredAttributes: ['service_mode'], optionalAttributes: ['trust_level'], synonyms: ['cooperativa', 'asociación'] },
+      adentro('social_economy.textile_coop', 'Cooperativa textil y lanas', 'hilandería, lana, telar'),
+      adentro('social_economy.coop', 'Cooperativas de trabajo y servicios', 'cooperativa, asociación, mutual', ['service_mode'], ['trust_level']),
+      adentro('social_economy.fairs', 'Ferias y productores asociados', 'feria, feriante'),
+      adentro('social_economy.recycling', 'Recuperación y reciclado', 'reciclaje, cartonero, recuperador'),
     ],
   },
   {
@@ -192,7 +257,10 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Salones para talleres, coworking, cocinas compartidas y depósitos.',
     isActive: true,
     subcategories: [
-      { code: 'spaces_rentals.cowork', name: 'Salones y coworking comunitario', description: 'Puestos de trabajo y salas de reunión', isActive: true, requiredAttributes: ['service_mode', 'schedule'], optionalAttributes: ['accessibility'], synonyms: ['coworking', 'sala de reuniones'] },
+      adentro('spaces_rentals.courts', 'Canchas', 'cancha de fútbol, pádel, tenis'),
+      adentro('spaces_rentals.tools', 'Herramientas y equipos', 'alquiler de herramientas, hormigonera, andamios'),
+      adentro('spaces_rentals.party_halls', 'Salones de fiesta', 'salón de eventos, quincho, pelotero'),
+      adentro('spaces_rentals.cowork', 'Salones y espacios de trabajo compartidos', 'coworking, sala de reuniones', ['service_mode', 'schedule'], ['accessibility']),
     ],
   },
   {
@@ -201,7 +269,9 @@ export const TAXONOMIA_DIRECTORIO_CANONICA: DirectoryCategory[] = [
     description: 'Municipios, uniones vecinales, clubes y bibliotecas populares.',
     isActive: true,
     subcategories: [
-      { code: 'institutions_organizations.civic', name: 'Centros vecinales y cívicos', description: 'Articulación ciudadana barrial', isActive: true, requiredAttributes: ['service_mode'], optionalAttributes: ['accessibility'], synonyms: ['unión vecinal', 'centro comunitario'] },
+      adentro('institutions_organizations.libraries', 'Bibliotecas populares', 'biblioteca'),
+      adentro('institutions_organizations.civic', 'Centros vecinales y cívicos', 'centro comunitario, centro vecinal', ['service_mode'], ['accessibility']),
+      adentro('institutions_organizations.clubs', 'Clubes y uniones vecinales', 'club, unión vecinal'),
     ],
   },
 ];
