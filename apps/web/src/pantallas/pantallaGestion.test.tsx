@@ -73,7 +73,7 @@ describe('Gestión', () => {
   });
 
   it('en Más, la entrada solo la ve quien modera', () => {
-    const mas = () => renderToStaticMarkup(createElement(PantallaMas, { nodoKey: 'capital', comercioId: null, ancla: null }));
+    const mas = () => renderToStaticMarkup(createElement(PantallaMas, { nodoKey: 'capital', ancla: null }));
     expect(mas()).toContain('href="#/gestion"');
     for (const rol of ['ciudadano', null]) {
       mundo.rol = rol;

@@ -49,6 +49,8 @@ export const RUBROS_HABILITADOS: readonly string[] = [
 ];
 
 export const lugarAbierto = (nodoKey: string): boolean => LUGARES_ABIERTOS.has(nodoKey);
+/** Si en ese departamento ya se compra. Sin departamento, si se compra en alguno. */
+export const comprasAbiertas = (departamento: string | null): boolean => (departamento === null ? LUGARES_ABIERTOS.size > 0 : lugarAbierto(departamento));
 export const rubroHabilitado = (rubroId: string): boolean => RUBROS_HABILITADOS.includes(rubroId);
 
 export const vendeComida = (rubroId: string): boolean => /^(food_drink(\.|$)|cat-almacen-barrial$|cat-gastronomia-regional$)/.test(rubroId);

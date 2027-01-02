@@ -31,10 +31,9 @@ test('un precio más bajo: el tachado sale solo, se ve en Ofertas y se apaga', a
   await publicar.click();
   await expect(page.getByText(`La promoción de «${nombre}» ya se ve`)).toBeFocused();
 
-  await page.goto('/#mas');
-  await page.getByRole('button', { name: /^Ofertas/ }).click();
-  const tarjeta = page.locator('.ofertas__tarjeta', { hasText: nombre });
-  await expect(tarjeta.getByText(/^\$\s*9\.500$/)).toBeVisible();
+  await page.goto('/#/mercado/ofertas');
+  const tarjeta = page.locator('.mercado-lista > li', { hasText: nombre });
+  await expect(tarjeta.locator('.mercado-precio')).toHaveText(/^\$\s*9\.500(?!\d)/);
   await expect(tarjeta.locator('s')).toHaveText(/12\.000/);
   await expect(tarjeta.getByText('hasta 5 por día')).toBeVisible();
   await tarjeta.getByRole('link', { name: 'LOS DATOS DE QUIEN VENDE' }).click();

@@ -16,6 +16,7 @@ celular, a 390 px. Corre sola en cada PR: `.github/workflows/recorridos.yml`.
 - **`accesibilidad.spec.ts`**: todas las pantallas de `apps/web/src/rutas.ts`, en claro y en
   oscuro. Sin fallas de WCAG 2.2 A y AA que axe pueda ver, sin desborde de ancho, sin errores de
   la página, sin respuestas de error y sin quedar en «No encontramos…».
+- **`vigilancia.spec.ts`**: la API ve que la base, Redis y el worker andan.
 - **`sin-conexion.spec.ts`**: con una sola visita, la plataforma abre sin conexión. Solo en Chromium.
 
 En GitHub se recorre también con WebKit, el motor de Safari, en claro.

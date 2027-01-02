@@ -192,7 +192,7 @@ function Avisar({ tipo, id }: QueSeAvisa) {
   return (
     <div className="card pantalla-datos">
       <p>
-        <a className="datos-enlace" href={(comercioId !== null && hashDeComercio(comercioId)) || '#mercado-proximidad'}>
+        <a className="datos-enlace" href={(comercioId !== null && hashDeComercio(comercioId)) || '#/mercado'}>
           {comercioId === null ? 'Al mercado' : 'Al comercio'}
         </a>
       </p>

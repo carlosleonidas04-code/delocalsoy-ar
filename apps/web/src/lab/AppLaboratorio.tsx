@@ -169,14 +169,6 @@ const UciPanel = lazy(() =>
     default: m.UciPanel,
   })),
 );
-/* Épica ÁREA DE MARKETPLACE Y VITRINA DEL TERRITORIO #842: MV-R1 — el
-   panel del módulo M-MV SOLO se monta bajo #lab: lazy() para que sus
-   textos no viajen en el chunk inicial. */
-const MarketplaceVitrinaPanel = lazy(() =>
-  import('../components/mv/MarketplaceVitrinaPanel').then((m) => ({
-    default: m.MarketplaceVitrinaPanel,
-  })),
-);
 /* Épica ÁREA DE AGUA Y CUENCAS DEL TERRITORIO #854: CUEN-R1 — el panel
    del módulo M-CUEN SOLO se monta bajo #lab: lazy() para que sus textos
    no viajen en el chunk inicial. Complemento metodológico de M-CUENCA. */
@@ -1228,11 +1220,6 @@ export function AppLaboratorio() {
         transversal bajo #lab. M0 declarada: 1 lazy + 1 mount; sin rutas
         nuevas (openapi intacta). */}
         <UciPanel />
-
-        {/* Épica ÁREA DE MARKETPLACE Y VITRINA DEL TERRITORIO #842: MV-R1 —
-        módulo M-MV transversal bajo #lab. M0 declarada: 1 lazy + 1 mount;
-        sin rutas nuevas (openapi intacta). */}
-        <MarketplaceVitrinaPanel />
 
         {/* Épica ÁREA DE AGUA Y CUENCAS DEL TERRITORIO #854: CUEN-R1 —
         módulo M-CUEN transversal bajo #lab. Complemento metodológico de
