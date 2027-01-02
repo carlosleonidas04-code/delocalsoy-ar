@@ -13,16 +13,17 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
       ['Territorio', 'Recorrido por los nodos', 'Información de Caucete', 'Datos abiertos', 'Libro de sellos', 'Mis murales'],
       ['Señal', 'Relevamiento', 'Mis reportes'],
       ['Decisión', 'Gestión', 'Herramientas por rol'],
-      ['Economía', 'Comercios', 'Ofertas', 'Mi comercio', 'Ofrecer un producto de un lugar', 'Cuidados'],
+      ['Economía', 'Mercado', 'Mi comercio', 'Ofrecer un producto de un lugar', 'Cuidados'],
       ['Mi cuenta', 'Mi cuenta', 'Cómo se ve'],
       ['Encontrar y entender', 'Ayuda'],
     ]);
   });
 
   it('nada se pierde de lo que estaba en Más, y todo está a un toque', () => {
-    const antes = ['Recorrido por los nodos', 'Información de Caucete', 'Comercios', 'Ofertas', 'Mi comercio', 'Cuidados',
+    const antes = ['Recorrido por los nodos', 'Información de Caucete', 'Mi comercio', 'Cuidados',
       'Herramientas por rol', 'Relevamiento', 'Mi cuenta', 'Cómo se ve'];
-    const nuevas = ['Mis murales', 'Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes', 'Ayuda', 'Ofrecer un producto de un lugar'];
+    // «Mercado» reúne lo que eran «Comercios» y «Ofertas» (5.10).
+    const nuevas = ['Mercado', 'Mis murales', 'Datos abiertos', 'Libro de sellos', 'Gestión', 'Mis reportes', 'Ayuda', 'Ofrecer un producto de un lugar'];
     expect(todas.map((f) => f.titulo).sort()).toEqual([...antes, ...nuevas].sort());
   });
 
@@ -32,23 +33,22 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
     for (const f of todas) if ('hash' in f) expect(resolverRuta(f.hash)?.ruta.destino, f.hash).toBeTruthy();
   });
 
-  it('Gestión es para quien modera; Ofertas, solo con datos reales; un plano sin filas no se muestra', () => {
+  it('Gestión es para quien modera; Mercado, solo con datos reales; un plano sin filas no se muestra', () => {
     const ve = (puedeModerar: boolean, datosReales: boolean) =>
       M.planosVisibles({ puedeModerar, datosReales }).flatMap((p) => p.filas.map((f) => f.titulo));
-    expect(ve(true, true)).toHaveLength(17);
+    expect(ve(true, true)).toHaveLength(16);
     expect(ve(false, true)).not.toContain('Gestión');
-    expect(ve(true, false)).not.toContain('Ofertas');
+    expect(ve(true, false)).not.toContain('Mercado');
     for (const plano of M.planosVisibles({ puedeModerar: false, datosReales: false })) {
       expect(plano.filas.length).toBeGreaterThan(0);
     }
   });
 
   it('la dirección abre su sección; una que no pide ninguna, ninguna', () => {
-    expect(M.seccionPedida('ABC_9', null)).toBe('comercios');
-    expect(M.seccionPedida(null, 'mercado-proximidad')).toBe('comercios');
-    expect(M.seccionPedida(null, 'productos-comercio')).toBe('mi-comercio');
-    expect(M.seccionPedida(null, null)).toBeNull();
-    expect(M.seccionPedida(null, 'otra')).toBeNull();
+    expect(M.seccionPedida('sumar-comercio')).toBe('herramientas');
+    expect(M.seccionPedida('productos-comercio')).toBe('mi-comercio');
+    expect(M.seccionPedida(null)).toBeNull();
+    expect(M.seccionPedida('otra')).toBeNull();
   });
 
   it('lenguaje de vecino: sin siglas ni jerga', () => {

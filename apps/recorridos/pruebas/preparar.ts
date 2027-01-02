@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { prisma } from '@delocalsoy/db';
-import { AVISO, COMERCIO, CON_HISTORIA, COMERCIO_QUE_VENDE, ENLACE_BUENO, idDe, LUGAR, MENSAJE, MURAL, OFERTA, permisoDe, RECLAMO, REPORTE, type Rol } from './entorno';
+import { LOS_DE_ANGACO, AVISO, COMERCIO, CON_HISTORIA, COMERCIO_QUE_VENDE, ENLACE_BUENO, idDe, LUGAR, MENSAJE, MURAL, OFERTA, permisoDe, RECLAMO, REPORTE, type Rol } from './entorno';
 
 async function siFalta(existe: Promise<unknown>, crear: () => Promise<unknown>): Promise<void> {
   if ((await existe) === null) await crear();
@@ -76,6 +76,27 @@ export default async function preparar(): Promise<void> {
         },
       });
       await prisma.oferta_precios.updateMany({ where: { producto_id: id }, data: { desde: new Date(Date.now() - 10 * 86_400_000) } });
+    });
+  }
+  // Cuatro panaderías de Angaco, para la portada del mercado: entran de a tres.
+  for (const [i, nombre] of LOS_DE_ANGACO.entries()) {
+    const id = `recorridos-angaco-${i}`;
+    await siFalta(prisma.activos.findUnique({ where: { id } }), () =>
+      prisma.activos.create({
+        data: {
+          ...comun, id, tipo: 'local', titulo: nombre, nodo_key: 'angaco',
+          comercio_ficha: { create: { rubro_id: 'food_drink.bakery', atributos: {}, habilitacion: { estado: 'verificada' }, titularidad: { estado: 'verificada' } } },
+          titulares: { create: { usuario_id: idDe('vende'), estado: 'comprobado', metodo: 'cuit', nombre_legal: nombre, cuit: '30000000015', comprobado_en: new Date() } },
+        },
+      }));
+    await siFalta(prisma.productos.findUnique({ where: { id: `${id}-pan` } }), async () => {
+      const titular = await prisma.comercio_titulares.findFirstOrThrow({ where: { activo_id: id } });
+      await prisma.productos.create({
+        data: {
+          id: `${id}-pan`, activo_id: id, slug: `${id}-pan`, nombre: 'Pan casero', categoria: 'food_drink', estado: 'aprobado', temporada_meses: [], created_by_hash: 'recorridos', tipo: 'comida', formas: ['en_el_local'],
+          arrepentimiento: 'no_tiene', sin_arrepentimiento_por: 'se_echa_a_perder', precio_centavos: (i + 2) * 100_000, precio_sin_impuestos_centavos: (i + 2) * 90_000, unidad: 'kilo', hoy: 'disponible', hoy_confirmado_en: new Date(), se_hace_en: 'angaco', a_cargo_de: titular.id,
+        },
+      });
     });
   }
   await siFalta(prisma.activos.findUnique({ where: { id: LUGAR } }), () =>

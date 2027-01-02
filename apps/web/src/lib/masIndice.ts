@@ -14,8 +14,6 @@ export type SeccionMas =
   | 'informacion-caucete'
   | 'relevamiento'
   | 'herramientas'
-  | 'comercios'
-  | 'ofertas'
   | 'mi-comercio'
   | 'ofrecer-producto'
   | 'cuidados';
@@ -69,8 +67,7 @@ export const PLANOS_MAS: readonly PlanoMas[] = [
     titulo: 'Economía',
     pregunta: '¿Qué circula?',
     filas: [
-      { titulo: 'Comercios', seccion: 'comercios' },
-      { titulo: 'Ofertas', seccion: 'ofertas', soloCon: 'datosReales' },
+      { titulo: 'Mercado', hash: '#/mercado', soloCon: 'datosReales' },
       { titulo: 'Mi comercio', seccion: 'mi-comercio' },
       { titulo: 'Ofrecer un producto de un lugar', seccion: 'ofrecer-producto' },
       { titulo: 'Cuidados', seccion: 'cuidados' },
@@ -111,15 +108,15 @@ export function planosVisibles({
 
 /** Qué fila abre cada dirección que lleva a una sección de Más (rutas.ts, «seccionMas»). */
 const SECCION_POR_DIRECCION: Readonly<Record<string, SeccionMas>> = {
-  'mercado-proximidad': 'comercios',
+  // Sumar un comercio o un oficio: está ahí hasta que tenga su pantalla.
+  'sumar-comercio': 'herramientas',
   'mi-comercio': 'mi-comercio',
   // La de «Productos ofrecidos», que se retiró (5.8): los enlaces guardados siguen andando.
   'productos-comercio': 'mi-comercio',
 };
 
 /** La sección que pide la dirección, si pide alguna. */
-export function seccionPedida(comercioId: string | null, ancla: string | null): SeccionMas | null {
-  if (comercioId !== null) return 'comercios';
+export function seccionPedida(ancla: string | null): SeccionMas | null {
   return ancla === null ? null : (SECCION_POR_DIRECCION[ancla] ?? null);
 }
 

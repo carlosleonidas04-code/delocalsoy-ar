@@ -58,7 +58,7 @@ test('elegir tres, el toldo y la frase, y verlo en la ficha', async ({ page, con
   // Una que se retira sale sola.
   await prisma.productos.updateMany({ where: { activo_id: id, nombre: 'Chal' }, data: { estado: 'archivado', retirada_en: new Date() } });
   await page.reload();
-  await expect(tarjeta.getByRole('listitem')).toHaveCount(2);
+  await expect(tarjeta.getByLabel(/^En la vidriera de/).getByRole('listitem')).toHaveCount(2);
   if (process.env.FOTOS) await tarjeta.screenshot({ path: '/tmp/v-tarjeta.png' });
   await page.goto(`/#/mi/comercio/${id}/vidriera`);
   await expect(page.getByLabel('Poncho', { exact: true })).toBeChecked();

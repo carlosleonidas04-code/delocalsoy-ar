@@ -3,6 +3,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import { randomUUID } from 'node:crypto';
 import { levelForStatus, logJson } from './logger.js';
 import { frenarEscriturasPorIp } from './lib/rate-limit.js';
+import { anotarError } from './lib/vigilancia.js';
 // WP-1.4 (Ola 1 · ADR-094): el registro de módulos (modulos.ts) es la única
 // fuente de montajes de la API. La historia de cada uno (issue, ADR,
 // decisión DH) vive condensada en su `nota`; rutas-colision.test.ts fija
@@ -43,6 +44,7 @@ export function createApp(): Express {
     res.setHeader('X-Request-Id', requestId);
     const start = process.hrtime.bigint();
     res.on('finish', () => {
+      if (res.statusCode === 500) anotarError();
       logJson(levelForStatus(res.statusCode), 'http_request', {
         request_id: requestId,
         method: req.method,
@@ -52,6 +54,17 @@ export function createApp(): Express {
       });
     });
     next();
+  });
+  // La base no admite ese carácter y contestaría con un error: nada de lo guardado lo tiene.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    // La consulta es todo lo que sigue al primer «?», aunque haya otro.
+    const [camino, ...resto] = req.originalUrl.split('?');
+    const consulta = resto.join('?');
+    // Estos dos lo contestan ellos, con su propio formato.
+    if (/^\/api\/(territorio|georeport)\//i.test(camino)) next();
+    else if (camino.includes('%00')) res.status(404).json({ success: false, error: 'no encontrado' });
+    else if (consulta.includes('%00')) res.status(400).json({ success: false, error: 'hay un carácter que no se admite' });
+    else next();
   });
   // Después del registro, para que un freno o un cuerpo ilegible también queden anotados.
   app.use(frenarEscriturasPorIp);

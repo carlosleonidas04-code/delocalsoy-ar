@@ -135,6 +135,13 @@ describe.skipIf(!dbUp)('la escalera', () => {
     const quiere = { en: DISTRITO, no_alcanzan: [BARRIO] };
     for (const mas of ['', `&q=${marca}`, '&rubro=retail.hardware', '&promocion=si']) expect((await bien(`/api/mercado/ofertas?lugar=${BARRIO}${mas}`)).empieza, mas).toEqual(quiere);
     for (const que of ['portada', 'comercios', 'rubros']) expect((await bien(`/api/mercado/${que}?lugar=${BARRIO}`)).empieza, que).toEqual(quiere);
+    // Las pantallas dicen de qué lugar hablan y que ahí todavía no se compra (parte B).
+    for (const que of ['portada', 'ofertas', 'comercios', 'rubros']) {
+      expect(await bien(`/api/mercado/${que}?lugar=${BARRIO}`), que).toMatchObject({ lugar: { clave: BARRIO }, compras_abiertas: false });
+      expect(await bien(`/api/mercado/${que}`), que).toMatchObject({ lugar: null, compras_abiertas: false });
+    }
+    const portada = await bien(`/api/mercado/portada?lugar=${BARRIO}&q=${marca}`);
+    for (const l of portada.data) expect(portada.escalones.map((x: any) => x.clave)).toContain(l.escalon);
   });
 
   it('si ahí no hay nada, sigue en el escalón que sigue y lo dice', async () => {

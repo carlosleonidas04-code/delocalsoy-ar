@@ -79,3 +79,4 @@ export function erroresDe(pagina: Page): string[] {
   pagina.on('pageerror', (e) => errores.push(e.message));
   return errores;
 }
+export const LOS_DE_ANGACO = ['Panadería El Álamo', 'Panadería La Cañada', 'Panadería Los Olivos', 'Panadería San Martín'] as const;

@@ -118,6 +118,8 @@ export interface ComercioEnLista extends DeQuien {
   distancia?: Distancia | null;
 }
 export interface LocalEnPortada extends ComercioEnLista {
+  /** El escalón más chico que lo incluye. */
+  escalon: string;
   /** Cuántas de las suyas entran en lo que se eligió. */
   encontradas: number;
   primeras: OfertaEnLista[];
@@ -128,4 +130,28 @@ export interface RubroConCantidades {
   comercios: number;
   con_ofertas: number;
   ofertas: number;
+}
+
+/** Lo que trae la primera página de cualquiera de las listas. Las que siguen traen `data`, `en` y `siguiente`. */
+export interface PrimeraPagina<T, X extends EscalonDelMercado> {
+  data: T[];
+  siguiente: string | null;
+  /** El que eligió la persona. Null: todo San Juan. */
+  lugar: EscalonDelMercado | null;
+  /** Si en ese departamento ya se compra. */
+  compras_abiertas: boolean;
+  empieza: DondeEmpieza;
+  en: string;
+  se_amplio: boolean;
+  parecidas: boolean;
+  escalones: X[];
+}
+export type PaginaDeOfertas = PrimeraPagina<OfertaEnLista, EscalonDeOfertas>;
+export type PaginaDeComercios = PrimeraPagina<ComercioEnLista, EscalonDeComercios>;
+export type Portada = PrimeraPagina<LocalEnPortada, EscalonDeOfertas & { en_la_guia: number }>;
+export interface RubrosDelMercado {
+  data: Array<RubroConCantidades & { adentro: RubroConCantidades[] }>;
+  lugar: EscalonDelMercado | null;
+  en: string;
+  escalones: EscalonDeComercios[];
 }

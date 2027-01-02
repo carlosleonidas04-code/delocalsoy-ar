@@ -135,6 +135,25 @@ describe('WP-2.1 — la tabla de rutas', () => {
     for (const h of ['#/comercio/c-1', '#/comercio//es-mio', '#/comercio/c 1/es-mio', '#/mi/comercio/', '#/mi/comercio/c-1/otra']) expect(resolverRuta(h), h).toBeNull();
   });
 
+  it('5.10: el mercado, dentro de Más, con lo elegido después del «?»', () => {
+    const casos = [
+      ['#/mercado', 'mercado', 'Mercado', {}],
+      ['#mercado-proximidad', 'mercado', 'Mercado', {}],
+      ['#/mercado?rubro=food_drink&hoy_hay=si', 'mercado', 'Mercado', { busqueda: 'rubro=food_drink&hoy_hay=si' }],
+      ['#/mercado/ofertas?q=pan%20casero', 'vidriera', 'La vidriera', { que: 'ofertas', busqueda: 'q=pan%20casero' }],
+      ['#/mercado/comercios', 'vidriera', 'La vidriera', { que: 'comercios' }],
+      ['#/mercado/rubros', 'rubros', 'Los rubros', {}],
+      ['#/mercado/oficios?q=ruedo', 'oficios', 'Oficios y servicios', { busqueda: 'q=ruedo' }],
+      ['#comercio/c-1', 'comercio', 'Un comercio', { id: 'c-1' }],
+    ] as const;
+    for (const [hash, destino, titulo, parametros] of casos) {
+      expect(resolverRuta(hash), hash).toMatchObject({ ruta: { destino }, parametros });
+      expect(destinoEnBarra(destino)).toBe('mas');
+      expect(tituloDeDestino(destino)).toBe(titulo);
+    }
+    for (const h of ['#mercado', '#/mercado/', '#/mercado/otra', '#/mercado?q=<b>', '#/mercado?q=pan casero', '#/mercado?' + 'a'.repeat(901)]) expect(resolverRuta(h), h).toBeNull();
+  });
+
   it('WP-2.13: «#/gestion/fuentes» abre Cargas de datos, dentro de Más', () => {
     expect(resolverRuta('#/gestion/fuentes')).toMatchObject({ ruta: { id: 'cargas', destino: 'cargas' } });
     for (const h of ['#/fuentes', '#/gestion/fuentes/', '#/gestion/otra']) expect(resolverRuta(h), h).toBeNull();
@@ -149,11 +168,11 @@ describe('WP-2.1 — la tabla de rutas', () => {
     expect(tituloDeDestino('cuenta')).toBe('Mi cuenta');
   });
 
-  it('WP-2.15: Más abre un bloque de Mi cuenta, y dos anclas abren su sección de Más', () => {
+  it('WP-2.15: Más abre un bloque de Mi cuenta, y tres anclas abren su sección de Más', () => {
     for (const bloque of ['corregir', 'borrar']) expect(resolverRuta('#/mi/' + bloque)).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque } });
     expect(resolverRuta('#/mi/segundo-paso')).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque: 'segundo-paso' } });
     expect(resolverRuta('#/mi/reportes')).toMatchObject({ ruta: { destino: 'cuenta' }, parametros: { bloque: 'reportes' } });
-    for (const ancla of ['mercado-proximidad', 'productos-comercio']) {
+    for (const ancla of ['mi-comercio', 'sumar-comercio', 'productos-comercio']) {
       expect(resolverRuta(`#${ancla}`)).toMatchObject({ ruta: { destino: 'mas' }, parametros: { ancla } });
     }
   });
@@ -173,9 +192,9 @@ describe('WP-2.1 — la tabla de rutas', () => {
     for (const h of ['#ayuda', '#/ayuda/', '#/Bienvenida', '#/como-se-ve/letra']) expect(resolverRuta(h), h).toBeNull();
   });
 
-  it('F5: «#comercio/:id» va a Más y «#lugar/:id» va al Portal, con el id como parámetro', () => {
+  it('F5: «#comercio/:id» abre la ficha y «#lugar/:id» va al Portal, con el id como parámetro', () => {
     expect(resolverRuta('#comercio/ABC_9')).toMatchObject({
-      ruta: { id: 'comercio', destino: 'mas' },
+      ruta: { id: 'comercio', destino: 'comercio' },
       parametros: { id: 'ABC_9' },
     });
     expect(resolverRuta('#lugar/xyz-9')).toMatchObject({

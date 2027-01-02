@@ -7,8 +7,8 @@ import PantallaMas from './PantallaMas';
 const quien = vi.hoisted(() => ({ puedeModerar: false }));
 vi.mock('../hooks/useQuienEntra', () => ({ useQuienEntra: () => quien }));
 
-const dibujar = (comercioId: string | null = null, ancla: string | null = null) =>
-  renderToStaticMarkup(createElement(PantallaMas, { nodoKey: 'capital', comercioId, ancla }));
+const dibujar = (ancla: string | null = null) =>
+  renderToStaticMarkup(createElement(PantallaMas, { nodoKey: 'capital', ancla }));
 
 describe('Más, ordenado por planos (WP-2.15)', () => {
   beforeEach(() => {
@@ -31,10 +31,10 @@ describe('Más, ordenado por planos (WP-2.15)', () => {
   });
 
   it.each([
-    ['#comercio/:id', 'ABC_9', null, 'comercios'],
-    ['#productos-comercio', null, 'productos-comercio', 'mi-comercio'],
-  ])('«%s» abre Más con su fila desplegada, y solo esa', (_hash, comercioId, ancla, seccion) => {
-    const html = dibujar(comercioId, ancla);
+    ['#sumar-comercio', 'sumar-comercio', 'herramientas'],
+    ['#productos-comercio', 'productos-comercio', 'mi-comercio'],
+  ])('«%s» abre Más con su fila desplegada, y solo esa', (_hash, ancla, seccion) => {
+    const html = dibujar(ancla);
     expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
     expect(html).toContain(`aria-controls="mas-panel-${seccion}"`);
     expect(html).toContain('Cerrar<span class="sr-only">');

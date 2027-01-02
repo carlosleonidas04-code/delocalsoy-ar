@@ -6,11 +6,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ComercioItem } from './comercios';
 import {
-  INTRO_VITRINA,
-  MENSAJE_CARGANDO_VITRINA,
-  MENSAJE_ERROR_VITRINA,
-  MENSAJE_VITRINA_VACIA,
-  TITULO_VITRINA,
   comoAtiende,
   etiquetaEstadoFichaVecino,
   etiquetaHabilitacionVecino,
@@ -20,7 +15,6 @@ import {
   etiquetaTitularVecino,
   etiquetaZonaVecino,
   fechaCortaVecino,
-  textoCantidadComercios,
 } from './comerciosVitrinaTexto';
 
 const PROHIBIDAS = [
@@ -44,13 +38,11 @@ function comercio(parcial: Partial<ComercioItem> = {}): ComercioItem {
 
 function textosVisibles(): string[] {
   return [
-    TITULO_VITRINA, INTRO_VITRINA, MENSAJE_CARGANDO_VITRINA, MENSAJE_ERROR_VITRINA, MENSAJE_VITRINA_VACIA,
     ...TODAS_LAS_CLAVES_HABILITACION.map(etiquetaHabilitacionVecino),
     ...TODAS_LAS_CLAVES_TITULAR.map(etiquetaTitularVecino),
     ...TODOS_LOS_ESTADOS_FICHA.map(etiquetaEstadoFichaVecino),
     etiquetaOrigenVecino(true), etiquetaOrigenVecino(false),
     etiquetaNodoVecino('capital'), etiquetaNodoVecino('caucete'), etiquetaNodoVecino('iglesia'),
-    textoCantidadComercios(0), textoCantidadComercios(1), textoCantidadComercios(5),
   ];
 }
 
@@ -80,12 +72,6 @@ describe('Vitrina de comercios — honestidad de la ausencia (R15)', () => {
     expect(etiquetaRubroVecino(sin)).toBe('Rubro sin dato');
     expect(etiquetaRubroVecino(sin)).not.toContain('cat-123');
     expect(etiquetaRubroVecino(comercio())).toBe('Comida y bebida');
-  });
-
-  it('la vitrina vacía se dice «todavía no hay», no «cero»', () => {
-    expect(textoCantidadComercios(0)).toBe('Todavía no hay comercios publicados');
-    expect(textoCantidadComercios(1)).toBe('1 comercio publicado');
-    expect(textoCantidadComercios(3)).toBe('3 comercios publicados');
   });
 
   it('lo de demostración se declara siempre, y lo real se llama registro real', () => {
