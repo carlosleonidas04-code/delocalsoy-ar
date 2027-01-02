@@ -36,6 +36,18 @@ describe('las palabras de lo que no se vende', () => {
     ];
     for (const [texto, palabra] of frena) expect(palabraQueNoSeVende(texto), texto).toBe(palabra);
   });
+  it('frena lo primero que se carga en un kiosco, por su marca o como lo dice la gente', () => {
+    for (const texto of [
+      'Quilmes 1 litro', 'Marlboro box', 'Philip Morris 20', 'Puchos sueltos', 'Atado de 20', 'Vape', 'Vapes descartables', 'Habanos', 'Camel box', 'Lucky Strike x 20',
+      'Gancia', 'Campari', 'Champagne', 'Champán', 'Ron', 'Ron 750', 'Tequila', 'Malbec 750', 'Vermú', 'Birra fría', 'Branca 750', 'Botella de ron y helado de ron',
+    ]) expect(palabraQueNoSeVende(texto), texto).not.toBeNull();
+  });
+  it('la marca o la bebida que es otra cosa sigue', () => {
+    for (const texto of [
+      'Helado de ron con pasas', 'Ron con pasas, 1 kg', 'Bombones al ron', 'Copas de champagne', 'Copa martini', 'Uva malbec', 'Uvas syrah', 'Camiseta de Quilmes', 'Vaso Quilmes', 'Sillón color champagne',
+      'Cartera color habano', 'Cuero habano', 'Saco color camel', 'Saco camel', 'Sillón Chesterfield', 'Atado de acelga', 'Atado de rúcula', 'Corona de flores', 'Vapor de limpieza', 'Ronda de mate', 'Box de gimnasia',
+    ]) expect(palabraQueNoSeVende(texto), texto).toBeNull();
+  });
   it('no frena lo que solo se parece', () => {
     for (const texto of [
       'Pan casero', 'Pistola de silicona', 'Cartuchos de tóner', 'Vinagre de vino', 'Copas de vino', 'Levadura de cerveza', 'Alimento para cachorros',

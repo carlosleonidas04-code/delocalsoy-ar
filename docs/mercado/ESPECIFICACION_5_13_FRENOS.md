@@ -72,8 +72,8 @@ La lista vive en `packages/contracts/src/noSeVende.ts`: diez categorías, con su
 | Agroquímicos | agroquímico, glifosato, herbicida, plaguicida, pesticida | |
 | Medicamentos | medicamento, remedio, antibiótico, ibuprofeno, paracetamol, amoxicilina, clonazepam | |
 | Animales | cachorro, gatito, pollito, animal vivo | para cachorros, para gatitos, alimento, de peluche |
-| Tabaco y vapeadores | tabaco, cigarrillo, vapeador, vaper | |
-| Bebidas con alcohol | vino, cerveza, fernet, whisky, vodka, gin, licor, sidra, espumante | vinagre de, copa de, copas de, levadura de |
+| Tabaco y vapeadores | tabaco, cigarrillo, vapeador, vaper. Desde el 5.10: vape, cigarro, habano, puchos, «atado de 20» y las marcas comunes | color, cuero |
+| Bebidas con alcohol | vino, cerveza, fernet, whisky, vodka, gin, licor, sidra, espumante. Desde el 5.10: champagne, ron, tequila, vermú y otras, las cepas y las marcas comunes | vinagre de, copa de, copas de, levadura de. Desde el 5.10: helado de, bombones al, con pasas, sabor, color, uva, vaso, camiseta de |
 | Réplicas de marcas | réplica, imitación, símil, triple A | símil cuero, símil madera |
 | Comida casera sin habilitación | No va por palabras: ver abajo | |
 

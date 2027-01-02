@@ -480,8 +480,8 @@ describe('los rubros abiertos', () => {
   it('existen en la lista de rubros, y lo que espera sigue cerrado', () => {
     const codigos = TAXONOMIA_DIRECTORIO_CANONICA.flatMap((r) => [r.code, ...r.subcategories.map((s) => s.code)]);
     expect(RUBROS_HABILITADOS.filter((r) => !r.startsWith('cat-') && !codigos.includes(r))).toEqual([]);
-    for (const r of ['food_drink.kiosk', 'health_wellness.hairdresser', 'retail.spare_parts', 'local_production.custom_furniture']) expect(rubroHabilitado(r), r).toBe(true);
-    for (const r of ['food_drink.wine', 'health_wellness.beauty', 'health_wellness.pharmacy', 'retail.pets_feed', 'home_technical.electrician', 'home_technical.gas_plumbing', 'home_technical.hvac']) expect(rubroHabilitado(r), r).toBe(false);
+    for (const r of ['food_drink.kiosk', 'health_wellness.hairdresser', 'local_production.custom_furniture']) expect(rubroHabilitado(r), r).toBe(true);
+    for (const r of ['food_drink.wine', 'health_wellness.beauty', 'health_wellness.pharmacy', 'retail.pets_feed', 'retail.spare_parts', 'home_technical.electrician', 'home_technical.gas_plumbing', 'home_technical.hvac']) expect(rubroHabilitado(r), r).toBe(false);
     // Un kiosco vende comida: pide la habilitación comprobada.
     expect(vendeComida('food_drink.kiosk')).toBe(true);
   });

@@ -13,6 +13,9 @@ const LUGARES_ABIERTOS: ReadonlySet<string> = new Set<string>();
  * De lo sumado, falta abrir:
  * - Estética, y mascotas: su código las junta con masajes y depilación, que esperan al
  *   abogado, y con veterinaria. Hay que separarlos antes.
+ * - Repuestos: su ficha incluye autopartes, y vender repuestos usados de automotores pide
+ *   inscripción en el RUDAC y cada pieza identificada (ley 25.761, Disposición 730/2025).
+ *   Se abre cuando esté escrito: solo nuevos, o usados con la inscripción comprobada.
  * - Florería y los arreglos que no son de teléfonos: no tienen código.
  * Vinos espera al abogado. Electricidad, gas y aire piden matrícula.
  */
@@ -23,7 +26,7 @@ export const RUBROS_HABILITADOS: readonly string[] = [
   'food_drink.butcher',
   'food_drink.regional',
   'food_drink.ice_cream',
-  // Sin alcohol ni tabaco: no los vende nadie (D-MA-31) y los frena el control de «no se vende».
+  // Sin alcohol ni tabaco: no los vende nadie (D-MA-31) y quien los cargue pasa por una persona (`noSeVende.ts`).
   'food_drink.kiosk',
   'food_drink.bakery',
   'food_drink.restaurant',
@@ -34,7 +37,6 @@ export const RUBROS_HABILITADOS: readonly string[] = [
   'cat-gastronomia-regional',
   'retail.books',
   'retail.hardware',
-  'retail.spare_parts',
   'local_production.crafts',
   'local_production.sewing',
   'local_production.custom_furniture',
