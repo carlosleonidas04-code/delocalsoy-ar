@@ -13,6 +13,7 @@ const { prisma } = await import('@delocalsoy/db');
 const { hoyEnSanJuan, lasOfertas, venceEn } = await import('./lib/listasDelMercado.js');
 const { escaleraDe } = await import('./lib/escalera.js');
 const { enPalabras } = await import('./lib/tarjetasDelMercado.js');
+const { RUBROS_HABILITADOS, rubroHabilitado, vendeComida } = await import('./lib/mercadoApertura.js');
 const { redisCommand } = await import('@delocalsoy/redis');
 const { SAN_JUAN_NODE_SLUGS, TAXONOMIA_DIRECTORIO_CANONICA } = await import('@delocalsoy/contracts').then((c) => ({ ...c, SAN_JUAN_NODE_SLUGS: c.ComercioNodoKeySchema.options as readonly string[] }));
 
@@ -472,6 +473,17 @@ describe.skipIf(!dbUp)('lo que no se ve', () => {
     }
     const [o] = (await bien(lista())).data;
     expect(Object.keys(o).sort()).toEqual(['comercio', 'contenido_cantidad', 'contenido_medida', 'falta_para_empezar', 'formas', 'hoy', 'hoy_confirmado', 'id', 'nombre', 'precio_antes_centavos', 'precio_centavos', 'precio_por_medida', 'precio_por_medida_centavos', 'precio_sin_impuestos_centavos', 'promocion', 'se_hace_en', 'se_puede_pedir', 'sin_cargo', 'tipo', 'unidad']);
+  });
+});
+
+describe('los rubros abiertos', () => {
+  it('existen en la lista de rubros, y lo que espera sigue cerrado', () => {
+    const codigos = TAXONOMIA_DIRECTORIO_CANONICA.flatMap((r) => [r.code, ...r.subcategories.map((s) => s.code)]);
+    expect(RUBROS_HABILITADOS.filter((r) => !r.startsWith('cat-') && !codigos.includes(r))).toEqual([]);
+    for (const r of ['food_drink.kiosk', 'health_wellness.hairdresser', 'retail.spare_parts', 'local_production.custom_furniture']) expect(rubroHabilitado(r), r).toBe(true);
+    for (const r of ['food_drink.wine', 'health_wellness.beauty', 'health_wellness.pharmacy', 'retail.pets_feed', 'home_technical.electrician', 'home_technical.gas_plumbing', 'home_technical.hvac']) expect(rubroHabilitado(r), r).toBe(false);
+    // Un kiosco vende comida: pide la habilitación comprobada.
+    expect(vendeComida('food_drink.kiosk')).toBe(true);
   });
 });
 
